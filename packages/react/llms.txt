@@ -195,6 +195,7 @@ The named types the props below mention, each with the entry of this package it 
     - `timeout?: number`: How long it stays, in milliseconds; `0` (or `Infinity`) until it is closed. Default: the toaster's `timeout`.
     - `priority?: "polite" | "assertive"`: How it is announced: `"polite"` when assistive technology is next idle, `"assertive"` as an alert that interrupts what is being read. Default: `"polite"`.
     - `action?: ToastActionOptions<Content>`: A button of the toast's own, which `Toast.Action` draws and presses. Default: none.
+    - `placement?: string`: Where it is drawn, when the page has several viewports for one toaster: the viewport whose `placement` is the same draws it. Any string (`"top-left"`, a design's own name). With none, or one no viewport has, the toaster's fallback viewport draws it. Default: none.
     - `data?: unknown`: Anything else the caller draws it with; the toaster never reads it. Default: none.
     - `onClose?: ((details: ChangeDetails) => void)`: Heard when it starts to leave, with why (`details.reason`). Default: none.
 - `ToastRecord<Content = ReactNode>` (`@kirana-ui/react`): A toast as its toaster holds it: what it was added with, and where it stands.
@@ -206,6 +207,7 @@ The named types the props below mention, each with the entry of this package it 
     - `description?: Content`: What the toast says: `Toast.Description` draws it when it is given nothing else. Default: none.
     - `type?: string`: What kind it is, for the design (`"success"`, `"error"`, anything): the toast's `data-type`. Default: none.
     - `action?: ToastActionOptions<Content>`: A button of the toast's own, which `Toast.Action` draws and presses. Default: none.
+    - `placement?: string`: Where it is drawn, when the page has several viewports for one toaster: the viewport whose `placement` is the same draws it. Any string (`"top-left"`, a design's own name). With none, or one no viewport has, the toaster's fallback viewport draws it. Default: none.
     - `data?: unknown`: Anything else the caller draws it with; the toaster never reads it. Default: none.
     - `onClose?: ((details: ChangeDetails) => void)`: Heard when it starts to leave, with why (`details.reason`). Default: none.
 - `ToastState<Content = string>` (`@kirana-ui/react`): `ToastOptions<Content> | (string extends Content ? string : never)`. What a promise's toast shows in one of its states: a toast's options, or a string, which is its title (where a title may be a string).
@@ -4480,7 +4482,9 @@ Each part, and its own props:
     - `toaster: Toaster<Content>`: Required. The toaster whose toasts are drawn: one made with `createToaster()`. Needed.
     - `label?: string`: What the region of toasts is called, for assistive technology. Default: `"Notifications"`.
     - `hotkey?: string`: The key that takes focus to the toasts. Default: `"F6"`.
-    - `swipeDirection?: "left" | "right" | "up" | "down"`: The way a toast is dragged to close it. Default: `"right"`.
+    - `swipeDirection?: "left" | "right" | "up" | "down" | readonly ("left" | "right" | "up" | "down")[]`: The way a toast is dragged to close it, or several ways (`["down", "right"]`): then the first axis the pointer moves along decides the drag, and of two ways on that axis, the one it moves toward. Letting go closes the toast past 40 px (`TOAST_SWIPE`), or past 10 px (`TOAST_FLICK`) when it was moving at 0.5 px/ms or more over its last 100 ms (`TOAST_SWIPE_VELOCITY`): a flick. Default: `"right"`.
+    - `placement?: string`: The placement whose toasts it draws, when one toaster has several viewports: those added with the same `placement`. The rest (with no placement, or one no viewport has) go to the `fallback` viewport, or else the first with no placement, or else the first in the page; a viewport alone draws every toast. Default: none.
+    - `fallback?: boolean`: It draws the toasts no other viewport of its toaster draws, besides its own placement's: the one a toast with no placement goes to. Default: `false`.
 - `<Toast.List>` draws no element. The toasts in the page: each is given to draw its root.
     - `children: (toast: ToastRecord) => ReactNode`: Required. Draws one toast, once for each, the newest first: a `Toast.Root` given it as `toast`.
 - `<Toast.Root>` draws a `<div>`. Its props are above.
@@ -4491,6 +4495,8 @@ Each part, and its own props:
 - `<Toast.Action>` draws a `<button>`.
 
 A page's toasts are a toaster's, made once in a module: `import { createToaster } from "@kirana-ui/react"`, then `export const toaster = createToaster(options)` (`ToasterOptions`, under "Types"). The viewport is given it, and anything on the page adds to it: `toaster.add({ title, description, action, priority })`, `toaster.update(id, options)`, `toaster.dismiss(id)`, `toaster.promise(promise, { loading, success, error })`. What each takes and gives back is `Toaster`, `ToastOptions`, `ToastActionOptions` and `ToastRecord` under "Types".
+
+One toaster can be drawn in several places: give each viewport a `placement` and each toast the same one (`toaster.add({ title, placement: "top-left" })`, any string). A toast with none, or with one no viewport has, goes to the viewport marked `fallback`, or else the first with no placement; a viewport alone draws every toast. Each viewport stacks, limits and waits on its own; `dismiss`, `update` and `promise` reach a toast wherever it is drawn.
 
 Attributes and CSS variables, by part:
 

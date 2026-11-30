@@ -51,7 +51,12 @@ const Viewport = defineComponent({
     toaster: { type: Object as PropType<Toaster>, required: true },
     label: String,
     hotkey: String,
-    swipeDirection: String as PropType<ToastProps["swipeDirection"]>,
+    swipeDirection: {
+      type: [String, Array] as PropType<ToastProps["swipeDirection"]>,
+      default: undefined as unknown,
+    },
+    placement: String,
+    fallback: { type: Boolean, default: undefined as unknown },
     id: String,
   },
   setup(props, { attrs, slots }) {
@@ -62,7 +67,9 @@ const Viewport = defineComponent({
         toaster: props.toaster,
         label: props.label,
         hotkey: props.hotkey,
-        swipeDirection: props.swipeDirection,
+        swipeDirection: props.swipeDirection as ToastProps["swipeDirection"],
+        placement: props.placement,
+        fallback: props.fallback as boolean | undefined,
       }))
     )
     return () => h(ViewportElement, attrs, slots)

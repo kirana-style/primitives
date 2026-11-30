@@ -56,13 +56,23 @@ export type ViewportProps = PartComponentProps<
     label?: string
     hotkey?: string
     swipeDirection?: ToastProps["swipeDirection"]
+    placement?: string
+    fallback?: boolean
     id?: string
   }
 >
 
 /** Where a toaster's toasts are drawn. Always in the page: put it once, near the root. */
 function Viewport(props: ViewportProps): JSX.Element {
-  const [local, rest] = split(props, ["toaster", "label", "hotkey", "swipeDirection", "id"])
+  const [local, rest] = split(props, [
+    "toaster",
+    "label",
+    "hotkey",
+    "swipeDirection",
+    "placement",
+    "fallback",
+    "id",
+  ])
   const generated = createUniqueId()
   const made = controller(createToast, () => ({
     id: local.id ?? generated,
@@ -70,6 +80,8 @@ function Viewport(props: ViewportProps): JSX.Element {
     label: local.label,
     hotkey: local.hotkey,
     swipeDirection: local.swipeDirection,
+    placement: local.placement,
+    fallback: local.fallback,
   }))
   return (
     <Context value={made}>

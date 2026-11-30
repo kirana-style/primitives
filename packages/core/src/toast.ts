@@ -1,7 +1,7 @@
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
-import type { ReadonlySignal } from "./reactivity.ts"
+import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
 import { whenSettled, whenWritten } from "./services/presence.ts"
 
@@ -55,6 +55,12 @@ export interface ToastOptions<Content = string> {
   priority?: "polite" | "assertive" | undefined
   /** A button of the toast's own, which `Toast.Action` draws and presses. Default: none. */
   action?: ToastActionOptions<Content> | undefined
+  /**
+   * Where it is drawn, when the page has several viewports for one toaster: the viewport
+   * whose `placement` is the same draws it. Any string (`"top-left"`, a design's own name).
+   * With none, or one no viewport has, the toaster's fallback viewport draws it. Default: none.
+   */
+  placement?: string | undefined
   /** Anything else the caller draws it with; the toaster never reads it. Default: none. */
   data?: unknown
   /** Heard when it starts to leave, with why (`details.reason`). Default: none. */
@@ -154,6 +160,15 @@ const said = <Content>(given: ToastState<Content>): ToastOptions<Content> =>
 export const TOAST_DURATION = 5000
 /** How far a toast is dragged before letting go closes it, in pixels. */
 export const TOAST_SWIPE = 40
+/**
+ * How fast a toast is moving when it is let go for a shorter drag to close it, in pixels a
+ * millisecond, over its last 100 ms: a flick.
+ */
+export const TOAST_SWIPE_VELOCITY = 0.5
+/** The shortest drag a flick closes, in pixels: less is a press that wobbled. */
+export const TOAST_FLICK = 10
+/** How far back a flick's speed is read, in milliseconds. */
+const FLICK_WINDOW = 100
 
 /**
  * The toasts of a page, apart from any framework and from what draws them: made once, in a
@@ -255,8 +270,32 @@ export interface ToastProps<Content = string> {
   label?: string | undefined
   /** The key that takes focus to the toasts. Default: `"F6"`. */
   hotkey?: string | undefined
-  /** The way a toast is dragged to close it. Default: `"right"`. */
-  swipeDirection?: "left" | "right" | "up" | "down" | undefined
+  /**
+   * The way a toast is dragged to close it, or several ways (`["down", "right"]`): then the
+   * first axis the pointer moves along decides the drag, and of two ways on that axis, the one
+   * it moves toward. Letting go closes the toast past 40 px (`TOAST_SWIPE`), or past 10 px
+   * (`TOAST_FLICK`) when it was moving at 0.5 px/ms or more over its last 100 ms
+   * (`TOAST_SWIPE_VELOCITY`): a flick. Default: `"right"`.
+   */
+  swipeDirection?:
+    | "left"
+    | "right"
+    | "up"
+    | "down"
+    | readonly ("left" | "right" | "up" | "down")[]
+    | undefined
+  /**
+   * The placement whose toasts it draws, when one toaster has several viewports: those added
+   * with the same `placement`. The rest (with no placement, or one no viewport has) go to the
+   * `fallback` viewport, or else the first with no placement, or else the first in the page;
+   * a viewport alone draws every toast. Default: none.
+   */
+  placement?: string | undefined
+  /**
+   * It draws the toasts no other viewport of its toaster draws, besides its own placement's:
+   * the one a toast with no placement goes to. Default: `false`.
+   */
+  fallback?: boolean | undefined
 }
 
 export interface ToastParts<Content = string> {
@@ -294,7 +333,33 @@ export interface Toast<Content = string> {
 }
 
 const NOTHING = () => {}
+const acrossOf = (way: Way) => way === "left" || way === "right"
+const signOf = (way: Way) => (way === "left" || way === "up" ? -1 : 1)
 const NONE = () => NOTHING
+
+type Way = "left" | "right" | "up" | "down"
+
+/** A viewport as its toaster knows it, once it is mounted. */
+interface Seat {
+  readonly props: ReadonlySignal<ToastProps<any>>
+  readonly toasts: ReadonlySignal<readonly ToastRecord<any>[]>
+}
+
+/** The viewports each toaster has in the page, in the order they were mounted. */
+const seatsOf = new WeakMap<Toaster<any>, Signal<readonly Seat[]>>()
+
+/** Where the toasts no viewport claims go: the fallback, the first with no placement, the first. */
+const restOf = (seats: readonly Seat[]) =>
+  seats.find((seat) => seat.props.get().fallback) ??
+  seats.find((seat) => seat.props.get().placement === undefined) ??
+  seats[0]
+
+/** The viewport that draws a toast. */
+function seatOf(seats: readonly Seat[], toast: ToastRecord<any>, rest: Seat | undefined) {
+  const wanted = toast.placement
+  if (wanted === undefined) return rest
+  return seats.find((seat) => seat.props.get().placement === wanted) ?? rest
+}
 
 /**
  * What draws a toaster's toasts. A toast stays in the page through its exit (`data-ending-style`
@@ -308,7 +373,19 @@ export function createToast<Content = string>(
   props: ReadonlySignal<ToastProps<Content>>
 ): Toast<Content> {
   const { id, toaster } = props.peek()
-  const toasts = toaster.toasts
+  let seats = seatsOf.get(toaster)
+  if (!seats) seatsOf.set(toaster, (seats = signal<readonly Seat[]>([])))
+  const placed = seats
+  // Its own toasts: every one while it is the toaster's only viewport, as before it is mounted.
+  const toasts = computed(() => {
+    const all = toaster.toasts.get()
+    const others = placed.get()
+    const present = others.includes(seat) ? others : [...others, seat]
+    if (present.length === 1) return all
+    const rest = restOf(present)
+    return all.filter((toast) => seatOf(present, toast, rest) === seat)
+  })
+  const seat: Seat = { props, toasts }
   const hovered = signal(false)
   const focused = signal(false)
   const hidden = signal(false)
@@ -341,7 +418,7 @@ export function createToast<Content = string>(
   }
 
   function make(toastId: string): ToastParts<Content> {
-    const record = computed(() => toasts.get().find((each) => each.id === toastId))
+    const record = computed(() => toaster.toasts.get().find((each) => each.id === toastId))
     const index = computed(() => {
       const open = toasts.get().filter((each) => !each.closing || each.id === toastId)
       return open.findIndex((each) => each.id === toastId)
@@ -350,7 +427,17 @@ export function createToast<Content = string>(
     const starting = signal(true)
     const swiping = signal(false)
     const swiped = signal<string | undefined>(undefined)
-    let drag: { x: number; y: number; by: number } | undefined
+    let drag:
+      | {
+          x: number
+          y: number
+          by: number
+          axis?: "x" | "y"
+          way: Way
+          /** Where it was at each move of the last 100 ms, the press included. */
+          moves: { at: number; by: number }[]
+        }
+      | undefined
     const close = (reason: string, event?: Event) =>
       toaster.dismiss(toastId, details(reason, event))
     const titled = signal(false)
@@ -367,7 +454,8 @@ export function createToast<Content = string>(
       root: {
         props: computed(() => {
           const toast = record.get()
-          const way = props.get().swipeDirection ?? "right"
+          const given = props.get().swipeDirection ?? "right"
+          const ways: readonly Way[] = typeof given === "string" ? [given] : given
           // One that interrupts is an alert, read whole and at once, whatever the region around
           // it says of the rest.
           const alert = toast?.priority === "assertive"
@@ -399,14 +487,49 @@ export function createToast<Content = string>(
               const target = event.target as Element | null
               // A press on what the toast holds is that thing's.
               if (target?.closest("button, a, input, textarea, select")) return
-              drag = { x: event.clientX, y: event.clientY, by: 0 }
+              const at = performance.now()
+              drag = {
+                x: event.clientX,
+                y: event.clientY,
+                by: 0,
+                way: ways[0]!,
+                moves: [{ at, by: 0 }],
+              }
             },
             onPointerMove(event: PointerEvent) {
               if (!drag) return
-              const across = way === "left" || way === "right"
-              const sign = way === "left" || way === "up" ? -1 : 1
-              const moved = (across ? event.clientX - drag.x : event.clientY - drag.y) * sign
-              drag.by = Math.max(0, moved)
+              const dx = event.clientX - drag.x
+              const dy = event.clientY - drag.y
+              const sideways = ways.some(acrossOf)
+              const upright = ways.some((each) => !acrossOf(each))
+              // The first axis it moves along is the drag's, when it may go along either.
+              if (!drag.axis) {
+                if (sideways && upright && dx === 0 && dy === 0) return
+                drag.axis =
+                  sideways && upright
+                    ? Math.abs(dx) >= Math.abs(dy)
+                      ? "x"
+                      : "y"
+                    : sideways
+                      ? "x"
+                      : "y"
+              }
+              const across = drag.axis === "x"
+              const moved = across ? dx : dy
+              const open = ways.filter((each) => acrossOf(each) === across)
+              // Of two ways on the axis, the one it moves toward.
+              const way =
+                open.length > 1
+                  ? (open.find((each) => signOf(each) * moved > 0) ?? open[0]!)
+                  : open[0]!
+              const sign = signOf(way)
+              drag.way = way
+              drag.by = Math.max(0, moved * sign)
+              const now = performance.now()
+              drag.moves = [
+                ...drag.moves.filter((each) => now - each.at <= FLICK_WINDOW),
+                { at: now, by: drag.by },
+              ]
               const element = event.currentTarget as HTMLElement
               if (drag.by > 0 && !swiping.peek()) {
                 swiping.set(true)
@@ -424,9 +547,16 @@ export function createToast<Content = string>(
               drag = undefined
               if (!ended) return
               swiping.set(false)
-              if (ended.by >= TOAST_SWIPE) {
+              // How fast it was going as it was let go: from the oldest move of the last 100 ms.
+              const now = performance.now()
+              const from = ended.moves.find((each) => now - each.at <= FLICK_WINDOW)
+              const speed = from ? (ended.by - from.by) / Math.max(1, now - from.at) : 0
+              if (
+                ended.by >= TOAST_SWIPE ||
+                (ended.by >= TOAST_FLICK && speed >= TOAST_SWIPE_VELOCITY)
+              ) {
                 // Where it was let go is where it leaves from.
-                swiped.set(way)
+                swiped.set(ended.way)
                 return close("swipe", event)
               }
               const element = event.currentTarget as HTMLElement
@@ -451,7 +581,7 @@ export function createToast<Content = string>(
             untracked(() =>
               whenWritten(element, "data-ending-style", true, () =>
                 whenSettled(element, () => {
-                  if (toasts.peek().find((each) => each.id === toastId)?.closing)
+                  if (toaster.toasts.peek().find((each) => each.id === toastId)?.closing)
                     toaster.remove(toastId)
                 })
               )
@@ -562,6 +692,10 @@ export function createToast<Content = string>(
       const seen = () => hidden.set(page?.visibilityState === "hidden")
       const key = (event: KeyboardEvent) => {
         if (event.key !== (props.peek().hotkey ?? "F6") || !region) return
+        // Of several viewports, the first that holds a toast takes it, or the fallback.
+        const all = placed.peek()
+        if ((all.find((each) => each.toasts.peek().length > 0) ?? restOf(all) ?? seat) !== seat)
+          return
         event.preventDefault()
         region.focus({ preventScroll: true })
       }
@@ -585,7 +719,9 @@ export function createToast<Content = string>(
       page?.addEventListener("visibilitychange", seen)
       page?.addEventListener("keydown", key)
       page?.addEventListener("pointermove", moved, true)
+      placed.set([...placed.peek(), seat])
       return () => {
+        placed.set(placed.peek().filter((each) => each !== seat))
         stopTimers()
         stopMeasure()
         stopFocus()

@@ -1535,6 +1535,32 @@
         {/snippet}
       </Toast.List>
     </Toast.Viewport>
+    <button
+      type="button"
+      data-testid="ts2-add"
+      onclick={() => toaster.add({ title: "Up here", placement: "top" })}
+    >
+      Add a toast at the top
+    </button>
+    <Toast.Viewport
+      id="ts2"
+      {toaster}
+      placement="top"
+      swipeDirection={["up", "right"]}
+      class="toasts"
+      data-testid="ts2"
+    >
+      <Toast.List>
+        {#snippet children(toast)}
+          <Toast.Root {toast} class="toast" data-testid={`ts2-${toast.id}`}>
+            <Toast.Content class="toast-content">
+              <Toast.Title class="toast-title">{toast.title}</Toast.Title>
+            </Toast.Content>
+            <Toast.Close aria-label="Close" data-testid={`ts2-${toast.id}-close`}>Close</Toast.Close>
+          </Toast.Root>
+        {/snippet}
+      </Toast.List>
+    </Toast.Viewport>
   </section>
   <section data-fixture="sheets">
     <Drawer.Root

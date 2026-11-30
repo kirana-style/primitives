@@ -300,6 +300,9 @@ find("ts1-undo").addEventListener("click", () => {
     action: { label: "Undo", onAction: () => void (find("ts1-output").textContent = "undone") },
   })
 })
+find("ts2-add").addEventListener("click", () => {
+  toaster.add({ title: "Up here", placement: "top" })
+})
 find("ts1-alert").addEventListener("click", () => {
   toaster.add({ title: "Connection lost", type: "error", priority: "assertive" })
 })

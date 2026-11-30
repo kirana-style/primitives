@@ -2110,6 +2110,41 @@ const TOUR: PageStep[] = [
             </button>
           </div>
         </div>
+        <button
+          type="button"
+          data-testid="ts2-add"
+          (click)="toaster.add({ title: 'Up here', placement: 'top' })"
+        >
+          Add a toast at the top
+        </button>
+        <div
+          kpToastViewport
+          [kpId]="'ts2'"
+          [toaster]="toaster"
+          [placement]="'top'"
+          [swipeDirection]="upOrRight"
+          class="toasts"
+          data-testid="ts2"
+        >
+          <div
+            *kpToastList="let toast"
+            kpToastRoot
+            [toast]="toast"
+            class="toast"
+            [attr.data-testid]="'ts2-' + toast.id"
+          >
+            <div kpToastContent class="toast-content">
+              <div kpToastTitle class="toast-title">{{ toast.title }}</div>
+            </div>
+            <button
+              kpToastClose
+              aria-label="Close"
+              [attr.data-testid]="'ts2-' + toast.id + '-close'"
+            >
+              Close
+            </button>
+          </div>
+        </div>
       </section>
       <section data-fixture="sheets">
         <ng-container
@@ -3869,6 +3904,7 @@ export class App {
   // A page's toasts are made once: a long time, so a test reads them.
   protected readonly toaster = createToaster({ timeout: 600_000 })
 
+  protected readonly upOrRight = ["up", "right"] as const
   protected addToastWithAction(): void {
     this.toaster.add({
       title: "Deleted",

@@ -3486,6 +3486,74 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("ts1-toast-5-close").click()
     await until(() => present("ts1-toast-5"), false, "and it closes like any other")
     await snapshot("no toast left again")
+    // A second viewport of the same toaster draws the toasts of its placement, and only those.
+    await id("ts2-add").click()
+    await settled(page)
+    expect(await present("ts2-toast-6"), "a toast with a placement is drawn where it says")
+    expect(!(await present("ts1-toast-6")), "and not by the viewport with no placement")
+    expect(
+      (await id("ts2-toast-6").evaluate((each) => each.style.getPropertyValue("--toast-index"))) ===
+        "0",
+      "first in its own stack"
+    )
+    await snapshot("a toast at the top")
+    // Dragged up, one of its two ways: the axis it first moves along decides.
+    await until(
+      () => id("ts2-toast-6").evaluate((each) => getComputedStyle(each).opacity),
+      "1",
+      "it has come in"
+    )
+    await id("ts2-toast-6").evaluate((each) => {
+      const watched = { way: "" }
+      ;(window as unknown as { swiped: typeof watched }).swiped = watched
+      new MutationObserver(() => {
+        watched.way ||= each.getAttribute("data-swipe-direction") ?? ""
+      }).observe(each, { attributes: true })
+    })
+    const box = (await id("ts2-toast-6-close").boundingBox())!
+    // On the toast beside its button: a press on the button is the button's.
+    const x = box.x - 30
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 2, y - 60, { steps: 6 })
+    expect((await attribute("ts2-toast-6", "data-swiping")) === "", "it is dragged")
+    const movement = await id("ts2-toast-6").evaluate(
+      (each) =>
+        `${each.style.getPropertyValue("--toast-swipe-movement-x")} ${each.style.getPropertyValue("--toast-swipe-movement-y")}`
+    )
+    expect(movement === "0px -60px", `up, and not across (${movement})`)
+    await page.mouse.up()
+    await until(() => present("ts2-toast-6"), false, "let go past the distance, it leaves")
+    const way = await page.evaluate(
+      () => (window as unknown as { swiped: { way: string } }).swiped.way
+    )
+    expect(way === "up", `the way it was dragged out (${way})`)
+    // A flick: well short of the distance, let go while it moves.
+    await id("ts2-add").click()
+    await settled(page)
+    await until(
+      () => id("ts2-toast-7").evaluate((each) => getComputedStyle(each).opacity),
+      "1",
+      "another has come in"
+    )
+    await id("ts2-toast-7").evaluate((each) => {
+      const at = (type: string, dx: number) =>
+        each.dispatchEvent(
+          new PointerEvent(type, {
+            clientX: 100 + dx,
+            clientY: 10,
+            button: 0,
+            pointerId: 7,
+            bubbles: true,
+          })
+        )
+      at("pointerdown", 0)
+      at("pointermove", 15)
+      at("pointerup", 15)
+    })
+    await until(() => present("ts2-toast-7"), false, "a short flick closes it")
+    await snapshot("no toast at the top")
   },
   async sheets({ page, snapshot, id, present, attribute, focused }) {
     const key = async (name: string) => {

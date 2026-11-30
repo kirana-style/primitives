@@ -936,6 +936,17 @@ note. Three places hold them:
   may be an element cannot be told from a toast's options by looking at it: in a promise's
   states only a string is a title, and anything else is written as options (`{ title }`)
   (`toast.test.ts`, "hands on what a toast says as it was given").
+- **Two viewports of one toaster both drew every toast.** A viewport read the toaster's whole
+  list, so a second one was a copy, its timers and stacking counted over toasts it should not
+  hold. A viewport now draws only the toasts that are its own (its `placement`, or the rest
+  when it is the fallback), and everything that counts reads that list; one alone still draws
+  every toast, on a server too, since before it is mounted it counts itself the only one
+  (`toast.test.ts`, "several viewports of one toaster"; the toast scenario's second viewport
+  on six adapters).
+- **A drag in several ways is decided once.** The first axis the pointer moves along is the
+  drag's, and moving along the other axis after that goes nowhere; a flick's speed is read
+  over its last 100 ms, so a drag held still before it is let go is not one (`toast.test.ts`,
+  "a toast dragged away").
 - **Each state of a promise's toast is whole.** A "Cancel" kept from `loading` on a toast
   that now says "Saved" cancels nothing: the description and the action a state does not
   give are not kept from the state before (`toast.test.ts`, "gives each state of a promise

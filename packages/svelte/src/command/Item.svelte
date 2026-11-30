@@ -10,11 +10,20 @@
     disabled,
     label,
     keywords,
+    alwaysRender,
+    onSelect,
     id,
     ...rest
   }: ItemProps = $props()
   const generated = $props.id()
-  const options = toSignal(() => ({ disabled, label, keywords, id: id ?? generated }))
+  const options = toSignal(() => ({
+    disabled,
+    label,
+    keywords,
+    alwaysRender,
+    onSelect,
+    id: id ?? generated,
+  }))
   // An item is its value for as long as it is in the page.
   // svelte-ignore state_referenced_locally
   const part = useCommand().item(value, () => options.get(), useGroup())

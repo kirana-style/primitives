@@ -1539,13 +1539,13 @@ export const Command = {
   /** What is shown when no item is. */
   Empty: {
   },
-  /** Items under a heading. Hidden while none of them is shown. */
+  /** Items under a heading. Hidden while none of them is shown, unless it always renders. */
   Group: {
   },
   /** A group's name. */
   GroupHeading: {
   },
-  /** One command. */
+  /** One command. Hidden while it does not match what is typed, unless it always renders. */
   Item: {
     /** Present on the item the pointer or the keyboard is on. */
     highlighted: "[data-highlighted]",

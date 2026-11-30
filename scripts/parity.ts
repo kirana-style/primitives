@@ -364,6 +364,10 @@ const PROPS: Record<string, PropIdiom> = {
         "onSelect",
         "a text input's own `select` event bubbles to the root: the output is `itemSelected`",
       ],
+      "Command.Item.onItemSelected": [
+        "onSelect",
+        "the root's output is `itemSelected`, and an item's says the same of itself",
+      ],
       "Otp.Root.onCompleted": ["onComplete", "an output is named for what happened: `completed`"],
       "Otp.Root.onValueCompleted": [
         "onValueComplete",

@@ -1091,12 +1091,14 @@ These parts write no state attribute or CSS variable of their own: `group`, `gro
 import "@kirana-ui/web/command"
 ```
 
-`<kui-command>`: `<kui-command>` around `kui-part="root"`, an `input` and a `list` of `item`s (`kui-value`, its `kui-label` or its text when left out, `kui-disabled`, `kui-label`, `kui-keywords` with commas between, `kui-id`), in `group`s with a `group-heading` and `separator`s (`kui-always-render`) if it has them, and an `empty` part drawn while nothing matches. What is typed filters the list; Enter or a press runs an item. `input-value`, `default-input-value`, `loop`, `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property; it tells `input-value-change` and `select`.
+`<kui-command>`: `<kui-command>` around `kui-part="root"`, an `input` and a `list` of `item`s (`kui-value`, its `kui-label` or its text when left out, `kui-disabled`, `kui-label`, `kui-keywords` with commas between, `kui-id`), in `group`s with a `group-heading` and `separator`s if it has them, and an `empty` part drawn while nothing matches. An item, a group or a separator with `kui-always-render` stays whatever is typed. What is typed filters the list; Enter or a press runs an item. `input-value`, `default-input-value`, `highlighted-value`, `default-highlighted-value`, `loop`, `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property, and `highlightedValue = null` for none highlighted; it tells `input-value-change`, `highlighted-value-change` (`detail.highlightedValue`) and `select`. A chosen item tells `select` on its own element first (`detail.value`), which does not bubble.
 
 Attributes of the element (each also a property, in camel case):
 
 - `input-value` (string): What the input says.
 - `default-input-value` (string): The text the input starts with, when the caller does not hold `inputValue`. Read once.
+- `highlighted-value` (string): The highlighted item's value (its `label`, or its text, when it was given none): the one Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what is typed only ask for a change through `onHighlightedValueChange`.
+- `default-highlighted-value` (string): The item highlighted from the start, in place of the first shown, when the caller does not hold `highlightedValue`; `null` for none. Read once.
 - `loop` (boolean): Whether a step past an end of the list goes round to the other.
 - `auto-highlight` (boolean): Whether the first item shown is highlighted from the start and again whenever the text changes, so Enter does it with no arrow key first, as a command palette is used. Default: `true`. With `false`, nothing is highlighted until the input has focus or an arrow or the pointer moves to an item.
 - `disabled` (boolean): Disabled: nothing can be typed or chosen.
@@ -1108,6 +1110,7 @@ Properties only:
 Events:
 
 - `input-value-change`: `event.detail.inputValue`, with `event.detail.details`. `preventDefault()` keeps `inputValue` as it was.
+- `highlighted-value-change`: `event.detail.highlightedValue`, with `event.detail.details`. `preventDefault()` keeps `highlightedValue` as it was.
 - `select`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
@@ -1116,9 +1119,9 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `input`
 - `list`
 - `empty`
-- `group`: `kui-id`
+- `group`: `kui-always-render`, `kui-id`
 - `group-heading`
-- `item`: `kui-disabled`, `kui-id`, `kui-keywords`, `kui-label`, `kui-value`
+- `item`: `kui-always-render`, `kui-disabled`, `kui-id`, `kui-keywords`, `kui-label`, `kui-value`
 - `separator`: `kui-always-render`
 
 Anatomy:
@@ -1143,7 +1146,7 @@ Attributes and CSS variables, by part:
     - `data-disabled`: Present when it is disabled.
 - list: The commands.
     - `data-empty`: Present when no item is shown for what was typed.
-- item: One command.
+- item: One command. Hidden while it does not match what is typed, unless it always renders.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
 

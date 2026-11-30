@@ -11,6 +11,9 @@
     inputValue = $bindable(),
     defaultInputValue,
     onInputValueChange,
+    highlightedValue = $bindable(),
+    defaultHighlightedValue,
+    onHighlightedValueChange,
     onSelect,
     filter,
     loop,
@@ -26,16 +29,24 @@
     if (!by.canceled) inputValue = next
   }
 
+  function changeHighlight(next: string | null, by: ChangeDetails) {
+    onHighlightedValueChange?.(next, by)
+    if (!by.canceled) highlightedValue = next
+  }
+
   const made = provide(
     controller(createCommand, () => ({
       id: id ?? generated,
       inputValue,
       defaultInputValue,
+      highlightedValue,
+      defaultHighlightedValue,
       filter,
       loop,
       autoHighlight,
       disabled,
       onInputValueChange: changeInput,
+      onHighlightedValueChange: changeHighlight,
       onSelect: (value: string, by: ChangeDetails) => onSelect?.(value, by),
     }))
   )

@@ -28,6 +28,12 @@ export type RootProps = PartComponentProps<
     onInputValueChange?: (value: string, details: ChangeDetails) => void
     /** An item was chosen. It takes the place of the element's own `select` event. */
     onSelect?: (value: string, details: ChangeDetails) => void
+    /** The highlighted item's value, held by the caller; `null` for none. */
+    highlightedValue?: string | null
+    /** The item highlighted from the start, when the caller does not hold it. */
+    defaultHighlightedValue?: string | null
+    /** Heard as the highlight moves, told `null` when no item is highlighted. */
+    onHighlightedValueChange?: (value: string | null, details: ChangeDetails) => void
     filter?: CommandProps["filter"]
     loop?: boolean
     /** Whether the first item shown is highlighted from the start. Default: `true`. */
@@ -43,6 +49,9 @@ function Root(props: RootProps): JSX.Element {
     "defaultInputValue",
     "onInputValueChange",
     "onSelect",
+    "highlightedValue",
+    "defaultHighlightedValue",
+    "onHighlightedValueChange",
     "filter",
     "loop",
     "autoHighlight",
@@ -54,6 +63,8 @@ function Root(props: RootProps): JSX.Element {
     id: local.id ?? generated,
     inputValue: local.inputValue,
     defaultInputValue: local.defaultInputValue,
+    highlightedValue: local.highlightedValue,
+    defaultHighlightedValue: local.defaultHighlightedValue,
     filter: local.filter,
     loop: local.loop,
     autoHighlight: local.autoHighlight,
@@ -61,6 +72,8 @@ function Root(props: RootProps): JSX.Element {
     onInputValueChange: (value: string, details: ChangeDetails) =>
       local.onInputValueChange?.(value, details),
     onSelect: (value: string, details: ChangeDetails) => local.onSelect?.(value, details),
+    onHighlightedValueChange: (value: string | null, details: ChangeDetails) =>
+      local.onHighlightedValueChange?.(value, details),
   }))
   return (
     <Context value={made}>
@@ -72,7 +85,15 @@ function Root(props: RootProps): JSX.Element {
 export type InputProps = PartComponentProps<"input", StateOf<Parts["input"]>>
 export type ListProps = PartComponentProps<"div", StateOf<Parts["list"]>>
 export type EmptyProps = PartComponentProps<"div", StateOf<Parts["empty"]>>
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  {
+    id?: string
+    /** Stays while none of its items is shown for what is typed; they are still filtered. */
+    alwaysRender?: boolean
+  }
+>
 export type GroupHeadingProps = PartComponentProps<"div", StateOf<Parts["groupHeading"]>>
 export type ItemProps = PartComponentProps<
   "div",
@@ -83,6 +104,10 @@ export type ItemProps = PartComponentProps<
     disabled?: boolean
     label?: string
     keywords?: readonly string[]
+    /** Shown whatever is typed. It is not a match: the list is still empty while it alone is. */
+    alwaysRender?: boolean
+    /** This item was chosen: told what the root's `onSelect` is told, before it. */
+    onSelect?: (value: string, details: ChangeDetails) => void
     id?: string
   }
 >
@@ -108,9 +133,13 @@ function Empty(props: EmptyProps): JSX.Element {
 
 /** Items under a `<Command.GroupHeading>`. Hidden while none of them is shown. */
 function Group(props: GroupProps): JSX.Element {
-  const [local, rest] = split(props, ["id"])
+  const [local, rest] = split(props, ["id", "alwaysRender"])
   const generated = createUniqueId()
-  const group = useCommand().group(untrack(() => local.id) ?? generated)
+  const options = toSignal(() => ({ alwaysRender: local.alwaysRender }))
+  const group = useCommand().group(
+    untrack(() => local.id) ?? generated,
+    () => options.get().alwaysRender
+  )
   return (
     <GroupContext value={group}>
       <Part of={group.part} tag="div" {...rest} />
@@ -125,12 +154,22 @@ function GroupHeading(props: GroupHeadingProps): JSX.Element {
 
 /** `label` is what is filtered, the item's text when left out; `keywords` are other words for it. */
 function Item(props: ItemProps): JSX.Element {
-  const [local, rest] = split(props, ["value", "disabled", "label", "keywords", "id"])
+  const [local, rest] = split(props, [
+    "value",
+    "disabled",
+    "label",
+    "keywords",
+    "alwaysRender",
+    "onSelect",
+    "id",
+  ])
   const generated = createUniqueId()
   const options = toSignal(() => ({
     disabled: local.disabled,
     label: local.label,
     keywords: local.keywords,
+    alwaysRender: local.alwaysRender,
+    onSelect: local.onSelect,
     id: local.id ?? generated,
   }))
   const part = useCommand().item(

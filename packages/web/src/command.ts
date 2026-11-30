@@ -1,3 +1,4 @@
+import type { ChangeDetails } from "@kirana-ui/core"
 import { createCommand } from "@kirana-ui/core/command"
 import type { Command, CommandGroup, CommandProps } from "@kirana-ui/core/command"
 
@@ -9,22 +10,30 @@ const groups = new WeakMap<HTMLElement, CommandGroup>()
 let made = 0
 const groupOf = (controller: Command, element: HTMLElement | null) =>
   once(groups, element, (group) =>
-    controller.group(group.getAttribute("kui-id") ?? `kui-command-group-${++made}`)
+    controller.group(group.getAttribute("kui-id") ?? `kui-command-group-${++made}`, () =>
+      group.hasAttribute("kui-always-render")
+    )
   )
 
 /**
  * `<kui-command>` around `kui-part="root"`, an `input` and a `list` of `item`s (`kui-value`, its
  * `kui-label` or its text when left out, `kui-disabled`, `kui-label`, `kui-keywords` with commas between, `kui-id`), in `group`s
- * with a `group-heading` and `separator`s (`kui-always-render`) if it has them, and an
- * `empty` part drawn while nothing matches. What is typed filters the list; Enter or a press
- * runs an item. `input-value`, `default-input-value`, `loop`, `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a
- * property; it tells `input-value-change` and `select`.
+ * with a `group-heading` and `separator`s if it has them, and an `empty` part drawn while
+ * nothing matches. An item, a group or a separator with `kui-always-render` stays whatever is
+ * typed. What is typed filters the list; Enter or a press runs an item. `input-value`,
+ * `default-input-value`, `highlighted-value`, `default-highlighted-value`, `loop`,
+ * `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property, and
+ * `highlightedValue = null` for none highlighted; it tells `input-value-change`,
+ * `highlighted-value-change` (`detail.highlightedValue`) and `select`. A chosen item tells
+ * `select` on its own element first (`detail.value`), which does not bubble.
  */
 export const tag = defineElement<CommandProps, Command>({
   tag: "kui-command",
   props: {
     "input-value": "string",
     "default-input-value": "string",
+    "highlighted-value": "string",
+    "default-highlighted-value": "string",
     loop: "boolean",
     "auto-highlight": "boolean",
     disabled: "boolean",
@@ -33,6 +42,7 @@ export const tag = defineElement<CommandProps, Command>({
   create: (props) => createCommand(props),
   changes: {
     onInputValueChange: { event: "input-value-change", prop: "inputValue" },
+    onHighlightedValueChange: { event: "highlighted-value-change", prop: "highlightedValue" },
     onSelect: { event: "select", prop: "value", hold: false },
   },
   parts: {
@@ -56,6 +66,11 @@ export const tag = defineElement<CommandProps, Command>({
           ...(element.hasAttribute("kui-keywords")
             ? { keywords: list(element.getAttribute("kui-keywords"))! }
             : {}),
+          alwaysRender: element.hasAttribute("kui-always-render"),
+          onSelect(value: string, details: ChangeDetails) {
+            // On the item alone: the command's own `select` is told next, from its element.
+            element.dispatchEvent(new CustomEvent("select", { detail: { value, details } }))
+          },
         }),
         groupOf(controller, element.parentElement && partAround(element.parentElement, "group"))
       )
@@ -69,7 +84,11 @@ declare global {
   interface HTMLElementTagNameMap {
     "kui-command": ElementOf<
       typeof tag,
-      { "input-value-change": ["onInputValueChange", "inputValue"]; select: ["onSelect", "value"] }
+      {
+        "input-value-change": ["onInputValueChange", "inputValue"]
+        "highlighted-value-change": ["onHighlightedValueChange", "highlightedValue"]
+        select: ["onSelect", "value"]
+      }
     >
   }
 }

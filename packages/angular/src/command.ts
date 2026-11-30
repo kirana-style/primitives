@@ -10,6 +10,10 @@ import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
 export class KpCommand implements OnInit {
   readonly inputValue = model<string | undefined>(undefined)
   readonly defaultInputValue = input<string>()
+  /** The highlighted item's value, the caller's while it binds it; `null` for none. */
+  readonly highlightedValue = model<string | null | undefined>(undefined)
+  /** The item highlighted from the start, when the caller does not hold it; `null` for none. */
+  readonly defaultHighlightedValue = input<string | null>()
   /** Whether an item is shown for what was typed; `null` shows every item. */
   readonly filter = input<CommandProps["filter"]>()
   readonly loop = input(false, { transform: booleanAttribute })
@@ -20,7 +24,9 @@ export class KpCommand implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
   readonly inputValueChanged = output<{ value: string; details: ChangeDetails }>()
-  /** An item was chosen. */
+  /** The highlight moved: told `null` when no item is highlighted. */
+  readonly highlightedValueChanged = output<{ value: string | null; details: ChangeDetails }>()
+  /** An item was chosen: heard after the item's own `itemSelected`. */
   readonly itemSelected = output<{ value: string; details: ChangeDetails }>()
 
   controller!: Command
@@ -29,6 +35,8 @@ export class KpCommand implements OnInit {
     id: this.kpId() ?? this.generated,
     inputValue: this.inputValue(),
     defaultInputValue: this.defaultInputValue(),
+    highlightedValue: this.highlightedValue(),
+    defaultHighlightedValue: this.defaultHighlightedValue(),
     filter: this.filter(),
     loop: this.loop(),
     autoHighlight: this.autoHighlight(),
@@ -39,12 +47,22 @@ export class KpCommand implements OnInit {
       this.inputValue.set(value)
       this.props.sync()
     },
+    onHighlightedValueChange: (value: string | null, details: ChangeDetails) => {
+      this.highlightedValueChanged.emit({ value, details })
+      // Written back only to a caller who binds it: held by the directive, the highlight would
+      // stop following what the list keeps by itself.
+      if (details.canceled || !this.holdsHighlight) return
+      this.highlightedValue.set(value)
+      this.props.sync()
+    },
     onSelect: (value: string, details: ChangeDetails) => this.itemSelected.emit({ value, details }),
   }))
   private readonly part = hostPart()
   private readonly mount = mounted()
+  private holdsHighlight = false
 
   ngOnChanges(changes: SimpleChanges): void {
+    if ("highlightedValue" in changes) this.holdsHighlight = true
     this.props.bound(changes)
   }
 
@@ -94,13 +112,24 @@ export class KpCommandEmpty implements OnInit {
 @Directive({ selector: "[kpCommandGroup]" })
 export class KpCommandGroup implements OnInit {
   readonly kpId = input<string>()
+  /** Stays while none of its items is shown for what is typed; they are still filtered. */
+  readonly alwaysRender = input(false, { transform: booleanAttribute })
   group!: CommandGroup
   private readonly root = inject(KpCommand)
   private readonly generated = inject(KpIds).make()
   private readonly put = hostPart()
+  private readonly options = inputsSignal(this, () => ({ alwaysRender: this.alwaysRender() }))
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.options.bound(changes)
+  }
 
   ngOnInit(): void {
-    this.group = this.root.controller.group(this.kpId() ?? this.generated)
+    const options = this.options()
+    this.group = this.root.controller.group(
+      this.kpId() ?? this.generated,
+      () => options.get().alwaysRender
+    )
     this.put(this.group.part)
   }
 }
@@ -126,7 +155,11 @@ export class KpCommandItem implements OnInit {
   readonly label = input<string>()
   /** Other words the item answers to. */
   readonly keywords = input<readonly string[]>()
+  /** Shown whatever is typed. It is not a match: the list is still empty while it alone is. */
+  readonly alwaysRender = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
+  /** This item was chosen: told what the root's `itemSelected` is told, before it. */
+  readonly itemSelected = output<{ value: string; details: ChangeDetails }>()
   private readonly root = inject(KpCommand)
   private readonly within = inject(KpCommandGroup, { optional: true })
   private readonly generated = inject(KpIds).make()
@@ -136,6 +169,8 @@ export class KpCommandItem implements OnInit {
     disabled: this.disabled(),
     label: this.label(),
     keywords: this.keywords(),
+    alwaysRender: this.alwaysRender(),
+    onSelect: (value: string, details: ChangeDetails) => this.itemSelected.emit({ value, details }),
     id: this.kpId() ?? this.generated,
   }))
 

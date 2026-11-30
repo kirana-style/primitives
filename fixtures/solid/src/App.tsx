@@ -233,6 +233,9 @@ export function App() {
   const [place, setPlace] = createSignal("")
   const [named, setNamed] = createSignal("")
   const [did, setDid] = createSignal("none")
+  const [cm2Lit, setCm2Lit] = createSignal<string | null>("beta")
+  const [cm2Ran, setCm2Ran] = createSignal("none")
+  const cm2ByItem = (value: string) => setCm2Ran(`item:${value}`)
   const [dated, setDated] = createSignal("none")
   const [stay, setStay] = createSignal("none")
   // The two calendars' values, held by their caller: what it gives back must keep the days.
@@ -2106,6 +2109,63 @@ export function App() {
           </Command.List>
         </Command.Root>
         <output data-testid="cm1-output">{did()}</output>
+        <Command.Root
+          id="cm2"
+          class="command"
+          data-testid="cm2"
+          highlightedValue={cm2Lit()}
+          onHighlightedValueChange={(next: string | null) => setCm2Lit(next)}
+          onSelect={(next: string) => setCm2Ran((before) => `${before} root:${next}`)}
+        >
+          <Command.Input aria-label="Action" data-testid="cm2-input" />
+          <Command.List class="palette" aria-label="Actions" data-testid="cm2-list">
+            <Command.Group id="cm2-main" data-testid="cm2-main">
+              <Command.Item
+                value="alpha"
+                id="cm2-alpha"
+                class="item"
+                data-testid="cm2-alpha"
+                onSelect={cm2ByItem}
+              >
+                Alpha
+              </Command.Item>
+              <Command.Item
+                value="beta"
+                id="cm2-beta"
+                class="item"
+                data-testid="cm2-beta"
+                onSelect={cm2ByItem}
+              >
+                Beta
+              </Command.Item>
+              <Command.Item
+                value="create"
+                id="cm2-create"
+                alwaysRender
+                class="item"
+                data-testid="cm2-create"
+                onSelect={cm2ByItem}
+              >
+                Create
+              </Command.Item>
+            </Command.Group>
+            <Command.Group id="cm2-more" alwaysRender data-testid="cm2-more">
+              <Command.GroupHeading data-testid="cm2-more-heading">More</Command.GroupHeading>
+              <Command.Item value="gamma" id="cm2-gamma" class="item" data-testid="cm2-gamma">
+                Gamma
+              </Command.Item>
+            </Command.Group>
+            <Command.Empty data-testid="cm2-empty">Nothing found</Command.Empty>
+          </Command.List>
+        </Command.Root>
+        <output data-testid="cm2-lit">{cm2Lit() ?? "none"}</output>
+        <output data-testid="cm2-output">{cm2Ran()}</output>
+        <button type="button" data-testid="cm2-none" onClick={() => setCm2Lit(null)}>
+          None
+        </button>
+        <button type="button" data-testid="cm2-gamma-button" onClick={() => setCm2Lit("gamma")}>
+          Gamma
+        </button>
       </section>
       <section data-fixture="slider">
         <Slider.Root id="sl1" defaultValue={40} name="volume" data-testid="sl1">

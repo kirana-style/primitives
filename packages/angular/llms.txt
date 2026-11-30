@@ -1597,12 +1597,15 @@ Props of its root:
 
 - `[(inputValue)]: string`: What the input says.
 - `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once. Default `""`.
+- `[(highlightedValue)]: string | null`: The highlighted item's value, the caller's while it binds it; `null` for none.
+- `defaultHighlightedValue?: string | null`: The item highlighted from the start, when the caller does not hold it; `null` for none.
 - `filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null`: Whether an item is shown for what was typed; `null` shows every item.
 - `loop?: boolean`: Whether a step past an end of the list goes round to the other.
 - `autoHighlight?: boolean`: Whether the first item shown is highlighted from the start. Default: `true`.
 - `disabled?: boolean`: Disabled: nothing can be typed or chosen.
 - `(inputValueChanged): { value: string; details: ChangeDetails }`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
-- `(itemSelected): { value: string; details: ChangeDetails }`: An item was chosen.
+- `(highlightedValueChanged): { value: string | null; details: ChangeDetails }`: The highlight moved: told `null` when no item is highlighted.
+- `(itemSelected): { value: string; details: ChangeDetails }`: An item was chosen: heard after the item's own `itemSelected`.
 
 Each part, and its own props:
 
@@ -1611,12 +1614,15 @@ Each part, and its own props:
 - `[kpCommandList]` is `KpCommandList`.
 - `[kpCommandEmpty]` is `KpCommandEmpty`. Structural: written `*kpCommandEmpty`. `<div *kpCommandEmpty>`: in the page while no item is shown for what was typed.
 - `[kpCommandGroup]` is `KpCommandGroup`. Items under a `kpCommandGroupHeading`. Hidden while none of them is shown.
+    - `alwaysRender?: boolean`: Stays while none of its items is shown for what is typed; they are still filtered.
 - `[kpCommandGroupHeading]` is `KpCommandGroupHeading`. A group's name.
 - `[kpCommandItem]` is `KpCommandItem`.
     - `value?: string`: What `itemSelected` is told; its `label`, or its text, when left out.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What is filtered; the item's text when left out.
     - `keywords?: readonly string[]`: Other words the item answers to.
+    - `alwaysRender?: boolean`: Shown whatever is typed. It is not a match: the list is still empty while it alone is.
+    - `(itemSelected): { value: string; details: ChangeDetails }`: This item was chosen: told what the root's `itemSelected` is told, before it.
 - `[kpCommandSeparator]` is `KpCommandSeparator`. A line between groups: gone while something is typed, unless `alwaysRender`.
     - `alwaysRender?: boolean`: Stays while something is typed.
 
@@ -1628,7 +1634,7 @@ Attributes and CSS variables, by part:
     - `data-disabled`: Present when it is disabled.
 - list: The commands.
     - `data-empty`: Present when no item is shown for what was typed.
-- item: One command.
+- item: One command. Hidden while it does not match what is typed, unless it always renders.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
 

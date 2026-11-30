@@ -285,6 +285,28 @@ document.querySelector("kui-input")!.addEventListener("value-change", (event) =>
 element("kui-command", "cm1").addEventListener("select", (event) => {
   find("cm1-output").textContent = (event as CustomEvent<{ value: string }>).detail.value
 })
+// A command whose caller holds the highlight, with items that hear their own choosing.
+const held2 = element<{ highlightedValue: string | null }>("kui-command", "cm2")
+held2.addEventListener("highlighted-value-change", (event) => {
+  const value = (event as CustomEvent<{ highlightedValue: string | null }>).detail.highlightedValue
+  find("cm2-lit").textContent = value ?? "none"
+})
+const holdHighlight = (value: string | null) => {
+  held2.highlightedValue = value
+  find("cm2-lit").textContent = value ?? "none"
+}
+find("cm2-none").addEventListener("click", () => holdHighlight(null))
+find("cm2-gamma-button").addEventListener("click", () => holdHighlight("gamma"))
+held2.addEventListener("select", (event) => {
+  const { value } = (event as CustomEvent<{ value: string }>).detail
+  find("cm2-output").textContent += ` root:${value}`
+})
+for (const each of ["cm2-alpha", "cm2-beta", "cm2-create"]) {
+  find(each).addEventListener("select", (event) => {
+    find("cm2-output").textContent =
+      `item:${(event as CustomEvent<{ value: string }>).detail.value}`
+  })
+}
 
 // Toasts are added from anywhere in the page: to the toaster the element draws.
 const toaster = toasterOf(element("kui-toast", "ts1"))

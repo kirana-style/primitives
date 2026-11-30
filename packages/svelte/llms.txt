@@ -448,7 +448,7 @@ The components also run where there is no layout and no Web Animations, as in js
 
 `faults(root, known(definition), options)`: `known()` alone is the library's vocabulary, `known(definition)` adds a component of your own (`defineComponent`), and `options` (`FaultOptions`) are:
 
-- `allow?: readonly string[]`: `data-*` attributes of the page's own, which no part wrote: `["data-testid"]`.
+- `allow?: readonly string[]`: Other `data-*` attributes of the page's own, which no part wrote: `["data-qa"]`. Always accepted, and never named here: `data-testid`, `data-kirana-portal` (the mark on what the library draws at the page's end) and the agent bridge's marks, `data-agent-confirm`, `data-agent-hidden` and `data-agent-secret`.
 - `free?: readonly string[]`: State attributes whose value is anything: a number, a caller's word.
 
 Its other types:

@@ -802,7 +802,12 @@ function reports(from: AdapterReference): { held: string[]; told: string[] } {
 }
 
 /** What the source says of the rules a reader would otherwise guess, for one adapter. */
-function rules(adapter: Adapter, own: AdapterReference, react: AdapterReference): string[] {
+function rules(
+  adapter: Adapter,
+  own: AdapterReference,
+  react: AdapterReference,
+  problems: Problem[]
+): string[] {
   const out: string[] = []
   const name = (component: ComponentReference, part: PartReference) =>
     adapter === "angular"
@@ -839,6 +844,25 @@ function rules(adapter: Adapter, own: AdapterReference, react: AdapterReference)
     )
     out.push(
       'A root that draws nothing can sit on `<ng-container>`. A directive with an `exportAs` is reached from the template: `#tabs="kpTabs"`.'
+    )
+    // The parts whose class gives `state`: read from the source, so a new one is listed.
+    const stated: string[] = []
+    for (const component of own.components.values()) {
+      for (const part of component.parts) {
+        const directive = part.directive
+        if (!directive?.state) continue
+        if (!directive.exportAs)
+          problems.push({
+            rule: "props",
+            adapter,
+            said: `${directive.name} gives \`state\` with no \`exportAs\` to reach it by`,
+          })
+        const each = attribute(directive.selector)
+        if (!stated.includes(each)) stated.push(each)
+      }
+    }
+    out.push(
+      `A part whose state a template draws by gives it as \`state()\`, a signal of what its \`data-*\` attributes say, camel-cased, reached through its \`exportAs\`: \`<div kpFileUpload #upload="kpFileUpload">\`, then \`@if (upload.state().empty) { … }\`. A directive of a design system's own that hosts one reads it with \`inject(KpPasswordInputIndicator, { self: true }).state()\`. These parts give it: ${list(stated.map(code))}; any other part says its state in its \`data-*\` attributes alone.`
     )
   }
   // The popup anatomy, by what parts a component has.
@@ -1509,7 +1533,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     "",
     ...IDIOM[adapter].map((each) => `- ${each}`),
     `- ${ANATOMY}`,
-    ...rules(adapter, own, react).map((each) => `- ${each}`),
+    ...rules(adapter, own, react, problems).map((each) => `- ${each}`),
     ...SHARED.map((each) => `- ${each}`),
     `- An agent can read and use a page built with these: \`createAgent()\` from \`${agent}\` gives \`snapshot()\`, \`act({ steps })\`, \`query()\`, \`history()\`, \`undo()\` and \`redo()\`; what it changes reaches the same callbacks with \`details.source === "agent"\`. "Agent", above, has the whole of it.`,
     "",

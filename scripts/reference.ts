@@ -87,6 +87,8 @@ export interface PartReference {
     attribute: boolean
     /** What a structural directive hands its template: `let segment`. */
     context: Prop[]
+    /** It gives its state to a template as `state()`, reached through its `exportAs`. */
+    state: boolean
   }
   /** Every named type its props mention. */
   types: Named[]
@@ -757,6 +759,8 @@ export interface Directive {
   context: Prop[]
   types: Named[]
   positioner: boolean
+  /** It gives its state to a template as `state()`, a signal, reached through its `exportAs`. */
+  state: boolean
 }
 
 const SIGNALS: Record<string, Prop["kind"] | "input"> = {
@@ -909,6 +913,10 @@ export function directives(): Map<string, Directive> {
         context,
         types,
         positioner,
+        state:
+          checker
+            .getDeclaredTypeOfSymbol(checker.getSymbolAtLocation(node.name)!)
+            .getProperty("state") !== undefined,
       })
     })
   }
@@ -958,6 +966,7 @@ async function angular(): Promise<AdapterReference> {
           structural: directive.structural,
           attribute: directive.attribute,
           context: directive.context,
+          state: directive.state,
         },
       })
     }

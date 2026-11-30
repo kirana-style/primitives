@@ -51,6 +51,17 @@ describe("the testing kit", () => {
     ])
   })
 
+  it("accepts the page's test ids, the portal's mark and the agent bridge's marks unasked", () => {
+    const root = mount(
+      `<div data-testid="form" data-kirana-portal=""><section data-agent-hidden=""><input data-agent-secret=""><button data-agent-confirm="Delete it?">Delete</button></section></div>`
+    )
+    expect(faults(root)).toEqual([])
+    // Any other attribute of the page's own is named in `allow`.
+    const own = mount(`<div data-qa="form"></div>`)
+    expect(faults(own)).toEqual(["div has data-qa, which no vocabulary names"])
+    expect(faults(own, known(), { allow: ["data-qa"] })).toEqual([])
+  })
+
   it("holds a component of one's own to its own vocabulary", () => {
     const root = mount(`<div class="stars"><button class="star">★</button></div>`)
     const made = createRating(signal<RatingProps>({ defaultValue: 1 }))

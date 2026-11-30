@@ -5,7 +5,7 @@
   import type { TriggerProps } from "./types.ts"
 
   let { disabled, ...rest }: TriggerProps = $props()
-  const options = toSignal(() => ({ disabled }))
+  const options = toSignal(() => ({ disabled: disabled ?? undefined }))
   const part = useItem().triggerPart(() => options.get())
 </script>
 

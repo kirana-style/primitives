@@ -7,7 +7,7 @@
   import type { ButtonProps } from "./types.ts"
 
   let { disabled, focusableWhenDisabled, ...rest }: ButtonProps = $props()
-  const options = toSignal(() => ({ disabled, focusableWhenDisabled }))
+  const options = toSignal(() => ({ disabled: disabled ?? undefined, focusableWhenDisabled }))
   const part = useToolbar().button(() => defined(options.get()))
 </script>
 

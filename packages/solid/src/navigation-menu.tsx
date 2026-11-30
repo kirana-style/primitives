@@ -5,7 +5,6 @@ import type {
   NavigationMenu as Controller,
   NavigationMenuItem,
   NavigationMenuProps,
-  NavigationMenuTriggerOptions,
 } from "@kirana-ui/core/navigation-menu"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { Show, createContext, createUniqueId, onSettled, untrack, useContext } from "solid-js"
@@ -18,6 +17,7 @@ import {
   Into,
   Part,
   Portal as BodyPortal,
+  booleanAttribute,
   controller,
   fromSignal,
   toSignal,
@@ -155,7 +155,10 @@ export type ListProps = PartComponentProps<"ul", StateOf<Parts["list"]>>
 export type TriggerProps = PartComponentProps<
   "button",
   StateOf<Parts["trigger"]>,
-  NavigationMenuTriggerOptions
+  {
+    /** The trigger cannot be pressed, and the pointer resting on it shows nothing. */
+    disabled?: boolean | ""
+  }
 >
 export type IconProps = PartComponentProps<"span", StateOf<Parts["icon"]>>
 export type PopupProps = PartComponentProps<"div", StateOf<Parts["popup"]>>
@@ -175,7 +178,7 @@ const itemPart =
 
 function Trigger(props: TriggerProps): JSX.Element {
   const [local, rest] = split(props, ["disabled"])
-  const options = toSignal(() => ({ disabled: local.disabled }))
+  const options = toSignal(() => ({ disabled: booleanAttribute(local.disabled) }))
   const made = useItem().triggerPart(() => options.get())
   return <Part of={made} tag="button" {...rest} />
 }

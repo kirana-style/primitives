@@ -5,7 +5,7 @@ import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
-import { Part, controller, split } from "./runtime.tsx"
+import { Part, booleanAttribute, controller, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 import { ToggleGroupContext, ToolbarContext } from "./toolbar-context.ts"
 
@@ -16,7 +16,7 @@ export type ToggleProps = PartComponentProps<
     pressed?: boolean
     defaultPressed?: boolean
     onPressedChange?: (pressed: boolean, details: ChangeDetails) => void
-    disabled?: boolean
+    disabled?: boolean | ""
     /** In a toggle group: what the group's value holds while this one is pressed. */
     value?: unknown
   }
@@ -35,7 +35,7 @@ export function Toggle(props: ToggleProps): JSX.Element {
   const made = controller(within(createToggle, { group, toolbar }), () => ({
     pressed: local.pressed,
     defaultPressed: local.defaultPressed,
-    disabled: local.disabled,
+    disabled: booleanAttribute(local.disabled),
     value: local.value,
     onPressedChange: (pressed: boolean, details: ChangeDetails) =>
       local.onPressedChange?.(pressed, details),

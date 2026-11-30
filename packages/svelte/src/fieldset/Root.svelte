@@ -8,7 +8,7 @@
 
   let { disabled, id, ...rest }: RootProps = $props()
   const generated = $props.id()
-  const made = provide(controller(createFieldset, () => ({ id: id ?? generated, disabled })))
+  const made = provide(controller(createFieldset, () => ({ id: id ?? generated, disabled: disabled ?? undefined })))
 </script>
 
 <Part of={made.root} tag="fieldset" {...rest} />

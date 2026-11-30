@@ -15,7 +15,19 @@ import { Combobox } from "../src/combobox.tsx"
 import { Dialog, Drawer } from "../src/dialog.tsx"
 import type { PopupProps, TriggerProps } from "../src/dialog.tsx"
 import type { RootProps as DrawerRootProps } from "../src/drawer.ts"
-import { Command, ContextMenu, Menu, Menubar, NavigationMenu, Tabs } from "../src/index.ts"
+import {
+  AlertDialog,
+  Button,
+  Fieldset,
+  Input,
+  Command,
+  ContextMenu,
+  Menu,
+  Menubar,
+  NavigationMenu,
+  Tabs,
+  Toolbar,
+} from "../src/index.ts"
 import type { PartComponentProps } from "../src/index.ts"
 import { Listbox } from "../src/listbox.tsx"
 import { Meter } from "../src/meter.tsx"
@@ -91,6 +103,58 @@ export function Mine(props: ComponentProps<typeof Checkbox.Root>): JSX.Element {
   expectTypeOf(props.checked).toEqualTypeOf<boolean | undefined>()
   expectTypeOf(props.tabindex).toEqualTypeOf<number | string | false | undefined>()
   return <Checkbox.Root class={["mine", props.class]} {...omit(props, "class")} />
+}
+
+/**
+ * A wrapper that takes what its element takes hands it to the part whole: Solid types a boolean
+ * attribute `boolean | ""` (`""` is the attribute present), and a part's own prop of that name
+ * takes the same.
+ */
+export function attributes(
+  button: JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  input: JSX.InputHTMLAttributes<HTMLInputElement>,
+  // A root's `id` is text it makes its parts' ids from, where Solid's also takes `false`.
+  fieldset: Omit<JSX.FieldsetHTMLAttributes<HTMLFieldSetElement>, "id">
+): JSX.Element {
+  return (
+    <>
+      <Button {...button} />
+      <Toggle {...button} />
+      <Dialog.Root>
+        <Dialog.Trigger {...button} />
+        <Dialog.Close {...button} />
+      </Dialog.Root>
+      <AlertDialog.Root>
+        <AlertDialog.Trigger {...button} />
+        <AlertDialog.Close {...button} />
+      </AlertDialog.Root>
+      <Drawer.Root>
+        <Drawer.Trigger {...button} />
+        <Drawer.Close {...button} />
+      </Drawer.Root>
+      <Tabs.Root>
+        <Tabs.List>
+          <Tabs.Tab value="one" {...button} />
+        </Tabs.List>
+      </Tabs.Root>
+      <NavigationMenu.Root>
+        <NavigationMenu.List>
+          <NavigationMenu.Item>
+            <NavigationMenu.Trigger {...button} />
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+      </NavigationMenu.Root>
+      <Toolbar.Root>
+        <Toolbar.Button {...button} />
+        <Toolbar.Input {...input} />
+      </Toolbar.Root>
+      <Input {...input} />
+      <Fieldset.Root {...fieldset} />
+      <Input disabled="" />
+      {/* @ts-expect-error a boolean attribute's text is empty or nothing */}
+      <Input disabled="disabled" />
+    </>
+  )
 }
 
 /** Each part's props are a named export of its entry, and what `ComponentProps` gives. */

@@ -3,14 +3,14 @@ import { createButton } from "@kirana-ui/core/button"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import type { JSX } from "@solidjs/web"
 
-import { Part, controller, split } from "./runtime.tsx"
+import { Part, booleanAttribute, controller, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 export type ButtonProps = PartComponentProps<
   "button",
   StateOf<Vocabulary["button"]["root"]>,
   {
-    disabled?: boolean
+    disabled?: boolean | ""
     focusableWhenDisabled?: boolean
     nativeButton?: boolean
   }
@@ -22,6 +22,9 @@ export type ButtonProps = PartComponentProps<
  */
 export function Button(props: ButtonProps): JSX.Element {
   const [local, rest] = split(props, ["disabled", "focusableWhenDisabled", "nativeButton"])
-  const made = controller(createButton, () => ({ ...local }))
+  const made = controller(createButton, () => ({
+    ...local,
+    disabled: booleanAttribute(local.disabled),
+  }))
   return <Part of={made.root} tag="button" {...rest} />
 }

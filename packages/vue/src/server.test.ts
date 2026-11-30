@@ -1,16 +1,21 @@
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, vi } from "vite-plus/test"
 import { createSSRApp, defineComponent, h, mergeProps } from "vue"
 import type { Component, VNode } from "vue"
 import { renderToString } from "vue/server-renderer"
 
 import { draw } from "./element.ts"
 import {
+  AlertDialog,
   Button,
   Calendar,
   Checkbox,
   Collapsible,
   Combobox,
   DateField,
+  Dialog,
+  Drawer,
+  Fieldset,
+  Input,
   Meter,
   NavigationMenu,
   NumberField,
@@ -20,7 +25,10 @@ import {
   Select,
   Slider,
   Switch,
+  Tabs,
   Toast,
+  Toggle,
+  Toolbar,
   createToaster,
 } from "./index.ts"
 import type { ToastRecord } from "./index.ts"
@@ -525,4 +533,62 @@ describe("the element's own `part` attribute", () => {
     expect(out).toMatch(/<button [^>]*part="trigger"[^>]*>Open<\/button>/)
     expect(out).toMatch(/<section [^>]*part="panel"[^>]*>Held<\/section>/)
   })
+})
+
+describe("a part's own `disabled`", () => {
+  type Flag = boolean | "" | "true" | "false" | undefined
+  const part = (component: unknown, value: Flag) =>
+    h(component as Component, { "data-kind": "part", disabled: value })
+  const within = (root: unknown, child: () => VNode) => h(root as Component, { id: "r" }, child)
+  const parts: Record<string, (value: Flag) => VNode> = {
+    button: (value) => part(Button, value),
+    toggle: (value) => part(Toggle, value),
+    "dialog trigger": (value) => within(Dialog.Root, () => part(Dialog.Trigger, value)),
+    "dialog close": (value) => within(Dialog.Root, () => part(Dialog.Close, value)),
+    "alert dialog trigger": (value) =>
+      within(AlertDialog.Root, () => part(AlertDialog.Trigger, value)),
+    "alert dialog close": (value) => within(AlertDialog.Root, () => part(AlertDialog.Close, value)),
+    "drawer trigger": (value) => within(Drawer.Root, () => part(Drawer.Trigger, value)),
+    "drawer close": (value) => within(Drawer.Root, () => part(Drawer.Close, value)),
+    tab: (value) =>
+      within(Tabs.Root, () =>
+        h(Tabs.List as Component, null, () =>
+          h(Tabs.Tab as Component, { value: "one", "data-kind": "part", disabled: value })
+        )
+      ),
+    "navigation menu trigger": (value) =>
+      within(NavigationMenu.Root, () =>
+        h(NavigationMenu.List as Component, null, () =>
+          h(NavigationMenu.Item as Component, { value: "one" }, () =>
+            part(NavigationMenu.Trigger, value)
+          )
+        )
+      ),
+    "toolbar button": (value) => within(Toolbar.Root, () => part(Toolbar.Button, value)),
+    "toolbar input": (value) => within(Toolbar.Root, () => part(Toolbar.Input, value)),
+    input: (value) => part(Input, value),
+    fieldset: (value) => part(Fieldset.Root, value),
+  }
+  const drawn = async (name: string, value: Flag) =>
+    (await html(() => parts[name]!(value))).match(/<\w+ [^>]*data-kind="part"[^>]*>/)![0]
+
+  it.each(Object.keys(parts))(
+    "of a %s takes what its element's takes, and reads it as Vue reads the element's",
+    async (name) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      try {
+        const disabled = await drawn(name, true)
+        expect(disabled).toMatch(/ data-disabled[ =>]/)
+        // An empty attribute and any text are present, as on `<button :disabled="'false'">`.
+        for (const value of ["", "true", "false"] as const)
+          expect(await drawn(name, value)).toEqual(disabled)
+        expect(await drawn(name, undefined)).not.toMatch(/ data-disabled[ =>]/)
+        expect(await drawn(name, false)).not.toMatch(/ data-disabled[ =>]/)
+        // Taken with no warning that the prop's type is wrong.
+        expect(warn).not.toHaveBeenCalled()
+      } finally {
+        warn.mockRestore()
+      }
+    }
+  )
 })

@@ -23,6 +23,7 @@ interface Cases {
   controls: Record<string, (drawn: Drawn) => unknown>
   content: Record<string, () => unknown>
   primitive: Record<Drawn, () => unknown>
+  disabled: Record<string, (value: boolean | "" | undefined) => unknown>
 }
 
 let server: ViteDevServer
@@ -181,5 +182,29 @@ describe("on the server", () => {
     expect(named).toMatch(/<div [^>]*part="root"/)
     expect(named).toMatch(/<button [^>]*part="trigger"[^>]*>Open<\/button>/)
     expect(named).toMatch(/<section [^>]*part="panel"[^>]*>Held<\/section>/)
+  })
+
+  it.each([
+    "button",
+    "toggle",
+    "dialog trigger",
+    "dialog close",
+    "alert dialog trigger",
+    "alert dialog close",
+    "drawer trigger",
+    "drawer close",
+    "tab",
+    "navigation menu trigger",
+    "toolbar button",
+    "toolbar input",
+    "input",
+    "fieldset",
+  ])('reads a %s\'s `disabled=""` as the element does: disabled', (name) => {
+    const draw = cases.disabled[name]!
+    const part = (value: boolean | "" | undefined) =>
+      html(() => draw(value)).match(/<\w+ [^>]*data-kind="part"[^>]*>/)![0]
+    expect(part("")).toMatch(/ data-disabled[ =>]/)
+    expect(part("")).toEqual(part(true))
+    expect(part(undefined)).not.toMatch(/ data-disabled[ =>]/)
   })
 })

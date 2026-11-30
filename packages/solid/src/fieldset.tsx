@@ -5,7 +5,7 @@ import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
-import { Part, controller, split } from "./runtime.tsx"
+import { Part, booleanAttribute, controller, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 /** The fieldset a field is in, if it is in one. */
@@ -22,7 +22,7 @@ function useFieldset(): Controller {
 export type RootProps = PartComponentProps<
   "fieldset",
   StateOf<Parts["root"]>,
-  { disabled?: boolean; id?: string }
+  { disabled?: boolean | ""; id?: string }
 >
 
 function Root(props: RootProps): JSX.Element {
@@ -30,7 +30,7 @@ function Root(props: RootProps): JSX.Element {
   const generated = createUniqueId()
   const made = controller(createFieldset, () => ({
     id: local.id ?? generated,
-    disabled: local.disabled,
+    disabled: booleanAttribute(local.disabled),
   }))
   return (
     <FieldsetContext value={made}>

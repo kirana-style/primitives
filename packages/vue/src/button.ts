@@ -2,10 +2,19 @@ import { createButton } from "@kirana-ui/core/button"
 import type { ButtonProps as CoreProps } from "@kirana-ui/core/button"
 import { defineComponent, h } from "vue"
 
-import { controller, optional, partComponent } from "./runtime.ts"
+import {
+  BOOLEAN_ATTRIBUTE,
+  booleanAttribute,
+  controller,
+  optional,
+  partComponent,
+} from "./runtime.ts"
 import type { PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
 
-export interface ButtonProps extends CoreProps, PartComponentProps {}
+export interface ButtonProps extends Omit<CoreProps, "disabled">, PartComponentProps {
+  /** Disabled: a press does nothing. */
+  disabled?: boolean | "true" | "false" | undefined
+}
 
 /**
  * A `<button>`, or with `as` and `:native-button="false"` another element that acts as one; a
@@ -15,12 +24,15 @@ export const Button = defineComponent({
   name: "Button",
   inheritAttrs: false,
   props: {
-    disabled: Boolean,
+    disabled: BOOLEAN_ATTRIBUTE,
     focusableWhenDisabled: Boolean,
     nativeButton: optional(Boolean),
   },
   setup(props, { attrs, slots }) {
-    const made = controller(createButton, () => ({ ...props }))
+    const made = controller(createButton, () => ({
+      ...props,
+      disabled: booleanAttribute(props.disabled),
+    }))
     const Element = partComponent("ButtonElement", "button", () => made.root)
     return () => h(Element, attrs, slots)
   },

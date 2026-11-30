@@ -7,7 +7,15 @@ import { Show, createContext, createUniqueId, onSettled, untrack, useContext } f
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
-import { Part, controller, fromSignal, toSignal, split, follow } from "./runtime.tsx"
+import {
+  Part,
+  booleanAttribute,
+  controller,
+  fromSignal,
+  toSignal,
+  split,
+  follow,
+} from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["tabs"]
@@ -78,12 +86,12 @@ function List(props: ListProps): JSX.Element {
 export type TabProps = PartComponentProps<
   "button",
   StateOf<Parts["tab"]>,
-  { value: unknown; disabled?: boolean }
+  { value: unknown; disabled?: boolean | "" }
 >
 
 function Tab(props: TabProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled"])
-  const options = toSignal(() => ({ disabled: local.disabled }))
+  const options = toSignal(() => ({ disabled: booleanAttribute(local.disabled) }))
   // A tab is its value for as long as it is in the page.
   const part = useTabs().tab(
     untrack(() => local.value),

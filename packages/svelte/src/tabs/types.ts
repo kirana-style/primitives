@@ -14,7 +14,9 @@ export type ListProps = PartAttributes<"div", StateFor<"tabs", "list">, TabsList
 export type TabProps = PartAttributes<
   "button",
   StateFor<"tabs", "tab">,
-  TabOptions & {
+  Omit<TabOptions, "disabled"> & {
+    /** Disables this tab: it cannot be chosen. */
+    disabled?: boolean | null | undefined
     /** What tells this tab from the others, and names its panel. */
     value: unknown
   }

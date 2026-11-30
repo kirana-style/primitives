@@ -22,6 +22,8 @@ import type { InjectionKey, PropType, PublicProps } from "vue"
 import { useDirectionAround } from "./direction-context.ts"
 import { positionerComponent } from "./popover.ts"
 import {
+  BOOLEAN_ATTRIBUTE,
+  booleanAttribute,
   context,
   controller,
   fromSignal,
@@ -173,16 +175,16 @@ const Link = defineComponent({
 export type ListProps = PartComponentProps
 export interface TriggerProps extends PartComponentProps {
   /** The trigger cannot be pressed, and the pointer resting on it shows nothing. */
-  disabled?: boolean | undefined
+  disabled?: boolean | "true" | "false" | undefined
 }
 export type IconProps = PartComponentProps
 
 const Trigger = defineComponent({
   name: "NavigationMenuTrigger",
   inheritAttrs: false,
-  props: { disabled: Boolean },
+  props: { disabled: BOOLEAN_ATTRIBUTE },
   setup(props, { attrs, slots }) {
-    const options = toSignal(() => ({ disabled: props.disabled }))
+    const options = toSignal(() => ({ disabled: booleanAttribute(props.disabled) }))
     const part = useItem().triggerPart(() => options.get())
     const Element = partComponent("NavigationMenuTriggerElement", "button", () => part)
     return () => h(Element, attrs, slots)

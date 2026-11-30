@@ -261,6 +261,8 @@ What the entries export beside the components, their parts' props types and the 
 - `ToastContent`, from `@kirana-ui/vue` or `@kirana-ui/vue/toast`: What a toast's title, description and action's label may be here: what a render function returns (a string, `h("b", "Saved")`, several of them).
 - `ToasterOptions`, from `@kirana-ui/vue` or `@kirana-ui/vue/toast`: What a toaster is made with.
 - `TourShownStep`, from `@kirana-ui/vue/tour`: What the popup's slot is told of the step it shows, beside its state, to draw it.
+- `BOOLEAN_ATTRIBUTE`, from `@kirana-ui/vue/runtime`: A part's own prop named for one of its element's boolean attributes (`disabled`): it takes what the element takes, `"true"` and `"false"` too (Vue's `Booleanish`), with no warning. Absent it is `false`, as `Boolean` is; `optional(BOOLEAN_ATTRIBUTE)` leaves it `undefined`. Read it with `booleanAttribute`.
+- `booleanAttribute(value: boolean | string | undefined)`, from `@kirana-ui/vue/runtime`: A boolean attribute's value read as Vue reads it on the element: an empty attribute and any text are present (`"false"` too, as `<button :disabled="'false'">` is disabled).
 - `context(name: string)`, from `@kirana-ui/vue/runtime`: A controller its parts find: `provide` in the root, `use` in a part.
 - `controller(create: (props: ReadonlySignal<P>) => C, read: () => P)`, from `@kirana-ui/vue/runtime`: A component's controller, made once, following its props.
 - `DefaultSlot`, from `@kirana-ui/vue/runtime`: A component's default slot, given `Slot`.
@@ -608,7 +610,7 @@ Each part, and its own props:
 
 - `<AlertDialog.Root>` draws no element. Holds the dialog: whether it is open. Its props are above.
 - `<AlertDialog.Trigger>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | "true" | "false"`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<AlertDialog.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
 - `<AlertDialog.Backdrop>` draws a `<div>`.
 - `<AlertDialog.Viewport>` draws a `<div>`.
@@ -616,7 +618,7 @@ Each part, and its own props:
 - `<AlertDialog.Title>` draws a `<h2>`. The heading that names the dialog.
 - `<AlertDialog.Description>` draws a `<p>`. The text that describes the dialog.
 - `<AlertDialog.Close>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | "true" | "false"`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 
 Attributes and CSS variables, by part:
 
@@ -868,9 +870,9 @@ import { Button } from "@kirana-ui/vue/button"
 
 Props:
 
-- `disabled?: boolean`: Disabled: a press does nothing.
 - `focusableWhenDisabled?: boolean`: Keeps a disabled button in the tab order, so what it would do can still be read.
 - `nativeButton?: boolean`: `false` when the element is not a `<button>`: it is given a button's role, a place in the tab order and its keys (Enter, Space). A link that navigates (an `<a>` or `<area>` with an `href`) stays a link: no role is written over its own, it keeps its own place in the tab order and its own Enter, and Space does not press it; disabled, it is still blocked.
+- `disabled?: boolean | "true" | "false"`: Disabled: a press does nothing.
 
 `<Button>` draws a `<button>`.
 
@@ -1991,7 +1993,7 @@ Each part, and its own props:
 
 - `<Dialog.Root>` draws no element. Holds the dialog: whether it is open. Its props are above.
 - `<Dialog.Trigger>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | "true" | "false"`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<Dialog.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
 - `<Dialog.Backdrop>` draws a `<div>`.
 - `<Dialog.Viewport>` draws a `<div>`.
@@ -1999,7 +2001,7 @@ Each part, and its own props:
 - `<Dialog.Title>` draws a `<h2>`. The heading that names the dialog.
 - `<Dialog.Description>` draws a `<p>`. The text that describes the dialog.
 - `<Dialog.Close>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | "true" | "false"`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 
 Attributes and CSS variables, by part:
 
@@ -2069,14 +2071,14 @@ Each part, and its own props:
 
 - `<Drawer.Root>` draws no element. Holds the dialog: whether it is open. Its props are above.
 - `<Drawer.Trigger>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | "true" | "false"`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<Drawer.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
 - `<Drawer.Backdrop>` draws a `<div>`.
 - `<Drawer.Popup>` draws a `<div>`.
 - `<Drawer.Title>` draws a `<h2>`. The heading that names the dialog.
 - `<Drawer.Description>` draws a `<p>`. The text that describes the dialog.
 - `<Drawer.Close>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | "true" | "false"`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 
 Attributes and CSS variables, by part:
 
@@ -2339,7 +2341,7 @@ Anatomy:
 
 Props of its root:
 
-- `disabled?: boolean`: Disables every field inside.
+- `disabled?: boolean | "true" | "false"`: Disables every field inside.
 
 Each part, and its own props:
 
@@ -2546,7 +2548,7 @@ import { Input } from "@kirana-ui/vue/input"
 Props:
 
 - `modelValue?: string`: `v-model:modelValue`. The text: `v-model`.
-- `disabled?: boolean`: Disabled: nothing can be typed in it.
+- `disabled?: boolean | "true" | "false"`: Disabled: nothing can be typed in it.
 - `@value-change: (value: string, details: ChangeDetails) => void`: What was typed, as text, each time it changes.
 
 `<Input>` draws a `<input>`.
@@ -2941,7 +2943,7 @@ Each part, and its own props:
 - `<NavigationMenu.Item>` draws a `<li>`. One item of the list: a link, or a trigger with its content. Its `value` tells it from the others; an item that is given none makes its own.
     - `value?: unknown`: What tells this item from the others: the menu's `value` while its content is shown. An item that is given none makes its own.
 - `<NavigationMenu.Trigger>` draws a `<button>`.
-    - `disabled?: boolean`: The trigger cannot be pressed, and the pointer resting on it shows nothing.
+    - `disabled?: boolean | "true" | "false"`: The trigger cannot be pressed, and the pointer resting on it shows nothing.
 - `<NavigationMenu.Icon>` draws a `<span>`.
 - `<NavigationMenu.Content>` draws a `<div>`.
 - `<NavigationMenu.Link>` draws a `<a>`.
@@ -4240,7 +4242,7 @@ Each part, and its own props:
     - `activateOnFocus?: boolean`: Whether moving focus onto a tab with the arrows activates it. Default `false`.
     - `loopFocus?: boolean`: Whether the arrows wrap from the last tab to the first. Default `true`.
 - `<Tabs.Tab>` draws a `<button>`.
-    - `disabled?: boolean`: Disables this tab: it cannot be chosen.
+    - `disabled?: boolean | "true" | "false"`: Disables this tab: it cannot be chosen.
     - `value: unknown`: Required. What the tabs' value is while this tab is the active one.
 - `<Tabs.Indicator>` draws a `<span>`.
 - `<Tabs.Panel>` draws a `<div>`.
@@ -4517,8 +4519,8 @@ Props:
 
 - `pressed?: boolean`: `v-model:pressed`. Whether it is pressed, when the caller holds it.
 - `defaultPressed?: boolean`: Read once.
-- `disabled?: boolean`: Disabled: a press does nothing.
 - `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed.
+- `disabled?: boolean | "true" | "false"`: Disabled: a press does nothing.
 - `@pressed-change: (value: boolean, details: ChangeDetails) => void`: Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was.
 
 `<Toggle>` draws a `<button>`.
@@ -4583,14 +4585,14 @@ Each part, and its own props:
 
 - `<Toolbar.Root>` draws a `<div>`. Its props are above.
 - `<Toolbar.Button>` draws a `<button>`. `focusable-when-disabled` keeps it focusable while disabled, as Base UI's. Default `true`.
-    - `disabled?: boolean`: Disables this control.
     - `focusableWhenDisabled?: boolean`: Keeps this control focusable while disabled, as Base UI's: the arrows still reach it and it still says what it is, but a press, a click and the keys (Tab apart) do nothing. Default `true`. With `false`, a disabled control is the element's own `disabled`, and the arrows pass it.
+    - `disabled?: boolean | "true" | "false"`: Disables this control.
 - `<Toolbar.Link>` draws a `<a>`.
 - `<Toolbar.Input>` draws a `<input>`. `focusable-when-disabled` keeps it focusable while disabled, as Base UI's. Default `true`.
-    - `disabled?: boolean`: Disables this control.
     - `focusableWhenDisabled?: boolean`: Keeps this control focusable while disabled, as Base UI's: the arrows still reach it and it still says what it is, but a press, a click and the keys (Tab apart) do nothing. Default `true`. With `false`, a disabled control is the element's own `disabled`, and the arrows pass it.
+    - `disabled?: boolean | "true" | "false"`: Disables this control.
 - `<Toolbar.Group>` draws a `<div>`.
-    - `disabled?: boolean`: Disables this control.
+    - `disabled?: boolean | "true" | "false"`: Disables this control.
 - `<Toolbar.Separator>` draws a `<div>`.
 
 Attributes and CSS variables, by part:

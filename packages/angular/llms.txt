@@ -204,6 +204,15 @@ The named types the props below mention, each with the entry of this package it 
     - `get(): T`: The value, tracked by the computed or effect that reads it.
     - `peek(): T`: The value, untracked.
     - `subscribe(listener: () => void): () => void`: Calls `listener` after each change (not at once). Returns the unsubscribe.
+- `ResizableActions` (`@kirana-ui/angular`): What a caller can do to the panels from outside, by a panel's `id`: handed over through the group's `actionsRef`, and on the controller itself.
+    - `collapse(id: string): void`: Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours.
+    - `expand(id: string): void`: Opens a folded panel to the size it had before, or to its `minSize`.
+    - `resize(id: string, size: ResizableSize): void`: Gives a panel a size, within its `minSize` and `maxSize`, taken from its neighbours.
+    - `isCollapsed(id: string): boolean`: Whether a collapsible panel is folded.
+    - `getLayout(): ResizableLayout`: Each panel's share by its `id`; a panel with no `id` is left out.
+    - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names their shares; the others keep theirs, all made to sum to 100.
+- `ResizableLayout` (`@kirana-ui/angular`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's `id`.
+- `ResizableSize` (`@kirana-ui/angular`): `number | `${number}` | `${number}%` | `${number}px` | `${number}rem` | `${number}em``. A panel's size. A number is hundredths of the group (`25` is a quarter), as is a string with no unit or with `%` (`"25"`, `"25%"`). A string with `px`, `rem` or `em` is a length (`"200px"`, `"10rem"`), converted against the space the panels share, and again whenever the group is resized; `em` is the group's own font size.
 - `SelectShown<Value = unknown>` (`@kirana-ui/angular`): What a select's value part shows: what is chosen, and how it is named.
     - `value: Value | null`: The chosen value; `null` while nothing is chosen, and with `multiple`.
     - `label: string | undefined`: What the part says: the chosen value's label, or with `multiple` every chosen label with ", " between; `undefined` while nothing is chosen.
@@ -3718,29 +3727,39 @@ kpResizableGroup
 Props of its root:
 
 - `orientation?: Orientation`: Whether the panels are side by side (the default) or one over the other.
+- `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's `id` (what `onLayoutChange` was told, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later whose `id` it names begins at its size too.
+- `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
 - `keyboardStep?: number`: How far an arrow key moves a handle, in hundredths of the group. Default: 10.
 - `disabled?: boolean`: Disabled: the handles cannot be dragged or moved with the keyboard.
 - `(sizesChanged): { sizes: number[]; details: ChangeDetails }`: Each panel's share as the panels are resized, with why.
+- `(layoutChanged): { layout: ResizableLayout; details: ChangeDetails }`: Each share by its panel's id as the panels are resized, with why.
 
 Each part, and its own props:
 
-- `[kpResizableGroup]` is `KpResizableGroup`. `exportAs: "kpResizableGroup"`. Its props are above.
+- `[kpResizableGroup]` is `KpResizableGroup`. `exportAs: "kpResizableGroup"`. Its controller is also its actions: `#group="kpResizableGroup"`, `group.controller.collapse(id)`. Its props are above.
 - `[kpResizablePanel]` is `KpResizablePanel`.
-    - `defaultSize?: number`: Its share to begin with, in hundredths of the group. Either every panel gives one or none does (they are then equal).
-    - `minSize?: number`: The least it can be made. Default: 0.
-    - `maxSize?: number`: The most it can be made. Default: 100.
+    - `kpId?: string`: What the group's layout, its `layoutChanged` and its actions know it by; its element's `id` too.
+    - `defaultSize?: ResizableSize`: Its size to begin with: a number is hundredths of the group; `"25%"`, `"200px"` and `"10rem"` are taken too. Either every panel gives one or none does (they are then equal). A panel whose default is a length keeps that length when the group is resized, and the others share what changed.
+    - `minSize?: ResizableSize`: The least it can be made: a number in hundredths of the group, or a length. Default: 0.
+    - `maxSize?: ResizableSize`: The most it can be made: a number in hundredths of the group, or a length. Default: 100.
+    - `collapsible?: boolean`: Whether it folds to its `collapsedSize`: dragged more than halfway from its `minSize` to there, by Enter on a handle beside it, or by the group's `collapse()`. Default: false.
+    - `collapsedSize?: ResizableSize`: Its size while folded: a number in hundredths of the group, or a length. Default: 0.
+    - `(resized): { size: number; details: ChangeDetails }`: Its share once it has changed, in hundredths of the group, with why.
 - `[kpResizableHandle]` is `KpResizableHandle`.
     - `disabled?: boolean`: Disables this handle: it cannot be dragged or moved with the keyboard.
+
+A panel's size is a number in hundredths of the group or a length (`"200px"`, `"10rem"`). Give each panel an `id` and the group speaks of the layout by id: `defaultLayout` takes back what the layout's change was told. To fold, open or resize a panel from outside, hold the group's actions: `const actions: { current: ResizableActions | null } = { current: null }`, given as `[actionsRef]="actions"` (or the group's `controller`, through `exportAs`), then `actions.current?.collapse("side")`, `expand("side")`, `resize("side", "240px")` (`ResizableActions`, under "Types").
 
 Attributes and CSS variables, by part:
 
 - group: The panels and the bars between them. A design lays it out as a flex box: `display: flex`, and `flex-direction: column` when it is vertical. A group in a panel that is a flex box itself takes `min-width: 0` and `min-height: 0`, or what it holds widens the panel.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
     - `data-disabled`: Present when it is disabled.
-- panel: One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share. Its `overflow` is the design's.
+- panel: One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share (a length not yet measured against the group, as a server draws it, is written as `flex: 0 0 <length>`). Its `overflow` is the design's, and so is how its content is laid out: the panel is a flex item of the group and draws no box of its own around what it holds, so a child that should fill it takes `flex: 1` (or the panel is given `display: grid`), and one that scrolls takes `overflow: auto`.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
+    - `data-collapsed`: Present while a collapsible panel is folded to its collapsed size.
     - `--panel-size`: The panel's share, in hundredths of the group.
-- handle: The bar between two panels: dragged, or moved with the arrows. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.
+- handle: The bar between two panels: dragged, or moved with the arrows, Home and End; Enter folds the collapsible panel beside it, or opens it again. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
     - `data-dragging`: Present while the bar is dragged.
     - `data-disabled`: Present when it is disabled.

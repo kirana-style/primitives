@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { JapaneseCalendar } from "@internationalized/date"
-import type { DateRange, FileRejection, OffsetFunction, PartEvent, TourStep } from "@kirana-ui/vue"
+import type {
+  DateRange,
+  FileRejection,
+  OffsetFunction,
+  PartEvent,
+  ResizableActions,
+  ResizableLayout,
+  TourStep,
+} from "@kirana-ui/vue"
 import {
   Calendar,
   Autocomplete,
@@ -190,6 +198,15 @@ const action = ref("none")
 const picked = ref("none")
 const code = ref("none")
 const shares = ref("25,75")
+const laidOut = ref("rs2-main:75,rs2-side:25")
+const sideSize = ref("25")
+// The group's actions, written once it is in the page: not reactive, read when a button is pressed.
+const splitActions: { current: ResizableActions | null } = { current: null }
+const showLayout = (layout: ResizableLayout) => {
+  laidOut.value = Object.entries(layout)
+    .map(([key, share]) => `${key}:${Math.round(share)}`)
+    .join(",")
+}
 const slide = ref("0")
 const toastAction = ref("")
 const drawn = ref("closed")
@@ -1403,6 +1420,48 @@ function press(event: PartEvent<MouseEvent>) {
         </Resizable.Panel>
       </Resizable.Group>
       <output data-testid="rs1-output">{{ shares }}</output>
+      <Resizable.Group
+        id="rs2"
+        class="split"
+        data-testid="rs2"
+        :default-layout="{ 'rs2-main': 75, 'rs2-side': 25 }"
+        :actions-ref="splitActions"
+        @layout-change="showLayout"
+      >
+        <Resizable.Panel id="rs2-main" class="split-panel" data-testid="rs2-main">
+          Main
+        </Resizable.Panel>
+        <Resizable.Handle aria-label="Resize the side" class="split-bar" data-testid="rs2-bar" />
+        <Resizable.Panel
+          id="rs2-side"
+          min-size="60px"
+          collapsible
+          collapsed-size="20px"
+          class="split-panel"
+          data-testid="rs2-side"
+          @resize="(size: number) => (sideSize = String(Math.round(size)))"
+        >
+          Side
+        </Resizable.Panel>
+      </Resizable.Group>
+      <div class="item">
+        <output data-testid="rs2-output">{{ laidOut }}</output>
+        <output data-testid="rs2-side-size">{{ sideSize }}</output>
+        <button
+          type="button"
+          data-testid="rs2-collapse"
+          @click="splitActions.current?.collapse('rs2-side')"
+        >
+          Fold
+        </button>
+        <button
+          type="button"
+          data-testid="rs2-resize"
+          @click="splitActions.current?.resize('rs2-side', '120px')"
+        >
+          Wider
+        </button>
+      </div>
     </section>
     <section data-fixture="pieces">
       <QrCode.Root id="qr1" :value="LINK" class="qr" data-testid="qr1">

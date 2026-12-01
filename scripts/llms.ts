@@ -1210,6 +1210,21 @@ function componentSection(
       ""
     )
   }
+  if (name === "Resizable") {
+    const held = "`const actions: { current: ResizableActions | null } = { current: null }`"
+    const given: Record<string, string> = {
+      react:
+        "`const actions = useRef<ResizableActions | null>(null)`, given as `actionsRef={actions}`",
+      vue: `${held}, given as \`:actions-ref="actions"\``,
+      svelte: `${held}, given as \`actionsRef={actions}\``,
+      solid: `${held}, given as \`actionsRef={actions}\``,
+      angular: `${held}, given as \`[actionsRef]="actions"\` (or the group's \`controller\`, through \`exportAs\`)`,
+    }
+    out.push(
+      `A panel's size is a number in hundredths of the group or a length (\`"200px"\`, \`"10rem"\`). Give each panel an \`id\` and the group speaks of the layout by id: \`defaultLayout\` takes back what the layout's change was told. To fold, open or resize a panel from outside, hold the group's actions: ${given[adapter] ?? given.react!}, then \`actions.current?.collapse("side")\`, \`expand("side")\`, \`resize("side", "240px")\` (\`ResizableActions\`, under "Types").`,
+      ""
+    )
+  }
   if (described.length > 0) {
     out.push("Attributes and CSS variables, by part:", "")
     for (const [part, each] of described)

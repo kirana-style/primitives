@@ -1,6 +1,13 @@
 <script lang="ts">
   import { JapaneseCalendar } from "@internationalized/date"
-  import type { DateRange, FileRejection, OffsetFunction, PartEvent } from "@kirana-ui/svelte"
+  import type {
+    DateRange,
+    FileRejection,
+    OffsetFunction,
+    PartEvent,
+    ResizableActions,
+    ResizableLayout,
+  } from "@kirana-ui/svelte"
 
   import Mark from "./Mark.svelte"
   import Tag from "./Tag.svelte"
@@ -213,6 +220,15 @@
   let picked = $state("none")
   let code = $state("none")
   let shares = $state("25,75")
+  let laidOut = $state("rs2-main:75,rs2-side:25")
+  let sideSize = $state("25")
+  // The group's actions, written once it is in the page: read when a button is pressed.
+  const splitActions: { current: ResizableActions | null } = { current: null }
+  const showLayout = (layout: ResizableLayout) => {
+    laidOut = Object.entries(layout)
+      .map(([key, share]) => `${key}:${Math.round(share)}`)
+      .join(",")
+  }
   let slide = $state("0")
   let toastAction = $state("")
   let drawn = $state("closed")
@@ -1460,6 +1476,46 @@
       </Resizable.Panel>
     </Resizable.Group>
     <output data-testid="rs1-output">{shares}</output>
+    <Resizable.Group
+      id="rs2"
+      class="split"
+      data-testid="rs2"
+      defaultLayout={{ "rs2-main": 75, "rs2-side": 25 }}
+      actionsRef={splitActions}
+      onLayoutChange={showLayout}
+    >
+      <Resizable.Panel id="rs2-main" class="split-panel" data-testid="rs2-main">Main</Resizable.Panel>
+      <Resizable.Handle aria-label="Resize the side" class="split-bar" data-testid="rs2-bar" />
+      <Resizable.Panel
+        id="rs2-side"
+        minSize="60px"
+        collapsible
+        collapsedSize="20px"
+        onResize={(size: number) => (sideSize = String(Math.round(size)))}
+        class="split-panel"
+        data-testid="rs2-side"
+      >
+        Side
+      </Resizable.Panel>
+    </Resizable.Group>
+    <div class="item">
+      <output data-testid="rs2-output">{laidOut}</output>
+      <output data-testid="rs2-side-size">{sideSize}</output>
+      <button
+        type="button"
+        data-testid="rs2-collapse"
+        onclick={() => splitActions.current?.collapse("rs2-side")}
+      >
+        Fold
+      </button>
+      <button
+        type="button"
+        data-testid="rs2-resize"
+        onclick={() => splitActions.current?.resize("rs2-side", "120px")}
+      >
+        Wider
+      </button>
+    </div>
   </section>
   <section data-fixture="pieces">
     <QrCode.Root id="qr1" value="https://kirana.style" class="qr" data-testid="qr1">

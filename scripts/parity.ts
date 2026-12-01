@@ -381,6 +381,10 @@ const PROPS: Record<string, PropIdiom> = {
         "onFilesReject",
         "an output is named for what happened: `filesRejected`",
       ],
+      "Resizable.Panel.onResized": [
+        "onResize",
+        "an output is named for what happened, and a `(resize)` would read as the element's own event: `resized`",
+      ],
       "Avatar.Fallback.kpAvatarFallback": [
         "delay",
         'the directive\'s own value is its options: `*kpAvatarFallback="{ delay: 600 }"`',

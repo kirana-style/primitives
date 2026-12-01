@@ -157,6 +157,15 @@ The named types the props below mention, each with the entry of this package it 
     - `get(): T`: The value, tracked by the computed or effect that reads it.
     - `peek(): T`: The value, untracked.
     - `subscribe(listener: () => void): () => void`: Calls `listener` after each change (not at once). Returns the unsubscribe.
+- `ResizableActions` (`@kirana-ui/react`): What a caller can do to the panels from outside, by a panel's `id`: handed over through the group's `actionsRef`, and on the controller itself.
+    - `collapse(id: string): void`: Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours.
+    - `expand(id: string): void`: Opens a folded panel to the size it had before, or to its `minSize`.
+    - `resize(id: string, size: ResizableSize): void`: Gives a panel a size, within its `minSize` and `maxSize`, taken from its neighbours.
+    - `isCollapsed(id: string): boolean`: Whether a collapsible panel is folded.
+    - `getLayout(): ResizableLayout`: Each panel's share by its `id`; a panel with no `id` is left out.
+    - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names their shares; the others keep theirs, all made to sum to 100.
+- `ResizableLayout` (`@kirana-ui/react`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's `id`.
+- `ResizableSize` (`@kirana-ui/react`): `number | `${number}` | `${number}%` | `${number}px` | `${number}rem` | `${number}em``. A panel's size. A number is hundredths of the group (`25` is a quarter), as is a string with no unit or with `%` (`"25"`, `"25%"`). A string with `px`, `rem` or `em` is a length (`"200px"`, `"10rem"`), converted against the space the panels share, and again whenever the group is resized; `em` is the group's own font size.
 - `Side` (`@kirana-ui/react`): `PhysicalSide | "inline-start" | "inline-end"`. The side of its anchor a popup is on. `inline-start` and `inline-end` turn with the reading direction: `inline-end` is the right in English and the left in Arabic.
 - `SliderChangeDetails` (`@kirana-ui/react`): A slider's change details: the details of any change, and which thumb moved.
     - `index: number`: The thumb that moved.
@@ -491,7 +500,7 @@ Its other types:
 - These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onAtBottomChange`, `onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormSubmit`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPressedChange`, `onSelect`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange`, `onValueCommitted`, `onValueComplete` and `onVisibleChange`). A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
+- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onAtBottomChange`, `onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormSubmit`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPressedChange`, `onResize`, `onSelect`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange`, `onValueCommitted`, `onValueComplete` and `onVisibleChange`). A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
@@ -3681,6 +3690,9 @@ Props of its root:
 
 - `orientation?: Orientation`: Whether the panels are side by side (the default) or one over the other.
 - `onSizesChange?: (sizes: number[], details: ChangeDetails) => void`: Heard as the panels are resized: each panel's share, in the page's order, summing to 100.
+- `onLayoutChange?: (layout: ResizableLayout, details: ChangeDetails) => void`: Heard as the panels are resized, after `onSizesChange`: each share by its panel's `id`, as `defaultLayout` takes it back. A panel with no `id` is left out.
+- `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's `id` (what `onLayoutChange` was told, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later whose `id` it names begins at its size too.
+- `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
 - `keyboardStep?: number`: How far an arrow key moves a handle, in hundredths of the group. Default: 10.
 - `disabled?: boolean`: Disabled: the handles cannot be dragged or moved with the keyboard.
 
@@ -3688,21 +3700,28 @@ Each part, and its own props:
 
 - `<Resizable.Group>` draws a `<div>`. Its props are above.
 - `<Resizable.Panel>` draws a `<div>`.
-    - `defaultSize?: number`: Its share to begin with, in hundredths of the group. Either every panel gives one or none does (they are then equal).
-    - `minSize?: number`: The least it can be made. Default: 0.
-    - `maxSize?: number`: The most it can be made. Default: 100.
+    - `id?: string`: What the group's `defaultLayout`, `onLayoutChange` and actions know it by. Written as the element's `id` too.
+    - `defaultSize?: ResizableSize`: Its size to begin with: a number is hundredths of the group; `"25%"`, `"200px"` and `"10rem"` are taken too. Either every panel gives one or none does (they are then equal). A panel whose default is a length keeps that length when the group is resized, and the others share what changed.
+    - `minSize?: ResizableSize`: The least it can be made: a number in hundredths of the group, or a length. Default: 0.
+    - `maxSize?: ResizableSize`: The most it can be made: a number in hundredths of the group, or a length. Default: 100.
+    - `collapsible?: boolean`: Whether it folds to its `collapsedSize`: dragged more than halfway from its `minSize` to there, by Enter on a handle beside it, or by the group's `collapse()`. Default: false.
+    - `collapsedSize?: ResizableSize`: Its size while folded: a number in hundredths of the group, or a length. Default: 0.
+    - `onResize?: (size: number, details: ChangeDetails) => void`: Heard once its share has changed, in hundredths of the group.
 - `<Resizable.Handle>` draws a `<div>`.
     - `disabled?: boolean`: Disables this handle: it cannot be dragged or moved with the keyboard.
+
+A panel's size is a number in hundredths of the group or a length (`"200px"`, `"10rem"`). Give each panel an `id` and the group speaks of the layout by id: `defaultLayout` takes back what the layout's change was told. To fold, open or resize a panel from outside, hold the group's actions: `const actions = useRef<ResizableActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.collapse("side")`, `expand("side")`, `resize("side", "240px")` (`ResizableActions`, under "Types").
 
 Attributes and CSS variables, by part:
 
 - group: The panels and the bars between them. A design lays it out as a flex box: `display: flex`, and `flex-direction: column` when it is vertical. A group in a panel that is a flex box itself takes `min-width: 0` and `min-height: 0`, or what it holds widens the panel.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
     - `data-disabled`: Present when it is disabled.
-- panel: One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share. Its `overflow` is the design's.
+- panel: One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share (a length not yet measured against the group, as a server draws it, is written as `flex: 0 0 <length>`). Its `overflow` is the design's, and so is how its content is laid out: the panel is a flex item of the group and draws no box of its own around what it holds, so a child that should fill it takes `flex: 1` (or the panel is given `display: grid`), and one that scrolls takes `overflow: auto`.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
+    - `data-collapsed`: Present while a collapsible panel is folded to its collapsed size.
     - `--panel-size`: The panel's share, in hundredths of the group.
-- handle: The bar between two panels: dragged, or moved with the arrows. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.
+- handle: The bar between two panels: dragged, or moved with the arrows, Home and End; Enter folds the collapsible panel beside it, or opens it again. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
     - `data-dragging`: Present while the bar is dragged.
     - `data-disabled`: Present when it is disabled.

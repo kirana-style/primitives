@@ -3230,7 +3230,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/resizable"
 ```
 
-`<kui-resizable>`: `<kui-resizable>` around `kui-part="group"`, its `panel`s (`kui-default-size`, `kui-min-size`, `kui-max-size`, in shares of a hundred) and a `handle` between two (`kui-disabled`). `orientation`, `keyboard-step`, `disabled`; it tells `sizes-change`.
+`<kui-resizable>`: `<kui-resizable>` around `kui-part="group"`, its `panel`s (`kui-id`, `kui-default-size`, `kui-min-size`, `kui-max-size`, `kui-collapsed-size` as numbers in shares of a hundred or as lengths, `200px`, and `kui-collapsible`; each tells `panel-resize` on its own element) and a `handle` between two (`kui-disabled`). `orientation`, `keyboard-step`, `disabled`; the properties `defaultLayout` and `actionsRef`; it tells `sizes-change` and `layout-change`. Its `controller` has the actions: `collapse(id)`, `expand(id)`, `resize(id, size)`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3238,14 +3238,20 @@ Attributes of the element (each also a property, in camel case):
 - `keyboard-step` (number): How far an arrow key moves a handle, in hundredths of the group. Default: 10.
 - `disabled` (boolean): Disabled: the handles cannot be dragged or moved with the keyboard.
 
+Properties only:
+
+- `defaultLayout`: The panels' sizes to begin with, by each panel's `id` (what `onLayoutChange` was told, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later whose `id` it names begins at its size too.
+- `actionsRef`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
+
 Events:
 
 - `sizes-change`: `event.detail.sizes`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `layout-change`: `event.detail.layout`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `group`
-- `panel`
+- `panel`: `kui-collapsible`, `kui-id`
 - `handle`: `kui-disabled`
 
 Anatomy:
@@ -3262,10 +3268,11 @@ Attributes and CSS variables, by part:
 - group: The panels and the bars between them. A design lays it out as a flex box: `display: flex`, and `flex-direction: column` when it is vertical. A group in a panel that is a flex box itself takes `min-width: 0` and `min-height: 0`, or what it holds widens the panel.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
     - `data-disabled`: Present when it is disabled.
-- panel: One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share. Its `overflow` is the design's.
+- panel: One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share (a length not yet measured against the group, as a server draws it, is written as `flex: 0 0 <length>`). Its `overflow` is the design's, and so is how its content is laid out: the panel is a flex item of the group and draws no box of its own around what it holds, so a child that should fill it takes `flex: 1` (or the panel is given `display: grid`), and one that scrolls takes `overflow: auto`.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
+    - `data-collapsed`: Present while a collapsible panel is folded to its collapsed size.
     - `--panel-size`: The panel's share, in hundredths of the group.
-- handle: The bar between two panels: dragged, or moved with the arrows. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.
+- handle: The bar between two panels: dragged, or moved with the arrows, Home and End; Enter folds the collapsible panel beside it, or opens it again. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
     - `data-dragging`: Present while the bar is dragged.
     - `data-disabled`: Present when it is disabled.

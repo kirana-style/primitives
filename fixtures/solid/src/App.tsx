@@ -63,7 +63,13 @@ import {
   Toolbar,
   Tooltip,
 } from "@kirana-ui/solid"
-import type { DateRange, FileRejection, OffsetFunction } from "@kirana-ui/solid"
+import type {
+  DateRange,
+  FileRejection,
+  OffsetFunction,
+  ResizableActions,
+  ResizableLayout,
+} from "@kirana-ui/solid"
 import { Primitive, mergeProps } from "@kirana-ui/solid/primitive"
 import type { PrimitiveProps } from "@kirana-ui/solid/primitive"
 import { For, Show, createSignal } from "solid-js"
@@ -204,6 +210,10 @@ export function App() {
   const [picked, setPicked] = createSignal("none")
   const [code, setCode] = createSignal("none")
   const [shares, setShares] = createSignal("25,75")
+  const [laidOut, setLaidOut] = createSignal("rs2-main:75,rs2-side:25")
+  const [sideSize, setSideSize] = createSignal("25")
+  // The group's actions, written once it is in the page: read when a button is pressed.
+  const splitActions: { current: ResizableActions | null } = { current: null }
   const [slide, setSlide] = createSignal("0")
   const [toastAction, setToastAction] = createSignal("")
   const [drawn, setDrawn] = createSignal("closed")
@@ -1679,6 +1689,54 @@ export function App() {
           </Resizable.Panel>
         </Resizable.Group>
         <output data-testid="rs1-output">{shares()}</output>
+        <Resizable.Group
+          id="rs2"
+          class="split"
+          data-testid="rs2"
+          defaultLayout={{ "rs2-main": 75, "rs2-side": 25 }}
+          actionsRef={splitActions}
+          onLayoutChange={(layout: ResizableLayout) =>
+            setLaidOut(
+              Object.entries(layout)
+                .map(([key, share]) => `${key}:${Math.round(share)}`)
+                .join(",")
+            )
+          }
+        >
+          <Resizable.Panel id="rs2-main" class="split-panel" data-testid="rs2-main">
+            Main
+          </Resizable.Panel>
+          <Resizable.Handle aria-label="Resize the side" class="split-bar" data-testid="rs2-bar" />
+          <Resizable.Panel
+            id="rs2-side"
+            minSize="60px"
+            collapsible
+            collapsedSize="20px"
+            onResize={(size: number) => setSideSize(String(Math.round(size)))}
+            class="split-panel"
+            data-testid="rs2-side"
+          >
+            Side
+          </Resizable.Panel>
+        </Resizable.Group>
+        <div class="item">
+          <output data-testid="rs2-output">{laidOut()}</output>
+          <output data-testid="rs2-side-size">{sideSize()}</output>
+          <button
+            type="button"
+            data-testid="rs2-collapse"
+            onClick={() => splitActions.current?.collapse("rs2-side")}
+          >
+            Fold
+          </button>
+          <button
+            type="button"
+            data-testid="rs2-resize"
+            onClick={() => splitActions.current?.resize("rs2-side", "120px")}
+          >
+            Wider
+          </button>
+        </div>
       </section>
       <section data-fixture="pieces">
         <QrCode.Root id="qr1" value="https://kirana.style" class="qr" data-testid="qr1">

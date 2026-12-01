@@ -33,6 +33,9 @@ export type GroupProps = PartComponentProps<
 function Group({
   orientation,
   onSizesChange,
+  onLayoutChange,
+  defaultLayout,
+  actionsRef,
   keyboardStep,
   disabled,
   id,
@@ -41,7 +44,16 @@ function Group({
   const direction = useContext(DirectionContext) ?? undefined
   const controller = useController<ResizableProps, Controller>(
     within(createResizable, { direction }),
-    { orientation, onSizesChange, keyboardStep, disabled, id }
+    {
+      orientation,
+      onSizesChange,
+      onLayoutChange,
+      defaultLayout,
+      actionsRef,
+      keyboardStep,
+      disabled,
+      id,
+    }
   )
   return (
     <Context.Provider value={controller}>{usePart(controller.group, "div", rest)}</Context.Provider>
@@ -50,9 +62,26 @@ function Group({
 
 export type PanelProps = PartComponentProps<"div", StateOf<Parts["panel"]>, ResizablePanelOptions>
 
-function Panel({ defaultSize, minSize, maxSize, ...props }: PanelProps): ReactElement {
+function Panel({
+  id,
+  defaultSize,
+  minSize,
+  maxSize,
+  collapsible,
+  collapsedSize,
+  onResize,
+  ...props
+}: PanelProps): ReactElement {
   const controller = useResizable("Panel")
-  const options = useOptions({ defaultSize, minSize, maxSize })
+  const options = useOptions({
+    id,
+    defaultSize,
+    minSize,
+    maxSize,
+    collapsible,
+    collapsedSize,
+    onResize,
+  })
   const part = useMemo(() => controller.panel(() => defined(options.get())), [controller, options])
   return usePart(part, "div", props)
 }

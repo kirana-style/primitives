@@ -1,7 +1,12 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation, StateOf } from "@kirana-ui/core"
 import { createResizable } from "@kirana-ui/core/resizable"
-import type { Resizable as Controller } from "@kirana-ui/core/resizable"
+import type {
+  Resizable as Controller,
+  ResizableActions,
+  ResizableLayout,
+  ResizableSize,
+} from "@kirana-ui/core/resizable"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
@@ -26,6 +31,9 @@ export type GroupProps = PartComponentProps<
   {
     orientation?: Orientation
     onSizesChange?: (sizes: number[], details: ChangeDetails) => void
+    onLayoutChange?: (layout: ResizableLayout, details: ChangeDetails) => void
+    defaultLayout?: Readonly<Record<string, ResizableSize>>
+    actionsRef?: { current: ResizableActions | null }
     keyboardStep?: number
     disabled?: boolean
     id?: string
@@ -36,6 +44,9 @@ function Group(props: GroupProps): JSX.Element {
   const [local, rest] = split(props, [
     "orientation",
     "onSizesChange",
+    "onLayoutChange",
+    "defaultLayout",
+    "actionsRef",
     "keyboardStep",
     "disabled",
     "id",
@@ -47,8 +58,12 @@ function Group(props: GroupProps): JSX.Element {
     orientation: local.orientation,
     keyboardStep: local.keyboardStep,
     disabled: local.disabled,
+    defaultLayout: local.defaultLayout,
+    actionsRef: local.actionsRef,
     onSizesChange: (sizes: number[], details: ChangeDetails) =>
       local.onSizesChange?.(sizes, details),
+    onLayoutChange: (layout: ResizableLayout, details: ChangeDetails) =>
+      local.onLayoutChange?.(layout, details),
   }))
   return (
     <Context value={made}>
@@ -60,12 +75,36 @@ function Group(props: GroupProps): JSX.Element {
 export type PanelProps = PartComponentProps<
   "div",
   StateOf<Parts["panel"]>,
-  { defaultSize?: number; minSize?: number; maxSize?: number }
+  {
+    id?: string
+    defaultSize?: ResizableSize
+    minSize?: ResizableSize
+    maxSize?: ResizableSize
+    collapsible?: boolean
+    collapsedSize?: ResizableSize
+    onResize?: (size: number, details: ChangeDetails) => void
+  }
 >
 
 function Panel(props: PanelProps): JSX.Element {
-  const [local, rest] = split(props, ["defaultSize", "minSize", "maxSize"])
-  const options = toSignal(() => ({ ...local }))
+  const [local, rest] = split(props, [
+    "id",
+    "defaultSize",
+    "minSize",
+    "maxSize",
+    "collapsible",
+    "collapsedSize",
+    "onResize",
+  ])
+  const options = toSignal(() => ({
+    id: local.id,
+    defaultSize: local.defaultSize,
+    minSize: local.minSize,
+    maxSize: local.maxSize,
+    collapsible: local.collapsible,
+    collapsedSize: local.collapsedSize,
+    onResize: (size: number, details: ChangeDetails) => local.onResize?.(size, details),
+  }))
   const part = useResizable().panel(() => defined(options.get()))
   return <Part of={part} tag="div" {...rest} />
 }

@@ -1,5 +1,11 @@
 import { JapaneseCalendar } from "@internationalized/date"
-import type { FileRejection, DateRange, OffsetFunction } from "@kirana-ui/react"
+import type {
+  FileRejection,
+  DateRange,
+  OffsetFunction,
+  ResizableActions,
+  ResizableLayout,
+} from "@kirana-ui/react"
 import {
   Calendar,
   Autocomplete,
@@ -231,6 +237,9 @@ export function App() {
   const [picked, setPicked] = useState("none")
   const [code, setCode] = useState("none")
   const [shares, setShares] = useState("25,75")
+  const [laidOut, setLaidOut] = useState("rs2-main:75,rs2-side:25")
+  const [sideSize, setSideSize] = useState("25")
+  const splitActions = useRef<ResizableActions | null>(null)
   const [slide, setSlide] = useState("0")
   const [toastAction, setToastAction] = useState("")
   const [drawn, setDrawn] = useState("closed")
@@ -1679,6 +1688,58 @@ export function App() {
           </Resizable.Panel>
         </Resizable.Group>
         <output data-testid="rs1-output">{shares}</output>
+        <Resizable.Group
+          id="rs2"
+          className="split"
+          data-testid="rs2"
+          defaultLayout={{ "rs2-main": 75, "rs2-side": 25 }}
+          actionsRef={splitActions}
+          onLayoutChange={(layout: ResizableLayout) =>
+            setLaidOut(
+              Object.entries(layout)
+                .map(([key, share]) => `${key}:${Math.round(share)}`)
+                .join(",")
+            )
+          }
+        >
+          <Resizable.Panel id="rs2-main" className="split-panel" data-testid="rs2-main">
+            Main
+          </Resizable.Panel>
+          <Resizable.Handle
+            aria-label="Resize the side"
+            className="split-bar"
+            data-testid="rs2-bar"
+          />
+          <Resizable.Panel
+            id="rs2-side"
+            minSize="60px"
+            collapsible
+            collapsedSize="20px"
+            onResize={(size: number) => setSideSize(String(Math.round(size)))}
+            className="split-panel"
+            data-testid="rs2-side"
+          >
+            Side
+          </Resizable.Panel>
+        </Resizable.Group>
+        <div className="item">
+          <output data-testid="rs2-output">{laidOut}</output>
+          <output data-testid="rs2-side-size">{sideSize}</output>
+          <button
+            type="button"
+            data-testid="rs2-collapse"
+            onClick={() => splitActions.current?.collapse("rs2-side")}
+          >
+            Fold
+          </button>
+          <button
+            type="button"
+            data-testid="rs2-resize"
+            onClick={() => splitActions.current?.resize("rs2-side", "120px")}
+          >
+            Wider
+          </button>
+        </div>
       </section>
       <section data-fixture="pieces">
         <QrCode.Root id="qr1" value="https://kirana.style" className="qr" data-testid="qr1">

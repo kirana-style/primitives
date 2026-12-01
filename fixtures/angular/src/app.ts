@@ -323,7 +323,14 @@ import {
   KpTooltipPositioner,
   KpTooltipTrigger,
 } from "@kirana-ui/angular"
-import type { DateRange, FileRejection, OffsetFunction, TourStep } from "@kirana-ui/angular"
+import type {
+  DateRange,
+  FileRejection,
+  OffsetFunction,
+  ResizableActions,
+  ResizableLayout,
+  TourStep,
+} from "@kirana-ui/angular"
 
 import {
   KuiCode,
@@ -2002,6 +2009,55 @@ const TOUR: PageStep[] = [
           <div kpResizablePanel [defaultSize]="75" class="split-panel" data-testid="rs1-b">B</div>
         </div>
         <output data-testid="rs1-output">{{ shares() }}</output>
+        <div
+          kpResizableGroup
+          [kpId]="'rs2'"
+          class="split"
+          data-testid="rs2"
+          [defaultLayout]="{ 'rs2-main': 75, 'rs2-side': 25 }"
+          [actionsRef]="splitActions"
+          (layoutChanged)="laidOut.set(showLayout($event.layout))"
+        >
+          <div kpResizablePanel [kpId]="'rs2-main'" class="split-panel" data-testid="rs2-main">
+            Main
+          </div>
+          <div
+            kpResizableHandle
+            aria-label="Resize the side"
+            class="split-bar"
+            data-testid="rs2-bar"
+          ></div>
+          <div
+            kpResizablePanel
+            [kpId]="'rs2-side'"
+            [minSize]="'60px'"
+            [collapsible]="true"
+            [collapsedSize]="'20px'"
+            (resized)="sideSize.set(roundedOne($event.size))"
+            class="split-panel"
+            data-testid="rs2-side"
+          >
+            Side
+          </div>
+        </div>
+        <div class="item">
+          <output data-testid="rs2-output">{{ laidOut() }}</output>
+          <output data-testid="rs2-side-size">{{ sideSize() }}</output>
+          <button
+            type="button"
+            data-testid="rs2-collapse"
+            (click)="splitActions.current?.collapse('rs2-side')"
+          >
+            Fold
+          </button>
+          <button
+            type="button"
+            data-testid="rs2-resize"
+            (click)="splitActions.current?.resize('rs2-side', '120px')"
+          >
+            Wider
+          </button>
+        </div>
       </section>
       <section data-fixture="pieces">
         <div kpQrCode [kpId]="'qr1'" [value]="'https://kirana.style'" class="qr" data-testid="qr1">
@@ -3978,6 +4034,15 @@ export class App {
     })
   }
   protected readonly rounded = (sizes: number[]) => sizes.map(Math.round).join(",")
+  protected readonly laidOut = signal("rs2-main:75,rs2-side:25")
+  protected readonly sideSize = signal("25")
+  protected readonly roundedOne = (size: number) => String(Math.round(size))
+  /** The group's actions, written once it is in the page: read when a button is pressed. */
+  protected readonly splitActions: { current: ResizableActions | null } = { current: null }
+  protected readonly showLayout = (layout: ResizableLayout) =>
+    Object.entries(layout)
+      .map(([key, share]) => `${key}:${Math.round(share)}`)
+      .join(",")
   protected readonly align = signal(["left"])
   protected readonly tall = signal(false)
   protected readonly rowLoaded = signal(false)

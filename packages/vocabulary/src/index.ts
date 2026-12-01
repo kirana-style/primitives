@@ -10139,7 +10139,7 @@ export const vocabulary = {
           "repeated": false
         },
         "panel": {
-          "description": "One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share. Its `overflow` is the design's.",
+          "description": "One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share (a length not yet measured against the group, as a server draws it, is written as `flex: 0 0 <length>`). Its `overflow` is the design's, and so is how its content is laid out: the panel is a flex item of the group and draws no box of its own around what it holds, so a child that should fill it takes `flex: 1` (or the panel is given `display: grid`), and one that scrolls takes `overflow: auto`.",
           "states": {
             "orientation": {
               "attribute": "data-orientation",
@@ -10148,6 +10148,11 @@ export const vocabulary = {
                 "horizontal": "[data-orientation=\"horizontal\"]",
                 "vertical": "[data-orientation=\"vertical\"]"
               }
+            },
+            "collapsed": {
+              "attribute": "data-collapsed",
+              "description": "Present while a collapsible panel is folded to its collapsed size.",
+              "selector": "[data-collapsed]"
             }
           },
           "exclusive": [],
@@ -10161,7 +10166,7 @@ export const vocabulary = {
           "repeated": true
         },
         "handle": {
-          "description": "The bar between two panels: dragged, or moved with the arrows. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.",
+          "description": "The bar between two panels: dragged, or moved with the arrows, Home and End; Enter folds the collapsible panel beside it, or opens it again. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.",
           "states": {
             "orientation": {
               "attribute": "data-orientation",

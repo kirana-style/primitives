@@ -324,6 +324,8 @@ import {
   KpTooltipTrigger,
 } from "@kirana-ui/angular"
 import type {
+  CarouselActions,
+  CarouselState,
   DateRange,
   FileRejection,
   OffsetFunction,
@@ -2107,6 +2109,34 @@ const TOUR: PageStep[] = [
           ></button>
         </div>
         <output data-testid="cr1-output">{{ slide() }}</output>
+        <button
+          type="button"
+          data-testid="cr2-play"
+          (click)="told.set(true); turning.set(!turning())"
+        >
+          {{ turning() ? "Pause" : "Play" }}
+        </button>
+        <button type="button" data-testid="cr2-first" (click)="turnings.current?.goTo(0)">
+          First
+        </button>
+        <div
+          kpCarousel
+          #cr2="kpCarousel"
+          [kpId]="'cr2'"
+          aria-label="Turning"
+          class="carousel"
+          data-testid="cr2"
+          [autoplay]="300"
+          [(playing)]="turning"
+          [actionsRef]="turnings"
+        >
+          <div kpCarouselViewport class="carousel-view" data-testid="cr2-view">
+            <div kpCarouselItem [index]="0" class="carousel-item" data-testid="cr2-0">One</div>
+            <div kpCarouselItem [index]="1" class="carousel-item" data-testid="cr2-1">Two</div>
+            <div kpCarouselItem [index]="2" class="carousel-item" data-testid="cr2-2">Three</div>
+          </div>
+          <output data-testid="cr2-state">{{ turned(cr2.state()) }}</output>
+        </div>
       </section>
       <section data-fixture="toast">
         <button
@@ -3969,6 +3999,15 @@ export class App {
   protected readonly code = signal("none")
   protected readonly shares = signal("25,75")
   protected readonly slide = signal("0")
+  protected readonly turning = signal(false)
+  protected readonly told = signal(false)
+  protected readonly turnings: { current: CarouselActions | null } = { current: null }
+  /** What the turning carousel says of itself, once it has been played. */
+  protected turned(state: CarouselState): string {
+    if (!this.told()) return ""
+    const last = state.atEnd ? ", the last" : ""
+    return `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
+  }
   protected readonly toastAction = signal("")
   protected readonly drawn = signal("closed")
   protected readonly born = signal("none")

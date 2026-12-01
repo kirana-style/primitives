@@ -4,7 +4,7 @@ import { effect } from "@kirana-ui/core"
 import type { Field } from "@kirana-ui/core/field"
 import type { Tour } from "@kirana-ui/core/tour"
 import "@kirana-ui/web"
-import type { Placed } from "@kirana-ui/web"
+import type { CarouselActions, Placed } from "@kirana-ui/web"
 import { toasterOf } from "@kirana-ui/web/toast"
 
 // What the other fixtures keep in their framework's state: here, a few listeners.
@@ -280,6 +280,33 @@ document.querySelectorAll("kui-form")[1]!.addEventListener("form-submit", (event
 
 element("kui-carousel", "cr1").addEventListener("index-change", (event) => {
   find("cr1-output").textContent = String((event as CustomEvent<{ index: number }>).detail.index)
+})
+// The turning carousel: played and paused by a button outside it, and what it says of
+// itself read from its controller's state once it has been played.
+const turning = document.querySelector<HTMLElementTagNameMap["kui-carousel"]>(
+  'kui-carousel[kui-id="cr2"]'
+)!
+let told = false
+const turned = () => {
+  const state = turning.controller?.state.peek()
+  if (!state) return
+  find("cr2-play").textContent = state.playing ? "Pause" : "Play"
+  const last = state.atEnd ? ", the last" : ""
+  find("cr2-state").textContent = told
+    ? `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
+    : ""
+}
+find("cr2-play").addEventListener("click", () => {
+  told = true
+  turning.playing = !turning.playing
+  turned()
+})
+const turnings: { current: CarouselActions | null } = { current: null }
+turning.actionsRef = turnings
+find("cr2-first").addEventListener("click", () => turnings.current?.goTo(0))
+void customElements.whenDefined("kui-carousel").then(() => {
+  turning.controller?.state.subscribe(turned)
+  turned()
 })
 element("kui-drawer", "dw1").addEventListener("open-change", (event) => {
   const { open, details } = (event as CustomEvent<{ open: boolean; details: { reason: string } }>)

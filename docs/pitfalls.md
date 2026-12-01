@@ -868,6 +868,18 @@ note. Three places hold them:
   design's `scroll-behavior` and `scroll-snap`) and reads where it came to rest; nothing is
   transformed. Where a scroll ends is read after it has been still a moment, and a test
   waits for that, never for a fixed time.
+- **A box that snaps snaps every scroll a script makes.** A drag that set `scrollLeft` at each
+  move was put back on the slide it started from each time, and turning the snapping back on
+  while the view lay between two slides sent it to the slide it last rested on, not the
+  nearest. A mouse drag holds the snapping off (`scroll-snap-type: none` on the view's
+  `style`), scrolls to the slide it comes to rest on, and gives the snapping back only once the
+  view is still there (`tests/core/carousel.test.ts`, "follows the pointer, and comes to rest
+  on the slide nearest").
+- **A carousel's time is held, never restarted, by what pauses it.** The pointer over it,
+  focus inside it, a hidden page and reduced motion each hold the time it had left, as a
+  toast's does, asked of each pointer move and focus change rather than of an enter and a
+  leave; a slide reached, by any means, has the whole delay (`tests/core/carousel.test.ts`, "a
+  carousel that plays by itself").
 - **A QR encoder is checked against another, module for module**, once, across every
   version's edge and every correction level (192 cases); the tests keep known answers from
   that check, so no decoder ships as a dependency.

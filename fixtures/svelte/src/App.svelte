@@ -1,6 +1,7 @@
 <script lang="ts">
   import { JapaneseCalendar } from "@internationalized/date"
   import type {
+    CarouselActions,
     DateRange,
     FileRejection,
     OffsetFunction,
@@ -230,6 +231,9 @@
       .join(",")
   }
   let slide = $state("0")
+  let turning = $state(false)
+  let told = $state(false)
+  const turnings: { current: CarouselActions | null } = { current: null }
   let toastAction = $state("")
   let drawn = $state("closed")
   let born = $state("none")
@@ -1543,6 +1547,43 @@
       <Carousel.Indicator index={2} aria-label="Slide 3" data-testid="cr1-dot-2" />
     </Carousel.Root>
     <output data-testid="cr1-output">{slide}</output>
+    <button
+      type="button"
+      data-testid="cr2-play"
+      onclick={() => {
+        told = true
+        turning = !turning
+      }}
+    >
+      {turning ? "Pause" : "Play"}
+    </button>
+    <button type="button" data-testid="cr2-first" onclick={() => turnings.current?.goTo(0)}>
+      First
+    </button>
+    <Carousel.Root
+      id="cr2"
+      bind:playing={turning}
+      aria-label="Turning"
+      class="carousel"
+      data-testid="cr2"
+      autoplay={300}
+      actionsRef={turnings}
+    >
+      {#snippet child({ props, state })}
+        <div {...props}>
+          <Carousel.Viewport class="carousel-view" data-testid="cr2-view">
+            <Carousel.Item index={0} class="carousel-item" data-testid="cr2-0">One</Carousel.Item>
+            <Carousel.Item index={1} class="carousel-item" data-testid="cr2-1">Two</Carousel.Item>
+            <Carousel.Item index={2} class="carousel-item" data-testid="cr2-2">Three</Carousel.Item>
+          </Carousel.Viewport>
+          <output data-testid="cr2-state"
+            >{told
+              ? `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
+              : ""}</output
+          >
+        </div>
+      {/snippet}
+    </Carousel.Root>
   </section>
   <section data-fixture="toast">
     <button

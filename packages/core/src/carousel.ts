@@ -1,11 +1,24 @@
 import { bindable } from "./bindable.ts"
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
-import { details, flag } from "./part.ts"
+import { details, flag, sameProps } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
-import { computed, effect, signal } from "./reactivity.ts"
+import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
+import { clearGeometry, setGeometry } from "./services/geometry.ts"
 import type { Orientation } from "./services/roving.ts"
+
+/** How a carousel plays by itself, when more than a delay is said. */
+export interface CarouselAutoplay {
+  /** How long each slide stays before the next, in milliseconds. Default `4000`. */
+  delay?: number | undefined
+  /**
+   * Whether a move of the person's own (a drag, a scroll, a key, Previous, Next or a slide's
+   * button) stops it: `playing` then becomes `false`. Default `false`: it goes on from the slide
+   * moved to.
+   */
+  stopOnInteraction?: boolean | undefined
+}
 
 export interface CarouselProps {
   id: string
@@ -22,13 +35,98 @@ export interface CarouselProps {
   orientation?: Orientation | undefined
   /** Whether going on from the last slide comes round to the first. */
   loop?: boolean | undefined
+  /**
+   * Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in
+   * milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer
+   * is over the carousel, while focus is inside it, while the page is hidden, and always under
+   * `prefers-reduced-motion: reduce`; it takes up the time it had left when that ends. Each
+   * slide reached, however, has the whole delay. Without `loop` it stops at the last slide
+   * (`playing` becomes `false`); with it, it comes round to the first.
+   */
+  autoplay?: boolean | number | CarouselAutoplay | undefined
+  /** Whether it plays, with `autoplay`: the caller stops and restarts it by changing it. */
+  playing?: boolean | undefined
+  /** Whether it plays to begin with, when the caller does not hold `playing`. Default `true`. Read once. */
+  defaultPlaying?: boolean | undefined
+  /**
+   * Heard as it stops or starts playing: at its last slide (`details.reason` `"end"`), or at a
+   * move of the person's own with `stopOnInteraction`. `details.cancel()` keeps it as it was.
+   */
+  onPlayingChange?: ((playing: boolean, details: ChangeDetails) => void) | undefined
+  /**
+   * Where the carousel puts its actions for a caller outside its parts (`CarouselActions`):
+   * `current` holds them while the carousel is in the page, and is `null` once it is gone.
+   * React's `useRef`, or a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: CarouselActions | null } | undefined
+  /**
+   * Whether a mouse drags the slides: pressed on the view and moved, the view follows the
+   * pointer, and let go it comes to rest on the slide nearest (one on when it was thrown). A
+   * click at the end of a drag is no press, and no text is selected. Default `true`. A finger,
+   * a pen, a wheel and the keys scroll it as the browser does, whatever this says.
+   */
+  allowMouseDrag?: boolean | undefined
+}
+
+/**
+ * What a caller does to a carousel from outside its parts: on the root's `actionsRef`, and on
+ * the controller itself. Each change reaches the same callbacks, with `details.reason`
+ * `"imperative-action"`.
+ */
+export interface CarouselActions {
+  /** Goes to a slide, from 0, as a slide's button does. */
+  goTo(index: number): void
+  /** Goes on a slide, as `Next` does: from the end of the run, round to the first with `loop`. */
+  goToNext(): void
+  /** Goes back a slide, as `Previous` does. */
+  goToPrevious(): void
+  /**
+   * Starts it playing, with `autoplay`: for a caller who does not hold `playing` (one who does
+   * changes it), as `onPlayingChange` hears.
+   */
+  play(): void
+  /** Stops it playing, as `play` starts it. */
+  stop(): void
+}
+
+/** What a carousel tells its caller of itself, beside its part's attributes. */
+export interface CarouselState {
+  /** The slide at the start of the view, from 0. */
+  index: number
+  /** How many slides are in the page: 0 until they are (and on a server). */
+  count: number
+  /** Whether the view is at the start of its run, with nothing before it. */
+  atStart: boolean
+  /** Whether the view is at the end of its run, with nothing after it. */
+  atEnd: boolean
+  /** Whether it plays by itself: `autoplay` is on and `playing`. A pause does not end it. */
+  playing: boolean
 }
 
 export interface Carousel {
   readonly index: ReadonlySignal<number>
   /** How many slides are in the page. */
   readonly count: ReadonlySignal<number>
-  goTo(index: number, details: ChangeDetails): void
+  /** Whether the view is at the start of its run. */
+  readonly atStart: ReadonlySignal<boolean>
+  /** Whether the view is at the end of its run. */
+  readonly atEnd: ReadonlySignal<boolean>
+  /** Whether it plays by itself: `autoplay` is on and `playing`. */
+  readonly playing: ReadonlySignal<boolean>
+  /** Whether a mouse is dragging the slides. */
+  readonly dragging: ReadonlySignal<boolean>
+  /** Everything above, as one value for a caller to draw from. */
+  readonly state: ReadonlySignal<CarouselState>
+  /** Goes to a slide, as a slide's button does. */
+  goTo(index: number, details?: ChangeDetails): void
+  /** Goes on a slide, as `next` does: from the end of the run, round to the first with `loop`. */
+  goToNext(details?: ChangeDetails): void
+  /** Goes back a slide, as `previous` does. */
+  goToPrevious(details?: ChangeDetails): void
+  /** Starts it playing, with `autoplay`. */
+  play(details?: ChangeDetails): void
+  /** Stops it playing. */
+  stop(details?: ChangeDetails): void
   mount(): () => void
   readonly root: Part
   /** What scrolls: the slides are its children, snapped by the design's CSS. */
@@ -47,17 +145,31 @@ export interface Carousel {
 
 /** How long a scroll is still before where it stopped is read. */
 export const CAROUSEL_SETTLE = 100
+/** How long each slide stays with `autoplay: true`, in milliseconds. */
+export const CAROUSEL_DELAY = 4000
+/** How far a mouse moves, pressed, before it drags the slides, in pixels. */
+export const CAROUSEL_SLOP = 4
+/** How far a drag let go while moving is carried on: its speed times this, in milliseconds. */
+export const CAROUSEL_THROW = 150
+/** How long a pointer is still before letting go is no throw, in milliseconds. */
+export const CAROUSEL_REST = 80
 
 const NOTHING = () => {}
 const before = (a: Node, b: Node) =>
   a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+// Text is typed and selected in a field, not dragged.
+const CONTROLS = "input, textarea, select, [contenteditable]"
+const SNAP = "scroll-snap-type"
+// A move of the person's own: what `stopOnInteraction` stops at.
+const OWN = new Set(["next", "previous", "indicator", "keyboard", "scroll", "drag"])
 
 /**
  * Slides in a box that scrolls. The scrolling is the browser's: a finger, a wheel, a trackpad
  * and the keyboard move it as they move any scrolling box, CSS snaps it, and CSS says whether
- * a step glides (`scroll-behavior`). The component names the slide the view is at and moves
- * to another by scrolling there; nothing is transformed, so nothing is lost to a reader that
- * looks at what is in view.
+ * a step glides (`scroll-behavior`). A mouse drags it: the view follows the pointer with the
+ * snapping held off (`scroll-snap-type: none` on its `style`, taken off once it is at rest).
+ * The component names the slide the view is at and moves to another by scrolling there;
+ * nothing is transformed, so nothing is lost to a reader that looks at what is in view.
  */
 export function createCarousel(
   props: ReadonlySignal<CarouselProps>,
@@ -75,7 +187,31 @@ export function createCarousel(
   // Where the scroll is, of its whole run: nothing before it, nothing after it.
   const atStart = signal(true)
   const atEnd = signal(false)
+  const dragging = signal(false)
+  // What holds the time back while it plays.
+  const hovered = signal(false)
+  const focused = signal(false)
+  const hidden = signal(false)
+  const still = signal(false)
   let view: HTMLElement | undefined
+  let region: HTMLElement | undefined
+
+  const autoplay = computed(
+    () => {
+      const given = props.get().autoplay
+      if (given === undefined || given === false) return undefined
+      if (given === true) return { delay: CAROUSEL_DELAY, stop: false }
+      if (typeof given === "number") return { delay: given, stop: false }
+      return { delay: given.delay ?? CAROUSEL_DELAY, stop: Boolean(given.stopOnInteraction) }
+    },
+    (a, b) => a?.delay === b?.delay && a?.stop === b?.stop
+  )
+  const wanted = bindable<boolean>({
+    value: () => props.get().playing,
+    defaultValue: props.peek().defaultPlaying ?? true,
+    onChange: (value, by) => props.peek().onPlayingChange?.(value, by),
+  })
+  const playing = computed(() => autoplay.get() !== undefined && wanted.get())
 
   const ordered = () =>
     [...items]
@@ -99,6 +235,29 @@ export function createCarousel(
       : at.left - box.left - view.clientLeft
   }
 
+  /**
+   * How far the view scrolls to bring a slide to where the design snaps it (its
+   * `scroll-snap-align`: start, centre or end), within its run.
+   */
+  function aligned(slide: HTMLElement): number {
+    if (!view) return 0
+    const across = horizontal()
+    const values = getComputedStyle(slide).scrollSnapAlign.split(" ")
+    const align = (across ? values[1] : undefined) ?? values[0]
+    const room = across ? view.clientWidth : view.clientHeight
+    const size = across ? slide.getBoundingClientRect().width : slide.getBoundingClientRect().height
+    const rtl = across && directionOf(view, around.direction) === "rtl"
+    let by = offset(slide)
+    const shift = align === "center" ? (size - room) / 2 : align === "end" ? size - room : 0
+    by += rtl ? -shift : shift
+    // Never past either end of the run.
+    const at = across ? view.scrollLeft : view.scrollTop
+    const run = across ? view.scrollWidth - view.clientWidth : view.scrollHeight - view.clientHeight
+    const from = Math.abs(at)
+    const to = Math.max(0, Math.min(run, from + (rtl ? -by : by)))
+    return rtl ? -(to - from) : to - from
+  }
+
   function ends() {
     if (!view) return
     const across = horizontal()
@@ -116,9 +275,16 @@ export function createCarousel(
     view.scrollBy(horizontal() ? { left: by } : { top: by })
   }
 
-  function goTo(to: number, by: ChangeDetails) {
+  /** A move of the person's own: with `stopOnInteraction`, it stops playing. */
+  function interacted(by: ChangeDetails) {
+    if (!OWN.has(by.reason) || !playing.peek() || !autoplay.peek()?.stop) return
+    wanted.set(false, details(by.reason, by.event))
+  }
+
+  function goTo(to: number, by: ChangeDetails = details("imperative-action")) {
     const all = count.peek()
     if (all === 0) return
+    interacted(by)
     const loop = Boolean(props.peek().loop)
     const next = loop ? ((to % all) + all) % all : Math.max(0, Math.min(all - 1, to))
     if (next === index.peek()) return scrollTo(next)
@@ -126,11 +292,28 @@ export function createCarousel(
     if (!by.canceled) scrollTo(next)
   }
 
+  // A drag let go: the slide it comes to rest on, and the event that let it go.
+  let released: { slide: number; event: Event } | undefined
+  let rest: ReturnType<typeof setTimeout> | undefined
+
   /** The slide whose start is nearest the view's, once a scroll has come to rest. */
   function settled(event?: Event) {
     ends()
+    // The pointer still holds it: nothing has come to rest.
+    if (dragging.peek()) return
     const all = ordered()
     if (all.length === 0) return
+    if (released) {
+      const { slide, event: by } = released
+      released = undefined
+      // At rest where the drag sent it: the design snaps it again from here.
+      if (view) clearGeometry(view, SNAP)
+      if (slide === index.peek()) return
+      const change = details("drag", by)
+      index.set(slide, change)
+      if (change.canceled) scrollTo(index.peek())
+      return
+    }
     let nearest = 0
     let least = Infinity
     all.forEach((each, at) => {
@@ -144,16 +327,109 @@ export function createCarousel(
     if (nearest === current) return
     // At the end of its run the last slides never reach the start: the one asked for stays.
     if (atEnd.peek() && current > nearest) return
-    index.set(nearest, details("scroll", event))
+    const by = details("scroll", event)
+    index.set(nearest, by)
+    if (!by.canceled) interacted(by)
   }
 
-  const step = (delta: 1 | -1, event: Event) => {
+  const step = (delta: 1 | -1, by: ChangeDetails) => {
     const all = count.peek()
     const loop = Boolean(props.peek().loop)
     // From the end of the run, on is round to the first, whatever slide the view is named for.
-    if (loop && delta === 1 && atEnd.peek()) return goTo(0, details("next", event))
-    if (loop && delta === -1 && atStart.peek()) return goTo(all - 1, details("previous", event))
-    goTo(index.peek() + delta, details(delta === 1 ? "next" : "previous", event))
+    if (loop && delta === 1 && atEnd.peek()) return goTo(0, by)
+    if (loop && delta === -1 && atStart.peek()) return goTo(all - 1, by)
+    goTo(index.peek() + delta, by)
+  }
+
+  // A mouse pressed on the view: where, and where the view was.
+  let press:
+    | { x: number; y: number; from: number; at: number; speed: number; by: number; held: boolean }
+    | undefined
+  // A drag has just ended: the click the browser makes of it is not a press.
+  let dragged = false
+
+  function move(event: PointerEvent) {
+    if (!press || !view) return
+    const across = horizontal()
+    const moved = across ? event.clientX - press.x : event.clientY - press.y
+    if (!press.held) {
+      if (Math.abs(moved) < CAROUSEL_SLOP) return
+      press.held = true
+      dragging.set(true)
+      try {
+        view.setPointerCapture(event.pointerId)
+      } catch {
+        // A pointer the browser no longer has: the drag goes on while its moves reach.
+      }
+      // Snapped, the view would spring back at each move.
+      setGeometry(view, SNAP, "none")
+      view.ownerDocument.getSelection()?.removeAllRanges()
+      interacted(details("drag", event))
+    }
+    // The slides follow the pointer: the scroll goes the other way.
+    const by = -(moved - (moved > 0 ? CAROUSEL_SLOP : -CAROUSEL_SLOP))
+    const now = performance.now()
+    if (now > press.at) press.speed = (by - press.by) / (now - press.at)
+    press.at = now
+    press.by = by
+    view.scrollTo({ [across ? "left" : "top"]: press.from + by, behavior: "instant" })
+  }
+
+  function release(event: PointerEvent) {
+    const ended = press
+    end()
+    if (!ended?.held || !view) return
+    // The click the browser makes of it comes before any task: one that does not come (let go
+    // off the view) leaves no press to swallow.
+    dragged = true
+    setTimeout(() => (dragged = false))
+    dragging.set(false)
+    // Where it was let go, carried on by how fast it was going; the slide nearest that.
+    const moving = performance.now() - ended.at <= CAROUSEL_REST
+    const thrown = moving ? ended.speed * CAROUSEL_THROW : 0
+    const all = ordered()
+    let slide = index.peek()
+    let least = Infinity
+    all.forEach((each, at) => {
+      const far = Math.abs(aligned(each) - thrown)
+      if (far < least - 0.5) {
+        least = far
+        slide = at
+      }
+    })
+    released = { slide, event }
+    const target = all[slide]
+    const by = target ? aligned(target) : 0
+    if (Math.abs(by) >= 1) view.scrollBy(horizontal() ? { left: by } : { top: by })
+    // At rest once its scroll is: or now, when it is already where it goes.
+    clearTimeout(rest)
+    rest = setTimeout(settled, CAROUSEL_SETTLE)
+  }
+
+  const refuse = (event: Event) => event.preventDefault()
+  function listen(page: Document, on: boolean) {
+    const change = on ? "addEventListener" : "removeEventListener"
+    page[change]("pointermove", move as EventListener)
+    page[change]("pointerup", release as EventListener)
+    page[change]("pointercancel", canceled)
+    // A press that drags selects nothing.
+    page[change]("selectstart", refuse)
+  }
+
+  function end() {
+    if (press && view) listen(view.ownerDocument, false)
+    press = undefined
+  }
+
+  function canceled() {
+    const was = press?.held
+    end()
+    if (!was || !view) return
+    dragging.set(false)
+    released = { slide: index.peek(), event: new Event("pointercancel") }
+    scrollTo(index.peek())
+    clearTimeout(rest)
+    rest = setTimeout(settled, CAROUSEL_SETTLE)
   }
 
   const button = (delta: 1 | -1): Part => ({
@@ -165,20 +441,74 @@ export function createCarousel(
         "aria-controls": `${id}-viewport`,
         disabled: off ? "" : undefined,
         "data-disabled": flag(off),
-        onClick: (event: Event) => step(delta, event),
+        onClick: (event: Event) => step(delta, details(delta === 1 ? "next" : "previous", event)),
       }
     }),
     attach: () => NOTHING,
   })
 
+  /** Plays on: the next slide, or at the last without `loop`, the end of playing. */
+  function advance() {
+    const all = count.peek()
+    if (all < 2) return
+    if (!props.peek().loop && (atEnd.peek() || index.peek() >= all - 1)) {
+      wanted.set(false, details("end"))
+      return
+    }
+    step(1, details("autoplay"))
+  }
+
+  const state = computed<CarouselState>(
+    () => ({
+      index: index.get(),
+      count: count.get(),
+      atStart: atStart.get(),
+      atEnd: atEnd.get(),
+      playing: playing.get(),
+    }),
+    sameProps as unknown as (a: CarouselState, b: CarouselState) => boolean
+  )
+
+  const goToNext = (by = details("imperative-action")) => step(1, by)
+  const goToPrevious = (by = details("imperative-action")) => step(-1, by)
+  const play = (by = details("imperative-action")) => wanted.set(true, by)
+  const stop = (by = details("imperative-action")) => wanted.set(false, by)
+  // What `actionsRef` holds: the same moves, each a change of its own.
+  const actions: CarouselActions = {
+    goTo: (to) => goTo(to),
+    goToNext: () => goToNext(),
+    goToPrevious: () => goToPrevious(),
+    play: () => play(),
+    stop: () => stop(),
+  }
+
   return {
     index,
     count,
+    atStart,
+    atEnd,
+    playing,
+    dragging,
+    state,
     goTo,
+    goToNext,
+    goToPrevious,
+    play,
+    stop,
     mount() {
+      // A caller's hold on its actions, while it is in the page: one given later (a custom
+      // element's property, set once the element has begun) is held from then on.
+      const hold = effect(() => {
+        const ref = props.get().actionsRef
+        if (!ref) return
+        ref.current = actions
+        return () => {
+          if (ref.current === actions) ref.current = null
+        }
+      })
       let first = true
       // A caller who holds the index moves the view by changing it.
-      return effect(() => {
+      const follow = effect(() => {
         const to = index.get()
         if (first) {
           first = false
@@ -186,6 +516,88 @@ export function createCarousel(
         }
         scrollTo(to)
       })
+
+      // Its time: it runs while it plays and nothing holds it, and waits otherwise, keeping
+      // what was left. A slide reached has the whole of it.
+      let timer:
+        | { left: number; since: number; slide: number; delay: number; handle?: number }
+        | undefined
+      const halt = () => {
+        if (timer?.handle !== undefined) clearTimeout(timer.handle)
+        timer = undefined
+      }
+      const run = () => {
+        const plays = autoplay.get()
+        const on = plays !== undefined && wanted.get()
+        const held = hovered.get() || focused.get() || hidden.get() || still.get() || dragging.get()
+        const slide = index.get()
+        if (!on) return halt()
+        const now = performance.now()
+        if (!timer || timer.slide !== slide || timer.delay !== plays.delay) {
+          halt()
+          timer = { left: plays.delay, since: now, slide, delay: plays.delay }
+        }
+        if (held) {
+          if (timer.handle === undefined) return
+          clearTimeout(timer.handle)
+          timer.left -= now - timer.since
+          timer.handle = undefined
+        } else if (timer.handle === undefined) {
+          timer.since = now
+          timer.handle = setTimeout(
+            () => {
+              // Its whole time again, whether it moves on or its caller keeps it where it is.
+              timer = undefined
+              advance()
+              untracked(run)
+            },
+            Math.max(0, timer.left)
+          ) as unknown as number
+        }
+      }
+      const time = effect(run)
+
+      const page = typeof document === "undefined" ? undefined : document
+      const seen = () => hidden.set(page?.visibilityState === "hidden")
+      seen()
+      // Whether the pointer is over it is asked of each move, not of a leave (as the toasts'):
+      // a framework that makes its own leave from what was under the pointer may never make one.
+      const moved = (event: PointerEvent) => {
+        const on = Boolean(region && event.target instanceof Node && region.contains(event.target))
+        hovered.set(on && event.pointerType !== "touch")
+      }
+      // Out of the window, no move says so.
+      const out = (event: PointerEvent) => {
+        if (!event.relatedTarget) hovered.set(false)
+      }
+      // And of focus the same: nothing says focus left when what had it is taken out.
+      const within = () =>
+        focused.set(Boolean(region && page && region.contains(page.activeElement)))
+      const left = () => queueMicrotask(within)
+      const motion =
+        typeof matchMedia === "undefined"
+          ? undefined
+          : matchMedia("(prefers-reduced-motion: reduce)")
+      const calm = () => still.set(Boolean(motion?.matches))
+      calm()
+      page?.addEventListener("visibilitychange", seen)
+      page?.addEventListener("pointermove", moved, true)
+      page?.addEventListener("pointerout", out, true)
+      page?.addEventListener("focusin", within, true)
+      page?.addEventListener("focusout", left, true)
+      motion?.addEventListener("change", calm)
+      return () => {
+        follow()
+        time()
+        halt()
+        hold()
+        page?.removeEventListener("visibilitychange", seen)
+        page?.removeEventListener("pointermove", moved, true)
+        page?.removeEventListener("pointerout", out, true)
+        page?.removeEventListener("focusin", within, true)
+        page?.removeEventListener("focusout", left, true)
+        motion?.removeEventListener("change", calm)
+      }
     },
     root: {
       props: computed(() => ({
@@ -193,38 +605,80 @@ export function createCarousel(
         role: "region",
         "aria-roledescription": "carousel",
         "data-orientation": orientation.get(),
-      })),
-      attach: () => NOTHING,
-    },
-    viewport: {
-      props: computed(() => ({
-        id: `${id}-viewport`,
-        // A box that scrolls is reached by the keyboard, which then scrolls it.
-        tabindex: "0",
-        "data-orientation": orientation.get(),
-        onKeyDown(event: KeyboardEvent) {
-          if (event.target !== event.currentTarget || !view) return
-          const rtl = directionOf(view, around.direction) === "rtl"
-          const across = horizontal()
-          const forward = across ? (rtl ? "ArrowLeft" : "ArrowRight") : "ArrowDown"
-          const back = across ? (rtl ? "ArrowRight" : "ArrowLeft") : "ArrowUp"
-          if (event.key === forward) step(1, event)
-          else if (event.key === back) step(-1, event)
-          else if (event.key === "Home") goTo(0, details("keyboard", event))
-          else if (event.key === "End") goTo(count.peek() - 1, details("keyboard", event))
-          else return
-          event.preventDefault()
-        },
+        "data-playing": flag(playing.get()),
       })),
       attach(element) {
+        region = element
+        return () => {
+          if (region === element) region = undefined
+        }
+      },
+    },
+    viewport: {
+      props: computed(() => {
+        const plays = autoplay.get() !== undefined
+        return {
+          id: `${id}-viewport`,
+          // A box that scrolls is reached by the keyboard, which then scrolls it.
+          tabindex: "0",
+          // What turns by itself is not read out as it turns; what the person turns is.
+          "aria-live": plays ? (playing.get() ? "off" : "polite") : undefined,
+          "data-orientation": orientation.get(),
+          "data-dragging": flag(dragging.get()),
+          onKeyDown(event: KeyboardEvent) {
+            if (event.target !== event.currentTarget || !view) return
+            const rtl = directionOf(view, around.direction) === "rtl"
+            const across = horizontal()
+            const forward = across ? (rtl ? "ArrowLeft" : "ArrowRight") : "ArrowDown"
+            const back = across ? (rtl ? "ArrowRight" : "ArrowLeft") : "ArrowUp"
+            if (event.key === forward) step(1, details("keyboard", event))
+            else if (event.key === back) step(-1, details("keyboard", event))
+            else if (event.key === "Home") goTo(0, details("keyboard", event))
+            else if (event.key === "End") goTo(count.peek() - 1, details("keyboard", event))
+            else return
+            event.preventDefault()
+          },
+          onPointerDown(event: PointerEvent) {
+            dragged = false
+            if (props.peek().allowMouseDrag === false || !view) return
+            if (event.pointerType !== "mouse" || event.button !== 0 || press) return
+            const target = event.target as Element | null
+            if (target?.closest(CONTROLS)) return
+            const across = horizontal()
+            press = {
+              x: event.clientX,
+              y: event.clientY,
+              from: across ? view.scrollLeft : view.scrollTop,
+              at: performance.now(),
+              speed: 0,
+              by: 0,
+              held: false,
+            }
+            listen(view.ownerDocument, true)
+          },
+        }
+      }),
+      attach(element) {
         view = element
-        let rest: ReturnType<typeof setTimeout> | undefined
         const scrolled = (event: Event) => {
           ends()
           clearTimeout(rest)
           rest = setTimeout(() => settled(event), CAROUSEL_SETTLE)
         }
         element.addEventListener("scroll", scrolled, { passive: true })
+        // Before anything inside hears it, a framework's own listeners included.
+        const pressed = (event: Event) => {
+          if (!dragged) return
+          dragged = false
+          event.stopPropagation()
+          event.preventDefault()
+        }
+        element.addEventListener("click", pressed, true)
+        // A picture or a link pressed is dragged with the slides, not out of the page.
+        const lifted = (event: Event) => {
+          if (press) event.preventDefault()
+        }
+        element.addEventListener("dragstart", lifted)
         // Its slides are in the page a moment after it: where it begins is read then, and it
         // begins at its index with no glide.
         const begin = setTimeout(() => {
@@ -247,11 +701,19 @@ export function createCarousel(
         observer.observe(element)
         return () => {
           element.removeEventListener("scroll", scrolled)
+          element.removeEventListener("click", pressed, true)
+          element.removeEventListener("dragstart", lifted)
           observer.disconnect()
           clearTimeout(rest)
           clearTimeout(begin)
           clearTimeout(later)
-          if (view === element) view = undefined
+          if (view === element) {
+            end()
+            if (dragging.peek()) dragging.set(false)
+            clearGeometry(element, SNAP)
+            released = undefined
+            view = undefined
+          }
         }
       },
     },

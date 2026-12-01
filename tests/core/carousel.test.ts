@@ -3,9 +3,9 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCarousel } from "../../packages/core/src/carousel.ts"
-import type { CarouselProps } from "../../packages/core/src/carousel.ts"
+import type { CarouselActions, CarouselProps } from "../../packages/core/src/carousel.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
-import { find, mount, style } from "./page.ts"
+import { find, mount, park, style } from "./page.ts"
 
 const PAGE = `
   <div id="root">
@@ -186,5 +186,305 @@ describe("a carousel", () => {
     await new Promise((resolve) => setTimeout(resolve, 150))
     expect(view.scrollLeft).toBe(0)
     expect(made.index.peek()).toBe(0)
+  })
+
+  it("tells its caller how many slides there are and whether it is at either end", async () => {
+    const { root, made } = carousel()
+    await expect.poll(() => made.state.peek().count).toBe(4)
+    expect(made.state.peek()).toEqual({
+      index: 0,
+      count: 4,
+      atStart: true,
+      atEnd: false,
+      playing: false,
+    })
+    await userEvent.click(find(root, "dot3"))
+    await expect.poll(() => made.state.peek().atEnd).toBe(true)
+    expect(made.state.peek()).toMatchObject({ index: 3, atStart: false })
+  })
+
+  it("is moved from outside by a caller's own controls", async () => {
+    const { view, made, heard } = carousel()
+    await expect.poll(() => made.count.peek()).toBe(4)
+    made.goToNext()
+    await expect.poll(() => view.scrollLeft).toBe(300)
+    made.goTo(3)
+    await expect.poll(() => view.scrollLeft).toBe(900)
+    made.goToPrevious()
+    await expect.poll(() => view.scrollLeft).toBe(600)
+    expect(heard).toEqual([
+      [1, "imperative-action"],
+      [3, "imperative-action"],
+      [2, "imperative-action"],
+    ])
+  })
+})
+
+describe("a carousel's actions", () => {
+  it("are held for a caller while it is in the page", async () => {
+    const actionsRef: { current: CarouselActions | null } = { current: null }
+    const changes: [boolean, string][] = []
+    const { view, made, heard } = carousel({
+      actionsRef,
+      autoplay: 60_000,
+      onPlayingChange: (playing, details) => void changes.push([playing, details.reason]),
+    })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    const actions = actionsRef.current!
+    actions.goTo(3)
+    await expect.poll(() => view.scrollLeft).toBe(900)
+    actions.goToPrevious()
+    await expect.poll(() => view.scrollLeft).toBe(600)
+    actions.goToNext()
+    await expect.poll(() => view.scrollLeft).toBe(900)
+    expect(heard).toEqual([
+      [3, "imperative-action"],
+      [2, "imperative-action"],
+      [3, "imperative-action"],
+    ])
+    // A caller who does not hold `playing` stops and starts it.
+    actions.stop()
+    expect(made.playing.peek()).toBe(false)
+    actions.play()
+    expect(made.playing.peek()).toBe(true)
+    expect(changes).toEqual([
+      [false, "imperative-action"],
+      [true, "imperative-action"],
+    ])
+  })
+
+  it("let go of the ref once it is gone", () => {
+    const actionsRef: { current: CarouselActions | null } = { current: null }
+    const made = createCarousel(signal<CarouselProps>({ id: "gone", actionsRef }))
+    // Made, as on a server: nothing is held yet.
+    expect(actionsRef.current).toBeNull()
+    const unmount = made.mount()
+    expect(actionsRef.current).not.toBeNull()
+    unmount()
+    expect(actionsRef.current).toBeNull()
+  })
+
+  it("are held in a ref given once it is in the page", () => {
+    const props = signal<CarouselProps>({ id: "late" })
+    const made = createCarousel(props)
+    onTestFinished(made.mount())
+    const actionsRef: { current: CarouselActions | null } = { current: null }
+    // A custom element's property, set after the element has begun.
+    props.set({ ...props.peek(), actionsRef })
+    expect(actionsRef.current).not.toBeNull()
+  })
+})
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const DELAY = 150
+const hover = (target: Element) =>
+  target.dispatchEvent(
+    new PointerEvent("pointermove", { pointerType: "mouse", bubbles: true, composed: true })
+  )
+
+describe("a carousel that plays by itself", () => {
+  it("goes on a slide at each delay, and says it plays", async () => {
+    await park()
+    const { root, view, made, heard } = carousel({ autoplay: DELAY })
+    expect(find(root, "root").hasAttribute("data-playing")).toBe(true)
+    expect(view.getAttribute("aria-live")).toBe("off")
+    await expect.poll(() => made.index.peek(), { timeout: 2000 }).toBe(1)
+    await expect.poll(() => made.index.peek(), { timeout: 2000 }).toBe(2)
+    expect(heard).toEqual([
+      [1, "autoplay"],
+      [2, "autoplay"],
+    ])
+  })
+
+  it("waits while the pointer is over it, and goes on when it leaves", async () => {
+    await park()
+    const { root, made } = carousel({ autoplay: DELAY })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    hover(find(root, "s0"))
+    await wait(DELAY * 3)
+    expect(made.index.peek()).toBe(0)
+    // Still playing: only held.
+    expect(made.playing.peek()).toBe(true)
+    hover(document.body)
+    await expect.poll(() => made.index.peek(), { timeout: 2000 }).toBe(1)
+  })
+
+  it("waits while focus is inside it", async () => {
+    await park()
+    const { view, made } = carousel({ autoplay: DELAY })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    view.focus()
+    await wait(DELAY * 3)
+    expect(made.index.peek()).toBe(0)
+    view.blur()
+    await expect.poll(() => made.index.peek(), { timeout: 2000 }).toBe(1)
+  })
+
+  it("stops at the last slide without loop", async () => {
+    await park()
+    const changes: [boolean, string][] = []
+    const { root, view, made } = carousel({
+      autoplay: DELAY,
+      defaultIndex: 3,
+      onPlayingChange: (playing, details) => void changes.push([playing, details.reason]),
+    })
+    await expect.poll(() => made.playing.peek(), { timeout: 2000 }).toBe(false)
+    expect(made.index.peek()).toBe(3)
+    expect(changes).toEqual([[false, "end"]])
+    expect(find(root, "root").hasAttribute("data-playing")).toBe(false)
+    expect(view.getAttribute("aria-live")).toBe("polite")
+  })
+
+  it("comes round to the first with loop", async () => {
+    await park()
+    const { view, made } = carousel({ autoplay: DELAY, defaultIndex: 3, loop: true })
+    await expect.poll(() => view.scrollLeft).toBe(900)
+    await expect.poll(() => made.index.peek(), { timeout: 2000 }).toBe(0)
+    await expect.poll(() => view.scrollLeft).toBe(0)
+    expect(made.playing.peek()).toBe(true)
+  })
+
+  it("is stopped and started by a caller who holds playing", async () => {
+    await park()
+    const { props, made } = carousel({ autoplay: DELAY, playing: false })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    await wait(DELAY * 3)
+    expect(made.index.peek()).toBe(0)
+    expect(made.state.peek().playing).toBe(false)
+    props.set({ ...props.peek(), playing: true })
+    await expect.poll(() => made.index.peek(), { timeout: 2000 }).toBe(1)
+  })
+
+  it("goes on from a slide the person moved to", async () => {
+    await park()
+    const { root, made } = carousel({ autoplay: DELAY })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    find(root, "next").dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    expect(made.index.peek()).toBe(1)
+    expect(made.playing.peek()).toBe(true)
+    await expect.poll(() => made.index.peek(), { timeout: 2000 }).toBe(2)
+  })
+
+  it("stops at a move of the person's own when told to", async () => {
+    await park()
+    const changes: [boolean, string][] = []
+    const { root, made } = carousel({
+      autoplay: { delay: DELAY, stopOnInteraction: true },
+      onPlayingChange: (playing, details) => void changes.push([playing, details.reason]),
+    })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    find(root, "next").dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    expect(made.index.peek()).toBe(1)
+    expect(made.playing.peek()).toBe(false)
+    expect(changes).toEqual([[false, "next"]])
+    await wait(DELAY * 3)
+    expect(made.index.peek()).toBe(1)
+  })
+
+  it("plays nothing when the person asks for less motion", async () => {
+    await park()
+    const original = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("reduced-motion"),
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
+    onTestFinished(() => void (window.matchMedia = original))
+    const { made } = carousel({ autoplay: DELAY })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    await wait(DELAY * 3)
+    expect(made.index.peek()).toBe(0)
+    expect(made.playing.peek()).toBe(true)
+  })
+})
+
+const drag = (target: Element, type: string, x: number, pointerType = "mouse") =>
+  target.dispatchEvent(
+    new PointerEvent(type, {
+      clientX: x,
+      clientY: 30,
+      button: 0,
+      pointerId: 1,
+      pointerType,
+      bubbles: true,
+      cancelable: true,
+    })
+  )
+
+describe("a carousel dragged with a mouse", () => {
+  it("follows the pointer, and comes to rest on the slide nearest", async () => {
+    const { root, view, made, heard } = carousel()
+    await expect.poll(() => made.count.peek()).toBe(4)
+    drag(view, "pointerdown", 250)
+    expect(view.hasAttribute("data-dragging")).toBe(false)
+    for (const x of [240, 200, 120, 60]) {
+      await wait(20)
+      drag(view, "pointermove", x)
+    }
+    expect(view.hasAttribute("data-dragging")).toBe(true)
+    // The view follows the pointer, past where it would snap.
+    expect(view.scrollLeft).toBeGreaterThan(150)
+    expect(view.style.getPropertyValue("scroll-snap-type")).toBe("none")
+    // Held still before it is let go: no throw, only where it lies decides.
+    await wait(120)
+    drag(view, "pointerup", 60)
+    expect(view.hasAttribute("data-dragging")).toBe(false)
+    await expect.poll(() => made.index.peek()).toBe(1)
+    await expect.poll(() => view.scrollLeft).toBe(300)
+    await expect.poll(() => view.style.getPropertyValue("scroll-snap-type")).toBe("")
+    expect(heard).toEqual([[1, "drag"]])
+    expect(find(root, "s1").hasAttribute("data-current")).toBe(true)
+  })
+
+  it("goes back where it was when dragged too little", async () => {
+    const { view, made, heard } = carousel()
+    await expect.poll(() => made.count.peek()).toBe(4)
+    drag(view, "pointerdown", 250)
+    await wait(20)
+    drag(view, "pointermove", 200)
+    await wait(120)
+    drag(view, "pointerup", 200)
+    await expect.poll(() => view.scrollLeft).toBe(0)
+    await wait(200)
+    expect(made.index.peek()).toBe(0)
+    expect(heard).toEqual([])
+  })
+
+  it("selects no text, and swallows the click a drag ends with", async () => {
+    const { root, made } = carousel()
+    await expect.poll(() => made.count.peek()).toBe(4)
+    let pressed = 0
+    find(root, "s0").addEventListener("click", () => pressed++)
+    drag(find(root, "s0"), "pointerdown", 250)
+    const selecting = new Event("selectstart", { bubbles: true, cancelable: true })
+    await wait(20)
+    drag(find(root, "s0"), "pointermove", 100)
+    find(root, "s0").dispatchEvent(selecting)
+    expect(selecting.defaultPrevented).toBe(true)
+    drag(find(root, "s0"), "pointerup", 100)
+    find(root, "s0").dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    expect(pressed).toBe(0)
+    await wait(20)
+    // A press of its own afterwards is a press.
+    drag(find(root, "s1"), "pointerdown", 100)
+    drag(find(root, "s1"), "pointerup", 100)
+    find(root, "s0").dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    expect(pressed).toBe(1)
+  })
+
+  it("leaves a finger to the browser, and a mouse too when told", async () => {
+    const touched = carousel()
+    drag(touched.view, "pointerdown", 250, "touch")
+    await wait(20)
+    drag(touched.view, "pointermove", 100, "touch")
+    expect(touched.view.hasAttribute("data-dragging")).toBe(false)
+    drag(touched.view, "pointerup", 100, "touch")
+    const refused = carousel({ allowMouseDrag: false })
+    drag(refused.view, "pointerdown", 250)
+    await wait(20)
+    drag(refused.view, "pointermove", 100)
+    expect(refused.view.hasAttribute("data-dragging")).toBe(false)
+    expect(refused.view.scrollLeft).toBe(0)
+    drag(refused.view, "pointerup", 100)
   })
 })

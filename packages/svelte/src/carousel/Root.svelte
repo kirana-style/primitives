@@ -5,9 +5,10 @@
 
   import Part from "../Part.svelte"
   import { useDirectionAround } from "../direction/context.ts"
-  import { controller } from "../runtime.svelte.ts"
+  import { controller, fromSignal } from "../runtime.svelte.ts"
+  import type { ChildGiven } from "../types.ts"
   import { provide } from "./context.ts"
-  import type { RootProps } from "./types.ts"
+  import type { RootProps, RootState } from "./types.ts"
 
   let {
     index = $bindable(),
@@ -15,7 +16,14 @@
     onIndexChange,
     orientation,
     loop,
+    autoplay,
+    playing = $bindable(),
+    defaultPlaying,
+    onPlayingChange,
+    allowMouseDrag,
+    actionsRef,
     id,
+    child,
     ...rest
   }: RootProps = $props()
   const generated = $props.id()
@@ -26,13 +34,28 @@
       defaultIndex,
       orientation,
       loop,
+      autoplay,
+      playing,
+      defaultPlaying,
+      allowMouseDrag,
+      actionsRef,
       onIndexChange: (next: number, details: ChangeDetails) => {
         onIndexChange?.(next, details)
         // Written back only to a caller who holds it: one who does not leaves it the part's.
         if (!details.canceled && index !== undefined) index = next
       },
+      onPlayingChange: (next: boolean, details: ChangeDetails) => {
+        onPlayingChange?.(next, details)
+        if (!details.canceled && playing !== undefined) playing = next
+      },
     }))
   )
+  // The carousel's own state beside what its attributes say, for a caller's `child`.
+  const state = fromSignal(made.state)
 </script>
 
-<Part of={made.root} tag="div" {...rest} />
+{#snippet own(given: ChildGiven<RootState>)}
+  {@render child?.({ ...given, state: { ...given.state, ...state.current } })}
+{/snippet}
+
+<Part of={made.root} tag="div" child={child ? own : undefined} {...rest} />

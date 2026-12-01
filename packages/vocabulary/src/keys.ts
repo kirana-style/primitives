@@ -3263,14 +3263,18 @@ export const Carousel = {
       horizontal: "[data-orientation=\"horizontal\"]",
       vertical: "[data-orientation=\"vertical\"]",
     },
+    /** Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it. */
+    playing: "[data-playing]",
   },
-  /** What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). */
+  /** What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`. */
   Viewport: {
     /** Whether the slides go across or down. */
     orientation: {
       horizontal: "[data-orientation=\"horizontal\"]",
       vertical: "[data-orientation=\"vertical\"]",
     },
+    /** Present while a mouse drags the slides: the design's `cursor: grabbing`, say. */
+    dragging: "[data-dragging]",
   },
   /** One slide. */
   Item: {

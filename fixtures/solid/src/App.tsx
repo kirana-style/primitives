@@ -64,6 +64,7 @@ import {
   Tooltip,
 } from "@kirana-ui/solid"
 import type {
+  CarouselActions,
   DateRange,
   FileRejection,
   OffsetFunction,
@@ -215,6 +216,9 @@ export function App() {
   // The group's actions, written once it is in the page: read when a button is pressed.
   const splitActions: { current: ResizableActions | null } = { current: null }
   const [slide, setSlide] = createSignal("0")
+  const [turning, setTurning] = createSignal(false)
+  const [told, setTold] = createSignal(false)
+  const turnings: { current: CarouselActions | null } = { current: null }
   const [toastAction, setToastAction] = createSignal("")
   const [drawn, setDrawn] = createSignal("closed")
   const [born, setBorn] = createSignal("none")
@@ -1770,6 +1774,51 @@ export function App() {
           <Carousel.Indicator index={2} aria-label="Slide 3" data-testid="cr1-dot-2" />
         </Carousel.Root>
         <output data-testid="cr1-output">{slide()}</output>
+        <button
+          type="button"
+          data-testid="cr2-play"
+          onClick={() => {
+            setTold(true)
+            setTurning(!turning())
+          }}
+        >
+          {turning() ? "Pause" : "Play"}
+        </button>
+        <button type="button" data-testid="cr2-first" onClick={() => turnings.current?.goTo(0)}>
+          First
+        </button>
+        <Carousel.Root
+          id="cr2"
+          aria-label="Turning"
+          class="carousel"
+          data-testid="cr2"
+          autoplay={300}
+          playing={turning()}
+          onPlayingChange={(next: boolean) => setTurning(next)}
+          actionsRef={turnings}
+          render={(props, state) => (
+            <div {...props()}>
+              {props().children}
+              <output data-testid="cr2-state">
+                {told()
+                  ? `${state().index + 1} of ${state().count}${state().atEnd ? ", the last" : ""}${state().playing ? ", playing" : ""}`
+                  : ""}
+              </output>
+            </div>
+          )}
+        >
+          <Carousel.Viewport class="carousel-view" data-testid="cr2-view">
+            <Carousel.Item index={0} class="carousel-item" data-testid="cr2-0">
+              One
+            </Carousel.Item>
+            <Carousel.Item index={1} class="carousel-item" data-testid="cr2-1">
+              Two
+            </Carousel.Item>
+            <Carousel.Item index={2} class="carousel-item" data-testid="cr2-2">
+              Three
+            </Carousel.Item>
+          </Carousel.Viewport>
+        </Carousel.Root>
       </section>
       <section data-fixture="toast">
         <button

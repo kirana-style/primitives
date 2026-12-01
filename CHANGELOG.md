@@ -5,31 +5,31 @@
 
 ### Features
 
-* a carousel plays by itself and drags with a mouse ([#89](https://github.com/kirana-style/primitives/issues/89)) ([b5cd198](https://github.com/kirana-style/primitives/commit/b5cd198126db27f23474fe87054572d8dde9a9b7))
-* a command item hears its own select; the highlight can be held ([#85](https://github.com/kirana-style/primitives/issues/85)) ([2935d36](https://github.com/kirana-style/primitives/commit/2935d36a93d8f6bd7ed38e533e6e8f5829f858dc))
-* a message scroller anchors turns and scrolls to a message ([#90](https://github.com/kirana-style/primitives/issues/90)) ([6efe1bf](https://github.com/kirana-style/primitives/commit/6efe1bfe783203c9cf99a6d1a0e64d01295f0035))
-* a toast says where it goes, and is swiped or flicked several ways ([#84](https://github.com/kirana-style/primitives/issues/84)) ([16128f6](https://github.com/kirana-style/primitives/commit/16128f6df54599dca7f6e13dd8aab84ca3928f53))
-* resizable panels take pixel sizes, a layout by id, and collapse ([#87](https://github.com/kirana-style/primitives/issues/87)) ([1be8864](https://github.com/kirana-style/primitives/commit/1be8864550242e27e4471e0793cb02560ad30efa))
+* a carousel plays by itself and drags with a mouse ([#89](https://github.com/kirana-style/primitives/pull/89)) ([b5cd198](https://github.com/kirana-style/primitives/commit/b5cd198126db27f23474fe87054572d8dde9a9b7))
+* a command item hears its own select; the highlight can be held ([#85](https://github.com/kirana-style/primitives/pull/85)) ([2935d36](https://github.com/kirana-style/primitives/commit/2935d36a93d8f6bd7ed38e533e6e8f5829f858dc))
+* a message scroller anchors turns and scrolls to a message ([#90](https://github.com/kirana-style/primitives/pull/90)) ([6efe1bf](https://github.com/kirana-style/primitives/commit/6efe1bfe783203c9cf99a6d1a0e64d01295f0035))
+* a toast says where it goes, and is swiped or flicked several ways ([#84](https://github.com/kirana-style/primitives/pull/84)) ([16128f6](https://github.com/kirana-style/primitives/commit/16128f6df54599dca7f6e13dd8aab84ca3928f53))
+* resizable panels take pixel sizes, a layout by id, and collapse ([#87](https://github.com/kirana-style/primitives/pull/87)) ([1be8864](https://github.com/kirana-style/primitives/commit/1be8864550242e27e4471e0793cb02560ad30efa))
 
 
 ### Bug fixes
 
-* a calendar custom element takes its calendar system as a property ([#93](https://github.com/kirana-style/primitives/issues/93)) ([9084752](https://github.com/kirana-style/primitives/commit/908475291e43b976e8bdd63766bfe03123297339))
-* a disabled toolbar group disables its controls, and links say it ([#98](https://github.com/kirana-style/primitives/issues/98)) ([63237cf](https://github.com/kirana-style/primitives/commit/63237cf68ab9fff47dd936c855d9b46ba18f77e2))
-* a group's toggle can refuse a press; one with no value is its own ([#96](https://github.com/kirana-style/primitives/issues/96)) ([8372cdd](https://github.com/kirana-style/primitives/commit/8372cddf56fe6a28423c7183898f7172afb73264))
-* a part's disabled takes every value its element's disabled takes ([#83](https://github.com/kirana-style/primitives/issues/83)) ([7ea60b1](https://github.com/kirana-style/primitives/commit/7ea60b1c60a3b8208b14655bf7c6a4dbba2eb0af))
-* a rating's items keep their own data-filled inside a field ([#92](https://github.com/kirana-style/primitives/issues/92)) ([9191e5b](https://github.com/kirana-style/primitives/commit/9191e5b1f9257ce6f6f1b8b9318ea6ed336536b7))
-* a tags input keeps a paste whole when addOnPaste is false ([#94](https://github.com/kirana-style/primitives/issues/94)) ([0313a34](https://github.com/kirana-style/primitives/commit/0313a346f1fa43e9dcc0dd4708288729389ca998))
-* letters typed quickly stay one word when the page is slow to draw ([#88](https://github.com/kirana-style/primitives/issues/88)) ([33cd351](https://github.com/kirana-style/primitives/commit/33cd35170e40524650713a5f527291e5775124d8))
-* message scroller item values and button directions follow changes ([#95](https://github.com/kirana-style/primitives/issues/95)) ([46c5d69](https://github.com/kirana-style/primitives/commit/46c5d69dbff38171349279075ad7d7eb4c5f959f))
-* the vocabulary names every state a part writes, and no other ([#97](https://github.com/kirana-style/primitives/issues/97)) ([5545c4d](https://github.com/kirana-style/primitives/commit/5545c4d0c354dd127bf607418f41c64260dd27b2))
+* a calendar custom element takes its calendar system as a property ([#93](https://github.com/kirana-style/primitives/pull/93)) ([9084752](https://github.com/kirana-style/primitives/commit/908475291e43b976e8bdd63766bfe03123297339))
+* a disabled toolbar group disables its controls, and links say it ([#98](https://github.com/kirana-style/primitives/pull/98)) ([63237cf](https://github.com/kirana-style/primitives/commit/63237cf68ab9fff47dd936c855d9b46ba18f77e2))
+* a group's toggle can refuse a press; one with no value is its own ([#96](https://github.com/kirana-style/primitives/pull/96)) ([8372cdd](https://github.com/kirana-style/primitives/commit/8372cddf56fe6a28423c7183898f7172afb73264))
+* a part's disabled takes every value its element's disabled takes ([#83](https://github.com/kirana-style/primitives/pull/83)) ([7ea60b1](https://github.com/kirana-style/primitives/commit/7ea60b1c60a3b8208b14655bf7c6a4dbba2eb0af))
+* a rating's items keep their own data-filled inside a field ([#92](https://github.com/kirana-style/primitives/pull/92)) ([9191e5b](https://github.com/kirana-style/primitives/commit/9191e5b1f9257ce6f6f1b8b9318ea6ed336536b7))
+* a tags input keeps a paste whole when addOnPaste is false ([#94](https://github.com/kirana-style/primitives/pull/94)) ([0313a34](https://github.com/kirana-style/primitives/commit/0313a346f1fa43e9dcc0dd4708288729389ca998))
+* letters typed quickly stay one word when the page is slow to draw ([#88](https://github.com/kirana-style/primitives/pull/88)) ([33cd351](https://github.com/kirana-style/primitives/commit/33cd35170e40524650713a5f527291e5775124d8))
+* message scroller item values and button directions follow changes ([#95](https://github.com/kirana-style/primitives/pull/95)) ([46c5d69](https://github.com/kirana-style/primitives/commit/46c5d69dbff38171349279075ad7d7eb4c5f959f))
+* the vocabulary names every state a part writes, and no other ([#97](https://github.com/kirana-style/primitives/pull/97)) ([5545c4d](https://github.com/kirana-style/primitives/commit/5545c4d0c354dd127bf607418f41c64260dd27b2))
 
 
 ### Documentation
 
-* the library's name is kirana primitives ([#99](https://github.com/kirana-style/primitives/issues/99)) ([3474810](https://github.com/kirana-style/primitives/commit/34748109186f8abf30e582041aacbd69ecfcd82c))
-* the reference says which callbacks can be refused ([#91](https://github.com/kirana-style/primitives/issues/91)) ([3bc899f](https://github.com/kirana-style/primitives/commit/3bc899f4372aba0764aef216395d2246dd3ea1fc))
-* what faults() always allows, and which angular parts give state() ([#82](https://github.com/kirana-style/primitives/issues/82)) ([b50ac17](https://github.com/kirana-style/primitives/commit/b50ac17f2c3a1e8f5c66e478a25a713fea5f739b))
+* the library's name is kirana primitives ([#99](https://github.com/kirana-style/primitives/pull/99)) ([3474810](https://github.com/kirana-style/primitives/commit/34748109186f8abf30e582041aacbd69ecfcd82c))
+* the reference says which callbacks can be refused ([#91](https://github.com/kirana-style/primitives/pull/91)) ([3bc899f](https://github.com/kirana-style/primitives/commit/3bc899f4372aba0764aef216395d2246dd3ea1fc))
+* what faults() always allows, and which angular parts give state() ([#82](https://github.com/kirana-style/primitives/pull/82)) ([b50ac17](https://github.com/kirana-style/primitives/commit/b50ac17f2c3a1e8f5c66e478a25a713fea5f739b))
 
 ## [0.4.1](https://github.com/kirana-style/primitives/compare/v0.4.0...v0.4.1) (2026-11-25)
 

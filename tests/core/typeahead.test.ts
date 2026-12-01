@@ -47,6 +47,19 @@ describe("typeahead", () => {
     expect(typeahead.match("c", ROWS, 0)?.label).toBe("cherry")
   })
 
+  it("reads keys pressed close together as one word, however late the page gets to them", () => {
+    const typeahead = createTypeahead()
+    // Pressed 40 ms apart; the page took longer than the pause to draw the first.
+    expect(typeahead.match("a", ROWS, -1, 1000)?.label).toBe("Apple")
+    vi.advanceTimersByTime(TYPEAHEAD_RESET + 200)
+    expect(typeahead.typing(1040)).toBe(true)
+    expect(typeahead.match("p", ROWS, 0, 1040)?.label).toBe("Apple")
+    expect(typeahead.match("r", ROWS, 0, 1080)?.label).toBe("Apricot")
+    // Pressed after the pause, it starts a new word.
+    expect(typeahead.typing(1080 + TYPEAHEAD_RESET + 1)).toBe(false)
+    expect(typeahead.match("c", ROWS, 1, 1080 + TYPEAHEAD_RESET + 1)?.label).toBe("cherry")
+  })
+
   it("answers nothing when no row matches", () => {
     expect(createTypeahead().match("z", ROWS, -1)).toBeUndefined()
   })

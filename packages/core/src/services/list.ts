@@ -313,15 +313,16 @@ export function createList(config: {
         return true
       }
       // A space inside a name that is being typed is a letter of it.
-      const spaced = event.key === " " && typeahead.typing()
+      const spaced = event.key === " " && typeahead.typing(event.timeStamp)
       if (!printable(event) && !spaced) return false
       if (spaced) event.preventDefault()
-      if (places?.type(event.key, typeahead)) return true
+      if (places?.type(event.key, typeahead, event.timeStamp)) return true
       const all = rows()
       const match = typeahead.match(
         event.key,
         all.map((row) => ({ label: row.label(), row })),
-        all.indexOf(highlighted.peek() as Entry)
+        all.indexOf(highlighted.peek() as Entry),
+        event.timeStamp
       )
       if (match) highlight(match.row, true)
       return true

@@ -3078,7 +3078,10 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect(!(await present("vl1-0")), "the first rows have gone")
     await key("ArrowUp")
     expect((await focused()) === "vl1-9998", "the arrows go on from there")
-    await page.keyboard.type("row 4321")
+    // Pressed as a person types, one key on the heels of the other, not each once the page has
+    // drawn the last: with ten thousand rows a slow machine takes longer than the pause between
+    // two words to draw a letter, and the letters are still one word by when they were pressed.
+    await Promise.all("row 4321".split("").map((letter) => page.keyboard.press(letter)))
     await until("vl1-4321")
     expect(
       (await attribute("vl1-4321", "data-highlighted")) === "",

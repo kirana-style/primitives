@@ -25,8 +25,10 @@ export interface ListPlaces {
   host(list: ListHost): void
   /** Takes a step; says whether there was a collection to take it in. */
   move(step: Step): boolean
-  /** Finds a row by a typed key; says whether there was a collection to look in. */
-  type(key: string, typeahead: Typeahead): boolean
+  /**
+   * Finds a row by a typed key, pressed at `at`; says whether there was a collection to look in.
+   */
+  type(key: string, typeahead: Typeahead, at?: number): boolean
   goto(index: number): void
   holding(): boolean
   place(index: number | undefined): Record<string, string | undefined>
@@ -101,7 +103,7 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
       if (to >= 0) goto(to)
       return true
     },
-    type(key, typeahead) {
+    type(key, typeahead, at) {
       const all = read()
       if (!all) return false
       if (!all.label) return true
@@ -112,7 +114,7 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
         if (index === wanted) current = places.length
         places.push({ label: all.label(index), index })
       }
-      const found = typeahead.match(key, places, current)
+      const found = typeahead.match(key, places, current, at)
       if (found) goto(found.index)
       return true
     },

@@ -253,6 +253,25 @@ element("kui-resizable", "rs1").addEventListener("sizes-change", (event) => {
     .map(Math.round)
     .join(",")
 })
+// A group's actions are its controller's: `collapse(id)`, `expand(id)`, `resize(id, size)`.
+const split = element<Pick<HTMLElementTagNameMap["kui-resizable"], "controller">>(
+  "kui-resizable",
+  "rs2"
+)
+split.addEventListener("layout-change", (event) => {
+  find("rs2-output").textContent = Object.entries(
+    (event as CustomEvent<{ layout: Record<string, number> }>).detail.layout
+  )
+    .map(([key, share]) => `${key}:${Math.round(share)}`)
+    .join(",")
+})
+find("rs2-side").addEventListener("panel-resize", (event) => {
+  find("rs2-side-size").textContent = String(
+    Math.round((event as CustomEvent<{ size: number }>).detail.size)
+  )
+})
+find("rs2-collapse").addEventListener("click", () => split.controller?.collapse("rs2-side"))
+find("rs2-resize").addEventListener("click", () => split.controller?.resize("rs2-side", "120px"))
 document.querySelectorAll("kui-form")[1]!.addEventListener("form-submit", (event) => {
   find("f2-sent").textContent = JSON.stringify(
     (event as CustomEvent<{ values: unknown }>).detail.values

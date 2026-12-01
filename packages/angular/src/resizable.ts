@@ -3,14 +3,30 @@ import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
 import { createResizable } from "@kirana-ui/core/resizable"
-import type { Resizable } from "@kirana-ui/core/resizable"
+import type {
+  Resizable,
+  ResizableActions,
+  ResizableLayout,
+  ResizableSize,
+} from "@kirana-ui/core/resizable"
 
 import { KP_DIRECTION } from "./direction-token"
 import { KpIds, hostPart, inputsSignal } from "./runtime"
 
+/** A size from a template: a number, or a string with a unit; `"25"` is the number 25. */
+const sizeAttribute = (value: unknown): ResizableSize | undefined => {
+  if (value === undefined || value === null || value === "") return undefined
+  if (typeof value === "number") return value
+  const text = String(value).trim()
+  return /^-?\d*\.?\d+$/.test(text) ? Number(text) : (text as ResizableSize)
+}
+
+/** Its controller is also its actions: `#group="kpResizableGroup"`, `group.controller.collapse(id)`. */
 @Directive({ selector: "[kpResizableGroup]", exportAs: "kpResizableGroup" })
 export class KpResizableGroup implements OnInit {
   readonly orientation = input<Orientation>()
+  readonly defaultLayout = input<Readonly<Record<string, ResizableSize>>>()
+  readonly actionsRef = input<{ current: ResizableActions | null }>()
   readonly keyboardStep = input<number | undefined, unknown>(undefined, {
     transform: numberAttribute,
   })
@@ -18,6 +34,8 @@ export class KpResizableGroup implements OnInit {
   readonly kpId = input<string>()
   /** Each panel's share as the panels are resized, with why. */
   readonly sizesChanged = output<{ sizes: number[]; details: ChangeDetails }>()
+  /** Each share by its panel's id as the panels are resized, with why. */
+  readonly layoutChanged = output<{ layout: ResizableLayout; details: ChangeDetails }>()
 
   controller!: Resizable
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -26,10 +44,14 @@ export class KpResizableGroup implements OnInit {
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
     orientation: this.orientation(),
+    defaultLayout: this.defaultLayout(),
+    actionsRef: this.actionsRef(),
     keyboardStep: this.keyboardStep(),
     disabled: this.disabled(),
     onSizesChange: (sizes: number[], details: ChangeDetails) =>
       this.sizesChanged.emit({ sizes, details }),
+    onLayoutChange: (layout: ResizableLayout, details: ChangeDetails) =>
+      this.layoutChanged.emit({ layout, details }),
   }))
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -44,17 +66,33 @@ export class KpResizableGroup implements OnInit {
 
 @Directive({ selector: "[kpResizablePanel]" })
 export class KpResizablePanel implements OnInit {
-  readonly defaultSize = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+  /** What the group's layout, its `layoutChanged` and its actions know it by; its element's `id` too. */
+  readonly kpId = input<string>()
+  readonly defaultSize = input<ResizableSize | undefined, unknown>(undefined, {
+    transform: sizeAttribute,
   })
-  readonly minSize = input<number | undefined, unknown>(undefined, { transform: numberAttribute })
-  readonly maxSize = input<number | undefined, unknown>(undefined, { transform: numberAttribute })
+  readonly minSize = input<ResizableSize | undefined, unknown>(undefined, {
+    transform: sizeAttribute,
+  })
+  readonly maxSize = input<ResizableSize | undefined, unknown>(undefined, {
+    transform: sizeAttribute,
+  })
+  readonly collapsible = input(false, { transform: booleanAttribute })
+  readonly collapsedSize = input<ResizableSize | undefined, unknown>(undefined, {
+    transform: sizeAttribute,
+  })
+  /** Its share once it has changed, in hundredths of the group, with why. */
+  readonly resized = output<{ size: number; details: ChangeDetails }>()
   private readonly root = inject(KpResizableGroup)
   private readonly put = hostPart()
   private readonly options = inputsSignal(this, () => ({
+    id: this.kpId(),
     defaultSize: this.defaultSize(),
     minSize: this.minSize(),
     maxSize: this.maxSize(),
+    collapsible: this.collapsible(),
+    collapsedSize: this.collapsedSize(),
+    onResize: (size: number, details: ChangeDetails) => this.resized.emit({ size, details }),
   }))
 
   ngOnChanges(changes: SimpleChanges): void {

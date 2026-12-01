@@ -4,7 +4,12 @@ import { userEvent } from "vite-plus/test/browser"
 import { bind } from "../../packages/core/src/bind.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { createResizable } from "../../packages/core/src/resizable.ts"
-import type { ResizableProps } from "../../packages/core/src/resizable.ts"
+import type {
+  ResizableActions,
+  ResizableLayout,
+  ResizablePanelOptions,
+  ResizableProps,
+} from "../../packages/core/src/resizable.ts"
 import { find, mount, style } from "./page.ts"
 
 const PAGE = `
@@ -195,5 +200,295 @@ describe("resizable panels", () => {
     pointer(find(off.root, "h1"), "pointerdown", 150)
     pointer(find(off.root, "h1"), "pointermove", 300)
     expect(off.shares()).toEqual([25, 50, 25])
+  })
+})
+
+/**
+ * Panels given their options one by one, in a group of `width` pixels with a bar of 10 between
+ * each two: the panels share `width - 10 * (n - 1)`.
+ */
+function split(given: ResizablePanelOptions[], group: Partial<ResizableProps> = {}, width = 610) {
+  style(`
+    #sg { display: flex; height: 100px; }
+    #sg > .bar { flex: 0 0 10px; }
+    #sg > .pane { overflow: hidden; }`)
+  const root = mount(`<div id="sg"></div>`)
+  const box = find(root, "sg")
+  box.style.width = `${width}px`
+  const heard: { sizes: number[][]; layouts: ResizableLayout[]; reasons: string[] } = {
+    sizes: [],
+    layouts: [],
+    reasons: [],
+  }
+  const made = createResizable(
+    signal<ResizableProps>({
+      id: "sg",
+      onSizesChange: (next, by) => {
+        heard.sizes.push(next)
+        heard.reasons.push(by.reason)
+      },
+      onLayoutChange: (next) => void heard.layouts.push(next),
+      ...group,
+    })
+  )
+  onTestFinished(bind(box, made.group))
+  const add = (options: ResizablePanelOptions, name: string) => {
+    if (box.lastElementChild) {
+      const bar = document.createElement("div")
+      bar.className = "bar"
+      bar.dataset.bar = String(box.children.length)
+      box.append(bar)
+      onTestFinished(bind(bar, made.handle()))
+    }
+    const pane = document.createElement("div")
+    pane.className = "pane"
+    pane.dataset.pane = name
+    box.append(pane)
+    const unbind = bind(
+      pane,
+      made.panel(() => options)
+    )
+    onTestFinished(unbind)
+    return { pane, unbind }
+  }
+  given.forEach((options, at) => add(options, options.id ?? String(at)))
+  const panes = () => [...box.querySelectorAll<HTMLElement>(".pane")]
+  const bars = () => [...box.querySelectorAll<HTMLElement>(".bar")]
+  const widths = () => panes().map((each) => Math.round(each.getBoundingClientRect().width))
+  const shares = () => made.sizes.peek().map((each) => Math.round(each * 10) / 10)
+  return { root, box, made, heard, add, panes, bars, widths, shares }
+}
+
+/** Waits for what a resize observer reports: it is told before a frame is drawn. */
+async function until(read: () => unknown, wanted: unknown) {
+  const from = performance.now()
+  while (JSON.stringify(read()) !== JSON.stringify(wanted) && performance.now() - from < 2000)
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  expect(read()).toEqual(wanted)
+}
+
+describe("resizable panels sized by a length", () => {
+  it("begin at their pixels, keep them as the group is resized, and stay within a share", async () => {
+    // 600 pixels to share.
+    const { box, widths, shares, panes } = split([
+      { id: "side", defaultSize: "150px", minSize: 20 },
+      { id: "main" },
+    ])
+    await settled()
+    expect(widths()).toEqual([150, 450])
+    expect(shares()).toEqual([25, 75])
+    expect(panes()[0]!.style.getPropertyValue("--panel-size")).toBe("25")
+    // 400 to share: the side keeps its 150.
+    box.style.width = "410px"
+    await until(widths, [150, 250])
+    expect(shares()).toEqual([37.5, 62.5])
+    // 1000 to share: 150 would be under its least, a fifth.
+    box.style.width = "1010px"
+    await until(widths, [200, 800])
+  })
+
+  it("in rem, from the page's font size, and within a share from the start", async () => {
+    const { widths } = split([{ defaultSize: "10rem" }, {}])
+    await settled()
+    // 16 pixels to a rem.
+    expect(widths()).toEqual([160, 440])
+    const small = split([{ defaultSize: "2rem", minSize: 10 }, {}])
+    await settled()
+    // 32 pixels is under a tenth of 600.
+    expect(small.widths()).toEqual([60, 540])
+  })
+
+  it("is drawn at its length by a server, before anything is measured", () => {
+    const made = createResizable(signal<ResizableProps>({ id: "server" }))
+    const side = made.panel(() => ({ defaultSize: "200px" }))
+    const bar = made.handle()
+    const main = made.panel(() => ({ defaultSize: 50 }))
+    expect(side.props.peek().style).toMatchObject({ flex: "0 0 200px" })
+    expect(main.props.peek().style).toMatchObject({ flex: "50 1 0px" })
+    expect(bar.props.peek()["aria-valuenow"]).toBeUndefined()
+  })
+
+  it("bounds a drag by a length, converted again when the group is resized", async () => {
+    const { box, bars, widths } = split([{ minSize: "100px" }, {}])
+    await settled()
+    const bar = bars()[0]!
+    pointer(bar, "pointerdown", 300)
+    pointer(bar, "pointermove", 0)
+    pointer(bar, "pointerup", 0)
+    expect(widths()).toEqual([100, 500])
+    box.style.width = "310px"
+    // 100 of 300 is a third, more than its share was: it is held at its least.
+    await until(widths, [100, 200])
+  })
+})
+
+describe("resizable panels known by their id", () => {
+  it("begin from a layout by id, and tell each change by id", async () => {
+    const { made, heard, bars, shares, panes } = split(
+      [
+        { id: "nav", defaultSize: 50 },
+        { id: "list", defaultSize: 25 },
+        { id: "view", defaultSize: 25 },
+      ],
+      { defaultLayout: { nav: 20, list: 30, view: 50 } }
+    )
+    await settled()
+    expect(shares()).toEqual([20, 30, 50])
+    expect(panes()[0]!.id).toBe("nav")
+    expect(made.layout.peek()).toEqual({ nav: 20, list: 30, view: 50 })
+    bars()[0]!.focus()
+    await press("ArrowRight")
+    expect(heard.layouts.at(-1)).toEqual({ nav: 30, list: 20, view: 50 })
+    expect(made.getLayout()).toEqual({ nav: 30, list: 20, view: 50 })
+    made.setLayout({ nav: 10, list: 30, view: "60%" })
+    expect(shares()).toEqual([10, 30, 60])
+  })
+
+  it("follows panels added and taken away, a new one at its share in the layout", async () => {
+    const { made, add, shares } = split([{ id: "one" }, { id: "two" }], {
+      defaultLayout: { one: 50, two: 50, three: 50 },
+    })
+    await settled()
+    expect(made.layout.peek()).toEqual({ one: 50, two: 50 })
+    const three = add({ id: "three" }, "three")
+    await settled()
+    // Its 50 against the others' 50 each: a third of the group each.
+    expect(shares()).toEqual([33.3, 33.3, 33.3])
+    expect(Object.keys(made.layout.peek())).toEqual(["one", "two", "three"])
+    three.unbind()
+    three.pane.remove()
+    await settled()
+    expect(made.layout.peek()).toEqual({ one: 50, two: 50 })
+  })
+})
+
+describe("collapsible resizable panels", () => {
+  const SIDE: ResizablePanelOptions = {
+    id: "side",
+    defaultSize: 25,
+    minSize: 20,
+    collapsible: true,
+  }
+
+  it("fold when dragged halfway past their least, and open when dragged halfway back", async () => {
+    // A group of 620 pixels: 62 of them are ten hundredths of a drag.
+    const { bars, shares, panes } = split([SIDE, { id: "main", defaultSize: 75 }], {}, 620)
+    await settled()
+    const bar = bars()[0]!
+    pointer(bar, "pointerdown", 300)
+    pointer(bar, "pointermove", 238)
+    // Held at its least, 20.
+    expect(shares()).toEqual([20, 80])
+    expect(panes()[0]!.hasAttribute("data-collapsed")).toBe(false)
+    pointer(bar, "pointermove", 176)
+    // Fifteen past it, more than halfway to nothing.
+    expect(shares()).toEqual([0, 100])
+    expect(panes()[0]!.hasAttribute("data-collapsed")).toBe(true)
+    expect(bar.getAttribute("aria-valuenow")).toBe("0")
+    // Further on the same way, it stays folded.
+    pointer(bar, "pointermove", 170)
+    expect(shares()).toEqual([0, 100])
+    pointer(bar, "pointermove", 176)
+    pointer(bar, "pointermove", 207)
+    expect(shares()).toEqual([0, 100])
+    pointer(bar, "pointermove", 238)
+    expect(shares()).toEqual([20, 80])
+    expect(panes()[0]!.hasAttribute("data-collapsed")).toBe(false)
+    pointer(bar, "pointerup", 238)
+  })
+
+  it("fold and open with Enter, and fold from their least with an arrow", async () => {
+    const resized: number[] = []
+    const { bars, shares, panes, heard } = split([
+      { ...SIDE, onResize: (size) => void resized.push(Math.round(size)) },
+      { id: "main", defaultSize: 75 },
+    ])
+    await settled()
+    const bar = bars()[0]!
+    // A collapsible panel can be made as small as its folded size.
+    expect(bar.getAttribute("aria-valuemin")).toBe("0")
+    bar.focus()
+    await press("Enter")
+    expect(shares()).toEqual([0, 100])
+    expect(panes()[0]!.hasAttribute("data-collapsed")).toBe(true)
+    expect(heard.reasons.at(-1)).toBe("keyboard")
+    await press("Enter")
+    // Back to what it was.
+    expect(shares()).toEqual([25, 75])
+    await press("ArrowLeft")
+    expect(shares()).toEqual([20, 80])
+    await press("ArrowLeft")
+    expect(shares()).toEqual([0, 100])
+    await press("ArrowRight")
+    expect(shares()).toEqual([20, 80])
+    expect(resized).toEqual([0, 25, 20, 0, 20])
+  })
+
+  it("fold, open and resize from outside, through the actions handed to the caller", async () => {
+    const actionsRef: { current: ResizableActions | null } = { current: null }
+    const { shares, panes, heard } = split([SIDE, { id: "main", defaultSize: 75 }], { actionsRef })
+    await settled()
+    const actions = actionsRef.current!
+    expect(actions).not.toBeNull()
+    actions.collapse("side")
+    expect(shares()).toEqual([0, 100])
+    expect(actions.isCollapsed("side")).toBe(true)
+    expect(heard.reasons.at(-1)).toBe("imperative-action")
+    actions.expand("side")
+    expect(shares()).toEqual([25, 75])
+    actions.resize("side", "240px")
+    expect(shares()).toEqual([40, 60])
+    // Within its least.
+    actions.resize("side", 5)
+    expect(shares()).toEqual([20, 80])
+    expect(panes()[0]!.hasAttribute("data-collapsed")).toBe(false)
+  })
+
+  it("fold to their collapsed size, given as a length", async () => {
+    const actionsRef: { current: ResizableActions | null } = { current: null }
+    const { shares, widths, bars, panes } = split(
+      [
+        { ...SIDE, collapsedSize: "30px" },
+        { id: "main", defaultSize: 75 },
+      ],
+      { actionsRef }
+    )
+    await settled()
+    expect(bars()[0]!.getAttribute("aria-valuemin")).toBe("5")
+    actionsRef.current!.collapse("side")
+    expect(shares()).toEqual([5, 95])
+    expect(widths()).toEqual([30, 570])
+    expect(panes()[0]!.hasAttribute("data-collapsed")).toBe(true)
+  })
+
+  it("are held in a ref given once the group is in the page, and in the one that replaces it", () => {
+    const props = signal<ResizableProps>({ id: "late" })
+    const made = createResizable(props)
+    const element = document.createElement("div")
+    document.body.append(element)
+    onTestFinished(() => element.remove())
+    const unbind = bind(element, made.group)
+    const first: { current: ResizableActions | null } = { current: null }
+    // A custom element's property, set after the element has begun.
+    props.set({ ...props.peek(), actionsRef: first })
+    expect(first.current).not.toBeNull()
+    const second: { current: ResizableActions | null } = { current: null }
+    props.set({ ...props.peek(), actionsRef: second })
+    expect(first.current).toBeNull()
+    expect(second.current).not.toBeNull()
+    unbind()
+    expect(second.current).toBeNull()
+  })
+
+  it("leaves the caller's object once the group is gone", () => {
+    const actionsRef: { current: ResizableActions | null } = { current: null }
+    const made = createResizable(signal<ResizableProps>({ id: "gone", actionsRef }))
+    const element = document.createElement("div")
+    document.body.append(element)
+    const unbind = bind(element, made.group)
+    expect(actionsRef.current).not.toBeNull()
+    unbind()
+    element.remove()
+    expect(actionsRef.current).toBeNull()
   })
 })

@@ -3817,11 +3817,12 @@ The panels and the bars between them. A design lays it out as a flex box: `displ
 
 ### Resizable.Panel
 
-One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share. Its `overflow` is the design's.
+One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share (a length not yet measured against the group, as a server draws it, is written as `flex: 0 0 <length>`). Its `overflow` is the design's, and so is how its content is laid out: the panel is a flex item of the group and draws no box of its own around what it holds, so a child that should fill it takes `flex: 1` (or the panel is given `display: grid`), and one that scrolls takes `overflow: auto`.
 
 | Attribute | When |
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | Whether the panels are side by side or one over the other. |
+| `data-collapsed` | Present while a collapsible panel is folded to its collapsed size. |
 
 | Variable | Holds |
 | --- | --- |
@@ -3829,7 +3830,7 @@ One panel. It carries its share of the group, written as its `flex` with `min-wi
 
 ### Resizable.Handle
 
-The bar between two panels: dragged, or moved with the arrows. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.
+The bar between two panels: dragged, or moved with the arrows, Home and End; Enter folds the collapsible panel beside it, or opens it again. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.
 
 | Attribute | When |
 | --- | --- |

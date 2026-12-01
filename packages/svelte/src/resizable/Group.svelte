@@ -8,7 +8,17 @@
   import { provide } from "./context.ts"
   import type { GroupProps } from "./types.ts"
 
-  let { orientation, onSizesChange, keyboardStep, disabled, id, ...rest }: GroupProps = $props()
+  let {
+    orientation,
+    onSizesChange,
+    onLayoutChange,
+    defaultLayout,
+    actionsRef,
+    keyboardStep,
+    disabled,
+    id,
+    ...rest
+  }: GroupProps = $props()
   const generated = $props.id()
   const made = provide(
     controller(within(createResizable, { direction: useDirectionAround() }), () => ({
@@ -17,6 +27,9 @@
       keyboardStep,
       disabled,
       onSizesChange,
+      onLayoutChange,
+      defaultLayout,
+      actionsRef,
     }))
   )
 </script>

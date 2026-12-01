@@ -1189,6 +1189,43 @@
             </div>
           </kui-resizable>
           <output data-testid="rs1-output">25,75</output>
+          <kui-resizable kui-id="rs2">
+            <div kui-part="group" class="split" data-testid="rs2">
+              <div
+                kui-part="panel"
+                kui-id="rs2-main"
+                kui-default-size="75"
+                class="split-panel"
+                data-testid="rs2-main"
+              >
+                Main
+              </div>
+              <div
+                kui-part="handle"
+                aria-label="Resize the side"
+                class="split-bar"
+                data-testid="rs2-bar"
+              ></div>
+              <div
+                kui-part="panel"
+                kui-id="rs2-side"
+                kui-default-size="25"
+                kui-min-size="60px"
+                kui-collapsible
+                kui-collapsed-size="20px"
+                class="split-panel"
+                data-testid="rs2-side"
+              >
+                Side
+              </div>
+            </div>
+          </kui-resizable>
+          <div class="item">
+            <output data-testid="rs2-output">rs2-main:75,rs2-side:25</output>
+            <output data-testid="rs2-side-size">25</output>
+            <button type="button" data-testid="rs2-collapse">Fold</button>
+            <button type="button" data-testid="rs2-resize">Wider</button>
+          </div>
         </section>
         <section data-fixture="pieces">
           <kui-qr-code kui-id="qr1" value="https://kirana.style">

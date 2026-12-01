@@ -591,6 +591,22 @@ note. Three places hold them:
   `min-height: 0` beside its `flex`, as part of the share. The core test's page had given the
   panels both itself, which hid it. Held by `tests/core/resizable.test.ts` ("keep their share
   whatever they hold").
+- **A drag held at a bound keeps what the bound swallowed, where a panel can fold.** A drag
+  is applied move by move from where the panel is; at its least, each move is clamped away,
+  so the pointer could go on for ever and a collapsible panel never got halfway to its folded
+  size. The bar carries what a collapsible panel was pushed past its least (or a folded one
+  towards opening) to the next move, and drops it when the pointer turns back. A panel that
+  cannot fold keeps the move-by-move drag it had. Held by `tests/core/resizable.test.ts`
+  ("fold when dragged halfway past their least").
+- **A length is not a share until the group is measured.** A server, and a browser before
+  the panels are laid out, cannot convert `200px` into hundredths of a group: the panel is
+  written as `flex: 0 0 200px`, which lays it out the same, and its share and its handle's
+  `aria-valuenow` follow once the group is measured. Held by `tests/core/resizable.test.ts`
+  ("is drawn at its length by a server").
+- **A custom element's event named as a platform's is typed as the platform's.** A panel's
+  `onResize` told as `resize` reached TypeScript as a `UIEvent` with no `detail`, and a
+  bubbling one would have reached `window`'s own `resize` listeners: it is `panel-resize`,
+  told on the panel alone.
 - **A type that names a state is told by its value, not by the `render` beside it.** React's
   `useRender` inferred its state's type from `render`, typed as a part's (`string | true`), so a
   plain element's state with `false` or `null` in it, which the docs say are absent, did not

@@ -6,8 +6,25 @@
   import { useResizable } from "./context.ts"
   import type { PanelProps } from "./types.ts"
 
-  let { defaultSize, minSize, maxSize, ...rest }: PanelProps = $props()
-  const options = toSignal(() => ({ defaultSize, minSize, maxSize }))
+  let {
+    id,
+    defaultSize,
+    minSize,
+    maxSize,
+    collapsible,
+    collapsedSize,
+    onResize,
+    ...rest
+  }: PanelProps = $props()
+  const options = toSignal(() => ({
+    id,
+    defaultSize,
+    minSize,
+    maxSize,
+    collapsible,
+    collapsedSize,
+    onResize,
+  }))
   const part = useResizable().panel(() => defined(options.get()))
 </script>
 

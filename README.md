@@ -9,6 +9,12 @@ framework that renders it in that framework's idiom.
 > Popover, Progress, QR Code, Radio Group, Rating, Resizable, Select, Scroll Area, Separator, Slider, Steps, Switch, Tabs, Tags Input, Time Field, Toast, Toggle, Toggle Group, Toolbar, Tooltip, Tour, Tree; and the
 > Direction provider. The API will change.
 
+Install the package for your framework, which brings the core with it:
+
+```bash
+npm install @kirana-ui/react   # or @kirana-ui/vue, @kirana-ui/svelte, @kirana-ui/solid, @kirana-ui/angular, @kirana-ui/web
+```
+
 - **The same on every framework.** One set of scenarios runs on every adapter in a real browser,
   and the DOM of every state is compared across them: the same attributes, the same variables,
   the same elements.
@@ -30,7 +36,8 @@ framework that renders it in that framework's idiom.
   `="false"`, a reference to an id that is not in the page, an id used twice, an attribute the
   vocabulary does not name. What each one cost is in [docs/pitfalls.md](docs/pitfalls.md).
 - **Yours to build on.** What the components are made from is public
-  (`@kirana-ui/core/authoring`, and each adapter's `runtime`): presence, popups, placement,
+  (`@kirana-ui/core/authoring`, and each adapter's `runtime` entry; Angular's are in its one
+  entry): presence, popups, placement,
   lists, roving focus, forms. [docs/authoring.md](docs/authoring.md) builds a component with
   them end to end, and its example is one of the tests.
 - **Written down for models too.** Each adapter ships an `llms.txt`: every component, each
@@ -61,7 +68,11 @@ framework that renders it in that framework's idiom.
   own elements (`<button kui-part="trigger">`), with no shadow root, so the page is the page
   the other adapters draw. A list the component draws (a calendar's weeks, a toast for each
   message) is written once as a `<template kui-each="weeks">` and stamped for each entry.
-  All 59 are held to the same scenarios and the same DOM as the five frameworks.
+  The conformance run plays them, and compares their DOM with the frameworks' state by state,
+  in every scenario but these: a part drawn as another element (`composition`), a design
+  system's own parts (`design`), the direction provider (`direction`), a virtualized list
+  (`virtual`), a portal's container (`container`), and the second page (`ids`, `open-popup`,
+  `late`). `WEB` in `tests/conformance/run.ts` lists what they play.
 - **Small.** The core has one dependency (`@floating-ui/dom`), and the calendar a second of its own
   (`@internationalized/date`): a page that draws no calendar carries none of it.
 - **Renders on a server.** A controller touches no DOM until its element exists, so the page a
@@ -141,10 +152,16 @@ the part's. A higher layer wins an attribute, classes join, styles are merged pr
 property, and every handler runs, lowest first. Where the caller draws it (Solid's `render`,
 Svelte's `child`) it spreads the part's props on its element and decides the rest. Either way
 the caller can read the part's state, taken from its `data-*` attributes (`state.open`,
-`state.side`): the second argument of `render`, `{ props, state }` in a `child` snippet,
-`v-slot="{ state }"` in Vue. A design system's own element gets the same composition from
-`@kirana-ui/react/use-render` (`useRender`, `mergeProps`) and `@kirana-ui/vue/primitive`
-(`Primitive`); each adapter's `llms.txt` states the rule in full.
+`state.side`; a carousel's root adds where it is, `state.index` and `state.count`): the second
+argument of `render`, `{ props, state }` in a `child` snippet, `v-slot="{ state }"` in Vue. A
+design system's own element gets the same composition from `@kirana-ui/react/use-render`
+(`useRender`, `mergeProps`), `@kirana-ui/vue/primitive` (`Primitive`), and
+`@kirana-ui/svelte/primitive` and `@kirana-ui/solid/primitive` (`Primitive`, `mergeProps`);
+each adapter's `llms.txt` states the rule in full.
+
+Three roots are also moved from outside their parts: a carousel, a message scroller and a
+resizable group take `actionsRef`, an object whose `current` they fill with their actions
+(`goTo`, `scrollToItem`, `collapse` …) while they are in the page.
 
 What a part keeps in its element goes with it to the caller's: a control's hidden input,
 and the text a part writes (a meter's value, a select's chosen label). React's and Vue's

@@ -54,7 +54,10 @@ export class KpDialog implements OnInit {
   readonly dismissible = input(true, { transform: booleanAttribute })
   /** With `kpDrawer`: the way it is dragged to close it. Default: `"down"`. */
   readonly swipeDirection = input<DrawerSide>()
-  /** With `kpDrawer`: places it rests at, each the share of itself that shows. */
+  /**
+   * With `kpDrawer`: places it rests at, each how much of itself shows: a share (`0.4`, or
+   * `"40%"`) or a length (`"148px"`, `"20rem"`). Without any, it is whole.
+   */
   readonly snapPoints = input<readonly DrawerSnapPoint[]>()
   /** With `kpDrawer`: which of them it rests at, `[(snapPoint)]`. */
   readonly snapPoint = model<DrawerSnapPoint | undefined>(undefined)

@@ -48,7 +48,10 @@ export interface FaultOptions {
    * `data-agent-hidden` and `data-agent-secret`.
    */
   allow?: readonly string[] | undefined
-  /** State attributes whose value is anything: a number, a caller's word. */
+  /**
+   * State attributes whose value is anything: a number, a caller's word. Always free, and never
+   * named here: `data-index` and `data-type`.
+   */
   free?: readonly string[] | undefined
 }
 
@@ -60,6 +63,7 @@ const REFERENCES = [
   "aria-details",
   "aria-activedescendant",
 ]
+/** What `faults` takes any value of without being told (`FaultOptions.free` says so). */
 const FREE = ["data-index", "data-type"]
 /** What `faults` accepts without being told (`FaultOptions.allow` says so). */
 const ALWAYS_ALLOWED = [

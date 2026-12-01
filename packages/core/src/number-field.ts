@@ -18,7 +18,10 @@ export interface NumberFieldProps {
    * was.
    */
   onValueChange?: ((value: number | null, details: ChangeDetails) => void) | undefined
-  /** Heard once a change is done: focus left the input, a key or a button stepped it. */
+  /**
+   * Heard once a change is done: focus left the input after typing, or a key, a button or the
+   * wheel moved it. Letting go of a scrub is heard too, even when it moved nothing.
+   */
   onValueCommitted?: ((value: number | null, details: ChangeDetails) => void) | undefined
   /** The least the number may be. */
   min?: number | undefined

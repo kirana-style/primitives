@@ -45,7 +45,7 @@ The named types the props below mention, each with the entry of this package it 
     - `label: string`: The day of the month as the locale writes it.
     - `outside: boolean`: Not of the month it is drawn in: the days that fill its first and last weeks.
 - `CalendarMode` (`@kirana-ui/react`): `"single" | "range" | "multiple"`. How many days it chooses: one, a first and a last, or any number.
-- `CalendarMonth` (`@kirana-ui/react`): One of the months shown, as `Calendar.Months` gives it.
+- `CalendarMonth` (`@kirana-ui/react`): One of the months shown, as the part that lists the months gives it.
     - `index: number`: Its place among the months shown, from 0.
     - `month: IsoDate`: Its first day.
     - `title: string`: Its name as the locale writes it (`"March 2026"`).
@@ -57,7 +57,7 @@ The named types the props below mention, each with the entry of this package it 
     - `narrow: string`: Its name as a column's heading (`"M"`, `"Mo"`), and in full (`"Monday"`).
     - `short: string`
     - `long: string`
-- `CarouselActions` (`@kirana-ui/react`): What a caller does to a carousel from outside its parts: on the root's `actionsRef`, and on the controller itself. Each change reaches the same callbacks, with `details.reason` `"imperative-action"`.
+- `CarouselActions` (`@kirana-ui/react`): What a caller does to a carousel from outside its parts. The caller's `actionsRef` object holds them in its `current` while the carousel is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
     - `goTo(index: number): void`: Goes to a slide, from 0, as a slide's button does.
     - `goToNext(): void`: Goes on a slide, as `Next` does: from the end of the run, round to the first with `loop`.
     - `goToPrevious(): void`: Goes back a slide, as `Previous` does.
@@ -125,7 +125,7 @@ The named types the props below mention, each with the entry of this package it 
     - `errors: readonly string[]`: What is wrong, one message each.
     - `state: Readonly<Record<ValidityKey, boolean>>`: What the browser found, by name; `customError` is the field's own `validate`.
     - `value: string`: The value that was checked.
-- `FileRejection` (`@kirana-ui/react`): A file that was not taken, and every reason it was not.
+- `FileRejection` (`@kirana-ui/react`): A file that was not taken, and why: `type`, `too-large` and `too-small`, as many as apply; with none of them, `invalid` when `validate` refused it; with none yet, `too-many` when there was no room left.
     - `file: File`
     - `reasons: readonly FileRejectionReason[]`
 - `FileRejectionReason` (`@kirana-ui/react`): `"type" | "too-large" | "too-small" | "too-many" | "invalid"`. Why a file was not taken.
@@ -150,7 +150,7 @@ The named types the props below mention, each with the entry of this package it 
     - `disabled?(index: number): boolean`
     - `indexOf?(value: unknown): number`: The place of a value, or -1: where a list opens on what is chosen.
     - `scrollToIndex(index: number): void`: Brings a row into the page: the virtualizer's own scroll.
-- `MessageScrollerActions` (`@kirana-ui/react`): What a caller can do to a conversation from outside: handed over through `actionsRef`.
+- `MessageScrollerActions` (`@kirana-ui/react`): What a caller can do to a conversation from outside. The caller's `actionsRef` object holds them in its `current` while the viewport is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each is told with `details.reason` `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`, `"scroll-to-top"` and `"scroll-to-bottom"`.
     - `scrollToItem(value: string): boolean`: Brings the item of this `value` to the top of the view, less `scrollMargin`, and stops following. False when no item in the page has that value.
     - `scrollToTop(): void`: Goes to the first message, and stops following.
     - `scrollToBottom(): void`: Goes to the newest message, and follows what comes after unless `follow` is off.
@@ -172,14 +172,14 @@ The named types the props below mention, each with the entry of this package it 
     - `get(): T`: The value, tracked by the computed or effect that reads it.
     - `peek(): T`: The value, untracked.
     - `subscribe(listener: () => void): () => void`: Calls `listener` after each change (not at once). Returns the unsubscribe.
-- `ResizableActions` (`@kirana-ui/react`): What a caller can do to the panels from outside, by a panel's `id`: handed over through the group's `actionsRef`, and on the controller itself.
+- `ResizableActions` (`@kirana-ui/react`): What a caller can do to the panels from outside, by a panel's id. The caller's `actionsRef` object holds them in its `current` while the group is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
     - `collapse(id: string): void`: Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours.
     - `expand(id: string): void`: Opens a folded panel to the size it had before, or to its `minSize`.
     - `resize(id: string, size: ResizableSize): void`: Gives a panel a size, within its `minSize` and `maxSize`, taken from its neighbours.
     - `isCollapsed(id: string): boolean`: Whether a collapsible panel is folded.
-    - `getLayout(): ResizableLayout`: Each panel's share by its `id`; a panel with no `id` is left out.
-    - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names their shares; the others keep theirs, all made to sum to 100.
-- `ResizableLayout` (`@kirana-ui/react`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's `id`.
+    - `getLayout(): ResizableLayout`: Each panel's share by its id; a panel with none is left out.
+    - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names those shares, the others keeping theirs, then scales every share alike so that they sum to 100. Unlike `resize`, it holds no panel to its `minSize`, `maxSize` or `collapsedSize`.
+- `ResizableLayout` (`@kirana-ui/react`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's id.
 - `ResizableSize` (`@kirana-ui/react`): `number | `${number}` | `${number}%` | `${number}px` | `${number}rem` | `${number}em``. A panel's size. A number is hundredths of the group (`25` is a quarter), as is a string with no unit or with `%` (`"25"`, `"25%"`). A string with `px`, `rem` or `em` is a length (`"200px"`, `"10rem"`), converted against the space the panels share, and again whenever the group is resized; `em` is the group's own font size.
 - `Side` (`@kirana-ui/react`): `PhysicalSide | "inline-start" | "inline-end"`. The side of its anchor a popup is on. `inline-start` and `inline-end` turn with the reading direction: `inline-end` is the right in English and the left in Arabic.
 - `SliderChangeDetails` (`@kirana-ui/react`): A slider's change details: the details of any change, and which thumb moved.
@@ -478,7 +478,7 @@ The components also run where there is no layout and no Web Animations, as in js
 `faults(root, known(definition), options)`: `known()` alone is the library's vocabulary, `known(definition)` adds a component of your own (`defineComponent`), and `options` (`FaultOptions`) are:
 
 - `allow?: readonly string[]`: Other `data-*` attributes of the page's own, which no part wrote: `["data-qa"]`. Always accepted, and never named here: `data-testid`, `data-kirana-portal` (the mark on what the library draws at the page's end) and the agent bridge's marks, `data-agent-confirm`, `data-agent-hidden` and `data-agent-secret`.
-- `free?: readonly string[]`: State attributes whose value is anything: a number, a caller's word.
+- `free?: readonly string[]`: State attributes whose value is anything: a number, a caller's word. Always free, and never named here: `data-index` and `data-type`.
 
 Its other types:
 
@@ -504,7 +504,7 @@ Its other types:
 - A part renders its own element and takes that element's props. `render` draws another element or component in its place: `<Dialog.Trigger render={<a href="/x" />} />`, or a function `(props, state) => …`.
 - With a `render` element there are three layers of props, lowest first: the props handed to the part, the `render` element's own props, the part's own (its role, ARIA, state attributes and handlers). A higher layer wins an attribute it gives, and one it leaves `undefined` stays; `className`s are joined; `style`s are merged property by property, the higher layer winning a property; every handler of an event runs, lowest first (the part's caller's, the element's, the part's), and `event.preventKiranaHandler()` called in either of the first two stops only the part's own. The `render` element's own children are drawn when it has any, the part's otherwise. The part's `ref` and the `render` element's own ref both get the element. So `<Button nativeButton={false} data-slot="button" render={<span data-slot="step">Next</span>} />` is `<span data-slot="step">Next</span>` with the button's role and handlers.
 - An attribute no layer gives a value is left out of the props, never handed on as `undefined`. A component the `render` element names is given the merged props, and what it writes on its own root is its own: an attribute it writes after `{...props}` wins over all three layers, the part's state included, and one written before them stays wherever the props hold no value for it. `render={<Day />}` with `function Day(props) { return <td data-disabled="true" {...props} /> }` keeps `data-disabled="true"` on a day the part does not disable, and shows the part's `data-selected` on a chosen one.
-- A function `render` is given the props handed to the part merged under the part's own, to spread on its element, and the part's state, read from the part's `data-*` attributes listed below, camel-cased: `data-open` is `state.open === true`, `data-side="bottom"` is `state.side === "bottom"`, `data-starting-style` is `state.startingStyle`, and a state that does not hold is absent. `<Popover.Popup render={(props, state) => <div {...props}>{state.side}</div>} />`.
+- A function `render` is given the props handed to the part merged under the part's own, to spread on its element, and the part's state, read from the part's `data-*` attributes listed below, camel-cased: `data-open` is `state.open === true`, `data-side="bottom"` is `state.side === "bottom"`, `data-starting-style` is `state.startingStyle`, and a state that does not hold is absent. `Carousel.Root` alone gives more beside them: what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`). `<Popover.Popup render={(props, state) => <div {...props}>{state.side}</div>} />`.
 - A part that draws a `<button>` writes `type="button"`, so that it never submits a form by accident; a `type` handed to the part wins (`<Button type="submit">`), and a part rendered as an element that is not a button (`render={<a href="/x" />}`) is given none. A function `render` or a component is given `type: "button"`, since the element is not known until it is drawn: the browser takes it off an element that is not a button once it is in the page, and a server draws it unless the function writes `type={undefined}` after the spread. With `nativeButton={false}`, a link that navigates stays a link: `render={<a href="/x" />}` is given no `role`, no `tabIndex` and none of the button's keys (its Enter is its own, and Space does not press it); a disabled one still has `tabIndex={-1}` and `aria-disabled`. A function `render` is given `role: "button"` and `tabIndex: 0` until its element is in the page, where a link loses them, and a server draws them unless the function writes `role={undefined}` (and, on a link that is not disabled, `tabIndex={undefined}`) after the spread.
 - What a part keeps in its element stays in the element it is rendered as: a form control's hidden native input is its last child whatever `render` draws, and the text a part writes (`Meter.Value`, `Select.Value`, `Calendar.Heading`, a toast's `Title`) is the children handed to the element, drawn unless the `render` element has children of its own. A handler given to a part is typed with the event's `preventKiranaHandler()`: `PartEvent<MouseEvent<HTMLButtonElement>>`, exported by the package.
 - Controlled: `value` with `onValueChange`. Uncontrolled: `defaultValue`.
@@ -516,9 +516,10 @@ Its other types:
 - These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onAtBottomChange`, `onAtTopChange`, `onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormSubmit`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onResize`, `onSelect`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange`, `onValueCommitted`, `onValueComplete` and `onVisibleChange`). A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
+- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange` and `onVisibleChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onFormSubmit`, `onResize`, `onSelect`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
+- `<Carousel.Root>`, `<MessageScroller.Root>` and `<Resizable.Group>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = useRef<CarouselActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
 - An entrance starts from `[data-starting-style]` and an exit ends at `[data-ending-style]`: write the hidden style under both and transition between. A part leaves the page when its own motion has ended.
@@ -632,12 +633,12 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<AlertDialog.Root>` draws no element. Holds the dialog: whether it is open. Its props are above.
+- `<AlertDialog.Root>` draws no element. Holds the dialog: whether it is open. A dialog that asks for an answer: a press outside it does not close it. Its parts are a dialog's. Its props are above.
 - `<AlertDialog.Trigger>` draws a `<button>`.
     - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<AlertDialog.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
 - `<AlertDialog.Backdrop>` draws a `<div>`.
-- `<AlertDialog.Viewport>` draws a `<div>`.
+- `<AlertDialog.Viewport>` draws a `<div>`. What a long dialog scrolls in, around its popup: it may be left out.
 - `<AlertDialog.Popup>` draws a `<div>`.
 - `<AlertDialog.Title>` draws a `<h2>`. The heading that names the dialog.
 - `<AlertDialog.Description>` draws a `<p>`. The text that describes the dialog.
@@ -733,12 +734,12 @@ Each part, and its own props:
 - `<Autocomplete.Root>` draws no element. Holds the autocomplete: the text, and whether the suggestions are open. Its props are above.
 - `<Autocomplete.Input>` draws a `<input>`.
 - `<Autocomplete.Trigger>` draws a `<button>`.
-- `<Autocomplete.Clear>` draws a `<button>`.
+- `<Autocomplete.Clear>` draws a `<button>`. A button that empties the input and the value. Drawn while there is something to clear.
     - `keepMounted?: boolean`: Keeps the button in the page while there is nothing to clear.
 - `<Autocomplete.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
 - `<Autocomplete.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
 - `<Autocomplete.Popup>` draws a `<div>`.
-- `<Autocomplete.List>` draws a `<div>`.
+- `<Autocomplete.List>` draws a `<div>`. The items' own box inside the popup, when the popup holds more than items (an input): it is then the listbox.
 - `<Autocomplete.Collection>` draws no element. Generic: `<Value = unknown>`. Draws the suggestions from the root's `items`: its content once for each one left for what was typed, or for each group that has some left; given a group, for each of that group's. The root then filters.
     - `of?: ComboboxEntry<Value>`: A group the root's `items` gave: its items left are then what is drawn.
     - `children: (entry: ComboboxEntry<Value>) => ReactNode`: Required. Drawn once for each item left, or for each group that has items left.
@@ -866,7 +867,7 @@ Anatomy:
 Each part, and its own props:
 
 - `<Avatar.Root>` draws a `<span>`.
-- `<Avatar.Image>` draws a `<img>`.
+- `<Avatar.Image>` draws a `<img>`. The picture: in the page once `src` has loaded, or all along with `keepMounted`.
     - `onLoadingStatusChange?: (status: ImageStatus) => void`: Called each time the picture's loading status changes: `loading` once it has an address, then `loaded` or `error`; `idle` again when its address is taken away. The root says the same in `data-image-loading-status`.
     - `keepMounted?: boolean`: Keeps the element in the page while the picture loads, as Base UI's: it loads the picture itself (`loading="lazy"` works), and until it has loaded it is `aria-hidden`, with `data-loading` or `data-error` for the design to hide or fade it by. Default: `false`, the element is drawn once the picture has loaded.
 - `<Avatar.Fallback>` draws a `<span>`. What shows until the picture has loaded, or when it cannot; after its `delay`, when it has one.
@@ -894,7 +895,7 @@ Props:
 - `focusableWhenDisabled?: boolean`: Keeps a disabled button in the tab order, so what it would do can still be read.
 - `nativeButton?: boolean`: `false` when the element is not a `<button>`: it is given a button's role, a place in the tab order and its keys (Enter, Space). A link that navigates (an `<a>` or `<area>` with an `href`) stays a link: no role is written over its own, it keeps its own place in the tab order and its own Enter, and Space does not press it; disabled, it is still blocked.
 
-`<Button>` draws a `<button>`.
+`<Button>` draws a `<button>`. A `<button>`, or with `render` and `nativeButton={false}` another element that acts as one; a link that navigates (`render={<a href="/x" />}`) stays a link.
 
 Attributes and CSS variables, by part:
 
@@ -935,7 +936,7 @@ Props of its root:
 - `required?: boolean`: Whether a day, once chosen, stays chosen. Off by default, as in react-day-picker: the chosen day pressed again is taken away and the value is `null`, heard with the reason `"day-deselect"` (cancellable). Given, the chosen day pressed again stays, and with `mode: "multiple"` the last day cannot be taken away. With `mode: "range"` a press always begins a range again, so a press never clears a range. It does not make a form ask for a value.
 - `minDays?: number`: With `mode: "multiple"`: the fewest days that can be left chosen. A press that would leave fewer does nothing.
 - `maxDays?: number`: With `mode: "multiple"`: the most days that can be chosen. Once they are, the other days are disabled until one is taken away.
-- `months?: number`: How many months are shown side by side (1 by default): one selection and one grid for the keys, which go from a month into the next. Each is drawn in `Calendar.Months`.
+- `months?: number`: How many months are shown side by side (1 by default): one selection and one grid for the keys, which go from a month into the next. The part that lists the months draws each.
 - `pagedNavigation?: boolean`: With several `months`: whether Previous and Next turn them all (a page) rather than one month. Off by default, as in react-day-picker.
 - `month?: IsoDate`: The month shown (the first of them, with several `months`), when the caller holds it: any day of it. A caption's month and year menus, or a "today" button, set it.
 - `defaultMonth?: IsoDate`: The month it starts on, when the caller does not hold `month`. Read once. Without it, the month of `defaultFocusedValue`, of the value, or of today.
@@ -943,7 +944,7 @@ Props of its root:
 - `defaultFocusedValue?: IsoDate`: The day it opens on, focusable when Tab reaches the grid. It is also the month it opens on, unless `month` or `defaultMonth` says another: then the stop for Tab is a chosen day of the months shown, today, or their first day.
 - `locale?: string`: The language and region its names, numbers, first day of the week and calendar follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. The week begins on the day the region begins it on (Sunday in `"en-US"`, Monday in `"fr-FR"`), or on the day a `-u-fw-` extension names: `"en-US-u-fw-mon"` is American English with weeks from Monday (`sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`). Default `"en-US"`.
 - `calendarSystem?: CalendarSystem`: The calendar its months are laid out in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`). Given, not found from the locale: a page then carries only the calendars it uses.
-- `min?: IsoDate`: The first and the last day that can be chosen.
+- `min?: IsoDate`: The first day that can be chosen.
 - `max?: IsoDate`: The last day that can be chosen.
 - `isDateUnavailable?: (date: IsoDate) => boolean`: Days that cannot be chosen, though they can be reached: a day off, a day taken.
 - `disabled?: boolean`: Disabled: no day can be chosen.
@@ -964,11 +965,11 @@ Each part, and its own props:
 - `<Calendar.Weekdays>` draws no element. The days of the week: each is given to draw its head cell.
     - `children: (weekday: CalendarWeekday) => ReactNode`: Required. Draws one day of the week, once for each: its heading cell.
 - `<Calendar.HeadCell>` draws a `<th>`. A column's heading: a day of the week.
-    - `weekday: CalendarWeekday`: Required. The day of the week it heads: an entry `Calendar.Weekdays` gave.
+    - `weekday: CalendarWeekday`: Required. The day of the week it heads: an entry the `Weekdays` around it gave.
 - `<Calendar.Weeks>` draws no element. The weeks of the month shown: each is given to draw its row of days.
     - `children: (week: readonly CalendarDay[]) => ReactNode`: Required. Draws one week, once for each of the month shown: a row of its days.
 - `<Calendar.Cell>` draws a `<td>`.
-    - `date: string`: Required. The day it holds, as `Calendar.Weeks` gave it: `day.date`. A `Day` inside takes it too.
+    - `date: string`: Required. The day it holds, as the `Weeks` around it gave it: `day.date`. A `Day` inside takes it too.
 - `<Calendar.Day>` draws a `<button>`.
     - `date?: string`: The day it is the button of. Left out, the `Calendar.Cell`'s it is inside.
 - `<Calendar.Input>` draws a `<input>`. The hidden input it is submitted by, when it has a name: one more is drawn after it for each other day.
@@ -1045,7 +1046,7 @@ Each part, and its own props:
 - `<Carousel.Indicator>` draws a `<button>`.
     - `index: number`: Required. The slide it goes to, from 0.
 
-To move it from outside its parts, hold the root's actions: `const actions = useRef<CarouselActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's state, given where every part gives its state (`CarouselState`).
+To move it from outside its parts, hold the root's actions (`actionsRef`, in "Using it"): `const actions = useRef<CarouselActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's `render` state (`CarouselState`).
 
 Attributes and CSS variables, by part:
 
@@ -1148,7 +1149,7 @@ Props:
 - `disabled?: boolean`: Disables every checkbox of the group.
 - `id?: string`: The group's own id, and what its boxes' elements are named from (`<id>-0`, `<id>-1` …, by their place in `allValues`), which a parent box's `aria-controls` names. Inside a `Field`, the group takes the field's id instead.
 
-`<CheckboxGroup>` draws a `<div>`.
+`<CheckboxGroup>` draws a `<div>`. Checkboxes that hold one list of values. Each `<Checkbox.Root value>` inside it is checked while the list has its value; with `allValues`, a `<Checkbox.Root parent>` stands for them all.
 
 Attributes and CSS variables, by part:
 
@@ -1264,8 +1265,8 @@ Each part, and its own props:
 - `<ColorPicker.SwatchTrigger>` draws a `<button>`.
     - `value: string`: Required. The preset's colour, in any format: pressed, the colour is this one.
 - `<ColorPicker.EyeDropperTrigger>` draws a `<button>`.
-- `<ColorPicker.ValueText>` draws a `<span>`.
-- `<ColorPicker.FormatTrigger>` draws a `<button>`.
+- `<ColorPicker.ValueText>` draws a `<span>`. Says the colour in its format unless it is given children.
+- `<ColorPicker.FormatTrigger>` draws a `<button>`. Says the format the colour is written in unless it is given children.
 
 A picker that opens from a swatch is a `Popover` inside the picker's root, the swatch drawn as its trigger (a `<button>`, given the swatch's `--color`); the parts in the popup find the picker through the portal. The root's `--color` does not reach them, since the portal is drawn at the end of `<body>`: a part in the popup paints from its own variables, listed below.
 
@@ -1444,17 +1445,17 @@ Each part, and its own props:
 - `<Combobox.Value>` draws no element. Generic: `<Chosen = unknown>`. The chosen value's label, or a placeholder while nothing is chosen, for a button that is the combobox (its input inside the popup). With several values, their labels with commas between.
     - `placeholder?: ReactNode`: Shown while nothing is chosen.
     - `children?: ReactNode | (( value: Chosen, label: Chosen extends readonly unknown[] ? readonly string[] : string | undefined ) => ReactNode)`: What to show in place of the label. A function is given the value and its label (`null` and `undefined` while nothing is chosen); with `multiple`, the values and their labels, in the order they were chosen.
-- `<Combobox.Clear>` draws a `<button>`.
+- `<Combobox.Clear>` draws a `<button>`. A button that empties the input and the value. Drawn while there is something to clear.
     - `keepMounted?: boolean`: Keeps the button in the page while there is nothing to clear.
 - `<Combobox.Chips>` draws a `<div>`. With several values: what holds the chips and the input, and what the list is placed against.
-- `<Combobox.Chip>` draws a `<span>`.
+- `<Combobox.Chip>` draws a `<span>`. With `multiple`: one chosen value. Its `value` is what its remove button takes away.
     - `value: unknown`: Required. The chosen value this chip stands for.
 - `<Combobox.ChipRemove>` draws a `<button>`.
 - `<Combobox.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
-- `<Combobox.Backdrop>` draws a `<div>`.
+- `<Combobox.Backdrop>` draws a `<div>`. What lies over the page behind the list: a sheet's (`presentation`) is modal.
 - `<Combobox.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
 - `<Combobox.Popup>` draws a `<div>`.
-- `<Combobox.List>` draws a `<div>`.
+- `<Combobox.List>` draws a `<div>`. The items' own box inside the popup, when the popup holds more than items (an input): it is then the listbox.
 - `<Combobox.Collection>` draws no element. Generic: `<Value = unknown>`. Draws the list from the root's `items`: its content once for each item left for what was typed, or for each group that has items left; given a group, for each of that group's items left. The root then filters, and no item hides itself.
     - `of?: ComboboxEntry<Value>`: A group the root's `items` gave: its items left are then what is drawn.
     - `children: (entry: ComboboxEntry<Value>) => ReactNode`: Required. Drawn once for each item left, or for each group that has items left.
@@ -1587,7 +1588,7 @@ Props of its root:
 - `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once. Default `""`.
 - `onInputValueChange?: (value: string, details: ChangeDetails) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
 - `onSelect?: (value: string, details: ChangeDetails) => void`: An item was chosen: pressed, or Enter while it was highlighted. Told the item's `value`, or when it was given none, its `label`, or its text. Heard after the item's own `onSelect`.
-- `highlightedValue?: string | null`: The highlighted item's value (its `label`, or its text, when it was given none): the one Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what is typed only ask for a change through `onHighlightedValueChange`.
+- `highlightedValue?: string | null`: The highlighted item's value (its `label`, or its text, when it was given none): the one Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
 - `defaultHighlightedValue?: string | null`: The item highlighted from the start, in place of the first shown, when the caller does not hold `highlightedValue`; `null` for none. Read once.
 - `onHighlightedValueChange?: (value: string | null, details: ChangeDetails) => void`: Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer (`"item-hover"`), focus coming to the input with nothing highlighted (`"input-focus"`), or what is typed, which puts it on the first item still shown (`"input-change"`). Told `null` when no item is highlighted. `details.cancel()` keeps a move of the keys or the pointer from happening.
 - `filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null`: Whether an item is shown for what was typed. Default: its label or one of its keywords holds the text, without regard to case. `null`: every item is shown, and the caller draws the ones it wants.
@@ -1672,7 +1673,7 @@ Props of its root:
 Each part, and its own props:
 
 - `<ContextMenu.Root>` draws no element. Holds the menu: whether it is open. Its props are above.
-- `<ContextMenu.Trigger>` draws a `<div>`.
+- `<ContextMenu.Trigger>` draws a `<div>`. The area a secondary press, or a long press on a touch screen, opens the menu in.
 - `<ContextMenu.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
 - `<ContextMenu.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
 - `<ContextMenu.Popup>` draws a `<div>`.
@@ -1681,7 +1682,7 @@ Each part, and its own props:
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
-- `<ContextMenu.LinkItem>` draws a `<a>`.
+- `<ContextMenu.LinkItem>` draws a `<a>`. An item that is a link: `href` and the rest go to its `<a>`.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
@@ -1804,8 +1805,8 @@ Props of its root:
 - `defaultValue?: IsoDate | null`: The value it starts with, when the caller does not hold `value`. Read once.
 - `onValueChange?: (value: IsoDate | null, details: ChangeDetails) => void`: Heard as the day is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
 - `locale?: string`: The language and region that order the day, the month and the year and put what stands between them (`"en-US"`: month/day/year). Give it: a server does not know the reader's. Default `"en-US"`.
-- `min?: IsoDate`: The first and the last day it takes: outside them it says it is invalid.
-- `max?: IsoDate`: The last day it takes.
+- `min?: IsoDate`: The first day it takes: before it, it says it is invalid.
+- `max?: IsoDate`: The last day it takes: after it, it says it is invalid.
 - `calendarSystem?: CalendarSystem`: The calendar its parts are typed in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`), as a calendar takes it. Its days, months, years and eras are the parts' ranges; the value is still an ISO day. In a calendar with several eras (Japanese, Minguo, Ethiopic), the era is a part of its own.
 - `placeholders?: Partial<Record<DateUnit, string>>`: What an empty part shows. Default: `dd`, `mm`, `yyyy`, `era`.
 - `disabled?: boolean`: Disabled: it cannot be changed.
@@ -1819,8 +1820,8 @@ Each part, and its own props:
 - `<DateField.Root>` draws a `<div>`. Its props are above.
 - `<DateField.Segments>` draws no element. The date's segments, in the locale's order: each is given to draw.
     - `children: (segment: DateFieldSegment) => ReactNode`: Required. Draws one piece of the date, once for each: a part that is typed, or what stands between two.
-- `<DateField.Segment>` draws a `<span>`.
-    - `segment: DateFieldSegment`: Required. The piece it is: an entry `DateField.Segments` gave.
+- `<DateField.Segment>` draws a `<span>`. One piece: a part that is typed, or what stands between two. It writes its own text.
+    - `segment: DateFieldSegment`: Required. The piece it is: an entry the `Segments` around it gave.
 - `<DateField.Input>` draws a `<input>`. The hidden input it is submitted by.
 
 Attributes and CSS variables, by part:
@@ -1882,7 +1883,7 @@ Props of its root:
 - `defaultOpen?: boolean`: Whether the calendar starts open, when the caller does not hold `open`. Read once.
 - `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as the calendar is about to open or close: `details.cancel()` keeps it as it was.
 - `locale?: string`: The language and region of the field and the calendar. Give it: a server does not know.
-- `min?: IsoDate`: The first and the last day that can be typed or picked.
+- `min?: IsoDate`: The first day that can be typed or picked.
 - `max?: IsoDate`: The last day that can be typed or picked.
 - `isDateUnavailable?: (date: IsoDate) => boolean`: Days that cannot be picked in the calendar.
 - `calendarSystem?: CalendarSystem`: The calendar its months are laid out in and its field typed in, when it is not the Gregorian one. The value is an ISO day whatever it is.
@@ -1902,21 +1903,21 @@ Props of its root:
 Each part, and its own props:
 
 - `<DatePicker.Root>` draws no element. Generic: `<Mode extends DatePickerMode = "single">`. `value` and `onValueChange` are typed by `mode`: a day, or a range. Its props are above.
-- `<DatePicker.Field>` draws a `<div>`.
+- `<DatePicker.Field>` draws a `<div>`. The typed date: what holds its segments and its hidden input. With `mode="range"` there are two, `range="start"` and `range="end"`, each giving its own parts their field.
     - `range?: "start" | "end"`: With `mode="range"`: which day of the range it is typed in, the first (`"start"`, the default) or the last (`"end"`).
 - `<DatePicker.Segments>` draws no element. The date's segments, in the locale's order: each is given to draw.
     - `children: (segment: DateFieldSegment) => ReactNode`: Required. Draws one piece of the date, once for each: a part that is typed, or what stands between two.
 - `<DatePicker.Segment>` draws a `<span>`.
-    - `segment: DateFieldSegment`: Required. The piece it is: an entry `DateField.Segments` gave.
+    - `segment: DateFieldSegment`: Required. The piece it is: an entry the `Segments` around it gave.
 - `<DatePicker.Input>` draws a `<input>`. The hidden input it is submitted by.
 - `<DatePicker.Trigger>` draws a `<button>`.
-    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it, and a press on one the pointer opened keeps it open. Default `false`.
+    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it. A press within half a second of the pointer opening it keeps it open, as pressed open; a press later closes it. Default `false`.
     - `delay?: number`: How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300.
     - `closeDelay?: number`: How long after the pointer leaves a popover it opened closes, in milliseconds. Default 0.
 - `<DatePicker.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
 - `<DatePicker.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
 - `<DatePicker.Popup>` draws a `<div>`.
-- `<DatePicker.Calendar>` draws a `<div>`.
+- `<DatePicker.Calendar>` draws a `<div>`. The calendar: what holds its heading, its buttons and its grid.
 - `<DatePicker.Heading>` draws a `<div>`. Names the month shown. Read out when it changes.
 - `<DatePicker.Previous>` draws a `<button>`.
 - `<DatePicker.Next>` draws a `<button>`.
@@ -1926,15 +1927,15 @@ Each part, and its own props:
 - `<DatePicker.Weekdays>` draws no element. The days of the week: each is given to draw its head cell.
     - `children: (weekday: CalendarWeekday) => ReactNode`: Required. Draws one day of the week, once for each: its heading cell.
 - `<DatePicker.HeadCell>` draws a `<th>`. A column's heading: a day of the week.
-    - `weekday: CalendarWeekday`: Required. The day of the week it heads: an entry `Calendar.Weekdays` gave.
+    - `weekday: CalendarWeekday`: Required. The day of the week it heads: an entry the `Weekdays` around it gave.
 - `<DatePicker.Weeks>` draws no element. The weeks of the month shown: each is given to draw its row of days.
     - `children: (week: readonly CalendarDay[]) => ReactNode`: Required. Draws one week, once for each of the month shown: a row of its days.
 - `<DatePicker.Cell>` draws a `<td>`.
-    - `date: string`: Required. The day it holds, as `Calendar.Weeks` gave it: `day.date`. A `Day` inside takes it too.
+    - `date: string`: Required. The day it holds, as the `Weeks` around it gave it: `day.date`. A `Day` inside takes it too.
 - `<DatePicker.Day>` draws a `<button>`.
     - `date?: string`: The day it is the button of. Left out, the `Calendar.Cell`'s it is inside.
-- `<DatePicker.Clear>` draws a `<button>`.
-- `<DatePicker.Preset>` draws a `<button>`.
+- `<DatePicker.Clear>` draws a `<button>`. Empties the value, and gives focus to the field. Disabled while there is none.
+- `<DatePicker.Preset>` draws a `<button>`. Makes the value the one it is given: pressed while it is.
     - `value: string | DatePickerRange`: Required. The value its press gives: a day, or with `mode="range"` a range.
 
 Attributes and CSS variables, by part:
@@ -2042,7 +2043,7 @@ Each part, and its own props:
     - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<Dialog.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
 - `<Dialog.Backdrop>` draws a `<div>`.
-- `<Dialog.Viewport>` draws a `<div>`.
+- `<Dialog.Viewport>` draws a `<div>`. What a long dialog scrolls in, around its popup: it may be left out.
 - `<Dialog.Popup>` draws a `<div>`.
 - `<Dialog.Title>` draws a `<h2>`. The heading that names the dialog.
 - `<Dialog.Description>` draws a `<p>`. The text that describes the dialog.
@@ -2115,7 +2116,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Drawer.Root>` draws no element. Holds the dialog: whether it is open. Its props are above.
+- `<Drawer.Root>` draws no element. Holds the dialog: whether it is open. A dialog that comes from an edge and is dragged back to it. Its parts are a dialog's. Its props are above.
 - `<Drawer.Trigger>` draws a `<button>`.
     - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<Drawer.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
@@ -2212,8 +2213,8 @@ Props of its root:
 Each part, and its own props:
 
 - `<Editable.Root>` draws a `<div>`. Its props are above.
-- `<Editable.Preview>` draws a `<span>`.
-- `<Editable.Input>` draws a `<input>`.
+- `<Editable.Preview>` draws a `<span>`. Says the text, or the placeholder while there is none, unless it is given children.
+- `<Editable.Input>` draws a `<input>`. An `<input>`; a `<textarea>` through `render`.
 - `<Editable.EditTrigger>` draws a `<button>`.
 - `<Editable.SubmitTrigger>` draws a `<button>`.
 - `<Editable.CancelTrigger>` draws a `<button>`.
@@ -2314,14 +2315,15 @@ Props of its root:
 - `validate?: ( value: string ) => string | readonly string[] | null | Promise<string | readonly string[] | null>`: The field's own check, after the browser's: a message or several when the value is wrong, `null` when it is right. It may answer later, with a promise.
 - `validationMode?: ValidationMode`: When the value is checked; the form's by default, else `"onSubmit"`.
 - `validationDebounceTime?: number`: With `"onChange"`, how long the value must rest before it is checked, in milliseconds. Default `0`.
+- `id?: string`: What the ids of its parts are made from, not the root's own: the label is `<id>-label`, the control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A control given an id of its own keeps it.
 
 Each part, and its own props:
 
 - `<Field.Root>` draws a `<div>`. Its props are above.
 - `<Field.Label>` draws a `<label>`.
-- `<Field.Control>` draws a `<input>`.
+- `<Field.Control>` draws a `<input>`. An `<input>`; a `<textarea>` or a `<select>` through `render`.
 - `<Field.Description>` draws a `<p>`.
-- `<Field.Error>` draws a `<div>`.
+- `<Field.Error>` draws a `<div>`. What is wrong, or `children` in its place. In the page while it applies.
     - `match?: ValidityKey | boolean`: One of the browser's findings (`"valueMissing"`) to show for only that; `true` to show always.
 - `<Field.Validity>` draws no element. Gives the control's validity to what it holds, to draw from.
     - `children: (validity: FieldValidity) => ReactNode`: Required. Draws from the field's validity: whether it is valid, what was found wrong, the messages.
@@ -2389,6 +2391,7 @@ Anatomy:
 Props of its root:
 
 - `disabled?: boolean`: Disables every field inside.
+- `id?: string`: What its legend's id is made from, not the fieldset's own: the legend is `<id>-legend`, which the fieldset's `aria-labelledby` names.
 
 Each part, and its own props:
 
@@ -2442,6 +2445,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, holding none is then invalid.
 - `name?: string`: With a name, the files are submitted with the form around them.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `id?: string`: What its input's id is made from, not the root's own: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead.
 
 Each part, and its own props:
 
@@ -2453,8 +2457,8 @@ Each part, and its own props:
     - `children: (entry: FileUploadEntry) => ReactNode`: Required. Draws one file, once for each.
 - `<FileUpload.Item>` draws a `<li>`.
     - `entry: FileUploadEntry`: Required. The file it is, as `Items` gave it.
-- `<FileUpload.ItemName>` draws a `<span>`.
-- `<FileUpload.ItemSize>` draws a `<span>`.
+- `<FileUpload.ItemName>` draws a `<span>`. Says the file's name unless it is given children.
+- `<FileUpload.ItemSize>` draws a `<span>`. Says the file's size as people read one unless it is given children.
     - `locale?: string`: The language the number is written in. Default: the reader's.
 - `<FileUpload.ItemRemove>` draws a `<button>`.
 - `<FileUpload.Clear>` draws a `<button>`.
@@ -2598,7 +2602,7 @@ Props:
 - `disabled?: boolean`: Disabled: nothing can be typed in it.
 - `onValueChange?: (value: string, details: ChangeDetails) => void`: What was typed, as text, each time it changes.
 
-`<Input>` draws a `<input>`.
+`<Input>` draws a `<input>`. An `<input>`; a `<textarea>` through `render`. It takes what an `<input>` takes (`value`, `defaultValue`), and inside a `<Field.Root>` it is the field's control.
 
 Attributes and CSS variables, by part:
 
@@ -2617,7 +2621,7 @@ Attributes and CSS variables, by part:
 import { Label } from "@kirana-ui/react/label"
 ```
 
-`<Label>` draws a `<label>`.
+`<Label>` draws a `<label>`. A `<label>`. Inside a `<Field.Root>` it is the field's label.
 
 Attributes and CSS variables, by part:
 
@@ -2739,7 +2743,7 @@ Each part, and its own props:
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
-- `<Menu.LinkItem>` draws a `<a>`.
+- `<Menu.LinkItem>` draws a `<a>`. An item that is a link: `href` and the rest go to its `<a>`.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
@@ -2853,7 +2857,7 @@ Props:
 - `orientation?: Orientation`: A row (the default) or a column of menus. In a column a menu opens beside its trigger.
 - `modal?: boolean`: Holds the page while one of its menus is open, as a menu's own `modal` does: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Read as a menu opens.
 
-`<Menubar>` draws a `<div>`.
+`<Menubar>` draws a `<div>`. A row of menus that work as one. Each `<Menu.Root>` inside it is one of its items.
 
 Attributes and CSS variables, by part:
 
@@ -2904,7 +2908,7 @@ Each part, and its own props:
 - `<MessageScroller.Button>` draws a `<button>`.
     - `direction?: MessageScrollerDirection`: The end it goes to: the newest message (the default) or the first (`top`).
 
-Each message is an item, named by its `value` (its id). An item marked `anchor` begins a turn (the reader's question, a "joined" marker): added at the end, it is brought to the top of the view with `peek` pixels of the item before it above, and held there while the reply is written under it; once the reply fills the view it is followed as the newest. Items put above (the history loaded) leave the reader's item where it was (`keepPlace`). To move it from outside, hold its actions: `const actions = useRef<MessageScrollerActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.scrollToItem(id)`, `scrollToTop()`, `scrollToBottom()` (`MessageScrollerActions`, under "Types"). Where it is (`atTop`, `atBottom`, `hasOverflowY`) is the root's `render` state and its `onAtTopChange` and `onAtBottomChange`.
+Each message is an item, named by its `value` (its id). An item marked `anchor` begins a turn (the reader's question, a "joined" marker): added at the end, it is brought to the top of the view with `peek` pixels of the item before it above, and held there while the reply is written under it; once the reply fills the view it is followed as the newest, unless `follow` is off. Items put above (the history loaded) leave the reader's item where it was (`keepPlace`). To move it from outside, hold the root's actions (`actionsRef`, in "Using it"): `const actions = useRef<MessageScrollerActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.scrollToItem(id)`, `scrollToTop()`, `scrollToBottom()` (`MessageScrollerActions`, under "Types"). Where it is (`atTop`, `atBottom`, `hasOverflowY`) is the root's `render` state and its `onAtTopChange` and `onAtBottomChange`.
 
 Attributes and CSS variables, by part:
 
@@ -3013,7 +3017,7 @@ Each part, and its own props:
 - `<NavigationMenu.Trigger>` draws a `<button>`.
     - `disabled?: boolean`: The trigger cannot be pressed, and the pointer resting on it shows nothing.
 - `<NavigationMenu.Icon>` draws a `<span>`.
-- `<NavigationMenu.Content>` draws a `<div>`.
+- `<NavigationMenu.Content>` draws a `<div>`. An item's content: drawn in `<NavigationMenu.Viewport>`, while it is shown.
 - `<NavigationMenu.Link>` draws a `<a>`.
     - `active?: boolean`: The link is the page the reader is on.
     - `closeOnSelect?: boolean`: Whether following it closes the menu. Default: it does.
@@ -3110,7 +3114,7 @@ Props of its root:
 - `value?: number | null`: The number; `null` is "none".
 - `defaultValue?: number | null`: The value it starts with, when the caller does not hold `value`. Read once.
 - `onValueChange?: (value: number | null, details: ChangeDetails) => void`: Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it was.
-- `onValueCommitted?: (value: number | null, details: ChangeDetails) => void`: Heard once a change is done: focus left the input, a key or a button stepped it.
+- `onValueCommitted?: (value: number | null, details: ChangeDetails) => void`: Heard once a change is done: focus left the input after typing, or a key, a button or the wheel moved it. Letting go of a scrub is heard too, even when it moved nothing.
 - `min?: number`: The least the number may be.
 - `max?: number`: The most the number may be.
 - `step?: number`: What the buttons and the arrows move by. Default 1.
@@ -3131,14 +3135,14 @@ Each part, and its own props:
 
 - `<NumberField.Root>` draws a `<div>`. Its props are above.
 - `<NumberField.Group>` draws a `<div>`.
-- `<NumberField.Input>` draws a `<input>`.
+- `<NumberField.Input>` draws a `<input>`. The text input. Its text is the field's own.
 - `<NumberField.Increment>` draws a `<button>`.
 - `<NumberField.Decrement>` draws a `<button>`.
-- `<NumberField.ScrubArea>` draws a `<span>`.
+- `<NumberField.ScrubArea>` draws a `<span>`. Pressed and dragged to change the number; `direction`, `pixelSensitivity`, `teleportDistance`.
     - `direction?: "horizontal" | "vertical"`: The way the pointer is dragged to change the number: `"horizontal"`, where right is more, or `"vertical"`, where up is more. Default `"horizontal"`.
     - `pixelSensitivity?: number`: How many pixels the pointer moves before the number changes: more is slower. Default 2.
     - `teleportDistance?: number`: How far past the scrub area's edges the drawn cursor goes before it comes back in at the other side, in pixels, half of it at each edge. Default: the edges of the window.
-- `<NumberField.ScrubAreaCursor>` draws a `<span>`.
+- `<NumberField.ScrubAreaCursor>` draws a `<span>`. Drawn in place of the pointer while it is locked for a drag, at the end of `<body>`.
 
 Attributes and CSS variables, by part:
 
@@ -3260,7 +3264,7 @@ Each part, and its own props:
 - `<Otp.Root>` draws a `<div>`. Its props are above.
 - `<Otp.Input>` draws a `<input>`.
 - `<Otp.Group>` draws a `<div>`. Cells that are drawn together.
-- `<Otp.Slot>` draws a `<div>`.
+- `<Otp.Slot>` draws a `<div>`. One cell: it shows its character, then whatever it is given (a caret).
     - `index: number`: Required. Which character of the code it shows, from 0.
 - `<Otp.Separator>` draws a `<div>`. A mark between groups of cells.
 - `<Otp.Caret>` draws a `<div>`. A caret drawn in the active cell while it is empty.
@@ -3380,7 +3384,7 @@ Props of its root:
 Each part, and its own props:
 
 - `<PasswordInput.Root>` draws a `<div>`. Its props are above.
-- `<PasswordInput.Input>` draws a `<input>`.
+- `<PasswordInput.Input>` draws a `<input>`. It takes what an `<input>` takes (`value`, `defaultValue`, `autoComplete`).
 - `<PasswordInput.Toggle>` draws a `<button>`.
 - `<PasswordInput.Indicator>` draws a `<span>`.
 
@@ -3439,7 +3443,7 @@ Each part, and its own props:
 
 - `<Popover.Root>` draws no element. Holds the popover: whether it is open. Its props are above.
 - `<Popover.Trigger>` draws a `<button>`.
-    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it, and a press on one the pointer opened keeps it open. Default `false`.
+    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it. A press within half a second of the pointer opening it keeps it open, as pressed open; a press later closes it. Default `false`.
     - `delay?: number`: How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300.
     - `closeDelay?: number`: How long after the pointer leaves a popover it opened closes, in milliseconds. Default 0.
 - `<Popover.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
@@ -3735,9 +3739,9 @@ Anatomy:
 Props of its root:
 
 - `orientation?: Orientation`: Whether the panels are side by side (the default) or one over the other.
-- `onSizesChange?: (sizes: number[], details: ChangeDetails) => void`: Heard as the panels are resized: each panel's share, in the page's order, summing to 100.
-- `onLayoutChange?: (layout: ResizableLayout, details: ChangeDetails) => void`: Heard as the panels are resized, after `onSizesChange`: each share by its panel's `id`, as `defaultLayout` takes it back. A panel with no `id` is left out.
-- `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's `id` (what `onLayoutChange` was told, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later whose `id` it names begins at its size too.
+- `onSizesChange?: (sizes: number[], details: ChangeDetails) => void`: Heard as the panels are about to be resized: each panel's share, in the page's order, summing to 100. `details.cancel()` keeps them as they were.
+- `onLayoutChange?: (layout: ResizableLayout, details: ChangeDetails) => void`: Heard next, as the panels are about to be resized: each share by its panel's id, as `defaultLayout` takes it back; a panel with none is left out. `details.cancel()` keeps them as they were.
+- `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's id (the layout the group reported, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it names begins at its size too.
 - `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
 - `keyboardStep?: number`: How far an arrow key moves a handle, in hundredths of the group. Default: 10.
 - `disabled?: boolean`: Disabled: the handles cannot be dragged or moved with the keyboard.
@@ -3746,7 +3750,7 @@ Each part, and its own props:
 
 - `<Resizable.Group>` draws a `<div>`. Its props are above.
 - `<Resizable.Panel>` draws a `<div>`.
-    - `id?: string`: What the group's `defaultLayout`, `onLayoutChange` and actions know it by. Written as the element's `id` too.
+    - `id?: string`: What the group's `defaultLayout`, the layout it reports and its actions know it by. Written as the element's `id` too.
     - `defaultSize?: ResizableSize`: Its size to begin with: a number is hundredths of the group; `"25%"`, `"200px"` and `"10rem"` are taken too. Either every panel gives one or none does (they are then equal). A panel whose default is a length keeps that length when the group is resized, and the others share what changed.
     - `minSize?: ResizableSize`: The least it can be made: a number in hundredths of the group, or a length. Default: 0.
     - `maxSize?: ResizableSize`: The most it can be made: a number in hundredths of the group, or a length. Default: 100.
@@ -3756,7 +3760,7 @@ Each part, and its own props:
 - `<Resizable.Handle>` draws a `<div>`.
     - `disabled?: boolean`: Disables this handle: it cannot be dragged or moved with the keyboard.
 
-A panel's size is a number in hundredths of the group or a length (`"200px"`, `"10rem"`). Give each panel an `id` and the group speaks of the layout by id: `defaultLayout` takes back what the layout's change was told. To fold, open or resize a panel from outside, hold the group's actions: `const actions = useRef<ResizableActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.collapse("side")`, `expand("side")`, `resize("side", "240px")` (`ResizableActions`, under "Types").
+A panel's size is a number in hundredths of the group or a length (`"200px"`, `"10rem"`). Give each panel an `id` and the group speaks of the layout by it: `defaultLayout` takes back what `onLayoutChange` was told. To fold, open or resize a panel from outside, hold the group's actions (`actionsRef`, in "Using it"): `const actions = useRef<ResizableActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.collapse("side")`, `expand("side")`, `resize("side", "240px")` (`ResizableActions`, under "Types").
 
 Attributes and CSS variables, by part:
 
@@ -3794,7 +3798,7 @@ Anatomy:
 
 Each part, and its own props:
 
-- `<ScrollArea.Root>` draws a `<div>`.
+- `<ScrollArea.Root>` draws a `<div>`. The area. Its scrollbars and its corner are placed against it by the library, in each part's `style`: a design gives a scrollbar its thickness and draws it.
 - `<ScrollArea.Viewport>` draws a `<div>`.
 - `<ScrollArea.Content>` draws a `<div>`.
 - `<ScrollArea.Scrollbar>` draws a `<div>`.
@@ -3912,13 +3916,13 @@ Each part, and its own props:
     - `placeholder?: ReactNode`: Shown while nothing is chosen.
     - `children?: ReactNode | (( value: Chosen, label: Chosen extends readonly unknown[] ? readonly string[] : string | undefined ) => ReactNode)`: What to show in place of the label. A function is given the value and its label (`null` and `undefined` while nothing is chosen); with `multiple`, the values and their labels, in the items' order. Its first parameter's type says which: `(values: string[], labels) => …`.
 - `<Select.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
-- `<Select.Backdrop>` draws a `<div>`.
+- `<Select.Backdrop>` draws a `<div>`. What lies over the page behind the list: a sheet's (`presentation`) is modal.
 - `<Select.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
     - `alignItemWithTrigger?: boolean`: The list opens over its trigger, the chosen item's text on the trigger's own, where there is room and unless a finger opened it. While it lies there the page's scroll is held (its scrollbar's room kept), and a scroll of a box around the trigger closes the list (`"ancestor-scroll"`), as a change of the window's size does (`"window-resize"`).
 - `<Select.Popup>` draws a `<div>`.
 - `<Select.List>` draws a `<div>`. The items' own box inside the popup, when the popup holds more than its items: the listbox, and what scrolls.
-- `<Select.ScrollUpArrow>` draws a `<div>`.
-- `<Select.ScrollDownArrow>` draws a `<div>`.
+- `<Select.ScrollUpArrow>` draws a `<div>`. In the page while there is more of the list above: it scrolls it while the pointer moves over it.
+- `<Select.ScrollDownArrow>` draws a `<div>`. In the page while there is more of the list below.
 - `<Select.Group>` draws a `<div>`. Items that belong together, named by their label.
 - `<Select.GroupLabel>` draws a `<div>`. The name of a group. Outside a group it is plain text, and names nothing.
 - `<Select.Separator>` draws a `<div>`. A line between groups.
@@ -4052,7 +4056,7 @@ Props of its root:
 - `step?: number`: Default 1.
 - `largeStep?: number`: What Page Up, Page Down and an arrow with Shift move by. Default 10.
 - `minStepsBetweenValues?: number`: How many steps two thumbs of a range stay apart. Default 0.
-- `orientation?: Orientation`: Whether the track lies across (the default) or stands upright: the arrows that move a thumb follow.
+- `orientation?: Orientation`: Whether the track lies across (the default) or stands upright: a press and a drag follow it. The arrows do not: Up and the reading direction's forward raise a thumb either way, Down and back lower it.
 - `thumbAlignment?: "center" | "edge" | "edge-client-only"`: Where a thumb is at the ends of its range. `"center"` (the default): its centre on the control's edge, so half of it lies outside. `"edge"`: its edge on the control's edge, so it stays inside. `"edge-client-only"` is the same here: nothing waits for the browser.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable: no key and no pointer moves a thumb, and its value is still submitted with the form.
@@ -4065,7 +4069,7 @@ Props of its root:
 Each part, and its own props:
 
 - `<Slider.Root>` draws a `<div>`. Generic: `<Value extends SliderValue = SliderValue>`. `Value` is what the slider is given, `value` or `defaultValue`: a number for one thumb, a list for a range. What `onValueChange` and `onValueCommitted` are told is the same kind. Its props are above.
-- `<Slider.Value>` draws a `<output>`.
+- `<Slider.Value>` draws a `<output>`. The written value, or what `children` makes of it and of the values.
     - `children?: (text: string, values: readonly number[]) => ReactNode`: Draws something else than the written value: it is given the text, and each thumb's value.
 - `<Slider.Control>` draws a `<div>`.
 - `<Slider.Track>` draws a `<div>`.
@@ -4411,7 +4415,7 @@ Each part, and its own props:
     - `children: (entry: TagsInputEntry) => ReactNode`: Required. Draws one tag, once for each.
 - `<TagsInput.Item>` draws a `<span>`.
     - `entry: TagsInputEntry`: Required. The tag it is, as `Items` gave it.
-- `<TagsInput.ItemText>` draws a `<span>`.
+- `<TagsInput.ItemText>` draws a `<span>`. Says the tag's text unless it is given children.
 - `<TagsInput.ItemInput>` draws a `<input>`.
 - `<TagsInput.ItemRemove>` draws a `<button>`.
 - `<TagsInput.Input>` draws a `<input>`.
@@ -4494,7 +4498,7 @@ Each part, and its own props:
 - `<TimeField.Root>` draws a `<div>`. Its props are above.
 - `<TimeField.Segments>` draws no element. The time's segments, in the locale's order: each is given to draw.
     - `children: (segment: TimeFieldSegment) => ReactNode`: Required. Draws one piece of the time, once for each: a part that is typed, or what stands between two.
-- `<TimeField.Segment>` draws a `<span>`.
+- `<TimeField.Segment>` draws a `<span>`. One piece: a part that is typed, or what stands between two. It writes its own text.
     - `segment: TimeFieldSegment`: Required. The piece it is: an entry `TimeField.Segments` gave.
 - `<TimeField.Input>` draws a `<input>`. The hidden input it is submitted by.
 
@@ -4549,7 +4553,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Toast.Viewport>` draws a `<div>`.
+- `<Toast.Viewport>` draws a `<div>`. Where a toaster's toasts are drawn. Always in the page: put it once, near the root.
     - `toaster: Toaster<Content>`: Required. The toaster whose toasts are drawn: one made with `createToaster()`. Needed.
     - `label?: string`: What the region of toasts is called, for assistive technology. Default: `"Notifications"`.
     - `hotkey?: string`: The key that takes focus to the toasts. Default: `"F6"`.
@@ -4560,14 +4564,19 @@ Each part, and its own props:
     - `children: (toast: ToastRecord) => ReactNode`: Required. Draws one toast, once for each, the newest first: a `Toast.Root` given it as `toast`.
 - `<Toast.Root>` draws a `<div>`. Its props are above.
 - `<Toast.Content>` draws a `<div>`.
-- `<Toast.Title>` draws a `<div>`.
-- `<Toast.Description>` draws a `<div>`.
+- `<Toast.Title>` draws a `<div>`. The toast's title: the caller's children when it has any, what the toast was added with otherwise, and nothing in the page when there is neither.
+- `<Toast.Description>` draws a `<div>`. The toast's description, unless it is given children of its own.
 - `<Toast.Close>` draws a `<button>`.
-- `<Toast.Action>` draws a `<button>`.
+- `<Toast.Action>` draws a `<button>`. The toast's action, its label unless it is given children of its own. A press tells the action (`onAction`), then closes the toast unless the action called `details.cancel()`.
 
-A page's toasts are a toaster's, made once in a module: `import { createToaster } from "@kirana-ui/react"`, then `export const toaster = createToaster(options)` (`ToasterOptions`, under "Types"). The viewport is given it, and anything on the page adds to it: `toaster.add({ title, description, action, priority })`, `toaster.update(id, options)`, `toaster.dismiss(id)`, `toaster.promise(promise, { loading, success, error })`. What each takes and gives back is `Toaster`, `ToastOptions`, `ToastActionOptions` and `ToastRecord` under "Types".
+A page's toasts are a toaster's, made once in a module: `import { createToaster } from "@kirana-ui/react"`, then `export const toaster = createToaster(options)`. Its `options` (`ToasterOptions`) are:
 
-One toaster can be drawn in several places: give each viewport a `placement` and each toast the same one (`toaster.add({ title, placement: "top-left" })`, any string). A toast with none, or with one no viewport has, goes to the viewport marked `fallback`, or else the first with no placement; a viewport alone draws every toast. Each viewport stacks, limits and waits on its own; `dismiss`, `update` and `promise` reach a toast wherever it is drawn.
+- `timeout?: number`: How long a toast stays when it does not say, in milliseconds; `0` until it is closed. Default: `5000`.
+- `limit?: number`: How many toasts are shown at once; the rest wait behind, `data-limited`. Default: `3`.
+
+The viewport is given it, and anything on the page adds to it: `toaster.add({ title, description, action, priority })`, `toaster.update(id, options)`, `toaster.dismiss(id)`, `toaster.promise(promise, { loading, success, error })`. What each takes and gives back is `Toaster`, `ToastOptions`, `ToastActionOptions` and `ToastRecord` under "Types".
+
+One toaster can be drawn in several places: give each viewport a `placement` and each toast the same one (`toaster.add({ title, placement: "top-left" })`, any string). A toast with none, or with one no viewport has, goes to the viewport marked `fallback`, or else the first with no placement, or else the first mounted; a viewport alone draws every toast. Each viewport stacks, limits and waits on its own; `dismiss`, `update` and `promise` reach a toast wherever it is drawn.
 
 Attributes and CSS variables, by part:
 
@@ -4613,7 +4622,7 @@ Props:
 - `disabled?: boolean`: Disabled: a press does nothing.
 - `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed.
 
-`<Toggle>` draws a `<button>`.
+`<Toggle>` draws a `<button>`. Inside a `<ToggleGroup>`, it is one of the group's toggles: pressed while the group's value holds its `value`, its own `pressed` and `defaultPressed` unread.
 
 Attributes and CSS variables, by part:
 
@@ -4810,7 +4819,7 @@ Props of its root:
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was. The reason is `"finish"` for the last step's `next`, `"close-press"`, `"escape-key"` or `"outside-press"`.
-- `step?: number`: The index of the step shown, from 0, when the caller holds it.
+- `step?: number`: The index of the step asked for, from 0, when the caller holds it. The step shown follows once its target is found, or once the wait for it is over.
 - `defaultStep?: number`: The step it starts at, when the caller does not hold `step`. Read once. Default 0.
 - `onStepChange?: (step: number, details: ChangeDetails) => void`: Heard as another step is about to be shown: `details.cancel()` keeps it as it was. The reason is `"next-press"`, `"previous-press"`, `"next-key"` or `"previous-key"`.
 - `waitForTarget?: number`: How long a step whose target is not in the page waits for it, in milliseconds, before it is shown in the middle of the viewport. Default 1000.
@@ -4825,7 +4834,7 @@ Each part, and its own props:
 - `<Tour.Portal>` draws no element. Draws no element of its own: its children at the end of `<body>`, or where a `PortalProvider` says.
 - `<Tour.Spotlight>` draws a `<div>`.
 - `<Tour.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
-- `<Tour.Popup>` draws a `<div>`. Generic: `<Step extends TourStep = TourStep>`.
+- `<Tour.Popup>` draws a `<div>`. Generic: `<Step extends TourStep = TourStep>`. The step: its children, or what a function of the step shown draws.
     - `children?: ReactNode | ((shown: TourShownStep<Step>) => ReactNode)`: What the popup holds, or a function given the step shown that draws it.
 - `<Tour.Arrow>` draws a `<div>`.
 - `<Tour.Title>` draws a `<h2>`. The heading that names the step.

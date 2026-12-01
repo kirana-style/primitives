@@ -65,6 +65,10 @@ export class KpFileUpload implements OnInit {
   readonly name = input<string>()
   /** The id of the form the control belongs to, when it is not inside it. */
   readonly form = input<string>()
+  /**
+   * What its input's id is made from, not the root's own: the input is `<id>-input`, which a
+   * `<label for>` names. Inside a `Field`, the input takes the field's id instead.
+   */
   readonly kpId = input<string>()
   /** The files about to change; `details.cancel()` keeps them as they were. */
   readonly filesChanged = output<{ files: File[]; details: ChangeDetails }>()

@@ -47,7 +47,10 @@ import {
  */
 @Directive({ selector: "[kpCombobox],[kpAutocomplete]", exportAs: "kpCombobox" })
 export class KpCombobox<Value = unknown, Multiple extends boolean = false> implements OnInit {
-  /** With `[multiple]="true"`, the chosen values. */
+  /**
+   * The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen
+   * values, in the order they were chosen. With `kpAutocomplete`, the input's text.
+   */
   readonly value = model<(Multiple extends true ? readonly Value[] : Value | null) | undefined>(
     undefined
   )

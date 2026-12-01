@@ -17,7 +17,7 @@ export type SegmentProps = PartAttributes<
   "span",
   StateFor<"dateField", "segment">,
   {
-    /** The piece, as `<DateField.Segments>` gave it. */
+    /** The piece, as the `Segments` around it gave it. */
     segment: DateFieldSegment
   },
   HeldText

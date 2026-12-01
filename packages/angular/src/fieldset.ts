@@ -8,6 +8,10 @@ import { KpIds, hostPart, inputsSignal, mounted } from "./runtime"
 @Directive({ selector: "[kpFieldset]", exportAs: "kpFieldset" })
 export class KpFieldset implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
+  /**
+   * What its legend's id is made from, not the fieldset's own: the legend is `<id>-legend`, which
+   * the fieldset's `aria-labelledby` names.
+   */
   readonly kpId = input<string>()
 
   controller!: Fieldset

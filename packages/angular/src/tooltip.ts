@@ -87,10 +87,17 @@ function part(name: "popup" | "arrow") {
 
 @Directive({ selector: "[kpTooltipTrigger]" })
 export class KpTooltipTrigger implements OnInit {
-  /** Its own waits, which come before the root's. */
+  /**
+   * How long the pointer rests on this trigger before the tooltip opens, in milliseconds: its
+   * own wait, which comes before the root's.
+   */
   readonly delay = input<number | undefined, unknown>(undefined, {
     transform: numberAttribute,
   })
+  /**
+   * How long after the pointer leaves this trigger the tooltip closes, in milliseconds: its own
+   * wait, which comes before the root's.
+   */
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
     transform: numberAttribute,
   })

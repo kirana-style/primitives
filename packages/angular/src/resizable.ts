@@ -21,20 +21,39 @@ const sizeAttribute = (value: unknown): ResizableSize | undefined => {
   return /^-?\d*\.?\d+$/.test(text) ? Number(text) : (text as ResizableSize)
 }
 
-/** Its controller is also its actions: `#group="kpResizableGroup"`, `group.controller.collapse(id)`. */
+/**
+ * `<div kpResizableGroup #group="kpResizableGroup">`. Its actions are a caller's through
+ * `[actionsRef]` (`{ current: null }`, then `actions.current?.collapse(id)`), or the
+ * `controller` itself: `group.controller.collapse(id)`.
+ */
 @Directive({ selector: "[kpResizableGroup]", exportAs: "kpResizableGroup" })
 export class KpResizableGroup implements OnInit {
   readonly orientation = input<Orientation>()
+  /**
+   * The panels' sizes to begin with, by each panel's `kpId` (what `(layoutChanged)` was told,
+   * kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added
+   * later that it names begins at its size too.
+   */
   readonly defaultLayout = input<Readonly<Record<string, ResizableSize>>>()
+  /**
+   * An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`,
+   * `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
+   */
   readonly actionsRef = input<{ current: ResizableActions | null }>()
   readonly keyboardStep = input<number | undefined, unknown>(undefined, {
     transform: numberAttribute,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
-  /** Each panel's share as the panels are resized, with why. */
+  /**
+   * Each panel's share as the panels are about to be resized, with why; `details.cancel()` keeps
+   * them as they were.
+   */
   readonly sizesChanged = output<{ sizes: number[]; details: ChangeDetails }>()
-  /** Each share by its panel's id as the panels are resized, with why. */
+  /**
+   * Each share by its panel's `kpId`, after `(sizesChanged)`, as the panels are about to be
+   * resized, with why; `details.cancel()` keeps them as they were.
+   */
   readonly layoutChanged = output<{ layout: ResizableLayout; details: ChangeDetails }>()
 
   controller!: Resizable

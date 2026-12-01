@@ -101,7 +101,7 @@ const Segments = defineComponent({
 }) as unknown as PlainComponent<SegmentsProps, {}, { segment: DateFieldSegment }>
 
 export interface SegmentProps extends PartComponentProps {
-  /** The piece it draws, as `DateField.Segments` gives it. */
+  /** The piece it draws, as the `Segments` around it gives it. */
   segment: DateFieldSegment
 }
 

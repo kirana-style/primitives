@@ -40,9 +40,18 @@ const ADAPTERS = ["react", "vue", "svelte", "solid", "angular", "web"]
 /**
  * The skill as an adapter ships it: `<framework>` is the adapter, in every path and import.
  * A line that is about the six packages together (it names `<framework>` with no path) is kept.
+ * Every path it then names in the adapter is one of the adapter's entries (or its `llms.txt`):
+ * a path true of five adapters is written for each, not as `<framework>`.
  */
-function skillFor(adapter: string, text: string): string {
-  return text.replaceAll("@kirana-ui/<framework>", `@kirana-ui/${adapter}`)
+function skillFor(adapter: string, text: string, exports: Exports): string {
+  const written = text.replaceAll("@kirana-ui/<framework>", `@kirana-ui/${adapter}`)
+  for (const [, entry] of written.matchAll(
+    new RegExp(`@kirana-ui/${adapter}/([\\w./-]*[\\w])`, "g")
+  )) {
+    if (entry !== "llms.txt" && !(`./${entry}` in exports))
+      throw new Error(`the skill names @kirana-ui/${adapter}/${entry}, which is not an entry`)
+  }
+  return written
 }
 
 interface Manifest {
@@ -147,7 +156,7 @@ function finish(
       if (!text.includes("<framework>")) throw new Error(`${file} names no <framework>`)
       const to = path.join(stage, "skills", file)
       mkdirSync(path.dirname(to), { recursive: true })
-      writeFileSync(to, skillFor(name, text))
+      writeFileSync(to, skillFor(name, text, manifest.exports))
     }
   }
   cpSync(path.join(root, "LICENSE"), path.join(stage, "LICENSE"))

@@ -14,6 +14,10 @@ import { hostPart, inputsSignal, mounted } from "./runtime"
 export class KpForm implements OnInit {
   readonly errors = input<FormErrors>()
   readonly validationMode = input<ValidationMode>()
+  /**
+   * Every field is valid: the values come as an object, and the page is not left. A form with an
+   * `action` emits nothing here and submits as a form does.
+   */
   readonly formSubmit = output<{ values: FormValues; details: ChangeDetails }>()
   /** A field's value changed while it showed one of `errors`: what is left of them. */
   readonly clearErrors = output<FormErrors>()

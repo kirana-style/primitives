@@ -53,7 +53,10 @@ export interface TourProps<Step extends TourStep = TourStep> {
    * `"finish"` for the last step's `next`, `"close-press"`, `"escape-key"` or `"outside-press"`.
    */
   onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
-  /** The index of the step shown, from 0, when the caller holds it. */
+  /**
+   * The index of the step asked for, from 0, when the caller holds it. The step shown follows
+   * once its target is found, or once the wait for it is over.
+   */
   step?: number | undefined
   /** The step it starts at, when the caller does not hold `step`. Read once. Default 0. */
   defaultStep?: number | undefined

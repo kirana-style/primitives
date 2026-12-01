@@ -64,6 +64,13 @@ export interface PartReference {
   component: string
   /** As React names it: `Root`, `Trigger`; a component of one part is `Root`. */
   part: string
+  /**
+   * The comment on the part's own function or constant (or, for a root or a component of one
+   * part, on the component), said where nothing else is said of the part.
+   */
+  ownDoc?: string
+  /** A root of a component made of another's parts: `ownDoc` is said beside its description. */
+  builtOn?: true
   /** The element it draws: a tag, `null` for none, `undefined` where the caller's own is the element. */
   element: string | null | undefined
   /** The comment on its props type. */
@@ -447,6 +454,85 @@ const genericsOf = (declaration: TS.Declaration | undefined) =>
     : []
 
 /**
+ * The comment on a part's own function or constant, where its props type has none: the
+ * function the component's namespace names for it (`parts("Field", { …, Error: FieldError })`,
+ * through a spread of another's, `{ ...Dialog, Root: AlertRoot }`), or, for a root with none of
+ * its own and a component of one part, the comment on the component itself.
+ */
+function partDoc(
+  checker: TS.TypeChecker,
+  source: TS.SourceFile,
+  component: string,
+  part: string,
+  lone: boolean
+): Pick<PartReference, "ownDoc" | "builtOn"> {
+  const said = ownDocOf(checker, source, component, part, lone)
+  return {
+    ...(said.doc ? { ownDoc: said.doc } : {}),
+    ...(said.builtOn ? { builtOn: true as const } : {}),
+  }
+}
+
+function ownDocOf(
+  checker: TS.TypeChecker,
+  source: TS.SourceFile,
+  component: string,
+  part: string,
+  lone: boolean
+): { doc: string; builtOn?: boolean } {
+  const resolve = (node: TS.Node): TS.Declaration | undefined => {
+    let symbol = ts.isShorthandPropertyAssignment(node)
+      ? checker.getShorthandAssignmentValueSymbol(node)
+      : checker.getSymbolAtLocation(node)
+    if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
+    return symbol?.valueDeclaration ?? symbol?.declarations?.[0]
+  }
+  const own = (declaration: TS.Declaration | undefined) => {
+    const name = declaration && (declaration as TS.NamedDeclaration).name
+    return name ? docOf(checker.getSymbolAtLocation(name), checker) : ""
+  }
+  const namespace = checker
+    .getExportsOfModule(checker.getSymbolAtLocation(source)!)
+    .find((each) => each.name === component)
+  let at = namespace && (namespace.valueDeclaration ?? namespace.declarations?.[0])
+  if (at && ts.isExportSpecifier(at)) at = resolve(at.name)
+  const whole = own(at)
+  if (lone) return { doc: whole }
+  // The part in the namespace's object, following spreads of other namespaces.
+  const find = (declaration: TS.Declaration | undefined, depth: number): string => {
+    if (!declaration || depth > 3 || !ts.isVariableDeclaration(declaration)) return ""
+    const call = declaration.initializer
+    const object =
+      call && ts.isCallExpression(call)
+        ? call.arguments.find((each) => ts.isObjectLiteralExpression(each))
+        : call && ts.isObjectLiteralExpression(call)
+          ? call
+          : undefined
+    if (!object || !ts.isObjectLiteralExpression(object)) return ""
+    for (const each of [...object.properties].reverse()) {
+      if (ts.isSpreadAssignment(each)) {
+        const found = find(resolve(each.expression), depth + 1)
+        if (found) return found
+        continue
+      }
+      if (each.name?.getText() !== part) continue
+      const value = ts.isPropertyAssignment(each) ? each.initializer : each
+      return ts.isIdentifier(value) || ts.isShorthandPropertyAssignment(value)
+        ? own(resolve(ts.isPropertyAssignment(each) ? each.initializer : each))
+        : ""
+    }
+    return ""
+  }
+  const found = find(at, 0)
+  if (found) return { doc: found }
+  // A root of a component made of another's parts (`{ ...Dialog, Root: AlertRoot }`): the
+  // component's own comment says what it is beside them.
+  const spread =
+    at && ts.isVariableDeclaration(at) && /\{\s*\.\.\.\w+/.test(at.initializer?.getText() ?? "")
+  return part === "Root" ? { doc: whole, builtOn: Boolean(spread) } : { doc: "" }
+}
+
+/**
  * A part of a typed adapter (React, Solid, Svelte, Vue) from its exported props type. `tagged`
  * reads the element from the type's own text; Vue's is on its component, read by its caller.
  */
@@ -487,6 +573,7 @@ function typedPart(
         declaration && checker.getSymbolAtLocation((declaration as TS.TypeAliasDeclaration).name),
         checker
       ),
+    ...partDoc(checker, source, component, part, lone),
     generics: genericsOf(symbol.declarations?.[0]),
     props,
     positioner,
@@ -690,17 +777,20 @@ async function vue(): Promise<AdapterReference> {
           const node =
             declaration && ts.isPropertySignature(declaration) ? declaration.type : undefined
           mentioned(node, checker, made.types)
+          const text =
+            node?.getText() ??
+            checker.typeToString(
+              checker.getTypeOfSymbol(each),
+              undefined,
+              ts.TypeFormatFlags.NoTruncation
+            )
           return {
             name: each.name,
             optional: false,
-            type: asWritten(
-              node?.getText() ??
-                checker.typeToString(
-                  checker.getTypeOfSymbol(each),
-                  undefined,
-                  ts.TypeFormatFlags.NoTruncation
-                )
-            ),
+            // What a slot is given may be `undefined`: said, as no prop's optionality says it.
+            type: oneLine(text).endsWith(" | undefined")
+              ? `${asWritten(text)} | undefined`
+              : asWritten(text),
             doc: docOf(each, checker),
             at: declaration ? place(declaration) : "",
           }
@@ -761,6 +851,8 @@ export interface Directive {
   positioner: boolean
   /** It gives its state to a template as `state()`, a signal, reached through its `exportAs`. */
   state: boolean
+  /** What its comment's `@deprecated` says: no part of any component's section, said only as such. */
+  deprecated?: string
 }
 
 const SIGNALS: Record<string, Prop["kind"] | "input"> = {
@@ -908,6 +1000,13 @@ export function directives(): Map<string, Directive> {
           ),
         attribute: /\(TemplateRef,\s*\{\s*optional:\s*true,?\s*\}/.test(body),
         doc: docOf(checker.getSymbolAtLocation(node.name), checker),
+        ...(() => {
+          const tag = checker
+            .getSymbolAtLocation(node.name)
+            ?.getJsDocTags(checker)
+            .find((each) => each.name === "deprecated")
+          return tag ? { deprecated: oneLine(ts.displayPartsToString(tag.text)) } : {}
+        })(),
         generics: (node.typeParameters ?? []).map((each) => oneLine(each.getText())),
         props,
         context,
@@ -1195,20 +1294,50 @@ export interface WebElement {
   lists: string[]
   /** Its props marked `@deprecated` (older names), camel-cased: left out of `llms.txt`. */
   older: string[]
+  /** The comment on each prop of the type it was defined from, camel-cased. */
+  docs: Record<string, string>
 }
 
-/** The `kui-` attributes a piece of the adapter reads, itself or through what it calls. */
+/**
+ * The part an element read from is, when it was found as one around the part's own
+ * (`const node = partAround(element, "item")`, then `node.getAttribute("kui-value")`): the
+ * attribute is that part's, not this one's.
+ */
+function readFrom(call: TS.CallExpression, checker: TS.TypeChecker): string | undefined {
+  const callee = call.expression
+  if (!ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.expression))
+    return undefined
+  const declaration = checker.getSymbolAtLocation(callee.expression)?.declarations?.[0]
+  const made =
+    declaration && ts.isVariableDeclaration(declaration) ? declaration.initializer : undefined
+  if (!made || !ts.isCallExpression(made) || made.expression.getText() !== "partAround")
+    return undefined
+  const name = made.arguments[1]
+  return name && ts.isStringLiteral(name) ? name.text : undefined
+}
+
+/**
+ * The `kui-` attributes a piece of the adapter reads, itself or through what it calls. One read
+ * from another part's element goes in `elsewhere`, under that part's name.
+ */
 function attributesRead(
   node: TS.Node,
   checker: TS.TypeChecker,
-  seen = new Set<TS.Node>()
+  seen = new Set<TS.Node>(),
+  elsewhere = new Map<string, Set<string>>()
 ): string[] {
   const found = new Set<string>()
   const visit = (each: TS.Node) => {
     if (ts.isStringLiteral(each) && /^kui-[a-z-]+$/.test(each.text)) {
       const call = each.parent
-      if (ts.isCallExpression(call) && /(get|has)Attribute$/.test(call.expression.getText()))
-        found.add(each.text)
+      if (ts.isCallExpression(call) && /(get|has)Attribute$/.test(call.expression.getText())) {
+        const other = readFrom(call, checker)
+        // `kui-part` names every part, and is no attribute a part is read for.
+        if (each.text === "kui-part") {
+          // nothing
+        } else if (other) elsewhere.set(other, (elsewhere.get(other) ?? new Set()).add(each.text))
+        else found.add(each.text)
+      }
       // A list of names read in a loop: a positioner's.
       if (ts.isArrayLiteralExpression(call)) found.add(each.text)
     }
@@ -1228,7 +1357,7 @@ function attributesRead(
         )
       ) {
         seen.add(declaration)
-        for (const name of attributesRead(declaration, checker, seen)) found.add(name)
+        for (const name of attributesRead(declaration, checker, seen, elsewhere)) found.add(name)
       }
     }
     ts.forEachChild(each, visit)
@@ -1416,8 +1545,15 @@ export function webElements(): WebElement[] {
     const older = (own?.getProperties() ?? [])
       .filter((each) => deprecated(each, checker))
       .map((each) => each.name)
+    const docs = Object.fromEntries(
+      (own?.getProperties() ?? []).flatMap((each) => {
+        const doc = docOf(each, checker)
+        return doc ? [[each.name, doc]] : []
+      })
+    )
     found.push({
       older,
+      docs,
       name: entry.slice(2),
       tag,
       doc: docOf(checker.getSymbolAtLocation(made.name), checker),
@@ -1443,10 +1579,28 @@ export function webElements(): WebElement[] {
         ]
       }),
       typed,
-      parts: held("parts").map((each) => ({
-        name: each.name,
-        attributes: attributesRead(each.node, checker),
-      })),
+      parts: (() => {
+        const all = held("parts")
+        const names = new Set(all.map((each) => each.name))
+        const theirs = new Map<string, Set<string>>()
+        const parts = all.map((each) => {
+          const elsewhere = new Map<string, Set<string>>()
+          const attributes = new Set(attributesRead(each.node, checker, new Set(), elsewhere))
+          for (const [part, found_] of elsewhere) {
+            // Read from an element that is no part of this one's: kept as this part's.
+            const into = names.has(part) ? (theirs.get(part) ?? new Set()) : attributes
+            for (const one of found_) into.add(one)
+            if (names.has(part)) theirs.set(part, into)
+          }
+          // A part handed over with `mounted` comes and goes, which `kui-keep-mounted` stops.
+          if (/\bmounted\s*[:,}]/.test(each.node.getText())) attributes.add("kui-keep-mounted")
+          return { name: each.name, attributes }
+        })
+        return parts.map(({ name, attributes }) => ({
+          name,
+          attributes: [...new Set([...attributes, ...(theirs.get(name) ?? [])])].sort(),
+        }))
+      })(),
       lists: held("lists").map((each) => each.name),
     })
   }

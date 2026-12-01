@@ -45,13 +45,21 @@ type ToastProps = Core.ToastProps<ToastContent>
 export class KpToastViewport implements OnInit {
   /** The page's toaster: one is made with `createToaster()`, once, in a module. */
   readonly toaster = input.required<Toaster>()
-  /** What the region of toasts is called, for assistive technology. */
+  /** What the region of toasts is called, for assistive technology. Default: `"Notifications"`. */
   readonly label = input<string>()
   readonly hotkey = input<string>()
   readonly swipeDirection = input<ToastProps["swipeDirection"]>()
-  /** The placement whose toasts it draws, when one toaster has several viewports. */
+  /**
+   * The placement whose toasts it draws, when one toaster has several viewports: those added
+   * with the same `placement`. The rest (with no placement, or one no viewport has) go to the
+   * `fallback` viewport, or else the first with no placement, or else the first in the page;
+   * a viewport alone draws every toast. Default: none.
+   */
   readonly placement = input<string>()
-  /** It draws the toasts no other viewport of its toaster draws. */
+  /**
+   * It draws the toasts no other viewport of its toaster draws, besides its own placement's:
+   * the one a toast with no placement goes to. Default: `false`.
+   */
   readonly fallback = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
 

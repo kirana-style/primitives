@@ -16,7 +16,10 @@ export type ToggleProps = PartComponentProps<
   CoreProps
 >
 
-/** Inside a `<ToggleGroup>`, `value` makes it one of the group's toggles. */
+/**
+ * Inside a `<ToggleGroup>`, it is one of the group's toggles: pressed while the group's value
+ * holds its `value`, its own `pressed` and `defaultPressed` unread.
+ */
 export const Toggle = /* @__PURE__ */ component(
   "Toggle",
   function Toggle({

@@ -48,8 +48,9 @@ export interface SliderProps<Value extends SliderValue = SliderValue> {
   /** How many steps two thumbs of a range stay apart. Default 0. */
   minStepsBetweenValues?: number | undefined
   /**
-   * Whether the track lies across (the default) or stands upright: the arrows that move a thumb
-   * follow.
+   * Whether the track lies across (the default) or stands upright: a press and a drag follow it.
+   * The arrows do not: Up and the reading direction's forward raise a thumb either way, Down and
+   * back lower it.
    */
   orientation?: Orientation | undefined
   /**

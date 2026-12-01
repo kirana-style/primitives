@@ -255,7 +255,7 @@ export class KpTourPrevious implements OnInit {
 
 /**
  * Goes on a step; on the last, it finishes the tour. `state()` is its state, for the template:
- * `#next="kpTourNext"`, then `@if (next.state().last) { Finish } @else { Next }`.
+ * `#next="kpTourNext"`, then `@if (next.state().last) { Finish }`, with Next in its `@else`.
  */
 @Directive({ selector: "[kpTourNext]", exportAs: "kpTourNext" })
 export class KpTourNext implements OnInit {

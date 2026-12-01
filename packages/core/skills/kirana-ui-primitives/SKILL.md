@@ -15,16 +15,20 @@ from one core. The package for a framework is all a project installs.
   Each component with its import, its parts, the element each part draws and each part's own
   props (which are required, what they default to), each part's attributes and CSS variables;
   the positioner's options; every type a prop names; everything else the package exports; the
-  agent bridge and the testing kit. Read the section for the component before writing it.
-  Never guess a part, a prop or an import path: what is not in that file is not in the package.
+  agent bridge and the testing kit. The custom elements' file (`@kirana-ui/web`) has each
+  element's attributes, properties, events and parts, and leaves the types, the agent bridge
+  and the testing kit to a framework's file, where they are the same. Read the section for the
+  component before writing it. Never guess a part, a prop or an import path: what is not in
+  that file is not in the package. Its "Components" (or "Elements") heading lists every
+  component; this skill names only some.
 - **`@kirana-ui/vocabulary`** (its own package: install it): the same attributes and
   variables as data (`vocabulary.json`) and as typed selectors (`keys`), for a design system.
 
 ## Using a component
 
-1. Import it from its own entry, as its section of `llms.txt` writes it
-   (`@kirana-ui/<framework>/dialog`; Angular has one entry, and a template's component imports
-   every directive the template uses).
+1. Import it from its own entry, as its section of `llms.txt` writes it (an entry per
+   component, `@kirana-ui/react/dialog`, on every package but Angular's, which has one entry:
+   a template's component imports every directive the template uses).
 2. Compose its parts as its section's "Anatomy" draws them: each part is written inside the
    part it is indented under (`Tabs.Tab` in `Tabs.List`, a select's `Value` in its `Trigger`),
    `(optional)` marks a wrapper that may be left out and `(repeated)` a part written once per
@@ -37,9 +41,10 @@ from one core. The package for a framework is all a project installs.
    of the anchor's and the positioner's sizes), `collisionPadding` (a number, or one a side),
    `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, and
    `anchor` for another element than its trigger to be placed against (an element, the
-   framework's own ref to one, or a function that gives one). A popup that holds an `Arrow`
-   is given `position: relative`, so the arrow is placed in it through its entrance and
-   after. A popover may have a `Backdrop` in its portal, is `modal` (`true`: the page is
+   framework's own ref to one, or a function that gives one). An `Arrow` is given
+   `position: absolute` and its offsets; the popup that holds it is not positioned by the
+   library: give it `position: relative` in the design, or the arrow is placed in whatever
+   box is positioned around it, which a scaled entrance changes. A popover may have a `Backdrop` in its portal, is `modal` (`true`: the page is
    inert and does not scroll; `"trap-focus"`: only Tab is kept inside), and its trigger's
    `openOnHover` lets the pointer open it too. A dialog, an alert dialog and a drawer have
    no positioner: `Portal > Backdrop` and `Popup`, placed by the design.
@@ -57,8 +62,11 @@ from one core. The package for a framework is all a project installs.
      `position: relative`.
 4. A value is controlled when given (`value` + `onValueChange`) and the component's own
    otherwise (`defaultValue`). A callback beside a value the component holds is
-   `(value, details)`, and `details.cancel()` keeps the value as it was. A callback that
-   reports something that happened (`onClearErrors`, `onMonthChange`) takes only that. The
+   `(value, details)`, and `details.cancel()` keeps the value as it was. Some carry `details`
+   but are told once the change is made (`onValueCommitted`, `onAtBottomChange`, a panel's
+   `onResize`): there `cancel()` does nothing, and "Using it" in `llms.txt` lists them. A
+   callback that reports something that happened (`onClearErrors`, `onFilesReject`) takes only
+   that. The
    names are Base UI's: `loopFocus`, `disablePointerDismissal`, a multiple Select's or
    Combobox's list in `value`, One-Time Code's `validationType` and `onValueComplete`, a
    toast's `timeout`. The older names still work, are marked `@deprecated` (an editor strikes
@@ -66,10 +74,21 @@ from one core. The package for a framework is all a project installs.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
    props of the parts `llms.txt` lists them for, and of no others.
+6. Three roots are also moved from outside their parts: a carousel (`goTo`, `goToNext`,
+   `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …) and a resizable group
+   (`collapse`, `expand`, `resize` by a panel's id). Each takes `actionsRef`, an object whose
+   `current` it fills with its actions while it is in the page and sets back to `null` when
+   it leaves: React's `useRef(null)`, a plain `{ current: null }` elsewhere (`[actionsRef]` on
+   Angular, the `actionsRef` property of the custom element). Read `current` in a handler or
+   an effect, never while drawing. A change an action makes reaches the same callbacks, with
+   `details.reason === "imperative-action"`.
 
 Per framework: React takes `render` for another element; Vue takes `as` / `as-child`, binds
 with `v-model:value` and names props in kebab case; Svelte takes a `child` snippet and
-`bind:value`; Solid (2, with `@solidjs/web`) takes `as` and `render`; Angular's parts are directives on your own
+`bind:value`; Solid (2, with `@solidjs/web`) takes `as` and `render`. A part on an element
+that has a `disabled` of its own (a button, an input) takes what that element takes: on Vue
+`disabled="false"` disables it, as it does a `<button>`; on Svelte `null` is absent; on Solid
+`""` is present. Angular's parts are directives on your own
 elements (`<button kpDialogTrigger>`), bound with `[(value)]`, with `[kpId]` for an id, and
 a part that comes and goes is structural (`*kpDialogPortal`, `*kpTabsPanel`: the list is in
 `llms.txt`); custom elements name each part with `kui-part` inside `<kui-dialog>`.
@@ -80,9 +99,9 @@ ARIA, state, handlers) over both; classes join, styles are merged, every handler
 (the part's caller's, the element's, the part's) and `event.preventKiranaHandler()` in a
 caller's stops the part's. With Solid's `render={(props, state) => …}` and Svelte's
 `{#snippet child({ props, state })}` the caller spreads `props` on its own element. The
-part's state comes with it (`state.open`, `state.side`, from its `data-*` attributes): the
-second argument of React's function `render`, an accessor in Solid, `v-slot="{ state }"` in
-Vue. On Angular a part a template draws by (a password's indicator, a step, a rating's item, a
+part's state comes with it (`state.open`, `state.side`, from its `data-*` attributes; a
+carousel's root adds `index`, `count`, `atStart`, `atEnd` and `playing`): the second argument
+of React's function `render`, an accessor in Solid, `v-slot="{ state }"` in Vue. On Angular a part a template draws by (a password's indicator, a step, a rating's item, a
 dropzone: `llms.txt` lists them) gives it as `state()`, a signal reached through its
 `exportAs`: `<div kpFileUpload #upload="kpFileUpload">`, then
 `@if (upload.state().empty) { … }`; a directive of your own that hosts one reads
@@ -128,8 +147,9 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
 
 Use the library's own services rather than writing focus, dismissal or form handling again:
 `@kirana-ui/core/authoring` (presence, popups, placement, lists, roving focus, typeahead,
-form controls, direction, `defineComponent`) and the adapter's `runtime` entry
-(`@kirana-ui/<framework>/runtime`; Angular's are in its one entry). A component of your own
+form controls, direction, `defineComponent`) and the adapter's runtime: the `runtime` entry
+of every package but Angular's (`@kirana-ui/react/runtime`, `@kirana-ui/web/runtime` …), and
+Angular's one entry, `@kirana-ui/angular`. A component of your own
 is built on the core itself: add `@kirana-ui/core` to the project's dependencies for it, at
 the adapter's version.
 
@@ -190,7 +210,8 @@ expect(faults(document.body)).toEqual([]) // no attribute, variable, reference o
 `faults(root, known(definition), options)`: `known()` alone is the library's vocabulary, and
 `known(definition)` adds a component of your own (what `defineComponent` gave). A page with
 other `data-*` attributes of its own names them in `options.allow` (`{ allow: ["data-qa"] }`),
-and a state whose value is free text in `options.free`. `data-testid`, `data-kirana-portal` and
+and a state whose value is free text in `options.free` (the library's `data-index` and
+`data-type` take any value already). `data-testid`, `data-kirana-portal` and
 the agent bridge's marks (`data-agent-confirm`, `data-agent-hidden`, `data-agent-secret`) are
 always accepted, never named there. `recorder()` reads what a callback heard,
 or refuses a change. Test with the keyboard, not only the pointer.

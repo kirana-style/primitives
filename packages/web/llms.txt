@@ -2,7 +2,7 @@
 
 > Kirana UI Primitives as custom elements, for a page with no framework: headless, accessible components with no styles of their own. The same components, parts, attributes and behaviour as on React, Vue, Svelte, Solid and Angular, from one core.
 
-Generated from the library's own source (`bun scripts/llms.ts`), and checked against it: every element, attribute, event and part here is in the package, and what is not here is not.
+Generated from the library's own source (`bun scripts/llms.ts`), and checked against it: every element, attribute, event and part here is in the package, and what is not here is not. In order: installing it and its entries; "Using it" (the rules of every element); "For a design system"; then "Elements" (each one's attributes, properties, events, parts and anatomy). The types an event or a property names, the agent bridge and the testing kit are the same as on every framework, and are written out in each framework package's `llms.txt`, not here.
 
 This file describes the version it ships with. What changed in each release, the breaking changes first with what to write instead, is `CHANGELOG.md` in the package: `node_modules/@kirana-ui/web/CHANGELOG.md`.
 
@@ -14,13 +14,15 @@ Its entries: an entry per element (`@kirana-ui/web/tabs`, 59 of them), the packa
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them. It is its own package, and not installed with this one.
 
+An agent's skill is in the package: `node_modules/@kirana-ui/web/skills/kirana-ui-primitives/SKILL.md`.
+
 ## Using it
 
 - Importing an entry defines its element: `import "@kirana-ui/web/dialog"`. `import "@kirana-ui/web"` defines them all.
 - The custom element (`<kui-dialog>`) holds the component and draws nothing: it takes no room (`display: contents`) and has no shadow root. Every part, the root among them, is an element of the page's own inside it, named by `kui-part`: `<button kui-part="trigger">`. So a trigger is a real button, and the page is the page the other adapters draw.
 - A part on a `<button>` writes `type="button"`, so that it never submits a form by accident, unless the element has a `type` of its own (`<button kui-part="root" type="submit">`); a part on an element that is not a button (`<a kui-part="trigger" href="/x">`) writes none. A button on a link that navigates stays a link: `<kui-button native-button="false"><a kui-part="root" href="/x">` is given no `role`, no `tabindex` and none of the button's keys (its Enter is its own, and Space does not press it); a disabled one still has `tabindex="-1"` and `aria-disabled`.
 - A prop is an attribute in kebab case on the custom element (`default-open`), and a property in camel case (`element.defaultOpen`, `element.open = true`). A prop that is a function or an object is a property only, listed for its element.
-- A change is an event on the custom element, named for its callback (`open-change`, `value-change`): `event.detail` holds the value under its prop's name (`detail.open`) and `detail.details` (`reason`, `event`, `source`, `cancel()`). `event.preventDefault()` keeps the value as it was. The element then holds the value: it is controlled by writing the property back.
+- A change is an event on the custom element, named for its callback (`open-change`, `value-change`): `event.detail` holds the value under its prop's name (`detail.open`) and, where the callback is given them, `detail.details` (`reason`, `event`, `source`, `cancel()`). `event.preventDefault()` keeps the value as it was, on the events each element below says so of. The element then holds the value: it is controlled by writing the property back.
 - What a part needs of its own is a `kui-` attribute on the part's element: `kui-value`, `kui-disabled`, `kui-index`, `kui-label`, a positioner's `kui-side`, `kui-align`, `kui-side-offset`, `kui-align-offset`, `kui-collision-padding`, `kui-sticky`, `kui-arrow-padding`, `kui-position-method`, `kui-anchor` (the id of the element the popup is placed against, when that is not its trigger) and `kui-collision-boundary` (the id of the element it is held inside). What an attribute cannot say of a positioner (`sideOffset` as a function, `collisionBoundary` as an element or a rectangle, `collisionPadding` a side, `collisionAvoidance`) is the `positioning` property of its custom element, an object of the positioner's options read as the popup comes into the page (`popover.positioning = { sideOffset: ({ anchor }) => anchor.height }`); an attribute on the positioner comes before the same option there. An `id` for the component is `kui-id` on the custom element.
 - A part that is in the page only some of the time (a closed panel, a popup) is taken out of the page while it is not, and put back where it was; `kui-keep-mounted` on the part keeps it. A portal part (`kui-part="portal"`) is moved to the end of `<body>`.
 - A part writes its role, ARIA and state attributes on its element over the element's own: `<button kui-part="trigger" aria-expanded="true">` says the part's `aria-expanded`. An attribute the part has no value for is the page's (`aria-controls="note"` while the panel is not in the page), and the page's own comes back when the part stops giving one. A part that writes its own text (a calendar's heading, a meter's value) writes it only while its element has no content of its own.
@@ -35,6 +37,7 @@ The attributes and CSS variables below are also data and typed selectors, for a 
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
+- `<kui-carousel>`, `<kui-message-scroller>` and `<kui-resizable>` can also be moved from outside their parts. Each takes the property `actionsRef`, an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What each one's actions are is its type (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`, from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`). A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`.
 
 ### For a design system
 
@@ -49,7 +52,7 @@ The attributes and CSS variables below are also data and typed selectors, for a 
 import "@kirana-ui/web/accordion"
 ```
 
-`<kui-accordion>`: `<kui-accordion>` around `kui-part="root"` and its `item`s, each with a `header`, a `trigger` button and a `panel` that is in the page while its item is open. An item's `kui-value` tells it from the others; an item that is given none makes its own. `value` and `default-value` (the open items, with commas between), `multiple`, `disabled`, `orientation`, `loop-focus`; it tells `value-change`.
+`<kui-accordion>` around `kui-part="root"` and its `item`s, each with a `header`, a `trigger` button and a `panel` that is in the page while its item is open. An item's `kui-value` tells it from the others; an item that is given none makes its own. `value` and `default-value` (the open items, with commas between), `multiple`, `disabled`, `orientation`, `loop-focus`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -68,9 +71,9 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
 - `item`: `kui-disabled`, `kui-value`
-- `header`: `kui-disabled`, `kui-value`
-- `trigger`: `kui-disabled`, `kui-value`
-- `panel`: `kui-disabled`, `kui-value`
+- `header`
+- `trigger`
+- `panel`: `kui-keep-mounted`
 
 Anatomy:
 
@@ -83,7 +86,7 @@ Anatomy:
       panel
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Groups the items.
     - `data-orientation="horizontal | vertical"`: The way the items are laid out, and the arrows that move between their triggers.
@@ -117,7 +120,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/alert-dialog"
 ```
 
-`<kui-alert-dialog>`: `<kui-alert-dialog>`: a dialog that asks, with the dialog's parts, its `viewport` too. A press outside does not close it. `open`, `default-open`; it tells `open-change`.
+`<kui-alert-dialog>`: a dialog that asks, with the dialog's parts, its `viewport` too. A press outside does not close it. `open`, `default-open`; it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -131,9 +134,9 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `trigger`
-- `backdrop`
-- `viewport`
-- `popup`
+- `backdrop`: `kui-keep-mounted`
+- `viewport`: `kui-keep-mounted`
+- `popup`: `kui-keep-mounted`
 - `title`
 - `description`
 - `close`
@@ -152,7 +155,7 @@ Anatomy:
         close
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The button that opens the dialog.
     - `data-popup-open`: Present when the dialog is open.
@@ -188,7 +191,7 @@ These parts write no state attribute or CSS variable of their own: `title` and `
 import "@kirana-ui/web/autocomplete"
 ```
 
-`<kui-autocomplete>`: `<kui-autocomplete>`: a combobox whose text is the value, with a combobox's parts: the list only suggests. `value`, `default-value`, `open`, `default-open`, `mode`, `open-on-input-click`, `auto-highlight`, `disabled`, `read-only`, `required`, `name`, `form`; `filter` and `items` as properties (with `items`, the suggestions are a `<template kui-each="collection">`, as a combobox's); it tells `value-change` and `open-change`.
+`<kui-autocomplete>`: a combobox whose text is the value, with a combobox's parts: the list only suggests. `value`, `default-value`, `open`, `default-open`, `mode`, `open-on-input-click`, `auto-highlight`, `disabled`, `read-only`, `required`, `name`, `form`; `filter` and `items` as properties (with `items`, the suggestions are a `<template kui-each="collection">`, as a combobox's); it tells `value-change` and `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -221,11 +224,11 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `trigger`
 - `value`: `kui-placeholder`
 - `status`
-- `clear`
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `clear`: `kui-keep-mounted`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `list`
-- `empty`
+- `empty`: `kui-keep-mounted`
 - `group`: `kui-id`
 - `group-label`
 - `separator`
@@ -233,7 +236,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `chips`
 - `chip`
 - `chip-remove`
-- `item-indicator`: `kui-value`
+- `item-indicator`: `kui-keep-mounted`, `kui-value`
 
 Lists (`<template kui-each="…">`): `collection`.
 
@@ -263,7 +266,7 @@ Anatomy:
   clear
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - input: The text input: its text is the value, and what is typed asks for suggestions.
     - `data-popup-open`: Present when the list is open.
@@ -335,7 +338,7 @@ Attributes and CSS variables, by part:
     - `data-starting-style`: Present for the first style of its entrance: what it animates in from.
     - `data-ending-style`: Present through its exit: what it animates out to. It leaves the page when the motion ends.
 
-These parts write no state attribute or CSS variable of their own: `group`, `groupLabel`, `separator`, `empty` and `status`.
+These parts write no state attribute or CSS variable of their own: `group`, `group-label`, `separator`, `empty` and `status`.
 
 ### Autosize
 
@@ -343,7 +346,7 @@ These parts write no state attribute or CSS variable of their own: `group`, `gro
 import "@kirana-ui/web/autosize"
 ```
 
-`<kui-autosize>`: `<kui-autosize>` around a `kui-part="root"` textarea, which is as tall as what is written in it. `value` as a property, for a caller that holds the text: set, it is measured again.
+`<kui-autosize>` around a `kui-part="root"` textarea, which is as tall as what is written in it. `value` as a property, for a caller that holds the text: set, it is measured again.
 
 Properties only:
 
@@ -360,7 +363,7 @@ Anatomy:
   root
 ```
 
-This part writes no state attribute or CSS variable of its own: `textarea`.
+This part writes no state attribute or CSS variable of its own: `root`.
 
 ### Avatar
 
@@ -368,7 +371,7 @@ This part writes no state attribute or CSS variable of its own: `textarea`.
 import "@kirana-ui/web/avatar"
 ```
 
-`<kui-avatar>`: `<kui-avatar>` around `kui-part="root"`, an `image` (an `<img>`, in the page once the picture has loaded) and a `fallback`, in the page until then; `kui-delay="600"` on the fallback waits that many milliseconds first. `src`: the picture's address, on the component, since the image is not in the page to be given one. With `kui-keep-mounted` the image stays in the page, as Base UI's `keepMounted` image: its own `src` is the address, it loads the picture itself, and it is `aria-hidden` until it has (`data-loading`, `data-error`). It tells `loading-status-change` (`detail.status`) as the picture loads.
+`<kui-avatar>` around `kui-part="root"`, an `image` (an `<img>`, in the page once the picture has loaded) and a `fallback`, in the page until then; `kui-delay="600"` on the fallback waits that many milliseconds first. `src`: the picture's address, on the component, since the image is not in the page to be given one. With `kui-keep-mounted` the image stays in the page, as Base UI's `keepMounted` image: its own `src` is the address, it loads the picture itself, and it is `aria-hidden` until it has (`data-loading`, `data-error`). It tells `loading-status-change` (`detail.status`) as the picture loads.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -376,13 +379,13 @@ Attributes of the element (each also a property, in camel case):
 
 Events:
 
-- `loading-status-change`: `event.detail.status`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `loading-status-change`: `event.detail.status`. It reports something that happened: there is nothing to keep.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
 - `image`: `kui-keep-mounted`
-- `fallback`: `kui-delay`
+- `fallback`: `kui-delay`, `kui-keep-mounted`
 
 Anatomy:
 
@@ -393,7 +396,7 @@ Anatomy:
     fallback
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The frame the image and its stand-in share.
     - `data-image-loading-status="idle | loading | loaded | error"`: Where the picture is in its loading: `idle` while it has no address.
@@ -409,7 +412,7 @@ This part writes no state attribute or CSS variable of its own: `fallback`.
 import "@kirana-ui/web/button"
 ```
 
-`<kui-button>`: `<kui-button>` around a `kui-part="root"` button, or with `native-button="false"` another element that acts as one; on a link that navigates (`<a href>`), it stays a link. `disabled`, `focusable-when-disabled`, `native-button`.
+`<kui-button>` around a `kui-part="root"` button, or with `native-button="false"` another element that acts as one; on a link that navigates (`<a href>`), it stays a link. `disabled`, `focusable-when-disabled`, `native-button`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -428,7 +431,7 @@ Anatomy:
   root
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The button.
     - `data-disabled`: Present when it is disabled.
@@ -439,7 +442,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/calendar"
 ```
 
-`<kui-calendar>`: `<kui-calendar>` around `kui-part="root"`, with `previous` and `next` buttons, a `heading` (it says the month) and a `grid` table. The table's head row holds a `<template kui-each="weekdays">` with a `head-cell` (`{short}`, `{narrow}`, `{long}`); its body a `<template kui-each="weeks">` with a row, which holds a `<template kui-each="days">` with a `cell` and its `day` button (`{date}`, `{label}`). With several `months`, a `<template kui-each="months">` (`{index}`, `{month}`, `{title}`) holds each month's `heading` and `grid`. An `<input kui-part="input">` submits the value under `name`. `value` and `default-value` (a day as `2026-03-14`; a range's first and last, or a list's days, with commas between), `mode`, `required`, `min-days`, `max-days`, `months`, `paged-navigation`, `month`, `default-month`, `default-focused-value`, `locale`, `calendar-system`, `min`, `max`, `disabled`, `read-only`, `fixed-weeks`, `name`, `form`; `isDateUnavailable` as a property; it tells `value-change` and `month-change`.
+`<kui-calendar>` around `kui-part="root"`, with `previous` and `next` buttons, a `heading` (it says the month) and a `grid` table. The table's head row holds a `<template kui-each="weekdays">` with a `head-cell` (`{short}`, `{narrow}`, `{long}`); its body a `<template kui-each="weeks">` with a row, which holds a `<template kui-each="days">` with a `cell` and its `day` button (`{date}`, `{label}`). With several `months`, a `<template kui-each="months">` (`{index}`, `{month}`, `{title}`) holds each month's `heading` and `grid`. An `<input kui-part="input">` submits the value under `name`. `value` and `default-value` (a day as `2026-03-14`; a range's first and last, or a list's days, with commas between), `mode`, `required`, `min-days`, `max-days`, `months`, `paged-navigation`, `month`, `default-month`, `default-focused-value`, `locale`, `calendar-system`, `min`, `max`, `disabled`, `read-only`, `fixed-weeks`, `name`, `form`; `isDateUnavailable` as a property; it tells `value-change` and `month-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -449,14 +452,14 @@ Attributes of the element (each also a property, in camel case):
 - `required` (boolean): Whether a day, once chosen, stays chosen. Off by default, as in react-day-picker: the chosen day pressed again is taken away and the value is `null`, heard with the reason `"day-deselect"` (cancellable). Given, the chosen day pressed again stays, and with `mode: "multiple"` the last day cannot be taken away. With `mode: "range"` a press always begins a range again, so a press never clears a range. It does not make a form ask for a value.
 - `min-days` (number): With `mode: "multiple"`: the fewest days that can be left chosen. A press that would leave fewer does nothing.
 - `max-days` (number): With `mode: "multiple"`: the most days that can be chosen. Once they are, the other days are disabled until one is taken away.
-- `months` (number): How many months are shown side by side (1 by default): one selection and one grid for the keys, which go from a month into the next. Each is drawn in `Calendar.Months`.
+- `months` (number): How many months are shown side by side (1 by default): one selection and one grid for the keys, which go from a month into the next. The part that lists the months draws each.
 - `paged-navigation` (boolean): With several `months`: whether Previous and Next turn them all (a page) rather than one month. Off by default, as in react-day-picker.
 - `month` (string): The month shown (the first of them, with several `months`), when the caller holds it: any day of it. A caption's month and year menus, or a "today" button, set it.
 - `default-month` (string): The month it starts on, when the caller does not hold `month`. Read once. Without it, the month of `defaultFocusedValue`, of the value, or of today.
 - `default-focused-value` (string): The day it opens on, focusable when Tab reaches the grid. It is also the month it opens on, unless `month` or `defaultMonth` says another: then the stop for Tab is a chosen day of the months shown, today, or their first day.
 - `locale` (string): The language and region its names, numbers, first day of the week and calendar follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. The week begins on the day the region begins it on (Sunday in `"en-US"`, Monday in `"fr-FR"`), or on the day a `-u-fw-` extension names: `"en-US-u-fw-mon"` is American English with weeks from Monday (`sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`).
 - `calendar-system` (string): The calendar its months are laid out in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`). Given, not found from the locale: a page then carries only the calendars it uses.
-- `min` (string): The first and the last day that can be chosen.
+- `min` (string): The first day that can be chosen.
 - `max` (string): The last day that can be chosen.
 - `disabled` (boolean): Disabled: no day can be chosen.
 - `read-only` (boolean): Shown as it is: the days can be moved through, and none can be chosen.
@@ -506,7 +509,7 @@ Anatomy:
     input
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The calendar.
     - `data-disabled`: Present when it is disabled.
@@ -532,7 +535,7 @@ Attributes and CSS variables, by part:
     - `data-range-start`: Present on the first day of a range, and on a copy of it.
     - `data-range-end`: Present on the last day of a range, and on a copy of it.
 
-These parts write no state attribute or CSS variable of their own: `heading`, `grid`, `headCell` and `input`.
+These parts write no state attribute or CSS variable of their own: `heading`, `grid`, `head-cell` and `input`.
 
 ### Carousel
 
@@ -540,7 +543,7 @@ These parts write no state attribute or CSS variable of their own: `heading`, `g
 import "@kirana-ui/web/carousel"
 ```
 
-`<kui-carousel>`: `<kui-carousel>` around `kui-part="root"`, a `viewport` with an `item` for each slide (`kui-index`, from 0, or its place in the page when it has none), `previous` and `next` buttons, and an `indicator` button for a slide (`kui-index`). `index`, `default-index`, `orientation`, `loop`, `autoplay` (present, or a delay in milliseconds; `{ delay, stopOnInteraction }` as a property), `playing`, `default-playing`, `allow-mouse-drag`, and `actionsRef` as a property; it tells `index-change` and `playing-change`. Its `controller` has the rest: `controller.state` (`index`, `count`, `atStart`, `atEnd`, `playing`), and `goTo(index)`, `goToNext()`, `goToPrevious()`, `play()` and `stop()` to move it from outside.
+`<kui-carousel>` around `kui-part="root"`, a `viewport` with an `item` for each slide (`kui-index`, from 0, or its place in the page when it has none), `previous` and `next` buttons, and an `indicator` button for a slide (`kui-index`). `index`, `default-index`, `orientation`, `loop`, `autoplay` (present, or a delay in milliseconds; `{ delay, stopOnInteraction }` as a property), `playing`, `default-playing`, `allow-mouse-drag`, and `actionsRef` as a property; it tells `index-change` and `playing-change`. Its `controller` has the rest: `controller.state` (`index`, `count`, `atStart`, `atEnd`, `playing`), and `goTo(index)`, `goToNext()`, `goToPrevious()`, `play()` and `stop()` to move it from outside.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -583,7 +586,7 @@ Anatomy:
     indicator (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The carousel: a region, named by the caller.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
@@ -607,7 +610,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/checkbox"
 ```
 
-`<kui-checkbox>`: `<kui-checkbox>` around a `kui-part="root"` button with an `indicator` inside, which is in the page while the box is checked or indeterminate. The root draws the hidden native input a form and a label reach. Inside a `<kui-checkbox-group>` it is one of the group's boxes, by its `value`, or with `parent` the one that stands for them all. `checked`, `default-checked`, `indeterminate`, `parent`, `disabled`, `read-only`, `required`, `name`, `form`, `value`; it tells `checked-change`.
+`<kui-checkbox>` around a `kui-part="root"` button with an `indicator` inside, which is in the page while the box is checked or indeterminate. The root draws the hidden native input a form and a label reach. Inside a `<kui-checkbox-group>` it is one of the group's boxes, by its `value`, or with `parent` the one that stands for them all. `checked`, `default-checked`, `indeterminate`, `parent`, `disabled`, `read-only`, `required`, `name`, `form`, `value`; it tells `checked-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -630,7 +633,7 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
-- `indicator`
+- `indicator`: `kui-keep-mounted`
 
 Anatomy:
 
@@ -640,7 +643,7 @@ Anatomy:
     indicator
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The box. It holds a hidden native checkbox, which a form and a label reach.
     - `data-checked`: Present when it is checked.
@@ -678,7 +681,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/checkbox-group"
 ```
 
-`<kui-checkbox-group>`: `<kui-checkbox-group>` around `kui-part="root"` and its `<kui-checkbox>`es, each with a `value`; one marked `parent` stands for every value of `all-values`. `value`, `default-value` and `all-values` (with commas between), `disabled`; it tells `value-change`.
+`<kui-checkbox-group>` around `kui-part="root"` and its `<kui-checkbox>`es, each with a `value`; one marked `parent` stands for every value of `all-values`. `value`, `default-value` and `all-values` (with commas between), `disabled`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -703,7 +706,7 @@ Anatomy:
   root
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The group: `role="group"`, with its `id`. Name it with `aria-label`, or `aria-labelledby` naming a heading of your own; inside a `Field`, the field's label names it and its description describes it. A checkbox anywhere inside it with a `value` is checked while the group's value holds it; one marked `parent`, anywhere inside it too, stands for every value of `allValues`, and its `aria-controls` names their boxes.
     - `data-disabled`: Present when it is disabled.
@@ -714,7 +717,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/collapsible"
 ```
 
-`<kui-collapsible>`: `<kui-collapsible>` around `kui-part="root"`, a `trigger` button and a `panel`, which is in the page while it is open (`kui-keep-mounted` keeps it). `open`, `default-open`, `disabled`; it tells `open-change`.
+`<kui-collapsible>` around `kui-part="root"`, a `trigger` button and a `panel`, which is in the page while it is open (`kui-keep-mounted` keeps it). `open`, `default-open`, `disabled`; it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -730,7 +733,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
 - `trigger`
-- `panel`
+- `panel`: `kui-keep-mounted`
 
 Anatomy:
 
@@ -741,7 +744,7 @@ Anatomy:
     panel
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Groups the trigger and the panel.
     - `data-open`: Present when it is open.
@@ -766,7 +769,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/color-picker"
 ```
 
-`<kui-color-picker>`: `<kui-color-picker>` around `kui-part="root"`, which holds an `area` with its `area-thumb`, a `channel-slider` for each channel it moves (`kui-channel`: `hue` or `alpha`, and `kui-orientation`) holding its `channel-slider-track` and `channel-slider-thumb`, a `channel-input` for each channel typed in (`kui-channel`: `hex`, `red`, `green`, `blue`, `hue`, `saturation`, `lightness`, `alpha`), `swatch`es, `swatch-trigger` buttons for presets (`kui-value`), an `eye-dropper-trigger`, a `value-text` that says the colour and a `format-trigger` that says its format, each unless the page wrote something. The root draws the hidden input a form reads, as its last child. `value`, `default-value`, `format`, `default-format`, `alpha`, `thumb-alignment`, `disabled`, `read-only`, `required`, `name`, `form`; `getAriaValueText` as a property. It tells `value-change`, `value-committed` and `format-change`.
+`<kui-color-picker>` around `kui-part="root"`, which holds an `area` with its `area-thumb`, a `channel-slider` for each channel it moves (`kui-channel`: `hue` or `alpha`, and `kui-orientation`) holding its `channel-slider-track` and `channel-slider-thumb`, a `channel-input` for each channel typed in (`kui-channel`: `hex`, `red`, `green`, `blue`, `hue`, `saturation`, `lightness`, `alpha`), `swatch`es, `swatch-trigger` buttons for presets (`kui-value`), an `eye-dropper-trigger`, a `value-text` that says the colour and a `format-trigger` that says its format, each unless the page wrote something. The root draws the hidden input a form reads, as its last child. `value`, `default-value`, `format`, `default-format`, `alpha`, `thumb-alignment`, `disabled`, `read-only`, `required`, `name`, `form`; `getAriaValueText` as a property. It tells `value-change`, `value-committed` and `format-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -789,7 +792,7 @@ Properties only:
 Events:
 
 - `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
-- `value-committed`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `value-committed`: `event.detail.value`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 - `format-change`: `event.detail.format`, with `event.detail.details`. `preventDefault()` keeps `format` as it was.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
@@ -798,8 +801,8 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `area`
 - `area-thumb`
 - `channel-slider`: `kui-channel`, `kui-orientation`
-- `channel-slider-track`: `kui-channel`, `kui-orientation`
-- `channel-slider-thumb`: `kui-channel`, `kui-orientation`
+- `channel-slider-track`
+- `channel-slider-thumb`
 - `channel-input`: `kui-channel`
 - `swatch`
 - `swatch-trigger`: `kui-value`
@@ -826,7 +829,7 @@ Anatomy:
     format-trigger
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Groups the picker's parts. It holds the hidden input a form reads, and the colour for anything inside to paint with.
     - `data-disabled`: Present when it is disabled.
@@ -841,7 +844,7 @@ Attributes and CSS variables, by part:
     - `data-required`: Present when the form needs a colour.
     - `data-dragging`: Present while a pointer holds this part's thumb.
     - `--hue-color`: The colour's hue at full saturation and brightness.
-- areaThumb: What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both. Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`.
+- area-thumb: What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both. Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
@@ -849,14 +852,14 @@ Attributes and CSS variables, by part:
     - `--saturation`: Its place across, as a share of the area: the saturation.
     - `--brightness`: Its place up, as a share of the area: the brightness.
     - `--color`: The colour under it, without its alpha.
-- channelSlider: What a pointer presses and drags on to move the hue or the alpha. It holds the track and the thumb. It takes `channel` and `orientation`. It writes `touch-action: none` inline, so a finger drags the thumb, not the page.
+- channel-slider: What a pointer presses and drags on to move the hue or the alpha. It holds the track and the thumb. It takes `channel` and `orientation`. It writes `touch-action: none` inline, so a finger drags the thumb, not the page.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
     - `data-dragging`: Present while a pointer holds this part's thumb.
     - `data-channel="hue | alpha"`: The channel the slider moves.
     - `data-orientation="horizontal | vertical"`: The way the track runs.
-- channelSliderTrack: The channel's whole range: what a design paints the hues or the alpha on. Both run from the inline start (the bottom of a vertical track): the hue from 0 to 360, `linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)`, and the alpha from none to whole, `linear-gradient(to right, transparent, var(--color))` over a checkerboard of the design's own (`to left` where the text runs right to left, `to top` on a vertical track).
+- channel-slider-track: The channel's whole range: what a design paints the hues or the alpha on. Both run from the inline start (the bottom of a vertical track): the hue from 0 to 360, `linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)`, and the alpha from none to whole, `linear-gradient(to right, transparent, var(--color))` over a checkerboard of the design's own (`to left` where the text runs right to left, `to top` on a vertical track).
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
@@ -865,7 +868,7 @@ Attributes and CSS variables, by part:
     - `data-orientation="horizontal | vertical"`: The way the track runs.
     - `--color`: The colour without its alpha: the end of an alpha track.
     - `--hue-color`: The colour's hue at full saturation and brightness.
-- channelSliderThumb: What is dragged, and what the keyboard moves: a slider to assistive technology, its range 0 to 360 for the hue and 0 to 100 for the alpha. Its place on the track is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` at its share of the range and `top: 50%` (on a vertical track, `bottom` and `left: 50%`), and a `translate` that centres it there (with `thumbAlignment: "edge"`, one that keeps it inside the track). The element it is in (the track, or the slider) needs `position: relative`.
+- channel-slider-thumb: What is dragged, and what the keyboard moves: a slider to assistive technology, its range 0 to 360 for the hue and 0 to 100 for the alpha. Its place on the track is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` at its share of the range and `top: 50%` (on a vertical track, `bottom` and `left: 50%`), and a `translate` that centres it there (with `thumbAlignment: "edge"`, one that keeps it inside the track). The element it is in (the track, or the slider) needs `position: relative`.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
@@ -873,7 +876,7 @@ Attributes and CSS variables, by part:
     - `data-channel="hue | alpha"`: The channel the slider moves.
     - `data-orientation="horizontal | vertical"`: The way the track runs.
     - `--color`: The colour under it: the pure hue, or the colour at its alpha.
-- channelInput: A text input for one channel (`hex`, `red`, `green`, `blue`, `hue`, `saturation`, `lightness`, `alpha`). What is typed is taken when it is a colour or a number in range, and put back when focus leaves while it is not.
+- channel-input: A text input for one channel (`hex`, `red`, `green`, `blue`, `hue`, `saturation`, `lightness`, `alpha`). What is typed is taken when it is a colour or a number in range, and put back when focus leaves while it is not.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
@@ -885,25 +888,25 @@ Attributes and CSS variables, by part:
     - `data-required`: Present when the form needs a colour.
     - `data-dragging`: Present while a pointer holds a thumb of the picker.
     - `--color`: The colour, with its alpha.
-- swatchTrigger: A preset colour, given as `value`: pressed, the colour is this one.
+- swatch-trigger: A preset colour, given as `value`: pressed, the colour is this one.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
     - `data-dragging`: Present while a pointer holds a thumb of the picker.
     - `data-selected`: Present while the colour is this one.
     - `--color`: The preset's colour, with its alpha.
-- eyeDropperTrigger: Picks a colour from the screen with the browser's eye dropper. Hidden where the browser has none, and on a server.
+- eye-dropper-trigger: Picks a colour from the screen with the browser's eye dropper. Hidden where the browser has none, and on a server.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
     - `data-dragging`: Present while a pointer holds a thumb of the picker.
-- valueText: The colour, written in its format.
+- value-text: The colour, written in its format.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
     - `data-dragging`: Present while a pointer holds a thumb of the picker.
     - `data-format="hex | rgb | hsl"`: How the value is written.
-- formatTrigger: Goes to the next format: hex, then rgb, then hsl.
+- format-trigger: Goes to the next format: hex, then rgb, then hsl.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
@@ -916,7 +919,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/combobox"
 ```
 
-`<kui-combobox>`: `<kui-combobox>` around an `input`, with a `trigger` and a `clear` button if it has them, and a `portal` with a `positioner` (`kui-side` … and `kui-anchor`, an element's id) around the `popup`, which holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`, `kui-id`) with an `item-indicator`, in `group`s with a `group-label` and `separator`s if it has them, and an `empty` part drawn while nothing matches. The `input` may be inside the `popup`, the items then in a `list` part: the popup is placed against the `trigger`, and the input has focus while it is open. With `multiple`, the input is in a `chips` part with a `<template kui-each="chips">` holding a `chip` (`{value}`) and its `chip-remove` button. With the input in the popup, the `trigger` may hold a `value` part: it says the chosen value's label, or its `kui-placeholder`. A `status` part says how the list stands to software that reads the page, as the page changes its text. With `items` given as data, the list is a `<template kui-each="collection">` holding an `item` (`kui-value="{value}"`, `{label}`; `kui-when="item"` where groups are given too) or a `group` (`kui-when="group"`, `{value}` its name) with a `<template kui-each="collection">` of its own for its items: the element filters, and draws what is left. With a name it draws the hidden input a form reads. `value`, `default-value`, `input-value`, `default-input-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `inline`, `auto-highlight`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `filter`, `itemToStringLabel` and `itemToStringValue` as properties; it tells `value-change`, `input-value-change` and `open-change`.
+`<kui-combobox>` around an `input`, with a `trigger` and a `clear` button if it has them, and a `portal` with a `positioner` (`kui-side` … and `kui-anchor`, an element's id) around the `popup`, which holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`, `kui-id`) with an `item-indicator`, in `group`s with a `group-label` and `separator`s if it has them, and an `empty` part drawn while nothing matches. The `input` may be inside the `popup`, the items then in a `list` part: the popup is placed against the `trigger`, and the input has focus while it is open. With `multiple`, the input is in a `chips` part with a `<template kui-each="chips">` holding a `chip` (`{value}`) and its `chip-remove` button. With the input in the popup, the `trigger` may hold a `value` part: it says the chosen value's label, or its `kui-placeholder`. A `status` part says how the list stands to software that reads the page, as the page changes its text. With `items` given as data, the list is a `<template kui-each="collection">` holding an `item` (`kui-value="{value}"`, `{label}`; `kui-when="item"` where groups are given too) or a `group` (`kui-when="group"`, `{value}` its name) with a `<template kui-each="collection">` of its own for its items: the element filters, and draws what is left. With a name it draws the hidden input a form reads. `value`, `default-value`, `input-value`, `default-input-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `inline`, `auto-highlight`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `filter`, `itemToStringLabel` and `itemToStringValue` as properties; it tells `value-change`, `input-value-change` and `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -956,11 +959,11 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `trigger`
 - `value`: `kui-placeholder`
 - `status`
-- `clear`
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `clear`: `kui-keep-mounted`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `list`
-- `empty`
+- `empty`: `kui-keep-mounted`
 - `group`: `kui-id`
 - `group-label`
 - `separator`
@@ -968,7 +971,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `chips`
 - `chip`
 - `chip-remove`
-- `item-indicator`: `kui-value`
+- `item-indicator`: `kui-keep-mounted`, `kui-value`
 - `backdrop`
 
 Lists (`<template kui-each="…">`): `chips`, `collection`.
@@ -1007,7 +1010,7 @@ Anatomy:
       chip-remove
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - input: The text input. What is typed filters the list, which is placed against it, or against the chips' box when it is in one. Inside the popup, it takes focus while the popup is open.
     - `data-popup-open`: Present when the list is open.
@@ -1091,10 +1094,10 @@ Attributes and CSS variables, by part:
     - `data-ending-style`: Present through its exit: what it animates out to. It leaves the page when the motion ends.
 - chip: One chosen value. The arrows reach it from the start of the input, and Backspace or Delete on it takes it away.
     - `data-disabled`: Present when it is disabled.
-- chipRemove: A chip's button that takes its value away.
+- chip-remove: A chip's button that takes its value away.
     - `data-disabled`: Present when it is disabled.
 
-These parts write no state attribute or CSS variable of their own: `group`, `groupLabel`, `separator`, `itemIndicator`, `empty`, `status` and `chips`.
+These parts write no state attribute or CSS variable of their own: `group`, `group-label`, `separator`, `item-indicator`, `empty`, `status` and `chips`.
 
 ### Command
 
@@ -1102,13 +1105,13 @@ These parts write no state attribute or CSS variable of their own: `group`, `gro
 import "@kirana-ui/web/command"
 ```
 
-`<kui-command>`: `<kui-command>` around `kui-part="root"`, an `input` and a `list` of `item`s (`kui-value`, its `kui-label` or its text when left out, `kui-disabled`, `kui-label`, `kui-keywords` with commas between, `kui-id`), in `group`s with a `group-heading` and `separator`s if it has them, and an `empty` part drawn while nothing matches. An item, a group or a separator with `kui-always-render` stays whatever is typed. What is typed filters the list; Enter or a press runs an item. `input-value`, `default-input-value`, `highlighted-value`, `default-highlighted-value`, `loop`, `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property, and `highlightedValue = null` for none highlighted; it tells `input-value-change`, `highlighted-value-change` (`detail.highlightedValue`) and `select`. A chosen item tells `select` on its own element first (`detail.value`), which does not bubble.
+`<kui-command>` around `kui-part="root"`, an `input` and a `list` of `item`s (`kui-value`, its `kui-label` or its text when left out, `kui-disabled`, `kui-label`, `kui-keywords` with commas between, `kui-id`), in `group`s with a `group-heading` and `separator`s if it has them, and an `empty` part drawn while nothing matches. An item, a group or a separator with `kui-always-render` stays whatever is typed. What is typed filters the list; Enter or a press runs an item. `input-value`, `default-input-value`, `highlighted-value`, `default-highlighted-value`, `loop`, `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property, and `highlightedValue = null` for none highlighted; it tells `input-value-change`, `highlighted-value-change` (`detail.highlightedValue`) and `select`. A chosen item tells `select` on its own element first (`detail.value`), which does not bubble.
 
 Attributes of the element (each also a property, in camel case):
 
 - `input-value` (string): What the input says.
 - `default-input-value` (string): The text the input starts with, when the caller does not hold `inputValue`. Read once.
-- `highlighted-value` (string): The highlighted item's value (its `label`, or its text, when it was given none): the one Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what is typed only ask for a change through `onHighlightedValueChange`.
+- `highlighted-value` (string): The highlighted item's value (its `label`, or its text, when it was given none): the one Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
 - `default-highlighted-value` (string): The item highlighted from the start, in place of the first shown, when the caller does not hold `highlightedValue`; `null` for none. Read once.
 - `loop` (boolean): Whether a step past an end of the list goes round to the other.
 - `auto-highlight` (boolean): Whether the first item shown is highlighted from the start and again whenever the text changes, so Enter does it with no arrow key first, as a command palette is used. Default: `true`. With `false`, nothing is highlighted until the input has focus or an arrow or the pointer moves to an item.
@@ -1122,14 +1125,14 @@ Events:
 
 - `input-value-change`: `event.detail.inputValue`, with `event.detail.details`. `preventDefault()` keeps `inputValue` as it was.
 - `highlighted-value-change`: `event.detail.highlightedValue`, with `event.detail.details`. `preventDefault()` keeps `highlightedValue` as it was.
-- `select`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `select`: `event.detail.value`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
 - `input`
 - `list`
-- `empty`
+- `empty`: `kui-keep-mounted`
 - `group`: `kui-always-render`, `kui-id`
 - `group-heading`
 - `item`: `kui-always-render`, `kui-disabled`, `kui-id`, `kui-keywords`, `kui-label`, `kui-value`
@@ -1149,7 +1152,7 @@ Anatomy:
       separator (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: A list of commands with the input that filters it.
     - `data-disabled`: Present when it is disabled.
@@ -1161,7 +1164,7 @@ Attributes and CSS variables, by part:
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
 
-These parts write no state attribute or CSS variable of their own: `empty`, `group`, `groupHeading` and `separator`.
+These parts write no state attribute or CSS variable of their own: `empty`, `group`, `group-heading` and `separator`.
 
 ### ContextMenu
 
@@ -1169,7 +1172,7 @@ These parts write no state attribute or CSS variable of their own: `empty`, `gro
 import "@kirana-ui/web/context-menu"
 ```
 
-`<kui-context-menu>`: `<kui-context-menu>`: a menu for an area of the page, opened at the pointer by a secondary press, or a long one on a touch screen. Its `kui-part="trigger"` is the area; the rest are a menu's parts.
+`<kui-context-menu>`: a menu for an area of the page, opened at the pointer by a secondary press, or a long one on a touch screen. Its `kui-part="trigger"` is the area; the rest are a menu's parts.
 
 Events:
 
@@ -1177,7 +1180,7 @@ Events:
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `arrow`
 - `separator`
@@ -1185,10 +1188,10 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `group`: `kui-id`
 - `group-label`
 - `checkbox-item`
-- `checkbox-item-indicator`
+- `checkbox-item-indicator`: `kui-keep-mounted`
 - `radio-group`
 - `radio-item`: `kui-close-on-select`, `kui-disabled`, `kui-label`, `kui-value`
-- `radio-item-indicator`: `kui-value`
+- `radio-item-indicator`: `kui-keep-mounted`, `kui-value`
 - `trigger`
 
 Anatomy:
@@ -1214,7 +1217,7 @@ Anatomy:
         separator (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The area a secondary press, or a long press on a touch screen, opens the menu in.
     - `data-popup-open`: Present when the menu is open.
@@ -1252,30 +1255,30 @@ Attributes and CSS variables, by part:
 - linkItem: An item that is a link. Choosing it follows the link and closes the menu.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
-- checkboxItem: An item that is checked or not. Choosing it leaves the menu open.
+- checkbox-item: An item that is checked or not. Choosing it leaves the menu open.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
-- checkboxItemIndicator: A mark a checkbox item shows while it is checked.
+- checkbox-item-indicator: A mark a checkbox item shows while it is checked.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
-- radioGroup: Radio items of which one is chosen.
+- radio-group: Radio items of which one is chosen.
     - `data-disabled`: Present when it is disabled.
-- radioItem: One choice of a radio group. Choosing it leaves the menu open.
+- radio-item: One choice of a radio group. Choosing it leaves the menu open.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
-- radioItemIndicator: A mark a radio item shows while it is the chosen one.
+- radio-item-indicator: A mark a radio item shows while it is the chosen one.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
-- submenuTrigger: An item that opens a menu beside it.
+- trigger: An item that opens a menu beside it.
     - `data-popup-open`: Present when its menu is open.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
 
-These parts write no state attribute or CSS variable of their own: `group`, `groupLabel` and `separator`.
+These parts write no state attribute or CSS variable of their own: `group`, `group-label` and `separator`.
 
 ### DateField
 
@@ -1283,15 +1286,15 @@ These parts write no state attribute or CSS variable of their own: `group`, `gro
 import "@kirana-ui/web/date-field"
 ```
 
-`<kui-date-field>`: `<kui-date-field>` around `kui-part="root"`, which holds a `<template kui-each="segments">` with the `segment` each part of the date is typed in (`{type}` and `{index}` say which), and the hidden `input` a form reads. `value`, `default-value`, `locale`, `min`, `max`, `disabled`, `read-only`, `required`, `name`, `form`; `placeholders` and `calendarSystem` (an instance from `@internationalized/date`) as properties; it tells `value-change`.
+`<kui-date-field>` around `kui-part="root"`, which holds a `<template kui-each="segments">` with the `segment` each part of the date is typed in (`{type}` and `{index}` say which), and the hidden `input` a form reads. `value`, `default-value`, `locale`, `min`, `max`, `disabled`, `read-only`, `required`, `name`, `form`; `placeholders` and `calendarSystem` (an instance from `@internationalized/date`) as properties; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
 - `value` (string): The day typed, once all of it is; `null` until then.
 - `default-value` (string): The value it starts with, when the caller does not hold `value`. Read once.
 - `locale` (string): The language and region that order the day, the month and the year and put what stands between them (`"en-US"`: month/day/year). Give it: a server does not know the reader's.
-- `min` (string): The first and the last day it takes: outside them it says it is invalid.
-- `max` (string): The last day it takes.
+- `min` (string): The first day it takes: before it, it says it is invalid.
+- `max` (string): The last day it takes: after it, it says it is invalid.
 - `disabled` (boolean): Disabled: it cannot be changed.
 - `read-only` (boolean): Shown as it is, focusable, not changeable.
 - `required` (boolean): Needed: a date left half typed is then invalid (`data-invalid`).
@@ -1325,7 +1328,7 @@ Anatomy:
     input
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The field: a group of the date's parts.
     - `data-disabled`: Present when it is disabled.
@@ -1345,7 +1348,7 @@ This part writes no state attribute or CSS variable of its own: `input`.
 import "@kirana-ui/web/date-picker"
 ```
 
-`<kui-date-picker>`: `<kui-date-picker>`: a date field and a calendar in a popover that are one value. A `kui-part="field"` with a date field's `segments` template and `input` (with `mode="range"`, two: `kui-range="start"` and `kui-range="end"`); a `trigger` button; a `clear` button and `preset` buttons (`kui-value`: a day, or a range's first and last with a comma between); and a `portal` with a `positioner` around the `popup`, which holds the `calendar` with a calendar's parts and templates. `value` (a range as a preset's), `default-value`, `mode`, `open`, `default-open`, `locale`, `min`, `max`, `calendar-system`, `fixed-weeks`, `months` (each drawn in a `<template kui-each="months">`), `paged-navigation`, `month`, `default-month`, `disabled`, `read-only`, `required`, `name`, `form`; `isDateUnavailable` and `placeholders` as properties; it tells `value-change`, `open-change` and `month-change`.
+`<kui-date-picker>`: a date field and a calendar in a popover that are one value. A `kui-part="field"` with a date field's `segments` template and `input` (with `mode="range"`, two: `kui-range="start"` and `kui-range="end"`); a `trigger` button; a `clear` button and `preset` buttons (`kui-value`: a day, or a range's first and last with a comma between); and a `portal` with a `positioner` around the `popup`, which holds the `calendar` with a calendar's parts and templates. `value` (a range as a preset's), `default-value`, `mode`, `open`, `default-open`, `locale`, `min`, `max`, `calendar-system`, `fixed-weeks`, `months` (each drawn in a `<template kui-each="months">`), `paged-navigation`, `month`, `default-month`, `disabled`, `read-only`, `required`, `name`, `form`; `isDateUnavailable` and `placeholders` as properties; it tells `value-change`, `open-change` and `month-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1355,7 +1358,7 @@ Attributes of the element (each also a property, in camel case):
 - `open` (boolean): Whether the calendar is open, when the caller holds it.
 - `default-open` (boolean): Whether the calendar starts open, when the caller does not hold `open`. Read once.
 - `locale` (string): The language and region of the field and the calendar. Give it: a server does not know.
-- `min` (string): The first and the last day that can be typed or picked.
+- `min` (string): The first day that can be typed or picked.
 - `max` (string): The last day that can be typed or picked.
 - `calendar-system` (string): The calendar its months are laid out in and its field typed in, when it is not the Gregorian one. The value is an ISO day whatever it is.
 - `fixed-weeks` (boolean): Always six rows of days.
@@ -1429,7 +1432,7 @@ Anatomy:
   preset (optional, repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - field: The field a day is typed in: with `mode: "range"`, one for the first day (`range="start"`) and one for the last (`range="end"`).
     - `data-disabled`: Present when it is disabled.
@@ -1495,7 +1498,7 @@ Attributes and CSS variables, by part:
     - `data-pressed`: Present while the value is the one it gives.
     - `data-disabled`: Present when it is disabled.
 
-These parts write no state attribute or CSS variable of their own: `input`, `heading`, `grid` and `headCell`.
+These parts write no state attribute or CSS variable of their own: `input`, `heading`, `grid` and `head-cell`.
 
 ### Dialog
 
@@ -1503,7 +1506,7 @@ These parts write no state attribute or CSS variable of their own: `input`, `hea
 import "@kirana-ui/web/dialog"
 ```
 
-`<kui-dialog>`: `<kui-dialog>` around a `kui-part="trigger"` button and a `portal`, which is drawn at the end of the page while the dialog is open and holds its `backdrop` and its `popup`, with a `title`, a `description` and a `close` button. The trigger and the close take `kui-disabled`. A long dialog's popup is in a `viewport`, which scrolls. `open`, `default-open`, `modal`, `disable-pointer-dismissal`; it tells `open-change`.
+`<kui-dialog>` around a `kui-part="trigger"` button and a `portal`, which is drawn at the end of the page while the dialog is open and holds its `backdrop` and its `popup`, with a `title`, a `description` and a `close` button. The trigger and the close take `kui-disabled`. A long dialog's popup is in a `viewport`, which scrolls. `open`, `default-open`, `modal`, `disable-pointer-dismissal`; it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1519,9 +1522,9 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `trigger`
-- `backdrop`
-- `viewport`
-- `popup`
+- `backdrop`: `kui-keep-mounted`
+- `viewport`: `kui-keep-mounted`
+- `popup`: `kui-keep-mounted`
 - `title`
 - `description`
 - `close`
@@ -1540,7 +1543,7 @@ Anatomy:
         close
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The button that opens the dialog.
     - `data-popup-open`: Present when the dialog is open.
@@ -1576,7 +1579,7 @@ These parts write no state attribute or CSS variable of their own: `title` and `
 import "@kirana-ui/web/drawer"
 ```
 
-`<kui-drawer>`: `<kui-drawer>`: a dialog that comes from an edge and is dragged back to it, with the dialog's parts. `open`, `default-open`, `modal`, `disable-pointer-dismissal`, `swipe-direction`, `snap-points` (with commas between: `0.4,1` or `200px,1`), `snap-point`, `default-snap-point`; it tells `open-change` and `snap-point-change`.
+`<kui-drawer>`: a dialog that comes from an edge and is dragged back to it, with the dialog's parts. `open`, `default-open`, `modal`, `disable-pointer-dismissal`, `swipe-direction`, `snap-points` (with commas between: `0.4,1` or `200px,1`), `snap-point`, `default-snap-point`; it tells `open-change` and `snap-point-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1597,8 +1600,8 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `trigger`
-- `backdrop`
-- `popup`
+- `backdrop`: `kui-keep-mounted`
+- `popup`: `kui-keep-mounted`
 - `title`
 - `description`
 - `close`
@@ -1616,7 +1619,7 @@ Anatomy:
       close
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The button that opens the dialog.
     - `data-popup-open`: Present when the dialog is open.
@@ -1668,7 +1671,7 @@ These parts write no state attribute or CSS variable of their own: `title` and `
 import "@kirana-ui/web/editable"
 ```
 
-`<kui-editable>`: `<kui-editable>` around `kui-part="root"`, a `preview`, which says the text (or the placeholder while there is none) unless the page gave it something to say, an `input` or a textarea, and `edit-trigger`, `submit-trigger` and `cancel-trigger` buttons. The input's id is the element's `kui-id`. `value`, `default-value`, `editing`, `default-editing`, `placeholder`, `activation`, `submit-on-blur`, `select-on-focus`, `disabled`, `read-only`, `required`, `name`, `form`; it tells `value-change` and `editing-change`. Inside a `<kui-field>` its input is the field's control.
+`<kui-editable>` around `kui-part="root"`, a `preview`, which says the text (or the placeholder while there is none) unless the page gave it something to say, an `input` or a textarea, and `edit-trigger`, `submit-trigger` and `cancel-trigger` buttons. The input's id is the element's `kui-id`. `value`, `default-value`, `editing`, `default-editing`, `placeholder`, `activation`, `submit-on-blur`, `select-on-focus`, `disabled`, `read-only`, `required`, `name`, `form`; it tells `value-change` and `editing-change`. Inside a `<kui-field>` its input is the field's control.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1712,7 +1715,7 @@ Anatomy:
     cancel-trigger (optional)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: A text edited in place. Enter keeps the edit (in a `<textarea>`, where Enter is a new line, Ctrl or ⌘ with Enter) and Escape drops it, focus going back to the edit trigger (or the preview where there is none); focus leaving the input keeps the edit, or drops it with `submitOnBlur` `false`. Inside a `Field` its input is the field's control: the field's label names it, and a press on the label starts an edit.
     - `data-editing`: Present while it is being edited.
@@ -1747,7 +1750,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: In a field: present while it has focus.
     - `data-valid`: In a field: present once the text was checked and found right.
     - `data-invalid`: In a field: present while the text is wrong.
-- editTrigger: Starts an edit: hidden while editing.
+- edit-trigger: Starts an edit: hidden while editing.
     - `data-editing`: Present while it is being edited.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it is shown and cannot be edited.
@@ -1758,7 +1761,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: In a field: present while it has focus.
     - `data-valid`: In a field: present once the text was checked and found right.
     - `data-invalid`: In a field: present while the text is wrong.
-- submitTrigger: Keeps what was typed: hidden unless editing.
+- submit-trigger: Keeps what was typed: hidden unless editing.
     - `data-editing`: Present while it is being edited.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it is shown and cannot be edited.
@@ -1769,7 +1772,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: In a field: present while it has focus.
     - `data-valid`: In a field: present once the text was checked and found right.
     - `data-invalid`: In a field: present while the text is wrong.
-- cancelTrigger: Drops what was typed: hidden unless editing.
+- cancel-trigger: Drops what was typed: hidden unless editing.
     - `data-editing`: Present while it is being edited.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it is shown and cannot be edited.
@@ -1787,7 +1790,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/field"
 ```
 
-`<kui-field>`: `<kui-field>` around `kui-part="root"`, a `label`, a `control` (an input, a textarea or a select), a `description` and an `error`, which is in the page while something is wrong and says what, unless the page gave it something to say (`kui-match="valueMissing"` for one finding of the browser's, `kui-match` alone for always). `name`, `disabled`, `invalid`, `validation-mode`, `validation-debounce-time`; `validate` as a property.
+`<kui-field>` around `kui-part="root"`, a `label`, a `control` (an input, a textarea or a select), a `description` and an `error`, which is in the page while something is wrong and says what, unless the page gave it something to say (`kui-match="valueMissing"` for one finding of the browser's, `kui-match` alone for always). `name`, `disabled`, `invalid`, `validation-mode`, `validation-debounce-time`; `validate` as a property.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1796,6 +1799,7 @@ Attributes of the element (each also a property, in camel case):
 - `invalid` (boolean): Invalid whatever the value: an error known from elsewhere.
 - `validation-mode` (string): When the value is checked; the form's by default, else `"onSubmit"`.
 - `validation-debounce-time` (number): With `"onChange"`, how long the value must rest before it is checked, in milliseconds.
+- `kui-id` (string): What the ids of its parts are made from, not the root's own: the label is `<id>-label`, the control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A control given an id of its own keeps it.
 
 Properties only:
 
@@ -1807,7 +1811,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `label`
 - `control`
 - `description`
-- `error`: `kui-match`
+- `error`: `kui-keep-mounted`, `kui-match`
 
 Anatomy:
 
@@ -1820,7 +1824,7 @@ Anatomy:
     error (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: A control with its label, its description and its errors.
     - `data-disabled`: Present when it is disabled.
@@ -1871,11 +1875,12 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/fieldset"
 ```
 
-`<kui-fieldset>`: `<kui-fieldset>` around a `kui-part="root"` fieldset and its `legend`. `disabled`.
+`<kui-fieldset>` around a `kui-part="root"` fieldset and its `legend`. `disabled`.
 
 Attributes of the element (each also a property, in camel case):
 
 - `disabled` (boolean): Disables every field inside.
+- `kui-id` (string): What its legend's id is made from, not the fieldset's own: the legend is `<id>-legend`, which the fieldset's `aria-labelledby` names.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -1890,7 +1895,7 @@ Anatomy:
     legend
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The group of fields.
     - `data-disabled`: Present when it is disabled.
@@ -1903,7 +1908,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/file-upload"
 ```
 
-`<kui-file-upload>`: `<kui-file-upload>` around `kui-part="root"`, which holds a `trigger` button (in a `dropzone`, or beside one, or with none), a `list` with a `<template kui-each="items">` for a file (`{name}`, `{size}` in bytes, `{type}` and `{index}` are its own), and a `clear` button. An `item` holds its `item-name` and `item-size`, which say the file's name and its size as people read one (in the language of its `kui-locale`) unless the page wrote something, and an `item-remove` button. The root draws the native file input, hidden, as its last child. `accept`, `multiple`, `max-files`, `max-size`, `min-size`, `disabled`, `required`, `name`, `form`; `files`, `default-files` and `validate` as properties. It tells `files-change` and `files-reject` (`detail.rejections`).
+`<kui-file-upload>` around `kui-part="root"`, which holds a `trigger` button (in a `dropzone`, or beside one, or with none), a `list` with a `<template kui-each="items">` for a file (`{name}`, `{size}` in bytes, `{type}` and `{index}` are its own), and a `clear` button. An `item` holds its `item-name` and `item-size`, which say the file's name and its size as people read one (in the language of its `kui-locale`) unless the page wrote something, and an `item-remove` button. The root draws the native file input, hidden, as its last child. `accept`, `multiple`, `max-files`, `max-size`, `min-size`, `disabled`, `required`, `name`, `form`; `files`, `default-files` and `validate` as properties. It tells `files-change` and `files-reject` (`detail.rejections`).
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1916,6 +1921,7 @@ Attributes of the element (each also a property, in camel case):
 - `required` (boolean): Needed: in a `Field`, holding none is then invalid.
 - `name` (string): With a name, the files are submitted with the form around them.
 - `form` (string): The id of the form the control belongs to, when it is not inside it.
+- `kui-id` (string): What its input's id is made from, not the root's own: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead.
 
 Properties only:
 
@@ -1926,7 +1932,7 @@ Properties only:
 Events:
 
 - `files-change`: `event.detail.files`, with `event.detail.details`. `preventDefault()` keeps `files` as it was.
-- `files-reject`: `event.detail.rejections`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `files-reject`: `event.detail.rejections`. It reports something that happened: there is nothing to keep.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -1959,7 +1965,7 @@ Anatomy:
     clear (optional)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Files chosen to be sent. It holds the hidden file input, as its last child, and takes files pasted while focus is in it.
     - `data-disabled`: Present when it is disabled.
@@ -1982,15 +1988,15 @@ Attributes and CSS variables, by part:
     - `data-disabled`: Present when it is disabled.
     - `data-dragging`: Present while files are dragged over the dropzone.
     - `data-required`: Present when a file is needed.
-- itemName: A file's name.
+- item-name: A file's name.
     - `data-disabled`: Present when it is disabled.
     - `data-dragging`: Present while files are dragged over the dropzone.
     - `data-required`: Present when a file is needed.
-- itemSize: A file's size, as people read one.
+- item-size: A file's size, as people read one.
     - `data-disabled`: Present when it is disabled.
     - `data-dragging`: Present while files are dragged over the dropzone.
     - `data-required`: Present when a file is needed.
-- itemRemove: A file's button that takes it away.
+- item-remove: A file's button that takes it away.
     - `data-disabled`: Present when it is disabled.
     - `data-dragging`: Present while files are dragged over the dropzone.
     - `data-required`: Present when a file is needed.
@@ -2005,7 +2011,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/form"
 ```
 
-`<kui-form>`: `<kui-form>` around a `kui-part="root"` form. Its fields are checked when it is submitted; valid, it tells `form-submit` with their values and the page is not left. `validation-mode`; `errors` (from outside the page, by field name) as a property; it tells `clear-errors`.
+`<kui-form>` around a `kui-part="root"` form. Its fields are checked when it is submitted; valid, it tells `form-submit` with their values and the page is not left. `validation-mode`; `errors` (from outside the page, by field name) as a property; it tells `clear-errors`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2017,8 +2023,8 @@ Properties only:
 
 Events:
 
-- `form-submit`: `event.detail.values`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
-- `clear-errors`: `event.detail.errors`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `form-submit`: `event.detail.values`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
+- `clear-errors`: `event.detail.errors`. It reports something that happened: there is nothing to keep.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2039,7 +2045,7 @@ This part writes no state attribute or CSS variable of its own: `root`.
 import "@kirana-ui/web/hover-card"
 ```
 
-`<kui-hover-card>`: `<kui-hover-card>` around a `kui-part="trigger"` link and a `portal` with a `positioner` around the `popup`, which the pointer may enter. `open`, `default-open`, `delay`, `close-delay`, `disabled`; it tells `open-change`.
+`<kui-hover-card>` around a `kui-part="trigger"` link and a `portal` with a `positioner` around the `popup`, which the pointer may enter. `open`, `default-open`, `delay`, `close-delay`, `disabled`; it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2056,7 +2062,7 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `trigger`: `kui-close-delay`, `kui-delay`
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `arrow`
 
@@ -2071,7 +2077,7 @@ Anatomy:
         arrow
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The link the card previews.
     - `data-popup-open`: Present when the card is open.
@@ -2109,7 +2115,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/input"
 ```
 
-`<kui-input>`: `<kui-input>` around a `kui-part="root"` input or textarea: it says its state, and inside a `<kui-field>` it is the field's control. `disabled`; it tells `value-change`.
+`<kui-input>` around a `kui-part="root"` input or textarea: it says its state, and inside a `<kui-field>` it is the field's control. `disabled`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2117,7 +2123,7 @@ Attributes of the element (each also a property, in camel case):
 
 Events:
 
-- `value-change`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `value-change`: `event.detail.value`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2130,9 +2136,9 @@ Anatomy:
   root
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
-- input: A text input. Inside a field it is the field's control.
+- root: A text input. Inside a field it is the field's control.
     - `data-disabled`: Present when it is disabled.
     - `data-touched`: Present once focus has left the input.
     - `data-dirty`: Present while the value is not the one it started with.
@@ -2147,7 +2153,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/label"
 ```
 
-`<kui-label>`: `<kui-label>` around a `kui-part="root"` label. Inside a `<kui-field>` it is the field's.
+`<kui-label>` around a `kui-part="root"` label. Inside a `<kui-field>` it is the field's.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2160,9 +2166,9 @@ Anatomy:
   root
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
-- label: A control's name. Inside a field it is the field's label, with its states.
+- root: A control's name. Inside a field it is the field's label, with its states.
     - `data-disabled`: Present when it is disabled.
     - `data-touched`: Present once focus has left the control.
     - `data-dirty`: Present while the value is not the one it started with.
@@ -2177,7 +2183,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/listbox"
 ```
 
-`<kui-listbox>`: `<kui-listbox>` around `kui-part="root"` and an `item` for each `kui-value` (`kui-disabled`, `kui-label`), which may hold an `indicator`, in the page while the item is chosen. Items may be in a `group` with its `group-label`. `value` and `default-value` (with commas between), `multiple`, `disabled`, `loop`, `name`, `form`; it tells `value-change`.
+`<kui-listbox>` around `kui-part="root"` and an `item` for each `kui-value` (`kui-disabled`, `kui-label`), which may hold an `indicator`, in the page while the item is chosen. Items may be in a `group` with its `group-label`. `value` and `default-value` (with commas between), `multiple`, `disabled`, `loop`, `name`, `form`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2197,7 +2203,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
 - `item`: `kui-disabled`, `kui-label`, `kui-value`
-- `indicator`: `kui-value`
+- `indicator`: `kui-keep-mounted`, `kui-value`
 - `group`: `kui-id`
 - `group-label`: `kui-id`
 
@@ -2212,7 +2218,7 @@ Anatomy:
       group-label
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The list. It is one stop for Tab.
     - `data-disabled`: Present when it is disabled.
@@ -2220,10 +2226,10 @@ Attributes and CSS variables, by part:
     - `data-selected`: Present on a chosen item.
     - `data-highlighted`: Present on the item the keyboard is on.
     - `data-disabled`: Present when it is disabled.
-- itemIndicator: A mark an item shows while it is chosen.
+- indicator: A mark an item shows while it is chosen.
     - `data-selected`: Present on a chosen item.
 
-These parts write no state attribute or CSS variable of their own: `group` and `groupLabel`.
+These parts write no state attribute or CSS variable of their own: `group` and `group-label`.
 
 ### Menu
 
@@ -2231,7 +2237,7 @@ These parts write no state attribute or CSS variable of their own: `group` and `
 import "@kirana-ui/web/menu"
 ```
 
-`<kui-menu>`: `<kui-menu>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which holds its `item`s (`kui-disabled`, `kui-label`, `kui-close-on-select="false"`), `separator`s, `group`s with a `group-label`, `checkbox-item`s (`kui-checked`, `kui-default-checked`; it tells `checked-change`) with a `checkbox-item-indicator`, and a `radio-group` (`kui-value`, `kui-default-value`; it tells `value-change`) of `radio-item`s (`kui-value`) with a `radio-item-indicator`. A `<kui-menu>` inside a menu is its submenu, its trigger an item of the menu; inside a `<kui-menubar>`, one of the bar's. `open`, `default-open`, `disabled`, `loop-focus`, `modal`; it tells `open-change`.
+`<kui-menu>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which holds its `item`s (`kui-disabled`, `kui-label`, `kui-close-on-select="false"`), `separator`s, `group`s with a `group-label`, `checkbox-item`s (`kui-checked`, `kui-default-checked`; it tells `checked-change`) with a `checkbox-item-indicator`, and a `radio-group` (`kui-value`, `kui-default-value`; it tells `value-change`) of `radio-item`s (`kui-value`) with a `radio-item-indicator`. A `<kui-menu>` inside a menu is its submenu, its trigger an item of the menu; inside a `<kui-menubar>`, one of the bar's. `open`, `default-open`, `disabled`, `loop-focus`, `modal`; it tells `open-change`.
 
 Events:
 
@@ -2239,7 +2245,7 @@ Events:
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `arrow`
 - `separator`
@@ -2247,10 +2253,10 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `group`: `kui-id`
 - `group-label`
 - `checkbox-item`
-- `checkbox-item-indicator`
+- `checkbox-item-indicator`: `kui-keep-mounted`
 - `radio-group`
 - `radio-item`: `kui-close-on-select`, `kui-disabled`, `kui-label`, `kui-value`
-- `radio-item-indicator`: `kui-value`
+- `radio-item-indicator`: `kui-keep-mounted`, `kui-value`
 - `trigger`
 
 Anatomy:
@@ -2276,7 +2282,7 @@ Anatomy:
         separator (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The button that opens the menu, and what it is placed against.
     - `data-popup-open`: Present when the menu is open.
@@ -2315,30 +2321,30 @@ Attributes and CSS variables, by part:
 - linkItem: An item that is a link. Choosing it follows the link and closes the menu.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
-- checkboxItem: An item that is checked or not. Choosing it leaves the menu open.
+- checkbox-item: An item that is checked or not. Choosing it leaves the menu open.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
-- checkboxItemIndicator: A mark a checkbox item shows while it is checked.
+- checkbox-item-indicator: A mark a checkbox item shows while it is checked.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
-- radioGroup: Radio items of which one is chosen.
+- radio-group: Radio items of which one is chosen.
     - `data-disabled`: Present when it is disabled.
-- radioItem: One choice of a radio group. Choosing it leaves the menu open.
+- radio-item: One choice of a radio group. Choosing it leaves the menu open.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
-- radioItemIndicator: A mark a radio item shows while it is the chosen one.
+- radio-item-indicator: A mark a radio item shows while it is the chosen one.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
-- submenuTrigger: An item that opens a menu beside it.
+- trigger: An item that opens a menu beside it.
     - `data-popup-open`: Present when its menu is open.
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
 
-These parts write no state attribute or CSS variable of their own: `group`, `groupLabel` and `separator`.
+These parts write no state attribute or CSS variable of their own: `group`, `group-label` and `separator`.
 
 ### Menubar
 
@@ -2346,7 +2352,7 @@ These parts write no state attribute or CSS variable of their own: `group`, `gro
 import "@kirana-ui/web/menubar"
 ```
 
-`<kui-menubar>`: `<kui-menubar>` around `kui-part="root"` and its `<kui-menu>`s, which work as one: the arrows move between them, and with one open the pointer opens the next. `loop-focus`, `disabled`, `orientation`, `modal`.
+`<kui-menubar>` around `kui-part="root"` and its `<kui-menu>`s, which work as one: the arrows move between them, and with one open the pointer opens the next. `loop-focus`, `disabled`, `orientation`, `modal`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2366,7 +2372,7 @@ Anatomy:
   root
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The row of menus. A menu inside it is one of its items.
     - `data-disabled`: Present when it is disabled.
@@ -2380,7 +2386,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/message-scroller"
 ```
 
-`<kui-message-scroller>`: `<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and `button`s that go to the newest message (`kui-direction="top"`: to the first). It stays at the bottom as content comes, unless the reader has scrolled away. Each message may be an `item` (`kui-value`, its id; `kui-anchor` on one that begins a turn, brought to the top when it is added). `initial` (`last-anchor` among its values), `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`, given `scrollToItem(value)`, `scrollToTop()` and `scrollToBottom()` (its `controller` has them too); it tells `at-bottom-change` and `at-top-change`.
+`<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and `button`s that go to the newest message (`kui-direction="top"`: to the first). It stays at the bottom as content comes, unless the reader has scrolled away. Each message may be an `item` (`kui-value`, its id; `kui-anchor` on one that begins a turn, brought to the top when it is added). `initial` (`last-anchor` among its values), `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`, given `scrollToItem(value)`, `scrollToTop()` and `scrollToBottom()` (its `controller` has them too); it tells `at-bottom-change` and `at-top-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2397,8 +2403,8 @@ Properties only:
 
 Events:
 
-- `at-bottom-change`: `event.detail.atBottom`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
-- `at-top-change`: `event.detail.atTop`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `at-bottom-change`: `event.detail.atBottom`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
+- `at-top-change`: `event.detail.atTop`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2419,7 +2425,7 @@ Anatomy:
     button (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: What holds the conversation and its buttons.
     - `data-at-top`: Present while the first message is in view.
@@ -2443,7 +2449,7 @@ These parts write no state attribute or CSS variable of their own: `content` and
 import "@kirana-ui/web/meter"
 ```
 
-`<kui-meter>`: `<kui-meter>` around `kui-part="root"`, a `label`, a `track` with its `indicator`, and a `value`, which says the value as it is written unless the page gave it something to say. `value`, `min`, `max`, `locale`; `format` and `getAriaValueText` as properties.
+`<kui-meter>` around `kui-part="root"`, a `label`, a `track` with its `indicator`, and a `value`, which says the value as it is written unless the page gave it something to say. `value`, `min`, `max`, `locale`; `format` and `getAriaValueText` as properties.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2476,7 +2482,7 @@ Anatomy:
     label
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The meter: it says the value to assistive technology.
     - `--meter-value`: The value's share of the range, a number from 0 (at `min`) to 1 (at `max`), which every part inherits: what a ring or a gauge is drawn from.
@@ -2489,7 +2495,7 @@ These parts write no state attribute or CSS variable of their own: `track`, `ind
 import "@kirana-ui/web/navigation-menu"
 ```
 
-`<kui-navigation-menu>`: `<kui-navigation-menu>` around a `kui-part="root"` nav with its `list`. An `item` has a `trigger` (with an `icon` if it has one; `kui-disabled`) and a `content`, which is drawn in the menu's one `viewport` while its item is open; its `kui-value` tells it from the others, and an item that is given none makes its own. A `link` is a link (`kui-active`, `kui-close-on-select="false"`). The viewport is in a `portal` with a `positioner` around the `popup`, with an `arrow` and a `backdrop` if it has them. `value`, `default-value`, `delay`, `close-delay`, `orientation`; it tells `value-change`.
+`<kui-navigation-menu>` around a `kui-part="root"` nav with its `list`. An `item` has a `trigger` (with an `icon` if it has one; `kui-disabled`) and a `content`, which is drawn in the menu's one `viewport` while its item is open; its `kui-value` tells it from the others, and an item that is given none makes its own. A `link` is a link (`kui-active`, `kui-close-on-select="false"`). The viewport is in a `portal` with a `positioner` around the `popup`, with an `arrow` and a `backdrop` if it has them. `value`, `default-value`, `delay`, `close-delay`, `orientation`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2510,13 +2516,13 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `item`: `kui-value`
 - `trigger`: `kui-value`
 - `icon`: `kui-value`
-- `content`: `kui-value`
+- `content`: `kui-keep-mounted`, `kui-value`
 - `link`: `kui-active`, `kui-close-on-select`
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `viewport`
 - `arrow`
-- `backdrop`
+- `backdrop`: `kui-keep-mounted`
 
 Anatomy:
 
@@ -2539,7 +2545,7 @@ Anatomy:
       backdrop
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The navigation.
     - `data-orientation="horizontal | vertical"`: Whether the list is a row or a column.
@@ -2606,7 +2612,7 @@ These parts write no state attribute or CSS variable of their own: `item` and `v
 import "@kirana-ui/web/number-field"
 ```
 
-`<kui-number-field>`: `<kui-number-field>` around `kui-part="root"`, a `group`, an `input`, and `increment` and `decrement` buttons. With a name, the root draws the hidden input a form reads. A `scrub-area` (a label, as a rule) is pressed and dragged to change the number, with `kui-direction="vertical"`, `kui-pixel-sensitivity` and `kui-teleport-distance` on it; a `scrub-area-cursor` inside it is drawn at the end of the page while the pointer is locked. `value`, `default-value`, `min`, `max`, `step`, `small-step`, `large-step`, `snap-on-step`, `allow-wheel-scrub`, `locale`, `disabled`, `read-only`, `required`, `name`, `form`; `format` as a property; it tells `value-change` and `value-committed`.
+`<kui-number-field>` around `kui-part="root"`, a `group`, an `input`, and `increment` and `decrement` buttons. With a name, the root draws the hidden input a form reads. A `scrub-area` (a label, as a rule) is pressed and dragged to change the number, with `kui-direction="vertical"`, `kui-pixel-sensitivity` and `kui-teleport-distance` on it; a `scrub-area-cursor` inside it is drawn at the end of the page while the pointer is locked. `value`, `default-value`, `min`, `max`, `step`, `small-step`, `large-step`, `snap-on-step`, `allow-wheel-scrub`, `locale`, `disabled`, `read-only`, `required`, `name`, `form`; `format` as a property; it tells `value-change` and `value-committed`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2634,7 +2640,7 @@ Properties only:
 Events:
 
 - `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
-- `value-committed`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `value-committed`: `event.detail.value`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2659,7 +2665,7 @@ Anatomy:
       scrub-area-cursor
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Groups the number field's parts.
     - `data-disabled`: Present when it is disabled.
@@ -2716,7 +2722,7 @@ Attributes and CSS variables, by part:
     - `data-scrubbing`: Present while the number is dragged from its scrub area.
     - `data-valid`: In a field: present once the number was checked and found right.
     - `data-invalid`: In a field: present while the number is wrong.
-- scrubArea: An area that is pressed and dragged to change the number: the field's label, as a rule. It takes `direction`, `pixelSensitivity` and `teleportDistance`. A mouse's pointer is locked for the drag where the browser has that (not in Safari); a finger drags as it is.
+- scrub-area: An area that is pressed and dragged to change the number: the field's label, as a rule. It takes `direction`, `pixelSensitivity` and `teleportDistance`. A mouse's pointer is locked for the drag where the browser has that (not in Safari); a finger drags as it is.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the number cannot be changed.
     - `data-required`: Present when a number must be given.
@@ -2727,7 +2733,7 @@ Attributes and CSS variables, by part:
     - `data-scrubbing`: Present while the number is dragged from its scrub area.
     - `data-valid`: In a field: present once the number was checked and found right.
     - `data-invalid`: In a field: present while the number is wrong.
-- scrubAreaCursor: What is drawn in place of the pointer while it is locked for a drag: in the page only then, at the end of `<body>`, placed by the component.
+- scrub-area-cursor: What is drawn in place of the pointer while it is locked for a drag: in the page only then, at the end of `<body>`, placed by the component.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the number cannot be changed.
     - `data-required`: Present when a number must be given.
@@ -2745,7 +2751,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/otp"
 ```
 
-`<kui-otp>`: `<kui-otp>` around `kui-part="root"`, the one `input` that is typed in, and a `slot` for each character (`kui-index`, from 0), which says its character and may hold a `caret`, in the page while the next character goes there. Slots may be in `group`s with a `separator` between. `length`, `value`, `default-value`, `validation-type`, `pattern`, `disabled`, `read-only`, `required`, `name`, `form`; it tells `value-change` and `value-complete`.
+`<kui-otp>` around `kui-part="root"`, the one `input` that is typed in, and a `slot` for each character (`kui-index`, from 0), which says its character and may hold a `caret`, in the page while the next character goes there. Slots may be in `group`s with a `separator` between. `length`, `value`, `default-value`, `validation-type`, `pattern`, `disabled`, `read-only`, `required`, `name`, `form`; it tells `value-change` and `value-complete`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2764,7 +2770,7 @@ Attributes of the element (each also a property, in camel case):
 Events:
 
 - `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
-- `value-complete`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `value-complete`: `event.detail.value`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2773,7 +2779,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `group`
 - `separator`
 - `slot`: `kui-index`
-- `caret`: `kui-index`
+- `caret`: `kui-index`, `kui-keep-mounted`
 
 Anatomy:
 
@@ -2787,7 +2793,7 @@ Anatomy:
     separator (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The code: the input and its cells.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -2824,7 +2830,7 @@ These parts write no state attribute or CSS variable of their own: `group`, `sep
 import "@kirana-ui/web/pagination"
 ```
 
-`<kui-pagination>`: `<kui-pagination>` around a `kui-part="root"` nav with `previous` and `next` buttons and, between them, a `<template kui-each="items">` holding an `item` button for a page (`kui-when="page"`; `{page}` is its number) and an `ellipsis` for a gap (`kui-when="ellipsis"`; `{key}` is `start` or `end`). `page`, `default-page`, `count`, `page-size`, `sibling-count`, `boundary-count`, `disabled`; it tells `page-change`.
+`<kui-pagination>` around a `kui-part="root"` nav with `previous` and `next` buttons and, between them, a `<template kui-each="items">` holding an `item` button for a page (`kui-when="page"`; `{page}` is its number) and an `ellipsis` for a gap (`kui-when="ellipsis"`; `{key}` is `start` or `end`). `page`, `default-page`, `count`, `page-size`, `sibling-count`, `boundary-count`, `disabled`; it tells `page-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2862,7 +2868,7 @@ Anatomy:
     next
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The pages of a list, as a navigation.
     - `data-disabled`: Present when it is disabled.
@@ -2882,7 +2888,7 @@ This part writes no state attribute or CSS variable of its own: `ellipsis`.
 import "@kirana-ui/web/password-input"
 ```
 
-`<kui-password-input>`: `<kui-password-input>` around `kui-part="root"`, an `input`, and a `toggle` button that shows the password and hides it again, with an `indicator` inside that says which it is. Inside a `<kui-field>` the input is the field's control. `visible`, `default-visible`, `disabled`; `toggleLabels` (`{ show, hide }`, the toggle's names) as a property, which an `aria-label` on the toggle wins over. It tells `visible-change` and `value-change`.
+`<kui-password-input>` around `kui-part="root"`, an `input`, and a `toggle` button that shows the password and hides it again, with an `indicator` inside that says which it is. Inside a `<kui-field>` the input is the field's control. `visible`, `default-visible`, `disabled`; `toggleLabels` (`{ show, hide }`, the toggle's names) as a property, which an `aria-label` on the toggle wins over. It tells `visible-change` and `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2897,7 +2903,7 @@ Properties only:
 Events:
 
 - `visible-change`: `event.detail.visible`, with `event.detail.details`. `preventDefault()` keeps `visible` as it was.
-- `value-change`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `value-change`: `event.detail.value`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2916,7 +2922,7 @@ Anatomy:
       indicator (optional)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: A password that can be shown while it is typed.
     - `data-visible`: Present while the password can be read.
@@ -2943,7 +2949,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/popover"
 ```
 
-`<kui-popover>`: `<kui-popover>` around a `kui-part="trigger"` button and a `portal`, drawn at the end of the page while it is open, with a `positioner` (`kui-side`, `kui-align`, `kui-side-offset`, `kui-align-offset`, `kui-collision-padding`, and `kui-anchor`: the id of the element it is placed against, when that is not the trigger) around the `popup`, which may hold an `arrow`, a `title`, a `description` and a `close` button; the portal may hold a `backdrop` too. The trigger takes `kui-open-on-hover`, with `kui-delay` and `kui-close-delay`. `open`, `default-open`, `modal` (there, or `"trap-focus"`); it tells `open-change`.
+`<kui-popover>` around a `kui-part="trigger"` button and a `portal`, drawn at the end of the page while it is open, with a `positioner` (`kui-side`, `kui-align`, `kui-side-offset`, `kui-align-offset`, `kui-collision-padding`, and `kui-anchor`: the id of the element it is placed against, when that is not the trigger) around the `popup`, which may hold an `arrow`, a `title`, a `description` and a `close` button; the portal may hold a `backdrop` too. The trigger takes `kui-open-on-hover`, with `kui-delay` and `kui-close-delay`. `open`, `default-open`, `modal` (there, or `"trap-focus"`); it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2958,8 +2964,8 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `trigger`: `kui-close-delay`, `kui-delay`, `kui-open-on-hover`
-- `backdrop`
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `backdrop`: `kui-keep-mounted`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `arrow`
 - `title`
@@ -2981,7 +2987,7 @@ Anatomy:
         arrow
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The button that opens the popover, and what it is placed against.
     - `data-popup-open`: Present when the popover is open.
@@ -3029,7 +3035,7 @@ These parts write no state attribute or CSS variable of their own: `title`, `des
 import "@kirana-ui/web/progress"
 ```
 
-`<kui-progress>`: `<kui-progress>` around `kui-part="root"`, a `label`, a `track` with its `indicator`, and a `value`, which says the value as it is written unless the page gave it something to say. `value` (left out: not known yet), `min`, `max`, `locale`; `format` and `getAriaValueText` as properties.
+`<kui-progress>` around `kui-part="root"`, a `label`, a `track` with its `indicator`, and a `value`, which says the value as it is written unless the page gave it something to say. `value` (left out: not known yet), `min`, `max`, `locale`; `format` and `getAriaValueText` as properties.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3062,7 +3068,7 @@ Anatomy:
     label
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The progress bar: it says the value to assistive technology.
     - `data-progressing`: Present while the task is under way.
@@ -3092,7 +3098,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/qr-code"
 ```
 
-`<kui-qr-code>`: `<kui-qr-code>` around `kui-part="root"`, a `frame` (an `<svg>`) and its `pattern` (a `<path>`). `value`, `correction`.
+`<kui-qr-code>` around `kui-part="root"`, a `frame` (an `<svg>`) and its `pattern` (a `<path>`). `value`, `correction`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3114,7 +3120,7 @@ Anatomy:
       pattern
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: What holds the code.
     - `data-invalid`: Present when the value is longer than a code holds.
@@ -3127,7 +3133,7 @@ These parts write no state attribute or CSS variable of their own: `frame` and `
 import "@kirana-ui/web/radio-group"
 ```
 
-`<kui-radio-group>`: `<kui-radio-group>` around `kui-part="root"` and an `item` button for each `value`, with an `indicator` inside that is in the page while its item is the chosen one. An item draws the hidden native radio a form and a label reach; an item's `kui-id` is that radio's id, which a `<label for>` names. `value`, `default-value`, `disabled`, `read-only`, `required`, `name`, `form`; it tells `value-change`.
+`<kui-radio-group>` around `kui-part="root"` and an `item` button for each `value`, with an `indicator` inside that is in the page while its item is the chosen one. An item draws the hidden native radio a form and a label reach; an item's `kui-id` is that radio's id, which a `<label for>` names. `value`, `default-value`, `disabled`, `read-only`, `required`, `name`, `form`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3158,7 +3164,7 @@ Anatomy:
       indicator
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Groups the items: one of them is chosen at most.
     - `data-disabled`: Present when it is disabled.
@@ -3203,7 +3209,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/rating"
 ```
 
-`<kui-rating>`: `<kui-rating>` around a `kui-part="root"` element holding a `<template kui-each="items">` with an `item` for a place (`{place}` is its number, from 1). The root draws the hidden input a form reads, as its last child. `value`, `default-value`, `count`, `allow-half`, `disabled`, `read-only`, `required`, `name`, `form`; it tells `value-change` and `hover-change`.
+`<kui-rating>` around a `kui-part="root"` element holding a `<template kui-each="items">` with an `item` for a place (`{place}` is its number, from 1). The root draws the hidden input a form reads, as its last child. `value`, `default-value`, `count`, `allow-half`, `disabled`, `read-only`, `required`, `name`, `form`; it tells `value-change` and `hover-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3220,7 +3226,7 @@ Attributes of the element (each also a property, in camel case):
 Events:
 
 - `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
-- `hover-change`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `hover-change`: `event.detail.value`. It reports something that happened: there is nothing to keep.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -3238,7 +3244,7 @@ Anatomy:
       item (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The items, as one choice: a radio group. It holds the hidden input a form reads.
     - `data-disabled`: Present when it is disabled.
@@ -3259,7 +3265,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/resizable"
 ```
 
-`<kui-resizable>`: `<kui-resizable>` around `kui-part="group"`, its `panel`s (`kui-id`, `kui-default-size`, `kui-min-size`, `kui-max-size`, `kui-collapsed-size` as numbers in shares of a hundred or as lengths, `200px`, and `kui-collapsible`; each tells `panel-resize` on its own element) and a `handle` between two (`kui-disabled`). `orientation`, `keyboard-step`, `disabled`; the properties `defaultLayout` and `actionsRef`; it tells `sizes-change` and `layout-change`. Its `controller` has the actions: `collapse(id)`, `expand(id)`, `resize(id, size)`.
+`<kui-resizable>` around `kui-part="group"`, its `panel`s (`kui-id`, `kui-default-size`, `kui-min-size`, `kui-max-size`, `kui-collapsed-size` as numbers in shares of a hundred or as lengths, `200px`, and `kui-collapsible`; each tells `panel-resize` on its own element) and a `handle` between two (`kui-disabled`). `orientation`, `keyboard-step`, `disabled`; the properties `defaultLayout` and `actionsRef`; it tells `sizes-change` and `layout-change`. `actionsRef` is given the actions, `collapse(id)`, `expand(id)`, `resize(id, size)` …, and its `controller` has them too.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3269,13 +3275,13 @@ Attributes of the element (each also a property, in camel case):
 
 Properties only:
 
-- `defaultLayout`: The panels' sizes to begin with, by each panel's `id` (what `onLayoutChange` was told, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later whose `id` it names begins at its size too.
+- `defaultLayout`: The panels' sizes to begin with, by each panel's id (the layout the group reported, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it names begins at its size too.
 - `actionsRef`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
 
 Events:
 
-- `sizes-change`: `event.detail.sizes`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
-- `layout-change`: `event.detail.layout`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `sizes-change`: `event.detail.sizes`, with `event.detail.details`. `preventDefault()` keeps `sizes` as it was.
+- `layout-change`: `event.detail.layout`, with `event.detail.details`. `preventDefault()` keeps `layout` as it was.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -3292,7 +3298,7 @@ Anatomy:
     handle (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - group: The panels and the bars between them. A design lays it out as a flex box: `display: flex`, and `flex-direction: column` when it is vertical. A group in a panel that is a flex box itself takes `min-width: 0` and `min-height: 0`, or what it holds widens the panel.
     - `data-orientation="horizontal | vertical"`: Whether the panels are side by side or one over the other.
@@ -3312,16 +3318,16 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/scroll-area"
 ```
 
-`<kui-scroll-area>`: `<kui-scroll-area>` around `kui-part="root"`, a `viewport` with its `content`, a `scrollbar` for each way (`kui-orientation="horizontal"` for the one across) with its `thumb`, and a `corner`. A scrollbar is in the page while there is something to scroll its way. The library places the scrollbars and the corner against the root; the page gives a scrollbar its thickness and draws it.
+`<kui-scroll-area>` around `kui-part="root"`, a `viewport` with its `content`, a `scrollbar` for each way (`kui-orientation="horizontal"` for the one across) with its `thumb`, and a `corner`. A scrollbar is in the page while there is something to scroll its way. The library places the scrollbars and the corner against the root; the page gives a scrollbar its thickness and draws it.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
 - `viewport`
 - `content`
-- `scrollbar`: `kui-orientation`
+- `scrollbar`: `kui-keep-mounted`, `kui-orientation`
 - `thumb`: `kui-orientation`
-- `corner`
+- `corner`: `kui-keep-mounted`
 
 Anatomy:
 
@@ -3336,7 +3342,7 @@ Anatomy:
     corner
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The area. It holds the viewport and the scrollbars, which the library places against it: a design gives a scrollbar its thickness and draws it, and places nothing.
     - `data-has-overflow-x`: Present when there is more to see sideways.
@@ -3393,7 +3399,7 @@ This part writes no state attribute or CSS variable of its own: `corner`.
 import "@kirana-ui/web/select"
 ```
 
-`<kui-select>`: `<kui-select>` around a `kui-part="trigger"` button holding a `value` (it says the chosen item's text, or its `kui-placeholder`; with `multiple`, the chosen items' texts with commas between), and a `portal` with a `positioner` (its `kui-side` and the like, and `kui-align-item-with-trigger`) around the `popup`. The popup holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`), each with an `item-text` and an `item-indicator`; items may be in a `group` with a `group-label`, with `separator`s between, and in a `list` between a `scroll-up-arrow` and a `scroll-down-arrow`. With a name it draws the hidden input a form reads. A `value` part that holds something says what the page wrote there: a `<template kui-each="values">` in it is drawn for each chosen value (`{value}`, `{label}`), in the items' order. `value`, `default-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `itemToStringLabel` and `itemToStringValue` as properties; it tells `value-change` and `open-change`.
+`<kui-select>` around a `kui-part="trigger"` button holding a `value` (it says the chosen item's text, or its `kui-placeholder`; with `multiple`, the chosen items' texts with commas between), and a `portal` with a `positioner` (its `kui-side` and the like, and `kui-align-item-with-trigger`) around the `popup`. The popup holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`), each with an `item-text` and an `item-indicator`; items may be in a `group` with a `group-label`, with `separator`s between, and in a `list` between a `scroll-up-arrow` and a `scroll-down-arrow`. With a name it draws the hidden input a form reads. A `value` part that holds something says what the page wrote there: a `<template kui-each="values">` in it is drawn for each chosen value (`{value}`, `{label}`), in the items' order. `value`, `default-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `itemToStringLabel` and `itemToStringValue` as properties; it tells `value-change` and `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3436,7 +3442,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `separator`
 - `item`: `kui-disabled`, `kui-label`, `kui-value`
 - `item-text`: `kui-value`
-- `item-indicator`: `kui-value`
+- `item-indicator`: `kui-keep-mounted`, `kui-value`
 
 Lists (`<template kui-each="…">`): `values`.
 
@@ -3462,7 +3468,7 @@ Anatomy:
         scroll-down-arrow
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The button that shows the value and opens the list.
     - `data-popup-open`: Present when the list is open.
@@ -3503,13 +3509,13 @@ Attributes and CSS variables, by part:
     - `--available-width`: The width between the anchor and the edge of the viewport.
     - `--available-height`: The height between the anchor and the edge of the viewport.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
-- scrollUpArrow: In the page while there is more of the list above: it scrolls the list while the pointer moves over it.
+- scroll-up-arrow: In the page while there is more of the list above: it scrolls the list while the pointer moves over it.
     - `data-direction="up | down"`: The way it scrolls the list.
     - `data-visible`: Present while there is more of the list its way.
     - `data-side="top | right | bottom | left | inline-start | inline-end | none"`: The side of the trigger the list is on; `none` when it lies over the trigger.
     - `data-starting-style`: Present for the first style of its entrance: what it animates in from.
     - `data-ending-style`: Present through its exit: what it animates out to. It leaves the page when the motion ends.
-- scrollDownArrow: In the page while there is more of the list below: it scrolls the list while the pointer moves over it.
+- scroll-down-arrow: In the page while there is more of the list below: it scrolls the list while the pointer moves over it.
     - `data-direction="up | down"`: The way it scrolls the list.
     - `data-visible`: Present while there is more of the list its way.
     - `data-side="top | right | bottom | left | inline-start | inline-end | none"`: The side of the trigger the list is on; `none` when it lies over the trigger.
@@ -3534,7 +3540,7 @@ Attributes and CSS variables, by part:
     - `data-highlighted`: Present on the item the pointer or the keyboard is on.
     - `data-disabled`: Present when it is disabled.
 
-These parts write no state attribute or CSS variable of their own: `group`, `groupLabel`, `separator`, `list`, `itemText` and `itemIndicator`.
+These parts write no state attribute or CSS variable of their own: `group`, `group-label`, `separator`, `list`, `item-text` and `item-indicator`.
 
 ### Separator
 
@@ -3542,7 +3548,7 @@ These parts write no state attribute or CSS variable of their own: `group`, `gro
 import "@kirana-ui/web/separator"
 ```
 
-`<kui-separator>`: `<kui-separator>` around `kui-part="root"`. `orientation`.
+`<kui-separator>` around `kui-part="root"`. `orientation`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3559,7 +3565,7 @@ Anatomy:
   root
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The line.
     - `data-orientation="horizontal | vertical"`: The way the line runs.
@@ -3570,7 +3576,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/slider"
 ```
 
-`<kui-slider>`: `<kui-slider>` around `kui-part="root"`, a `value` (which says the value as it is written), a `control` with its `track`, `indicator` and a `thumb` for each value, in the values' order (or each with its `kui-index`). A thumb draws the hidden input a form reads. `value` and `default-value` (a range with a comma), `min`, `max`, `step`, `large-step`, `min-steps-between-values`, `thumb-alignment`, `orientation`, `disabled`, `read-only`, `name`, `form`, `locale`; it tells `value-change` and `value-committed`.
+`<kui-slider>` around `kui-part="root"`, a `value` (which says the value as it is written), a `control` with its `track`, `indicator` and a `thumb` for each value, in the values' order (or each with its `kui-index`). A thumb draws the hidden input a form reads. `value` and `default-value` (a range with a comma), `min`, `max`, `step`, `large-step`, `min-steps-between-values`, `thumb-alignment`, `orientation`, `disabled`, `read-only`, `name`, `form`, `locale`; it tells `value-change` and `value-committed`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3582,7 +3588,7 @@ Attributes of the element (each also a property, in camel case):
 - `large-step` (number): What Page Up, Page Down and an arrow with Shift move by. Default 10.
 - `min-steps-between-values` (number): How many steps two thumbs of a range stay apart. Default 0.
 - `thumb-alignment` (string): Where a thumb is at the ends of its range. `"center"` (the default): its centre on the control's edge, so half of it lies outside. `"edge"`: its edge on the control's edge, so it stays inside. `"edge-client-only"` is the same here: nothing waits for the browser.
-- `orientation` (string): Whether the track lies across (the default) or stands upright: the arrows that move a thumb follow.
+- `orientation` (string): Whether the track lies across (the default) or stands upright: a press and a drag follow it. The arrows do not: Up and the reading direction's forward raise a thumb either way, Down and back lower it.
 - `disabled` (boolean): Disabled: it cannot be changed.
 - `read-only` (boolean): Shown as it is, focusable, not changeable: no key and no pointer moves a thumb, and its value is still submitted with the form.
 - `name` (string): With a name, each thumb's value is submitted with the form around the slider.
@@ -3597,7 +3603,7 @@ Properties only:
 Events:
 
 - `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
-- `value-committed`: `event.detail.value`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `value-committed`: `event.detail.value`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -3620,7 +3626,7 @@ Anatomy:
         thumb (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Groups the slider's parts.
     - `data-orientation="horizontal | vertical"`: The way the track runs.
@@ -3699,7 +3705,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/steps"
 ```
 
-`<kui-steps>`: `<kui-steps>` around `kui-part="root"`, a `list` with an `item` for each step (`kui-index`, from 0, or its place in the page when it has none) holding its `trigger` (with an `indicator` inside) and a `separator`, a `content` for each step (`kui-index`), a `completed`, and `previous` and `next` buttons. `step`, `default-step`, `count` (the items in the page when it is left out), `linear`, `orientation`; it tells `step-change`.
+`<kui-steps>` around `kui-part="root"`, a `list` with an `item` for each step (`kui-index`, from 0, or its place in the page when it has none) holding its `trigger` (with an `indicator` inside) and a `separator`, a `content` for each step (`kui-index`), a `completed`, and `previous` and `next` buttons. `step`, `default-step`, `count` (the items in the page when it is left out), `linear`, `orientation`; it tells `step-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3742,7 +3748,7 @@ Anatomy:
     next (optional)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: A task in steps, taken in order.
     - `data-orientation="horizontal | vertical"`: Whether the steps are laid out across or down.
@@ -3788,7 +3794,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/switch"
 ```
 
-`<kui-switch>`: `<kui-switch>` around a `kui-part="root"` button with a `thumb` inside. The root draws the hidden native input a form and a label reach. `checked`, `default-checked`, `disabled`, `read-only`, `required`, `name`, `form`, `value`; it tells `checked-change`.
+`<kui-switch>` around a `kui-part="root"` button with a `thumb` inside. The root draws the hidden native input a form and a label reach. `checked`, `default-checked`, `disabled`, `read-only`, `required`, `name`, `form`, `value`; it tells `checked-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3819,7 +3825,7 @@ Anatomy:
     thumb
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The track. It holds a hidden native checkbox, which a form and a label reach.
     - `data-checked`: Present when it is checked.
@@ -3852,7 +3858,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/tabs"
 ```
 
-`<kui-tabs>`: `<kui-tabs>` around `kui-part="root"`, a `list` with a `tab` for each `value` and an `indicator`, and a `panel` for each `value`, in the page while its tab is the active one. `value`, `default-value`, `orientation`; it tells `value-change`.
+`<kui-tabs>` around `kui-part="root"`, a `list` with a `tab` for each `value` and an `indicator`, and a `panel` for each `value`, in the page while its tab is the active one. `value`, `default-value`, `orientation`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3883,7 +3889,7 @@ Anatomy:
     panel (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Groups the tabs and their panels.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
@@ -3919,7 +3925,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/tags-input"
 ```
 
-`<kui-tags-input>`: `<kui-tags-input>` around `kui-part="root"`, which holds a `list` with a `<template kui-each="items">` for a tag (`{value}` is its text, `{index}` its place): an `item` holding its `item-text`, which says the tag unless the page wrote something, and optionally an `item-input` to edit it in place and an `item-remove` button. Beside the list, the `input` a new tag is typed in and a `clear` button. The root draws the hidden inputs a form reads, as its last children. `value` and `default-value` (with commas between), `max`, `allow-duplicates`, `delimiter`, `add-on-blur`, `add-on-paste`, `editable`, `disabled`, `read-only`, `required`, `name`, `form`; `validate`, and `delimiter` when it is a pattern, as properties. It tells `value-change`, and `value-invalid` (`detail.text`, `detail.reason`) for a text that was not made a tag.
+`<kui-tags-input>` around `kui-part="root"`, which holds a `list` with a `<template kui-each="items">` for a tag (`{value}` is its text, `{index}` its place): an `item` holding its `item-text`, which says the tag unless the page wrote something, and optionally an `item-input` to edit it in place and an `item-remove` button. Beside the list, the `input` a new tag is typed in and a `clear` button. The root draws the hidden inputs a form reads, as its last children. `value` and `default-value` (with commas between), `max`, `allow-duplicates`, `delimiter`, `add-on-blur`, `add-on-paste`, `editable`, `disabled`, `read-only`, `required`, `name`, `form`; `validate`, and `delimiter` when it is a pattern, as properties. It tells `value-change`, and `value-invalid` (`detail.text`, `detail.reason`) for a text that was not made a tag.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3973,7 +3979,7 @@ Anatomy:
     clear (optional)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: Several short texts held as tags, and the input a new one is typed in. It holds the hidden inputs a form reads.
     - `data-disabled`: Present when it is disabled.
@@ -3990,15 +3996,15 @@ Attributes and CSS variables, by part:
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
     - `data-editing`: Present while the tag is edited.
-- itemText: A tag's text: hidden while the tag is edited.
+- item-text: A tag's text: hidden while the tag is edited.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
-- itemInput: Where a tag is edited in place: hidden unless it is being edited.
+- item-input: Where a tag is edited in place: hidden unless it is being edited.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
-- itemRemove: A tag's button that takes it away.
+- item-remove: A tag's button that takes it away.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
@@ -4017,7 +4023,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/time-field"
 ```
 
-`<kui-time-field>`: `<kui-time-field>` around `kui-part="root"`, which holds a `<template kui-each="segments">` with the `segment` each part of the time is typed in (`{type}` and `{index}` say which), and the hidden `input` a form reads. `value`, `default-value`, `granularity`, `hour-cycle`, `locale`, `min`, `max`, `disabled`, `read-only`, `required`, `name`, `form`; `placeholders` as a property; it tells `value-change`. Inside a `<kui-field>` it is the field's control.
+`<kui-time-field>` around `kui-part="root"`, which holds a `<template kui-each="segments">` with the `segment` each part of the time is typed in (`{type}` and `{index}` say which), and the hidden `input` a form reads. `value`, `default-value`, `granularity`, `hour-cycle`, `locale`, `min`, `max`, `disabled`, `read-only`, `required`, `name`, `form`; `placeholders` as a property; it tells `value-change`. Inside a `<kui-field>` it is the field's control.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -4060,7 +4066,7 @@ Anatomy:
     input
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The field: a group of the time's parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to its first empty part), its description and messages describe it, and the field checks it.
     - `data-disabled`: Present when it is disabled.
@@ -4090,21 +4096,21 @@ This part writes no state attribute or CSS variable of its own: `input`.
 import "@kirana-ui/web/toast"
 ```
 
-`<kui-toast>`: `<kui-toast>` around a `kui-part="viewport"`, which holds a `<template kui-each="toasts">` with a `toast` for each message (`{id}`, `{type}`), its `content` with a `title` and a `description`, and a `close` and an `action` button. A `title`, a `description` and an `action` written empty say what the toast was added with, and are in the page only for a toast that has one; one written with something in it (`{title}`) is always there. `label`, `hotkey`, `swipe-direction` (one way, or several with spaces between: `"down right"`), `placement` and `fallback`; `timeout` and `limit` for the toaster it makes, `toaster` naming another `<kui-toast>`'s `kui-id` whose toaster it draws too, or `toaster` as a property for one of the page's own. A title, a description and an action's label are strings.
+`<kui-toast>` around a `kui-part="viewport"`, which holds a `<template kui-each="toasts">` with a `toast` for each message (`{id}`, `{type}`), its `content` with a `title` and a `description`, and a `close` and an `action` button. A `title`, a `description` and an `action` written empty say what the toast was added with, and are in the page only for a toast that has one; one written with something in it (`{title}`) is always there. `label`, `hotkey`, `swipe-direction` (one way, or several with spaces between: `"down right"`), `placement` and `fallback`; `timeout` and `limit` for the toaster it makes, `toaster` naming another `<kui-toast>`'s `kui-id` whose toaster it draws too, or `toaster` as a property for one of the page's own. A title, a description and an action's label are strings.
 
 Attributes of the element (each also a property, in camel case):
 
-- `label` (string)
-- `hotkey` (string)
-- `swipe-direction` (string)
-- `placement` (string)
-- `fallback` (boolean)
-- `timeout` (number)
-- `limit` (number)
+- `label` (string): What the region of toasts is called, for assistive technology. Default: `"Notifications"`.
+- `hotkey` (string): The key that takes focus to the toasts. Default: `"F6"`.
+- `swipe-direction` (string): The way a toast is dragged to close it, or several ways (`["down", "right"]`): then the first axis the pointer moves along decides the drag, and of two ways on that axis, the one it moves toward. Letting go closes the toast past 40 px (`TOAST_SWIPE`), or past 10 px (`TOAST_FLICK`) when it was moving at 0.5 px/ms or more over its last 100 ms (`TOAST_SWIPE_VELOCITY`): a flick. Default: `"right"`.
+- `placement` (string): The placement whose toasts it draws, when one toaster has several viewports: those added with the same `placement`. The rest (with no placement, or one no viewport has) go to the `fallback` viewport, or else the first with no placement, or else the first in the page; a viewport alone draws every toast. Default: none.
+- `fallback` (boolean): It draws the toasts no other viewport of its toaster draws, besides its own placement's: the one a toast with no placement goes to. Default: `false`.
+- `timeout` (number): How long a toast stays when it does not say, in milliseconds; `0` until it is closed.
+- `limit` (number): How many toasts are shown at once; the rest wait behind, `data-limited`. Default: `3`.
 
 Properties only:
 
-- `toaster`
+- `toaster`: The toaster whose toasts are drawn: one made with `createToaster()`. Needed.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -4132,12 +4138,12 @@ Anatomy:
         action
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - viewport: Where the toasts are drawn: a region that is always in the page.
     - `data-expanded`: Present while the pointer or focus is on the stack: the toasts are spread out, and wait.
     - `--toast-frontmost-height`: The height of the newest toast.
-- root: One toast.
+- toast: One toast.
     - `data-starting-style`: Present for the first style of its entrance: what it animates in from.
     - `data-ending-style`: Present through its exit: what it animates out to. It leaves the page when the motion ends.
     - `data-expanded`: Present while the pointer or focus is on the stack: the toasts are spread out, and wait.
@@ -4168,7 +4174,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/toggle"
 ```
 
-`<kui-toggle>`: `<kui-toggle>` around a `kui-part="root"` button. Inside a `<kui-toggle-group>` it is one of the group's, by its `value`; inside a `<kui-toolbar>`, one of its items. `pressed`, `default-pressed`, `disabled`, `value`; it tells `pressed-change`.
+`<kui-toggle>` around a `kui-part="root"` button. Inside a `<kui-toggle-group>` it is one of the group's, by its `value`; inside a `<kui-toolbar>`, one of its items. `pressed`, `default-pressed`, `disabled`, `value`; it tells `pressed-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -4192,7 +4198,7 @@ Anatomy:
   root
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The button. It stays pressed until it is pressed again.
     - `data-pressed`: Present while it is pressed.
@@ -4204,7 +4210,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/toggle-group"
 ```
 
-`<kui-toggle-group>`: `<kui-toggle-group>` around `kui-part="root"` and its `<kui-toggle>`s, each with a `value`. `value` and `default-value` (the pressed ones, with commas between), `multiple`, `disabled`, `orientation`, `loop-focus`; it tells `value-change`.
+`<kui-toggle-group>` around `kui-part="root"` and its `<kui-toggle>`s, each with a `value`. `value` and `default-value` (the pressed ones, with commas between), `multiple`, `disabled`, `orientation`, `loop-focus`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -4230,7 +4236,7 @@ Anatomy:
   root
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The group. A toggle inside it with a `value` is one of its toggles.
     - `data-orientation="horizontal | vertical"`: Whether its toggles are in a row or a column.
@@ -4272,7 +4278,7 @@ Anatomy:
     separator (repeated)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - root: The toolbar. It is one stop for Tab.
     - `data-orientation="horizontal | vertical"`: Whether the toolbar is a row or a column.
@@ -4300,7 +4306,7 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/tooltip"
 ```
 
-`<kui-tooltip>`: `<kui-tooltip>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which may hold an `arrow`. `open`, `default-open`, `delay`, `close-delay`, `disabled`; it tells `open-change`.
+`<kui-tooltip>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which may hold an `arrow`. `open`, `default-open`, `delay`, `close-delay`, `disabled`; it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -4317,7 +4323,7 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `trigger`: `kui-close-delay`, `kui-delay`
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `arrow`
 
@@ -4332,7 +4338,7 @@ Anatomy:
         arrow
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - trigger: The element the tooltip describes.
     - `data-popup-open`: Present when the tooltip is open.
@@ -4372,13 +4378,13 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/tour"
 ```
 
-`<kui-tour>`: `<kui-tour>` around a `kui-part="portal"`, drawn at the end of the page while a step is shown, which holds a `spotlight` and a `positioner` (`kui-side`, `kui-align`, `kui-side-offset` and the like) around the `popup`, with an `arrow`, a `title`, a `description`, and `previous`, `next` and `close` buttons. What a step says is the page's to write: its `controller` has the step shown (`shown`), its place (`current`) and how many there are (`total`). `steps` as a property; `open`, `default-open`, `step`, `default-step`, `wait-for-target`, `spotlight-padding`, `close-on-outside-press`, `interactive`, `keyboard-navigation`; it tells `open-change` and `step-change`.
+`<kui-tour>` around a `kui-part="portal"`, drawn at the end of the page while a step is shown, which holds a `spotlight` and a `positioner` (`kui-side`, `kui-align`, `kui-side-offset` and the like) around the `popup`, with an `arrow`, a `title`, a `description`, and `previous`, `next` and `close` buttons. What a step says is the page's to write: its `controller` has the step shown (`shown`), its place (`current`) and how many there are (`total`). `steps` as a property; `open`, `default-open`, `step`, `default-step`, `wait-for-target`, `spotlight-padding`, `close-on-outside-press`, `interactive`, `keyboard-navigation`; it tells `open-change` and `step-change`.
 
 Attributes of the element (each also a property, in camel case):
 
 - `open` (boolean): Whether it is open, when the caller holds it.
 - `default-open` (boolean): Whether it starts open, when the caller does not hold `open`. Read once.
-- `step` (number): The index of the step shown, from 0, when the caller holds it.
+- `step` (number): The index of the step asked for, from 0, when the caller holds it. The step shown follows once its target is found, or once the wait for it is over.
 - `default-step` (number): The step it starts at, when the caller does not hold `step`. Read once. Default 0.
 - `wait-for-target` (number): How long a step whose target is not in the page waits for it, in milliseconds, before it is shown in the middle of the viewport. Default 1000.
 - `spotlight-padding` (number): The room between the target and the edge of the spotlight's hole, in pixels. Default 4.
@@ -4398,7 +4404,7 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `spotlight`
-- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
 - `popup`
 - `arrow`
 - `title`
@@ -4423,7 +4429,7 @@ Anatomy:
         close
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - spotlight: A layer over the page with a hole over the step's target, which the design draws from its variables (a clip path, or a box with a large shadow). A press on it is a press outside the tour. While the target can be used (`interactive`), presses go through it.
     - `data-open`: Present when it is open.
@@ -4475,7 +4481,7 @@ These parts write no state attribute or CSS variable of their own: `title`, `des
 import "@kirana-ui/web/tree"
 ```
 
-`<kui-tree>`: `<kui-tree>` around `kui-part="root"` and its nodes: each an `item` (`kui-value`, and `kui-branch`, `kui-disabled`, `kui-loading`, `kui-label` as it needs), nested as the page nests them, holding an `item-row` with an `item-indicator` and an `item-text`, and, for a branch, a `group` of its children, in the page while the branch is open (`kui-keep-mounted` keeps it). A node's depth is read from the nodes around it. `expanded-value`, `default-expanded-value`, `selected-value` and `default-selected-value` (with commas between), `selection-mode`, `expand-on-click`; it tells `expanded-change` and `selected-change`.
+`<kui-tree>` around `kui-part="root"` and its nodes: each an `item` (`kui-value`, and `kui-branch`, `kui-disabled`, `kui-loading`, `kui-label` as it needs), nested as the page nests them, holding an `item-row` with an `item-indicator` and an `item-text`, and, for a branch, a `group` of its children, in the page while the branch is open (`kui-keep-mounted` keeps it). A node's depth is read from the nodes around it. `expanded-value`, `default-expanded-value`, `selected-value` and `default-selected-value` (with commas between), `selection-mode`, `expand-on-click`; it tells `expanded-change` and `selected-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -4494,11 +4500,11 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
-- `item`: `kui-branch`, `kui-disabled`, `kui-label`, `kui-loading`, `kui-part`, `kui-value`
-- `item-row`: `kui-branch`, `kui-disabled`, `kui-label`, `kui-loading`, `kui-part`, `kui-value`
-- `item-indicator`: `kui-branch`, `kui-disabled`, `kui-label`, `kui-loading`, `kui-part`, `kui-value`
-- `item-text`: `kui-branch`, `kui-disabled`, `kui-label`, `kui-loading`, `kui-part`, `kui-value`
-- `group`: `kui-branch`, `kui-disabled`, `kui-label`, `kui-loading`, `kui-part`, `kui-value`
+- `item`: `kui-branch`, `kui-disabled`, `kui-label`, `kui-loading`, `kui-value`
+- `item-row`
+- `item-indicator`
+- `item-text`
+- `group`: `kui-keep-mounted`
 
 Anatomy:
 
@@ -4513,7 +4519,7 @@ Anatomy:
         item (repeated, as above)
 ```
 
-Attributes and CSS variables, by part:
+Attributes and CSS variables, by part (`kui-part`):
 
 - item: One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others; its depth, and its place among its siblings, are read from the page.
     - `data-selected`: Present on a chosen node.
@@ -4522,14 +4528,14 @@ Attributes and CSS variables, by part:
     - `data-open`: Present on a branch that is open.
     - `data-closed`: Present on a branch that is closed.
     - `data-loading`: Present on a branch that says its children are being loaded.
-- itemRow: The line a node draws, apart from the children its group holds: what a design gives a background.
+- item-row: The line a node draws, apart from the children its group holds: what a design gives a background.
     - `data-selected`: Present on a chosen node.
     - `data-highlighted`: Present on the node focus is on, while it is in the tree.
     - `data-disabled`: Present when it is disabled.
     - `data-open`: Present on a branch that is open.
     - `data-closed`: Present on a branch that is closed.
     - `data-loading`: Present on a branch that says its children are being loaded.
-- itemIndicator: The mark that says whether a branch is open. A press on it opens or closes the branch and chooses nothing.
+- item-indicator: The mark that says whether a branch is open. A press on it opens or closes the branch and chooses nothing.
     - `data-open`: Present on a branch that is open.
     - `data-closed`: Present on a branch that is closed.
     - `data-loading`: Present on a branch that says its children are being loaded.
@@ -4541,4 +4547,4 @@ Attributes and CSS variables, by part:
     - `--tree-group-height`: The group's content height while it opens or closes, `auto` once it is open.
     - `--tree-group-width`: The group's content width while it opens or closes, `auto` once it is open.
 
-These parts write no state attribute or CSS variable of their own: `root` and `itemText`.
+These parts write no state attribute or CSS variable of their own: `root` and `item-text`.

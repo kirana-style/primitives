@@ -69,9 +69,10 @@ export interface CarouselProps {
 }
 
 /**
- * What a caller does to a carousel from outside its parts: on the root's `actionsRef`, and on
- * the controller itself. Each change reaches the same callbacks, with `details.reason`
- * `"imperative-action"`.
+ * What a caller does to a carousel from outside its parts. The caller's `actionsRef` object
+ * holds them in its `current` while the carousel is in the page, and `null` after; the same
+ * actions are on the controller, where an adapter hands it out. Each change is told with
+ * `details.reason` `"imperative-action"`.
  */
 export interface CarouselActions {
   /** Goes to a slide, from 0, as a slide's button does. */

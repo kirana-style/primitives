@@ -27,9 +27,15 @@ export type GroupProps = Omit<ResizableProps, "id" | "onSizesChange" | "onLayout
 } & PartComponentProps
 
 export type GroupEmits = {
-  /** The panels were resized: each one's share, in order. */
+  /**
+   * The panels are about to be resized: each one's share, in order. `details.cancel()` keeps
+   * them as they were.
+   */
   sizesChange: (sizes: number[], details: ChangeDetails) => void
-  /** The panels were resized: each share by its panel's `id`. */
+  /**
+   * Next, the panels are about to be resized: each share by its panel's `id`. `details.cancel()`
+   * keeps them as they were.
+   */
   layoutChange: (layout: ResizableLayout, details: ChangeDetails) => void
 }
 

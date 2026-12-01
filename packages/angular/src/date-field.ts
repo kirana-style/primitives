@@ -123,6 +123,7 @@ export class KpDateFieldSegments implements OnInit {
 /** One piece: a part that is typed, or what stands between two. It writes its own text. */
 @Directive({ selector: "[kpDateFieldSegment]" })
 export class KpDateFieldSegment implements OnInit {
+  /** The piece it is, as `*kpDateFieldSegments` gave it. */
   readonly segment = input.required<DateFieldSegment>()
   private readonly root = inject(KpDateField)
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement

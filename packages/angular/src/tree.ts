@@ -80,6 +80,7 @@ export class KpTree<Value = unknown> implements OnInit {
 @Directive({ selector: "[kpTreeItem]", exportAs: "kpTreeItem" })
 export class KpTreeItem implements OnInit {
   readonly value = input.required<unknown>()
+  /** A branch: it has children, drawn in its `kpTreeGroup`, and opens and closes. */
   readonly branch = input(false, { transform: booleanAttribute })
   readonly disabled = input(false, { transform: booleanAttribute })
   /** A branch whose children are being loaded. */
@@ -120,7 +121,10 @@ function depth(): number {
   return (inject(KpTreeItem, { skipSelf: true, optional: true })?.level ?? 0) + 1
 }
 
-/** The row of a node, which takes focus. `state()` is its state, for the template. */
+/**
+ * The line a node draws, apart from the children its group holds: what a design gives a
+ * background. Focus is on the node, not here. `state()` is its state, for the template.
+ */
 @Directive({ selector: "[kpTreeItemRow]", exportAs: "kpTreeItemRow" })
 export class KpTreeItemRow implements OnInit {
   private readonly owner = inject(KpTreeItem)

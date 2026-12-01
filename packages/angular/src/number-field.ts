@@ -46,7 +46,10 @@ export class KpNumberField implements OnInit {
   /** What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both. */
   readonly kpId = input<string>()
   readonly valueChanged = output<{ value: number | null; details: ChangeDetails }>()
-  /** A change that is done: focus left the input, a key or a button stepped it. */
+  /**
+   * A change that is done: focus left the input after typing, or a key, a button or the wheel
+   * moved it. Letting go of a scrub emits it too, even when it moved nothing.
+   */
   readonly valueCommitted = output<{ value: number | null; details: ChangeDetails }>()
 
   controller!: NumberField

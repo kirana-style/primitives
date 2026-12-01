@@ -22,7 +22,14 @@ function useFieldset(): Controller {
 export type RootProps = PartComponentProps<
   "fieldset",
   StateOf<Parts["root"]>,
-  { disabled?: boolean | ""; id?: string }
+  {
+    disabled?: boolean | ""
+    /**
+     * What its legend's id is made from, not the fieldset's own: the legend is `<id>-legend`, which
+     * the fieldset's `aria-labelledby` names.
+     */
+    id?: string
+  }
 >
 
 function Root(props: RootProps): JSX.Element {

@@ -57,7 +57,7 @@ export interface DatePickerProps<Mode extends DatePickerMode = DatePickerMode> {
   onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
   /** The language and region of the field and the calendar. Give it: a server does not know. */
   locale?: string | undefined
-  /** The first and the last day that can be typed or picked. */
+  /** The first day that can be typed or picked. */
   min?: IsoDate | undefined
   /** The last day that can be typed or picked. */
   max?: IsoDate | undefined

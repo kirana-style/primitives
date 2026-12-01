@@ -192,7 +192,7 @@ export type HeadCellProps = PartComponentProps<
   "th",
   StateOf<Parts["headCell"]>,
   {
-    /** The day of the week it heads: an entry `Calendar.Weekdays` gave. */
+    /** The day of the week it heads: an entry the `Weekdays` around it gave. */
     weekday: CalendarWeekday
   }
 >
@@ -207,7 +207,7 @@ export type CellProps = PartComponentProps<
   "td",
   StateOf<Parts["cell"]>,
   {
-    /** The day it holds, as `Calendar.Weeks` gave it: `day.date`. A `Day` inside takes it too. */
+    /** The day it holds, as the `Weeks` around it gave it: `day.date`. A `Day` inside takes it too. */
     date: string
   }
 >

@@ -228,6 +228,9 @@
   let place = $state("")
   let named = $state("")
   let did = $state("none")
+  let cm2Lit = $state<string | null>("beta")
+  let cm2Ran = $state("none")
+  const cm2ByItem = (value: string) => (cm2Ran = `item:${value}`)
   let dated = $state("none")
   let stay = $state("none")
   // The two calendars' values, held by their caller: what it gives back must keep the days.
@@ -1867,6 +1870,60 @@
         </Command.List>
       </Command.Root>
       <output data-testid="cm1-output">{did}</output>
+      <Command.Root
+        id="cm2"
+        bind:highlightedValue={cm2Lit}
+        class="command"
+        data-testid="cm2"
+        onSelect={(next: string) => (cm2Ran = `${cm2Ran} root:${next}`)}
+      >
+        <Command.Input aria-label="Action" data-testid="cm2-input" />
+        <Command.List class="palette" aria-label="Actions" data-testid="cm2-list">
+          <Command.Group id="cm2-main" data-testid="cm2-main">
+            <Command.Item
+              value="alpha"
+              id="cm2-alpha"
+              class="item"
+              data-testid="cm2-alpha"
+              onSelect={cm2ByItem}
+            >
+              Alpha
+            </Command.Item>
+            <Command.Item
+              value="beta"
+              id="cm2-beta"
+              class="item"
+              data-testid="cm2-beta"
+              onSelect={cm2ByItem}
+            >
+              Beta
+            </Command.Item>
+            <Command.Item
+              value="create"
+              id="cm2-create"
+              alwaysRender
+              class="item"
+              data-testid="cm2-create"
+              onSelect={cm2ByItem}
+            >
+              Create
+            </Command.Item>
+          </Command.Group>
+          <Command.Group id="cm2-more" alwaysRender data-testid="cm2-more">
+            <Command.GroupHeading data-testid="cm2-more-heading">More</Command.GroupHeading>
+            <Command.Item value="gamma" id="cm2-gamma" class="item" data-testid="cm2-gamma">
+              Gamma
+            </Command.Item>
+          </Command.Group>
+          <Command.Empty data-testid="cm2-empty">Nothing found</Command.Empty>
+        </Command.List>
+      </Command.Root>
+      <output data-testid="cm2-lit">{cm2Lit ?? "none"}</output>
+      <output data-testid="cm2-output">{cm2Ran}</output>
+      <button type="button" data-testid="cm2-none" onclick={() => (cm2Lit = null)}>None</button>
+      <button type="button" data-testid="cm2-gamma-button" onclick={() => (cm2Lit = "gamma")}>
+        Gamma
+      </button>
   </section>
   <section data-fixture="slider">
     <Slider.Root id="sl1" defaultValue={40} name="volume" data-testid="sl1">

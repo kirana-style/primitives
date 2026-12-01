@@ -158,6 +158,28 @@ note. Three places hold them:
   order they were made, then from the page's order once the list is there, so the server draws
   it and it follows each row that comes or goes. Held by `tests/core/command.test.ts` ("the
   rows a caller draws", "as a server does") and the run's server-against-rest comparison.
+  A server makes no signal change as it makes each item, so a part drawn before the items (the
+  input) must not read that first item when it has no need to: read then, it was kept as none,
+  and the server drew no item highlighted. For the same reason each item asks whether it is the
+  caller's (or the one asked for at the start) itself, never by a search made before the item
+  it names exists ("as a server does" reads the input first, and holds both).
+- **A highlight its caller holds is asked for, and the list's own following is not told.** A
+  command whose caller holds `highlightedValue` moves the list's own highlight to the caller's
+  item when a key or focus needs it, so the keys step from it, and never at rest, so the input
+  names nothing a server did not. That move, and the first item the list would then keep by
+  itself (with `null` nothing is shown, but the list still knows its first), are changes no one
+  made: told back, they turned the caller's `null` into the first item at once. Svelte's
+  `$bindable()` holds what it is told even when nothing is bound, so a Svelte command is held
+  after its first move and must look the same as one that is not. What is typed
+  asks again at each change of the text, even where the list's own first did not move; where
+  the list starts, with the rows a framework attaches in that task, is not told. Held by
+  `tests/core/command.test.ts` ("shows the highlight its caller holds", "starts its highlight
+  where asked") and the `command` scenario (`cm2`).
+- **A command item that always renders is shown, not matched.** It stays whatever is typed,
+  keeps its group shown and is reached by the keys, but the list is `empty` while it is the
+  only item shown, so "Nothing found" and a kept "Create" row stand together. Held by
+  `tests/core/command.test.ts` ("keeps an item and a group that always render") and the
+  `command` scenario.
 - **A label needs no group.** A menu's label outside a group is plain text that names
   nothing; inside one, the group is named by it. Nothing throws either way.
 - **Rows are read from the page, in its order, when a key needs them.** Nothing registers

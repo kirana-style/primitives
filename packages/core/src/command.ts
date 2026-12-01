@@ -5,6 +5,7 @@ import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createList, pointerMoved } from "./services/list.ts"
 import type { ListRow } from "./services/list.ts"
+import { stepTo } from "./services/roving.ts"
 import { textOf } from "./services/typeahead.ts"
 
 export interface CommandProps {
@@ -17,9 +18,28 @@ export interface CommandProps {
   onInputValueChange?: ((value: string, details: ChangeDetails) => void) | undefined
   /**
    * An item was chosen: pressed, or Enter while it was highlighted. Told the item's `value`, or
-   * when it was given none, its `label`, or its text.
+   * when it was given none, its `label`, or its text. Heard after the item's own `onSelect`.
    */
   onSelect?: ((value: string, details: ChangeDetails) => void) | undefined
+  /**
+   * The highlighted item's value (its `label`, or its text, when it was given none): the one
+   * Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what
+   * is typed only ask for a change through `onHighlightedValueChange`.
+   */
+  highlightedValue?: string | null | undefined
+  /**
+   * The item highlighted from the start, in place of the first shown, when the caller does not
+   * hold `highlightedValue`; `null` for none. Read once.
+   */
+  defaultHighlightedValue?: string | null | undefined
+  /**
+   * Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer
+   * (`"item-hover"`), focus coming to the input with nothing highlighted (`"input-focus"`), or
+   * what is typed, which puts it on the first item still shown (`"input-change"`). Told `null`
+   * when no item is highlighted. `details.cancel()` keeps a move of the keys or the pointer
+   * from happening.
+   */
+  onHighlightedValueChange?: ((value: string | null, details: ChangeDetails) => void) | undefined
   /**
    * Whether an item is shown for what was typed. Default: its label or one of its keywords
    * holds the text, without regard to case. `null`: every item is shown, and the caller draws
@@ -48,6 +68,16 @@ export interface CommandItemOptions {
   label?: string | undefined
   /** Other words the item answers to. */
   keywords?: readonly string[] | undefined
+  /**
+   * Shown whatever is typed: the filter does not hide it. It is not a match, so the list is
+   * still `empty` while it is the only item shown.
+   */
+  alwaysRender?: boolean | undefined
+  /**
+   * This item was chosen: pressed, or Enter while it was highlighted. Told what the root's
+   * `onSelect` is told, and heard before it.
+   */
+  onSelect?: ((value: string, details: ChangeDetails) => void) | undefined
 }
 
 /** Items under a heading: in the page while one of them is shown. */
@@ -58,6 +88,8 @@ export interface CommandGroup {
 
 export interface Command {
   readonly inputValue: ReadonlySignal<string>
+  /** The highlighted item's value, or `null`: the caller's while it holds one. */
+  readonly highlightedValue: ReadonlySignal<string | null>
   /** Whether no item is shown for what was typed. */
   readonly empty: ReadonlySignal<boolean>
   mount(): () => void
@@ -67,7 +99,8 @@ export interface Command {
   readonly list: Part
   /** What is shown when no item is. */
   readonly emptyPart: Part
-  group(id: string): CommandGroup
+  /** A group, shown whatever is typed when `always` says so; its items are still filtered. */
+  group(id: string, always?: () => boolean | undefined): CommandGroup
   /** A heading with no group around it: a line of text, and nothing more. */
   readonly heading: Part
   /**
@@ -94,6 +127,7 @@ interface Shown {
 }
 
 interface Made extends Shown {
+  readonly value: string | undefined
   readonly row: ListRow
   readonly options: () => CommandItemOptions
 }
@@ -156,17 +190,105 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
     const row = list.rows()[0]
     return row ? byRow.get(row) : undefined
   })
+  // What an item is told and named by: its value, or its label, or its text once it is drawn.
+  const named = (record: Made | undefined): string | null => {
+    if (!record) return null
+    const element = record.row.element()
+    return record.value ?? record.options().label ?? (element ? textOf(element) : null)
+  }
+  // Whether an item is the one a value names, while it is shown and can be highlighted.
+  const names = (record: Made, value: string | null | undefined) =>
+    value != null &&
+    !disabled.get() &&
+    record.shown.get() &&
+    !record.options().disabled &&
+    named(record) === value
+  // The item a value names.
+  const byValue = (value: string | null | undefined): Made | undefined => {
+    registered.get()
+    for (const each of made) if (names(each, value)) return each
+    return undefined
+  }
+  const given = () => props.get().highlightedValue
+  const held = () => given() !== undefined
+  // The item asked for at the start, until the highlight first moves or something is typed.
+  const opening = signal<string | null | undefined>(props.peek().defaultHighlightedValue)
+  // The highlight as the list keeps it by itself: the row the keys or the pointer are on, or
+  // with none, the item asked for at the start, or the first shown.
+  const kept = computed((): Made | undefined => {
+    const row = list.highlighted.get()
+    if (row) return byRow.get(row)
+    const start = held() ? undefined : opening.get()
+    if (start !== undefined) return byValue(start)
+    return first.get()
+  })
+  // The highlight shown: the caller's while it holds one.
+  const current = computed(() => (held() ? byValue(given()) : kept.get()))
+  // Whether an item is the one shown, asked of the item itself: a server makes the items one
+  // by one with no signal changing, so a value looked for among them before the item it names
+  // was made would be kept as none.
+  const shownAs = (record: Made) => {
+    if (held()) return names(record, given())
+    const row = list.highlighted.get()
+    if (row) return row === record.row
+    const start = opening.get()
+    return start !== undefined ? names(record, start) : first.get() === record
+  }
+  const highlightedValue = computed(() => {
+    const value = given()
+    return value !== undefined ? value : named(current.get())
+  })
+  // The value the caller was last told, or that came from it: a change the list makes to
+  // follow the caller is not told back.
+  let told: string | null = null
+  let quiet = false
+  // Puts the list's own highlight on the row shown, or the caller's: no one moved it, so the
+  // caller is not told. What the list then keeps by itself is where it is now.
+  const follow = (row: ListRow | undefined, focus = false) => {
+    if (list.highlighted.peek() === row) return focus && row ? list.highlight(row, true) : undefined
+    quiet = true
+    try {
+      list.highlight(row, focus)
+    } finally {
+      quiet = false
+    }
+    told = named(kept.peek())
+  }
+  // Moves the highlight to a row, or to none, as a person asked: told first, and refused there.
+  const moveTo = (row: ListRow | undefined, by: ChangeDetails, focus = false) => {
+    const next = named(row ? byRow.get(row) : undefined)
+    if (next !== highlightedValue.peek()) {
+      props.peek().onHighlightedValueChange?.(next, by)
+      if (by.canceled) return
+    }
+    told = next
+    opening.set(undefined)
+    list.highlight(row, focus)
+  }
   // Whether focus is in the input: the item shown highlighted is named to a reader then. At
   // rest it is not, so the input a server draws, before any item is made, says the same.
   const focused = signal(false)
-  // A key that acts on the highlight acts on the one shown.
+  // The item the input names: the one shown highlighted while focus is in it, and otherwise
+  // the row a person moved to, while it is the one shown. At rest neither, so the page says what
+  // a server said.
+  const activeId = () => {
+    // Asked in this order: a server draws the input before any item is made, and the first
+    // shown, read then, would be kept as none.
+    const row = list.highlighted.get()
+    if (!focused.get() && !row) return undefined
+    const lit = current.get()
+    return lit && (focused.get() || row === lit.row) ? lit.options().id : undefined
+  }
+  const loop = () => Boolean(props.peek().loop)
+  // A key that acts on the highlight acts on the one shown, and steps from the caller's.
   const settle = () => {
-    const lit = first.peek()
-    if (lit?.row.element()) list.highlight(lit.row)
+    const lit = current.peek()
+    if (held() || lit?.row.element()) follow(lit?.row)
   }
 
   return {
     inputValue,
+    highlightedValue,
     empty,
     mount: () => NOTHING,
     root: {
@@ -183,15 +305,16 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         "aria-autocomplete": "list",
         "aria-expanded": "true",
         "aria-controls": listId,
-        "aria-activedescendant":
-          list.highlighted.get()?.element()?.id ??
-          (focused.get() ? first.get()?.options().id : undefined),
+        "aria-activedescendant": activeId(),
         disabled: flag(disabled.get()),
         "data-disabled": flag(disabled.get()),
         // The first command is the one Enter does, once the palette is being used.
-        onFocus() {
+        onFocus(event: FocusEvent) {
           focused.set(true)
-          if (!list.highlighted.peek()) list.highlight(list.rows()[0], true)
+          if (list.highlighted.peek()) return
+          const lit = current.peek()
+          if (lit) follow(lit.row, true)
+          else moveTo(list.rows()[0], details("input-focus", event), true)
         },
         onBlur: () => focused.set(false),
         onInput(event: Event) {
@@ -205,12 +328,18 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
             settle()
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault()
-            return list.move(event.key === "ArrowDown" ? 1 : -1)
+            const all = list.rows()
+            if (all.length === 0) return
+            const step = event.key === "ArrowDown" ? 1 : -1
+            const at = all.indexOf(list.highlighted.peek()!)
+            // With no row highlighted, a step back starts from the end.
+            const index = stepTo(all.length, at, at < 0 && step === -1 ? "last" : step, loop())
+            return moveTo(all[index], details("list-navigation", event), true)
           }
           if (event.key === "Enter" && !event.isComposing) {
             // The highlighted item's own press, which a caller's handler on it hears too.
             event.preventDefault()
-            const row = list.highlighted.peek()
+            const row = current.peek()?.row
             if (row && list.rows().includes(row)) row.element()?.click()
           }
         },
@@ -241,7 +370,27 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         // The list first: once it is in the page, the first item is read from it.
         const stops = [list.attach(element), () => listed.set(false)]
         listed.set(true)
+        // What the list holds as it is first drawn is where it starts, not a change: the rows a
+        // framework attaches in the same task are not told.
+        let begun = false
+        queueMicrotask(() => (begun = true))
+        told = highlightedValue.peek()
         stops.push(
+          // Once the highlight has moved, the item asked for at the start is not asked for.
+          effect(() => {
+            if (list.highlighted.get()) untracked(() => opening.set(undefined))
+          }),
+          // A highlight that moves with no one moving it (what is typed puts it on the first
+          // item shown, a row that leaves takes it away) is told as it moves.
+          effect(() => {
+            const next = named(kept.get())
+            untracked(() => {
+              if (next === told) return
+              told = next
+              if (quiet || !begun || (held() && next === given())) return
+              props.peek().onHighlightedValueChange?.(next, details("input-change"))
+            })
+          }),
           // As what is typed changes, the highlight is on the first item still shown. Followed
           // here, not done where the key is heard: a caller who holds the text gives it back
           // later, and the list is filtered by what the caller has given.
@@ -250,10 +399,16 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
             untracked(() => {
               if (text === asked) return
               asked = text
+              opening.set(undefined)
               // With `autoHighlight`, the first shown is highlighted by itself once the page
               // holds what is left: a caller drawing the rows from data draws them later.
               if (auto()) list.highlight(undefined)
               else list.highlight(list.rows()[0], true)
+              // A caller who holds the highlight is asked for the first shown, even where the
+              // list had it there already.
+              const next = named(kept.peek())
+              if (held() && next !== given() && next === told)
+                props.peek().onHighlightedValueChange?.(next, details("input-change"))
             })
           })
         )
@@ -265,11 +420,12 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
     // Said when it comes into the page, where a reader's software follows a status.
     emptyPart: { props: STATUS, attach: () => NOTHING },
     heading: { props: EMPTY, attach: () => NOTHING },
-    group(groupId) {
+    group(groupId, always = () => false) {
       const members = new Set<Shown>()
       const joined = signal(0)
-      const named = signal(false)
+      const headed = signal(false)
       const any = computed(() => {
+        if (always()) return true
         joined.get()
         // Before any item is known (a server draws the group first), it is not hidden.
         if (members.size === 0) return true
@@ -282,7 +438,7 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         part: {
           props: computed(() => ({
             role: "group",
-            "aria-labelledby": named.get() ? `${groupId}-heading` : undefined,
+            "aria-labelledby": headed.get() ? `${groupId}-heading` : undefined,
             hidden: flag(!any.get()),
           })),
           attach: () => NOTHING,
@@ -290,8 +446,8 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         heading: {
           props: computed(() => ({ id: `${groupId}-heading`, "aria-hidden": "true" })),
           attach() {
-            named.set(true)
-            return () => named.set(false)
+            headed.set(true)
+            return () => headed.set(false)
           },
         },
       }
@@ -314,7 +470,8 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         label: options().label,
         hidden: !visible.peek(),
       }))
-      const visible: ReadonlySignal<boolean> = computed(() => {
+      // Whether it answers what is typed.
+      const matched: ReadonlySignal<boolean> = computed(() => {
         drawn.get()
         const text = inputValue.get()
         const filter = props.get().filter
@@ -326,13 +483,16 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
           options().keywords ?? []
         )
       })
-      const record: Made = { shown: visible, row, options }
+      const visible = computed(() => Boolean(options().alwaysRender) || matched.get())
+      const record: Made = { shown: visible, value, row, options }
+      // What counts for `empty`: an item that is always there is not a match.
+      const counted: Shown = { shown: matched }
       made.add(record)
       byRow.set(row, record)
-      const lit = computed(() => row.active.get() || first.get() === record)
+      const lit = computed(() => shownAs(record))
       const within = group as Members | undefined
       // Counted from when it is made: a server attaches nothing, and must not say "empty".
-      shown.add(record)
+      shown.add(counted)
       within?.members.add(record)
       return {
         props: computed(() => {
@@ -347,13 +507,16 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
             "data-highlighted": flag(lit.get()),
             "data-disabled": flag(off),
             onPointerMove(event: PointerEvent) {
-              if (pointerMoved(event) && !off && !row.active.peek()) list.highlight(row)
+              if (pointerMoved(event) && !off && !row.active.peek())
+                moveTo(row, details("item-hover", event))
             },
             onClick(event: Event) {
               if (off) return
               // An item given no value is named by its label, or by its text, as it reads now.
-              const named = value ?? options().label ?? textOf(event.currentTarget as Element)
-              props.peek().onSelect?.(named, details("item-press", event))
+              const name = value ?? options().label ?? textOf(event.currentTarget as Element)
+              const by = details("item-press", event)
+              options().onSelect?.(name, by)
+              props.peek().onSelect?.(name, by)
             },
           }
         }),
@@ -361,7 +524,7 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
           const detach = row.attach(element)
           made.add(record)
           byRow.set(row, record)
-          shown.add(record)
+          shown.add(counted)
           within?.members.add(record)
           within?.joined.set(within.joined.peek() + 1)
           registered.set(registered.peek() + 1)
@@ -374,7 +537,7 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
             detach()
             made.delete(record)
             byRow.delete(row)
-            shown.delete(record)
+            shown.delete(counted)
             within?.members.delete(record)
             within?.joined.set(within.joined.peek() + 1)
             registered.set(registered.peek() + 1)

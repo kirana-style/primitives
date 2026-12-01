@@ -3,7 +3,7 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCommand } from "../../packages/core/src/command.ts"
-import type { CommandProps } from "../../packages/core/src/command.ts"
+import type { CommandItemOptions, CommandProps } from "../../packages/core/src/command.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { find, mount } from "./page.ts"
 
@@ -19,7 +19,10 @@ const PAGE = `
     </div>
   </div>`
 
-function palette(given: Partial<CommandProps> = {}) {
+function palette(
+  given: Partial<CommandProps> = {},
+  extra: { items?: Record<string, Partial<CommandItemOptions>>; always?: string[] } = {}
+) {
   const root = mount(PAGE)
   const heard: string[] = []
   const props = signal<CommandProps>({
@@ -32,7 +35,7 @@ function palette(given: Partial<CommandProps> = {}) {
   const list = find(root, "list")
   onTestFinished(bind(find(root, "root"), made.root))
   for (const name of ["file", "edit"]) {
-    const group = made.group(`c-${name}`)
+    const group = made.group(`c-${name}`, () => extra.always?.includes(name))
     const element = find(root, name)
     // Its part names the element: found first.
     const heading = find(root, `${name}-h`)
@@ -47,6 +50,7 @@ function palette(given: Partial<CommandProps> = {}) {
           id: `c-${value}`,
           disabled: each.hasAttribute("data-off"),
           keywords: each.dataset.keywords?.split(" "),
+          ...extra.items?.[value],
         }),
         group
       )
@@ -172,6 +176,8 @@ describe("a command list", () => {
 
   it("draws its first item highlighted before any element is known, as a server does", () => {
     const made = createCommand(signal<CommandProps>({ id: "s" }))
+    // The input is drawn first, before any item is made.
+    expect(made.input.props.peek()["aria-activedescendant"]).toBe(undefined)
     const one = made.item("one", () => ({ id: "s-one", disabled: true }))
     const two = made.item("two", () => ({ id: "s-two" }))
     expect(one.props.peek()["data-highlighted"]).toBe(undefined)
@@ -179,6 +185,14 @@ describe("a command list", () => {
     expect(two.props.peek()["aria-selected"]).toBe("true")
     // The input is drawn before its items: it names none until focus is in it.
     expect(made.input.props.peek()["aria-activedescendant"]).toBe(undefined)
+    // An item the caller holds, or asks for at the start, made after one already drawn.
+    for (const given of [{ highlightedValue: "two" }, { defaultHighlightedValue: "two" }]) {
+      const other = createCommand(signal<CommandProps>({ id: "t", ...given }))
+      const first = other.item("one", () => ({ id: "t-one" }))
+      expect(first.props.peek()["data-highlighted"]).toBe(undefined)
+      const second = other.item("two", () => ({ id: "t-two" }))
+      expect(second.props.peek()["data-highlighted"]).toBe("")
+    }
   })
 
   it("has no highlight until it is used without autoHighlight, then the first command", async () => {
@@ -277,5 +291,145 @@ describe("a command list", () => {
     await userEvent.click(root.querySelector<HTMLElement>("#c-open")!)
     root.querySelector<HTMLElement>("#c-paste")!.click()
     expect(heard).toEqual(["open mouse"])
+  })
+
+  it("runs an item's own onSelect before the root's, by the keyboard and the pointer", async () => {
+    const heard: string[] = []
+    const { root, input, press } = palette(
+      { onSelect: (value, by) => void heard.push(`root ${value} ${by.reason}`) },
+      {
+        items: {
+          new: { onSelect: (value, by) => void heard.push(`item ${value} ${by.reason}`) },
+          copy: { onSelect: (value) => void heard.push(`item ${value}`) },
+          paste: { onSelect: (value) => void heard.push(`item ${value}`) },
+        },
+      }
+    )
+    input.focus()
+    await settled()
+    await press("Enter")
+    expect(heard).toEqual(["item new item-press", "root new item-press"])
+    heard.length = 0
+    // Given no value, it is told its text, as the root is.
+    await userEvent.click(root.querySelector<HTMLElement>("#c-copy")!)
+    // One with no handler of its own: the root alone. A disabled one: neither.
+    await userEvent.click(root.querySelector<HTMLElement>("#c-open")!)
+    root.querySelector<HTMLElement>("#c-paste")!.click()
+    expect(heard).toEqual(["item copy", "root copy item-press", "root open item-press"])
+  })
+
+  it("starts its highlight where asked, and tells it as it moves", async () => {
+    const told: string[] = []
+    const { root, input, made, active, press } = palette({
+      defaultHighlightedValue: "open",
+      onHighlightedValueChange: (value, by) => void told.push(`${value} ${by.reason}`),
+    })
+    const lit = () => root.querySelector("[data-highlighted]")?.id.slice(2)
+    expect(lit()).toBe("open")
+    expect(made.highlightedValue.peek()).toBe("open")
+    // Where it starts is not a change.
+    await settled()
+    expect(told).toEqual([])
+    input.focus()
+    await settled()
+    expect(active()).toBe("open")
+    await press("ArrowDown")
+    expect(active()).toBe("copy")
+    expect(made.highlightedValue.peek()).toBe("copy")
+    await userEvent.keyboard("e")
+    await settled()
+    // What is typed puts it on the first item still shown.
+    expect(active()).toBe("new")
+    expect(told).toEqual(["copy list-navigation", "new input-change"])
+    // From elsewhere: the pointer may be at rest where the row is from a test before.
+    await userEvent.hover(root.querySelector<HTMLElement>("#c-new")!)
+    await userEvent.hover(root.querySelector<HTMLElement>("#c-open")!)
+    await settled()
+    expect(made.highlightedValue.peek()).toBe("open")
+    expect(told.at(-1)).toBe("open item-hover")
+  })
+
+  it("lets a move be refused, and starts with none when asked for none", async () => {
+    const { root, input, active, press } = palette({
+      defaultHighlightedValue: null,
+      onHighlightedValueChange: (value, by) => {
+        if (value === "open") by.cancel()
+      },
+    })
+    expect(root.querySelector("[data-highlighted]")).toBe(null)
+    input.focus()
+    await settled()
+    // Focus with none highlighted puts it on the first.
+    expect(active()).toBe("new")
+    await press("ArrowDown")
+    expect(active()).toBe("new")
+  })
+
+  it("shows the highlight its caller holds, and asks it for every move", async () => {
+    const told: (string | null)[] = []
+    const { root, input, props, made, active, press, heard } = palette({
+      highlightedValue: "copy",
+      onHighlightedValueChange: (value) => void told.push(value),
+    })
+    const lit = () => root.querySelector("[data-highlighted]")?.id.slice(2)
+    // The caller's value wins over the first item shown, from the start.
+    expect(lit()).toBe("copy")
+    expect(made.highlightedValue.peek()).toBe("copy")
+    input.focus()
+    await settled()
+    expect(active()).toBe("copy")
+    // The keys step from the caller's item, and only ask.
+    await press("ArrowUp")
+    expect(told).toEqual(["open"])
+    expect(lit()).toBe("copy")
+    expect(active()).toBe("copy")
+    // Enter chooses what is shown highlighted: the caller's.
+    await press("Enter")
+    expect(heard).toEqual(["copy virtual"])
+    props.set({ ...props.peek(), highlightedValue: "open" })
+    await settled()
+    expect(lit()).toBe("open")
+    expect(active()).toBe("open")
+    await press("ArrowDown")
+    expect(told).toEqual(["open", "copy"])
+    // `null`: none is highlighted, though the list would highlight the first by itself.
+    props.set({ ...props.peek(), highlightedValue: null })
+    await settled()
+    expect(lit()).toBe(undefined)
+    expect(active()).toBe(undefined)
+    expect(made.highlightedValue.peek()).toBe(null)
+    expect(told).toEqual(["open", "copy"])
+    await press("Enter")
+    expect(heard).toEqual(["copy virtual"])
+    // What is typed asks for the first item still shown, at each change of the text.
+    await userEvent.keyboard("ne")
+    await settled()
+    expect(told).toEqual(["open", "copy", "new", "new"])
+    expect(lit()).toBe(undefined)
+    props.set({ ...props.peek(), highlightedValue: "new" })
+    await settled()
+    expect(lit()).toBe("new")
+  })
+
+  it("keeps an item and a group that always render under a filter that matches nothing", async () => {
+    const { root, input, list, made, shown, active, heard, press } = palette(
+      {},
+      { items: { paste: { disabled: false, alwaysRender: true } }, always: ["file"] }
+    )
+    input.focus()
+    await userEvent.keyboard("zzz")
+    await settled()
+    // The kept item is shown, and the keys reach it; its group is shown with it.
+    expect(shown()).toEqual(["paste"])
+    expect(find(root, "edit").hidden).toBe(false)
+    // The kept group stays, with none of its items.
+    expect(find(root, "file").hidden).toBe(false)
+    expect(find(root, "c-new").hidden).toBe(true)
+    // Nothing matched: the list says so still.
+    expect(made.empty.peek()).toBe(true)
+    expect(list.hasAttribute("data-empty")).toBe(true)
+    expect(active()).toBe("paste")
+    await press("Enter")
+    expect(heard).toEqual(["paste virtual"])
   })
 })

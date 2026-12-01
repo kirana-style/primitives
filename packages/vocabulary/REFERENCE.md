@@ -1607,7 +1607,7 @@ What is shown when no item is.
 
 ### Command.Group
 
-Items under a heading. Hidden while none of them is shown.
+Items under a heading. Hidden while none of them is shown, unless it always renders.
 
 ### Command.GroupHeading
 
@@ -1615,7 +1615,7 @@ A group's name.
 
 ### Command.Item
 
-One command.
+One command. Hidden while it does not match what is typed, unless it always renders.
 
 | Attribute | When |
 | --- | --- |

@@ -4555,6 +4555,67 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       "a press chooses an item, one given no value named by its text"
     )
     await snapshot("a command list emptied again")
+
+    // A highlight its caller holds, items that hear their own choosing, and rows that stay.
+    const lit = async (testid: string) => (await attribute(testid, "data-highlighted")) === ""
+    const ran = async () => await id("cm2-output").textContent()
+    await id("cm2").scrollIntoViewIfNeeded()
+    expect(await lit("cm2-beta"), "the caller's highlight wins over the first item")
+    expect(!(await lit("cm2-alpha")), "which is not highlighted")
+    await id("cm2-input").focus()
+    await settled(page)
+    expect(
+      (await attribute("cm2-input", "aria-activedescendant")) === "cm2-beta",
+      "with focus in the input, the caller's item is the one Enter does"
+    )
+    await key("ArrowUp")
+    expect((await id("cm2-lit").textContent()) === "alpha", "a key asks the caller")
+    expect(await lit("cm2-alpha"), "who moves it")
+    await key("Enter")
+    expect(
+      (await ran()) === "item:alpha root:alpha",
+      "an item hears its own choosing before the root does"
+    )
+    await snapshot("a command list whose caller holds the highlight")
+    await id("cm2-none").click()
+    await settled(page)
+    expect(
+      !(await lit("cm2-alpha")) && !(await lit("cm2-beta")),
+      "the caller's null: no item is highlighted"
+    )
+    expect(
+      (await attribute("cm2-input", "aria-activedescendant")) === null,
+      "and the input names none"
+    )
+    await id("cm2-gamma-button").click()
+    await settled(page)
+    expect(await lit("cm2-gamma"), "the caller moves it where it likes")
+    await id("cm2-input").focus()
+    await settled(page)
+    await key("Enter")
+    expect(
+      (await ran()) === "item:alpha root:alpha root:gamma",
+      "Enter chooses the caller's item; one with no handler of its own, the root alone hears"
+    )
+    await page.keyboard.type("zz")
+    await settled(page)
+    expect(await hidden("cm2-alpha"), "what is typed hides what does not match")
+    expect(!(await hidden("cm2-create")), "but an item that always renders stays")
+    expect(!(await hidden("cm2-more")), "and so does a group that always renders")
+    expect(await hidden("cm2-gamma"), "whose items are filtered still")
+    expect(await present("cm2-empty"), "nothing matched, and that is said")
+    expect((await attribute("cm2-list", "data-empty")) === "", "by the list too")
+    expect(
+      (await id("cm2-lit").textContent()) === "create",
+      "what is typed asks for the first item shown"
+    )
+    expect(await lit("cm2-create"), "and the caller puts it there")
+    await snapshot("a command list with rows that always render")
+    await key("Enter")
+    expect((await ran()) === "item:create root:create", "a kept item is chosen as any other")
+    await key("Backspace")
+    await key("Backspace")
+    expect(!(await hidden("cm2-alpha")), "emptied, every item is back")
   },
   async "combobox-data"({ page, snapshot, id, present, attribute, focused }) {
     const key = async (name: string) => {

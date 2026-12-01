@@ -23,13 +23,15 @@ export const commandVocabulary = defineComponent({
     inside: "list",
     optional: true,
     repeated: true,
-    description: "Items under a heading. Hidden while none of them is shown.",
+    description:
+      "Items under a heading. Hidden while none of them is shown, unless it always renders.",
   },
   groupHeading: { inside: "group", description: "A group's name." },
   item: {
     inside: "group",
     repeated: true,
-    description: "One command.",
+    description:
+      "One command. Hidden while it does not match what is typed, unless it always renders.",
     states: {
       highlighted: state(
         "data-highlighted",

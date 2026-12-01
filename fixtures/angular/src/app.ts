@@ -2451,6 +2451,70 @@ const TOUR: PageStep[] = [
           </div>
         </div>
         <output data-testid="cm1-output">{{ did() }}</output>
+        <div
+          kpCommand
+          [kpId]="'cm2'"
+          [(highlightedValue)]="cm2Lit"
+          class="command"
+          data-testid="cm2"
+          (itemSelected)="cm2Ran.set(cm2Ran() + ' root:' + $event.value)"
+        >
+          <input kpCommandInput aria-label="Action" data-testid="cm2-input" />
+          <div kpCommandList class="palette" aria-label="Actions" data-testid="cm2-list">
+            <div kpCommandGroup [kpId]="'cm2-main'" data-testid="cm2-main">
+              <div
+                kpCommandItem
+                [value]="'alpha'"
+                [kpId]="'cm2-alpha'"
+                class="item"
+                data-testid="cm2-alpha"
+                (itemSelected)="cm2Ran.set('item:' + $event.value)"
+              >
+                Alpha
+              </div>
+              <div
+                kpCommandItem
+                [value]="'beta'"
+                [kpId]="'cm2-beta'"
+                class="item"
+                data-testid="cm2-beta"
+                (itemSelected)="cm2Ran.set('item:' + $event.value)"
+              >
+                Beta
+              </div>
+              <div
+                kpCommandItem
+                [value]="'create'"
+                [kpId]="'cm2-create'"
+                [alwaysRender]="true"
+                class="item"
+                data-testid="cm2-create"
+                (itemSelected)="cm2Ran.set('item:' + $event.value)"
+              >
+                Create
+              </div>
+            </div>
+            <div kpCommandGroup [kpId]="'cm2-more'" [alwaysRender]="true" data-testid="cm2-more">
+              <div kpCommandGroupHeading data-testid="cm2-more-heading">More</div>
+              <div
+                kpCommandItem
+                [value]="'gamma'"
+                [kpId]="'cm2-gamma'"
+                class="item"
+                data-testid="cm2-gamma"
+              >
+                Gamma
+              </div>
+            </div>
+            <div *kpCommandEmpty data-testid="cm2-empty">Nothing found</div>
+          </div>
+        </div>
+        <output data-testid="cm2-lit">{{ cm2Lit() ?? "none" }}</output>
+        <output data-testid="cm2-output">{{ cm2Ran() }}</output>
+        <button type="button" data-testid="cm2-none" (click)="cm2Lit.set(null)">None</button>
+        <button type="button" data-testid="cm2-gamma-button" (click)="cm2Lit.set('gamma')">
+          Gamma
+        </button>
       </section>
       <section data-fixture="slider">
         <div kpSlider [kpId]="'sl1'" [defaultValue]="40" [name]="'volume'" data-testid="sl1">
@@ -3891,6 +3955,8 @@ export class App {
   protected readonly place = signal("")
   protected readonly named = signal("")
   protected readonly did = signal("none")
+  protected readonly cm2Lit = signal<string | null>("beta")
+  protected readonly cm2Ran = signal("none")
   protected readonly dated = signal("none")
   protected readonly stay = signal("none")
   // The two calendars' values, held by their caller: what it gives back must keep the days.

@@ -4311,7 +4311,7 @@ export const vocabulary = {
           "repeated": false
         },
         "group": {
-          "description": "Items under a heading. Hidden while none of them is shown.",
+          "description": "Items under a heading. Hidden while none of them is shown, unless it always renders.",
           "states": {},
           "exclusive": [],
           "variables": {},
@@ -4333,7 +4333,7 @@ export const vocabulary = {
           "repeated": false
         },
         "item": {
-          "description": "One command.",
+          "description": "One command. Hidden while it does not match what is typed, unless it always renders.",
           "states": {
             "highlighted": {
               "attribute": "data-highlighted",

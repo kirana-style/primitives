@@ -1546,6 +1546,60 @@
             </div>
           </kui-command>
           <output data-testid="cm1-output">none</output>
+          <kui-command kui-id="cm2" highlighted-value="beta">
+            <div kui-part="root" class="command" data-testid="cm2">
+              <input kui-part="input" aria-label="Action" data-testid="cm2-input" />
+              <div kui-part="list" class="palette" aria-label="Actions" data-testid="cm2-list">
+                <div kui-part="group" kui-id="cm2-main" data-testid="cm2-main">
+                  <div
+                    kui-part="item"
+                    kui-value="alpha"
+                    kui-id="cm2-alpha"
+                    class="item"
+                    data-testid="cm2-alpha"
+                  >
+                    Alpha
+                  </div>
+                  <div
+                    kui-part="item"
+                    kui-value="beta"
+                    kui-id="cm2-beta"
+                    class="item"
+                    data-testid="cm2-beta"
+                  >
+                    Beta
+                  </div>
+                  <div
+                    kui-part="item"
+                    kui-value="create"
+                    kui-id="cm2-create"
+                    kui-always-render
+                    class="item"
+                    data-testid="cm2-create"
+                  >
+                    Create
+                  </div>
+                </div>
+                <div kui-part="group" kui-id="cm2-more" kui-always-render data-testid="cm2-more">
+                  <div kui-part="group-heading" data-testid="cm2-more-heading">More</div>
+                  <div
+                    kui-part="item"
+                    kui-value="gamma"
+                    kui-id="cm2-gamma"
+                    class="item"
+                    data-testid="cm2-gamma"
+                  >
+                    Gamma
+                  </div>
+                </div>
+                <div kui-part="empty" data-testid="cm2-empty">Nothing found</div>
+              </div>
+            </div>
+          </kui-command>
+          <output data-testid="cm2-lit">beta</output>
+          <output data-testid="cm2-output">none</output>
+          <button type="button" data-testid="cm2-none">None</button>
+          <button type="button" data-testid="cm2-gamma-button">Gamma</button>
         </section>
         <section data-fixture="slider">
           <kui-slider kui-id="sl1" default-value="40" name="volume">

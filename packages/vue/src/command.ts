@@ -19,22 +19,30 @@ const GROUP: InjectionKey<CommandGroup> = Symbol("CommandGroup")
 
 const RootElement = partComponent("CommandRootElement", "div", () => scope.use().root)
 
-export type RootProps = Omit<CommandProps, "id" | "onInputValueChange" | "onSelect"> & {
+export type RootProps = Omit<
+  CommandProps,
+  "id" | "onInputValueChange" | "onSelect" | "onHighlightedValueChange"
+> & {
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"inputValue", string> & {
-  /** An item was chosen: its value. */
-  select: (value: string, details: ChangeDetails) => void
-}
+export type RootEmits = Changes<"inputValue", string> &
+  Changes<"highlightedValue", string | null> & {
+    /** An item was chosen: its value. Heard after the item's own `@select`. */
+    select: (value: string, details: ChangeDetails) => void
+  }
 
-/** `v-model:inputValue`; `@select` hears the item chosen. */
+const TEXT_OR_NULL = null as unknown as PropType<string | null>
+
+/** `v-model:inputValue`, `v-model:highlightedValue`; `@select` hears the item chosen. */
 const Root = defineComponent({
   name: "CommandRoot",
   inheritAttrs: false,
   props: {
     inputValue: String,
     defaultInputValue: String,
+    highlightedValue: { type: TEXT_OR_NULL, default: undefined as unknown },
+    defaultHighlightedValue: { type: TEXT_OR_NULL, default: undefined as unknown },
     filter: {
       type: null as unknown as PropType<CommandProps["filter"]>,
       default: undefined,
@@ -44,7 +52,13 @@ const Root = defineComponent({
     disabled: Boolean,
     id: String,
   },
-  emits: ["update:inputValue", "inputValueChange", "select"],
+  emits: [
+    "update:inputValue",
+    "inputValueChange",
+    "update:highlightedValue",
+    "highlightedValueChange",
+    "select",
+  ],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     scope.provide(
@@ -52,6 +66,8 @@ const Root = defineComponent({
         id: props.id ?? generated,
         inputValue: props.inputValue,
         defaultInputValue: props.defaultInputValue,
+        highlightedValue: props.highlightedValue as string | null | undefined,
+        defaultHighlightedValue: props.defaultHighlightedValue as string | null | undefined,
         filter: props.filter,
         loop: props.loop,
         autoHighlight: props.autoHighlight,
@@ -59,6 +75,10 @@ const Root = defineComponent({
         onInputValueChange(value: string, details: ChangeDetails) {
           emit("inputValueChange", value, details)
           if (!details.canceled) emit("update:inputValue", value)
+        },
+        onHighlightedValueChange(value: string | null, details: ChangeDetails) {
+          emit("highlightedValueChange", value, details)
+          if (!details.canceled) emit("update:highlightedValue", value)
         },
         onSelect: (value: string, details: ChangeDetails) => emit("select", value, details),
       }))
@@ -83,16 +103,19 @@ const Empty = defineComponent({
 
 export interface GroupProps extends PartComponentProps {
   id?: string | undefined
+  /** Stays while none of its items is shown for what is typed; they are still filtered. */
+  alwaysRender?: boolean | undefined
 }
 
 /** Items under a `<Command.GroupHeading>`. Hidden while none of them is shown. */
 const Group = defineComponent({
   name: "CommandGroup",
   inheritAttrs: false,
-  props: { id: String },
+  props: { id: String, alwaysRender: Boolean },
   setup(props, { attrs, slots }) {
     const generated = useId()
-    const group = scope.use().group(props.id ?? generated)
+    const options = toSignal(() => ({ alwaysRender: props.alwaysRender }))
+    const group = scope.use().group(props.id ?? generated, () => options.get().alwaysRender)
     provide(GROUP, group)
     const Element = partComponent("CommandGroupElement", "div", () => group.part)
     return () => h(Element, attrs, slots)
@@ -111,10 +134,15 @@ const GroupHeading = defineComponent({
   },
 }) as unknown as PartComponent<"div", State["groupHeading"], GroupHeadingProps>
 
-export interface ItemProps extends Omit<CommandItemOptions, "id">, PartComponentProps {
+export interface ItemProps extends Omit<CommandItemOptions, "id" | "onSelect">, PartComponentProps {
   /** What `@select` is told when this item is chosen; its `label`, or its text, when left out. */
   value?: string | undefined
   id?: string | undefined
+}
+
+export type ItemEmits = {
+  /** This item was chosen: told what the root's `@select` is told, before it. */
+  select: (value: string, details: ChangeDetails) => void
 }
 
 /** `label` is what is filtered, the item's text when left out; `keywords` are other words for it. */
@@ -126,21 +154,26 @@ const Item = defineComponent({
     disabled: optional(Boolean),
     label: String,
     keywords: Array as PropType<readonly string[]>,
+    alwaysRender: Boolean,
     id: String,
   },
-  setup(props, { attrs, slots }) {
+  emits: ["select"],
+  setup(props, { attrs, slots, emit }) {
     const generated = useId()
+    const onSelect = (value: string, details: ChangeDetails) => emit("select", value, details)
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,
       keywords: props.keywords,
+      alwaysRender: props.alwaysRender,
+      onSelect,
       id: props.id ?? generated,
     }))
     const part = scope.use().item(props.value, () => options.get(), inject(GROUP, undefined))
     const Element = partComponent("CommandItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },
-}) as unknown as PartComponent<"div", State["item"], ItemProps>
+}) as unknown as PartComponent<"div", State["item"], ItemProps, ItemEmits>
 
 export interface SeparatorProps extends PartComponentProps {
   /** Keeps the line while something is typed. */

@@ -1,4 +1,4 @@
-import type { StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import { createCommand } from "@kirana-ui/core/command"
 import type { CommandGroup, CommandProps, Command as Controller } from "@kirana-ui/core/command"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -38,6 +38,9 @@ function Root({
   defaultInputValue,
   onInputValueChange,
   onSelect,
+  highlightedValue,
+  defaultHighlightedValue,
+  onHighlightedValueChange,
   filter,
   loop,
   autoHighlight,
@@ -50,6 +53,9 @@ function Root({
     defaultInputValue,
     onInputValueChange,
     onSelect,
+    highlightedValue,
+    defaultHighlightedValue,
+    onHighlightedValueChange,
     filter,
     loop,
     autoHighlight,
@@ -79,14 +85,26 @@ function Empty(props: EmptyProps): ReactElement | null {
   return empty ? <PartElement of={controller.emptyPart} tag="div" {...props} /> : null
 }
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  {
+    id?: string
+    /** Stays while none of its items is shown for what is typed; they are still filtered. */
+    alwaysRender?: boolean
+  }
+>
 
 /** Items under a `<Command.GroupHeading>`. Hidden while none of them is shown. */
-function Group({ id, ...props }: GroupProps): ReactElement {
+function Group({ id, alwaysRender, ...props }: GroupProps): ReactElement {
   const controller = useCommand("Group")
   const generated = useId()
   const name = id ?? generated
-  const group = useMemo(() => controller.group(name), [controller, name])
+  const options = useOptions({ alwaysRender })
+  const group = useMemo(
+    () => controller.group(name, () => options.get().alwaysRender),
+    [controller, name, options]
+  )
   return (
     <GroupContext.Provider value={group}>{usePart(group.part, "div", props)}</GroupContext.Provider>
   )
@@ -111,15 +129,35 @@ export type ItemProps = PartComponentProps<
     label?: string
     /** Other words the item answers to. */
     keywords?: readonly string[]
+    /** Shown whatever is typed. It is not a match: the list is still empty while it alone is. */
+    alwaysRender?: boolean
+    /** This item was chosen: told what the root's `onSelect` is told, before it. */
+    onSelect?: (value: string, details: ChangeDetails) => void
     id?: string
   }
 >
 
-function Item({ value, disabled, label, keywords, id, ...props }: ItemProps): ReactElement {
+function Item({
+  value,
+  disabled,
+  label,
+  keywords,
+  alwaysRender,
+  onSelect,
+  id,
+  ...props
+}: ItemProps): ReactElement {
   const controller = useCommand("Item")
   const group = useContext(GroupContext)
   const generated = useId()
-  const options = useOptions({ disabled, label, keywords, id: id ?? generated })
+  const options = useOptions({
+    disabled,
+    label,
+    keywords,
+    alwaysRender,
+    onSelect,
+    id: id ?? generated,
+  })
   const part = useMemo(
     () => controller.item(value, () => options.get(), group),
     [controller, value, options, group]

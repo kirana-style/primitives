@@ -285,6 +285,7 @@ What the entries export beside the components, their parts' props types and the 
 - `ToastContent`, from `@kirana-ui/react` or `@kirana-ui/react/toast`: What a toast's title, description and action's label may be here: anything React draws.
 - `ToasterOptions`, from `@kirana-ui/react` or `@kirana-ui/react/toast`: What a toaster is made with.
 - `ControlOptions`, from `@kirana-ui/react/toolbar`: What a button or an input of the toolbar takes of its own.
+- `GroupOptions`, from `@kirana-ui/react/toolbar`: What a group of the toolbar takes of its own.
 - `ItemOptions`, from `@kirana-ui/react/toolbar`: What an item of the toolbar takes of its own.
 - `useRender({ render, defaultTagName = "div", props, state, ref, }: UseRenderOptions<State>)`, from `@kirana-ui/react/use-render`: Gives a plain element of one's own (a badge, a breadcrumb's link) the `render` prop a part takes, by a part's rule: `props` lie under the `render` element's own props, classes join, styles are merged property by property, both handlers of an event run (`props`' first), the `render` element's own children are drawn when it has any, and every ref gets the element.
 - `UseRenderOptions`, from `@kirana-ui/react/use-render`: What `useRender` takes.
@@ -4678,7 +4679,7 @@ Props of its root:
 
 - `orientation?: Orientation`: Whether the controls are laid out across (the default) or down: the arrows that move between them follow.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
-- `disabled?: boolean`: Disables every control of the toolbar.
+- `disabled?: boolean`: Disables every control of the toolbar: a button or an input as it is told to (focusable, by default), a toggle and a toggle group, and a link, which says `aria-disabled` and does nothing when pressed.
 
 Each part, and its own props:
 
@@ -4691,7 +4692,7 @@ Each part, and its own props:
     - `disabled?: boolean`: Disables this control.
     - `focusableWhenDisabled?: boolean`: Keeps it focusable while disabled, as Base UI's: the arrows still reach it, and a press does nothing. Default `true`; with `false` it is disabled the element's own way.
 - `<Toolbar.Group>` draws a `<div>`.
-    - `disabled?: boolean`: Disables this control.
+    - `disabled?: boolean`: Disables every control inside the group, as the root's `disabled` does.
 - `<Toolbar.Separator>` draws a `<div>`.
 
 Attributes and CSS variables, by part:
@@ -4702,19 +4703,20 @@ Attributes and CSS variables, by part:
 - button: A button of the toolbar.
     - `data-orientation="horizontal | vertical"`: Whether the toolbar is a row or a column.
     - `data-disabled`: Present when it is disabled.
-    - `data-focusable`: Present when it stays focusable while disabled: the arrows still reach it.
-- link: A link of the toolbar.
+    - `data-focusable`: Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it.
+- link: A link of the toolbar. A link cannot be disabled the element's way: while the toolbar or its group is disabled, it says `aria-disabled`, a press on it does nothing, and the arrows still reach it.
     - `data-orientation="horizontal | vertical"`: Whether the toolbar is a row or a column.
     - `data-disabled`: Present when it is disabled.
+    - `data-focusable`: Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it.
 - input: A text input of the toolbar. The arrows are its own until the caret is at an end.
     - `data-orientation="horizontal | vertical"`: Whether the toolbar is a row or a column.
     - `data-disabled`: Present when it is disabled.
-    - `data-focusable`: Present when it stays focusable while disabled: the arrows still reach it.
-- group: Items that belong together.
+    - `data-focusable`: Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it.
+- group: Items that belong together. Disabled, it disables every control inside it, as the toolbar's `disabled` does.
     - `data-orientation="horizontal | vertical"`: Whether the toolbar is a row or a column.
     - `data-disabled`: Present when it is disabled.
 - separator: A line between items, across the toolbar.
-    - `data-orientation="horizontal | vertical"`: Whether the toolbar is a row or a column.
+    - `data-orientation="horizontal | vertical"`: The way the line runs, across the toolbar: `vertical` in a row, `horizontal` in a column.
 
 ### Tooltip
 

@@ -1005,6 +1005,19 @@
               </kui-toggle>
             </div>
           </kui-toolbar>
+          <kui-toolbar>
+            <div kui-part="root" aria-label="Locked" class="bar" data-testid="tb2">
+              <button kui-part="button" data-testid="tb2-first">First</button>
+              <div kui-part="group" kui-disabled data-testid="tb2-set">
+                <button kui-part="button" data-testid="tb2-cut">Cut</button>
+                <a kui-part="link" href="#tb2-help" data-testid="tb2-help">Help</a>
+                <kui-toggle>
+                  <button kui-part="root" data-testid="tb2-mark">Mark</button>
+                </kui-toggle>
+              </div>
+              <button kui-part="button" data-testid="tb2-last">Last</button>
+            </div>
+          </kui-toolbar>
         </section>
         <section data-fixture="scroll-area">
           <kui-scroll-area>

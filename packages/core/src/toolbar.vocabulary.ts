@@ -15,7 +15,7 @@ const CONTROL = {
   ...ITEM,
   focusable: state(
     "data-focusable",
-    "Present when it stays focusable while disabled: the arrows still reach it."
+    "Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it."
   ),
 }
 
@@ -29,7 +29,13 @@ export const toolbarVocabulary = defineComponent({
     description: "A button of the toolbar.",
     states: CONTROL,
   },
-  link: { inside: "group", repeated: true, description: "A link of the toolbar.", states: ITEM },
+  link: {
+    inside: "group",
+    repeated: true,
+    description:
+      "A link of the toolbar. A link cannot be disabled the element's way: while the toolbar or its group is disabled, it says `aria-disabled`, a press on it does nothing, and the arrows still reach it.",
+    states: CONTROL,
+  },
   input: {
     inside: "group",
     repeated: true,
@@ -41,13 +47,20 @@ export const toolbarVocabulary = defineComponent({
     inside: "root",
     optional: true,
     repeated: true,
-    description: "Items that belong together.",
+    description:
+      "Items that belong together. Disabled, it disables every control inside it, as the toolbar's `disabled` does.",
     states: ITEM,
   },
   separator: {
     inside: "root",
     repeated: true,
     description: "A line between items, across the toolbar.",
-    states: { orientation: ITEM.orientation },
+    states: {
+      orientation: valued(
+        "data-orientation",
+        ["horizontal", "vertical"],
+        "The way the line runs, across the toolbar: `vertical` in a row, `horizontal` in a column."
+      ),
+    },
   },
 })

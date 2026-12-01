@@ -19,7 +19,10 @@ export type InputProps = PartAttributes<"input", StateFor<"toolbar", "input">, C
 export type GroupProps = PartAttributes<
   "div",
   StateFor<"toolbar", "group">,
-  { disabled?: boolean | undefined }
+  {
+    /** Disables every control inside it, as the root's `disabled` does. */
+    disabled?: boolean | undefined
+  }
 >
 
 export type SeparatorProps = PartAttributes<"div", StateFor<"toolbar", "separator">>

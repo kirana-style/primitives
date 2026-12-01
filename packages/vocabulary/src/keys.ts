@@ -4330,10 +4330,10 @@ export const Toolbar = {
     },
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
-    /** Present when it stays focusable while disabled: the arrows still reach it. */
+    /** Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it. */
     focusable: "[data-focusable]",
   },
-  /** A link of the toolbar. */
+  /** A link of the toolbar. A link cannot be disabled the element's way: while the toolbar or its group is disabled, it says `aria-disabled`, a press on it does nothing, and the arrows still reach it. */
   Link: {
     /** Whether the toolbar is a row or a column. */
     orientation: {
@@ -4342,6 +4342,8 @@ export const Toolbar = {
     },
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
+    /** Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it. */
+    focusable: "[data-focusable]",
   },
   /** A text input of the toolbar. The arrows are its own until the caret is at an end. */
   Input: {
@@ -4352,10 +4354,10 @@ export const Toolbar = {
     },
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
-    /** Present when it stays focusable while disabled: the arrows still reach it. */
+    /** Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it. */
     focusable: "[data-focusable]",
   },
-  /** Items that belong together. */
+  /** Items that belong together. Disabled, it disables every control inside it, as the toolbar's `disabled` does. */
   Group: {
     /** Whether the toolbar is a row or a column. */
     orientation: {
@@ -4367,7 +4369,7 @@ export const Toolbar = {
   },
   /** A line between items, across the toolbar. */
   Separator: {
-    /** Whether the toolbar is a row or a column. */
+    /** The way the line runs, across the toolbar: `vertical` in a row, `horizontal` in a column. */
     orientation: {
       horizontal: "[data-orientation=\"horizontal\"]",
       vertical: "[data-orientation=\"vertical\"]",

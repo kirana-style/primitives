@@ -3,6 +3,7 @@ import type { Orientation } from "@kirana-ui/core"
 import { createToolbar } from "@kirana-ui/core/toolbar"
 import type {
   Toolbar as Controller,
+  ToolbarGroup as GroupPart,
   ToolbarItemOptions,
   ToolbarProps,
 } from "@kirana-ui/core/toolbar"
@@ -66,11 +67,14 @@ export interface ButtonProps extends Omit<ToolbarItemOptions, "disabled">, PartC
   disabled?: boolean | "true" | "false" | undefined
 }
 export type InputProps = ButtonProps
-export type GroupProps = Omit<ButtonProps, "focusableWhenDisabled">
+export interface GroupProps extends PartComponentProps {
+  /** Disables every control inside the group, as the root's `disabled` does. */
+  disabled?: boolean | "true" | "false" | undefined
+}
 export type LinkProps = PartComponentProps
 export type SeparatorProps = PartComponentProps
 
-const item = <Item extends "button" | "input" | "group", Tag extends string>(
+const item = <Item extends "button" | "input" | "group", Tag extends string, Props = ButtonProps>(
   name: Item,
   label: string,
   tag: Tag
@@ -89,17 +93,19 @@ const item = <Item extends "button" | "input" | "group", Tag extends string>(
         focusableWhenDisabled: props.focusableWhenDisabled as boolean | undefined,
       }))
       const part = useToolbar()[name](() => defined(options.get()))
+      // The items inside a group take the toolbar as the group gives it: disabled while it is.
+      if (name === "group") provide(TOOLBAR, (part as GroupPart).toolbar)
       const Element = partComponent<string>(`Toolbar${label}Element`, tag, () => part)
       return () => h(Element, attrs, slots)
     },
-  }) as unknown as PartComponent<Tag, State[Item], ButtonProps>
+  }) as unknown as PartComponent<Tag, State[Item], Props>
 
 export const Toolbar = {
   Root,
   Button: item("button", "Button", "button"),
   Link: partComponent<"a", State["link"]>("ToolbarLink", "a", () => useToolbar().link()),
   Input: item("input", "Input", "input"),
-  Group: item("group", "Group", "div"),
+  Group: item<"group", "div", GroupProps>("group", "Group", "div"),
   Separator: partComponent<"div", State["separator"]>(
     "ToolbarSeparator",
     "div",

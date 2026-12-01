@@ -11965,7 +11965,7 @@ export const vocabulary = {
             },
             "focusable": {
               "attribute": "data-focusable",
-              "description": "Present when it stays focusable while disabled: the arrows still reach it.",
+              "description": "Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it.",
               "selector": "[data-focusable]"
             }
           },
@@ -11978,7 +11978,7 @@ export const vocabulary = {
           "repeated": true
         },
         "link": {
-          "description": "A link of the toolbar.",
+          "description": "A link of the toolbar. A link cannot be disabled the element's way: while the toolbar or its group is disabled, it says `aria-disabled`, a press on it does nothing, and the arrows still reach it.",
           "states": {
             "orientation": {
               "attribute": "data-orientation",
@@ -11992,6 +11992,11 @@ export const vocabulary = {
               "attribute": "data-disabled",
               "description": "Present when it is disabled.",
               "selector": "[data-disabled]"
+            },
+            "focusable": {
+              "attribute": "data-focusable",
+              "description": "Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it.",
+              "selector": "[data-focusable]"
             }
           },
           "exclusive": [],
@@ -12020,7 +12025,7 @@ export const vocabulary = {
             },
             "focusable": {
               "attribute": "data-focusable",
-              "description": "Present when it stays focusable while disabled: the arrows still reach it.",
+              "description": "Present when it would stay focusable were it disabled (`focusableWhenDisabled`, on by default; a link always), whether or not it is disabled now: the arrows still reach it.",
               "selector": "[data-focusable]"
             }
           },
@@ -12033,7 +12038,7 @@ export const vocabulary = {
           "repeated": true
         },
         "group": {
-          "description": "Items that belong together.",
+          "description": "Items that belong together. Disabled, it disables every control inside it, as the toolbar's `disabled` does.",
           "states": {
             "orientation": {
               "attribute": "data-orientation",
@@ -12062,7 +12067,7 @@ export const vocabulary = {
           "states": {
             "orientation": {
               "attribute": "data-orientation",
-              "description": "Whether the toolbar is a row or a column.",
+              "description": "The way the line runs, across the toolbar: `vertical` in a row, `horizontal` in a column.",
               "values": {
                 "horizontal": "[data-orientation=\"horizontal\"]",
                 "vertical": "[data-orientation=\"vertical\"]"

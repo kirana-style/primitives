@@ -11,6 +11,9 @@ export function provide(controller: Toolbar): Toolbar {
   return setContext(TOOLBAR, controller)
 }
 
+/** Gives the items inside a group the toolbar as the group gives it: disabled while it is. */
+export const provideWithin = (toolbar: Toolbar): Toolbar => setContext(TOOLBAR, toolbar)
+
 /** The toolbar a control is an item of, if it is in one. */
 export const useToolbarAround = (): Toolbar | undefined =>
   getContext<Toolbar | null | undefined>(TOOLBAR) ?? undefined

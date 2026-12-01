@@ -1,17 +1,21 @@
 import { defineComponent } from "./part.ts"
-import {
-  CHECKED,
-  CONTROL,
-  EITHER_CHECKED,
-  EITHER_VALID,
-  FIELD,
-  TRANSITION,
-  state,
-} from "./states.ts"
+import { CONTROL, EITHER_CHECKED, EITHER_VALID, FIELD, TRANSITION, state } from "./states.ts"
 
 const INDETERMINATE = state(
   "data-indeterminate",
   "Present when it is neither checked nor unchecked."
+)
+// While the box is indeterminate neither is written, whatever `checked` holds.
+const CHECKED = {
+  checked: state(
+    "data-checked",
+    "Present when it is checked and not indeterminate: absent while it is indeterminate, even when `checked` is true."
+  ),
+  unchecked: state("data-unchecked", "Present when it is not checked and not indeterminate."),
+}
+const PARENT = state(
+  "data-parent",
+  "Present on the checkbox that stands for every box of its group."
 )
 
 // The component's parts as data, apart from its controller: a page that uses the component does
@@ -23,10 +27,7 @@ export const checkboxVocabulary = defineComponent({
       ...CHECKED,
       indeterminate: INDETERMINATE,
       ...CONTROL,
-      parent: state(
-        "data-parent",
-        "Present on the checkbox that stands for every box of its group."
-      ),
+      parent: PARENT,
       ...FIELD,
     },
     exclusive: [...EITHER_CHECKED, ...EITHER_VALID],
@@ -39,6 +40,7 @@ export const checkboxVocabulary = defineComponent({
       ...CHECKED,
       indeterminate: INDETERMINATE,
       ...CONTROL,
+      parent: PARENT,
       ...FIELD,
       startingStyle: TRANSITION.startingStyle,
       endingStyle: TRANSITION.endingStyle,

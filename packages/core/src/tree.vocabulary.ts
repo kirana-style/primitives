@@ -30,7 +30,7 @@ export const treeVocabulary = defineComponent({
     inside: ["root", "group"],
     repeated: true,
     description:
-      "One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others; its depth, and its place among its siblings, are read from the page.",
+      "One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others. Its depth is known from how the parts are nested (the custom elements read it from the page), and its place among its siblings is read from the page.",
     states: NODE,
     exclusive: [["open", "closed"]],
   },

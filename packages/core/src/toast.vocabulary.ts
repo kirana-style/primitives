@@ -15,7 +15,8 @@ export const toastVocabulary = defineComponent({
     variables: { "--toast-frontmost-height": "The height of the newest toast." },
   },
   list: {
-    description: "The toasts in the page: each is given to draw its root. It draws no element.",
+    description:
+      "The toasts its viewport draws: every one while it is the toaster's only viewport; else those placed in it, and in the one that takes the rest, those no viewport claims. Each is given to draw its root. It draws no element.",
     inside: "viewport",
   },
   root: {

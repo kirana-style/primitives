@@ -42,7 +42,7 @@ export type FieldProps = PartAttributes<
   }
 >
 
-/** Empties the value, and gives focus to the field. Disabled while there is none. */
+/** Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only. */
 export type ClearProps = PartAttributes<"button", StateFor<"datePicker", "clear">>
 
 /** Makes the value the one it is given: pressed while it is. */

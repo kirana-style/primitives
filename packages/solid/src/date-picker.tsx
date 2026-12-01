@@ -167,7 +167,7 @@ export const DatePicker = {
   Weeks: Calendar.Weeks,
   Cell: Calendar.Cell,
   Day: Calendar.Day,
-  /** Empties the value, and gives focus to the field. Disabled while there is none. */
+  /** Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only. */
   Clear: (props: ClearProps) => <Part of={useDatePicker().clear} tag="button" {...props} />,
   Preset,
 }

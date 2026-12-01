@@ -38,6 +38,7 @@ export const tabsVocabulary = defineComponent({
   },
   indicator: {
     inside: "list",
+    optional: true,
     description: "A mark for the active tab: it carries that tab's position and size.",
     states: { orientation: ORIENTATION, activationDirection: DIRECTION },
     variables: {

@@ -10,10 +10,17 @@ export const listboxVocabulary = defineComponent({
     description: "The list. It is one stop for Tab.",
     states: { disabled: DISABLED },
   },
+  group: {
+    inside: "root",
+    optional: true,
+    repeated: true,
+    description: "Items that belong together, named by their label.",
+  },
+  groupLabel: { inside: "group", description: "The name of a group, before its items." },
   item: {
     inside: "group",
     repeated: true,
-    description: "One choice in the list.",
+    description: "One choice in the list: in a group, or straight in the root.",
     states: {
       selected: SELECTED,
       highlighted: state("data-highlighted", "Present on the item the keyboard is on."),
@@ -25,11 +32,4 @@ export const listboxVocabulary = defineComponent({
     description: "A mark an item shows while it is chosen.",
     states: { selected: SELECTED },
   },
-  group: {
-    inside: "root",
-    optional: true,
-    repeated: true,
-    description: "Items that belong together, named by their label.",
-  },
-  groupLabel: { inside: "group", description: "The name of a group." },
 })

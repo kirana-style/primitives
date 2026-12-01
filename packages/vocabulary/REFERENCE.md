@@ -191,6 +191,8 @@ The picture. In the page once it has loaded; with `keepMounted` (on Angular, the
 | --- | --- |
 | `data-loading` | Present while the picture loads, on an image kept in the page. |
 | `data-error` | Present when the picture cannot load, on an image kept in the page. |
+| `data-starting-style` | Present for the first style of its entrance, once the picture has loaded: what it animates in from. On an image kept in the page too. |
+| `data-ending-style` | Present through its exit, when its picture goes: what it animates out to. It leaves the page when the motion ends. Not on an image kept in the page, which stays. |
 
 ### Avatar.Fallback
 
@@ -219,8 +221,8 @@ The box. It holds a hidden native checkbox, which a form and a label reach.
 
 | Attribute | When |
 | --- | --- |
-| `data-checked` | Present when it is checked. |
-| `data-unchecked` | Present when it is not checked. |
+| `data-checked` | Present when it is checked and not indeterminate: absent while it is indeterminate, even when `checked` is true. |
+| `data-unchecked` | Present when it is not checked and not indeterminate. |
 | `data-indeterminate` | Present when it is neither checked nor unchecked. |
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when it can be read but not changed. |
@@ -239,12 +241,13 @@ The mark. In the page while the box is checked or indeterminate. `data-indetermi
 
 | Attribute | When |
 | --- | --- |
-| `data-checked` | Present when it is checked. |
-| `data-unchecked` | Present when it is not checked. |
+| `data-checked` | Present when it is checked and not indeterminate: absent while it is indeterminate, even when `checked` is true. |
+| `data-unchecked` | Present when it is not checked and not indeterminate. |
 | `data-indeterminate` | Present when it is neither checked nor unchecked. |
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs it. |
+| `data-parent` | Present on the checkbox that stands for every box of its group. |
 | `data-touched` | Inside a Field: present once focus has left the control. |
 | `data-dirty` | Inside a Field: present while the value is not the one it started with. |
 | `data-filled` | Inside a Field: present while the control has a value. |
@@ -263,6 +266,12 @@ The group: `role="group"`, with its `id`. Name it with `aria-label`, or `aria-la
 | Attribute | When |
 | --- | --- |
 | `data-disabled` | Present when it is disabled. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ## Collapsible
 
@@ -426,6 +435,8 @@ Places the list against the input: against the chips' box when the input is in o
 | `data-side` (top, right, bottom, left, inline-start, inline-end) | The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. |
 | `data-align` (start, center, end) | How it is aligned with the anchor. |
 | `data-presentation` (popup, sheet) | How the list opened: placed against its trigger, or as a sheet from the bottom edge. |
+| `data-swiping` | Present while the sheet is dragged. |
+| `data-swipe-dismiss` | Present once a drag has closed it. |
 | `data-anchor-hidden` | Present while the anchor is out of view: scrolled away, or clipped by a box around it. |
 | `data-empty` | Present when no item is shown for what was typed. |
 
@@ -498,7 +509,12 @@ A line between groups.
 
 ### Combobox.ItemIndicator
 
-A mark an item shows while it is the chosen one.
+A mark an item shows while it is the chosen one: in the page then, and through its exit.
+
+| Attribute | When |
+| --- | --- |
+| `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
+| `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 
 ### Combobox.Empty
 
@@ -510,7 +526,7 @@ Says how the list stands ("3 results", "Loading") to software that reads the pag
 
 ### Combobox.Clear
 
-A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit; `keepMounted` keeps it there.
+A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit.
 
 | Attribute | When |
 | --- | --- |
@@ -615,7 +631,7 @@ The menu itself: the list of items.
 | `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 | `data-side` (top, right, bottom, left, inline-start, inline-end) | The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. |
 | `data-align` (start, center, end) | How it is aligned with the anchor. |
-| `data-instant` (click, dismiss, group) | Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` when focus or the pointer went from one menu of a bar to another. |
+| `data-instant` (click, dismiss, group) | Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` in a menubar, when it opened or closed as one of the bar's: focus or the pointer went from one of its menus to another, an arrow key moved across or closed it, or Tab left it. |
 
 ### ContextMenu.Arrow
 
@@ -678,6 +694,9 @@ A mark a checkbox item shows while it is checked.
 | --- | --- |
 | `data-checked` | Present when it is checked. |
 | `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when its item is disabled. |
+| `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
+| `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 
 ### ContextMenu.RadioGroup
 
@@ -706,6 +725,9 @@ A mark a radio item shows while it is the chosen one.
 | --- | --- |
 | `data-checked` | Present when it is checked. |
 | `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when its item is disabled. |
+| `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
+| `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 
 ### ContextMenu.SubmenuRoot
 
@@ -1005,9 +1027,9 @@ An element that points at the trigger, placed along the popup's edge.
 ```
 Root
   Group (optional, repeated)
+    GroupLabel
     Item (repeated)
       ItemIndicator
-    GroupLabel
 ```
 
 ### Listbox.Root
@@ -1018,9 +1040,17 @@ The list. It is one stop for Tab.
 | --- | --- |
 | `data-disabled` | Present when it is disabled. |
 
+### Listbox.Group
+
+Items that belong together, named by their label.
+
+### Listbox.GroupLabel
+
+The name of a group, before its items.
+
 ### Listbox.Item
 
-One choice in the list.
+One choice in the list: in a group, or straight in the root.
 
 | Attribute | When |
 | --- | --- |
@@ -1035,14 +1065,6 @@ A mark an item shows while it is chosen.
 | Attribute | When |
 | --- | --- |
 | `data-selected` | Present on a chosen item. |
-
-### Listbox.Group
-
-Items that belong together, named by their label.
-
-### Listbox.GroupLabel
-
-The name of a group.
 
 ## Menu
 
@@ -1120,7 +1142,7 @@ The menu itself: the list of items.
 | `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 | `data-side` (top, right, bottom, left, inline-start, inline-end) | The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. |
 | `data-align` (start, center, end) | How it is aligned with the anchor. |
-| `data-instant` (click, dismiss, group) | Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` when focus or the pointer went from one menu of a bar to another. |
+| `data-instant` (click, dismiss, group) | Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` in a menubar, when it opened or closed as one of the bar's: focus or the pointer went from one of its menus to another, an arrow key moved across or closed it, or Tab left it. |
 
 ### Menu.Arrow
 
@@ -1183,6 +1205,9 @@ A mark a checkbox item shows while it is checked.
 | --- | --- |
 | `data-checked` | Present when it is checked. |
 | `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when its item is disabled. |
+| `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
+| `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 
 ### Menu.RadioGroup
 
@@ -1211,6 +1236,9 @@ A mark a radio item shows while it is the chosen one.
 | --- | --- |
 | `data-checked` | Present when it is checked. |
 | `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when its item is disabled. |
+| `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
+| `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 
 ### Menu.SubmenuRoot
 
@@ -1552,17 +1580,17 @@ A text input. Inside a field it is the field's control.
 
 ### Label.Label
 
-A control's name. Inside a field it is the field's label, with its states.
+A control's name. Inside a field it is the field's label, with its states; outside one it writes no state.
 
 | Attribute | When |
 | --- | --- |
-| `data-disabled` | Present when it is disabled. |
-| `data-touched` | Present once focus has left the control. |
-| `data-dirty` | Present while the value is not the one it started with. |
-| `data-filled` | Present while the control has a value. |
-| `data-focused` | Present while the control has focus. |
-| `data-valid` | Present once the value has been checked and found right. |
-| `data-invalid` | Present while the value is wrong. |
+| `data-disabled` | Inside a Field: present when the field is disabled. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ## Command
 
@@ -1842,6 +1870,8 @@ Places the list against the input: against the chips' box when the input is in o
 | `data-side` (top, right, bottom, left, inline-start, inline-end) | The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. |
 | `data-align` (start, center, end) | How it is aligned with the anchor. |
 | `data-presentation` (popup, sheet) | How the list opened: placed against its trigger, or as a sheet from the bottom edge. |
+| `data-swiping` | Present while the sheet is dragged. |
+| `data-swipe-dismiss` | Present once a drag has closed it. |
 | `data-anchor-hidden` | Present while the anchor is out of view: scrolled away, or clipped by a box around it. |
 | `data-empty` | Present when no item is shown for what was typed. |
 
@@ -1896,7 +1926,6 @@ One suggestion: chosen, its text is written into the input.
 
 | Attribute | When |
 | --- | --- |
-| `data-selected` | Present on the chosen item. |
 | `data-highlighted` | Present on the item the pointer or the keyboard is on. |
 | `data-disabled` | Present when it is disabled. |
 
@@ -1922,7 +1951,7 @@ Says how the list stands ("3 results", "Loading") to software that reads the pag
 
 ### Autocomplete.Clear
 
-A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit; `keepMounted` keeps it there.
+A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit.
 
 | Attribute | When |
 | --- | --- |
@@ -2002,6 +2031,12 @@ The items, as one choice: a radio group. It holds the hidden input a form reads.
 | `data-readonly` | Present when it is shown and cannot be changed. |
 | `data-required` | Present when a value is needed. |
 | `data-hovering` | Present while a pointer is over an item. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### Rating.Items
 
@@ -2014,11 +2049,16 @@ One item (a star): pressed, the value is its place, or half of it.
 | Attribute | When |
 | --- | --- |
 | `data-checked` | Present on the item that holds the value. |
-| `data-filled` | Present on every item up to the value drawn: the one a pointer is over, or the one held. |
+| `data-filled` | Present on every item up to the value drawn: the one a pointer is over, or the one held. Inside a Field it says this too, not whether the field has a value. |
 | `data-half` | Present on the item the value drawn fills by half, which has `data-filled` too. No variable says how much is filled: a design draws the half, an element of its own in the item (a filled star over an empty one) clipped to its first half: `[data-half] .star-fill { clip-path: inset(0 50% 0 0) }`, `inset(0 0 0 50%)` where the text runs right to left. |
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when it is shown and cannot be changed. |
 | `data-required` | Present when a value is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ## Steps
 
@@ -2256,7 +2296,7 @@ Root
 
 ### PasswordInput.Root
 
-A password that can be shown while it is typed.
+A password that can be shown while it is typed. It is hidden again as its form is submitted or reset (`details.reason` `form-submit` or `form-reset`).
 
 | Attribute | When |
 | --- | --- |
@@ -2319,7 +2359,12 @@ Several short texts held as tags, and the input a new one is typed in. It holds 
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when the tags are shown and cannot be changed. |
 | `data-required` | Present when a tag is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
 | `data-focused` | Present while focus is on a tag or in the input. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-empty` | Present while it holds no tag. |
 
 ### TagsInput.List
@@ -2331,6 +2376,12 @@ What holds the tags: a list.
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when the tags are shown and cannot be changed. |
 | `data-required` | Present when a tag is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### TagsInput.Items
 
@@ -2345,6 +2396,12 @@ A tag: reached with the arrows, taken away with Backspace or Delete.
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when the tags are shown and cannot be changed. |
 | `data-required` | Present when a tag is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-editing` | Present while the tag is edited. |
 
 ### TagsInput.ItemText
@@ -2356,6 +2413,12 @@ A tag's text: hidden while the tag is edited.
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when the tags are shown and cannot be changed. |
 | `data-required` | Present when a tag is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### TagsInput.ItemInput
 
@@ -2366,6 +2429,12 @@ Where a tag is edited in place: hidden unless it is being edited.
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when the tags are shown and cannot be changed. |
 | `data-required` | Present when a tag is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### TagsInput.ItemRemove
 
@@ -2376,6 +2445,12 @@ A tag's button that takes it away.
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when the tags are shown and cannot be changed. |
 | `data-required` | Present when a tag is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### TagsInput.Input
 
@@ -2386,6 +2461,12 @@ Where a new tag is typed. In a `Field` it is what the field's label names; an `i
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when the tags are shown and cannot be changed. |
 | `data-required` | Present when a tag is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### TagsInput.Clear
 
@@ -2396,6 +2477,12 @@ Takes every tag away: hidden while there is none.
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when the tags are shown and cannot be changed. |
 | `data-required` | Present when a tag is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ## FileUpload
 
@@ -2422,6 +2509,12 @@ Files chosen to be sent. It holds the hidden file input, as its last child, and 
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-empty` | Present while it holds no file. |
 
 ### FileUpload.Dropzone
@@ -2433,6 +2526,12 @@ Where files are dropped; a pointer's press on it opens the file picker. A group 
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### FileUpload.Trigger
 
@@ -2443,6 +2542,12 @@ The button that opens the file picker: the control, which works with no dropzone
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### FileUpload.List
 
@@ -2453,6 +2558,12 @@ What holds the files: a list.
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### FileUpload.Items
 
@@ -2467,6 +2578,12 @@ A file.
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### FileUpload.ItemName
 
@@ -2477,6 +2594,12 @@ A file's name.
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### FileUpload.ItemSize
 
@@ -2487,6 +2610,12 @@ A file's size, as people read one.
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### FileUpload.ItemRemove
 
@@ -2497,6 +2626,12 @@ A file's button that takes it away.
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### FileUpload.Clear
 
@@ -2507,6 +2642,12 @@ Takes every file away: hidden while there is none.
 | `data-disabled` | Present when it is disabled. |
 | `data-dragging` | Present while files are dragged over the dropzone. |
 | `data-required` | Present when a file is needed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ## TimeField
 
@@ -2574,7 +2715,7 @@ The tree. Its nodes are one stop for Tab.
 
 ### Tree.Item
 
-One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others; its depth, and its place among its siblings, are read from the page.
+One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others. Its depth is known from how the parts are nested (the custom elements read it from the page), and its place among its siblings is read from the page.
 
 | Attribute | When |
 | --- | --- |
@@ -2656,6 +2797,12 @@ Groups the picker's parts. It holds the hidden input a form reads, and the colou
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds a thumb of the picker. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-format` (hex, rgb, hsl) | How the value is written. |
 
 | Variable | Holds |
@@ -2672,6 +2819,12 @@ The two-dimensional field a pointer presses and drags on: saturation across, the
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds this part's thumb. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 | Variable | Holds |
 | --- | --- |
@@ -2687,6 +2840,12 @@ What is dragged in the area, and what the arrows move: a slider in two dimension
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds this part's thumb. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 | Variable | Holds |
 | --- | --- |
@@ -2704,6 +2863,12 @@ What a pointer presses and drags on to move the hue or the alpha. It holds the t
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds this part's thumb. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-channel` (hue, alpha) | The channel the slider moves. |
 | `data-orientation` (horizontal, vertical) | The way the track runs. |
 
@@ -2717,6 +2882,12 @@ The channel's whole range: what a design paints the hues or the alpha on. Both r
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds this part's thumb. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-channel` (hue, alpha) | The channel the slider moves. |
 | `data-orientation` (horizontal, vertical) | The way the track runs. |
 
@@ -2735,6 +2906,12 @@ What is dragged, and what the keyboard moves: a slider to assistive technology, 
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds this part's thumb. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-channel` (hue, alpha) | The channel the slider moves. |
 | `data-orientation` (horizontal, vertical) | The way the track runs. |
 
@@ -2752,6 +2929,12 @@ A text input for one channel (`hex`, `red`, `green`, `blue`, `hue`, `saturation`
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds a thumb of the picker. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-channel` (hex, red, green, blue, hue, saturation, lightness, alpha) | The channel the input is typed in. |
 
 ### ColorPicker.Swatch
@@ -2764,6 +2947,12 @@ Shows the current colour.
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds a thumb of the picker. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 | Variable | Holds |
 | --- | --- |
@@ -2779,6 +2968,12 @@ A preset colour, given as `value`: pressed, the colour is this one.
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds a thumb of the picker. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-selected` | Present while the colour is this one. |
 
 | Variable | Holds |
@@ -2795,6 +2990,12 @@ Picks a colour from the screen with the browser's eye dropper. Hidden where the 
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds a thumb of the picker. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 
 ### ColorPicker.ValueText
 
@@ -2806,6 +3007,12 @@ The colour, written in its format.
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds a thumb of the picker. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-format` (hex, rgb, hsl) | How the value is written. |
 
 ### ColorPicker.FormatTrigger
@@ -2818,6 +3025,12 @@ Goes to the next format: hex, then rgb, then hsl.
 | `data-readonly` | Present when it can be read but not changed. |
 | `data-required` | Present when the form needs a colour. |
 | `data-dragging` | Present while a pointer holds a thumb of the picker. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-format` (hex, rgb, hsl) | How the value is written. |
 
 ## Tour
@@ -3132,7 +3345,7 @@ The button for a day.
 
 ### DatePicker.Clear
 
-Empties the value, and gives focus to the field. Disabled while there is none.
+Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only.
 
 | Attribute | When |
 | --- | --- |
@@ -3293,7 +3506,7 @@ The layer over the page behind the dialog.
 | `--drawer-swipe-movement-x` | How far it has been dragged across. |
 | `--drawer-swipe-movement-y` | How far it has been dragged up or down. |
 | `--drawer-swipe-progress` | How far it has been dragged, of its own size: 0 to 1. |
-| `--drawer-snap-point-offset` | How far from whole it rests, towards the edge it closes at: 0px at its largest snap point. |
+| `--drawer-snap-point-offset` | How far from whole it rests, towards the edge it closes at: the share it hides times its length, so 0px only while it rests whole (at a snap point of 1, or with none given). |
 | `--drawer-swipe-strength` | Always 1: the backdrop takes the design's own time to leave, however the drawer was thrown. |
 | `--drawer-height` | While the drawer is dragged: the height of the drawer in front. |
 
@@ -3312,7 +3525,7 @@ The drawer. A design moves it by what it says of the drag, and gives it `touch-a
 | `data-swiping` | Present while the drawer is dragged. |
 | `data-swipe-direction` (up, down, left, right) | The way it is dragged to close it. |
 | `data-swipe-dismiss` | Present once a drag has closed it. |
-| `data-expanded` | Present while it rests whole, of several snap points. |
+| `data-expanded` | Present while it rests whole, at a snap point of 1, when it is given snap points. |
 | `data-nested-drawer-open` | Present while another drawer is open over it. |
 | `data-nested-drawer-swiping` | Present while a drawer over it is dragged. |
 
@@ -3322,7 +3535,7 @@ The drawer. A design moves it by what it says of the drag, and gives it `touch-a
 | `--drawer-swipe-movement-x` | How far it has been dragged across. |
 | `--drawer-swipe-movement-y` | How far it has been dragged up or down. |
 | `--drawer-swipe-progress` | How far it has been dragged, of its own size: 0 to 1. |
-| `--drawer-snap-point-offset` | How far from whole it rests, towards the edge it closes at: 0px at its largest snap point. |
+| `--drawer-snap-point-offset` | How far from whole it rests, towards the edge it closes at: the share it hides times its length, so 0px only while it rests whole (at a snap point of 1, or with none given). |
 | `--drawer-height` | Its height. |
 | `--nested-drawers` | How many drawers are open over it. |
 | `--drawer-frontmost-height` | The height of the drawer in front of every other, while this one is open. |
@@ -3513,7 +3726,7 @@ Where the toasts are drawn: a region that is always in the page.
 
 ### Toast.List
 
-The toasts in the page: each is given to draw its root. It draws no element.
+The toasts its viewport draws: every one while it is the toaster's only viewport; else those placed in it, and in the one that takes the rest, those no viewport claims. Each is given to draw its root. It draws no element.
 
 ### Toast.Root
 
@@ -4041,6 +4254,8 @@ Places the list against the trigger. It carries the geometry. As a sheet it is n
 | `data-side` (top, right, bottom, left, inline-start, inline-end, none) | The side of the trigger it is on, after any flip; `none` when it lies over the trigger. |
 | `data-align` (start, center, end) | How it is aligned with the anchor. |
 | `data-presentation` (popup, sheet) | How the list opened: placed against its trigger, or as a sheet from the bottom edge. |
+| `data-swiping` | Present while the sheet is dragged. |
+| `data-swipe-dismiss` | Present once a drag has closed it. |
 | `data-anchor-hidden` | Present while the anchor is out of view: scrolled away, or clipped by a box around it. |
 
 | Variable | Holds |
@@ -4130,7 +4345,12 @@ The item's name: what the trigger shows once it is chosen.
 
 ### Select.ItemIndicator
 
-A mark an item shows while it is chosen.
+A mark an item shows while it is chosen: in the page then, and through its exit.
+
+| Attribute | When |
+| --- | --- |
+| `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
+| `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 
 ## Separator
 
@@ -4314,7 +4534,7 @@ The knob that moves along the track.
 Root
   List
     Tab (repeated)
-    Indicator
+    Indicator (optional)
   Panel (repeated)
 ```
 

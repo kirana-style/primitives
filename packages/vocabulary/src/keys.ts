@@ -178,6 +178,10 @@ export const Avatar = {
     loading: "[data-loading]",
     /** Present when the picture cannot load, on an image kept in the page. */
     error: "[data-error]",
+    /** Present for the first style of its entrance, once the picture has loaded: what it animates in from. On an image kept in the page too. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit, when its picture goes: what it animates out to. It leaves the page when the motion ends. Not on an image kept in the page, which stays. */
+    endingStyle: "[data-ending-style]",
   },
   /** What shows until the picture has loaded, or when it cannot; after its `delay`, when it has one. */
   Fallback: {
@@ -195,9 +199,9 @@ export const Button = {
 export const Checkbox = {
   /** The box. It holds a hidden native checkbox, which a form and a label reach. */
   Root: {
-    /** Present when it is checked. */
+    /** Present when it is checked and not indeterminate: absent while it is indeterminate, even when `checked` is true. */
     checked: "[data-checked]",
-    /** Present when it is not checked. */
+    /** Present when it is not checked and not indeterminate. */
     unchecked: "[data-unchecked]",
     /** Present when it is neither checked nor unchecked. */
     indeterminate: "[data-indeterminate]",
@@ -224,9 +228,9 @@ export const Checkbox = {
   },
   /** The mark. In the page while the box is checked or indeterminate. `data-indeterminate` and `data-checked` say which mark to draw, a dash or a tick: in CSS (`[data-indeterminate]`), or from the part's state. Through its exit the box is already unchecked, and both are absent. */
   Indicator: {
-    /** Present when it is checked. */
+    /** Present when it is checked and not indeterminate: absent while it is indeterminate, even when `checked` is true. */
     checked: "[data-checked]",
-    /** Present when it is not checked. */
+    /** Present when it is not checked and not indeterminate. */
     unchecked: "[data-unchecked]",
     /** Present when it is neither checked nor unchecked. */
     indeterminate: "[data-indeterminate]",
@@ -236,6 +240,8 @@ export const Checkbox = {
     readonly: "[data-readonly]",
     /** Present when the form needs it. */
     required: "[data-required]",
+    /** Present on the checkbox that stands for every box of its group. */
+    parent: "[data-parent]",
     /** Inside a Field: present once focus has left the control. */
     touched: "[data-touched]",
     /** Inside a Field: present while the value is not the one it started with. */
@@ -260,6 +266,18 @@ export const CheckboxGroup = {
   Root: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
 } as const
 
@@ -427,6 +445,10 @@ export const Combobox = {
       popup: "[data-presentation=\"popup\"]",
       sheet: "[data-presentation=\"sheet\"]",
     },
+    /** Present while the sheet is dragged. */
+    swiping: "[data-swiping]",
+    /** Present once a drag has closed it. */
+    swipeDismiss: "[data-swipe-dismiss]",
     /** Present while the anchor is out of view: scrolled away, or clipped by a box around it. */
     anchorHidden: "[data-anchor-hidden]",
     /** Present when no item is shown for what was typed. */
@@ -497,8 +519,12 @@ export const Combobox = {
   /** A line between groups. */
   Separator: {
   },
-  /** A mark an item shows while it is the chosen one. */
+  /** A mark an item shows while it is the chosen one: in the page then, and through its exit. */
   ItemIndicator: {
+    /** Present for the first style of its entrance: what it animates in from. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
+    endingStyle: "[data-ending-style]",
   },
   /** What is shown when no item is. */
   Empty: {
@@ -506,7 +532,7 @@ export const Combobox = {
   /** Says how the list stands ("3 results", "Loading") to software that reads the page, as its text changes. It stays in the page while its text changes: inside the popup, or beside the input. */
   Status: {
   },
-  /** A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit; `keepMounted` keeps it there. */
+  /** A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit. */
   Clear: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -597,7 +623,7 @@ export const ContextMenu = {
       center: "[data-align=\"center\"]",
       end: "[data-align=\"end\"]",
     },
-    /** Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` when focus or the pointer went from one menu of a bar to another. */
+    /** Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` in a menubar, when it opened or closed as one of the bar's: focus or the pointer went from one of its menus to another, an arrow key moved across or closed it, or Tab left it. */
     instant: {
       click: "[data-instant=\"click\"]",
       dismiss: "[data-instant=\"dismiss\"]",
@@ -668,6 +694,12 @@ export const ContextMenu = {
     checked: "[data-checked]",
     /** Present when it is not checked. */
     unchecked: "[data-unchecked]",
+    /** Present when its item is disabled. */
+    disabled: "[data-disabled]",
+    /** Present for the first style of its entrance: what it animates in from. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
+    endingStyle: "[data-ending-style]",
   },
   /** Radio items of which one is chosen. */
   RadioGroup: {
@@ -691,6 +723,12 @@ export const ContextMenu = {
     checked: "[data-checked]",
     /** Present when it is not checked. */
     unchecked: "[data-unchecked]",
+    /** Present when its item is disabled. */
+    disabled: "[data-disabled]",
+    /** Present for the first style of its entrance: what it animates in from. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
+    endingStyle: "[data-ending-style]",
   },
   /** A submenu: it holds the item that opens it and a portal, positioner and popup of its own. It draws no element. */
   SubmenuRoot: {
@@ -988,7 +1026,13 @@ export const Listbox = {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
   },
-  /** One choice in the list. */
+  /** Items that belong together, named by their label. */
+  Group: {
+  },
+  /** The name of a group, before its items. */
+  GroupLabel: {
+  },
+  /** One choice in the list: in a group, or straight in the root. */
   Item: {
     /** Present on a chosen item. */
     selected: "[data-selected]",
@@ -1001,12 +1045,6 @@ export const Listbox = {
   ItemIndicator: {
     /** Present on a chosen item. */
     selected: "[data-selected]",
-  },
-  /** Items that belong together, named by their label. */
-  Group: {
-  },
-  /** The name of a group. */
-  GroupLabel: {
   },
 } as const
 
@@ -1075,7 +1113,7 @@ export const Menu = {
       center: "[data-align=\"center\"]",
       end: "[data-align=\"end\"]",
     },
-    /** Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` when focus or the pointer went from one menu of a bar to another. */
+    /** Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` in a menubar, when it opened or closed as one of the bar's: focus or the pointer went from one of its menus to another, an arrow key moved across or closed it, or Tab left it. */
     instant: {
       click: "[data-instant=\"click\"]",
       dismiss: "[data-instant=\"dismiss\"]",
@@ -1146,6 +1184,12 @@ export const Menu = {
     checked: "[data-checked]",
     /** Present when it is not checked. */
     unchecked: "[data-unchecked]",
+    /** Present when its item is disabled. */
+    disabled: "[data-disabled]",
+    /** Present for the first style of its entrance: what it animates in from. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
+    endingStyle: "[data-ending-style]",
   },
   /** Radio items of which one is chosen. */
   RadioGroup: {
@@ -1169,6 +1213,12 @@ export const Menu = {
     checked: "[data-checked]",
     /** Present when it is not checked. */
     unchecked: "[data-unchecked]",
+    /** Present when its item is disabled. */
+    disabled: "[data-disabled]",
+    /** Present for the first style of its entrance: what it animates in from. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
+    endingStyle: "[data-ending-style]",
   },
   /** A submenu: it holds the item that opens it and a portal, positioner and popup of its own. It draws no element. */
   SubmenuRoot: {
@@ -1502,21 +1552,21 @@ export const Input = {
 } as const
 
 export const Label = {
-  /** A control's name. Inside a field it is the field's label, with its states. */
+  /** A control's name. Inside a field it is the field's label, with its states; outside one it writes no state. */
   Label: {
-    /** Present when it is disabled. */
+    /** Inside a Field: present when the field is disabled. */
     disabled: "[data-disabled]",
-    /** Present once focus has left the control. */
+    /** Inside a Field: present once focus has left the control. */
     touched: "[data-touched]",
-    /** Present while the value is not the one it started with. */
+    /** Inside a Field: present while the value is not the one it started with. */
     dirty: "[data-dirty]",
-    /** Present while the control has a value. */
+    /** Inside a Field: present while the control has a value. */
     filled: "[data-filled]",
-    /** Present while the control has focus. */
+    /** Inside a Field: present while the control has focus. */
     focused: "[data-focused]",
-    /** Present once the value has been checked and found right. */
+    /** Inside a Field: present once the value has been checked and found right. */
     valid: "[data-valid]",
-    /** Present while the value is wrong. */
+    /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
 } as const
@@ -1829,6 +1879,10 @@ export const Autocomplete = {
       popup: "[data-presentation=\"popup\"]",
       sheet: "[data-presentation=\"sheet\"]",
     },
+    /** Present while the sheet is dragged. */
+    swiping: "[data-swiping]",
+    /** Present once a drag has closed it. */
+    swipeDismiss: "[data-swipe-dismiss]",
     /** Present while the anchor is out of view: scrolled away, or clipped by a box around it. */
     anchorHidden: "[data-anchor-hidden]",
     /** Present when no item is shown for what was typed. */
@@ -1883,8 +1937,6 @@ export const Autocomplete = {
   },
   /** One suggestion: chosen, its text is written into the input. */
   Item: {
-    /** Present on the chosen item. */
-    selected: "[data-selected]",
     /** Present on the item the pointer or the keyboard is on. */
     highlighted: "[data-highlighted]",
     /** Present when it is disabled. */
@@ -1905,7 +1957,7 @@ export const Autocomplete = {
   /** Says how the list stands ("3 results", "Loading") to software that reads the page, as its text changes. It stays in the page while its text changes: inside the popup, or beside the input. */
   Status: {
   },
-  /** A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit; `keepMounted` keeps it there. */
+  /** A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit. */
   Clear: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -1962,6 +2014,18 @@ export const Rating = {
     required: "[data-required]",
     /** Present while a pointer is over an item. */
     hovering: "[data-hovering]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** The items, from 1 to `count`: each place is given to draw. It draws no element. */
   Items: {
@@ -1970,7 +2034,7 @@ export const Rating = {
   Item: {
     /** Present on the item that holds the value. */
     checked: "[data-checked]",
-    /** Present on every item up to the value drawn: the one a pointer is over, or the one held. */
+    /** Present on every item up to the value drawn: the one a pointer is over, or the one held. Inside a Field it says this too, not whether the field has a value. */
     filled: "[data-filled]",
     /** Present on the item the value drawn fills by half, which has `data-filled` too. No variable says how much is filled: a design draws the half, an element of its own in the item (a filled star over an empty one) clipped to its first half: `[data-half] .star-fill { clip-path: inset(0 50% 0 0) }`, `inset(0 0 0 50%)` where the text runs right to left. */
     half: "[data-half]",
@@ -1980,6 +2044,16 @@ export const Rating = {
     readonly: "[data-readonly]",
     /** Present when a value is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
 } as const
 
@@ -2236,7 +2310,7 @@ export const Editable = {
 } as const
 
 export const PasswordInput = {
-  /** A password that can be shown while it is typed. */
+  /** A password that can be shown while it is typed. It is hidden again as its form is submitted or reset (`details.reason` `form-submit` or `form-reset`). */
   Root: {
     /** Present while the password can be read. */
     visible: "[data-visible]",
@@ -2287,8 +2361,18 @@ export const TagsInput = {
     readonly: "[data-readonly]",
     /** Present when a tag is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
     /** Present while focus is on a tag or in the input. */
     focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** Present while it holds no tag. */
     empty: "[data-empty]",
   },
@@ -2300,6 +2384,18 @@ export const TagsInput = {
     readonly: "[data-readonly]",
     /** Present when a tag is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** The tags, in order: each entry is given to draw. It draws no element. */
   Items: {
@@ -2312,6 +2408,18 @@ export const TagsInput = {
     readonly: "[data-readonly]",
     /** Present when a tag is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** Present while the tag is edited. */
     editing: "[data-editing]",
   },
@@ -2323,6 +2431,18 @@ export const TagsInput = {
     readonly: "[data-readonly]",
     /** Present when a tag is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** Where a tag is edited in place: hidden unless it is being edited. */
   ItemInput: {
@@ -2332,6 +2452,18 @@ export const TagsInput = {
     readonly: "[data-readonly]",
     /** Present when a tag is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** A tag's button that takes it away. */
   ItemRemove: {
@@ -2341,6 +2473,18 @@ export const TagsInput = {
     readonly: "[data-readonly]",
     /** Present when a tag is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** Where a new tag is typed. In a `Field` it is what the field's label names; an `id` given to it is kept, so a `<label for>` names it outside one. */
   Input: {
@@ -2350,6 +2494,18 @@ export const TagsInput = {
     readonly: "[data-readonly]",
     /** Present when a tag is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** Takes every tag away: hidden while there is none. */
   Clear: {
@@ -2359,6 +2515,18 @@ export const TagsInput = {
     readonly: "[data-readonly]",
     /** Present when a tag is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
 } as const
 
@@ -2371,6 +2539,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** Present while it holds no file. */
     empty: "[data-empty]",
   },
@@ -2382,6 +2562,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** The button that opens the file picker: the control, which works with no dropzone in the page. */
   Trigger: {
@@ -2391,6 +2583,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** What holds the files: a list. */
   List: {
@@ -2400,6 +2604,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** The files, in order: each entry is given to draw. It draws no element. */
   Items: {
@@ -2412,6 +2628,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** A file's name. */
   ItemName: {
@@ -2421,6 +2649,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** A file's size, as people read one. */
   ItemSize: {
@@ -2430,6 +2670,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** A file's button that takes it away. */
   ItemRemove: {
@@ -2439,6 +2691,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** Takes every file away: hidden while there is none. */
   Clear: {
@@ -2448,6 +2712,18 @@ export const FileUpload = {
     dragging: "[data-dragging]",
     /** Present when a file is needed. */
     required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
 } as const
 
@@ -2510,7 +2786,7 @@ export const Tree = {
   /** The tree. Its nodes are one stop for Tab. */
   Root: {
   },
-  /** One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others; its depth, and its place among its siblings, are read from the page. */
+  /** One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others. Its depth is known from how the parts are nested (the custom elements read it from the page), and its place among its siblings is read from the page. */
   Item: {
     /** Present on a chosen node. */
     selected: "[data-selected]",
@@ -2576,6 +2852,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds a thumb of the picker. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** How the value is written. */
     format: {
       hex: "[data-format=\"hex\"]",
@@ -2593,6 +2881,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds this part's thumb. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both. Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`. */
   AreaThumb: {
@@ -2604,6 +2904,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds this part's thumb. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** What a pointer presses and drags on to move the hue or the alpha. It holds the track and the thumb. It takes `channel` and `orientation`. It writes `touch-action: none` inline, so a finger drags the thumb, not the page. */
   ChannelSlider: {
@@ -2615,6 +2927,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds this part's thumb. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** The channel the slider moves. */
     channel: {
       hue: "[data-channel=\"hue\"]",
@@ -2636,6 +2960,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds this part's thumb. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** The channel the slider moves. */
     channel: {
       hue: "[data-channel=\"hue\"]",
@@ -2657,6 +2993,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds this part's thumb. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** The channel the slider moves. */
     channel: {
       hue: "[data-channel=\"hue\"]",
@@ -2678,6 +3026,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds a thumb of the picker. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** The channel the input is typed in. */
     channel: {
       hex: "[data-channel=\"hex\"]",
@@ -2700,6 +3060,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds a thumb of the picker. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** A preset colour, given as `value`: pressed, the colour is this one. */
   SwatchTrigger: {
@@ -2711,6 +3083,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds a thumb of the picker. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** Present while the colour is this one. */
     selected: "[data-selected]",
   },
@@ -2724,6 +3108,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds a thumb of the picker. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
   },
   /** The colour, written in its format. */
   ValueText: {
@@ -2735,6 +3131,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds a thumb of the picker. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** How the value is written. */
     format: {
       hex: "[data-format=\"hex\"]",
@@ -2752,6 +3160,18 @@ export const ColorPicker = {
     required: "[data-required]",
     /** Present while a pointer holds a thumb of the picker. */
     dragging: "[data-dragging]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
     /** How the value is written. */
     format: {
       hex: "[data-format=\"hex\"]",
@@ -3052,7 +3472,7 @@ export const DatePicker = {
     /** Present on the last day of a range, and on a copy of it. */
     rangeEnd: "[data-range-end]",
   },
-  /** Empties the value, and gives focus to the field. Disabled while there is none. */
+  /** Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only. */
   Clear: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -3195,7 +3615,7 @@ export const Drawer = {
     },
     /** Present once a drag has closed it. */
     swipeDismiss: "[data-swipe-dismiss]",
-    /** Present while it rests whole, of several snap points. */
+    /** Present while it rests whole, at a snap point of 1, when it is given snap points. */
     expanded: "[data-expanded]",
     /** Present while another drawer is open over it. */
     nestedDrawerOpen: "[data-nested-drawer-open]",
@@ -3330,7 +3750,7 @@ export const Toast = {
     /** Present while the pointer or focus is on the stack: the toasts are spread out, and wait. */
     expanded: "[data-expanded]",
   },
-  /** The toasts in the page: each is given to draw its root. It draws no element. */
+  /** The toasts its viewport draws: every one while it is the toaster's only viewport; else those placed in it, and in the one that takes the rest, those no viewport claims. Each is given to draw its root. It draws no element. */
   List: {
   },
   /** One toast. */
@@ -3849,6 +4269,10 @@ export const Select = {
       popup: "[data-presentation=\"popup\"]",
       sheet: "[data-presentation=\"sheet\"]",
     },
+    /** Present while the sheet is dragged. */
+    swiping: "[data-swiping]",
+    /** Present once a drag has closed it. */
+    swipeDismiss: "[data-swipe-dismiss]",
     /** Present while the anchor is out of view: scrolled away, or clipped by a box around it. */
     anchorHidden: "[data-anchor-hidden]",
   },
@@ -3960,8 +4384,12 @@ export const Select = {
   /** The item's name: what the trigger shows once it is chosen. */
   ItemText: {
   },
-  /** A mark an item shows while it is chosen. */
+  /** A mark an item shows while it is chosen: in the page then, and through its exit. */
   ItemIndicator: {
+    /** Present for the first style of its entrance: what it animates in from. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
+    endingStyle: "[data-ending-style]",
   },
 } as const
 

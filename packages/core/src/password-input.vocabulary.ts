@@ -17,7 +17,11 @@ const INPUT = {
 // The component's parts as data, apart from its controller: a page that uses the component does
 // not carry these descriptions.
 export const passwordInputVocabulary = defineComponent({
-  root: { description: "A password that can be shown while it is typed.", states: STATES },
+  root: {
+    description:
+      "A password that can be shown while it is typed. It is hidden again as its form is submitted or reset (`details.reason` `form-submit` or `form-reset`).",
+    states: STATES,
+  },
   input: {
     inside: "root",
     description:

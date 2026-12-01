@@ -440,9 +440,24 @@ export const vocabulary = {
               "attribute": "data-error",
               "description": "Present when the picture cannot load, on an image kept in the page.",
               "selector": "[data-error]"
+            },
+            "startingStyle": {
+              "attribute": "data-starting-style",
+              "description": "Present for the first style of its entrance, once the picture has loaded: what it animates in from. On an image kept in the page too.",
+              "selector": "[data-starting-style]"
+            },
+            "endingStyle": {
+              "attribute": "data-ending-style",
+              "description": "Present through its exit, when its picture goes: what it animates out to. It leaves the page when the motion ends. Not on an image kept in the page, which stays.",
+              "selector": "[data-ending-style]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "startingStyle",
+              "endingStyle"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -489,12 +504,12 @@ export const vocabulary = {
           "states": {
             "checked": {
               "attribute": "data-checked",
-              "description": "Present when it is checked.",
+              "description": "Present when it is checked and not indeterminate: absent while it is indeterminate, even when `checked` is true.",
               "selector": "[data-checked]"
             },
             "unchecked": {
               "attribute": "data-unchecked",
-              "description": "Present when it is not checked.",
+              "description": "Present when it is not checked and not indeterminate.",
               "selector": "[data-unchecked]"
             },
             "indeterminate": {
@@ -573,12 +588,12 @@ export const vocabulary = {
           "states": {
             "checked": {
               "attribute": "data-checked",
-              "description": "Present when it is checked.",
+              "description": "Present when it is checked and not indeterminate: absent while it is indeterminate, even when `checked` is true.",
               "selector": "[data-checked]"
             },
             "unchecked": {
               "attribute": "data-unchecked",
-              "description": "Present when it is not checked.",
+              "description": "Present when it is not checked and not indeterminate.",
               "selector": "[data-unchecked]"
             },
             "indeterminate": {
@@ -600,6 +615,11 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when the form needs it.",
               "selector": "[data-required]"
+            },
+            "parent": {
+              "attribute": "data-parent",
+              "description": "Present on the checkbox that stands for every box of its group.",
+              "selector": "[data-parent]"
             },
             "touched": {
               "attribute": "data-touched",
@@ -674,9 +694,44 @@ export const vocabulary = {
               "attribute": "data-disabled",
               "description": "Present when it is disabled.",
               "selector": "[data-disabled]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [],
           "optional": false,
@@ -1118,6 +1173,16 @@ export const vocabulary = {
                 "sheet": "[data-presentation=\"sheet\"]"
               }
             },
+            "swiping": {
+              "attribute": "data-swiping",
+              "description": "Present while the sheet is dragged.",
+              "selector": "[data-swiping]"
+            },
+            "swipeDismiss": {
+              "attribute": "data-swipe-dismiss",
+              "description": "Present once a drag has closed it.",
+              "selector": "[data-swipe-dismiss]"
+            },
             "anchorHidden": {
               "attribute": "data-anchor-hidden",
               "description": "Present while the anchor is out of view: scrolled away, or clipped by a box around it.",
@@ -1337,9 +1402,25 @@ export const vocabulary = {
           "repeated": true
         },
         "itemIndicator": {
-          "description": "A mark an item shows while it is the chosen one.",
-          "states": {},
-          "exclusive": [],
+          "description": "A mark an item shows while it is the chosen one: in the page then, and through its exit.",
+          "states": {
+            "startingStyle": {
+              "attribute": "data-starting-style",
+              "description": "Present for the first style of its entrance: what it animates in from.",
+              "selector": "[data-starting-style]"
+            },
+            "endingStyle": {
+              "attribute": "data-ending-style",
+              "description": "Present through its exit: what it animates out to. It leaves the page when the motion ends.",
+              "selector": "[data-ending-style]"
+            }
+          },
+          "exclusive": [
+            [
+              "startingStyle",
+              "endingStyle"
+            ]
+          ],
           "variables": {},
           "inside": [
             "item"
@@ -1371,7 +1452,7 @@ export const vocabulary = {
           "repeated": false
         },
         "clear": {
-          "description": "A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit; `keepMounted` keeps it there.",
+          "description": "A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",
@@ -1611,7 +1692,7 @@ export const vocabulary = {
             },
             "instant": {
               "attribute": "data-instant",
-              "description": "Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` when focus or the pointer went from one menu of a bar to another.",
+              "description": "Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` in a menubar, when it opened or closed as one of the bar's: focus or the pointer went from one of its menus to another, an arrow key moved across or closed it, or Tab left it.",
               "values": {
                 "click": "[data-instant=\"click\"]",
                 "dismiss": "[data-instant=\"dismiss\"]",
@@ -1815,12 +1896,31 @@ export const vocabulary = {
               "attribute": "data-unchecked",
               "description": "Present when it is not checked.",
               "selector": "[data-unchecked]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when its item is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "startingStyle": {
+              "attribute": "data-starting-style",
+              "description": "Present for the first style of its entrance: what it animates in from.",
+              "selector": "[data-starting-style]"
+            },
+            "endingStyle": {
+              "attribute": "data-ending-style",
+              "description": "Present through its exit: what it animates out to. It leaves the page when the motion ends.",
+              "selector": "[data-ending-style]"
             }
           },
           "exclusive": [
             [
               "checked",
               "unchecked"
+            ],
+            [
+              "startingStyle",
+              "endingStyle"
             ]
           ],
           "variables": {},
@@ -1896,12 +1996,31 @@ export const vocabulary = {
               "attribute": "data-unchecked",
               "description": "Present when it is not checked.",
               "selector": "[data-unchecked]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when its item is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "startingStyle": {
+              "attribute": "data-starting-style",
+              "description": "Present for the first style of its entrance: what it animates in from.",
+              "selector": "[data-starting-style]"
+            },
+            "endingStyle": {
+              "attribute": "data-ending-style",
+              "description": "Present through its exit: what it animates out to. It leaves the page when the motion ends.",
+              "selector": "[data-ending-style]"
             }
           },
           "exclusive": [
             [
               "checked",
               "unchecked"
+            ],
+            [
+              "startingStyle",
+              "endingStyle"
             ]
           ],
           "variables": {},
@@ -2760,8 +2879,30 @@ export const vocabulary = {
           "optional": false,
           "repeated": false
         },
+        "group": {
+          "description": "Items that belong together, named by their label.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": true,
+          "repeated": true
+        },
+        "groupLabel": {
+          "description": "The name of a group, before its items.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "group"
+          ],
+          "optional": false,
+          "repeated": false
+        },
         "item": {
-          "description": "One choice in the list.",
+          "description": "One choice in the list: in a group, or straight in the root.",
           "states": {
             "selected": {
               "attribute": "data-selected",
@@ -2800,28 +2941,6 @@ export const vocabulary = {
           "variables": {},
           "inside": [
             "item"
-          ],
-          "optional": false,
-          "repeated": false
-        },
-        "group": {
-          "description": "Items that belong together, named by their label.",
-          "states": {},
-          "exclusive": [],
-          "variables": {},
-          "inside": [
-            "root"
-          ],
-          "optional": true,
-          "repeated": true
-        },
-        "groupLabel": {
-          "description": "The name of a group.",
-          "states": {},
-          "exclusive": [],
-          "variables": {},
-          "inside": [
-            "group"
           ],
           "optional": false,
           "repeated": false
@@ -2985,7 +3104,7 @@ export const vocabulary = {
             },
             "instant": {
               "attribute": "data-instant",
-              "description": "Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` when focus or the pointer went from one menu of a bar to another.",
+              "description": "Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` in a menubar, when it opened or closed as one of the bar's: focus or the pointer went from one of its menus to another, an arrow key moved across or closed it, or Tab left it.",
               "values": {
                 "click": "[data-instant=\"click\"]",
                 "dismiss": "[data-instant=\"dismiss\"]",
@@ -3189,12 +3308,31 @@ export const vocabulary = {
               "attribute": "data-unchecked",
               "description": "Present when it is not checked.",
               "selector": "[data-unchecked]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when its item is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "startingStyle": {
+              "attribute": "data-starting-style",
+              "description": "Present for the first style of its entrance: what it animates in from.",
+              "selector": "[data-starting-style]"
+            },
+            "endingStyle": {
+              "attribute": "data-ending-style",
+              "description": "Present through its exit: what it animates out to. It leaves the page when the motion ends.",
+              "selector": "[data-ending-style]"
             }
           },
           "exclusive": [
             [
               "checked",
               "unchecked"
+            ],
+            [
+              "startingStyle",
+              "endingStyle"
             ]
           ],
           "variables": {},
@@ -3270,12 +3408,31 @@ export const vocabulary = {
               "attribute": "data-unchecked",
               "description": "Present when it is not checked.",
               "selector": "[data-unchecked]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when its item is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "startingStyle": {
+              "attribute": "data-starting-style",
+              "description": "Present for the first style of its entrance: what it animates in from.",
+              "selector": "[data-starting-style]"
+            },
+            "endingStyle": {
+              "attribute": "data-ending-style",
+              "description": "Present through its exit: what it animates out to. It leaves the page when the motion ends.",
+              "selector": "[data-ending-style]"
             }
           },
           "exclusive": [
             [
               "checked",
               "unchecked"
+            ],
+            [
+              "startingStyle",
+              "endingStyle"
             ]
           ],
           "variables": {},
@@ -4197,41 +4354,41 @@ export const vocabulary = {
     "label": {
       "parts": {
         "label": {
-          "description": "A control's name. Inside a field it is the field's label, with its states.",
+          "description": "A control's name. Inside a field it is the field's label, with its states; outside one it writes no state.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",
-              "description": "Present when it is disabled.",
+              "description": "Inside a Field: present when the field is disabled.",
               "selector": "[data-disabled]"
             },
             "touched": {
               "attribute": "data-touched",
-              "description": "Present once focus has left the control.",
+              "description": "Inside a Field: present once focus has left the control.",
               "selector": "[data-touched]"
             },
             "dirty": {
               "attribute": "data-dirty",
-              "description": "Present while the value is not the one it started with.",
+              "description": "Inside a Field: present while the value is not the one it started with.",
               "selector": "[data-dirty]"
             },
             "filled": {
               "attribute": "data-filled",
-              "description": "Present while the control has a value.",
+              "description": "Inside a Field: present while the control has a value.",
               "selector": "[data-filled]"
             },
             "focused": {
               "attribute": "data-focused",
-              "description": "Present while the control has focus.",
+              "description": "Inside a Field: present while the control has focus.",
               "selector": "[data-focused]"
             },
             "valid": {
               "attribute": "data-valid",
-              "description": "Present once the value has been checked and found right.",
+              "description": "Inside a Field: present once the value has been checked and found right.",
               "selector": "[data-valid]"
             },
             "invalid": {
               "attribute": "data-invalid",
-              "description": "Present while the value is wrong.",
+              "description": "Inside a Field: present while the value is wrong.",
               "selector": "[data-invalid]"
             }
           },
@@ -5082,6 +5239,16 @@ export const vocabulary = {
                 "sheet": "[data-presentation=\"sheet\"]"
               }
             },
+            "swiping": {
+              "attribute": "data-swiping",
+              "description": "Present while the sheet is dragged.",
+              "selector": "[data-swiping]"
+            },
+            "swipeDismiss": {
+              "attribute": "data-swipe-dismiss",
+              "description": "Present once a drag has closed it.",
+              "selector": "[data-swipe-dismiss]"
+            },
             "anchorHidden": {
               "attribute": "data-anchor-hidden",
               "description": "Present while the anchor is out of view: scrolled away, or clipped by a box around it.",
@@ -5241,11 +5408,6 @@ export const vocabulary = {
         "item": {
           "description": "One suggestion: chosen, its text is written into the input.",
           "states": {
-            "selected": {
-              "attribute": "data-selected",
-              "description": "Present on the chosen item.",
-              "selector": "[data-selected]"
-            },
             "highlighted": {
               "attribute": "data-highlighted",
               "description": "Present on the item the pointer or the keyboard is on.",
@@ -5324,7 +5486,7 @@ export const vocabulary = {
           "repeated": false
         },
         "clear": {
-          "description": "A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit; `keepMounted` keeps it there.",
+          "description": "A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",
@@ -5488,9 +5650,44 @@ export const vocabulary = {
               "attribute": "data-hovering",
               "description": "Present while a pointer is over an item.",
               "selector": "[data-hovering]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [],
           "optional": false,
@@ -5517,7 +5714,7 @@ export const vocabulary = {
             },
             "filled": {
               "attribute": "data-filled",
-              "description": "Present on every item up to the value drawn: the one a pointer is over, or the one held.",
+              "description": "Present on every item up to the value drawn: the one a pointer is over, or the one held. Inside a Field it says this too, not whether the field has a value.",
               "selector": "[data-filled]"
             },
             "half": {
@@ -5539,9 +5736,39 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a value is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "items"
@@ -6209,7 +6436,7 @@ export const vocabulary = {
     "passwordInput": {
       "parts": {
         "root": {
-          "description": "A password that can be shown while it is typed.",
+          "description": "A password that can be shown while it is typed. It is hidden again as its form is submitted or reset (`details.reason` `form-submit` or `form-reset`).",
           "states": {
             "visible": {
               "attribute": "data-visible",
@@ -6351,10 +6578,35 @@ export const vocabulary = {
               "description": "Present when a tag is needed.",
               "selector": "[data-required]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
             "focused": {
               "attribute": "data-focused",
               "description": "Present while focus is on a tag or in the input.",
               "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             },
             "empty": {
               "attribute": "data-empty",
@@ -6362,7 +6614,12 @@ export const vocabulary = {
               "selector": "[data-empty]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [],
           "optional": false,
@@ -6385,9 +6642,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a tag is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -6424,13 +6716,48 @@ export const vocabulary = {
               "description": "Present when a tag is needed.",
               "selector": "[data-required]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "editing": {
               "attribute": "data-editing",
               "description": "Present while the tag is edited.",
               "selector": "[data-editing]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "items"
@@ -6455,9 +6782,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a tag is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "item"
@@ -6482,9 +6844,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a tag is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "item"
@@ -6509,9 +6906,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a tag is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "item"
@@ -6536,9 +6968,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a tag is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -6563,9 +7030,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a tag is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -6595,13 +7097,48 @@ export const vocabulary = {
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "empty": {
               "attribute": "data-empty",
               "description": "Present while it holds no file.",
               "selector": "[data-empty]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [],
           "optional": false,
@@ -6624,9 +7161,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -6651,9 +7223,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root",
@@ -6679,9 +7286,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -6717,9 +7359,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "items"
@@ -6744,9 +7421,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "item"
@@ -6771,9 +7483,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "item"
@@ -6798,9 +7545,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "item"
@@ -6825,9 +7607,44 @@ export const vocabulary = {
               "attribute": "data-required",
               "description": "Present when a file is needed.",
               "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -6988,7 +7805,7 @@ export const vocabulary = {
           "repeated": false
         },
         "item": {
-          "description": "One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others; its depth, and its place among its siblings, are read from the page.",
+          "description": "One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others. Its depth is known from how the parts are nested (the custom elements read it from the page), and its place among its siblings is read from the page.",
           "states": {
             "selected": {
               "attribute": "data-selected",
@@ -7196,6 +8013,36 @@ export const vocabulary = {
               "description": "Present while a pointer holds a thumb of the picker.",
               "selector": "[data-dragging]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "format": {
               "attribute": "data-format",
               "description": "How the value is written.",
@@ -7206,7 +8053,12 @@ export const vocabulary = {
               }
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {
             "--color": "The colour, with its alpha."
           },
@@ -7236,9 +8088,44 @@ export const vocabulary = {
               "attribute": "data-dragging",
               "description": "Present while a pointer holds this part's thumb.",
               "selector": "[data-dragging]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {
             "--hue-color": "The colour's hue at full saturation and brightness."
           },
@@ -7270,9 +8157,44 @@ export const vocabulary = {
               "attribute": "data-dragging",
               "description": "Present while a pointer holds this part's thumb.",
               "selector": "[data-dragging]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {
             "--saturation": "Its place across, as a share of the area: the saturation.",
             "--brightness": "Its place up, as a share of the area: the brightness.",
@@ -7307,6 +8229,36 @@ export const vocabulary = {
               "description": "Present while a pointer holds this part's thumb.",
               "selector": "[data-dragging]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "channel": {
               "attribute": "data-channel",
               "description": "The channel the slider moves.",
@@ -7324,7 +8276,12 @@ export const vocabulary = {
               }
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -7355,6 +8312,36 @@ export const vocabulary = {
               "description": "Present while a pointer holds this part's thumb.",
               "selector": "[data-dragging]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "channel": {
               "attribute": "data-channel",
               "description": "The channel the slider moves.",
@@ -7372,7 +8359,12 @@ export const vocabulary = {
               }
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {
             "--color": "The colour without its alpha: the end of an alpha track.",
             "--hue-color": "The colour's hue at full saturation and brightness."
@@ -7406,6 +8398,36 @@ export const vocabulary = {
               "description": "Present while a pointer holds this part's thumb.",
               "selector": "[data-dragging]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "channel": {
               "attribute": "data-channel",
               "description": "The channel the slider moves.",
@@ -7423,7 +8445,12 @@ export const vocabulary = {
               }
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {
             "--color": "The colour under it: the pure hue, or the colour at its alpha."
           },
@@ -7457,6 +8484,36 @@ export const vocabulary = {
               "description": "Present while a pointer holds a thumb of the picker.",
               "selector": "[data-dragging]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "channel": {
               "attribute": "data-channel",
               "description": "The channel the input is typed in.",
@@ -7472,7 +8529,12 @@ export const vocabulary = {
               }
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -7502,9 +8564,44 @@ export const vocabulary = {
               "attribute": "data-dragging",
               "description": "Present while a pointer holds a thumb of the picker.",
               "selector": "[data-dragging]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {
             "--color": "The colour, with its alpha."
           },
@@ -7537,13 +8634,48 @@ export const vocabulary = {
               "description": "Present while a pointer holds a thumb of the picker.",
               "selector": "[data-dragging]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "selected": {
               "attribute": "data-selected",
               "description": "Present while the colour is this one.",
               "selector": "[data-selected]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {
             "--color": "The preset's colour, with its alpha."
           },
@@ -7575,9 +8707,44 @@ export const vocabulary = {
               "attribute": "data-dragging",
               "description": "Present while a pointer holds a thumb of the picker.",
               "selector": "[data-dragging]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -7608,6 +8775,36 @@ export const vocabulary = {
               "description": "Present while a pointer holds a thumb of the picker.",
               "selector": "[data-dragging]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "format": {
               "attribute": "data-format",
               "description": "How the value is written.",
@@ -7618,7 +8815,12 @@ export const vocabulary = {
               }
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -7649,6 +8851,36 @@ export const vocabulary = {
               "description": "Present while a pointer holds a thumb of the picker.",
               "selector": "[data-dragging]"
             },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
             "format": {
               "attribute": "data-format",
               "description": "How the value is written.",
@@ -7659,7 +8891,12 @@ export const vocabulary = {
               }
             }
           },
-          "exclusive": [],
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
           "variables": {},
           "inside": [
             "root"
@@ -8482,7 +9719,7 @@ export const vocabulary = {
           "repeated": false
         },
         "clear": {
-          "description": "Empties the value, and gives focus to the field. Disabled while there is none.",
+          "description": "Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",
@@ -8843,7 +10080,7 @@ export const vocabulary = {
             "--drawer-swipe-movement-x": "How far it has been dragged across.",
             "--drawer-swipe-movement-y": "How far it has been dragged up or down.",
             "--drawer-swipe-progress": "How far it has been dragged, of its own size: 0 to 1.",
-            "--drawer-snap-point-offset": "How far from whole it rests, towards the edge it closes at: 0px at its largest snap point.",
+            "--drawer-snap-point-offset": "How far from whole it rests, towards the edge it closes at: the share it hides times its length, so 0px only while it rests whole (at a snap point of 1, or with none given).",
             "--drawer-swipe-strength": "Always 1: the backdrop takes the design's own time to leave, however the drawer was thrown.",
             "--drawer-height": "While the drawer is dragged: the height of the drawer in front."
           },
@@ -8908,7 +10145,7 @@ export const vocabulary = {
             },
             "expanded": {
               "attribute": "data-expanded",
-              "description": "Present while it rests whole, of several snap points.",
+              "description": "Present while it rests whole, at a snap point of 1, when it is given snap points.",
               "selector": "[data-expanded]"
             },
             "nestedDrawerOpen": {
@@ -8937,7 +10174,7 @@ export const vocabulary = {
             "--drawer-swipe-movement-x": "How far it has been dragged across.",
             "--drawer-swipe-movement-y": "How far it has been dragged up or down.",
             "--drawer-swipe-progress": "How far it has been dragged, of its own size: 0 to 1.",
-            "--drawer-snap-point-offset": "How far from whole it rests, towards the edge it closes at: 0px at its largest snap point.",
+            "--drawer-snap-point-offset": "How far from whole it rests, towards the edge it closes at: the share it hides times its length, so 0px only while it rests whole (at a snap point of 1, or with none given).",
             "--drawer-height": "Its height.",
             "--nested-drawers": "How many drawers are open over it.",
             "--drawer-frontmost-height": "The height of the drawer in front of every other, while this one is open.",
@@ -9306,7 +10543,7 @@ export const vocabulary = {
           "repeated": false
         },
         "list": {
-          "description": "The toasts in the page: each is given to draw its root. It draws no element.",
+          "description": "The toasts its viewport draws: every one while it is the toaster's only viewport; else those placed in it, and in the one that takes the rest, those no viewport claims. Each is given to draw its root. It draws no element.",
           "states": {},
           "exclusive": [],
           "variables": {},
@@ -10747,6 +11984,16 @@ export const vocabulary = {
                 "sheet": "[data-presentation=\"sheet\"]"
               }
             },
+            "swiping": {
+              "attribute": "data-swiping",
+              "description": "Present while the sheet is dragged.",
+              "selector": "[data-swiping]"
+            },
+            "swipeDismiss": {
+              "attribute": "data-swipe-dismiss",
+              "description": "Present once a drag has closed it.",
+              "selector": "[data-swipe-dismiss]"
+            },
             "anchorHidden": {
               "attribute": "data-anchor-hidden",
               "description": "Present while the anchor is out of view: scrolled away, or clipped by a box around it.",
@@ -11047,9 +12294,25 @@ export const vocabulary = {
           "repeated": false
         },
         "itemIndicator": {
-          "description": "A mark an item shows while it is chosen.",
-          "states": {},
-          "exclusive": [],
+          "description": "A mark an item shows while it is chosen: in the page then, and through its exit.",
+          "states": {
+            "startingStyle": {
+              "attribute": "data-starting-style",
+              "description": "Present for the first style of its entrance: what it animates in from.",
+              "selector": "[data-starting-style]"
+            },
+            "endingStyle": {
+              "attribute": "data-ending-style",
+              "description": "Present through its exit: what it animates out to. It leaves the page when the motion ends.",
+              "selector": "[data-ending-style]"
+            }
+          },
+          "exclusive": [
+            [
+              "startingStyle",
+              "endingStyle"
+            ]
+          ],
           "variables": {},
           "inside": [
             "item"
@@ -11805,7 +13068,7 @@ export const vocabulary = {
           "inside": [
             "list"
           ],
-          "optional": false,
+          "optional": true,
           "repeated": false
         },
         "panel": {

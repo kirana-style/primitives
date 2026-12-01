@@ -2576,6 +2576,43 @@ function press(event: PartEvent<MouseEvent>) {
         </TimeField.Root>
         <Field.Error data-testid="fc7-error" />
       </Field.Root>
+      <!-- Controls that mark every part of theirs with the field's state: filled and invalid. -->
+      <Field.Root id="fc8" name="score" invalid data-testid="fc8">
+        <Rating.Root
+          id="fc8r"
+          :default-value="2"
+          aria-label="Stars"
+          class="rating"
+          data-testid="fc8-rating"
+        >
+          <Rating.Items v-slot="{ place: star }">
+            <Rating.Item :place="star" class="star" :data-testid="`fc8-${star}`">★</Rating.Item>
+          </Rating.Items>
+        </Rating.Root>
+      </Field.Root>
+      <Field.Root id="fc9" name="labels" invalid data-testid="fc9">
+        <TagsInput.Root id="fc9t" :default-value="['red']" class="tags" data-testid="fc9-tags">
+          <TagsInput.List class="item" aria-label="Tags" data-testid="fc9-list">
+            <TagsInput.Items v-slot="{ entry }">
+              <TagsInput.Item :entry="entry" class="tag" data-testid="fc9-item">
+                <TagsInput.ItemText data-testid="fc9-text" />
+              </TagsInput.Item>
+            </TagsInput.Items>
+          </TagsInput.List>
+          <TagsInput.Input aria-label="Add a tag" data-testid="fc9-input" />
+        </TagsInput.Root>
+      </Field.Root>
+      <Field.Root id="fc10" name="uploads" invalid data-testid="fc10">
+        <FileUpload.Root id="fc10u" class="upload" data-testid="fc10-upload">
+          <FileUpload.Trigger data-testid="fc10-trigger">Browse</FileUpload.Trigger>
+        </FileUpload.Root>
+      </Field.Root>
+      <Field.Root id="fc11" name="shade" invalid data-testid="fc11">
+        <ColorPicker.Root id="fc11p" default-value="#336699" class="item" data-testid="fc11-picker">
+          <ColorPicker.Swatch class="swatch" data-testid="fc11-swatch" />
+          <ColorPicker.ValueText data-testid="fc11-text" />
+        </ColorPicker.Root>
+      </Field.Root>
     </section>
     <section data-fixture="checkbox-group">
       <form data-testid="cg1-form">

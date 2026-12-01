@@ -41,7 +41,12 @@ export const autocompleteVocabulary = defineComponent({
     description:
       "Draws the suggestions from the root's `items`: its content once for each one left for what was typed, or for each group that has some left; given a group, for each of that group's. The root then filters. It draws no element.",
   },
-  item: { ...item, description: "One suggestion: chosen, its text is written into the input." },
+  item: {
+    ...item,
+    description: "One suggestion: chosen, its text is written into the input.",
+    // Nothing stays chosen: the text is the value, so no item is ever selected.
+    states: { highlighted: item.states.highlighted, disabled: item.states.disabled },
+  },
   group,
   groupLabel,
   separator,

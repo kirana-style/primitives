@@ -38,7 +38,8 @@ export const datePickerVocabulary = defineComponent({
   clear: {
     inside: "root",
     optional: true,
-    description: "Empties the value, and gives focus to the field. Disabled while there is none.",
+    description:
+      "Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only.",
     states: { disabled: DISABLED },
   },
   preset: {

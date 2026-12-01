@@ -53,6 +53,14 @@ note. Three places hold them:
   Angular uses. Held by `tests/core/bind.test.ts`.
 - **A boolean state is present or absent.** `data-active="false"` matches `[data-active]`. Every
   snapshot is checked against the vocabulary's values.
+- **A part's states are checked against its own part, not the whole vocabulary.** The
+  conformance run took any attribute some part declares, so the Field's states on every part of
+  a rating, a tags input, a file upload, a colour picker and a checkbox group, the frames of an
+  entrance on the avatar's image and on item indicators, and the sheet's drag on a positioner
+  passed it while their parts' entries left them out. Held by
+  `packages/core/src/vocabulary.test.ts`, which reads each part's props inside a Field (a state
+  that is off is still a key), and by the run's `PARTS`: elements of the `field-controls`
+  section, controls filled and invalid in a Field, each held to its own part's states.
 - **A reference names an element that is in the page.** `aria-controls`, `aria-labelledby`,
   `aria-describedby` and `for` are checked on every snapshot. Met in Field: its label was `for`
   an id that only a native control carried, so a radio group, a slider and a select left it

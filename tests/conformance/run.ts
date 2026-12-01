@@ -1245,6 +1245,16 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
     expect((await attribute("fc3-slider", "data-disabled")) === "", "and marks it")
     expect((await attribute("fc5-trigger", "aria-labelledby")) === "fc5-label", "a select too")
+    // Every part of a control in a Field says the field's state: here, held to its own part's.
+    for (const part of [
+      "fc8-rating",
+      "fc8-1",
+      "fc9-list",
+      "fc9-text",
+      "fc10-trigger",
+      "fc11-swatch",
+    ])
+      expect((await attribute(part, "data-invalid")) === "", `${part} says its field is invalid`)
 
     await id("f2-submit").click()
     await id("fc5-error").waitFor({ state: "attached", timeout: 3000 })
@@ -5823,6 +5833,42 @@ for (const component of Object.values(vocabulary)) {
   }
 }
 
+/**
+ * Elements whose part is known, each held to that part's own states. The page-wide check above
+ * takes any state some part declares, so a part writing one its vocabulary gives only to
+ * another (a Field's states, inside a Field) would pass it.
+ */
+const PARTS: Record<string, readonly [keyof typeof vocabulary, string]> = {
+  "fc1-box": ["checkbox", "root"],
+  "fc2-group": ["radioGroup", "root"],
+  "fc3-slider": ["slider", "root"],
+  "fc4-switch": ["switch", "root"],
+  "fc5-trigger": ["select", "trigger"],
+  "fc6-editable": ["editable", "root"],
+  "fc7-time": ["timeField", "root"],
+  "fc8-rating": ["rating", "root"],
+  "fc8-1": ["rating", "item"],
+  "fc8-2": ["rating", "item"],
+  "fc9-tags": ["tagsInput", "root"],
+  "fc9-list": ["tagsInput", "list"],
+  "fc9-item": ["tagsInput", "item"],
+  "fc9-text": ["tagsInput", "itemText"],
+  "fc9-input": ["tagsInput", "input"],
+  "fc10-upload": ["fileUpload", "root"],
+  "fc10-trigger": ["fileUpload", "trigger"],
+  "fc11-picker": ["colorPicker", "root"],
+  "fc11-swatch": ["colorPicker", "swatch"],
+  "fc11-text": ["colorPicker", "valueText"],
+  "cg2-group": ["checkboxGroup", "root"],
+}
+const PART_STATES = Object.fromEntries(
+  Object.entries(PARTS).map(([testid, [component, part]]) => {
+    const definition = (vocabulary[component] as Record<string, PartDefinition>)[part]
+    if (!definition) throw new Error(`${testid}: ${component} has no part ${part}`)
+    return [testid, Object.values(definition.states ?? {}).map((each) => each.attribute)]
+  })
+)
+
 mkdirSync(OUT, { recursive: true })
 let failed = 0
 
@@ -6029,6 +6075,22 @@ for (const engine of engines) {
               [...DECLARED]
             )
             expect(undeclared.length === 0, `not in the vocabulary: ${undeclared.join(", ")}`)
+            const misplaced = await page.evaluate(
+              (parts) =>
+                Object.entries(parts).flatMap(([testid, states]) => {
+                  const element = document.querySelector(`[data-testid="${testid}"]`)
+                  if (!element) return []
+                  return [...element.attributes]
+                    .map((each) => each.name)
+                    .filter(
+                      (each) =>
+                        each.startsWith("data-") && each !== "data-testid" && !states.includes(each)
+                    )
+                    .map((each) => `${testid} has ${each}`)
+                }),
+              PART_STATES
+            )
+            expect(misplaced.length === 0, `not in its part's vocabulary: ${misplaced.join(", ")}`)
             const unnamed = await page.evaluate(
               (variables) => [
                 ...new Set(

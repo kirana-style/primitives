@@ -192,7 +192,7 @@ export class KpDatePickerField implements OnInit {
   }
 }
 
-/** Empties the value, and gives focus to the field. Disabled while there is none. */
+/** Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only. */
 @Directive({ selector: "[kpDatePickerClear]" })
 export class KpDatePickerClear implements OnInit {
   private readonly root = inject(KpDatePicker)

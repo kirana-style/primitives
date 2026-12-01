@@ -1,5 +1,5 @@
 import { defineComponent } from "./part.ts"
-import { POPUP_SIDE, PRESENTATION, SHEET_STATES, SHEET_VARIABLES } from "./select.vocabulary.ts"
+import { ITEM_INDICATOR, POPUP_SIDE, SHEET_STATES, SHEET_VARIABLES } from "./select.vocabulary.ts"
 import {
   ANCHORED,
   ANCHOR_HIDDEN,
@@ -81,7 +81,7 @@ export const comboboxVocabulary = defineComponent({
     states: {
       ...OPEN,
       ...PLACEMENT,
-      presentation: PRESENTATION,
+      ...SHEET_STATES,
       anchorHidden: ANCHOR_HIDDEN,
       empty: EMPTY,
     },
@@ -145,7 +145,10 @@ export const comboboxVocabulary = defineComponent({
   separator: { inside: "list", repeated: true, description: "A line between groups." },
   itemIndicator: {
     inside: "item",
-    description: "A mark an item shows while it is the chosen one.",
+    description:
+      "A mark an item shows while it is the chosen one: in the page then, and through its exit.",
+    states: ITEM_INDICATOR,
+    exclusive: [["startingStyle", "endingStyle"]],
   },
   empty: { inside: "popup", description: "What is shown when no item is." },
   status: {
@@ -157,7 +160,7 @@ export const comboboxVocabulary = defineComponent({
   clear: {
     inside: "root",
     description:
-      "A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit; `keepMounted` keeps it there.",
+      "A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit.",
     states: {
       disabled: DISABLED,
       popupOpen: POPUP_OPEN,

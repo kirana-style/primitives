@@ -3257,6 +3257,65 @@ const TOUR: PageStep[] = [
           </div>
           <div *kpFieldError data-testid="fc7-error"></div>
         </div>
+        <!-- Controls that mark every part of theirs with the field's state: filled and invalid. -->
+        <div kpField [kpId]="'fc8'" [name]="'score'" [invalid]="true" data-testid="fc8">
+          <div
+            kpRating
+            [kpId]="'fc8r'"
+            [defaultValue]="2"
+            aria-label="Stars"
+            class="rating"
+            data-testid="fc8-rating"
+          >
+            <span
+              *kpRatingItems="let star"
+              kpRatingItem
+              [place]="star"
+              class="star"
+              [attr.data-testid]="'fc8-' + star"
+              >★</span
+            >
+          </div>
+        </div>
+        <div kpField [kpId]="'fc9'" [name]="'labels'" [invalid]="true" data-testid="fc9">
+          <div
+            kpTagsInput
+            [kpId]="'fc9t'"
+            [defaultValue]="['red']"
+            class="tags"
+            data-testid="fc9-tags"
+          >
+            <div kpTagsInputList class="item" aria-label="Tags" data-testid="fc9-list">
+              <span
+                *kpTagsInputItems="let entry"
+                kpTagsInputItem
+                [entry]="entry"
+                class="tag"
+                data-testid="fc9-item"
+              >
+                <span kpTagsInputItemText data-testid="fc9-text"></span>
+              </span>
+            </div>
+            <input kpTagsInputInput aria-label="Add a tag" data-testid="fc9-input" />
+          </div>
+        </div>
+        <div kpField [kpId]="'fc10'" [name]="'uploads'" [invalid]="true" data-testid="fc10">
+          <div kpFileUpload [kpId]="'fc10u'" class="upload" data-testid="fc10-upload">
+            <button kpFileUploadTrigger data-testid="fc10-trigger">Browse</button>
+          </div>
+        </div>
+        <div kpField [kpId]="'fc11'" [name]="'shade'" [invalid]="true" data-testid="fc11">
+          <div
+            kpColorPicker
+            [kpId]="'fc11p'"
+            [defaultValue]="'#336699'"
+            class="item"
+            data-testid="fc11-picker"
+          >
+            <div kpColorPickerSwatch class="swatch" data-testid="fc11-swatch"></div>
+            <span kpColorPickerValueText data-testid="fc11-text"></span>
+          </div>
+        </div>
       </section>
       <section data-fixture="checkbox-group">
         <form data-testid="cg1-form">

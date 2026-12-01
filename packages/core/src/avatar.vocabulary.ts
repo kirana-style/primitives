@@ -27,7 +27,16 @@ export const avatarVocabulary = defineComponent({
         "data-error",
         "Present when the picture cannot load, on an image kept in the page."
       ),
+      startingStyle: state(
+        "data-starting-style",
+        "Present for the first style of its entrance, once the picture has loaded: what it animates in from. On an image kept in the page too."
+      ),
+      endingStyle: state(
+        "data-ending-style",
+        "Present through its exit, when its picture goes: what it animates out to. It leaves the page when the motion ends. Not on an image kept in the page, which stays."
+      ),
     },
+    exclusive: [["startingStyle", "endingStyle"]],
   },
   fallback: {
     inside: "root",

@@ -43,7 +43,7 @@ export const POPUP_SIDE = valued(
 )
 
 /** What a list that may open as a sheet says on its positioner, its popup and its backdrop. */
-export const PRESENTATION = valued(
+const PRESENTATION = valued(
   "data-presentation",
   ["popup", "sheet"],
   "How the list opened: placed against its trigger, or as a sheet from the bottom edge."
@@ -54,6 +54,12 @@ export const SHEET_STATES = {
   presentation: PRESENTATION,
   swiping: state("data-swiping", "Present while the sheet is dragged."),
   swipeDismiss: state("data-swipe-dismiss", "Present once a drag has closed it."),
+}
+
+/** An item's mark, in the page while its item is chosen and through its exit. */
+export const ITEM_INDICATOR = {
+  startingStyle: TRANSITION.startingStyle,
+  endingStyle: TRANSITION.endingStyle,
 }
 
 export const SHEET_VARIABLES = {
@@ -109,7 +115,7 @@ export const selectVocabulary = defineComponent({
     states: {
       ...OPEN,
       ...PLACEMENT,
-      presentation: PRESENTATION,
+      ...SHEET_STATES,
       side: valued(
         "data-side",
         SIDES,
@@ -177,5 +183,10 @@ export const selectVocabulary = defineComponent({
     inside: "item",
     description: "The item's name: what the trigger shows once it is chosen.",
   },
-  itemIndicator: { inside: "item", description: "A mark an item shows while it is chosen." },
+  itemIndicator: {
+    inside: "item",
+    description: "A mark an item shows while it is chosen: in the page then, and through its exit.",
+    states: ITEM_INDICATOR,
+    exclusive: [["startingStyle", "endingStyle"]],
+  },
 })

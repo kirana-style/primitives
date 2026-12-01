@@ -9,7 +9,7 @@ const MOVED = {
   "--drawer-swipe-movement-y": "How far it has been dragged up or down.",
   "--drawer-swipe-progress": "How far it has been dragged, of its own size: 0 to 1.",
   "--drawer-snap-point-offset":
-    "How far from whole it rests, towards the edge it closes at: 0px at its largest snap point.",
+    "How far from whole it rests, towards the edge it closes at: the share it hides times its length, so 0px only while it rests whole (at a snap point of 1, or with none given).",
 }
 
 // A drawer has no viewport: it lies at an edge of the page, and what scrolls is inside it.
@@ -46,7 +46,10 @@ export const drawerVocabulary = defineComponent({
         "The way it is dragged to close it."
       ),
       swipeDismiss: SWIPE_DISMISS,
-      expanded: state("data-expanded", "Present while it rests whole, of several snap points."),
+      expanded: state(
+        "data-expanded",
+        "Present while it rests whole, at a snap point of 1, when it is given snap points."
+      ),
       nestedDrawerOpen: state(
         "data-nested-drawer-open",
         "Present while another drawer is open over it."

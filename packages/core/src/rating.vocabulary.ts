@@ -1,5 +1,5 @@
 import { defineComponent } from "./part.ts"
-import { DISABLED, state } from "./states.ts"
+import { DISABLED, EITHER_VALID, FIELD, state } from "./states.ts"
 
 const SHARED = {
   disabled: DISABLED,
@@ -15,7 +15,9 @@ export const ratingVocabulary = defineComponent({
     states: {
       ...SHARED,
       hovering: state("data-hovering", "Present while a pointer is over an item."),
+      ...FIELD,
     },
+    exclusive: EITHER_VALID,
   },
   items: {
     description: "The items, from 1 to `count`: each place is given to draw. It draws no element.",
@@ -29,13 +31,20 @@ export const ratingVocabulary = defineComponent({
       checked: state("data-checked", "Present on the item that holds the value."),
       filled: state(
         "data-filled",
-        "Present on every item up to the value drawn: the one a pointer is over, or the one held."
+        "Present on every item up to the value drawn: the one a pointer is over, or the one held. Inside a Field it says this too, not whether the field has a value."
       ),
       half: state(
         "data-half",
         "Present on the item the value drawn fills by half, which has `data-filled` too. No variable says how much is filled: a design draws the half, an element of its own in the item (a filled star over an empty one) clipped to its first half: `[data-half] .star-fill { clip-path: inset(0 50% 0 0) }`, `inset(0 0 0 50%)` where the text runs right to left."
       ),
       ...SHARED,
+      // The field's own, but for `filled`: an item's says what is drawn, not the field's.
+      touched: FIELD.touched,
+      dirty: FIELD.dirty,
+      focused: FIELD.focused,
+      valid: FIELD.valid,
+      invalid: FIELD.invalid,
     },
+    exclusive: EITHER_VALID,
   },
 })

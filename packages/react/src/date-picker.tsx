@@ -112,7 +112,7 @@ function Field({ range, ...props }: FieldProps): ReactElement {
 const CalendarRoot = (props: CalendarProps) =>
   usePart(useDatePicker("Calendar").calendar.root, "div", props)
 
-/** Empties the value, and gives focus to the field. Disabled while there is none. */
+/** Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only. */
 const Clear = (props: ClearProps) => usePart(useDatePicker("Clear").clear, "button", props)
 /** Makes the value the one it is given: pressed while it is. */
 const Preset = ({ value, ...props }: PresetProps) =>

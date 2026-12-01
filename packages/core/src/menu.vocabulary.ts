@@ -16,6 +16,15 @@ import {
   valued,
 } from "./states.ts"
 
+/** A checkbox or radio item's mark: in the page while its item is checked, and through its exit. */
+const INDICATOR = {
+  ...CHECKED,
+  disabled: state("data-disabled", "Present when its item is disabled."),
+  startingStyle: TRANSITION.startingStyle,
+  endingStyle: TRANSITION.endingStyle,
+}
+const INDICATOR_EXCLUSIVE = [...EITHER_CHECKED, ["startingStyle", "endingStyle"]] as const
+
 const HIGHLIGHTED = state(
   "data-highlighted",
   "Present on the item the pointer or the keyboard is on."
@@ -55,7 +64,7 @@ export const menuVocabulary = defineComponent({
       instant: valued(
         "data-instant",
         ["click", "dismiss", "group"],
-        "Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` when focus or the pointer went from one menu of a bar to another."
+        "Present when it opened or closed in a way that should skip the motion: `click` when the keyboard pressed its trigger or an item, `dismiss` when Escape closed it, `group` in a menubar, when it opened or closed as one of the bar's: focus or the pointer went from one of its menus to another, an arrow key moved across or closed it, or Tab left it."
       ),
     },
     exclusive: EITHER_FRAME,
@@ -106,8 +115,8 @@ export const menuVocabulary = defineComponent({
   checkboxItemIndicator: {
     inside: "checkboxItem",
     description: "A mark a checkbox item shows while it is checked.",
-    states: CHECKED,
-    exclusive: EITHER_CHECKED,
+    states: INDICATOR,
+    exclusive: INDICATOR_EXCLUSIVE,
   },
   radioGroup: {
     inside: "group",
@@ -125,8 +134,8 @@ export const menuVocabulary = defineComponent({
   radioItemIndicator: {
     inside: "radioItem",
     description: "A mark a radio item shows while it is the chosen one.",
-    states: CHECKED,
-    exclusive: EITHER_CHECKED,
+    states: INDICATOR,
+    exclusive: INDICATOR_EXCLUSIVE,
   },
   submenuRoot: {
     description:

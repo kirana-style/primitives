@@ -2369,6 +2369,52 @@
               <div kui-part="error" data-testid="fc7-error"></div>
             </div>
           </kui-field>
+          <!-- Controls that mark every part of theirs with the field's state: filled and invalid. -->
+          <kui-field kui-id="fc8" name="score" invalid>
+            <div kui-part="root" data-testid="fc8">
+              <kui-rating kui-id="fc8r" default-value="2">
+                <div kui-part="root" aria-label="Stars" class="rating" data-testid="fc8-rating">
+                  <template kui-each="items">
+                    <span kui-part="item" class="star" data-testid="fc8-{place}">★</span>
+                  </template>
+                </div>
+              </kui-rating>
+            </div>
+          </kui-field>
+          <kui-field kui-id="fc9" name="labels" invalid>
+            <div kui-part="root" data-testid="fc9">
+              <kui-tags-input kui-id="fc9t" default-value="red">
+                <div kui-part="root" class="tags" data-testid="fc9-tags">
+                  <div kui-part="list" class="item" aria-label="Tags" data-testid="fc9-list">
+                    <template kui-each="items"
+                      ><span kui-part="item" class="tag" data-testid="fc9-item"
+                        ><span kui-part="item-text" data-testid="fc9-text"></span></span
+                    ></template>
+                  </div>
+                  <input kui-part="input" aria-label="Add a tag" data-testid="fc9-input" />
+                </div>
+              </kui-tags-input>
+            </div>
+          </kui-field>
+          <kui-field kui-id="fc10" name="uploads" invalid>
+            <div kui-part="root" data-testid="fc10">
+              <kui-file-upload kui-id="fc10u">
+                <div kui-part="root" class="upload" data-testid="fc10-upload">
+                  <button kui-part="trigger" data-testid="fc10-trigger">Browse</button>
+                </div>
+              </kui-file-upload>
+            </div>
+          </kui-field>
+          <kui-field kui-id="fc11" name="shade" invalid>
+            <div kui-part="root" data-testid="fc11">
+              <kui-color-picker kui-id="fc11p" default-value="#336699">
+                <div kui-part="root" class="item" data-testid="fc11-picker">
+                  <div kui-part="swatch" class="swatch" data-testid="fc11-swatch"></div>
+                  <span kui-part="value-text" data-testid="fc11-text"></span>
+                </div>
+              </kui-color-picker>
+            </div>
+          </kui-field>
         </section>
         <section data-fixture="checkbox-group">
           <form data-testid="cg1-form">

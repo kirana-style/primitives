@@ -1748,7 +1748,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
   const out: string[] = [
     `# @kirana-ui/${adapter}`,
     "",
-    `> Kirana UI Primitives for ${TITLES[adapter]}: headless, accessible components with no styles of their own. The same components, parts, attributes and behaviour as on the other four frameworks, from one core.`,
+    `> Kirana Primitives for ${TITLES[adapter]}: headless, accessible components with no styles of their own. The same components, parts, attributes and behaviour as on the other four frameworks, from one core.`,
     "",
     'Generated from the library\'s own source (`bun scripts/llms.ts`), and checked against it: every part and every prop here is in the package, and what is not here is not. In order: installing it and its entries; the positioner\'s options; the types the props name; what else is exported; the agent bridge; the testing kit; then "Using it" (the rules of every component) and "Components" (each one\'s parts, props, attributes and CSS variables).',
     "",
@@ -2040,7 +2040,7 @@ async function web(problems: Problem[]): Promise<string> {
   const out: string[] = [
     "# @kirana-ui/web",
     "",
-    "> Kirana UI Primitives as custom elements, for a page with no framework: headless, accessible components with no styles of their own. The same components, parts, attributes and behaviour as on React, Vue, Svelte, Solid and Angular, from one core.",
+    "> Kirana Primitives as custom elements, for a page with no framework: headless, accessible components with no styles of their own. The same components, parts, attributes and behaviour as on React, Vue, Svelte, Solid and Angular, from one core.",
     "",
     'Generated from the library\'s own source (`bun scripts/llms.ts`), and checked against it: every element, attribute, event and part here is in the package, and what is not here is not. In order: installing it and its entries; "Using it" (the rules of every element); "For a design system"; then "Elements" (each one\'s attributes, properties, events, parts and anatomy). The types an event or a property names, the agent bridge and the testing kit are the same as on every framework, and are written out in each framework package\'s `llms.txt`, not here.',
     "",

@@ -2,7 +2,7 @@
   "name": "@kirana-ui/solid",
   "version": "0.4.1",
   "private": true,
-  "description": "Kirana UI Primitives for Solid",
+  "description": "Kirana Primitives for Solid",
   "license": "MIT",
   "author": "The Kirana authors",
   "type": "module",

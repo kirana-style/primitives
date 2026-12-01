@@ -2,7 +2,7 @@
   "name": "primitives",
   "version": "0.0.0",
   "private": true,
-  "description": "Kirana UI Primitives: headless components for React, Vue, Svelte, Solid and Angular",
+  "description": "Kirana Primitives: headless components for React, Vue, Svelte, Solid and Angular",
   "license": "MIT",
   "author": "The Kirana authors",
   "type": "module",

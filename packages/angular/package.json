@@ -2,7 +2,7 @@
   "name": "@kirana-ui/angular",
   "version": "0.4.1",
   "private": true,
-  "description": "Kirana UI Primitives for Angular",
+  "description": "Kirana Primitives for Angular",
   "license": "MIT",
   "author": "The Kirana authors",
   "type": "module",

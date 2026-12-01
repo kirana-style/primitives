@@ -2,7 +2,7 @@
   "name": "@kirana-ui/svelte",
   "version": "0.4.1",
   "private": true,
-  "description": "Kirana UI Primitives for Svelte",
+  "description": "Kirana Primitives for Svelte",
   "license": "MIT",
   "author": "The Kirana authors",
   "type": "module",

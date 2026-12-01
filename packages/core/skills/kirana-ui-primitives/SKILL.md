@@ -1,9 +1,9 @@
 ---
 name: kirana-ui-primitives
-description: Use and build headless UI components with Kirana UI Primitives (@kirana-ui/react, /vue, /svelte, /solid, /angular, /web, on @kirana-ui/core). Use when adding a dialog, menu, select, combobox, form control, date picker or any other component from these packages, when styling one by its data attributes and CSS variables, when a component "does nothing" or looks wrong, or when building a component of your own on the library's services.
+description: Use and build headless UI components with Kirana Primitives (@kirana-ui/react, /vue, /svelte, /solid, /angular, /web, on @kirana-ui/core). Use when adding a dialog, menu, select, combobox, form control, date picker or any other component from these packages, when styling one by its data attributes and CSS variables, when a component "does nothing" or looks wrong, or when building a component of your own on the library's services.
 ---
 
-# Kirana UI Primitives
+# Kirana Primitives
 
 Headless components: behaviour, accessibility and state, with no styles. The same components,
 parts, attributes and behaviour on React, Vue, Svelte, Solid, Angular and as custom elements,

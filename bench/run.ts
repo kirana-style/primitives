@@ -82,7 +82,7 @@ try {
           }
           const row = {
             adapter,
-            library: lib === "kirana" ? "Kirana UI" : OTHER[adapter]!,
+            library: lib === "kirana" ? "Kirana Primitives" : OTHER[adapter]!,
             n,
             "mount ms": Math.round(median(samples.mount) * 10) / 10,
             "KB per instance": Math.round((median(samples.heap) / n) * 100) / 100,

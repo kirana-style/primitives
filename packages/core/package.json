@@ -2,7 +2,7 @@
   "name": "@kirana-ui/core",
   "version": "0.4.1",
   "private": true,
-  "description": "Kirana UI Primitives: the framework-free core",
+  "description": "Kirana Primitives: the framework-free core",
   "license": "MIT",
   "author": "The Kirana authors",
   "type": "module",

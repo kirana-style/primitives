@@ -1,4 +1,4 @@
-# Kirana UI Primitives
+# Kirana Primitives
 
 Headless components for React, Vue, Svelte, Solid and Angular, and as custom elements where there
 is no framework: one framework-free core that holds every behaviour, and a thin adapter per

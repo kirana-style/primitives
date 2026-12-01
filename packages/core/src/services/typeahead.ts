@@ -5,17 +5,22 @@ export interface Typeahead {
   /**
    * Adds a typed character and answers the candidate it names, if one does. `current` is the
    * index of the candidate the search starts from (the highlighted row, the chosen value), `-1`
-   * for none.
+   * for none. `at` is when the key was pressed (the event's `timeStamp`): letters are a word by
+   * when they were pressed, not by when the page got to them. Without it, now.
    */
   match<Candidate extends { label: string }>(
     key: string,
     candidates: readonly Candidate[],
-    current: number
+    current: number,
+    at?: number
   ): Candidate | undefined
   /** Forgets what was typed. */
   reset(): void
-  /** Whether a word is being typed: the next key, a space too, goes on with it. */
-  typing(): boolean
+  /**
+   * Whether a word is being typed: the next key, a space too, goes on with it. `at` is when that
+   * key was pressed; without it, now.
+   */
+  typing(at?: number): boolean
 }
 
 /**
@@ -55,10 +60,12 @@ export function createTypeahead(): Typeahead {
   let typed = ""
   // On the clock that only goes forward: the wall clock can be set back between two keys.
   let typedAt = -Infinity
-
+  // A key's time is its event's `timeStamp`, on that clock: the press itself. A page that takes
+  // longer than the pause to draw each letter (ten thousand rows on a slow machine) still reads
+  // keys pressed close together as one word. With none given (or 0), now.
   return {
-    match(key, candidates, current) {
-      const now = performance.now()
+    match(key, candidates, current, at) {
+      const now = at || performance.now()
       if (now - typedAt > TYPEAHEAD_RESET) typed = ""
       typedAt = now
       typed += key.toLowerCase()
@@ -73,6 +80,6 @@ export function createTypeahead(): Typeahead {
       typed = ""
       typedAt = -Infinity
     },
-    typing: () => typed !== "" && performance.now() - typedAt <= TYPEAHEAD_RESET,
+    typing: (at) => typed !== "" && (at || performance.now()) - typedAt <= TYPEAHEAD_RESET,
   }
 }

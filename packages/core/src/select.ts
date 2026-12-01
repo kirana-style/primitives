@@ -589,7 +589,8 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
             const match = typeahead.match(
               event.key,
               items,
-              items.findIndex((each) => Object.is(each.value, one))
+              items.findIndex((each) => Object.is(each.value, one)),
+              event.timeStamp
             )
             if (match) setValue(match.value, details("typeahead", event))
           }

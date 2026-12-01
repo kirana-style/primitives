@@ -198,6 +198,14 @@ note. Three places hold them:
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.
+- **Letters are one word by when they were pressed, not by when the page got to them.** The
+  pause that ends a word was measured between the handling of two keys. A page that takes longer
+  than the pause to draw a letter (ten thousand rows, a slow machine) then cut a name typed
+  quickly in two, and focus stopped at "row 43" on the way to "row 4321". The pause is measured
+  on the keys' own `timeStamp` (`tests/core/typeahead.test.ts`, "reads keys pressed close
+  together as one word"). A scenario types a name as a person does, one key on the heels of the
+  other: pressed one at a time, each waits for the page to draw the last, and on a slow runner
+  the presses themselves are a pause apart (`virtual`).
 - **A space is a letter of a name that is being typed.** "New file" is typed with one; Space
   presses the highlighted row only when no word is being typed.
 - **A server draws a list before its items.** It cannot say a list is empty: `data-empty`

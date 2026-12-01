@@ -35,7 +35,13 @@ function useEntry(part: string): FileUploadEntry {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<FileUploadProps, "id"> & { id?: string }
+  Omit<FileUploadProps, "id"> & {
+    /**
+     * What its input's id is made from, not the root's own: the input is `<id>-input`, which a
+     * `<label for>` names. Inside a `Field`, the input takes the field's id instead.
+     */
+    id?: string
+  }
 >
 
 function Root({

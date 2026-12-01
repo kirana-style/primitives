@@ -43,7 +43,10 @@ export interface Steps {
   item(index?: number): StepsItem
   /** What names a step and goes to it: by its index, or its item's. */
   trigger(index: number | ReadonlySignal<number>): Part
-  /** A step's mark: its number, or a tick once it is done. */
+  /**
+   * Where a step's mark goes, hidden from assistive technology: it writes no content, and the
+   * design draws the mark (its number, a tick once it is done) by the step's state.
+   */
   indicator(index: number | ReadonlySignal<number>): Part
   /** The line from a step to the next. */
   separator(index: number | ReadonlySignal<number>): Part

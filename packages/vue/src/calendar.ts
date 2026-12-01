@@ -208,7 +208,7 @@ const Weeks = defineComponent({
 }) as unknown as PlainComponent<WeeksProps, {}, { week: readonly CalendarDay[] }>
 
 export interface HeadCellProps extends PartComponentProps {
-  /** The day of the week it names, as `Calendar.Weekdays` gives it. */
+  /** The day of the week it names, as the `Weekdays` around it gives it. */
   weekday: CalendarWeekday
 }
 
@@ -224,7 +224,7 @@ const HeadCell = defineComponent({
 }) as unknown as PartComponent<"th", State["headCell"], HeadCellProps>
 
 export interface CellProps extends PartComponentProps {
-  /** The day it is for, as a week of `Calendar.Weeks` gives it. */
+  /** The day it is for, as a week of the `Weeks` around it gives it. */
   date: string
 }
 export interface DayProps extends PartComponentProps {

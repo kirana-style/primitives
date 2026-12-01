@@ -27,7 +27,14 @@ function useField(): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<FieldProps, "id"> & { id?: string }
+  Omit<FieldProps, "id"> & {
+    /**
+     * What the ids of its parts are made from, not the root's own: the label is `<id>-label`, the
+     * control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A
+     * control given an id of its own keeps it.
+     */
+    id?: string
+  }
 >
 
 function Root(props: RootProps): JSX.Element {

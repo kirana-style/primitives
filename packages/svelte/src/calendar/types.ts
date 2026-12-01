@@ -35,7 +35,7 @@ export type HeadCellProps = PartAttributes<
   "th",
   StateFor<"calendar", "headCell">,
   {
-    /** The day of the week it names, as `<Calendar.Weekdays>` gave it. */
+    /** The day of the week it names, as the `Weekdays` around it gave it. */
     weekday: CalendarWeekday
   }
 >

@@ -17,8 +17,9 @@ const size = (element: HTMLElement, name: string) => {
  * `kui-min-size`, `kui-max-size`, `kui-collapsed-size` as numbers in shares of a hundred or as
  * lengths, `200px`, and `kui-collapsible`; each tells `panel-resize` on its own element)
  * and a `handle` between two (`kui-disabled`). `orientation`, `keyboard-step`, `disabled`; the
- * properties `defaultLayout` and `actionsRef`; it tells `sizes-change` and `layout-change`. Its
- * `controller` has the actions: `collapse(id)`, `expand(id)`, `resize(id, size)`.
+ * properties `defaultLayout` and `actionsRef`; it tells `sizes-change` and `layout-change`.
+ * `actionsRef` is given the actions, `collapse(id)`, `expand(id)`, `resize(id, size)` …, and its
+ * `controller` has them too.
  */
 export const tag = defineElement<ResizableProps, Resizable>({
   tag: "kui-resizable",

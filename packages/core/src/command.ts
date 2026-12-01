@@ -24,7 +24,7 @@ export interface CommandProps {
   /**
    * The highlighted item's value (its `label`, or its text, when it was given none): the one
    * Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what
-   * is typed only ask for a change through `onHighlightedValueChange`.
+   * is typed only ask for a change, which the caller is told of and writes back.
    */
   highlightedValue?: string | null | undefined
   /**

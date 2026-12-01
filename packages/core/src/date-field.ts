@@ -31,9 +31,9 @@ export interface DateFieldProps {
    * between them (`"en-US"`: month/day/year). Give it: a server does not know the reader's.
    */
   locale?: string | undefined
-  /** The first and the last day it takes: outside them it says it is invalid. */
+  /** The first day it takes: before it, it says it is invalid. */
   min?: IsoDate | undefined
-  /** The last day it takes. */
+  /** The last day it takes: after it, it says it is invalid. */
   max?: IsoDate | undefined
   /**
    * The calendar its parts are typed in, when it is not the Gregorian one: an instance from

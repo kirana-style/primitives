@@ -20,12 +20,14 @@ export type ResizableSize =
   | `${number}rem`
   | `${number}em`
 
-/** Each panel's share, in hundredths of the group, by the panel's `id`. */
+/** Each panel's share, in hundredths of the group, by the panel's id. */
 export type ResizableLayout = Record<string, number>
 
 /**
- * What a caller can do to the panels from outside, by a panel's `id`: handed over through the
- * group's `actionsRef`, and on the controller itself.
+ * What a caller can do to the panels from outside, by a panel's id. The caller's `actionsRef`
+ * object holds them in its `current` while the group is in the page, and `null` after; the same
+ * actions are on the controller, where an adapter hands it out. Each change is told with
+ * `details.reason` `"imperative-action"`.
  */
 export interface ResizableActions {
   /** Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours. */
@@ -36,9 +38,13 @@ export interface ResizableActions {
   resize(id: string, size: ResizableSize): void
   /** Whether a collapsible panel is folded. */
   isCollapsed(id: string): boolean
-  /** Each panel's share by its `id`; a panel with no `id` is left out. */
+  /** Each panel's share by its id; a panel with none is left out. */
   getLayout(): ResizableLayout
-  /** Gives the panels it names their shares; the others keep theirs, all made to sum to 100. */
+  /**
+   * Gives the panels it names those shares, the others keeping theirs, then scales every share
+   * alike so that they sum to 100. Unlike `resize`, it holds no panel to its `minSize`,
+   * `maxSize` or `collapsedSize`.
+   */
   setLayout(layout: Readonly<Record<string, ResizableSize>>): void
 }
 
@@ -46,17 +52,21 @@ export interface ResizableProps {
   id: string
   /** Whether the panels are side by side (the default) or one over the other. */
   orientation?: Orientation | undefined
-  /** Heard as the panels are resized: each panel's share, in the page's order, summing to 100. */
+  /**
+   * Heard as the panels are about to be resized: each panel's share, in the page's order, summing
+   * to 100. `details.cancel()` keeps them as they were.
+   */
   onSizesChange?: ((sizes: number[], details: ChangeDetails) => void) | undefined
   /**
-   * Heard as the panels are resized, after `onSizesChange`: each share by its panel's `id`, as
-   * `defaultLayout` takes it back. A panel with no `id` is left out.
+   * Heard next, as the panels are about to be resized: each share by its panel's id, as
+   * `defaultLayout` takes it back; a panel with none is left out. `details.cancel()` keeps them
+   * as they were.
    */
   onLayoutChange?: ((layout: ResizableLayout, details: ChangeDetails) => void) | undefined
   /**
-   * The panels' sizes to begin with, by each panel's `id` (what `onLayoutChange` was told, kept
-   * and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later
-   * whose `id` it names begins at its size too.
+   * The panels' sizes to begin with, by each panel's id (the layout the group reported, kept and
+   * given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it
+   * names begins at its size too.
    */
   defaultLayout?: Readonly<Record<string, ResizableSize>> | undefined
   /**
@@ -78,8 +88,8 @@ export interface ResizableProps {
  */
 export interface ResizablePanelOptions {
   /**
-   * What the group's `defaultLayout`, `onLayoutChange` and actions know it by. Written as the
-   * element's `id` too.
+   * What the group's `defaultLayout`, the layout it reports and its actions know it by. Written
+   * as the element's `id` too.
    */
   id?: string | undefined
   /**
@@ -107,7 +117,7 @@ export interface ResizablePanelOptions {
 export interface Resizable extends ResizableActions {
   /** Each panel's share, in the page's order, once they are in the page. */
   readonly sizes: ReadonlySignal<readonly number[]>
-  /** Each share by its panel's `id`, once they are in the page. */
+  /** Each share by its panel's id, once they are in the page. */
   readonly layout: ReadonlySignal<ResizableLayout>
   /** Gives every panel its share; they are made to sum to 100. */
   setSizes(sizes: readonly number[], details: ChangeDetails): void

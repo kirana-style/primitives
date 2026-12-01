@@ -9,7 +9,11 @@ import { createFormControl } from "./services/form-control.ts"
 /** Why a file was not taken. */
 export type FileRejectionReason = "type" | "too-large" | "too-small" | "too-many" | "invalid"
 
-/** A file that was not taken, and every reason it was not. */
+/**
+ * A file that was not taken, and why: `type`, `too-large` and `too-small`, as many as apply;
+ * with none of them, `invalid` when `validate` refused it; with none yet, `too-many` when there
+ * was no room left.
+ */
 export interface FileRejection {
   readonly file: File
   readonly reasons: readonly FileRejectionReason[]

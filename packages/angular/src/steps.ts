@@ -135,8 +135,9 @@ export class KpStepsTrigger implements OnInit {
 }
 
 /**
- * A step's mark: its number, or a tick once it is done. `state()` is its state, for the
- * template: `<span kpStepsIndicator #mark="kpStepsIndicator">`, then
+ * Where a step's mark goes, hidden from assistive technology: it writes no content, and the
+ * page draws the mark (its number, a tick once it is done) by its state. `state()` is its
+ * state, for the template: `<span kpStepsIndicator #mark="kpStepsIndicator">`, then
  * `@if (mark.state().complete) { … }`.
  */
 @Directive({ selector: "[kpStepsIndicator]", exportAs: "kpStepsIndicator" })

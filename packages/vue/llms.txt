@@ -45,7 +45,7 @@ The named types the props below mention, each with the entry of this package it 
     - `label: string`: The day of the month as the locale writes it.
     - `outside: boolean`: Not of the month it is drawn in: the days that fill its first and last weeks.
 - `CalendarMode` (`@kirana-ui/vue`): `"single" | "range" | "multiple"`. How many days it chooses: one, a first and a last, or any number.
-- `CalendarMonth` (`@kirana-ui/vue`): One of the months shown, as `Calendar.Months` gives it.
+- `CalendarMonth` (`@kirana-ui/vue`): One of the months shown, as the part that lists the months gives it.
     - `index: number`: Its place among the months shown, from 0.
     - `month: IsoDate`: Its first day.
     - `title: string`: Its name as the locale writes it (`"March 2026"`).
@@ -57,7 +57,7 @@ The named types the props below mention, each with the entry of this package it 
     - `narrow: string`: Its name as a column's heading (`"M"`, `"Mo"`), and in full (`"Monday"`).
     - `short: string`
     - `long: string`
-- `CarouselActions` (`@kirana-ui/vue`): What a caller does to a carousel from outside its parts: on the root's `actionsRef`, and on the controller itself. Each change reaches the same callbacks, with `details.reason` `"imperative-action"`.
+- `CarouselActions` (`@kirana-ui/vue`): What a caller does to a carousel from outside its parts. The caller's `actionsRef` object holds them in its `current` while the carousel is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
     - `goTo(index: number): void`: Goes to a slide, from 0, as a slide's button does.
     - `goToNext(): void`: Goes on a slide, as `Next` does: from the end of the run, round to the first with `loop`.
     - `goToPrevious(): void`: Goes back a slide, as `Previous` does.
@@ -126,7 +126,7 @@ The named types the props below mention, each with the entry of this package it 
     - `errors: readonly string[]`: What is wrong, one message each.
     - `state: Readonly<Record<ValidityKey, boolean>>`: What the browser found, by name; `customError` is the field's own `validate`.
     - `value: string`: The value that was checked.
-- `FileRejection` (`@kirana-ui/vue`): A file that was not taken, and every reason it was not.
+- `FileRejection` (`@kirana-ui/vue`): A file that was not taken, and why: `type`, `too-large` and `too-small`, as many as apply; with none of them, `invalid` when `validate` refused it; with none yet, `too-many` when there was no room left.
     - `file: File`
     - `reasons: readonly FileRejectionReason[]`
 - `FileRejectionReason` (`@kirana-ui/vue`): `"type" | "too-large" | "too-small" | "too-many" | "invalid"`. Why a file was not taken.
@@ -151,7 +151,7 @@ The named types the props below mention, each with the entry of this package it 
     - `disabled?(index: number): boolean`
     - `indexOf?(value: unknown): number`: The place of a value, or -1: where a list opens on what is chosen.
     - `scrollToIndex(index: number): void`: Brings a row into the page: the virtualizer's own scroll.
-- `MessageScrollerActions` (`@kirana-ui/vue`): What a caller can do to a conversation from outside: handed over through `actionsRef`.
+- `MessageScrollerActions` (`@kirana-ui/vue`): What a caller can do to a conversation from outside. The caller's `actionsRef` object holds them in its `current` while the viewport is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each is told with `details.reason` `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`, `"scroll-to-top"` and `"scroll-to-bottom"`.
     - `scrollToItem(value: string): boolean`: Brings the item of this `value` to the top of the view, less `scrollMargin`, and stops following. False when no item in the page has that value.
     - `scrollToTop(): void`: Goes to the first message, and stops following.
     - `scrollToBottom(): void`: Goes to the newest message, and follows what comes after unless `follow` is off.
@@ -174,14 +174,14 @@ The named types the props below mention, each with the entry of this package it 
     - `get(): T`: The value, tracked by the computed or effect that reads it.
     - `peek(): T`: The value, untracked.
     - `subscribe(listener: () => void): () => void`: Calls `listener` after each change (not at once). Returns the unsubscribe.
-- `ResizableActions` (`@kirana-ui/vue`): What a caller can do to the panels from outside, by a panel's `id`: handed over through the group's `actionsRef`, and on the controller itself.
+- `ResizableActions` (`@kirana-ui/vue`): What a caller can do to the panels from outside, by a panel's id. The caller's `actionsRef` object holds them in its `current` while the group is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
     - `collapse(id: string): void`: Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours.
     - `expand(id: string): void`: Opens a folded panel to the size it had before, or to its `minSize`.
     - `resize(id: string, size: ResizableSize): void`: Gives a panel a size, within its `minSize` and `maxSize`, taken from its neighbours.
     - `isCollapsed(id: string): boolean`: Whether a collapsible panel is folded.
-    - `getLayout(): ResizableLayout`: Each panel's share by its `id`; a panel with no `id` is left out.
-    - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names their shares; the others keep theirs, all made to sum to 100.
-- `ResizableLayout` (`@kirana-ui/vue`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's `id`.
+    - `getLayout(): ResizableLayout`: Each panel's share by its id; a panel with none is left out.
+    - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names those shares, the others keeping theirs, then scales every share alike so that they sum to 100. Unlike `resize`, it holds no panel to its `minSize`, `maxSize` or `collapsedSize`.
+- `ResizableLayout` (`@kirana-ui/vue`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's id.
 - `ResizableSize` (`@kirana-ui/vue`): `number | `${number}` | `${number}%` | `${number}px` | `${number}rem` | `${number}em``. A panel's size. A number is hundredths of the group (`25` is a quarter), as is a string with no unit or with `%` (`"25"`, `"25%"`). A string with `px`, `rem` or `em` is a length (`"200px"`, `"10rem"`), converted against the space the panels share, and again whenever the group is resized; `em` is the group's own font size.
 - `RootEmits` (`@kirana-ui/vue/menu`): `Changes<"open", boolean>`
 - `RootValue<Value extends SliderValue = SliderValue>` (`@kirana-ui/vue/slider`): `SliderTold<Value>`. What comes back is what was given: a number for one thumb, a list for a range.
@@ -481,7 +481,7 @@ The components also run where there is no layout and no Web Animations, as in js
 `faults(root, known(definition), options)`: `known()` alone is the library's vocabulary, `known(definition)` adds a component of your own (`defineComponent`), and `options` (`FaultOptions`) are:
 
 - `allow?: readonly string[]`: Other `data-*` attributes of the page's own, which no part wrote: `["data-qa"]`. Always accepted, and never named here: `data-testid`, `data-kirana-portal` (the mark on what the library draws at the page's end) and the agent bridge's marks, `data-agent-confirm`, `data-agent-hidden` and `data-agent-secret`.
-- `free?: readonly string[]`: State attributes whose value is anything: a number, a caller's word.
+- `free?: readonly string[]`: State attributes whose value is anything: a number, a caller's word. Always free, and never named here: `data-index` and `data-type`.
 
 Its other types:
 
@@ -508,9 +508,10 @@ Its other types:
 - With `as-child` there are three layers of props, lowest first: the attributes on the part, the slotted element's own, the part's own (its role, ARIA, state attributes and listeners). A higher layer wins an attribute it gives, and one it leaves `undefined` stays; classes are joined; styles are merged, the higher layer winning a property; every listener of an event runs, lowest first (the part's caller's, the element's, the part's), and `event.preventKiranaHandler()` called in either of the first two stops only the part's own. So `<Button as-child data-slot="button"><a data-slot="link" href="/x">Next</a></Button>` is `<a data-slot="link" href="/x">Next</a>` with the button's listeners. Without `as-child` there are two layers: the attributes on the part, then the part's own.
 - An attribute no layer gives a value is left out, never handed on as `undefined`. With `as-child` onto a component, the component is given the merged props as its attributes, and Vue lays a component's attributes over its root's own: the part's state wins there, and an attribute the props hold no value for stays the root's. A component that wants its root's own to win over the part's declares `inheritAttrs: false` and writes `v-bind="$attrs"` before them (`<td v-bind="$attrs" data-selected="true">`), as a React component spreads its props first.
 - A part that draws a `<button>` writes `type="button"`, so that it never submits a form by accident; a `type` given to the part wins (`<Button type="submit">`), and a part drawn as an element that is not a button (`as="a"`, or `as-child` on an `<a>`) is given none. On a component (`as` or `as-child` over one), whose element is not known until it is drawn, the browser takes it off an element that is not a button once it is in the page. With `:native-button="false"`, a link that navigates stays a link: `as="a" href="/x"`, or `as-child` on an `<a href>`, is given no `role`, no `tabindex` and none of the button's keys (its Enter is its own, and Space does not press it); a disabled one still has `tabindex="-1"` and `aria-disabled`. On a component they are taken off once the element is in the page.
-- A part's default slot is given the part's state, with `as-child` and without: `v-slot="{ state }"`, read from the part's `data-*` attributes listed below, camel-cased: `data-open` is `state.open === true`, `data-side="bottom"` is `state.side === "bottom"`, `data-starting-style` is `state.startingStyle`, and a state that does not hold is absent.
+- A part's default slot is given the part's state, with `as-child` and without: `v-slot="{ state }"`, read from the part's `data-*` attributes listed below, camel-cased: `data-open` is `state.open === true`, `data-side="bottom"` is `state.side === "bottom"`, `data-starting-style` is `state.startingStyle`, and a state that does not hold is absent. `Carousel.Root` alone gives more beside them: what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`).
 - With `as-child`, what a part keeps in its element is in the slotted element: a form control's hidden native input as its last child, and the text a part writes (`Meter.Value`, `Select.Value`, `Calendar.Heading`, a toast's `Title`) while the slotted element has no content of its own: `<Meter.Value as-child><b /></Meter.Value>` is `<b>40%</b>`. A listener given to a part is typed with the event's `preventKiranaHandler()`: `PartEvent<MouseEvent>`, exported by the package.
 - Props are written in kebab case (`default-value`). A value binds with `v-model:value` (`v-model:open`, `v-model:page` …); the matching event carries the details: `@value-change="(value, details) => …"`. Below, a prop marked `v-model` binds so, and an event is written as its listener: `@value-change`.
+- A part drawn on an element that has a `disabled` attribute of its own (a `<button>`, an `<input>`, a `<fieldset>`) takes for its `disabled` what that element takes, as Vue reads a boolean attribute: written bare it is `true`, and any text is present, so `disabled="false"` (or `:disabled="'false'"`) disables the part, as it does a `<button>`. `:disabled="false"` leaves it enabled.
 - A part that draws a list gives each entry to its slot: `v-slot="{ segment }"`.
 - A part that says a value gives it to its slot, to draw something else: `<Select.Value v-slot="{ value, label }">` (with `multiple`, `{ values, labels }`, in the items' order), `<Slider.Value v-slot="{ text, values }">`.
 - A `Positioner`'s `anchor` is a template ref to an element or a component (`:anchor="box"`), an element, an object with `getBoundingClientRect`, or a function that gives one of those.
@@ -519,9 +520,10 @@ Its other types:
 - These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`@at-bottom-change`, `@at-top-change`, `@checked-change`, `@editing-change`, `@expanded-change`, `@files-change`, `@format-change`, `@highlighted-value-change`, `@index-change`, `@input-value-change`, `@layout-change`, `@month-change`, `@open-change`, `@page-change`, `@playing-change`, `@pressed-change`, `@resize`, `@select`, `@selected-change`, `@sizes-change`, `@snap-point-change`, `@step-change`, `@value-change`, `@value-committed`, `@value-complete`, `@visible-change` and `onFormSubmit`). A callback that reports something that happened takes only that, and cannot be refused: `@files-reject`, `@hover-change`, `@loading-status-change`, `@value-invalid` and `onClearErrors`.
+- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`@checked-change`, `@editing-change`, `@expanded-change`, `@files-change`, `@format-change`, `@highlighted-value-change`, `@index-change`, `@input-value-change`, `@layout-change`, `@month-change`, `@open-change`, `@page-change`, `@playing-change`, `@pressed-change`, `@selected-change`, `@sizes-change`, `@snap-point-change`, `@step-change`, `@value-change` and `@visible-change`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `@at-bottom-change`, `@at-top-change`, `@resize`, `@select`, `@value-change` of `Input` and `PasswordInput`, `@value-committed`, `@value-complete` and `onFormSubmit`. A callback that reports something that happened takes only that, and cannot be refused: `@files-reject`, `@hover-change`, `@loading-status-change`, `@value-invalid` and `onClearErrors`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
+- `<Carousel.Root>`, `<MessageScroller.Root>` and `<Resizable.Group>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
 - An entrance starts from `[data-starting-style]` and an exit ends at `[data-ending-style]`: write the hidden style under both and transition between. A part leaves the page when its own motion has ended.
@@ -568,13 +570,13 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Accordion.Root>` draws a `<div>`. Generic: `<Value = unknown>`. Its props are above.
-- `<Accordion.Item>` draws a `<div>`.
+- `<Accordion.Root>` draws a `<div>`. Generic: `<Value = unknown>`. `v-model:value` (a list), or `value` with `@value-change="(value, details) => …"`. Its props are above.
+- `<Accordion.Item>` draws a `<div>`. `value` tells this item from the others; an item that is given none makes its own.
     - `disabled?: boolean`: Disables this item: it cannot be opened or closed.
     - `value?: unknown`: What tells this item from the others; an item that is given none makes its own.
 - `<Accordion.Header>` draws a `<h3>`.
 - `<Accordion.Trigger>` draws a `<button>`.
-- `<Accordion.Panel>` draws a `<div>`.
+- `<Accordion.Panel>` draws a `<div>`. `keep-mounted` keeps the closed panel in the page, `hidden`.
     - `keepMounted?: boolean`: Keeps the closed panel in the page, `hidden`.
 
 Attributes and CSS variables, by part:
@@ -635,7 +637,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<AlertDialog.Root>` draws no element. Holds the dialog: whether it is open. Its props are above.
+- `<AlertDialog.Root>` draws no element. Holds the dialog: whether it is open. A dialog that asks for an answer: a press outside it does not close it. Its parts are a dialog's. Its props are above.
 - `<AlertDialog.Trigger>` draws a `<button>`.
     - `disabled?: boolean | "true" | "false"`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<AlertDialog.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
@@ -872,7 +874,7 @@ Anatomy:
 Each part, and its own props:
 
 - `<Avatar.Root>` draws a `<span>`.
-- `<Avatar.Image>` draws a `<img>`.
+- `<Avatar.Image>` draws a `<img>`. The picture: in the page once `src` has loaded, or all along with `keep-mounted`. `@loading-status-change` hears its loading.
     - `src?: string`: The picture's address: the part is in the page once it has loaded.
     - `keepMounted?: boolean`: Keeps the element in the page while the picture loads, as Base UI's: it loads the picture itself (`loading="lazy"` works), and until it has loaded it is `aria-hidden`, with `data-loading` or `data-error` for the design to hide or fade it by. Default: `false`, the element is drawn once the picture has loaded.
     - `@loading-status-change: (status: ImageStatus) => void`: `@loading-status-change`: each time the picture's loading status changes, `loading` once it has an address, then `loaded` or `error`; `idle` again when its address is taken away. The root says the same in `data-image-loading-status`.
@@ -901,7 +903,7 @@ Props:
 - `nativeButton?: boolean`: `false` when the element is not a `<button>`: it is given a button's role, a place in the tab order and its keys (Enter, Space). A link that navigates (an `<a>` or `<area>` with an `href`) stays a link: no role is written over its own, it keeps its own place in the tab order and its own Enter, and Space does not press it; disabled, it is still blocked.
 - `disabled?: boolean | "true" | "false"`: Disabled: a press does nothing.
 
-`<Button>` draws a `<button>`.
+`<Button>` draws a `<button>`. A `<button>`, or with `as` and `:native-button="false"` another element that acts as one; a link that navigates (`as="a" href="/x"`, `as-child` on an `<a href>`) stays a link.
 
 Attributes and CSS variables, by part:
 
@@ -941,14 +943,14 @@ Props of its root:
 - `required?: boolean`: Whether a day, once chosen, stays chosen. Off by default, as in react-day-picker: the chosen day pressed again is taken away and the value is `null`, heard with the reason `"day-deselect"` (cancellable). Given, the chosen day pressed again stays, and with `mode: "multiple"` the last day cannot be taken away. With `mode: "range"` a press always begins a range again, so a press never clears a range. It does not make a form ask for a value.
 - `minDays?: number`: With `mode: "multiple"`: the fewest days that can be left chosen. A press that would leave fewer does nothing.
 - `maxDays?: number`: With `mode: "multiple"`: the most days that can be chosen. Once they are, the other days are disabled until one is taken away.
-- `months?: number`: How many months are shown side by side (1 by default): one selection and one grid for the keys, which go from a month into the next. Each is drawn in `Calendar.Months`.
+- `months?: number`: How many months are shown side by side (1 by default): one selection and one grid for the keys, which go from a month into the next. The part that lists the months draws each.
 - `pagedNavigation?: boolean`: With several `months`: whether Previous and Next turn them all (a page) rather than one month. Off by default, as in react-day-picker.
 - `month?: IsoDate`: `v-model:month`. The month shown (the first of them, with several `months`), when the caller holds it: any day of it. A caption's month and year menus, or a "today" button, set it.
 - `defaultMonth?: IsoDate`: The month it starts on, when the caller does not hold `month`. Read once. Without it, the month of `defaultFocusedValue`, of the value, or of today.
 - `defaultFocusedValue?: IsoDate`: The day it opens on, focusable when Tab reaches the grid. It is also the month it opens on, unless `month` or `defaultMonth` says another: then the stop for Tab is a chosen day of the months shown, today, or their first day.
 - `locale?: string`: The language and region its names, numbers, first day of the week and calendar follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. The week begins on the day the region begins it on (Sunday in `"en-US"`, Monday in `"fr-FR"`), or on the day a `-u-fw-` extension names: `"en-US-u-fw-mon"` is American English with weeks from Monday (`sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`). Default `"en-US"`.
 - `calendarSystem?: CalendarSystem`: The calendar its months are laid out in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`). Given, not found from the locale: a page then carries only the calendars it uses.
-- `min?: IsoDate`: The first and the last day that can be chosen.
+- `min?: IsoDate`: The first day that can be chosen.
 - `max?: IsoDate`: The last day that can be chosen.
 - `isDateUnavailable?: (date: IsoDate) => boolean`: Days that cannot be chosen, though they can be reached: a day off, a day taken.
 - `disabled?: boolean`: Disabled: no day can be chosen.
@@ -969,10 +971,10 @@ Each part, and its own props:
 - `<Calendar.Grid>` draws a `<table>`. The table of a month's days: a grid the arrows move in, from one month shown into the next.
 - `<Calendar.Weekdays>` draws no element. The days of the week: each is given to draw its head cell. Its default slot is also given `weekday: CalendarWeekday`.
 - `<Calendar.HeadCell>` draws a `<th>`. A column's heading: a day of the week.
-    - `weekday: CalendarWeekday`: Required. The day of the week it names, as `Calendar.Weekdays` gives it.
+    - `weekday: CalendarWeekday`: Required. The day of the week it names, as the `Weekdays` around it gives it.
 - `<Calendar.Weeks>` draws no element. The weeks of the month shown: each is given to draw its row of days. Its default slot is also given `week: readonly CalendarDay[]`.
 - `<Calendar.Cell>` draws a `<td>`.
-    - `date: string`: Required. The day it is for, as a week of `Calendar.Weeks` gives it.
+    - `date: string`: Required. The day it is for, as a week of the `Weeks` around it gives it.
 - `<Calendar.Day>` draws a `<button>`.
     - `date?: string`: The day it is the button of. Left out, the `Calendar.Cell`'s it is inside.
 - `<Calendar.Input>` draws a `<input>`. The hidden input it is submitted by, when it has a name: one more is drawn after it for each other day.
@@ -1040,7 +1042,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Carousel.Root>` draws a `<div>`. Its props are above.
+- `<Carousel.Root>` draws a `<div>`. `v-model:index`, `v-model:playing`, `@index-change="(index, details) => …"` and `@playing-change`. Its default slot is given its state with the carousel's own beside its attributes (`v-slot="{ state }"`: `state.index`, `state.count`, `state.atStart`, `state.atEnd`, `state.playing`), so a caller draws "2 of 5" or buttons of its own from them. Its actions are a caller's through `:actions-ref`: `const actions = { current: null }`, then `actions.current?.goTo(2)`. Its props are above.
 - `<Carousel.Viewport>` draws a `<div>`.
 - `<Carousel.Item>` draws a `<div>`.
     - `index?: number`: Its place among the slides, from 0. Left out, its place in the page, once it is there: give it on a page a server draws, which cannot count them.
@@ -1049,7 +1051,7 @@ Each part, and its own props:
 - `<Carousel.Indicator>` draws a `<button>`.
     - `index: number`: Required. The slide it goes to, from 0.
 
-To move it from outside its parts, hold the root's actions: `const actions: { current: CarouselActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's state, given where every part gives its state (`CarouselState`).
+To move it from outside its parts, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: CarouselActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's slot state (`CarouselState`).
 
 Attributes and CSS variables, by part:
 
@@ -1101,7 +1103,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Checkbox.Root>` draws a `<span>`. Its props are above.
+- `<Checkbox.Root>` draws a `<span>`. `v-model:checked`, or `checked` with `@checked-change="(checked, details) => …"`. Its props are above.
 - `<Checkbox.Indicator>` draws a `<span>`. A dash while mixed and a tick while checked, from the slot's state: `<Checkbox.Indicator v-slot="{ state }">{{ state.indeterminate ? "–" : "✓" }}</Checkbox.Indicator>`.
     - `keepMounted?: boolean`: Keeps the mark in the page while the box is unchecked.
 
@@ -1152,7 +1154,7 @@ Props:
 - `id?: string`: The group's own id, and what its boxes' elements are named from (`<id>-0`, `<id>-1` …, by their place in `allValues`), which a parent box's `aria-controls` names. Inside a `Field`, the group takes the field's id instead.
 - `@value-change: (value: string[], details: ChangeDetails) => void`: Heard as a checkbox of the group is about to be checked or unchecked, with the values that would then be checked: `details.cancel()` keeps them as they were.
 
-`<CheckboxGroup>` draws a `<div>`.
+`<CheckboxGroup>` draws a `<div>`. `v-model:value` (a list). Each `Checkbox.Root` with a `value` inside it is checked while the list has its value; with `all-values`, a `Checkbox.Root` marked `parent` stands for them all.
 
 Attributes and CSS variables, by part:
 
@@ -1184,9 +1186,9 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Collapsible.Root>` draws a `<div>`. Its props are above.
+- `<Collapsible.Root>` draws a `<div>`. `v-model:open`, or `open` with `@open-change="(open, details) => …"`. Its props are above.
 - `<Collapsible.Trigger>` draws a `<button>`.
-- `<Collapsible.Panel>` draws a `<div>`.
+- `<Collapsible.Panel>` draws a `<div>`. `keep-mounted` keeps the closed panel in the page, `hidden`.
     - `keepMounted?: boolean`: Keeps the closed panel in the page, `hidden`.
 
 Attributes and CSS variables, by part:
@@ -1254,10 +1256,10 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<ColorPicker.Root>` draws a `<div>`. Its props are above.
+- `<ColorPicker.Root>` draws a `<div>`. `v-model:value` and `v-model:format`, or each with its `@…-change="(value, details) => …"`. Its props are above.
 - `<ColorPicker.Area>` draws a `<div>`.
 - `<ColorPicker.AreaThumb>` draws a `<div>`.
-- `<ColorPicker.ChannelSlider>` draws a `<div>`.
+- `<ColorPicker.ChannelSlider>` draws a `<div>`. `channel` is what it moves, `hue` or `alpha`; its track and thumb are inside it.
     - `channel: ColorPickerSliderChannel`: Required. The channel it moves: the hue, or the alpha.
     - `orientation?: Orientation`: The way its track runs. Default `horizontal`.
 - `<ColorPicker.ChannelSliderTrack>` draws a `<div>`.
@@ -1268,8 +1270,8 @@ Each part, and its own props:
 - `<ColorPicker.SwatchTrigger>` draws a `<button>`.
     - `value: string`: Required. The preset's colour, in any format: pressed, the colour is this one.
 - `<ColorPicker.EyeDropperTrigger>` draws a `<button>`.
-- `<ColorPicker.ValueText>` draws a `<span>`.
-- `<ColorPicker.FormatTrigger>` draws a `<button>`.
+- `<ColorPicker.ValueText>` draws a `<span>`. Says the colour in its format unless its slot says something else.
+- `<ColorPicker.FormatTrigger>` draws a `<button>`. Says the format the colour is written in unless its slot says something else.
 
 A picker that opens from a swatch is a `Popover` inside the picker's root, the swatch drawn as its trigger (a `<button>`, given the swatch's `--color`); the parts in the popup find the picker through the portal. The root's `--color` does not reach them, since the portal is drawn at the end of `<body>`: a part in the popup paints from its own variables, listed below.
 
@@ -1445,12 +1447,12 @@ Each part, and its own props:
 - `<Combobox.Root>` draws no element. Generic: `<Value = unknown, Multiple extends boolean | undefined = false>`. `Multiple` is read from `multiple`: with it, `value` and `@value-change` hold a list. Its props are above.
 - `<Combobox.Input>` draws a `<input>`.
 - `<Combobox.Trigger>` draws a `<button>`.
-- `<Combobox.Value>` draws no element. The chosen value's label, or a placeholder while nothing is chosen, for a button that is the combobox (its input inside the popup). With several values, their labels with commas between. Its default slot is also given `value: Value | null`, `label: string`, `values: readonly Value[]`, `labels: readonly string[]`.
+- `<Combobox.Value>` draws no element. The chosen value's label, or a placeholder while nothing is chosen, for a button that is the combobox (its input inside the popup). With several values, their labels with commas between. Its default slot is also given `value: Value | null`, `label: string | undefined`, `values: readonly Value[]`, `labels: readonly string[]`.
     - `placeholder?: string`: What it shows while nothing is chosen.
-- `<Combobox.Clear>` draws a `<button>`.
+- `<Combobox.Clear>` draws a `<button>`. A button that empties the input and the value. Drawn while there is something to clear.
     - `keepMounted?: boolean`: Keeps the button in the page while there is nothing to clear.
 - `<Combobox.Chips>` draws a `<div>`. With several values: what holds the chips and the input, and what the list is placed against.
-- `<Combobox.Chip>` draws a `<span>`.
+- `<Combobox.Chip>` draws a `<span>`. With `multiple`: one chosen value. Its `value` is what its remove button takes away.
     - `value: unknown`: Required. The chosen value it stands for: what its remove button takes away.
 - `<Combobox.ChipRemove>` draws a `<button>`.
 - `<Combobox.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
@@ -1463,7 +1465,7 @@ Each part, and its own props:
 - `<Combobox.Group>` draws a `<div>`. Items that belong together, named by their label. Hidden while none is shown.
 - `<Combobox.GroupLabel>` draws a `<div>`. The name of a group. Outside a group it is plain text, and names nothing.
 - `<Combobox.Separator>` draws a `<div>`. A line between groups.
-- `<Combobox.Item>` draws a `<div>`.
+- `<Combobox.Item>` draws a `<div>`. `label` is what is filtered and what the input shows; the item's text when left out.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What is filtered and what the input shows; the item's text when left out.
     - `index?: number`: Its place among all the rows, in a virtualized list.
@@ -1587,7 +1589,7 @@ Props of its root:
 
 - `inputValue?: string`: `v-model:inputValue`. What the input says.
 - `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once. Default `""`.
-- `highlightedValue?: string | null`: `v-model:highlightedValue`. The highlighted item's value (its `label`, or its text, when it was given none): the one Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what is typed only ask for a change through `onHighlightedValueChange`.
+- `highlightedValue?: string | null`: `v-model:highlightedValue`. The highlighted item's value (its `label`, or its text, when it was given none): the one Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
 - `defaultHighlightedValue?: string | null`: The item highlighted from the start, in place of the first shown, when the caller does not hold `highlightedValue`; `null` for none. Read once.
 - `filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null`: Whether an item is shown for what was typed. Default: its label or one of its keywords holds the text, without regard to case. `null`: every item is shown, and the caller draws the ones it wants.
 - `loop?: boolean`: Whether a step past an end of the list goes round to the other.
@@ -1599,14 +1601,14 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Command.Root>` draws a `<div>`. Its props are above.
+- `<Command.Root>` draws a `<div>`. `v-model:inputValue`, `v-model:highlightedValue`; `@select` hears the item chosen. Its props are above.
 - `<Command.Input>` draws a `<input>`.
 - `<Command.List>` draws a `<div>`.
 - `<Command.Empty>` draws a `<div>`. What is shown when no item is.
 - `<Command.Group>` draws a `<div>`. Items under a heading. Hidden while none of them is shown, unless it always renders.
     - `alwaysRender?: boolean`: Stays while none of its items is shown for what is typed; they are still filtered.
 - `<Command.GroupHeading>` draws a `<div>`. A group's name.
-- `<Command.Item>` draws a `<div>`.
+- `<Command.Item>` draws a `<div>`. `label` is what is filtered, the item's text when left out; `keywords` are other words for it.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What is filtered; the item's text when left out.
     - `keywords?: readonly string[]`: Other words the item answers to.
@@ -1683,14 +1685,14 @@ Each part, and its own props:
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
-- `<ContextMenu.LinkItem>` draws a `<a>`.
+- `<ContextMenu.LinkItem>` draws a `<a>`. An item that is a link: `href` and the rest go to its `<a>`.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
 - `<ContextMenu.Group>` draws a `<div>`. Items that belong together, named by their label.
 - `<ContextMenu.GroupLabel>` draws a `<div>`. The name of a group. Outside a group it is plain text, and names nothing.
 - `<ContextMenu.Separator>` draws a `<div>`. A line between items.
-- `<ContextMenu.CheckboxItem>` draws a `<div>`.
+- `<ContextMenu.CheckboxItem>` draws a `<div>`. `v-model:checked`; `@checked-change` carries the details.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
@@ -1699,7 +1701,7 @@ Each part, and its own props:
     - `@checked-change: (value: boolean, details: ChangeDetails) => void`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
 - `<ContextMenu.CheckboxItemIndicator>` draws a `<span>`.
     - `keepMounted?: boolean`: Keeps the mark in the page while the item is unchecked.
-- `<ContextMenu.RadioGroup>` draws a `<div>`. Generic: `<Value = unknown>`.
+- `<ContextMenu.RadioGroup>` draws a `<div>`. Generic: `<Value = unknown>`. `v-model:value`; `@value-change` carries the details.
     - `value?: Value | null`: `v-model:value`. The chosen value; `null` is "none".
     - `defaultValue?: Value | null`: The value it starts with, when the caller does not hold `value`. Read once.
     - `disabled?: boolean`: Disables every item of the group.
@@ -1805,8 +1807,8 @@ Props of its root:
 - `value?: IsoDate | null`: `v-model:value`. The day typed, once all of it is; `null` until then.
 - `defaultValue?: IsoDate | null`: The value it starts with, when the caller does not hold `value`. Read once.
 - `locale?: string`: The language and region that order the day, the month and the year and put what stands between them (`"en-US"`: month/day/year). Give it: a server does not know the reader's. Default `"en-US"`.
-- `min?: IsoDate`: The first and the last day it takes: outside them it says it is invalid.
-- `max?: IsoDate`: The last day it takes.
+- `min?: IsoDate`: The first day it takes: before it, it says it is invalid.
+- `max?: IsoDate`: The last day it takes: after it, it says it is invalid.
 - `calendarSystem?: CalendarSystem`: The calendar its parts are typed in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`), as a calendar takes it. Its days, months, years and eras are the parts' ranges; the value is still an ISO day. In a calendar with several eras (Japanese, Minguo, Ethiopic), the era is a part of its own.
 - `placeholders?: Partial<Record<DateUnit, string>>`: What an empty part shows. Default: `dd`, `mm`, `yyyy`, `era`.
 - `disabled?: boolean`: Disabled: it cannot be changed.
@@ -1818,10 +1820,10 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<DateField.Root>` draws a `<div>`. Its props are above.
+- `<DateField.Root>` draws a `<div>`. `v-model:value`, and `@value-change="(value, details) => …"`. Its props are above.
 - `<DateField.Segments>` draws no element. The date's segments, in the locale's order: each is given to draw. Its default slot is also given `segment: DateFieldSegment`.
-- `<DateField.Segment>` draws a `<span>`.
-    - `segment: DateFieldSegment`: Required. The piece it draws, as `DateField.Segments` gives it.
+- `<DateField.Segment>` draws a `<span>`. One piece: a part that is typed, or what stands between two. It writes its own text.
+    - `segment: DateFieldSegment`: Required. The piece it draws, as the `Segments` around it gives it.
 - `<DateField.Input>` draws a `<input>`. The hidden input it is submitted by.
 
 Attributes and CSS variables, by part:
@@ -1881,7 +1883,7 @@ Props of its root:
 - `open?: boolean`: `v-model:open`. Whether the calendar is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the calendar starts open, when the caller does not hold `open`. Read once.
 - `locale?: string`: The language and region of the field and the calendar. Give it: a server does not know.
-- `min?: IsoDate`: The first and the last day that can be typed or picked.
+- `min?: IsoDate`: The first day that can be typed or picked.
 - `max?: IsoDate`: The last day that can be typed or picked.
 - `isDateUnavailable?: (date: IsoDate) => boolean`: Days that cannot be picked in the calendar.
 - `calendarSystem?: CalendarSystem`: The calendar its months are laid out in and its field typed in, when it is not the Gregorian one. The value is an ISO day whatever it is.
@@ -1903,14 +1905,14 @@ Props of its root:
 Each part, and its own props:
 
 - `<DatePicker.Root>` draws no element. Generic: `<Mode extends DatePickerMode = "single">`. `value` and its events are typed by `mode`: a day, or a range. Its props are above.
-- `<DatePicker.Field>` draws a `<div>`.
+- `<DatePicker.Field>` draws a `<div>`. The typed date: what holds its segments and its hidden input. With `mode="range"` there are two, `range="start"` and `range="end"`, each giving its own parts their field.
     - `range?: "start" | "end"`: With `mode="range"`: which day of the range it is typed in, the first (`"start"`, the default) or the last (`"end"`).
 - `<DatePicker.Segments>` draws no element. The date's segments, in the locale's order: each is given to draw. Its default slot is also given `segment: DateFieldSegment`.
 - `<DatePicker.Segment>` draws a `<span>`.
-    - `segment: DateFieldSegment`: Required. The piece it draws, as `DateField.Segments` gives it.
+    - `segment: DateFieldSegment`: Required. The piece it draws, as the `Segments` around it gives it.
 - `<DatePicker.Input>` draws a `<input>`. The hidden input it is submitted by.
 - `<DatePicker.Trigger>` draws a `<button>`.
-    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it, and a press on one the pointer opened keeps it open. Default `false`.
+    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it. A press within half a second of the pointer opening it keeps it open, as pressed open; a press later closes it. Default `false`.
     - `delay?: number`: How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300.
     - `closeDelay?: number`: How long after the pointer leaves a popover it opened closes, in milliseconds. Default 0.
 - `<DatePicker.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
@@ -1924,14 +1926,14 @@ Each part, and its own props:
 - `<DatePicker.Grid>` draws a `<table>`. The table of a month's days: a grid the arrows move in, from one month shown into the next.
 - `<DatePicker.Weekdays>` draws no element. The days of the week: each is given to draw its head cell. Its default slot is also given `weekday: CalendarWeekday`.
 - `<DatePicker.HeadCell>` draws a `<th>`. A column's heading: a day of the week.
-    - `weekday: CalendarWeekday`: Required. The day of the week it names, as `Calendar.Weekdays` gives it.
+    - `weekday: CalendarWeekday`: Required. The day of the week it names, as the `Weekdays` around it gives it.
 - `<DatePicker.Weeks>` draws no element. The weeks of the month shown: each is given to draw its row of days. Its default slot is also given `week: readonly CalendarDay[]`.
 - `<DatePicker.Cell>` draws a `<td>`.
-    - `date: string`: Required. The day it is for, as a week of `Calendar.Weeks` gives it.
+    - `date: string`: Required. The day it is for, as a week of the `Weeks` around it gives it.
 - `<DatePicker.Day>` draws a `<button>`.
     - `date?: string`: The day it is the button of. Left out, the `Calendar.Cell`'s it is inside.
 - `<DatePicker.Clear>` draws a `<button>`.
-- `<DatePicker.Preset>` draws a `<button>`.
+- `<DatePicker.Preset>` draws a `<button>`. Makes the value the one it is given: pressed while it is.
     - `value: string | DatePickerRange`: Required. The value its press gives: a day, or with `mode="range"` a range.
 
 Attributes and CSS variables, by part:
@@ -2112,7 +2114,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Drawer.Root>` draws no element. Holds the dialog: whether it is open. Its props are above.
+- `<Drawer.Root>` draws no element. Holds the dialog: whether it is open. A dialog that comes from an edge and is dragged back to it. Its parts are a dialog's. Its props are above.
 - `<Drawer.Trigger>` draws a `<button>`.
     - `disabled?: boolean | "true" | "false"`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<Drawer.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
@@ -2208,8 +2210,8 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Editable.Root>` draws a `<div>`. Its props are above.
-- `<Editable.Preview>` draws a `<span>`.
+- `<Editable.Root>` draws a `<div>`. `v-model:value` and `v-model:editing`, or each with its `@…-change="(value, details) => …"`. Its props are above.
+- `<Editable.Preview>` draws a `<span>`. Says the text, or the placeholder while there is none, unless its slot says something else.
 - `<Editable.Input>` draws a `<input>`.
 - `<Editable.EditTrigger>` draws a `<button>`.
 - `<Editable.SubmitTrigger>` draws a `<button>`.
@@ -2311,6 +2313,7 @@ Props of its root:
 - `validate?: ( value: string ) => string | readonly string[] | null | Promise<string | readonly string[] | null>`: The field's own check, after the browser's: a message or several when the value is wrong, `null` when it is right. It may answer later, with a promise.
 - `validationMode?: ValidationMode`: When the value is checked; the form's by default, else `"onSubmit"`.
 - `validationDebounceTime?: number`: With `"onChange"`, how long the value must rest before it is checked, in milliseconds. Default `0`.
+- `id?: string`: What the ids of its parts are made from, not the root's own: the label is `<id>-label`, the control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A control given an id of its own keeps it.
 
 Each part, and its own props:
 
@@ -2318,7 +2321,7 @@ Each part, and its own props:
 - `<Field.Label>` draws a `<label>`.
 - `<Field.Control>` draws a `<input>`.
 - `<Field.Description>` draws a `<p>`.
-- `<Field.Error>` draws a `<div>`.
+- `<Field.Error>` draws a `<div>`. What is wrong, or its slot in its place. In the page while it applies. `match` is one of the browser's findings (`"valueMissing"`) to show for only that, or `true` to show always.
     - `match?: ValidityKey | boolean`: One of the browser's findings (`"valueMissing"`) to show for only that; `true` to show always.
 - `<Field.Validity>` draws no element. Gives the control's validity to what it holds, to draw from. Its default slot is also given `validity: FieldValidity`.
 
@@ -2384,6 +2387,7 @@ Anatomy:
 
 Props of its root:
 
+- `id?: string`: What its legend's id is made from, not the fieldset's own: the legend is `<id>-legend`, which the fieldset's `aria-labelledby` names.
 - `disabled?: boolean | "true" | "false"`: Disables every field inside.
 
 Each part, and its own props:
@@ -2436,20 +2440,21 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, holding none is then invalid.
 - `name?: string`: With a name, the files are submitted with the form around them.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `id?: string`: What its input's id is made from, not the root's own: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead.
 - `@files-change: (value: File[], details: ChangeDetails) => void`: Heard as the files are about to change: `details.cancel()` keeps them as they were.
 - `@files-reject: (rejections: FileRejection[]) => void`: The files that were not taken, each with its reasons.
 
 Each part, and its own props:
 
-- `<FileUpload.Root>` draws a `<div>`. Its props are above.
+- `<FileUpload.Root>` draws a `<div>`. `v-model:files`, or `files` with `@files-change="(files, details) => …"`. Its props are above.
 - `<FileUpload.Dropzone>` draws a `<div>`.
 - `<FileUpload.Trigger>` draws a `<button>`.
 - `<FileUpload.List>` draws a `<ul>`.
 - `<FileUpload.Items>` draws no element. The files, in order: each entry is given to draw. Its default slot is also given `entry: FileUploadEntry`.
 - `<FileUpload.Item>` draws a `<li>`.
     - `entry: FileUploadEntry`: Required. The file it is, as `Items` gave it.
-- `<FileUpload.ItemName>` draws a `<span>`.
-- `<FileUpload.ItemSize>` draws a `<span>`.
+- `<FileUpload.ItemName>` draws a `<span>`. Says the file's name unless its slot says something else.
+- `<FileUpload.ItemSize>` draws a `<span>`. Says the file's size as people read one unless its slot says something else.
     - `locale?: string`: The language the number is written in. Default: the reader's.
 - `<FileUpload.ItemRemove>` draws a `<button>`.
 - `<FileUpload.Clear>` draws a `<button>`.
@@ -2594,7 +2599,7 @@ Props:
 - `disabled?: boolean | "true" | "false"`: Disabled: nothing can be typed in it.
 - `@value-change: (value: string, details: ChangeDetails) => void`: What was typed, as text, each time it changes.
 
-`<Input>` draws a `<input>`.
+`<Input>` draws a `<input>`. An `<input>`; `as="textarea"` for a text area. It takes what an `<input>` takes, and `v-model`. Inside a `<Field.Root>` it is the field's control.
 
 Attributes and CSS variables, by part:
 
@@ -2613,7 +2618,7 @@ Attributes and CSS variables, by part:
 import { Label } from "@kirana-ui/vue/label"
 ```
 
-`<Label>` draws a `<label>`.
+`<Label>` draws a `<label>`. A `<label>`. Inside a `<Field.Root>` it is the field's label.
 
 Attributes and CSS variables, by part:
 
@@ -2658,7 +2663,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Listbox.Root>` draws a `<div>`. Generic: `<Value = unknown>`. Its props are above.
+- `<Listbox.Root>` draws a `<div>`. Generic: `<Value = unknown>`. `v-model:value` (a list); `@value-change` carries the details. Its props are above.
 - `<Listbox.Item>` draws a `<div>`.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
@@ -2735,14 +2740,14 @@ Each part, and its own props:
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
-- `<Menu.LinkItem>` draws a `<a>`.
+- `<Menu.LinkItem>` draws a `<a>`. An item that is a link: `href` and the rest go to its `<a>`.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
 - `<Menu.Group>` draws a `<div>`. Items that belong together, named by their label.
 - `<Menu.GroupLabel>` draws a `<div>`. The name of a group. Outside a group it is plain text, and names nothing.
 - `<Menu.Separator>` draws a `<div>`. A line between items.
-- `<Menu.CheckboxItem>` draws a `<div>`.
+- `<Menu.CheckboxItem>` draws a `<div>`. `v-model:checked`; `@checked-change` carries the details.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does for an item, and does not for a checkbox or a radio item.
@@ -2751,7 +2756,7 @@ Each part, and its own props:
     - `@checked-change: (value: boolean, details: ChangeDetails) => void`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
 - `<Menu.CheckboxItemIndicator>` draws a `<span>`.
     - `keepMounted?: boolean`: Keeps the mark in the page while the item is unchecked.
-- `<Menu.RadioGroup>` draws a `<div>`. Generic: `<Value = unknown>`.
+- `<Menu.RadioGroup>` draws a `<div>`. Generic: `<Value = unknown>`. `v-model:value`; `@value-change` carries the details.
     - `value?: Value | null`: `v-model:value`. The chosen value; `null` is "none".
     - `defaultValue?: Value | null`: The value it starts with, when the caller does not hold `value`. Read once.
     - `disabled?: boolean`: Disables every item of the group.
@@ -2849,7 +2854,7 @@ Props:
 - `orientation?: Orientation`: A row (the default) or a column of menus. In a column a menu opens beside its trigger.
 - `modal?: boolean`: Holds the page while one of its menus is open, as a menu's own `modal` does: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Read as a menu opens.
 
-`<Menubar>` draws a `<div>`.
+`<Menubar>` draws a `<div>`. A row of menus that work as one. Each `Menu.Root` inside it is one of its items.
 
 Attributes and CSS variables, by part:
 
@@ -2891,7 +2896,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<MessageScroller.Root>` draws a `<div>`. Its props are above.
+- `<MessageScroller.Root>` draws a `<div>`. `@at-bottom-change="(atBottom, details) => …"` when it comes to the end or leaves it, and `@at-top-change` the same for the first message. Its props are above.
 - `<MessageScroller.Viewport>` draws a `<div>`.
 - `<MessageScroller.Content>` draws a `<div>`. The messages: what grows as one is written.
 - `<MessageScroller.Item>` draws a `<div>`. A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn.
@@ -2900,7 +2905,7 @@ Each part, and its own props:
 - `<MessageScroller.Button>` draws a `<button>`.
     - `direction?: MessageScrollerDirection`: The end it goes to: the newest message (the default) or the first (`top`).
 
-Each message is an item, named by its `value` (its id). An item marked `anchor` begins a turn (the reader's question, a "joined" marker): added at the end, it is brought to the top of the view with `peek` pixels of the item before it above, and held there while the reply is written under it; once the reply fills the view it is followed as the newest. Items put above (the history loaded) leave the reader's item where it was (`keepPlace`). To move it from outside, hold its actions: `const actions: { current: MessageScrollerActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.scrollToItem(id)`, `scrollToTop()`, `scrollToBottom()` (`MessageScrollerActions`, under "Types"). Where it is (`atTop`, `atBottom`, `hasOverflowY`) is the root's slot state and its `at-top-change` and `at-bottom-change` events.
+Each message is an item, named by its `value` (its id). An item marked `anchor` begins a turn (the reader's question, a "joined" marker): added at the end, it is brought to the top of the view with `peek` pixels of the item before it above, and held there while the reply is written under it; once the reply fills the view it is followed as the newest, unless `follow` is off. Items put above (the history loaded) leave the reader's item where it was (`keepPlace`). To move it from outside, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: MessageScrollerActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.scrollToItem(id)`, `scrollToTop()`, `scrollToBottom()` (`MessageScrollerActions`, under "Types"). Where it is (`atTop`, `atBottom`, `hasOverflowY`) is the root's slot state and its `at-top-change` and `at-bottom-change` events.
 
 Attributes and CSS variables, by part:
 
@@ -2952,7 +2957,7 @@ Each part, and its own props:
 - `<Meter.Root>` draws a `<div>`. A meter always has a value. Its props are above.
 - `<Meter.Track>` draws a `<div>`. The whole range.
 - `<Meter.Indicator>` draws a `<div>`. The filled part: its width is the value's share of the range.
-- `<Meter.Value>` draws a `<span>`. The value, written. Its default slot is also given `text: string`.
+- `<Meter.Value>` draws a `<span>`. The value, written. Its default slot is also given `text: string | undefined`.
 - `<Meter.Label>` draws a `<span>`. The meter's name.
 
 Attributes and CSS variables, by part:
@@ -3001,14 +3006,14 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<NavigationMenu.Root>` draws a `<nav>`. Generic: `<Value = unknown>`. Its props are above.
+- `<NavigationMenu.Root>` draws a `<nav>`. Generic: `<Value = unknown>`. `v-model:value`; `@value-change` carries the details. Its props are above.
 - `<NavigationMenu.List>` draws a `<ul>`.
 - `<NavigationMenu.Item>` draws a `<li>`. One item of the list: a link, or a trigger with its content. Its `value` tells it from the others; an item that is given none makes its own.
     - `value?: unknown`: What tells this item from the others: the menu's `value` while its content is shown. An item that is given none makes its own.
 - `<NavigationMenu.Trigger>` draws a `<button>`.
     - `disabled?: boolean | "true" | "false"`: The trigger cannot be pressed, and the pointer resting on it shows nothing.
 - `<NavigationMenu.Icon>` draws a `<span>`.
-- `<NavigationMenu.Content>` draws a `<div>`.
+- `<NavigationMenu.Content>` draws a `<div>`. An item's content: drawn in `NavigationMenu.Viewport`, while it is shown.
 - `<NavigationMenu.Link>` draws a `<a>`.
     - `active?: boolean`: The link is the page the reader is on.
     - `closeOnSelect?: boolean`: Whether following it closes the menu. Default: it does.
@@ -3120,11 +3125,11 @@ Props of its root:
 - `modelValue?: number | null`: `v-model:modelValue`. The number, `null` for none: `v-model`.
 - `id?: string`: What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both.
 - `@value-change: (value: number | null, details: ChangeDetails) => void`: Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it was.
-- `@value-committed: (value: number | null, details: ChangeDetails) => void`: Heard once a change is done: focus left the input, a key or a button stepped it.
+- `@value-committed: (value: number | null, details: ChangeDetails) => void`: Heard once a change is done: focus left the input after typing, or a key, a button or the wheel moved it. Letting go of a scrub is heard too, even when it moved nothing.
 
 Each part, and its own props:
 
-- `<NumberField.Root>` draws a `<div>`. Its props are above.
+- `<NumberField.Root>` draws a `<div>`. `v-model` is the number, `null` for none; `@value-committed` hears a change that is done. Its props are above.
 - `<NumberField.Group>` draws a `<div>`.
 - `<NumberField.Input>` draws a `<input>`.
 - `<NumberField.Increment>` draws a `<button>`.
@@ -3133,7 +3138,7 @@ Each part, and its own props:
     - `direction?: "horizontal" | "vertical"`: The way the pointer is dragged to change the number: `"horizontal"`, where right is more, or `"vertical"`, where up is more. Default `"horizontal"`.
     - `pixelSensitivity?: number`: How many pixels the pointer moves before the number changes: more is slower. Default 2.
     - `teleportDistance?: number`: How far past the scrub area's edges the drawn cursor goes before it comes back in at the other side, in pixels, half of it at each edge. Default: the edges of the window.
-- `<NumberField.ScrubAreaCursor>` draws a `<span>`.
+- `<NumberField.ScrubAreaCursor>` draws a `<span>`. Drawn in place of the pointer while it is locked for a drag, at the end of `<body>`.
 
 Attributes and CSS variables, by part:
 
@@ -3252,10 +3257,10 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Otp.Root>` draws a `<div>`. Its props are above.
+- `<Otp.Root>` draws a `<div>`. `v-model:value`; `@value-change` carries the details, `@value-complete` the finished code. Its props are above.
 - `<Otp.Input>` draws a `<input>`.
 - `<Otp.Group>` draws a `<div>`. Cells that are drawn together.
-- `<Otp.Slot>` draws a `<div>`.
+- `<Otp.Slot>` draws a `<div>`. One cell: it shows its character, then whatever it is given (a caret).
     - `index: number`: Required. Which character of the code the cell shows, from 0.
 - `<Otp.Separator>` draws a `<div>`. A mark between groups of cells.
 - `<Otp.Caret>` draws a `<div>`. A caret drawn in the active cell while it is empty.
@@ -3323,7 +3328,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Pagination.Root>` draws a `<nav>`. Its props are above.
+- `<Pagination.Root>` draws a `<nav>`. `v-model:page`, and `@page-change="(page, details) => …"`. Its props are above.
 - `<Pagination.Items>` draws no element. The row's entries, pages and the gaps between them: each is given to draw. Its default slot is also given `entry: PaginationEntry`.
 - `<Pagination.Item>` draws a `<button>`.
     - `page: number`: Required. The page it goes to.
@@ -3373,7 +3378,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<PasswordInput.Root>` draws a `<div>`. Its props are above.
+- `<PasswordInput.Root>` draws a `<div>`. `v-model:visible`, or `visible` with `@visible-change="(visible, details) => …"`. Its props are above.
 - `<PasswordInput.Input>` draws a `<input>`.
 - `<PasswordInput.Toggle>` draws a `<button>`.
 - `<PasswordInput.Indicator>` draws a `<span>`.
@@ -3433,7 +3438,7 @@ Each part, and its own props:
 
 - `<Popover.Root>` draws no element. Holds the popover: whether it is open. Its props are above.
 - `<Popover.Trigger>` draws a `<button>`.
-    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it, and a press on one the pointer opened keeps it open. Default `false`.
+    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it. A press within half a second of the pointer opening it keeps it open, as pressed open; a press later closes it. Default `false`.
     - `delay?: number`: How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300.
     - `closeDelay?: number`: How long after the pointer leaves a popover it opened closes, in milliseconds. Default 0.
 - `<Popover.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
@@ -3519,7 +3524,7 @@ Each part, and its own props:
 - `<Progress.Root>` draws a `<div>`. Generic: `<Value extends number | null = number | null>`. Its props are above.
 - `<Progress.Track>` draws a `<div>`.
 - `<Progress.Indicator>` draws a `<div>`.
-- `<Progress.Value>` draws a `<span>`. Its default slot is also given `text: string`.
+- `<Progress.Value>` draws a `<span>`. Its default slot is also given `text: string | undefined`.
 - `<Progress.Label>` draws a `<span>`.
 
 Attributes and CSS variables, by part:
@@ -3609,12 +3614,12 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<RadioGroup.Root>` draws a `<div>`. Generic: `<Value = unknown>`. Its props are above.
+- `<RadioGroup.Root>` draws a `<div>`. Generic: `<Value = unknown>`. `v-model:value`, or `value` with `@value-change="(value, details) => …"`. Its props are above.
 - `<RadioGroup.Item>` draws a `<span>`.
     - `disabled?: boolean`: Disables this item: it cannot be chosen.
     - `id?: string`: The id of the item's native radio, unique in the page: a `<label for>` names it.
     - `value: unknown`: Required. What the group's value is while this item is the chosen one.
-- `<RadioGroup.Indicator>` draws a `<span>`.
+- `<RadioGroup.Indicator>` draws a `<span>`. `keep-mounted` keeps the mark in the page while its item is not the chosen one.
     - `keepMounted?: boolean`: Keeps the mark in the page while its item is not the chosen one.
 
 Attributes and CSS variables, by part:
@@ -3688,7 +3693,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Rating.Root>` draws a `<div>`. Its props are above.
+- `<Rating.Root>` draws a `<div>`. `v-model:value`, or `value` with `@value-change="(value, details) => …"`. Its props are above.
 - `<Rating.Items>` draws no element. The items, from 1 to `count`: each place is given to draw. Its default slot is also given `place: number`.
 - `<Rating.Item>` draws a `<span>`.
     - `place: number`: Required. Its place among the items, from 1.
@@ -3727,18 +3732,18 @@ Anatomy:
 Props of its root:
 
 - `orientation?: Orientation`: Whether the panels are side by side (the default) or one over the other.
-- `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's `id` (what `onLayoutChange` was told, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later whose `id` it names begins at its size too.
+- `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's id (the layout the group reported, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it names begins at its size too.
 - `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
 - `keyboardStep?: number`: How far an arrow key moves a handle, in hundredths of the group. Default: 10.
 - `disabled?: boolean`: Disabled: the handles cannot be dragged or moved with the keyboard.
-- `@sizes-change: (sizes: number[], details: ChangeDetails) => void`: The panels were resized: each one's share, in order.
-- `@layout-change: (layout: ResizableLayout, details: ChangeDetails) => void`: The panels were resized: each share by its panel's `id`.
+- `@sizes-change: (sizes: number[], details: ChangeDetails) => void`: The panels are about to be resized: each one's share, in order. `details.cancel()` keeps them as they were.
+- `@layout-change: (layout: ResizableLayout, details: ChangeDetails) => void`: Next, the panels are about to be resized: each share by its panel's `id`. `details.cancel()` keeps them as they were.
 
 Each part, and its own props:
 
-- `<Resizable.Group>` draws a `<div>`. Its props are above.
-- `<Resizable.Panel>` draws a `<div>`.
-    - `id?: string`: What the group's `defaultLayout`, `onLayoutChange` and actions know it by. Written as the element's `id` too.
+- `<Resizable.Group>` draws a `<div>`. `@sizes-change="(sizes, details) => …"` and `@layout-change="(layout, details) => …"` as the panels are resized. Its props are above.
+- `<Resizable.Panel>` draws a `<div>`. `@resize="(size, details) => …"` once its share has changed.
+    - `id?: string`: What the group's `defaultLayout`, the layout it reports and its actions know it by. Written as the element's `id` too.
     - `defaultSize?: ResizableSize`: Its size to begin with: a number is hundredths of the group; `"25%"`, `"200px"` and `"10rem"` are taken too. Either every panel gives one or none does (they are then equal). A panel whose default is a length keeps that length when the group is resized, and the others share what changed.
     - `minSize?: ResizableSize`: The least it can be made: a number in hundredths of the group, or a length. Default: 0.
     - `maxSize?: ResizableSize`: The most it can be made: a number in hundredths of the group, or a length. Default: 100.
@@ -3748,7 +3753,7 @@ Each part, and its own props:
 - `<Resizable.Handle>` draws a `<div>`.
     - `disabled?: boolean`: Disables this handle: it cannot be dragged or moved with the keyboard.
 
-A panel's size is a number in hundredths of the group or a length (`"200px"`, `"10rem"`). Give each panel an `id` and the group speaks of the layout by id: `defaultLayout` takes back what the layout's change was told. To fold, open or resize a panel from outside, hold the group's actions: `const actions: { current: ResizableActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.collapse("side")`, `expand("side")`, `resize("side", "240px")` (`ResizableActions`, under "Types").
+A panel's size is a number in hundredths of the group or a length (`"200px"`, `"10rem"`). Give each panel an `id` and the group speaks of the layout by it: `defaultLayout` takes back what `@layout-change` was told. To fold, open or resize a panel from outside, hold the group's actions (`actionsRef`, in "Using it"): `const actions: { current: ResizableActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.collapse("side")`, `expand("side")`, `resize("side", "240px")` (`ResizableActions`, under "Types").
 
 Attributes and CSS variables, by part:
 
@@ -3789,7 +3794,7 @@ Each part, and its own props:
 - `<ScrollArea.Root>` draws a `<div>`.
 - `<ScrollArea.Viewport>` draws a `<div>`.
 - `<ScrollArea.Content>` draws a `<div>`.
-- `<ScrollArea.Scrollbar>` draws a `<div>`.
+- `<ScrollArea.Scrollbar>` draws a `<div>`. `orientation` is which way it scrolls (`vertical` by default).
     - `orientation?: Orientation`: Which way it scrolls; `vertical` when left out.
     - `keepMounted?: boolean`: Keeps the bar in the page while there is nothing to scroll that way.
 - `<ScrollArea.Thumb>` draws a `<div>`.
@@ -3900,11 +3905,11 @@ Each part, and its own props:
 
 - `<Select.Root>` draws no element. Generic: `<Value = unknown, Multiple extends boolean | undefined = false>`. `Multiple` is read from `multiple`: with it, `value` and `@value-change` hold a list. Its props are above.
 - `<Select.Trigger>` draws a `<button>`.
-- `<Select.Value>` draws a `<span>`. Its default slot is also given `value: Value | null`, `label: string`, `values: readonly Value[]`, `labels: readonly string[]`.
+- `<Select.Value>` draws a `<span>`. Shows the chosen value's label, or `placeholder` while nothing is chosen; with `multiple`, the chosen labels with commas between. Or what its slot makes of them (`v-slot="{ value, label }"`, with `multiple` `v-slot="{ values, labels }"`, in the items' order), which is given the part's `state` too. Its default slot is also given `value: Value | null`, `label: string | undefined`, `values: readonly Value[]`, `labels: readonly string[]`.
     - `placeholder?: string`: What it shows while nothing is chosen.
 - `<Select.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
 - `<Select.Backdrop>` draws a `<div>`.
-- `<Select.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
+- `<Select.Positioner>` draws a `<div>`. `align-item-with-trigger`: the list opens over its trigger, the chosen item's text on the trigger's own, where there is room and unless a finger opened it. While it lies there the page's scroll is held (its scrollbar's room kept), and a scroll of a box around the trigger closes the list (`"ancestor-scroll"`), as a change of the window's size does (`"window-resize"`). Takes the positioner options ("Positioner options", above).
     - `alignItemWithTrigger?: boolean`: Opens the list over its trigger, the chosen item's text on the trigger's own, where there is room and unless a finger opened it. While it lies there the page's scroll is held (its scrollbar's room kept), and a scroll of a box around the trigger closes the list (`"ancestor-scroll"`), as a change of the window's size does (`"window-resize"`).
 - `<Select.Popup>` draws a `<div>`.
 - `<Select.List>` draws a `<div>`. The items' own box inside the popup, when the popup holds more than its items: the listbox, and what scrolls.
@@ -3913,7 +3918,7 @@ Each part, and its own props:
 - `<Select.Group>` draws a `<div>`. Items that belong together, named by their label.
 - `<Select.GroupLabel>` draws a `<div>`. The name of a group. Outside a group it is plain text, and names nothing.
 - `<Select.Separator>` draws a `<div>`. A line between groups.
-- `<Select.Item>` draws a `<div>`.
+- `<Select.Item>` draws a `<div>`. `label` is what typeahead matches and the trigger shows; the item's text when left out.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What typeahead matches and the trigger shows; the item's text when left out.
     - `index?: number`: Its place among all the rows, in a virtualized list.
@@ -4039,7 +4044,7 @@ Props of its root:
 - `step?: number`: Default 1.
 - `largeStep?: number`: What Page Up, Page Down and an arrow with Shift move by. Default 10.
 - `minStepsBetweenValues?: number`: How many steps two thumbs of a range stay apart. Default 0.
-- `orientation?: Orientation`: Whether the track lies across (the default) or stands upright: the arrows that move a thumb follow.
+- `orientation?: Orientation`: Whether the track lies across (the default) or stands upright: a press and a drag follow it. The arrows do not: Up and the reading direction's forward raise a thumb either way, Down and back lower it.
 - `thumbAlignment?: "center" | "edge" | "edge-client-only"`: Where a thumb is at the ends of its range. `"center"` (the default): its centre on the control's edge, so half of it lies outside. `"edge"`: its edge on the control's edge, so it stays inside. `"edge-client-only"` is the same here: nothing waits for the browser.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable: no key and no pointer moves a thumb, and its value is still submitted with the form.
@@ -4055,12 +4060,12 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Slider.Root>` draws a `<div>`. Generic: `<Value extends SliderValue = SliderValue>`. Its props are above.
-- `<Slider.Value>` draws a `<output>`. Its default slot is also given `text: string`, `values: readonly number[]`.
+- `<Slider.Root>` draws a `<div>`. Generic: `<Value extends SliderValue = SliderValue>`. `v-model:value`, or `value` with `@value-change="(value, details) => …"`. Its props are above.
+- `<Slider.Value>` draws a `<output>`. The written value, or what its slot makes of it (`v-slot="{ text, values }"`). Its default slot is also given `text: string`, `values: readonly number[]`.
 - `<Slider.Control>` draws a `<div>`.
 - `<Slider.Track>` draws a `<div>`.
 - `<Slider.Indicator>` draws a `<div>`.
-- `<Slider.Thumb>` draws a `<div>`.
+- `<Slider.Thumb>` draws a `<div>`. `index` is which value of a range the thumb is, from 0.
     - `index?: number`: Which value of a range the thumb is, from 0; its place among the thumbs when left out.
 
 Attributes and CSS variables, by part:
@@ -4170,7 +4175,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Steps.Root>` draws a `<div>`. Its props are above.
+- `<Steps.Root>` draws a `<div>`. `v-model:step`, or `step` with `@step-change="(step, details) => …"`. Its props are above.
 - `<Steps.List>` draws a `<div>`.
 - `<Steps.Item>` draws a `<div>`.
     - `index?: number`: Which step it is, from 0. Left out, its place among the items in the page, once it is there: give it on a page a server draws, which cannot count them.
@@ -4253,7 +4258,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Switch.Root>` draws a `<span>`. Its props are above.
+- `<Switch.Root>` draws a `<span>`. `v-model:checked`, or `checked` with `@checked-change="(checked, details) => …"`. Its props are above.
 - `<Switch.Thumb>` draws a `<span>`.
 
 Attributes and CSS variables, by part:
@@ -4310,7 +4315,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Tabs.Root>` draws a `<div>`. Generic: `<Value = unknown>`. Its props are above.
+- `<Tabs.Root>` draws a `<div>`. Generic: `<Value = unknown>`. `v-model:value`, or `value` with `@value-change="(value, details) => …"`. Its props are above.
 - `<Tabs.List>` draws a `<div>`.
     - `activateOnFocus?: boolean`: Whether moving focus onto a tab with the arrows activates it. Default `false`.
     - `loopFocus?: boolean`: Whether the arrows wrap from the last tab to the first. Default `true`.
@@ -4318,7 +4323,7 @@ Each part, and its own props:
     - `disabled?: boolean | "true" | "false"`: Disables this tab: it cannot be chosen.
     - `value: unknown`: Required. What the tabs' value is while this tab is the active one.
 - `<Tabs.Indicator>` draws a `<span>`.
-- `<Tabs.Panel>` draws a `<div>`.
+- `<Tabs.Panel>` draws a `<div>`. `keep-mounted` keeps the panel in the page, `hidden`, while its tab is not the active one.
     - `value: unknown`: Required. The value of the tab this panel belongs to.
     - `keepMounted?: boolean`: Keeps the panel in the page, `hidden`, while its tab is not the active one.
 
@@ -4395,12 +4400,12 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<TagsInput.Root>` draws a `<div>`. Its props are above.
+- `<TagsInput.Root>` draws a `<div>`. `v-model:value`, or `value` with `@value-change="(value, details) => …"`. Its props are above.
 - `<TagsInput.List>` draws a `<div>`.
 - `<TagsInput.Items>` draws no element. The tags, in order: each entry is given to draw. Its default slot is also given `entry: TagsInputEntry`.
 - `<TagsInput.Item>` draws a `<span>`.
     - `entry: TagsInputEntry`: Required. The tag it is, as `Items` gave it.
-- `<TagsInput.ItemText>` draws a `<span>`.
+- `<TagsInput.ItemText>` draws a `<span>`. Says the tag's text unless its slot says something else.
 - `<TagsInput.ItemInput>` draws a `<input>`.
 - `<TagsInput.ItemRemove>` draws a `<button>`.
 - `<TagsInput.Input>` draws a `<input>`.
@@ -4480,9 +4485,9 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<TimeField.Root>` draws a `<div>`. Its props are above.
+- `<TimeField.Root>` draws a `<div>`. `v-model:value`, and `@value-change="(value, details) => …"`. Its props are above.
 - `<TimeField.Segments>` draws no element. The time's segments, in the locale's order: each is given to draw. Its default slot is also given `segment: TimeFieldSegment`.
-- `<TimeField.Segment>` draws a `<span>`.
+- `<TimeField.Segment>` draws a `<span>`. One piece: a part that is typed, or what stands between two. It writes its own text.
     - `segment: TimeFieldSegment`: Required. The piece it draws, as `TimeField.Segments` gives it.
 - `<TimeField.Input>` draws a `<input>`. The hidden input it is submitted by.
 
@@ -4537,7 +4542,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Toast.Viewport>` draws a `<div>`.
+- `<Toast.Viewport>` draws a `<div>`. Where a toaster's toasts are drawn. Always in the page: put it once, near the root.
     - `toaster: Toaster<Content>`: Required. The toaster whose toasts are drawn: one made with `createToaster()`. Needed.
     - `label?: string`: What the region of toasts is called, for assistive technology. Default: `"Notifications"`.
     - `hotkey?: string`: The key that takes focus to the toasts. Default: `"F6"`.
@@ -4547,14 +4552,19 @@ Each part, and its own props:
 - `<Toast.List>` draws no element. The toasts in the page: each is given to draw its root. Its default slot is also given `toast: ToastRecord`.
 - `<Toast.Root>` draws a `<div>`. Its props are above.
 - `<Toast.Content>` draws a `<div>`.
-- `<Toast.Title>` draws a `<div>`.
-- `<Toast.Description>` draws a `<div>`.
+- `<Toast.Title>` draws a `<div>`. The toast's title, unless it is given a slot of its own.
+- `<Toast.Description>` draws a `<div>`. The toast's description, unless it is given a slot of its own.
 - `<Toast.Close>` draws a `<button>`.
-- `<Toast.Action>` draws a `<button>`.
+- `<Toast.Action>` draws a `<button>`. The toast's action, its label unless it is given a slot of its own. A press tells the action (`onAction`), then closes the toast unless the action called `details.cancel()`.
 
-A page's toasts are a toaster's, made once in a module: `import { createToaster } from "@kirana-ui/vue"`, then `export const toaster = createToaster(options)` (`ToasterOptions`, under "Types"). The viewport is given it, and anything on the page adds to it: `toaster.add({ title, description, action, priority })`, `toaster.update(id, options)`, `toaster.dismiss(id)`, `toaster.promise(promise, { loading, success, error })`. What each takes and gives back is `Toaster`, `ToastOptions`, `ToastActionOptions` and `ToastRecord` under "Types".
+A page's toasts are a toaster's, made once in a module: `import { createToaster } from "@kirana-ui/vue"`, then `export const toaster = createToaster(options)`. Its `options` (`ToasterOptions`) are:
 
-One toaster can be drawn in several places: give each viewport a `placement` and each toast the same one (`toaster.add({ title, placement: "top-left" })`, any string). A toast with none, or with one no viewport has, goes to the viewport marked `fallback`, or else the first with no placement; a viewport alone draws every toast. Each viewport stacks, limits and waits on its own; `dismiss`, `update` and `promise` reach a toast wherever it is drawn.
+- `timeout?: number`: How long a toast stays when it does not say, in milliseconds; `0` until it is closed. Default: `5000`.
+- `limit?: number`: How many toasts are shown at once; the rest wait behind, `data-limited`. Default: `3`.
+
+The viewport is given it, and anything on the page adds to it: `toaster.add({ title, description, action, priority })`, `toaster.update(id, options)`, `toaster.dismiss(id)`, `toaster.promise(promise, { loading, success, error })`. What each takes and gives back is `Toaster`, `ToastOptions`, `ToastActionOptions` and `ToastRecord` under "Types".
+
+One toaster can be drawn in several places: give each viewport a `placement` and each toast the same one (`toaster.add({ title, placement: "top-left" })`, any string). A toast with none, or with one no viewport has, goes to the viewport marked `fallback`, or else the first with no placement, or else the first mounted; a viewport alone draws every toast. Each viewport stacks, limits and waits on its own; `dismiss`, `update` and `promise` reach a toast wherever it is drawn.
 
 Attributes and CSS variables, by part:
 
@@ -4600,7 +4610,7 @@ Props:
 - `disabled?: boolean | "true" | "false"`: Disabled: a press does nothing.
 - `@pressed-change: (value: boolean, details: ChangeDetails) => void`: Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was.
 
-`<Toggle>` draws a `<button>`.
+`<Toggle>` draws a `<button>`. `v-model:pressed`, or `pressed` with `@pressed-change="(pressed, details) => …"`. Inside a `ToggleGroup`, it is one of the group's toggles: pressed while the group's value holds its `value`, its own `pressed` and `defaultPressed` unread.
 
 Attributes and CSS variables, by part:
 
@@ -4624,7 +4634,7 @@ Props:
 - `loopFocus?: boolean`: Whether the arrows go round from the last toggle to the first. Default: they do.
 - `@value-change: (value: Value[], details: ChangeDetails) => void`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were.
 
-`<ToggleGroup>` draws a `<div>`. Generic: `<Value = unknown>`.
+`<ToggleGroup>` draws a `<div>`. Generic: `<Value = unknown>`. `v-model:value` (a list). Each `Toggle` with a `value` inside it is one of its toggles.
 
 Attributes and CSS variables, by part:
 
@@ -4796,7 +4806,7 @@ Props of its root:
 - `steps: readonly Step[]`: Required. The steps, in order: each a `TourStep` (an `id`, and a `target`, `side` and `align` where it has them) with whatever else the page draws it from, such as `[{ id: "search", target: "#search", title: "Find anything" }]`.
 - `open?: boolean`: `v-model:open`. Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `step?: number`: `v-model:step`. The index of the step shown, from 0, when the caller holds it.
+- `step?: number`: `v-model:step`. The index of the step asked for, from 0, when the caller holds it. The step shown follows once its target is found, or once the wait for it is over.
 - `defaultStep?: number`: The step it starts at, when the caller does not hold `step`. Read once. Default 0.
 - `waitForTarget?: number`: How long a step whose target is not in the page waits for it, in milliseconds, before it is shown in the middle of the viewport. Default 1000.
 - `spotlightPadding?: number`: The room between the target and the edge of the spotlight's hole, in pixels. Default 4.
@@ -4812,7 +4822,7 @@ Each part, and its own props:
 - `<Tour.Portal>` draws no element. A portal takes nothing: where it is drawn is its `PortalProvider`'s to say.
 - `<Tour.Spotlight>` draws a `<div>`.
 - `<Tour.Positioner>` draws a `<div>`. A positioner's own props: where its popup goes, and what it is placed against. Takes the positioner options ("Positioner options", above).
-- `<Tour.Popup>` draws a `<div>`. Its default slot is also given `step: Step`, `index: number`, `current: number`, `total: number`.
+- `<Tour.Popup>` draws a `<div>`. The step, drawn by its slot (`v-slot="{ step, index, current, total }"`). Its default slot is also given `step: Step | undefined`, `index: number`, `current: number`, `total: number`.
 - `<Tour.Arrow>` draws a `<div>`.
 - `<Tour.Title>` draws a `<h2>`. The heading that names the step.
 - `<Tour.Description>` draws a `<p>`. The text that describes the step.
@@ -4900,7 +4910,7 @@ Props of its root:
 Each part, and its own props:
 
 - `<Tree.Root>` draws a `<div>`. Generic: `<Value = unknown>`. `Value` is what tells a node from the others: the type of the values' entries. Its props are above.
-- `<Tree.Item>` draws a `<div>`.
+- `<Tree.Item>` draws a `<div>`. `value` tells this node from the others; `branch` for one with children in a `Tree.Group`.
     - `value: unknown`: Required. What tells this node from the others in the tree: what the values hold.
     - `branch?: boolean`: A branch: it has children, drawn in its `Tree.Group`, and opens and closes.
     - `disabled?: boolean`: Disables this node: it cannot be chosen, opened or closed, and the keys pass over it.
@@ -4909,7 +4919,7 @@ Each part, and its own props:
 - `<Tree.ItemRow>` draws a `<div>`.
 - `<Tree.ItemIndicator>` draws a `<span>`.
 - `<Tree.ItemText>` draws a `<span>`. The node's name: what names it to assistive technology, and what typing matches.
-- `<Tree.Group>` draws a `<div>`.
+- `<Tree.Group>` draws a `<div>`. A branch's children; `keep-mounted` keeps the closed group in the page, `hidden`.
     - `keepMounted?: boolean`: Keeps the closed group in the page, `hidden`.
 
 Attributes and CSS variables, by part:

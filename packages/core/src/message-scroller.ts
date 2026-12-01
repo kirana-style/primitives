@@ -53,7 +53,13 @@ export interface MessageScrollerProps {
   actionsRef?: { current: MessageScrollerActions | null } | undefined
 }
 
-/** What a caller can do to a conversation from outside: handed over through `actionsRef`. */
+/**
+ * What a caller can do to a conversation from outside. The caller's `actionsRef` object holds
+ * them in its `current` while the viewport is in the page, and `null` after; the same actions
+ * are on the controller, where an adapter hands it out. Each is told with `details.reason`
+ * `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`,
+ * `"scroll-to-top"` and `"scroll-to-bottom"`.
+ */
 export interface MessageScrollerActions {
   /**
    * Brings the item of this `value` to the top of the view, less `scrollMargin`, and stops

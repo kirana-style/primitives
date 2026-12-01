@@ -22,6 +22,10 @@ function use(): Controller {
 const RootElement = partComponent("FieldsetRootElement", "fieldset", () => use().root)
 
 export type RootProps = Omit<FieldsetProps, "id" | "disabled"> & {
+  /**
+   * What its legend's id is made from, not the fieldset's own: the legend is `<id>-legend`, which
+   * the fieldset's `aria-labelledby` names.
+   */
   id?: string | undefined
   /** Disables every field inside. */
   disabled?: boolean | "true" | "false" | undefined

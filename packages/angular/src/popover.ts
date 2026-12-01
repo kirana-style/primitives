@@ -91,7 +91,8 @@ function part(name: "backdrop" | "popup" | "arrow" | "title" | "description" | "
 export class KpPopoverTrigger implements OnInit {
   /**
    * Whether the pointer resting on the trigger opens the popover too. A press and the keyboard
-   * still open it, and a press on one the pointer opened keeps it open. Default `false`.
+   * still open it. A press within half a second of the pointer opening it keeps it open, as
+   * pressed open; a press later closes it. Default `false`.
    */
   readonly openOnHover = input(false, { transform: booleanAttribute })
   /** How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300. */

@@ -34,6 +34,11 @@ export class KpField implements OnInit {
   readonly validationDebounceTime = input(undefined, {
     transform: (value: unknown) => (value == null ? undefined : numberAttribute(value)),
   })
+  /**
+   * What the ids of its parts are made from, not the root's own: the label is `<id>-label`, the
+   * control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A control
+   * given an id of its own keeps it.
+   */
   readonly kpId = input<string>()
 
   controller!: Field

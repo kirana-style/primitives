@@ -45,6 +45,10 @@ const RootElement = partComponent(
 )
 
 export type RootProps = Omit<FileUploadProps, "id" | "onFilesChange" | "onFilesReject"> & {
+  /**
+   * What its input's id is made from, not the root's own: the input is `<id>-input`, which a
+   * `<label for>` names. Inside a `Field`, the input takes the field's id instead.
+   */
   id?: string | undefined
 } & PartComponentProps
 

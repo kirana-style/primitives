@@ -7,7 +7,7 @@ import { KpIds, hostPart, inputsSignal } from "./runtime"
 
 @Directive({ selector: "[kpQrCode]", exportAs: "kpQrCode" })
 export class KpQrCode implements OnInit {
-  /** What the code says: a link, a text. */
+  /** What the code says: a link, a text. Written as UTF-8. Default: `""`. */
   readonly value = input("")
   readonly correction = input<QrCorrection>()
   readonly kpId = input<string>()

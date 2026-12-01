@@ -45,7 +45,7 @@ The named types the props below mention, each with the entry of this package it 
     - `label: string`: The day of the month as the locale writes it.
     - `outside: boolean`: Not of the month it is drawn in: the days that fill its first and last weeks.
 - `CalendarMode` (`@kirana-ui/angular`): `"single" | "range" | "multiple"`. How many days it chooses: one, a first and a last, or any number.
-- `CalendarMonth` (`@kirana-ui/angular`): One of the months shown, as `Calendar.Months` gives it.
+- `CalendarMonth` (`@kirana-ui/angular`): One of the months shown, as the part that lists the months gives it.
     - `index: number`: Its place among the months shown, from 0.
     - `month: IsoDate`: Its first day.
     - `title: string`: Its name as the locale writes it (`"March 2026"`).
@@ -60,7 +60,7 @@ The named types the props below mention, each with the entry of this package it 
     - `required?: boolean`: Whether a day, once chosen, stays chosen. Off by default, as in react-day-picker: the chosen day pressed again is taken away and the value is `null`, heard with the reason `"day-deselect"` (cancellable). Given, the chosen day pressed again stays, and with `mode: "multiple"` the last day cannot be taken away. With `mode: "range"` a press always begins a range again, so a press never clears a range. It does not make a form ask for a value.
     - `minDays?: number`: With `mode: "multiple"`: the fewest days that can be left chosen. A press that would leave fewer does nothing.
     - `maxDays?: number`: With `mode: "multiple"`: the most days that can be chosen. Once they are, the other days are disabled until one is taken away.
-    - `months?: number`: How many months are shown side by side (1 by default): one selection and one grid for the keys, which go from a month into the next. Each is drawn in `Calendar.Months`.
+    - `months?: number`: How many months are shown side by side (1 by default): one selection and one grid for the keys, which go from a month into the next. The part that lists the months draws each.
     - `pagedNavigation?: boolean`: With several `months`: whether Previous and Next turn them all (a page) rather than one month. Off by default, as in react-day-picker.
     - `month?: IsoDate`: The month shown (the first of them, with several `months`), when the caller holds it: any day of it. A caption's month and year menus, or a "today" button, set it.
     - `defaultMonth?: IsoDate`: The month it starts on, when the caller does not hold `month`. Read once. Without it, the month of `defaultFocusedValue`, of the value, or of today.
@@ -68,7 +68,7 @@ The named types the props below mention, each with the entry of this package it 
     - `defaultFocusedValue?: IsoDate`: The day it opens on, focusable when Tab reaches the grid. It is also the month it opens on, unless `month` or `defaultMonth` says another: then the stop for Tab is a chosen day of the months shown, today, or their first day.
     - `locale?: string`: The language and region its names, numbers, first day of the week and calendar follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. The week begins on the day the region begins it on (Sunday in `"en-US"`, Monday in `"fr-FR"`), or on the day a `-u-fw-` extension names: `"en-US-u-fw-mon"` is American English with weeks from Monday (`sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`).
     - `calendarSystem?: CalendarSystem`: The calendar its months are laid out in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`). Given, not found from the locale: a page then carries only the calendars it uses.
-    - `min?: IsoDate`: The first and the last day that can be chosen.
+    - `min?: IsoDate`: The first day that can be chosen.
     - `max?: IsoDate`: The last day that can be chosen.
     - `isDateUnavailable?: ((date: IsoDate) => boolean)`: Days that cannot be chosen, though they can be reached: a day off, a day taken.
     - `disabled?: boolean`: Disabled: no day can be chosen.
@@ -82,7 +82,7 @@ The named types the props below mention, each with the entry of this package it 
     - `narrow: string`: Its name as a column's heading (`"M"`, `"Mo"`), and in full (`"Monday"`).
     - `short: string`
     - `long: string`
-- `CarouselActions` (`@kirana-ui/angular`): What a caller does to a carousel from outside its parts: on the root's `actionsRef`, and on the controller itself. Each change reaches the same callbacks, with `details.reason` `"imperative-action"`.
+- `CarouselActions` (`@kirana-ui/angular`): What a caller does to a carousel from outside its parts. The caller's `actionsRef` object holds them in its `current` while the carousel is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
     - `goTo(index: number): void`: Goes to a slide, from 0, as a slide's button does.
     - `goToNext(): void`: Goes on a slide, as `Next` does: from the end of the run, round to the first with `loop`.
     - `goToPrevious(): void`: Goes back a slide, as `Previous` does.
@@ -141,8 +141,8 @@ The named types the props below mention, each with the entry of this package it 
     - `defaultValue?: IsoDate | null`: The value it starts with, when the caller does not hold `value`. Read once.
     - `onValueChange?: ((value: IsoDate | null, details: ChangeDetails) => void)`: Heard as the day is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
     - `locale?: string`: The language and region that order the day, the month and the year and put what stands between them (`"en-US"`: month/day/year). Give it: a server does not know the reader's.
-    - `min?: IsoDate`: The first and the last day it takes: outside them it says it is invalid.
-    - `max?: IsoDate`: The last day it takes.
+    - `min?: IsoDate`: The first day it takes: before it, it says it is invalid.
+    - `max?: IsoDate`: The last day it takes: after it, it says it is invalid.
     - `calendarSystem?: CalendarSystem`: The calendar its parts are typed in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`), as a calendar takes it. Its days, months, years and eras are the parts' ranges; the value is still an ISO day. In a calendar with several eras (Japanese, Minguo, Ethiopic), the era is a part of its own.
     - `placeholders?: Partial<Record<DateUnit, string>>`: What an empty part shows. Default: `dd`, `mm`, `yyyy`, `era`.
     - `disabled?: boolean`: Disabled: it cannot be changed.
@@ -171,7 +171,7 @@ The named types the props below mention, each with the entry of this package it 
     - `errors: readonly string[]`: What is wrong, one message each.
     - `state: Readonly<Record<ValidityKey, boolean>>`: What the browser found, by name; `customError` is the field's own `validate`.
     - `value: string`: The value that was checked.
-- `FileRejection` (`@kirana-ui/angular`): A file that was not taken, and every reason it was not.
+- `FileRejection` (`@kirana-ui/angular`): A file that was not taken, and why: `type`, `too-large` and `too-small`, as many as apply; with none of them, `invalid` when `validate` refused it; with none yet, `too-many` when there was no room left.
     - `file: File`
     - `reasons: readonly FileRejectionReason[]`
 - `FileRejectionReason` (`@kirana-ui/angular`): `"type" | "too-large" | "too-small" | "too-many" | "invalid"`. Why a file was not taken.
@@ -196,7 +196,7 @@ The named types the props below mention, each with the entry of this package it 
     - `disabled?(index: number): boolean`
     - `indexOf?(value: unknown): number`: The place of a value, or -1: where a list opens on what is chosen.
     - `scrollToIndex(index: number): void`: Brings a row into the page: the virtualizer's own scroll.
-- `MessageScrollerActions` (`@kirana-ui/angular`): What a caller can do to a conversation from outside: handed over through `actionsRef`.
+- `MessageScrollerActions` (`@kirana-ui/angular`): What a caller can do to a conversation from outside. The caller's `actionsRef` object holds them in its `current` while the viewport is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each is told with `details.reason` `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`, `"scroll-to-top"` and `"scroll-to-bottom"`.
     - `scrollToItem(value: string): boolean`: Brings the item of this `value` to the top of the view, less `scrollMargin`, and stops following. False when no item in the page has that value.
     - `scrollToTop(): void`: Goes to the first message, and stops following.
     - `scrollToBottom(): void`: Goes to the newest message, and follows what comes after unless `follow` is off.
@@ -219,14 +219,14 @@ The named types the props below mention, each with the entry of this package it 
     - `get(): T`: The value, tracked by the computed or effect that reads it.
     - `peek(): T`: The value, untracked.
     - `subscribe(listener: () => void): () => void`: Calls `listener` after each change (not at once). Returns the unsubscribe.
-- `ResizableActions` (`@kirana-ui/angular`): What a caller can do to the panels from outside, by a panel's `id`: handed over through the group's `actionsRef`, and on the controller itself.
+- `ResizableActions` (`@kirana-ui/angular`): What a caller can do to the panels from outside, by a panel's id. The caller's `actionsRef` object holds them in its `current` while the group is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
     - `collapse(id: string): void`: Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours.
     - `expand(id: string): void`: Opens a folded panel to the size it had before, or to its `minSize`.
     - `resize(id: string, size: ResizableSize): void`: Gives a panel a size, within its `minSize` and `maxSize`, taken from its neighbours.
     - `isCollapsed(id: string): boolean`: Whether a collapsible panel is folded.
-    - `getLayout(): ResizableLayout`: Each panel's share by its `id`; a panel with no `id` is left out.
-    - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names their shares; the others keep theirs, all made to sum to 100.
-- `ResizableLayout` (`@kirana-ui/angular`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's `id`.
+    - `getLayout(): ResizableLayout`: Each panel's share by its id; a panel with none is left out.
+    - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names those shares, the others keeping theirs, then scales every share alike so that they sum to 100. Unlike `resize`, it holds no panel to its `minSize`, `maxSize` or `collapsedSize`.
+- `ResizableLayout` (`@kirana-ui/angular`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's id.
 - `ResizableSize` (`@kirana-ui/angular`): `number | `${number}` | `${number}%` | `${number}px` | `${number}rem` | `${number}em``. A panel's size. A number is hundredths of the group (`25` is a quarter), as is a string with no unit or with `%` (`"25"`, `"25%"`). A string with `px`, `rem` or `em` is a length (`"200px"`, `"10rem"`), converted against the space the panels share, and again whenever the group is resized; `em` is the group's own font size.
 - `SelectShown<Value = unknown>` (`@kirana-ui/angular`): What a select's value part shows: what is chosen, and how it is named.
     - `value: Value | null`: The chosen value; `null` while nothing is chosen, and with `multiple`.
@@ -328,6 +328,7 @@ What the entries export beside the components, their parts' props types and the 
 - `KpIds`, from `@kirana-ui/angular`: Ids for parts whose caller gave none: one counter per application, so a server and its client agree.
 - `KpPortalProvider` (`[kpPortalProvider]`), from `@kirana-ui/angular`: `<ng-container kpPortalProvider [container]="element">`: says where every popup inside it is drawn, the popups those open included: an element of the page (a shadow root's host, a full-screen element) in place of `<body>`. Inputs: `container: HTMLElement | null`.
 - `KpPositioner` (a class a positioner's directive extends), from `@kirana-ui/angular`: A positioner: where its popup goes, as inputs. The one place they are named: each component's positioner extends this and says which controller it is a part of. Inputs: `side: Side`, `align: Align`, `sideOffset: number | OffsetFunction`, `alignOffset: number | OffsetFunction`, `collisionPadding: CollisionPadding`, `collisionBoundary: CollisionBoundary`, `collisionAvoidance: CollisionAvoidance`, `sticky: boolean`, `arrowPadding: number`, `positionMethod: "absolute" | "fixed"`, `anchor: PositionerAnchor`.
+- `KpSelectInput` (`input[kpSelectInput]`), from `@kirana-ui/angular`: `<input kpSelectInput>`: submits the value with the form around it. A page that writes one keeps it, and the trigger then draws none. Deprecated: The trigger draws the hidden input itself; leave this out.
 - `mounted()`, from `@kirana-ui/angular`: Runs a controller's own effects for the directive's life.
 - `onServer()`, from `@kirana-ui/angular`: Whether this is a server's document: no layout, no observers, and nothing changes once written.
 - `Part`, from `@kirana-ui/angular`: One part of a component as the core gives it: the props for its element, and the DOM work that starts once the element is in the page. Its props are the type `PartProps`, from the same entries.
@@ -512,7 +513,7 @@ The components also run where there is no layout and no Web Animations, as in js
 `faults(root, known(definition), options)`: `known()` alone is the library's vocabulary, `known(definition)` adds a component of your own (`defineComponent`), and `options` (`FaultOptions`) are:
 
 - `allow?: readonly string[]`: Other `data-*` attributes of the page's own, which no part wrote: `["data-qa"]`. Always accepted, and never named here: `data-testid`, `data-kirana-portal` (the mark on what the library draws at the page's end) and the agent bridge's marks, `data-agent-confirm`, `data-agent-hidden` and `data-agent-secret`.
-- `free?: readonly string[]`: State attributes whose value is anything: a number, a caller's word.
+- `free?: readonly string[]`: State attributes whose value is anything: a number, a caller's word. Always free, and never named here: `data-index` and `data-type`.
 
 Its other types:
 
@@ -550,19 +551,20 @@ Its other types:
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
 - A part that is in the page only some of the time, or that is drawn once for each entry of a list, is a structural directive, written with `*` on the element it draws: `*kpAccordionPanel`, `*kpDialogPortal`, `*kpComboboxClear`, `*kpComboboxPortal`, `*kpComboboxCollection`, `*kpComboboxEmpty`, `*kpAvatarImage`, `*kpAvatarFallback`, `*kpCalendarMonths`, `*kpCalendarWeekdays`, `*kpCalendarWeeks`, `*kpCheckboxIndicator`, `*kpCollapsiblePanel`, `*kpComboboxValue`, `*kpComboboxItemIndicator`, `*kpCommandEmpty`, `*kpMenuPortal`, `*kpMenuCheckboxItemIndicator`, `*kpMenuRadioItemIndicator`, `*kpDateFieldSegments`, `*kpPopoverPortal`, `*kpFieldError`, `*kpFieldValidity`, `*kpFileUploadItems`, `*kpHoverCardPortal`, `*kpListboxItemIndicator`, `*kpNavigationMenuContent`, `*kpNavigationMenuPortal`, `*kpNumberFieldScrubAreaCursor`, `*kpOtpCaret`, `*kpPaginationItems`, `*kpRadioGroupIndicator`, `*kpRatingItems`, `*kpScrollAreaScrollbar`, `*kpScrollAreaCorner`, `*kpSelectValue`, `*kpSelectPortal`, `*kpSelectScrollUpArrow`, `*kpSelectScrollDownArrow`, `*kpSelectItemIndicator`, `*kpTabsPanel`, `*kpTagsInputItems`, `*kpTimeFieldSegments`, `*kpToastList`, `*kpTooltipPortal`, `*kpTourPortal`, `*kpTourPopup` and `*kpTreeGroup`. `kpAvatarImage`, `kpComboboxValue` and `kpSelectValue` are also written as plain attributes, on an element of the caller's own that then stays in the page: each part says what each form does and when to write which. No other directive is written with `*`: a popup, a positioner and a backdrop are plain directives inside their structural portal (`<ng-container *kpDialogPortal><div kpDialogBackdrop></div><div kpDialogPopup>…</div></ng-container>`).
 - A root that draws nothing can sit on `<ng-container>`. A directive with an `exportAs` is reached from the template: `#tabs="kpTabs"`.
-- A part whose state a template draws by gives it as `state()`, a signal of what its `data-*` attributes say, camel-cased, reached through its `exportAs`: `<div kpFileUpload #upload="kpFileUpload">`, then `@if (upload.state().empty) { … }`. A directive of a design system's own that hosts one reads it with `inject(KpPasswordInputIndicator, { self: true }).state()`. These parts give it: `kpCarousel`, `kpColorPickerSwatchTrigger`, `kpEditable`, `kpFileUpload`, `kpFileUploadDropzone`, `kpMessageScroller`, `kpPasswordInput`, `kpPasswordInputToggle`, `kpPasswordInputIndicator`, `kpRating`, `kpRatingItem`, `kpSteps`, `kpStepsItem`, `kpStepsTrigger`, `kpStepsIndicator`, `kpTagsInput`, `kpTagsInputItem`, `kpTourNext`, `kpTreeItem`, `kpTreeItemRow` and `kpTreeItemIndicator`; any other part says its state in its `data-*` attributes alone.
+- A part whose state a template draws by gives it as `state()`, a signal of what its `data-*` attributes say, camel-cased, reached through its `exportAs`: `<div kpFileUpload #upload="kpFileUpload">`, then `@if (upload.state().empty) { … }`. A directive of a design system's own that hosts one reads it with `inject(KpPasswordInputIndicator, { self: true }).state()`. These parts give it: `kpCarousel`, `kpColorPickerSwatchTrigger`, `kpEditable`, `kpFileUpload`, `kpFileUploadDropzone`, `kpMessageScroller`, `kpPasswordInput`, `kpPasswordInputToggle`, `kpPasswordInputIndicator`, `kpRating`, `kpRatingItem`, `kpSteps`, `kpStepsItem`, `kpStepsTrigger`, `kpStepsIndicator`, `kpTagsInput`, `kpTagsInputItem`, `kpTourNext`, `kpTreeItem`, `kpTreeItemRow` and `kpTreeItemIndicator`; any other part says its state in its `data-*` attributes alone. `kpCarousel`'s gives more beside its attributes: what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`).
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback is an output whose event is `{ value, details }` under the value's own name (`$event.open`, `$event.page`): `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was. An output that reports something that happened carries only that, and cannot be refused: `(clearErrors)`, `(filesRejected)`, `(hoverChanged)`, `(loadingStatusChanged)` and `(valueInvalid)`.
+- Every change callback is an output whose event is `{ value, details }` under the value's own name (`$event.open`, `$event.page`): `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`(checkedChanged)`, `(editingChanged)`, `(expandedChanged)`, `(filesChanged)`, `(formatChanged)`, `(highlightedValueChanged)`, `(indexChanged)`, `(inputValueChanged)`, `(layoutChanged)`, `(monthChanged)`, `(openChanged)`, `(pageChanged)`, `(playingChanged)`, `(pressedChanged)`, `(selectedChanged)`, `(sizesChanged)`, `(snapPointChanged)`, `(stepChanged)`, `(valueChanged)` and `(visibleChanged)`). These outputs carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `(atBottomChanged)`, `(atTopChanged)`, `(formSubmit)`, `(itemSelected)`, `(resized)`, `(valueChanged)` of `Input` and `PasswordInput`, `(valueCommitted)` and `(valueCompleted)`. An output that reports something that happened carries only that, and cannot be refused: `(clearErrors)`, `(filesRejected)`, `(hoverChanged)`, `(loadingStatusChanged)` and `(valueInvalid)`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `[kpAccordionPanel]`, `[kpAvatarImage]` written as an attribute, `[kpCollapsiblePanel]`, `[kpScrollAreaScrollbar]`, `[kpTabsPanel]` and `[kpTreeGroup]`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
+- `[kpCarousel]`, `[kpMessageScroller]` and `[kpResizableGroup]` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, a field of the component, given as `[actionsRef]="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. The same actions are on the root directive's `controller`, reached through its `exportAs`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
 - An entrance starts from `[data-starting-style]` and an exit ends at `[data-ending-style]`: write the hidden style under both and transition between. A part leaves the page when its own motion has ended.
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
-- `PortalProvider` (`container`) says where the popups inside it are drawn, in place of the end of `<body>`: a shadow root's host, a full-screen element.
+- `kpPortalProvider` (`[container]`) says where the popups inside it are drawn, in place of the end of `<body>`: a shadow root's host, a full-screen element.
 - An agent can read and use a page built with these: `createAgent()` from `@kirana-ui/angular/agent` gives `snapshot()`, `act({ steps })`, `query()`, `history()`, `undo()` and `redo()`; what it changes reaches the same callbacks with `details.source === "agent"`. "Agent", above, has the whole of it.
 
 ### For a design system
@@ -754,10 +756,8 @@ kpAutocomplete
 
 Props of its root:
 
-- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: With `[multiple]="true"`, the chosen values.
+- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen. With `kpAutocomplete`, the input's text.
 - `defaultValue?: NoInfer<Multiple extends true ? readonly Value[] : Value | null>`: The text it starts with, when the caller does not hold `value`. Read once.
-- `[(inputValue)]: string`: What the input says, `[(inputValue)]`. With `kpAutocomplete` the text is `[(value)]`.
-- `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once.
 - `[(open)]: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
 - `disabled?: boolean`: Disabled: it cannot be changed.
@@ -767,18 +767,11 @@ Props of its root:
 - `items?: readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[] | Readonly<Record<string, string>>`: The values with their labels: a list of them, groups of them (`{ value, items }`), or the labels by value. With a `*kpComboboxCollection` it is the list itself: the combobox filters it, and the collection draws what is left.
 - `filter?: ((label: string, query: string) => boolean) | null`: Whether an item is shown for what was typed; `null` shows every item.
 - `required?: boolean`: In a field, "none" is then wrong.
-- `multiple?: Multiple`: Several values, each shown as a chip: `value` and `valueChanged` then hold a list. Bound to `true` (`[multiple]="true"`), it types them so. The bare attribute, or a bound boolean, works the same, and then `value` takes either and `valueChanged` is typed as one value: Angular's compiler gives a type parameter it cannot infer `any`, so only a literal `true` says it.
-- `inline?: boolean`: The list is always in the page, with no popup: a command palette.
 - `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
-- `presentation?: Presentation`: How the list opens: `"sheet"` from the bottom edge, modal, with a backdrop, the input then in the popup; `"auto"` a sheet on a narrow touch screen. Default `"popup"`.
-- `sheetBelow?: number`: With `presentation="auto"`: the viewport's width under which a coarse pointer opens a sheet. Default 640.
 - `autoHighlight?: boolean`: The first item shown for what was typed is highlighted as one types, so Enter chooses it. Off by default.
-- `itemToStringLabel?: (value: Value) => string`: For values that are objects: the text the input shows for one, and what is filtered.
-- `itemToStringValue?: (value: Value) => string`: For values that are objects: the text the form is sent for one.
 - `mode?: "list" | "both" | "inline" | "none"`: With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"` and `"inline"` write the rest of the first that begins with what is typed into the input.
 - `openOnInputClick?: boolean`: With `kpAutocomplete`: a press on the input opens the list.
 - `(valueChanged): { value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null details: ChangeDetails }`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
-- `(inputValueChanged): { value: string; details: ChangeDetails }`: Heard as the input's text is about to change; `details.cancel()` keeps it as it was.
 - `(openChanged): { open: boolean; details: ChangeDetails }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
@@ -791,7 +784,7 @@ Each part, and its own props:
 - `[kpComboboxPositioner]` is `KpComboboxPositioner`. Takes the positioner options ("Positioner options", above).
 - `[kpComboboxPopup]` is `KpComboboxPopup`.
 - `[kpComboboxList]` is `KpComboboxList`. The items' own box inside the popup, when the popup holds more than items (an input): it is then the listbox.
-- `[kpComboboxCollection]` is `KpComboboxCollection`. Structural: written `*kpComboboxCollection`. Its template is given the entry: `let entry` is a `ComboboxEntry`. `<ng-container *kpComboboxCollection="let entry">` draws the list from the root's `items`: once for each item left for what was typed, or for each group that has items left. With `of` (`*kpComboboxCollection="let item; of: group"`), for each of that group's items left. The root then filters, and no item hides itself.
+- `[kpComboboxCollection]` is `KpComboboxCollection`. Structural: written `*kpComboboxCollection`. Its template's `let` (any name) is given a `ComboboxEntry`. `<ng-container *kpComboboxCollection="let entry">` draws the list from the root's `items`: once for each item left for what was typed, or for each group that has items left. With `of` (`*kpComboboxCollection="let item; of: group"`), for each of that group's items left. The root then filters, and no item hides itself.
     - `of?: ComboboxEntry`: Written after the directive's value: `*kpComboboxCollection="…; of: …"`. A group the root's `items` gave: its items left are then what is drawn.
 - `[kpComboboxGroup]` is `KpComboboxGroup`. Items that belong together, named by their `kpComboboxGroupLabel`. Hidden while none is shown.
 - `[kpComboboxGroupLabel]` is `KpComboboxGroupLabel`. Names the group it is in. With no group around it, it is plain text.
@@ -995,7 +988,7 @@ Props of its root:
 - `defaultFocusedValue?: string`: The day it opens on, focusable when Tab reaches the grid. It is also the month it opens on, unless `month` or `defaultMonth` says another: then the stop for Tab is a chosen day of the months shown, today, or their first day.
 - `locale?: string`: The language and region its names, first day of the week and calendar follow. The week begins where the region begins it, or on the day a `-u-fw-` extension names (`"en-US-u-fw-mon"`). Default `"en-US"`.
 - `calendarSystem?: CalendarSystem`: The calendar its months are laid out in, when it is not the Gregorian one.
-- `min?: string`: The first and the last day that can be chosen.
+- `min?: string`: The first day that can be chosen.
 - `max?: string`: The last day that can be chosen.
 - `isDateUnavailable?: (date: string) => boolean`: Days that cannot be chosen, though they can be reached: a day off, a day taken.
 - `disabled?: boolean`: Disabled: no day can be chosen.
@@ -1012,12 +1005,12 @@ Each part, and its own props:
 - `[kpCalendarHeading]` is `KpCalendarHeading`. Names the month shown, unless the element has content of its own: then that is what it says, and the live region reads it as the month changes.
 - `[kpCalendarPrevious]` is `KpCalendarPrevious`.
 - `[kpCalendarNext]` is `KpCalendarNext`.
-- `[kpCalendarMonths]` is `KpCalendarMonths`. Structural: written `*kpCalendarMonths`. Its template is given the entry: `let entry` is a `CalendarMonth`. `<div *kpCalendarMonths="let month">`: once for each month shown, side by side. The parts inside each are that month's. Left out for one month.
+- `[kpCalendarMonths]` is `KpCalendarMonths`. Structural: written `*kpCalendarMonths`. Its template's `let` (any name) is given a `CalendarMonth`. `<div *kpCalendarMonths="let month">`: once for each month shown, side by side. The parts inside each are that month's. Left out for one month.
 - `[kpCalendarGrid]` is `KpCalendarGrid`. The table of a month's days: a grid the arrows move in, from one month shown into the next.
-- `[kpCalendarWeekdays]` is `KpCalendarWeekdays`. Structural: written `*kpCalendarWeekdays`. Its template is given the entry: `let entry` is a `CalendarWeekday`. `<th *kpCalendarWeekdays="let weekday">`: once for each day of the week.
+- `[kpCalendarWeekdays]` is `KpCalendarWeekdays`. Structural: written `*kpCalendarWeekdays`. Its template's `let` (any name) is given a `CalendarWeekday`. `<th *kpCalendarWeekdays="let weekday">`: once for each day of the week.
 - `[kpCalendarHeadCell]` is `KpCalendarHeadCell`. A column's heading: a day of the week.
-    - `weekday: CalendarWeekday`: Required. The day of the week it heads: an entry `Calendar.Weekdays` gave.
-- `[kpCalendarWeeks]` is `KpCalendarWeeks`. Structural: written `*kpCalendarWeeks`. Its template is given the entry: `let entry` is a `readonly CalendarDay[]`. `<tr *kpCalendarWeeks="let week">`: once for each week of the month shown.
+    - `weekday: CalendarWeekday`: Required. The day of the week it heads, as `*kpCalendarWeekdays` gave it.
+- `[kpCalendarWeeks]` is `KpCalendarWeeks`. Structural: written `*kpCalendarWeeks`. Its template's `let` (any name) is given a `readonly CalendarDay[]`. `<tr *kpCalendarWeeks="let week">`: once for each week of the month shown.
 - `[kpCalendarCell]` is `KpCalendarCell`.
     - `date: string`: Required. The day it holds, as `*kpCalendarWeeks` gave it; a `kpCalendarDay` inside takes it too.
 - `[kpCalendarDay]` is `KpCalendarDay`.
@@ -1096,7 +1089,7 @@ Each part, and its own props:
 - `[kpCarouselIndicator]` is `KpCarouselIndicator`.
     - `index: number`: Required. The slide it goes to, from 0.
 
-To move it from outside its parts, hold the root's actions: `const actions: { current: CarouselActions | null } = { current: null }`, given as `[actionsRef]="actions"` (or the root's `controller`, through `exportAs`), then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's state, given where every part gives its state (`CarouselState`).
+To move it from outside its parts, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: CarouselActions | null } = { current: null }`, a field of the component, given as `[actionsRef]="actions"`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root directive's `state()`, through its `exportAs` (`#carousel="kpCarousel"`) (`CarouselState`).
 
 Attributes and CSS variables, by part:
 
@@ -1462,7 +1455,7 @@ kpCombobox
 
 Props of its root:
 
-- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: With `[multiple]="true"`, the chosen values.
+- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen. With `kpAutocomplete`, the input's text.
 - `defaultValue?: NoInfer<Multiple extends true ? readonly Value[] : Value | null>`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
 - `[(inputValue)]: string`: What the input says, `[(inputValue)]`. With `kpAutocomplete` the text is `[(value)]`.
 - `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once.
@@ -1494,7 +1487,7 @@ Each part, and its own props:
 - `[kpCombobox]` is `KpCombobox`. `exportAs: "kpCombobox"`. Generic: `<Value = unknown, Multiple extends boolean = false>`. `kpAutocomplete` is a combobox whose text is the value: `[(value)]` is the text, and the list only suggests. Its parts are the combobox's directives. Its props are above.
 - `input[kpComboboxInput]` is `KpComboboxInput`. `<input kpComboboxInput>`: what is typed filters the list, which is placed against it.
 - `[kpComboboxTrigger]` is `KpComboboxTrigger`.
-- `[kpComboboxValue]` is `KpComboboxValue`. Structural or not: written `*kpComboboxValue`, or as an attribute, `kpComboboxValue`. Its template is given the entry: `let entry` is a `ComboboxShown`. `<span kpComboboxValue [placeholder]="'Pick one'">` says the chosen value's label, or its placeholder while nothing is chosen; with `multiple`, the chosen labels with commas between. An element with content of its own says that instead. `<ng-container *kpComboboxValue="let shown">` draws its own content instead, with what is chosen: `shown.value` and `shown.label`, with `multiple` `shown.values` and `shown.labels`, in the order they were chosen. For a button that is the combobox, its input inside the popup.
+- `[kpComboboxValue]` is `KpComboboxValue`. Structural or not: written `*kpComboboxValue`, or as an attribute, `kpComboboxValue`. Its template's `let` (any name) is given a `ComboboxShown`. `<span kpComboboxValue [placeholder]="'Pick one'">` says the chosen value's label, or its placeholder while nothing is chosen; with `multiple`, the chosen labels with commas between. An element with content of its own says that instead. `<ng-container *kpComboboxValue="let shown">` draws its own content instead, with what is chosen: `shown.value` and `shown.label`, with `multiple` `shown.values` and `shown.labels`, in the order they were chosen. For a button that is the combobox, its input inside the popup.
     - `placeholder?: string`: Shown while nothing is chosen.
 - `[kpComboboxClear]` is `KpComboboxClear`. Structural: written `*kpComboboxClear`. `<button *kpComboboxClear>`: empties the input and the value; in the page while there is something to clear.
 - `[kpComboboxChips]` is `KpComboboxChips`. With `multiple`: what holds the chips and the input.
@@ -1506,7 +1499,7 @@ Each part, and its own props:
 - `[kpComboboxPositioner]` is `KpComboboxPositioner`. Takes the positioner options ("Positioner options", above).
 - `[kpComboboxPopup]` is `KpComboboxPopup`.
 - `[kpComboboxList]` is `KpComboboxList`. The items' own box inside the popup, when the popup holds more than items (an input): it is then the listbox.
-- `[kpComboboxCollection]` is `KpComboboxCollection`. Structural: written `*kpComboboxCollection`. Its template is given the entry: `let entry` is a `ComboboxEntry`. `<ng-container *kpComboboxCollection="let entry">` draws the list from the root's `items`: once for each item left for what was typed, or for each group that has items left. With `of` (`*kpComboboxCollection="let item; of: group"`), for each of that group's items left. The root then filters, and no item hides itself.
+- `[kpComboboxCollection]` is `KpComboboxCollection`. Structural: written `*kpComboboxCollection`. Its template's `let` (any name) is given a `ComboboxEntry`. `<ng-container *kpComboboxCollection="let entry">` draws the list from the root's `items`: once for each item left for what was typed, or for each group that has items left. With `of` (`*kpComboboxCollection="let item; of: group"`), for each of that group's items left. The root then filters, and no item hides itself.
     - `of?: ComboboxEntry`: Written after the directive's value: `*kpComboboxCollection="…; of: …"`. A group the root's `items` gave: its items left are then what is drawn.
 - `[kpComboboxGroup]` is `KpComboboxGroup`. Items that belong together, named by their `kpComboboxGroupLabel`. Hidden while none is shown.
 - `[kpComboboxGroupLabel]` is `KpComboboxGroupLabel`. Names the group it is in. With no group around it, it is plain text.
@@ -1852,8 +1845,8 @@ Props of its root:
 - `defaultValue?: string | null`: The value it starts with, when the caller does not hold `value`. Read once.
 - `locale?: string`: The language and region that order the day, the month and the year. Default `"en-US"`.
 - `calendarSystem?: CalendarSystem`: The calendar its parts are typed in, when it is not the Gregorian one: an instance from `@internationalized/date`. The value is still an ISO day.
-- `min?: string`: The first and the last day it takes: outside them it says it is invalid.
-- `max?: string`: The last day it takes.
+- `min?: string`: The first day it takes: before it, it says it is invalid.
+- `max?: string`: The last day it takes: after it, it says it is invalid.
 - `placeholders?: Partial<Record<DateUnit, string>>`: What an empty part shows. Default: `dd`, `mm`, `yyyy`, `era`.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable.
@@ -1865,9 +1858,9 @@ Props of its root:
 Each part, and its own props:
 
 - `[kpDateField]` is `KpDateField`. `exportAs: "kpDateField"`. Its props are above.
-- `[kpDateFieldSegments]` is `KpDateFieldSegments`. Structural: written `*kpDateFieldSegments`. Its template is given the entry: `let entry` is a `DateFieldSegment`. `<span *kpDateFieldSegments="let segment">`: once for each piece of the date.
+- `[kpDateFieldSegments]` is `KpDateFieldSegments`. Structural: written `*kpDateFieldSegments`. Its template's `let` (any name) is given a `DateFieldSegment`. `<span *kpDateFieldSegments="let segment">`: once for each piece of the date.
 - `[kpDateFieldSegment]` is `KpDateFieldSegment`. One piece: a part that is typed, or what stands between two. It writes its own text.
-    - `segment: DateFieldSegment`: Required. The piece it is: an entry `DateField.Segments` gave.
+    - `segment: DateFieldSegment`: Required. The piece it is, as `*kpDateFieldSegments` gave it.
 - `input[kpDateFieldInput]` is `KpDateFieldInput`. `<input kpDateFieldInput>`: the hidden input it is submitted by.
 
 Attributes and CSS variables, by part:
@@ -1927,7 +1920,7 @@ Props of its root:
 - `[(open)]: boolean`: Whether the calendar is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the calendar starts open, when the caller does not hold `open`. Read once.
 - `locale?: string`: The language and region of the field and the calendar. Give it: a server does not know.
-- `min?: string`: The first and the last day that can be typed or picked.
+- `min?: string`: The first day that can be typed or picked.
 - `max?: string`: The last day that can be typed or picked.
 - `isDateUnavailable?: CalendarProps["isDateUnavailable"]`: Days that cannot be picked in the calendar.
 - `calendarSystem?: CalendarProps["calendarSystem"]`: The calendar its months are laid out in and its field typed in, when it is not the Gregorian one. The value is an ISO day whatever it is.
@@ -1951,12 +1944,12 @@ Each part, and its own props:
 - `[kpDatePicker]` is `KpDatePicker`. `exportAs: "kpDatePicker"`. Generic: `<Mode extends DatePickerMode = DatePickerMode>`. A date field, and a calendar in a popover, with one value between them. On any element, or on `<ng-container>` to draw none. Inside it the date field's, the popover's and the calendar's own directives are its parts (`kpDateFieldSegments`, `kpPopoverTrigger`, `kpCalendarGrid` …), with `kpDatePickerField` and `kpDatePickerCalendar` for the two elements that hold them, and `kpDatePickerClear` and `kpDatePickerPreset` buttons. `[(value)]` is the day (with `mode="range"` the range), `[(open)]` whether the calendar shows, `[(month)]` the first day of the month it shows. Its props are above.
 - `[kpDatePickerField]` is `KpDatePickerField`. The typed date: what holds its segments and its hidden input. With `mode="range"` there are two, `range="start"` and `range="end"`, each giving the date field's directives inside it their field.
     - `range?: "start" | "end"`: With `mode="range"`: which day of the range it is typed in, the first (`"start"`, the default) or the last (`"end"`).
-- `[kpDateFieldSegments]` is `KpDateFieldSegments`. Structural: written `*kpDateFieldSegments`. Its template is given the entry: `let entry` is a `DateFieldSegment`. `<span *kpDateFieldSegments="let segment">`: once for each piece of the date.
+- `[kpDateFieldSegments]` is `KpDateFieldSegments`. Structural: written `*kpDateFieldSegments`. Its template's `let` (any name) is given a `DateFieldSegment`. `<span *kpDateFieldSegments="let segment">`: once for each piece of the date.
 - `[kpDateFieldSegment]` is `KpDateFieldSegment`. One piece: a part that is typed, or what stands between two. It writes its own text.
-    - `segment: DateFieldSegment`: Required. The piece it is: an entry `DateField.Segments` gave.
+    - `segment: DateFieldSegment`: Required. The piece it is, as `*kpDateFieldSegments` gave it.
 - `input[kpDateFieldInput]` is `KpDateFieldInput`. `<input kpDateFieldInput>`: the hidden input it is submitted by.
 - `[kpPopoverTrigger]` is `KpPopoverTrigger`.
-    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it, and a press on one the pointer opened keeps it open. Default `false`.
+    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it. A press within half a second of the pointer opening it keeps it open, as pressed open; a press later closes it. Default `false`.
     - `delay?: number`: How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300.
     - `closeDelay?: number`: How long after the pointer leaves a popover it opened closes, in milliseconds. Default 0.
 - `[kpPopoverPortal]` is `KpPopoverPortal`. Structural: written `*kpPopoverPortal`. Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names.
@@ -1966,12 +1959,12 @@ Each part, and its own props:
 - `[kpCalendarHeading]` is `KpCalendarHeading`. Names the month shown, unless the element has content of its own: then that is what it says, and the live region reads it as the month changes.
 - `[kpCalendarPrevious]` is `KpCalendarPrevious`.
 - `[kpCalendarNext]` is `KpCalendarNext`.
-- `[kpCalendarMonths]` is `KpCalendarMonths`. Structural: written `*kpCalendarMonths`. Its template is given the entry: `let entry` is a `CalendarMonth`. `<div *kpCalendarMonths="let month">`: once for each month shown, side by side. The parts inside each are that month's. Left out for one month.
+- `[kpCalendarMonths]` is `KpCalendarMonths`. Structural: written `*kpCalendarMonths`. Its template's `let` (any name) is given a `CalendarMonth`. `<div *kpCalendarMonths="let month">`: once for each month shown, side by side. The parts inside each are that month's. Left out for one month.
 - `[kpCalendarGrid]` is `KpCalendarGrid`. The table of a month's days: a grid the arrows move in, from one month shown into the next.
-- `[kpCalendarWeekdays]` is `KpCalendarWeekdays`. Structural: written `*kpCalendarWeekdays`. Its template is given the entry: `let entry` is a `CalendarWeekday`. `<th *kpCalendarWeekdays="let weekday">`: once for each day of the week.
+- `[kpCalendarWeekdays]` is `KpCalendarWeekdays`. Structural: written `*kpCalendarWeekdays`. Its template's `let` (any name) is given a `CalendarWeekday`. `<th *kpCalendarWeekdays="let weekday">`: once for each day of the week.
 - `[kpCalendarHeadCell]` is `KpCalendarHeadCell`. A column's heading: a day of the week.
-    - `weekday: CalendarWeekday`: Required. The day of the week it heads: an entry `Calendar.Weekdays` gave.
-- `[kpCalendarWeeks]` is `KpCalendarWeeks`. Structural: written `*kpCalendarWeeks`. Its template is given the entry: `let entry` is a `readonly CalendarDay[]`. `<tr *kpCalendarWeeks="let week">`: once for each week of the month shown.
+    - `weekday: CalendarWeekday`: Required. The day of the week it heads, as `*kpCalendarWeekdays` gave it.
+- `[kpCalendarWeeks]` is `KpCalendarWeeks`. Structural: written `*kpCalendarWeeks`. Its template's `let` (any name) is given a `readonly CalendarDay[]`. `<tr *kpCalendarWeeks="let week">`: once for each week of the month shown.
 - `[kpCalendarCell]` is `KpCalendarCell`.
     - `date: string`: Required. The day it holds, as `*kpCalendarWeeks` gave it; a `kpCalendarDay` inside takes it too.
 - `[kpCalendarDay]` is `KpCalendarDay`.
@@ -2077,7 +2070,7 @@ Props of its root:
 - `modal?: boolean`: Blocks the page behind it and traps focus. Default `true`.
 - `disablePointerDismissal?: boolean`: Keeps it open when the pointer presses outside it. Default `false`. Escape always closes it: a caller who must keep it open cancels the change whose `details.reason` is `"escape-key"`.
 - `swipeDirection?: DrawerSide`: With `kpDrawer`: the way it is dragged to close it. Default: `"down"`.
-- `snapPoints?: readonly DrawerSnapPoint[]`: With `kpDrawer`: places it rests at, each the share of itself that shows.
+- `snapPoints?: readonly DrawerSnapPoint[]`: With `kpDrawer`: places it rests at, each how much of itself shows: a share (`0.4`, or `"40%"`) or a length (`"148px"`, `"20rem"`). Without any, it is whole.
 - `[(snapPoint)]: DrawerSnapPoint`: With `kpDrawer`: which of them it rests at, `[(snapPoint)]`.
 - `defaultSnapPoint?: DrawerSnapPoint`: With `kpDrawer`: where it opens. Default: the smallest.
 - `(snapPointChanged): { snapPoint: DrawerSnapPoint; details: ChangeDetails }`: With `kpDrawer`: heard as it is about to rest at another snap point; `details.cancel()` keeps it where it was.
@@ -2155,7 +2148,7 @@ Props of its root:
 - `modal?: boolean`: Blocks the page behind it and traps focus. Default `true`.
 - `disablePointerDismissal?: boolean`: Keeps it open when the pointer presses outside it. Default `false`. Escape always closes it: a caller who must keep it open cancels the change whose `details.reason` is `"escape-key"`.
 - `swipeDirection?: DrawerSide`: With `kpDrawer`: the way it is dragged to close it. Default: `"down"`.
-- `snapPoints?: readonly DrawerSnapPoint[]`: With `kpDrawer`: places it rests at, each the share of itself that shows.
+- `snapPoints?: readonly DrawerSnapPoint[]`: With `kpDrawer`: places it rests at, each how much of itself shows: a share (`0.4`, or `"40%"`) or a length (`"148px"`, `"20rem"`). Without any, it is whole.
 - `[(snapPoint)]: DrawerSnapPoint`: With `kpDrawer`: which of them it rests at, `[(snapPoint)]`.
 - `defaultSnapPoint?: DrawerSnapPoint`: With `kpDrawer`: where it opens. Default: the smallest.
 - `(snapPointChanged): { snapPoint: DrawerSnapPoint; details: ChangeDetails }`: With `kpDrawer`: heard as it is about to rest at another snap point; `details.cancel()` keeps it where it was.
@@ -2362,6 +2355,7 @@ Props of its root:
 - `validate?: ( value: string ) => string | readonly string[] | null | Promise<string | readonly string[] | null>`: The field's own check, after the browser's: a message or several when the value is wrong, `null` when it is right. It may answer later, with a promise.
 - `validationMode?: ValidationMode`: When the value is checked; the form's by default, else `"onSubmit"`.
 - `validationDebounceTime?: number`: With `"onChange"`, how long the value must rest before it is checked, in milliseconds. Default `0`.
+- `kpId?: string`: What the ids of its parts are made from, not the root's own: the label is `<id>-label`, the control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A control given an id of its own keeps it.
 
 Each part, and its own props:
 
@@ -2371,7 +2365,7 @@ Each part, and its own props:
 - `[kpFieldDescription]` is `KpFieldDescription`.
 - `[kpFieldError]` is `KpFieldError`. Structural: written `*kpFieldError`. `<div *kpFieldError>`: in the page while something is wrong, with the message as its text unless it has content of its own. `*kpFieldError="'valueMissing'"` shows for only that finding of the browser's, `*kpFieldError="true"` always.
     - `*kpFieldError: ValidityKey | boolean | ""`: The directive's own value: `*kpFieldError="…"`. One of the browser's findings (`"valueMissing"`) to show for only that; `true` to show always.
-- `[kpFieldValidity]` is `KpFieldValidity`. Structural: written `*kpFieldValidity`. Its template is given the entry: `let entry` is a `FieldValidity`. `<ng-container *kpFieldValidity="let validity">`: draws its template with the field's validity.
+- `[kpFieldValidity]` is `KpFieldValidity`. Structural: written `*kpFieldValidity`. Its template's `let` (any name) is given a `FieldValidity`. `<ng-container *kpFieldValidity="let validity">`: draws its template with the field's validity.
 
 Attributes and CSS variables, by part:
 
@@ -2436,6 +2430,7 @@ kpFieldset
 Props of its root:
 
 - `disabled?: boolean`: Disables every field inside.
+- `kpId?: string`: What its legend's id is made from, not the fieldset's own: the legend is `<id>-legend`, which the fieldset's `aria-labelledby` names.
 
 Each part, and its own props:
 
@@ -2487,6 +2482,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, holding none is then invalid.
 - `name?: string`: With a name, the files are submitted with the form around them.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `kpId?: string`: What its input's id is made from, not the root's own: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead.
 - `(filesChanged): { files: File[]; details: ChangeDetails }`: The files about to change; `details.cancel()` keeps them as they were.
 - `(filesRejected): FileRejection[]`: The files that were not taken, each with its reasons.
 
@@ -2496,7 +2492,7 @@ Each part, and its own props:
 - `[kpFileUploadDropzone]` is `KpFileUploadDropzone`. `exportAs: "kpFileUploadDropzone"`. Where files are dropped; a pointer's press on it opens the file picker. A group, not a control: the trigger is the keyboard's way in. `state()` is its state, for the template (`#zone="kpFileUploadDropzone"`, `zone.state().dragging`).
 - `[kpFileUploadTrigger]` is `KpFileUploadTrigger`. The button that opens the file picker: the control, with or without a dropzone.
 - `[kpFileUploadList]` is `KpFileUploadList`. What holds the files: a list.
-- `[kpFileUploadItems]` is `KpFileUploadItems`. Structural: written `*kpFileUploadItems`. Its template is given the entry: `let entry` is a `FileUploadEntry`. `<li *kpFileUploadItems="let entry">`: once for each file, kept by the file's key.
+- `[kpFileUploadItems]` is `KpFileUploadItems`. Structural: written `*kpFileUploadItems`. Its template's `let` (any name) is given a `FileUploadEntry`. `<li *kpFileUploadItems="let entry">`: once for each file, kept by the file's key.
 - `[kpFileUploadItem]` is `KpFileUploadItem`. A file, on the element `*kpFileUploadItems` draws for it.
     - `entry: FileUploadEntry`: Required. The file it is, as `*kpFileUploadItems` gave it.
 - `[kpFileUploadItemName]` is `KpFileUploadItemName`. Says the file's name unless the element has content of its own.
@@ -2555,7 +2551,7 @@ Props:
 
 - `errors?: FormErrors`: Errors from outside the page (a server's), by field name. A field shows its own until its value changes.
 - `validationMode?: ValidationMode`: When the form's fields check their values, unless a field says otherwise. Default `"onSubmit"`.
-- `(formSubmit): { values: FormValues; details: ChangeDetails }`: Every field is valid. Given this, the page is not left: the values come as an object. Without it, the form submits as a form does.
+- `(formSubmit): { values: FormValues; details: ChangeDetails }`: Every field is valid: the values come as an object, and the page is not left. A form with an `action` emits nothing here and submits as a form does.
 - `(clearErrors): FormErrors`: A field's value changed while it showed one of `errors`: what is left of them.
 
 `form[kpForm]` is `KpForm`. `exportAs: "kpForm"`. On a `<form>`: its fields say what is wrong, and `(formSubmit)` gives the values once all are valid. As with Angular's own forms, the page is left only when the form has an `action`.
@@ -2947,7 +2943,7 @@ Each part, and its own props:
 - `[kpMessageScrollerButton]` is `KpMessageScrollerButton`.
     - `direction?: MessageScrollerDirection`: The end it goes to: the newest message (the default) or the first (`top`).
 
-Each message is an item, named by its `value` (its id). An item marked `anchor` begins a turn (the reader's question, a "joined" marker): added at the end, it is brought to the top of the view with `peek` pixels of the item before it above, and held there while the reply is written under it; once the reply fills the view it is followed as the newest. Items put above (the history loaded) leave the reader's item where it was (`keepPlace`). To move it from outside, hold its actions: `const actions: { current: MessageScrollerActions | null } = { current: null }`, given as `[actionsRef]="actions"` (or the root's `controller`, through `exportAs`), then `actions.current?.scrollToItem(id)`, `scrollToTop()`, `scrollToBottom()` (`MessageScrollerActions`, under "Types"). Where it is (`atTop`, `atBottom`, `hasOverflowY`) is the root directive's `state()`, through its `exportAs` (`#chat="kpMessageScroller"`), and its `atTopChanged` and `atBottomChanged`.
+Each message is an item, named by its `value` (its id). An item marked `anchor` begins a turn (the reader's question, a "joined" marker): added at the end, it is brought to the top of the view with `peek` pixels of the item before it above, and held there while the reply is written under it; once the reply fills the view it is followed as the newest, unless `follow` is off. Items put above (the history loaded) leave the reader's item where it was (`keepPlace`). To move it from outside, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: MessageScrollerActions | null } = { current: null }`, a field of the component, given as `[actionsRef]="actions"`, then `actions.current?.scrollToItem(id)`, `scrollToTop()`, `scrollToBottom()` (`MessageScrollerActions`, under "Types"). Where it is (`atTop`, `atBottom`, `hasOverflowY`) is the root directive's `state()`, through its `exportAs` (`#chat="kpMessageScroller"`), and its `atTopChanged` and `atBottomChanged`.
 
 Attributes and CSS variables, by part:
 
@@ -3167,7 +3163,7 @@ Props of its root:
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
 - `kpId?: string`: What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both.
 - `(valueChanged): { value: number | null; details: ChangeDetails }`: Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it was.
-- `(valueCommitted): { value: number | null; details: ChangeDetails }`: A change that is done: focus left the input, a key or a button stepped it.
+- `(valueCommitted): { value: number | null; details: ChangeDetails }`: A change that is done: focus left the input after typing, or a key, a button or the wheel moved it. Letting go of a scrub emits it too, even when it moved nothing.
 
 Each part, and its own props:
 
@@ -3371,7 +3367,7 @@ Props of its root:
 Each part, and its own props:
 
 - `[kpPagination]` is `KpPagination`. `exportAs: "kpPagination"`. On a `<nav>`. `[(page)]` is the page shown, from 1. Its props are above.
-- `[kpPaginationItems]` is `KpPaginationItems`. Structural: written `*kpPaginationItems`. Its template is given the entry: `let entry` is a `PaginationEntry`. `<ng-container *kpPaginationItems="let entry">`: once for each piece of the row, a page or the mark for pages left out.
+- `[kpPaginationItems]` is `KpPaginationItems`. Structural: written `*kpPaginationItems`. Its template's `let` (any name) is given a `PaginationEntry`. `<ng-container *kpPaginationItems="let entry">`: once for each piece of the row, a page or the mark for pages left out.
 - `[kpPaginationItem]` is `KpPaginationItem`.
     - `page: number`: Required. The page it goes to, from 1.
 - `[kpPaginationEllipsis]` is `KpPaginationEllipsis`. The mark for pages left out of the row.
@@ -3480,7 +3476,7 @@ Each part, and its own props:
 
 - `[kpPopover]` is `KpPopover`. `exportAs: "kpPopover"`. Holds the popover: whether it is open. Its props are above.
 - `[kpPopoverTrigger]` is `KpPopoverTrigger`.
-    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it, and a press on one the pointer opened keeps it open. Default `false`.
+    - `openOnHover?: boolean`: Whether the pointer resting on the trigger opens the popover too. A press and the keyboard still open it. A press within half a second of the pointer opening it keeps it open, as pressed open; a press later closes it. Default `false`.
     - `delay?: number`: How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300.
     - `closeDelay?: number`: How long after the pointer leaves a popover it opened closes, in milliseconds. Default 0.
 - `[kpPopoverPortal]` is `KpPopoverPortal`. Structural: written `*kpPopoverPortal`. Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names.
@@ -3611,7 +3607,7 @@ kpQrCode
 
 Props of its root:
 
-- `value?: string`: What the code says: a link, a text.
+- `value?: string`: What the code says: a link, a text. Written as UTF-8. Default: `""`.
 - `correction?: QrCorrection`: How much of it may be lost and still be read. Default: `"M"`.
 
 Each part, and its own props:
@@ -3735,7 +3731,7 @@ Props of its root:
 Each part, and its own props:
 
 - `[kpRating]` is `KpRating`. `exportAs: "kpRating"`. On the element that holds the items. `[(value)]` is how much is given, from 0 to `count`. It draws the hidden input a form reads, as its last child. Its props are above.
-- `[kpRatingItems]` is `KpRatingItems`. Structural: written `*kpRatingItems`. Its template is given the entry: `let entry` is a `number`. `<ng-container *kpRatingItems="let place">`: once for each item, from 1 to `count`.
+- `[kpRatingItems]` is `KpRatingItems`. Structural: written `*kpRatingItems`. Its template's `let` (any name) is given a `number`. `<ng-container *kpRatingItems="let place">`: once for each item, from 1 to `count`.
 - `[kpRatingItem]` is `KpRatingItem`. `exportAs: "kpRatingItem"`. One item, at its `place`. `state()` is its state, for the template: `#star="kpRatingItem"`, then `@if (star.state().half) { … }`.
     - `place: number`: Required. Its place among the items, from 1.
 
@@ -3773,16 +3769,16 @@ kpResizableGroup
 Props of its root:
 
 - `orientation?: Orientation`: Whether the panels are side by side (the default) or one over the other.
-- `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's `id` (what `onLayoutChange` was told, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later whose `id` it names begins at its size too.
+- `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's `kpId` (what `(layoutChanged)` was told, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it names begins at its size too.
 - `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
 - `keyboardStep?: number`: How far an arrow key moves a handle, in hundredths of the group. Default: 10.
 - `disabled?: boolean`: Disabled: the handles cannot be dragged or moved with the keyboard.
-- `(sizesChanged): { sizes: number[]; details: ChangeDetails }`: Each panel's share as the panels are resized, with why.
-- `(layoutChanged): { layout: ResizableLayout; details: ChangeDetails }`: Each share by its panel's id as the panels are resized, with why.
+- `(sizesChanged): { sizes: number[]; details: ChangeDetails }`: Each panel's share as the panels are about to be resized, with why; `details.cancel()` keeps them as they were.
+- `(layoutChanged): { layout: ResizableLayout; details: ChangeDetails }`: Each share by its panel's `kpId`, after `(sizesChanged)`, as the panels are about to be resized, with why; `details.cancel()` keeps them as they were.
 
 Each part, and its own props:
 
-- `[kpResizableGroup]` is `KpResizableGroup`. `exportAs: "kpResizableGroup"`. Its controller is also its actions: `#group="kpResizableGroup"`, `group.controller.collapse(id)`. Its props are above.
+- `[kpResizableGroup]` is `KpResizableGroup`. `exportAs: "kpResizableGroup"`. `<div kpResizableGroup #group="kpResizableGroup">`. Its actions are a caller's through `[actionsRef]` (`{ current: null }`, then `actions.current?.collapse(id)`), or the `controller` itself: `group.controller.collapse(id)`. Its props are above.
 - `[kpResizablePanel]` is `KpResizablePanel`.
     - `kpId?: string`: What the group's layout, its `layoutChanged` and its actions know it by; its element's `id` too.
     - `defaultSize?: ResizableSize`: Its size to begin with: a number is hundredths of the group; `"25%"`, `"200px"` and `"10rem"` are taken too. Either every panel gives one or none does (they are then equal). A panel whose default is a length keeps that length when the group is resized, and the others share what changed.
@@ -3794,7 +3790,7 @@ Each part, and its own props:
 - `[kpResizableHandle]` is `KpResizableHandle`.
     - `disabled?: boolean`: Disables this handle: it cannot be dragged or moved with the keyboard.
 
-A panel's size is a number in hundredths of the group or a length (`"200px"`, `"10rem"`). Give each panel an `id` and the group speaks of the layout by id: `defaultLayout` takes back what the layout's change was told. To fold, open or resize a panel from outside, hold the group's actions: `const actions: { current: ResizableActions | null } = { current: null }`, given as `[actionsRef]="actions"` (or the group's `controller`, through `exportAs`), then `actions.current?.collapse("side")`, `expand("side")`, `resize("side", "240px")` (`ResizableActions`, under "Types").
+A panel's size is a number in hundredths of the group or a length (`"200px"`, `"10rem"`). Give each panel an `[kpId]` and the group speaks of the layout by it: `defaultLayout` takes back what `(layoutChanged)` was told. To fold, open or resize a panel from outside, hold the group's actions (`actionsRef`, in "Using it"): `const actions: { current: ResizableActions | null } = { current: null }`, a field of the component, given as `[actionsRef]="actions"`, then `actions.current?.collapse("side")`, `expand("side")`, `resize("side", "240px")` (`ResizableActions`, under "Types").
 
 Attributes and CSS variables, by part:
 
@@ -3895,7 +3891,7 @@ This part writes no state attribute or CSS variable of its own: `corner`.
 ### Select
 
 ```
-import { KpSelect, KpSelectTrigger, KpSelectValue, KpSelectPortal, KpSelectBackdrop, KpSelectPositioner, KpSelectPopup, KpSelectList, KpSelectScrollUpArrow, KpSelectScrollDownArrow, KpSelectGroup, KpSelectGroupLabel, KpSelectSeparator, KpSelectItem, KpSelectItemText, KpSelectItemIndicator, KpSelectInput } from "@kirana-ui/angular"
+import { KpSelect, KpSelectTrigger, KpSelectValue, KpSelectPortal, KpSelectBackdrop, KpSelectPositioner, KpSelectPopup, KpSelectList, KpSelectScrollUpArrow, KpSelectScrollDownArrow, KpSelectGroup, KpSelectGroupLabel, KpSelectSeparator, KpSelectItem, KpSelectItemText, KpSelectItemIndicator } from "@kirana-ui/angular"
 ```
 
 Parts: `[kpSelect]`, `[kpSelectTrigger]`, `[kpSelectValue]`, `[kpSelectPortal]`, `[kpSelectBackdrop]`, `[kpSelectPositioner]`, `[kpSelectPopup]`, `[kpSelectList]`, `[kpSelectScrollUpArrow]`, `[kpSelectScrollDownArrow]`, `[kpSelectGroup]`, `[kpSelectGroupLabel]`, `[kpSelectSeparator]`, `[kpSelectItem]`, `[kpSelectItemText]`, `[kpSelectItemIndicator]`.
@@ -3919,12 +3915,11 @@ kpSelect
               *kpSelectItemIndicator
           kpSelectSeparator (repeated)
         *kpSelectScrollDownArrow
-  input[kpSelectInput] (Angular only)
 ```
 
 Props of its root:
 
-- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: With `[multiple]="true"`, the chosen values.
+- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen.
 - `defaultValue?: NoInfer<Multiple extends true ? readonly Value[] : Value | null>`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
 - `[(open)]: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
@@ -3947,7 +3942,7 @@ Each part, and its own props:
 
 - `[kpSelect]` is `KpSelect`. `exportAs: "kpSelect"`. Generic: `<Value = unknown, Multiple extends boolean = false>`. Holds the select: its value and whether the list is open. Its props are above.
 - `[kpSelectTrigger]` is `KpSelectTrigger`. `<button kpSelectTrigger>`. A select with a name, its own or its field's, submits its value through a hidden input drawn right after the trigger, where the other adapters draw it after the root's content.
-- `[kpSelectValue]` is `KpSelectValue`. Structural or not: written `*kpSelectValue`, or as an attribute, `kpSelectValue`. Its template is given the entry: `let entry` is a `SelectShown`. `<span kpSelectValue>` shows the chosen value's label, or `placeholder` while nothing is chosen; with `multiple`, the chosen labels with commas between. An element with content of its own says that instead. `<span *kpSelectValue="let shown">` draws its own content instead, with what is chosen: `shown.value` and `shown.label`, with `multiple` `shown.values` and `shown.labels`, in the items' order.
+- `[kpSelectValue]` is `KpSelectValue`. Structural or not: written `*kpSelectValue`, or as an attribute, `kpSelectValue`. Its template's `let` (any name) is given a `SelectShown`. `<span kpSelectValue>` shows the chosen value's label, or `placeholder` while nothing is chosen; with `multiple`, the chosen labels with commas between. An element with content of its own says that instead. `<span *kpSelectValue="let shown">` draws its own content instead, with what is chosen: `shown.value` and `shown.label`, with `multiple` `shown.values` and `shown.labels`, in the items' order.
     - `placeholder?: string`: Shown while nothing is chosen.
 - `[kpSelectPortal]` is `KpSelectPortal`. Structural: written `*kpSelectPortal`. Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names.
 - `[kpSelectBackdrop]` is `KpSelectBackdrop`. `<div kpSelectBackdrop>`, in the portal: what lies over the page behind the list.
@@ -3967,7 +3962,6 @@ Each part, and its own props:
     - `index?: number`: Its place among all the rows, in a virtualized list.
 - `[kpSelectItemText]` is `KpSelectItemText`. The item's name: what the trigger shows once it is chosen.
 - `[kpSelectItemIndicator]` is `KpSelectItemIndicator`. Structural: written `*kpSelectItemIndicator`. `<span *kpSelectItemIndicator>`: in the page while its item is the chosen one.
-- `input[kpSelectInput]` is `KpSelectInput`. `<input kpSelectInput>`: submits the value with the form around it. A page that writes one keeps it, and the trigger then draws none. Angular only.
 
 Attributes and CSS variables, by part:
 
@@ -4089,7 +4083,7 @@ Props of its root:
 - `largeStep?: number`: What Page Up, Page Down and an arrow with Shift move by. Default 10.
 - `minStepsBetweenValues?: number`: How many steps two thumbs of a range stay apart. Default 0.
 - `thumbAlignment?: "center" | "edge" | "edge-client-only"`: `"edge"` keeps a thumb inside the control at the ends of its range. Default `"center"`.
-- `orientation?: "horizontal" | "vertical"`: Whether the track lies across (the default) or stands upright: the arrows that move a thumb follow.
+- `orientation?: "horizontal" | "vertical"`: Whether the track lies across (the default) or stands upright: a press and a drag follow it. The arrows do not: Up and the reading direction's forward raise a thumb either way, Down and back lower it.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable; its value is still submitted.
 - `name?: string`: With a name, each thumb's value is submitted with the form around the slider.
@@ -4222,7 +4216,7 @@ Each part, and its own props:
 - `[kpStepsItem]` is `KpStepsItem`. `exportAs: "kpStepsItem"`. One step of the row, around its trigger and its separator. `state()` is its state, for the template (`#step="kpStepsItem"`, `step.state().complete`).
     - `index?: number`: Which step it is, from 0. Left out, its place among the items in the page, once it is there: give it on a page a server draws, which cannot count them.
 - `[kpStepsTrigger]` is `KpStepsTrigger`. `exportAs: "kpStepsTrigger"`. What names a step and goes to it. `state()` is its state, for the template.
-- `[kpStepsIndicator]` is `KpStepsIndicator`. `exportAs: "kpStepsIndicator"`. A step's mark: its number, or a tick once it is done. `state()` is its state, for the template: `<span kpStepsIndicator #mark="kpStepsIndicator">`, then `@if (mark.state().complete) { … }`.
+- `[kpStepsIndicator]` is `KpStepsIndicator`. `exportAs: "kpStepsIndicator"`. Where a step's mark goes, hidden from assistive technology: it writes no content, and the page draws the mark (its number, a tick once it is done) by its state. `state()` is its state, for the template: `<span kpStepsIndicator #mark="kpStepsIndicator">`, then `@if (mark.state().complete) { … }`.
 - `[kpStepsSeparator]` is `KpStepsSeparator`. The line from a step to the next.
 - `[kpStepsContent]` is `KpStepsContent`. What a step shows: in the page always, hidden unless its step is the one shown.
     - `index: number`: Required. The step it is shown for, from 0.
@@ -4444,7 +4438,7 @@ Each part, and its own props:
 
 - `[kpTagsInput]` is `KpTagsInput`. `exportAs: "kpTagsInput"`. On the element that holds the tags' parts. `[(value)]` is the tags, in order. It draws the hidden input a form reads as its last child; with a name, each tag is submitted under it. Its props are above.
 - `[kpTagsInputList]` is `KpTagsInputList`. What holds the tags: a list.
-- `[kpTagsInputItems]` is `KpTagsInputItems`. Structural: written `*kpTagsInputItems`. Its template is given the entry: `let entry` is a `TagsInputEntry`. `<span *kpTagsInputItems="let entry">`: once for each tag, kept by the tag's key.
+- `[kpTagsInputItems]` is `KpTagsInputItems`. Structural: written `*kpTagsInputItems`. Its template's `let` (any name) is given a `TagsInputEntry`. `<span *kpTagsInputItems="let entry">`: once for each tag, kept by the tag's key.
 - `[kpTagsInputItem]` is `KpTagsInputItem`. `exportAs: "kpTagsInputItem"`. A tag, on the element `*kpTagsInputItems` draws for it. `state()` is its state, for the template (`#tag="kpTagsInputItem"`, `tag.state().editing`).
     - `entry: TagsInputEntry`: Required. The tag it is, as `*kpTagsInputItems` gave it.
 - `[kpTagsInputItemText]` is `KpTagsInputItemText`. Says the tag's text unless the element has content of its own. Hidden while the tag is edited.
@@ -4528,9 +4522,9 @@ Props of its root:
 Each part, and its own props:
 
 - `[kpTimeField]` is `KpTimeField`. `exportAs: "kpTimeField"`. Its props are above.
-- `[kpTimeFieldSegments]` is `KpTimeFieldSegments`. Structural: written `*kpTimeFieldSegments`. Its template is given the entry: `let entry` is a `TimeFieldSegment`. `<span *kpTimeFieldSegments="let segment">`: once for each piece of the time.
+- `[kpTimeFieldSegments]` is `KpTimeFieldSegments`. Structural: written `*kpTimeFieldSegments`. Its template's `let` (any name) is given a `TimeFieldSegment`. `<span *kpTimeFieldSegments="let segment">`: once for each piece of the time.
 - `[kpTimeFieldSegment]` is `KpTimeFieldSegment`. One piece: a part that is typed, or what stands between two. It writes its own text.
-    - `segment: TimeFieldSegment`: Required. The piece it is: an entry `TimeField.Segments` gave.
+    - `segment: TimeFieldSegment`: Required. The piece it is, as `*kpTimeFieldSegments` gave it.
 - `input[kpTimeFieldInput]` is `KpTimeFieldInput`. `<input kpTimeFieldInput>`: the hidden input it is submitted by.
 
 Attributes and CSS variables, by part:
@@ -4586,12 +4580,12 @@ Each part, and its own props:
 
 - `[kpToastViewport]` is `KpToastViewport`. `exportAs: "kpToastViewport"`. Where a toaster's toasts are drawn. Always in the page: put it once, near the root.
     - `toaster: Toaster`: Required. The page's toaster: one is made with `createToaster()`, once, in a module.
-    - `label?: string`: What the region of toasts is called, for assistive technology.
+    - `label?: string`: What the region of toasts is called, for assistive technology. Default: `"Notifications"`.
     - `hotkey?: string`: The key that takes focus to the toasts. Default: `"F6"`.
     - `swipeDirection?: "left" | "right" | "up" | "down" | readonly ("left" | "right" | "up" | "down")[]`: The way a toast is dragged to close it, or several ways (`["down", "right"]`): then the first axis the pointer moves along decides the drag, and of two ways on that axis, the one it moves toward. Letting go closes the toast past 40 px (`TOAST_SWIPE`), or past 10 px (`TOAST_FLICK`) when it was moving at 0.5 px/ms or more over its last 100 ms (`TOAST_SWIPE_VELOCITY`): a flick. Default: `"right"`.
-    - `placement?: string`: The placement whose toasts it draws, when one toaster has several viewports.
-    - `fallback?: boolean`: It draws the toasts no other viewport of its toaster draws.
-- `[kpToastList]` is `KpToastList`. Structural: written `*kpToastList`. Its template is given the entry: `let entry` is a `ToastRecord`. `<div *kpToastList="let toast">`: its template once for each toast, the newest first.
+    - `placement?: string`: The placement whose toasts it draws, when one toaster has several viewports: those added with the same `placement`. The rest (with no placement, or one no viewport has) go to the `fallback` viewport, or else the first with no placement, or else the first in the page; a viewport alone draws every toast. Default: none.
+    - `fallback?: boolean`: It draws the toasts no other viewport of its toaster draws, besides its own placement's: the one a toast with no placement goes to. Default: `false`.
+- `[kpToastList]` is `KpToastList`. Structural: written `*kpToastList`. Its template's `let` (any name) is given a `ToastRecord`. `<div *kpToastList="let toast">`: its template once for each toast, the newest first.
 - `[kpToastRoot]` is `KpToastRoot`. One toast, on the element `*kpToastList` draws for it. Its props are above.
 - `[kpToastContent]` is `KpToastContent`. What holds a toast's contents, when the design sizes the toast itself.
 - `[kpToastTitle]` is `KpToastTitle`. The toast's title, unless something is written in its element.
@@ -4599,9 +4593,14 @@ Each part, and its own props:
 - `[kpToastClose]` is `KpToastClose`.
 - `[kpToastAction]` is `KpToastAction`. The toast's action, its label unless something is written in its element. A press tells the action (`onAction`), then closes the toast unless the action called `details.cancel()`.
 
-A page's toasts are a toaster's, made once in a module: `import { createToaster } from "@kirana-ui/angular"`, then `export const toaster = createToaster(options)` (`ToasterOptions`, under "Types"). The viewport is given it, and anything on the page adds to it: `toaster.add({ title, description, action, priority })`, `toaster.update(id, options)`, `toaster.dismiss(id)`, `toaster.promise(promise, { loading, success, error })`. What each takes and gives back is `Toaster`, `ToastOptions`, `ToastActionOptions` and `ToastRecord` under "Types".
+A page's toasts are a toaster's, made once in a module: `import { createToaster } from "@kirana-ui/angular"`, then `export const toaster = createToaster(options)`. Its `options` (`ToasterOptions`) are:
 
-One toaster can be drawn in several places: give each viewport a `placement` and each toast the same one (`toaster.add({ title, placement: "top-left" })`, any string). A toast with none, or with one no viewport has, goes to the viewport marked `fallback`, or else the first with no placement; a viewport alone draws every toast. Each viewport stacks, limits and waits on its own; `dismiss`, `update` and `promise` reach a toast wherever it is drawn.
+- `timeout?: number`: How long a toast stays when it does not say, in milliseconds; `0` until it is closed. Default: `5000`.
+- `limit?: number`: How many toasts are shown at once; the rest wait behind, `data-limited`. Default: `3`.
+
+The viewport is given it, and anything on the page adds to it: `toaster.add({ title, description, action, priority })`, `toaster.update(id, options)`, `toaster.dismiss(id)`, `toaster.promise(promise, { loading, success, error })`. What each takes and gives back is `Toaster`, `ToastOptions`, `ToastActionOptions` and `ToastRecord` under "Types".
+
+One toaster can be drawn in several places: give each viewport a `placement` and each toast the same one (`toaster.add({ title, placement: "top-left" })`, any string). A toast with none, or with one no viewport has, goes to the viewport marked `fallback`, or else the first with no placement, or else the first mounted; a viewport alone draws every toast. Each viewport stacks, limits and waits on its own; `dismiss`, `update` and `promise` reach a toast wherever it is drawn.
 
 Attributes and CSS variables, by part:
 
@@ -4647,7 +4646,7 @@ Props:
 - `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed.
 - `(pressedChanged): { pressed: boolean; details: ChangeDetails }`: The change with why it happened; `details.cancel()` keeps the value.
 
-`[kpToggle]` is `KpToggle`. `exportAs: "kpToggle"`. Inside a `kpToggleGroup`, `value` makes it one of the group's toggles.
+`[kpToggle]` is `KpToggle`. `exportAs: "kpToggle"`. Inside a `kpToggleGroup`, it is one of the group's toggles: pressed while the group's value holds its `value`, its own `[(pressed)]` and `defaultPressed` unread.
 
 Attributes and CSS variables, by part:
 
@@ -4773,8 +4772,8 @@ Each part, and its own props:
 
 - `[kpTooltip]` is `KpTooltip`. `exportAs: "kpTooltip"`. On any element, or on `<ng-container>` to draw none. Its props are above.
 - `[kpTooltipTrigger]` is `KpTooltipTrigger`.
-    - `delay?: number`: Its own waits, which come before the root's.
-    - `closeDelay?: number`: How long after the pointer leaves this trigger's popup closes, in milliseconds.
+    - `delay?: number`: How long the pointer rests on this trigger before the tooltip opens, in milliseconds: its own wait, which comes before the root's.
+    - `closeDelay?: number`: How long after the pointer leaves this trigger the tooltip closes, in milliseconds: its own wait, which comes before the root's.
 - `[kpTooltipPortal]` is `KpTooltipPortal`. Structural: written `*kpTooltipPortal`. Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names.
 - `[kpTooltipPositioner]` is `KpTooltipPositioner`. Takes the positioner options ("Positioner options", above).
 - `[kpTooltipPopup]` is `KpTooltipPopup`.
@@ -4843,7 +4842,7 @@ Props of its root:
 - `steps: readonly Step[]`: Required. The steps, in order: each a `TourStep` (an `id`, and a `target`, `side` and `align` where it has them) with whatever else the page draws it from, such as `[{ id: "search", target: "#search", title: "Find anything" }]`.
 - `[(open)]: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `[(step)]: number`: The index of the step shown, from 0, when the caller holds it.
+- `[(step)]: number`: The index of the step asked for, from 0, when the caller holds it. The step shown follows once its target is found, or once the wait for it is over.
 - `defaultStep?: number`: The step it starts at, when the caller does not hold `step`. Read once. Default 0.
 - `waitForTarget?: number`: How long a step waits for a target that is not in the page, in milliseconds. Default 1000.
 - `spotlightPadding?: number`: The room between the target and the edge of the spotlight's hole, in pixels. Default 4.
@@ -4859,12 +4858,12 @@ Each part, and its own props:
 - `[kpTourPortal]` is `KpTourPortal`. Structural: written `*kpTourPortal`. `<ng-container *kpTourPortal>`: what it holds is drawn at the end of `<body>` while a step is shown.
 - `[kpTourSpotlight]` is `KpTourSpotlight`. A layer over the page with a hole over the target.
 - `[kpTourPositioner]` is `KpTourPositioner`. Takes the positioner options ("Positioner options", above).
-- `[kpTourPopup]` is `KpTourPopup`. Structural: written `*kpTourPopup`. Its template is given the entry: `let entry` is a `TourShownStep<Step>`. `<div *kpTourPopup="let shown">`: the step, drawn by its template from the step shown (`shown.step`, `shown.index`, `shown.current`, `shown.total`, each also given by its name: `let current = current`).
+- `[kpTourPopup]` is `KpTourPopup`. Structural: written `*kpTourPopup`. Its template's `let` (any name) is given a `TourShownStep<Step>`. `<div *kpTourPopup="let shown">`: the step, drawn by its template from the step shown (`shown.step`, `shown.index`, `shown.current`, `shown.total`, each also given by its name: `let current = current`).
 - `[kpTourArrow]` is `KpTourArrow`.
 - `[kpTourTitle]` is `KpTourTitle`. The heading that names the step.
 - `[kpTourDescription]` is `KpTourDescription`. The text that describes the step.
 - `[kpTourPrevious]` is `KpTourPrevious`.
-- `[kpTourNext]` is `KpTourNext`. `exportAs: "kpTourNext"`. Goes on a step; on the last, it finishes the tour. `state()` is its state, for the template: `#next="kpTourNext"`, then `@if (next.state().last) { Finish }
+- `[kpTourNext]` is `KpTourNext`. `exportAs: "kpTourNext"`. Goes on a step; on the last, it finishes the tour. `state()` is its state, for the template: `#next="kpTourNext"`, then `@if (next.state().last) { Finish }`, with Next in its `@else`.
 - `[kpTourClose]` is `KpTourClose`. A button that ends the tour.
 
 Attributes and CSS variables, by part:
@@ -4949,11 +4948,11 @@ Each part, and its own props:
 - `[kpTree]` is `KpTree`. `exportAs: "kpTree"`. Generic: `<Value = unknown>`. On the element that holds the nodes. `[(expandedValue)]` are the open branches' values and `[(selectedValue)]` the chosen nodes' values. Its props are above.
 - `[kpTreeItem]` is `KpTreeItem`. `exportAs: "kpTreeItem"`. One node. `value` tells it from the others in the tree; `branch` makes it one that holds children in its `kpTreeGroup`. Its depth is known from how the nodes are nested, so a server writes it too. `state()` is its state, for the template (`#node="kpTreeItem"`).
     - `value: unknown`: Required. What tells this node from the others in the tree: what the values hold.
-    - `branch?: boolean`: A branch: it has children, drawn in its `Tree.Group`, and opens and closes.
+    - `branch?: boolean`: A branch: it has children, drawn in its `kpTreeGroup`, and opens and closes.
     - `disabled?: boolean`: Disables this node: it cannot be chosen, opened or closed, and the keys pass over it.
     - `loading?: boolean`: A branch whose children are being loaded.
     - `label?: string`: What typing matches, when it is not the node's text.
-- `[kpTreeItemRow]` is `KpTreeItemRow`. `exportAs: "kpTreeItemRow"`. The row of a node, which takes focus. `state()` is its state, for the template.
+- `[kpTreeItemRow]` is `KpTreeItemRow`. `exportAs: "kpTreeItemRow"`. The line a node draws, apart from the children its group holds: what a design gives a background. Focus is on the node, not here. `state()` is its state, for the template.
 - `[kpTreeItemIndicator]` is `KpTreeItemIndicator`. `exportAs: "kpTreeItemIndicator"`. A branch's mark. `state()` is its state, for the template: `#mark="kpTreeItemIndicator"`, then `@if (mark.state().open) { … }`.
 - `[kpTreeItemText]` is `KpTreeItemText`. The node's name: what names it to assistive technology, and what typing matches.
 - `[kpTreeGroup]` is `KpTreeGroup`. Structural: written `*kpTreeGroup`. `<div *kpTreeGroup>`: in the page while its branch is open; `{ keepMounted: true }` keeps it, hidden.

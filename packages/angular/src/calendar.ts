@@ -323,6 +323,7 @@ export class KpCalendarWeeks implements OnInit {
 
 @Directive({ selector: "[kpCalendarHeadCell]" })
 export class KpCalendarHeadCell implements OnInit {
+  /** The day of the week it heads, as `*kpCalendarWeekdays` gave it. */
   readonly weekday = input.required<CalendarWeekday>()
   private readonly root = inject(KpCalendar)
   private readonly put = hostPart()

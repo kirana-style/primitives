@@ -24,7 +24,8 @@ export type ToggleEmits = Changes<"pressed", boolean>
 
 /**
  * `v-model:pressed`, or `pressed` with `@pressed-change="(pressed, details) => …"`. Inside a
- * `ToggleGroup`, `value` makes it one of the group's toggles.
+ * `ToggleGroup`, it is one of the group's toggles: pressed while the group's value holds its
+ * `value`, its own `pressed` and `defaultPressed` unread.
  */
 export const Toggle = defineComponent({
   name: "Toggle",

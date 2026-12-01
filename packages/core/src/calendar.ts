@@ -82,7 +82,7 @@ export interface CalendarProps<Mode extends CalendarMode = CalendarMode> {
   maxDays?: number | undefined
   /**
    * How many months are shown side by side (1 by default): one selection and one grid for the
-   * keys, which go from a month into the next. Each is drawn in `Calendar.Months`.
+   * keys, which go from a month into the next. The part that lists the months draws each.
    */
   months?: number | undefined
   /**
@@ -125,7 +125,7 @@ export interface CalendarProps<Mode extends CalendarMode = CalendarMode> {
    * locale: a page then carries only the calendars it uses.
    */
   calendarSystem?: CalendarSystem | undefined
-  /** The first and the last day that can be chosen. */
+  /** The first day that can be chosen. */
   min?: IsoDate | undefined
   /** The last day that can be chosen. */
   max?: IsoDate | undefined
@@ -180,7 +180,7 @@ export interface CalendarDay {
   readonly outside: boolean
 }
 
-/** One of the months shown, as `Calendar.Months` gives it. */
+/** One of the months shown, as the part that lists the months gives it. */
 export interface CalendarMonth {
   /** Its place among the months shown, from 0. */
   readonly index: number

@@ -41,7 +41,10 @@ import {
 
 @Directive({ selector: "[kpSelect]", exportAs: "kpSelect" })
 export class KpSelect<Value = unknown, Multiple extends boolean = false> implements OnInit {
-  /** With `[multiple]="true"`, the chosen values. */
+  /**
+   * The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen
+   * values, in the order they were chosen.
+   */
   readonly value = model<(Multiple extends true ? readonly Value[] : Value | null) | undefined>(
     undefined
   )

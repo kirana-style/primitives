@@ -6,7 +6,10 @@ import { createToggle } from "@kirana-ui/core/toggle"
 import { hostPart, inputsSignal } from "./runtime"
 import { KP_TOGGLE_GROUP, KP_TOOLBAR } from "./toolbar"
 
-/** Inside a `kpToggleGroup`, `value` makes it one of the group's toggles. */
+/**
+ * Inside a `kpToggleGroup`, it is one of the group's toggles: pressed while the group's value
+ * holds its `value`, its own `[(pressed)]` and `defaultPressed` unread.
+ */
 @Directive({ selector: "[kpToggle]", exportAs: "kpToggle" })
 export class KpToggle implements OnInit {
   readonly pressed = model<boolean | undefined>(undefined)

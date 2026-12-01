@@ -99,7 +99,7 @@ export type SegmentProps = PartComponentProps<
   "span",
   StateOf<Parts["segment"]>,
   {
-    /** The piece it is: an entry `DateField.Segments` gave. */
+    /** The piece it is: an entry the `Segments` around it gave. */
     segment: DateFieldSegment
   }
 >

@@ -6,6 +6,7 @@ import { signal } from "../../packages/core/src/reactivity.ts"
 import { createToggleGroup } from "../../packages/core/src/toggle-group.ts"
 import type { ToggleGroupProps } from "../../packages/core/src/toggle-group.ts"
 import { createToggle } from "../../packages/core/src/toggle.ts"
+import type { ToggleProps } from "../../packages/core/src/toggle.ts"
 import { createToolbar } from "../../packages/core/src/toolbar.ts"
 import type { ToolbarProps } from "../../packages/core/src/toolbar.ts"
 import { find, focused, mount } from "./page.ts"
@@ -108,11 +109,71 @@ describe("a toggle group", () => {
     expect(focused()).toBe("italic")
   })
 
-  it("a caller who refuses keeps the value, and the toggle's caller is not told", () => {
+  it("a caller who refuses keeps the value; the toggle's caller was asked first", () => {
     const { root, pressed } = group({ onValueChange: (_next, by) => by.cancel() })
     find(root, "bold").click()
     expect(on(root)).toEqual([])
-    expect(pressed).toEqual([])
+    expect(pressed).toEqual(["bold:true"])
+  })
+
+  it("a toggle's own refusal keeps it as it was, and the group's value too", () => {
+    const root = mount(GROUP)
+    const order: string[] = []
+    const made = createToggleGroup(
+      signal<ToggleGroupProps<string>>({ onValueChange: () => void order.push("group") })
+    )
+    onTestFinished(bind(find(root, "group"), made.root))
+    let refuse = true
+    const toggle = createToggle(
+      signal<ToggleProps>({
+        value: "bold",
+        onPressedChange: (_next, by) => {
+          order.push("toggle")
+          if (refuse) by.cancel()
+        },
+      }),
+      { group: made }
+    )
+    onTestFinished(bind(find(root, "bold"), toggle.root))
+    find(root, "bold").click()
+    expect(made.value.peek()).toEqual([])
+    expect(find(root, "bold").getAttribute("aria-pressed")).toBe("false")
+    expect(order).toEqual(["toggle"])
+    // Not refused: the toggle's caller is heard before the group's.
+    refuse = false
+    order.length = 0
+    find(root, "bold").click()
+    expect(order).toEqual(["toggle", "group"])
+    expect(made.value.peek()).toEqual(["bold"])
+  })
+
+  it("a toggle with no value in a group keeps its own pressed state", async () => {
+    const root = mount(GROUP)
+    const made = createToggleGroup(signal<ToggleGroupProps<string>>({ defaultValue: ["bold"] }))
+    onTestFinished(bind(find(root, "group"), made.root))
+    onTestFinished(
+      bind(find(root, "bold"), createToggle(signal({ value: "bold" }), { group: made }).root)
+    )
+    const heard: boolean[] = []
+    const loose = createToggle(
+      signal({ defaultPressed: true, onPressedChange: (next: boolean) => void heard.push(next) }),
+      { group: made }
+    )
+    onTestFinished(bind(find(root, "italic"), loose.root))
+    const held = createToggle(signal({ pressed: false }), { group: made })
+    onTestFinished(bind(find(root, "under"), held.root))
+    expect(find(root, "italic").getAttribute("aria-pressed")).toBe("true")
+    expect(find(root, "under").getAttribute("aria-pressed")).toBe("false")
+    find(root, "italic").click()
+    expect(heard).toEqual([false])
+    expect(find(root, "italic").getAttribute("aria-pressed")).toBe("false")
+    // The group's value is not touched by it.
+    expect(made.value.peek()).toEqual(["bold"])
+    expect(find(root, "bold").getAttribute("aria-pressed")).toBe("true")
+    // It is still one of the group's stops for the arrows.
+    find(root, "bold").focus()
+    await press("ArrowRight")
+    expect(focused()).toBe("italic")
   })
 
   it("reads Base UI's `loopFocus` as the older `loop`, `loopFocus` winning", async () => {

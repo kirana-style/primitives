@@ -974,6 +974,16 @@
             </div>
           </kui-toggle-group>
           <output data-testid="tg1-output">left</output>
+          <kui-toggle-group>
+            <div kui-part="root" aria-label="Kept" class="bar" data-testid="tg2">
+              <kui-toggle value="kept">
+                <button kui-part="root" data-testid="tg2-kept">Kept</button>
+              </kui-toggle>
+              <kui-toggle default-pressed>
+                <button kui-part="root" data-testid="tg2-own">Own</button>
+              </kui-toggle>
+            </div>
+          </kui-toggle-group>
           <kui-toolbar loop-focus>
             <div kui-part="root" aria-label="Editing" class="bar" data-testid="tb1">
               <button kui-part="button" data-testid="tb1-save">Save</button>

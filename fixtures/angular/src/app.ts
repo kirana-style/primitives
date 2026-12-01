@@ -1672,6 +1672,17 @@ const TOUR: PageStep[] = [
           <button kpToggle [value]="'right'" data-testid="tg1-right">Right</button>
         </div>
         <output data-testid="tg1-output">{{ align().join(",") }}</output>
+        <div kpToggleGroup aria-label="Kept" class="bar" data-testid="tg2">
+          <button
+            kpToggle
+            [value]="'kept'"
+            (pressedChanged)="$event.details.cancel()"
+            data-testid="tg2-kept"
+          >
+            Kept
+          </button>
+          <button kpToggle [defaultPressed]="true" data-testid="tg2-own">Own</button>
+        </div>
         <div kpToolbar aria-label="Editing" [loopFocus]="true" class="bar" data-testid="tb1">
           <button kpToolbarButton data-testid="tb1-save">Save</button>
           <button

@@ -2799,6 +2799,17 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await settled(page)
     expect((await output()) === "", "pressed again, none is")
 
+    // A toggle's own refusal keeps the group as it was; one with no value is its own.
+    expect((await attribute("tg2-own", "aria-pressed")) === "true", "a toggle with no value")
+    await id("tg2-kept").click()
+    await settled(page)
+    expect((await attribute("tg2-kept", "aria-pressed")) === "false", "is kept by its refusal")
+    await id("tg2-own").click()
+    await settled(page)
+    await snapshot("a refused toggle and one of its own")
+    expect((await attribute("tg2-own", "aria-pressed")) === "false", "keeps its own pressed")
+    expect((await attribute("tg2-kept", "aria-pressed")) === "false", "apart from the group's")
+
     expect((await attribute("tb1", "role")) === "toolbar", "a toolbar")
     expect((await attribute("tb1-line", "aria-orientation")) === "vertical", "its line stands")
     await id("tb1-save").focus()

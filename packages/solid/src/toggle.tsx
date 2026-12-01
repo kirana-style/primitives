@@ -17,7 +17,11 @@ export type ToggleProps = PartComponentProps<
     defaultPressed?: boolean
     onPressedChange?: (pressed: boolean, details: ChangeDetails) => void
     disabled?: boolean | ""
-    /** In a toggle group: what the group's value holds while this one is pressed. */
+    /**
+     * In a toggle group: what the group's value holds while this one is pressed. A toggle with
+     * no `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a
+     * stop of the group's arrows and disabled with it.
+     */
     value?: unknown
   }
 >

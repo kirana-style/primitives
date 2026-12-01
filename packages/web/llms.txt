@@ -4051,13 +4051,15 @@ This part writes no state attribute or CSS variable of its own: `input`.
 import "@kirana-ui/web/toast"
 ```
 
-`<kui-toast>`: `<kui-toast>` around a `kui-part="viewport"`, which holds a `<template kui-each="toasts">` with a `toast` for each message (`{id}`, `{type}`), its `content` with a `title` and a `description`, and a `close` and an `action` button. A `title`, a `description` and an `action` written empty say what the toast was added with, and are in the page only for a toast that has one; one written with something in it (`{title}`) is always there. `label`, `hotkey`, `swipe-direction`; `timeout` and `limit` for the toaster it makes, or `toaster` as a property for one of the page's own. A title, a description and an action's label are strings.
+`<kui-toast>`: `<kui-toast>` around a `kui-part="viewport"`, which holds a `<template kui-each="toasts">` with a `toast` for each message (`{id}`, `{type}`), its `content` with a `title` and a `description`, and a `close` and an `action` button. A `title`, a `description` and an `action` written empty say what the toast was added with, and are in the page only for a toast that has one; one written with something in it (`{title}`) is always there. `label`, `hotkey`, `swipe-direction` (one way, or several with spaces between: `"down right"`), `placement` and `fallback`; `timeout` and `limit` for the toaster it makes, `toaster` naming another `<kui-toast>`'s `kui-id` whose toaster it draws too, or `toaster` as a property for one of the page's own. A title, a description and an action's label are strings.
 
 Attributes of the element (each also a property, in camel case):
 
 - `label` (string)
 - `hotkey` (string)
 - `swipe-direction` (string)
+- `placement` (string)
+- `fallback` (boolean)
 - `timeout` (number)
 - `limit` (number)
 

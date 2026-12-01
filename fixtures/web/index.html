@@ -1264,6 +1264,21 @@
               </template>
             </div>
           </kui-toast>
+          <button type="button" data-testid="ts2-add">Add a toast at the top</button>
+          <kui-toast kui-id="ts2" toaster="ts1" placement="top" swipe-direction="up right">
+            <div kui-part="viewport" class="toasts" data-testid="ts2">
+              <template kui-each="toasts">
+                <div kui-part="toast" class="toast" data-testid="ts2-{id}">
+                  <div kui-part="content" class="toast-content">
+                    <div kui-part="title" class="toast-title">{title}</div>
+                  </div>
+                  <button kui-part="close" aria-label="Close" data-testid="ts2-{id}-close">
+                    Close
+                  </button>
+                </div>
+              </template>
+            </div>
+          </kui-toast>
         </section>
         <section data-fixture="sheets">
           <kui-drawer kui-id="dw1">

@@ -15,6 +15,12 @@ const toasters = new WeakMap<Element, Toaster>()
  */
 export function toasterOf(element: Element): Toaster {
   let toaster = toasters.get(element)
+  // Another `<kui-toast>`'s, named by its `kui-id`: one more place for the same toasts.
+  const from = element.getAttribute("toaster")
+  const other = from
+    ? element.ownerDocument.querySelector(`kui-toast[kui-id="${CSS.escape(from)}"]`)
+    : null
+  if (!toaster && other && other !== element) toasters.set(element, (toaster = toasterOf(other)))
   if (!toaster) {
     const number = (name: string) =>
       element.hasAttribute(name) ? { [name]: Number(element.getAttribute(name)) } : {}
@@ -54,8 +60,10 @@ const said =
  * `description`, and a `close` and an `action` button. A `title`, a `description` and an
  * `action` written empty say what the toast was added with, and are in the page only for a
  * toast that has one; one written with something in it (`{title}`) is always there. `label`,
- * `hotkey`, `swipe-direction`; `timeout` and `limit` for the toaster it makes, or `toaster`
- * as a property for one of the page's own. A title, a description and an action's label are
+ * `hotkey`, `swipe-direction` (one way, or several with spaces between: `"down right"`),
+ * `placement` and `fallback`; `timeout` and `limit` for the toaster it makes, `toaster` naming
+ * another `<kui-toast>`'s `kui-id` whose toaster it draws too, or `toaster` as a property for
+ * one of the page's own. A title, a description and an action's label are
  * strings.
  */
 export const tag = defineElement<
@@ -75,6 +83,8 @@ export const tag = defineElement<
     label: "string",
     hotkey: "string",
     "swipe-direction": "string",
+    placement: "string",
+    fallback: "boolean",
     timeout: "number",
     duration: "number",
     limit: "number",
@@ -86,8 +96,19 @@ export const tag = defineElement<
     const toaster = toasterOf(host)
     return createToast(
       computed(() => {
-        const { timeout: _timeout, duration: _duration, limit: _limit, ...own } = props.get()
-        return { ...own, toaster }
+        const {
+          timeout: _timeout,
+          duration: _duration,
+          limit: _limit,
+          swipeDirection,
+          ...own
+        } = props.get()
+        // Several ways are written with spaces between them.
+        const ways =
+          typeof swipeDirection === "string" && swipeDirection.includes(" ")
+            ? (swipeDirection.split(/\s+/).filter(Boolean) as ToastProps["swipeDirection"])
+            : swipeDirection
+        return { ...own, swipeDirection: ways, toaster }
       })
     )
   },

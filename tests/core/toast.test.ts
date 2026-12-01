@@ -3,7 +3,12 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { effect, signal } from "../../packages/core/src/reactivity.ts"
-import { TOAST_SWIPE, createToast, createToaster } from "../../packages/core/src/toast.ts"
+import {
+  TOAST_FLICK,
+  TOAST_SWIPE,
+  createToast,
+  createToaster,
+} from "../../packages/core/src/toast.ts"
 import type { ToastProps, Toaster } from "../../packages/core/src/toast.ts"
 import { find, focused, mount, style } from "./page.ts"
 
@@ -18,19 +23,30 @@ function toasts(
     .toast[data-starting-style], .toast[data-ending-style] { opacity: 0; }`)
   const root = mount(`<button id="outside">Outside</button><div id="region"></div>`)
   const toaster: Toaster = createToaster({ duration: 60_000, ...options })
-  const made = createToast(signal<ToastProps>({ id: "region", toaster, ...given }))
-  const region = find(root, "region")
+  return { root, toaster, ...draw(root, toaster, "region", given) }
+}
+
+/** One more viewport of a toaster, drawn into a new region of `root`. */
+function draw(root: HTMLElement, toaster: Toaster, id: string, given: Partial<ToastProps> = {}) {
+  let region = root.querySelector<HTMLElement>(`#${id}`)
+  if (!region) {
+    region = document.createElement("div")
+    region.id = id
+    root.append(region)
+  }
+  const made = createToast(signal<ToastProps>({ id, toaster, ...given }))
   onTestFinished(bind(region, made.viewport))
   onTestFinished(made.mount())
   const drawn = new Map<string, { element: HTMLElement; stop: () => void }>()
+  const into = region
   onTestFinished(
     effect(() => {
       const all = made.toasts.get()
-      for (const [id, each] of drawn) {
-        if (all.some((toast) => toast.id === id)) continue
+      for (const [key, each] of drawn) {
+        if (all.some((toast) => toast.id === key)) continue
         each.stop()
         each.element.remove()
-        drawn.delete(id)
+        drawn.delete(key)
       }
       all.forEach((toast, at) => {
         let each = drawn.get(toast.id)
@@ -38,7 +54,7 @@ function toasts(
           const element = document.createElement("div")
           element.className = "toast"
           element.innerHTML = `<div class="title"></div><div class="description"></div><button class="close">Close</button><button class="action">Undo</button>`
-          region.insertBefore(element, region.children[at] ?? null)
+          into.insertBefore(element, into.children[at] ?? null)
           const parts = made.toast(toast.id)
           const stops = [
             bind(element, parts.root),
@@ -53,12 +69,14 @@ function toasts(
       })
     })
   )
-  const ids = () => [...region.children].map((each) => each.id)
-  const of = (id: string) => region.querySelector<HTMLElement>(`#region-${id}`)!
-  return { root, region, toaster, made, ids, of }
+  const ids = () => [...into.children].map((each) => each.id)
+  const of = (toast: string) => into.querySelector<HTMLElement>(`#${id}-${toast}`)!
+  return { region: into, made, ids, of }
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+/** Until its entrance has ended: one closed while it is still unseen leaves at once. */
+const entered = (toast: HTMLElement) => expect.poll(() => getComputedStyle(toast).opacity).toBe("1")
 const pointer = (target: Element, type: string, x: number, y = 0) =>
   target.dispatchEvent(
     new PointerEvent(type, { clientX: x, clientY: y, button: 0, pointerId: 1, bubbles: true })
@@ -450,6 +468,8 @@ describe("toasts in the page", () => {
     pointer(toast, "pointermove", 100 + TOAST_SWIPE - 10)
     expect(toast.hasAttribute("data-swiping")).toBe(true)
     expect(toast.style.getPropertyValue("--toast-swipe-movement-x")).toBe(`${TOAST_SWIPE - 10}px`)
+    // Held still before it is let go: no flick.
+    await wait(150)
     pointer(toast, "pointerup", 100 + TOAST_SWIPE - 10)
     expect(toast.hasAttribute("data-swiping")).toBe(false)
     expect(toast.style.getPropertyValue("--toast-swipe-movement-x")).toBe("")
@@ -526,5 +546,188 @@ describe("toasts in the page", () => {
     await userEvent.click(action)
     expect(heard).toEqual(["action", "sure", "close action-press"])
     await expect.poll(ids).toEqual([])
+  })
+})
+
+describe("a toast dragged away", () => {
+  const drag = (toast: Element, moves: [number, number][]) => {
+    pointer(toast, "pointerdown", 100, 100)
+    for (const [x, y] of moves) pointer(toast, "pointermove", x, y)
+  }
+  const movement = (toast: HTMLElement) => [
+    toast.style.getPropertyValue("--toast-swipe-movement-x"),
+    toast.style.getPropertyValue("--toast-swipe-movement-y"),
+  ]
+
+  it("goes either of two ways, down or right, by the first axis it moves along", async () => {
+    const { toaster, ids, of } = toasts({}, { swipeDirection: ["down", "right"] })
+    const down = toaster.add({ title: "Down" })
+    await entered(of(down))
+    // Down first: the drag is down, and moving across after it is not.
+    drag(of(down), [
+      [100, 102 + TOAST_SWIPE],
+      [190, 102 + TOAST_SWIPE],
+    ])
+    expect(movement(of(down))).toEqual(["0px", `${2 + TOAST_SWIPE}px`])
+    pointer(of(down), "pointerup", 190, 102 + TOAST_SWIPE)
+    expect(of(down).getAttribute("data-swipe-direction")).toBe("down")
+    await expect.poll(ids).toEqual([])
+
+    const right = toaster.add({ title: "Right" })
+    await entered(of(right))
+    drag(of(right), [
+      [110, 101],
+      [102 + TOAST_SWIPE, 160],
+    ])
+    expect(movement(of(right))).toEqual([`${2 + TOAST_SWIPE}px`, "0px"])
+    pointer(of(right), "pointerup", 102 + TOAST_SWIPE, 160)
+    expect(of(right).getAttribute("data-swipe-direction")).toBe("right")
+    await expect.poll(ids).toEqual([])
+
+    // Up is no way of its own: the drag is down's axis, and goes nowhere.
+    const up = toaster.add({ title: "Up" })
+    drag(of(up), [[100, 100 - TOAST_SWIPE - 10]])
+    expect(movement(of(up))).toEqual(["0px", "0px"])
+    await wait(150)
+    pointer(of(up), "pointerup", 100, 100 - TOAST_SWIPE - 10)
+    expect(of(up).hasAttribute("data-ending-style")).toBe(false)
+  })
+
+  it("goes either way along one axis, toward where it moves", async () => {
+    const { toaster, ids, of } = toasts({}, { swipeDirection: ["left", "right"] })
+    const why: string[] = []
+    const id = toaster.add({ title: "One", onClose: (details) => void why.push(details.reason) })
+    await entered(of(id))
+    drag(of(id), [[98 - TOAST_SWIPE, 100]])
+    expect(movement(of(id))).toEqual([`${-2 - TOAST_SWIPE}px`, "0px"])
+    pointer(of(id), "pointerup", 98 - TOAST_SWIPE, 100)
+    expect(why).toEqual(["swipe"])
+    expect(of(id).getAttribute("data-swipe-direction")).toBe("left")
+    await expect.poll(ids).toEqual([])
+  })
+
+  it("closes on a short fast flick, and springs back from a slow one or a wobble", async () => {
+    const { toaster, ids, of } = toasts({}, { swipeDirection: "right" })
+    const why: string[] = []
+    const id = toaster.add({ title: "One", onClose: (details) => void why.push(details.reason) })
+    await entered(of(id))
+    // A wobble: too short to be a flick, however fast.
+    drag(of(id), [[100 + TOAST_FLICK - 4, 100]])
+    pointer(of(id), "pointerup", 100 + TOAST_FLICK - 4, 100)
+    expect(why).toEqual([])
+    // Slow: moved, then held before it is let go.
+    drag(of(id), [[100 + TOAST_FLICK + 10, 100]])
+    await wait(150)
+    pointer(of(id), "pointerup", 100 + TOAST_FLICK + 10, 100)
+    expect(why).toEqual([])
+    expect(movement(of(id))).toEqual(["", ""])
+    // A flick: well short of the distance, let go while it moves.
+    drag(of(id), [[100 + TOAST_FLICK + 10, 100]])
+    pointer(of(id), "pointerup", 100 + TOAST_FLICK + 10, 100)
+    expect(why).toEqual(["swipe"])
+    expect(of(id).getAttribute("data-swipe-direction")).toBe("right")
+    await expect.poll(ids).toEqual([])
+  })
+})
+
+describe("several viewports of one toaster", () => {
+  function page(options: { limit?: number; duration?: number } = {}) {
+    const all = toasts(options)
+    const top = draw(all.root, all.toaster, "top", { placement: "top" })
+    const bottom = draw(all.root, all.toaster, "bottom", { placement: "bottom" })
+    return { ...all, top, bottom }
+  }
+
+  it("each draws the toasts of its placement, and the one with none the rest", () => {
+    const { toaster, ids, top, bottom } = page()
+    const plain = toaster.add({ title: "Plain" })
+    const up = toaster.add({ title: "Up", placement: "top" })
+    const nowhere = toaster.add({ title: "Nowhere", placement: "left" })
+    const down = toaster.add({ title: "Down", placement: "bottom" })
+    expect(ids()).toEqual([`region-${nowhere}`, `region-${plain}`])
+    expect(top.ids()).toEqual([`top-${up}`])
+    expect(bottom.ids()).toEqual([`bottom-${down}`])
+  })
+
+  it("send the rest to the fallback, and a viewport alone draws every toast", () => {
+    const root = mount(`<div></div>`)
+    const toaster = createToaster({ duration: 60_000 })
+    const alone = draw(root, toaster, "alone", { placement: "top-left" })
+    const one = toaster.add({ title: "One", placement: "bottom" })
+    const two = toaster.add({ title: "Two" })
+    expect(alone.ids()).toEqual([`alone-${two}`, `alone-${one}`])
+    // Another, the fallback: what no viewport claims is its own.
+    const centre = draw(root, toaster, "centre", { placement: "top-center", fallback: true })
+    expect(alone.ids()).toEqual([])
+    expect(centre.ids()).toEqual([`centre-${two}`, `centre-${one}`])
+    const three = toaster.add({ title: "Three", placement: "top-left" })
+    expect(alone.ids()).toEqual([`alone-${three}`])
+  })
+
+  it("are reached by one toaster's dismiss, update and promise, wherever each is drawn", async () => {
+    const { toaster, ids, top, bottom } = page()
+    const up = toaster.add({ title: "Up", placement: "top" })
+    toaster.update(up, { title: "Up, changed" })
+    expect(top.of(up).querySelector(".title")!.textContent).toBe("Up, changed")
+    // Moved by an update: drawn where it now says.
+    toaster.update(up, { placement: "bottom" })
+    expect(top.ids()).toEqual([])
+    expect(bottom.ids()).toEqual([`bottom-${up}`])
+    await entered(bottom.of(up))
+    toaster.dismiss(up)
+    expect(bottom.of(up).hasAttribute("data-ending-style")).toBe(true)
+    await expect.poll(bottom.ids).toEqual([])
+
+    let done!: (value: number) => void
+    const work = new Promise<number>((resolve) => void (done = resolve))
+    void toaster.promise(work, {
+      loading: { title: "Saving", placement: "top" },
+      success: (rows) => `Saved ${rows}`,
+      error: "Failed",
+    })
+    expect(top.ids().length).toBe(1)
+    done(2)
+    await work
+    await Promise.resolve()
+    // What came of it is where it waited.
+    expect(top.ids().length).toBe(1)
+    expect(top.region.querySelector(".title")!.textContent).toBe("Saved 2")
+    expect(ids()).toEqual([])
+    toaster.dismiss()
+    await expect.poll(top.ids).toEqual([])
+  })
+
+  it("stack, limit, spread and wait each on their own", async () => {
+    const { root, toaster, region, ids, of, top, made } = page({ limit: 1, duration: 150 })
+    const first = toaster.add({ title: "One" })
+    const second = toaster.add({ title: "Two" })
+    const up = toaster.add({ title: "Up", placement: "top" })
+    await wait(20)
+    expect(top.of(up).style.getPropertyValue("--toast-index")).toBe("0")
+    expect(top.of(up).style.getPropertyValue("--toast-offset-y")).toBe("0px")
+    expect(top.of(up).hasAttribute("data-limited")).toBe(false)
+    expect(of(second).style.getPropertyValue("--toast-index")).toBe("0")
+    expect(of(first).style.getPropertyValue("--toast-index")).toBe("1")
+    expect(of(first).style.getPropertyValue("--toast-offset-y")).toBe("40px")
+    expect(of(first).hasAttribute("data-limited")).toBe(true)
+    expect(top.region.style.getPropertyValue("--toast-frontmost-height")).toBe("40px")
+    expect(region.style.getPropertyValue("--toast-frontmost-height")).toBe("40px")
+    // The pointer on one stack spreads it and holds its time; the other goes on.
+    pointer(top.of(up), "pointermove", 5, 5)
+    expect(top.made.expanded.peek()).toBe(true)
+    expect(top.region.hasAttribute("data-expanded")).toBe(true)
+    expect(made.expanded.peek()).toBe(false)
+    expect(region.hasAttribute("data-expanded")).toBe(false)
+    await expect.poll(ids, { timeout: 1000 }).toEqual([])
+    expect(top.ids()).toEqual([`top-${up}`])
+    pointer(find(root, "outside"), "pointermove", 5, 5)
+    await expect.poll(top.ids, { timeout: 1000 }).toEqual([])
+  })
+
+  it("hand F6 to the first that holds a toast", async () => {
+    const { toaster } = page()
+    toaster.add({ title: "Up", placement: "top" })
+    await userEvent.keyboard("{F6}")
+    expect(focused()).toBe("top")
   })
 })

@@ -59,6 +59,8 @@ function Viewport({
   label,
   hotkey,
   swipeDirection,
+  placement,
+  fallback,
   id,
   ...rest
 }: ViewportProps): ReactElement {
@@ -67,6 +69,8 @@ function Viewport({
     label,
     hotkey,
     swipeDirection,
+    placement,
+    fallback,
     id,
   })
   return (

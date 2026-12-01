@@ -4,6 +4,7 @@ import {
   ElementRef,
   TemplateRef,
   ViewContainerRef,
+  booleanAttribute,
   inject,
   input,
 } from "@angular/core"
@@ -48,6 +49,10 @@ export class KpToastViewport implements OnInit {
   readonly label = input<string>()
   readonly hotkey = input<string>()
   readonly swipeDirection = input<ToastProps["swipeDirection"]>()
+  /** The placement whose toasts it draws, when one toaster has several viewports. */
+  readonly placement = input<string>()
+  /** It draws the toasts no other viewport of its toaster draws. */
+  readonly fallback = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
 
   controller!: Toast
@@ -60,6 +65,8 @@ export class KpToastViewport implements OnInit {
     label: this.label(),
     hotkey: this.hotkey(),
     swipeDirection: this.swipeDirection(),
+    placement: this.placement(),
+    fallback: this.fallback(),
   }))
 
   ngOnChanges(changes: SimpleChanges): void {

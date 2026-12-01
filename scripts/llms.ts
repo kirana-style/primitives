@@ -1205,6 +1205,8 @@ function componentSection(
     const from = importable(adapter, "createToaster")
     out.push(
       `A page's toasts are a toaster's, made once in a module: \`import { createToaster } from "${from}"\`, then \`export const toaster = createToaster(options)\` (\`ToasterOptions\`, under "Types"). The viewport is given it, and anything on the page adds to it: \`toaster.add({ title, description, action, priority })\`, \`toaster.update(id, options)\`, \`toaster.dismiss(id)\`, \`toaster.promise(promise, { loading, success, error })\`. What each takes and gives back is \`Toaster\`, \`ToastOptions\`, \`ToastActionOptions\` and \`ToastRecord\` under "Types".`,
+      "",
+      `One toaster can be drawn in several places: give each viewport a \`placement\` and each toast the same one (\`toaster.add({ title, placement: "top-left" })\`, any string). A toast with none, or with one no viewport has, goes to the viewport marked \`fallback\`, or else the first with no placement; a viewport alone draws every toast. Each viewport stacks, limits and waits on its own; \`dismiss\`, \`update\` and \`promise\` reach a toast wherever it is drawn.`,
       ""
     )
   }

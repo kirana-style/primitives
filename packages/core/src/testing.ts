@@ -41,7 +41,12 @@ export function known(...own: ComponentDefinition[]): KnownVocabulary {
 
 /** What `faults` lets pass: a page's own attributes, and states whose value is free. */
 export interface FaultOptions {
-  /** `data-*` attributes of the page's own, which no part wrote: `["data-testid"]`. */
+  /**
+   * Other `data-*` attributes of the page's own, which no part wrote: `["data-qa"]`. Always
+   * accepted, and never named here: `data-testid`, `data-kirana-portal` (the mark on what the
+   * library draws at the page's end) and the agent bridge's marks, `data-agent-confirm`,
+   * `data-agent-hidden` and `data-agent-secret`.
+   */
   allow?: readonly string[] | undefined
   /** State attributes whose value is anything: a number, a caller's word. */
   free?: readonly string[] | undefined
@@ -56,6 +61,14 @@ const REFERENCES = [
   "aria-activedescendant",
 ]
 const FREE = ["data-index", "data-type"]
+/** What `faults` accepts without being told (`FaultOptions.allow` says so). */
+const ALWAYS_ALLOWED = [
+  "data-testid",
+  "data-kirana-portal",
+  "data-agent-confirm",
+  "data-agent-hidden",
+  "data-agent-secret",
+]
 
 /**
  * The faults in what is under `root`, each as a sentence; none is an empty list. The faults
@@ -74,15 +87,9 @@ export function faults(
 ): string[] {
   const found: string[] = []
   // The page's own test ids, the mark on what the library draws at the page's end, and the
-  // marks a page writes for the agent bridge, which are the library's too.
-  const allow = new Set([
-    "data-testid",
-    "data-kirana-portal",
-    "data-agent-confirm",
-    "data-agent-hidden",
-    "data-agent-secret",
-    ...(options.allow ?? []),
-  ])
+  // marks a page writes for the agent bridge, which are the library's too. `FaultOptions.allow`
+  // names each of them: change both together.
+  const allow = new Set([...ALWAYS_ALLOWED, ...(options.allow ?? [])])
   const free = new Set([...FREE, ...(options.free ?? [])])
   const page = root instanceof Document ? root : (root.ownerDocument ?? document)
   const called = (element: Element) =>

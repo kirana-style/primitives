@@ -82,7 +82,11 @@ caller's stops the part's. With Solid's `render={(props, state) => …}` and Sve
 `{#snippet child({ props, state })}` the caller spreads `props` on its own element. The
 part's state comes with it (`state.open`, `state.side`, from its `data-*` attributes): the
 second argument of React's function `render`, an accessor in Solid, `v-slot="{ state }"` in
-Vue. What a part keeps in its element goes to the caller's: a control's hidden input and
+Vue. On Angular a part a template draws by (a password's indicator, a step, a rating's item, a
+dropzone: `llms.txt` lists them) gives it as `state()`, a signal reached through its
+`exportAs`: `<div kpFileUpload #upload="kpFileUpload">`, then
+`@if (upload.state().empty) { … }`; a directive of your own that hosts one reads
+`inject(KpPasswordInputIndicator, { self: true }).state()`. What a part keeps in its element goes to the caller's: a control's hidden input and
 the text a part writes (`Meter.Value`, `Select.Value`) stay inside it on React and Vue, are
 `props().children` on Solid, and are given to a Svelte `child` snippet to render
 (`{ props, state, input }`, `{ props, state, text }`). A handler given to a part is typed
@@ -185,6 +189,8 @@ expect(faults(document.body)).toEqual([]) // no attribute, variable, reference o
 
 `faults(root, known(definition), options)`: `known()` alone is the library's vocabulary, and
 `known(definition)` adds a component of your own (what `defineComponent` gave). A page with
-`data-*` attributes of its own names them in `options.allow` (`{ allow: ["data-slot"] }`), and
-a state whose value is free text in `options.free`. `recorder()` reads what a callback heard,
+other `data-*` attributes of its own names them in `options.allow` (`{ allow: ["data-qa"] }`),
+and a state whose value is free text in `options.free`. `data-testid`, `data-kirana-portal` and
+the agent bridge's marks (`data-agent-confirm`, `data-agent-hidden`, `data-agent-secret`) are
+always accepted, never named there. `recorder()` reads what a callback heard,
 or refuses a change. Test with the keyboard, not only the pointer.

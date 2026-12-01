@@ -5,7 +5,7 @@
   import type { CloseProps } from "./types.ts"
 
   let { disabled, ...rest }: CloseProps = $props()
-  const options = toSignal(() => ({ disabled }))
+  const options = toSignal(() => ({ disabled: disabled ?? undefined }))
   const part = useDialog().closePart(() => options.get())
 </script>
 

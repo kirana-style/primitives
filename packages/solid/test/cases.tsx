@@ -2,11 +2,16 @@
 // own preset, as a project's build would.
 import type { JSX } from "@solidjs/web"
 
+import { Button } from "../src/button.tsx"
 import { Calendar } from "../src/calendar.tsx"
 import { Checkbox } from "../src/checkbox.tsx"
 import { Collapsible } from "../src/collapsible.tsx"
 import { DateField } from "../src/date-field.tsx"
+import { AlertDialog, Dialog, Drawer } from "../src/dialog.tsx"
+import { Fieldset } from "../src/fieldset.tsx"
+import { Input } from "../src/input.tsx"
 import { Meter } from "../src/meter.tsx"
+import { NavigationMenu } from "../src/navigation-menu.tsx"
 import { NumberField } from "../src/number-field.tsx"
 import { Primitive, mergeProps } from "../src/primitive.tsx"
 import type { PrimitiveProps } from "../src/primitive.tsx"
@@ -15,7 +20,10 @@ import { RadioGroup } from "../src/radio-group.tsx"
 import { Select } from "../src/select.tsx"
 import { Slider } from "../src/slider.tsx"
 import { Switch } from "../src/switch.tsx"
+import { Tabs } from "../src/tabs.tsx"
 import { Toast, createToaster } from "../src/toast.tsx"
+import { Toggle } from "../src/toggle.tsx"
+import { Toolbar } from "../src/toolbar.tsx"
 
 type Drawn = "plain" | "as" | "render"
 
@@ -210,4 +218,73 @@ export const primitive = {
       )}
     />
   ),
+}
+
+type Flag = boolean | "" | undefined
+
+/**
+ * Each part whose own `disabled` is an attribute of its element, given `disabled` as Solid's
+ * JSX types it: `""` is the attribute present. The part is the element marked `data-kind`.
+ */
+export const disabled: Record<string, (value: Flag) => JSX.Element> = {
+  button: (value) => <Button data-kind="part" disabled={value} />,
+  toggle: (value) => <Toggle data-kind="part" disabled={value} />,
+  "dialog trigger": (value) => (
+    <Dialog.Root>
+      <Dialog.Trigger data-kind="part" disabled={value} />
+    </Dialog.Root>
+  ),
+  "dialog close": (value) => (
+    <Dialog.Root>
+      <Dialog.Close data-kind="part" disabled={value} />
+    </Dialog.Root>
+  ),
+  "alert dialog trigger": (value) => (
+    <AlertDialog.Root>
+      <AlertDialog.Trigger data-kind="part" disabled={value} />
+    </AlertDialog.Root>
+  ),
+  "alert dialog close": (value) => (
+    <AlertDialog.Root>
+      <AlertDialog.Close data-kind="part" disabled={value} />
+    </AlertDialog.Root>
+  ),
+  "drawer trigger": (value) => (
+    <Drawer.Root>
+      <Drawer.Trigger data-kind="part" disabled={value} />
+    </Drawer.Root>
+  ),
+  "drawer close": (value) => (
+    <Drawer.Root>
+      <Drawer.Close data-kind="part" disabled={value} />
+    </Drawer.Root>
+  ),
+  tab: (value) => (
+    <Tabs.Root id="t">
+      <Tabs.List>
+        <Tabs.Tab value="one" data-kind="part" disabled={value} />
+      </Tabs.List>
+    </Tabs.Root>
+  ),
+  "navigation menu trigger": (value) => (
+    <NavigationMenu.Root id="nm">
+      <NavigationMenu.List>
+        <NavigationMenu.Item value="one">
+          <NavigationMenu.Trigger data-kind="part" disabled={value} />
+        </NavigationMenu.Item>
+      </NavigationMenu.List>
+    </NavigationMenu.Root>
+  ),
+  "toolbar button": (value) => (
+    <Toolbar.Root>
+      <Toolbar.Button data-kind="part" disabled={value} />
+    </Toolbar.Root>
+  ),
+  "toolbar input": (value) => (
+    <Toolbar.Root>
+      <Toolbar.Input data-kind="part" disabled={value} />
+    </Toolbar.Root>
+  ),
+  input: (value) => <Input data-kind="part" disabled={value} />,
+  fieldset: (value) => <Fieldset.Root data-kind="part" disabled={value} />,
 }

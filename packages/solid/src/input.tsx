@@ -6,14 +6,14 @@ import { useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { FieldContext } from "./field-context.ts"
-import { Part, controller, split } from "./runtime.tsx"
+import { Part, booleanAttribute, controller, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 export type InputProps = PartComponentProps<
   "input",
   StateOf<Vocabulary["input"]["input"]>,
   {
-    disabled?: boolean
+    disabled?: boolean | ""
     onValueChange?: (value: string, details: ChangeDetails) => void
   }
 >
@@ -27,7 +27,7 @@ export function Input(props: InputProps): JSX.Element {
   const made = controller(
     within(createInput, { field: useContext(FieldContext) ?? undefined }),
     () => ({
-      disabled: local.disabled,
+      disabled: booleanAttribute(local.disabled),
       onValueChange: (value: string, details: ChangeDetails) =>
         local.onValueChange?.(value, details),
     })

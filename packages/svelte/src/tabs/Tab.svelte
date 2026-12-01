@@ -7,7 +7,7 @@
   import type { TabProps } from "./types.ts"
 
   let { value, disabled, ...rest }: TabProps = $props()
-  const options = toSignal(() => ({ disabled }))
+  const options = toSignal(() => ({ disabled: disabled ?? undefined }))
   // A tab is its value for as long as it is in the page.
   // svelte-ignore state_referenced_locally
   const part = useTabs().tab(value, () => defined(options.get()))

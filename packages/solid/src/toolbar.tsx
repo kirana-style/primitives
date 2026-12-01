@@ -7,7 +7,7 @@ import { useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
-import { Part, controller, toSignal, split } from "./runtime.tsx"
+import { Part, booleanAttribute, controller, toSignal, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 import { ToggleGroupContext, ToolbarContext } from "./toolbar-context.ts"
 
@@ -53,7 +53,7 @@ function Root(props: RootProps): JSX.Element {
   )
 }
 
-type ItemOptions = { disabled?: boolean }
+type ItemOptions = { disabled?: boolean | "" }
 /**
  * `focusableWhenDisabled` keeps a button or an input focusable while disabled, as Base UI's:
  * the arrows still reach it, and a press does nothing. Default `true`.
@@ -71,7 +71,7 @@ const item =
   (props: Props): JSX.Element => {
     const [local, rest] = split(props as ControlOptions, ["disabled", "focusableWhenDisabled"])
     const options = toSignal(() => ({
-      disabled: local.disabled,
+      disabled: booleanAttribute(local.disabled),
       focusableWhenDisabled: local.focusableWhenDisabled,
     }))
     const part = useToolbar()[name](() => defined(options.get()))

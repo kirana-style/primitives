@@ -91,6 +91,16 @@ const BOOLEAN = new Set([
   "novalidate",
 ])
 
+/**
+ * A part's own prop named for one of its element's boolean attributes (`disabled`), read as the
+ * element reads it: Solid's JSX types such an attribute `boolean | ""`, and `""` is the
+ * attribute present, so `true`. A wrapper that spreads its element's props onto the part hands
+ * it over as it is.
+ */
+export function booleanAttribute(value: boolean | "" | undefined): boolean | undefined {
+  return value === "" || value
+}
+
 function toSolid(props: PartProps): PartProps {
   const out: PartProps = {}
   for (const key in props) {

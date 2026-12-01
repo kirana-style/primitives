@@ -1,7 +1,6 @@
 import type {
   NavigationMenuLinkOptions,
   NavigationMenuProps,
-  NavigationMenuTriggerOptions,
 } from "@kirana-ui/core/navigation-menu"
 import type { Snippet } from "svelte"
 
@@ -28,7 +27,10 @@ export type ItemProps = PartAttributes<
 export type TriggerProps = PartAttributes<
   "button",
   StateFor<"navigationMenu", "trigger">,
-  NavigationMenuTriggerOptions
+  {
+    /** The trigger cannot be pressed, and the pointer resting on it shows nothing. */
+    disabled?: boolean | null | undefined
+  }
 >
 
 export type IconProps = PartAttributes<"span", StateFor<"navigationMenu", "icon">>

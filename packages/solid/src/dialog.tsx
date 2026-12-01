@@ -4,13 +4,20 @@ import { createAlertDialog } from "@kirana-ui/core/alert-dialog"
 import { createDialog } from "@kirana-ui/core/dialog"
 import { createDrawer } from "@kirana-ui/core/drawer"
 import type { DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
-import type { Dialog as Controller, DialogButtonOptions } from "@kirana-ui/core/dialog"
+import type { Dialog as Controller } from "@kirana-ui/core/dialog"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
-import { Part, Portal as BodyPortal, controller, split, toSignal } from "./runtime.tsx"
+import {
+  Part,
+  Portal as BodyPortal,
+  booleanAttribute,
+  controller,
+  split,
+  toSignal,
+} from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["dialog"]
@@ -68,17 +75,19 @@ const Portal = (props: PortalProps) => (
   <BodyPortal mounted={useDialog().mounted}>{props.children}</BodyPortal>
 )
 
-export type TriggerProps = PartComponentProps<
-  "button",
-  StateOf<Parts["trigger"]>,
-  DialogButtonOptions
->
+/** A trigger's or a close button's own props. */
+interface ButtonOptions {
+  /** It cannot be pressed: the button is disabled, and says so (`data-disabled`). */
+  disabled?: boolean | ""
+}
+
+export type TriggerProps = PartComponentProps<"button", StateOf<Parts["trigger"]>, ButtonOptions>
 export type BackdropProps = PartComponentProps<"div", StateOf<Parts["backdrop"]>>
 export type ViewportProps = PartComponentProps<"div", StateOf<Parts["viewport"]>>
 export type PopupProps = PartComponentProps<"div", StateOf<Parts["popup"]>>
 export type TitleProps = PartComponentProps<"h2", StateOf<Parts["title"]>>
 export type DescriptionProps = PartComponentProps<"p", StateOf<Parts["description"]>>
-export type CloseProps = PartComponentProps<"button", StateOf<Parts["close"]>, DialogButtonOptions>
+export type CloseProps = PartComponentProps<"button", StateOf<Parts["close"]>, ButtonOptions>
 
 const part =
   <Props extends Record<string, unknown>>(
@@ -89,10 +98,10 @@ const part =
 
 /** A trigger or a close button, with its own `disabled`. */
 const button =
-  <Props extends DialogButtonOptions>(name: "triggerPart" | "closePart") =>
+  <Props extends ButtonOptions>(name: "triggerPart" | "closePart") =>
   (props: Props): JSX.Element => {
     const [local, rest] = split(props, ["disabled"])
-    const options = toSignal(() => ({ disabled: local.disabled }))
+    const options = toSignal(() => ({ disabled: booleanAttribute(local.disabled) }))
     const made = useDialog()[name](() => options.get())
     return <Part of={made} tag="button" {...rest} />
   }

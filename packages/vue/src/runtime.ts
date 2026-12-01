@@ -366,3 +366,21 @@ export function portalComponent(
 
 /** A prop that is "not given" when absent, where Vue would make a boolean `false`. */
 export const optional = <T>(type: T) => ({ type, default: undefined })
+
+/**
+ * A part's own prop named for one of its element's boolean attributes (`disabled`): it takes
+ * what the element takes, `"true"` and `"false"` too (Vue's `Booleanish`), with no warning.
+ * Absent it is `false`, as `Boolean` is; `optional(BOOLEAN_ATTRIBUTE)` leaves it `undefined`.
+ * Read it with `booleanAttribute`.
+ */
+export const BOOLEAN_ATTRIBUTE = [Boolean, String] as unknown as PropType<
+  boolean | "true" | "false"
+>
+
+/**
+ * A boolean attribute's value read as Vue reads it on the element: an empty attribute and any
+ * text are present (`"false"` too, as `<button :disabled="'false'">` is disabled).
+ */
+export function booleanAttribute(value: boolean | string | undefined): boolean | undefined {
+  return typeof value === "string" ? true : value
+}

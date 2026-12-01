@@ -4,11 +4,16 @@
 import type { ChangeDetails } from "@kirana-ui/core"
 import {
   Accordion,
+  AlertDialog,
+  Button,
   Checkbox,
   Collapsible,
   Combobox,
   Dialog,
+  Drawer,
   Field,
+  Fieldset,
+  Input,
   Menu,
   NavigationMenu,
   Popover,
@@ -16,10 +21,13 @@ import {
   Select,
   Slider,
   Tabs,
+  Toggle,
   ToggleGroup,
+  Toolbar,
 } from "@kirana-ui/vue"
 import { Primitive } from "@kirana-ui/vue/primitive"
 import { ref } from "vue"
+import type { ButtonHTMLAttributes, FieldsetHTMLAttributes, InputHTMLAttributes } from "vue"
 
 import TypedTrigger from "./TypedTrigger.vue"
 
@@ -36,6 +44,11 @@ const text = (value: string): string => value
 const flag = (value: true | undefined): boolean => value === true
 const told = (value: string, details: ChangeDetails): string => `${value} ${details.reason}`
 const x = (event: MouseEvent): number => event.clientX
+
+// What a wrapper that takes its element's attributes hands on whole.
+const button: ButtonHTMLAttributes = { disabled: "true" }
+const input: InputHTMLAttributes = { disabled: "false" }
+const fieldset: FieldsetHTMLAttributes = { disabled: true }
 </script>
 
 <template>
@@ -160,6 +173,28 @@ const x = (event: MouseEvent): number => event.clientX
   <Slider.Root v-model:value="level" @value-change="(value) => value.toFixed()" />
   <!-- @vue-expect-error a slider's value is a number or a list of them -->
   <Slider.Root default-value="forty" />
+
+  <!-- A part's own `disabled` takes what its element's takes, `"true"` and `"false"` too. -->
+  <Button v-bind="button" />
+  <Toggle v-bind="button" />
+  <Dialog.Root><Dialog.Trigger v-bind="button" /><Dialog.Close v-bind="button" /></Dialog.Root>
+  <AlertDialog.Root>
+    <AlertDialog.Trigger v-bind="button" /><AlertDialog.Close v-bind="button" />
+  </AlertDialog.Root>
+  <Drawer.Root><Drawer.Trigger v-bind="button" /><Drawer.Close v-bind="button" /></Drawer.Root>
+  <Tabs.Root>
+    <Tabs.List><Tabs.Tab value="one" v-bind="button" /></Tabs.List>
+  </Tabs.Root>
+  <NavigationMenu.Root>
+    <NavigationMenu.List>
+      <NavigationMenu.Item><NavigationMenu.Trigger v-bind="button" /></NavigationMenu.Item>
+    </NavigationMenu.List>
+  </NavigationMenu.Root>
+  <Toolbar.Root><Toolbar.Button v-bind="button" /><Toolbar.Input v-bind="input" /></Toolbar.Root>
+  <Input v-bind="input" />
+  <Fieldset.Root v-bind="fieldset" />
+  <!-- @vue-expect-error a boolean attribute is a boolean or the text of one -->
+  <Input disabled="disabled" />
 
   <!-- A wrapper declares a part's props by their exported type and hands them on. -->
   <Collapsible.Root><TypedTrigger as="span" as-child keep-mounted /></Collapsible.Root>

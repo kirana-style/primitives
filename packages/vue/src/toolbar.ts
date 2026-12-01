@@ -10,7 +10,14 @@ import { defineComponent, h, inject, provide } from "vue"
 import type { PropType } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { controller, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  BOOLEAN_ATTRIBUTE,
+  booleanAttribute,
+  controller,
+  optional,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type { PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
 import { TOGGLE_GROUP, TOOLBAR } from "./toolbar-context.ts"
 
@@ -54,7 +61,10 @@ const Root = defineComponent({
 }) as unknown as PartComponent<"div", State["root"], RootProps>
 
 /** `focusable-when-disabled` keeps it focusable while disabled, as Base UI's. Default `true`. */
-export interface ButtonProps extends ToolbarItemOptions, PartComponentProps {}
+export interface ButtonProps extends Omit<ToolbarItemOptions, "disabled">, PartComponentProps {
+  /** Disables this control. */
+  disabled?: boolean | "true" | "false" | undefined
+}
 export type InputProps = ButtonProps
 export type GroupProps = Omit<ButtonProps, "focusableWhenDisabled">
 export type LinkProps = PartComponentProps
@@ -69,13 +79,13 @@ const item = <Item extends "button" | "input" | "group", Tag extends string>(
     name: `Toolbar${label}`,
     inheritAttrs: false,
     props: {
-      disabled: optional(Boolean),
+      disabled: optional(BOOLEAN_ATTRIBUTE),
       // Absent is `undefined`, which the core reads as Base UI's default, `true`.
       focusableWhenDisabled: { type: Boolean, default: undefined as unknown },
     },
     setup(props, { attrs, slots }) {
       const options = toSignal(() => ({
-        disabled: props.disabled,
+        disabled: booleanAttribute(props.disabled),
         focusableWhenDisabled: props.focusableWhenDisabled as boolean | undefined,
       }))
       const part = useToolbar()[name](() => defined(options.get()))

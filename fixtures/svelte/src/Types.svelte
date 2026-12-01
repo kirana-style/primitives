@@ -4,12 +4,17 @@
   // each under its `@ts-expect-error`, which fails the check once the line is accepted.
   import {
     Accordion,
+    AlertDialog,
+    Button,
     Calendar,
     Checkbox,
     Collapsible,
     Combobox,
     Dialog,
+    Drawer,
     Field,
+    Fieldset,
+    Input,
     Listbox,
     Menu,
     NavigationMenu,
@@ -21,7 +26,9 @@
     Slider,
     Switch,
     Tabs,
+    Toggle,
     ToggleGroup,
+    Toolbar,
   } from "@kirana-ui/svelte"
   import type { ButtonProps } from "@kirana-ui/svelte"
   import { Primitive, mergeProps } from "@kirana-ui/svelte/primitive"
@@ -30,6 +37,11 @@
   import type { RootProps as CalendarProps } from "@kirana-ui/svelte/calendar"
   import type { RootProps as TabsProps } from "@kirana-ui/svelte/tabs"
   import type { ComponentProps } from "svelte"
+  import type {
+    HTMLButtonAttributes,
+    HTMLFieldsetAttributes,
+    HTMLInputAttributes,
+  } from "svelte/elements"
 
   let open = $state(false)
   let checked = $state(false)
@@ -102,7 +114,29 @@
     Slider.Root(null, { value: [20, 80], onValueChange: (value: number) => value })
   }
   void refused
+
+  // What a wrapper that takes its element's attributes hands on whole. (A root's `id` is the
+  // text it makes its parts' ids from, where Svelte's elements also take `null`.)
+  const buttonAttributes: Omit<HTMLButtonAttributes, "id"> = { disabled: null }
+  const inputAttributes: Omit<HTMLInputAttributes, "id"> = { disabled: null }
+  const fieldsetAttributes: Omit<HTMLFieldsetAttributes, "id"> = { disabled: null }
 </script>
+
+<!-- A part's own `disabled` takes what its element's takes, `null` too. -->
+<Button {...buttonAttributes} />
+<Toggle {...buttonAttributes} />
+<Dialog.Root><Dialog.Trigger {...buttonAttributes} /><Dialog.Close {...buttonAttributes} /></Dialog.Root>
+<AlertDialog.Root><AlertDialog.Trigger {...buttonAttributes} /><AlertDialog.Close {...buttonAttributes} /></AlertDialog.Root>
+<Drawer.Root><Drawer.Trigger {...buttonAttributes} /><Drawer.Close {...buttonAttributes} /></Drawer.Root>
+<Tabs.Root><Tabs.List><Tabs.Tab value="one" {...buttonAttributes} /></Tabs.List></Tabs.Root>
+<NavigationMenu.Root>
+  <NavigationMenu.List>
+    <NavigationMenu.Item><NavigationMenu.Trigger {...buttonAttributes} /></NavigationMenu.Item>
+  </NavigationMenu.List>
+</NavigationMenu.Root>
+<Toolbar.Root><Toolbar.Button {...buttonAttributes} /><Toolbar.Input {...inputAttributes} /></Toolbar.Root>
+<Input {...inputAttributes} />
+<Fieldset.Root {...fieldsetAttributes} />
 
 <Collapsible.Root bind:open data-testid="typed" class={["a", open && "b", { c: open }]}>
   <Collapsible.Trigger

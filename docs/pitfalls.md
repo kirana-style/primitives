@@ -541,6 +541,19 @@ note. Three places hold them:
   server draws and hydration takes over; one drawn as an element's last child stays
   `innerPart`'s. Held by the conformance run's `select` scenario on `angular+ssr`, whose
   selects write no hidden input.
+- **A part's own prop of an element's name takes what the element takes.** A part that takes
+  `disabled` itself (a button, a trigger, a tab, an input, a fieldset) shadows the element's
+  attribute, and a wrapper that spreads its element's props onto it failed to type-check where
+  the framework types the attribute wider than `boolean`: Solid 2 as `boolean | ""` (the
+  attribute present), Vue as `boolean | "true" | "false"`, Svelte with `null`. Each such prop is
+  typed as its element's, and read as the element reads it: Solid's `""` is `true`
+  (`booleanAttribute` in its `runtime.tsx`), Vue's text is present as Vue writes it on the
+  element (`BOOLEAN_ATTRIBUTE` and `booleanAttribute` in its `runtime.ts`, so `"false"` warns
+  no more), Svelte's `null` is absent. React's and Angular's (through `booleanAttribute`) and
+  the custom elements' (an attribute present or absent) already were. Held by
+  `packages/solid/test/types.tsx` ("attributes") and `packages/solid/src/server.test.ts`,
+  `packages/vue/src/server.test.ts` ("a part's own `disabled`"), and the spreads in
+  `fixtures/vue/src/Typed.vue` and `fixtures/svelte/src/Types.svelte`.
 - **Angular's template is told a part's state too.** React's `render` and Vue's slot are given
   a part's state, while an Angular directive wrote `data-*` attributes and gave its template
   nothing to draw by: an indicator could not show an open eye or a tick. A part a template

@@ -20,7 +20,7 @@
   const made = controller(within(createToggle, around), () => ({
     pressed,
     defaultPressed,
-    disabled,
+    disabled: disabled ?? undefined,
     value,
     onPressedChange: change,
   }))

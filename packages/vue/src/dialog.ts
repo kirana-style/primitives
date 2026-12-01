@@ -11,6 +11,8 @@ import type { PropType } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import {
+  BOOLEAN_ATTRIBUTE,
+  booleanAttribute,
   context,
   controller,
   optional,
@@ -100,7 +102,7 @@ const AlertRoot = defineComponent({
 
 export interface TriggerProps extends PartComponentProps {
   /** It cannot be pressed: the button is disabled, and says so (`data-disabled`). */
-  disabled?: boolean | undefined
+  disabled?: boolean | "true" | "false" | undefined
 }
 export type BackdropProps = PartComponentProps
 export type ViewportProps = PartComponentProps
@@ -114,9 +116,9 @@ function button<Name extends "trigger" | "close">(name: string, which: Name) {
   return defineComponent({
     name,
     inheritAttrs: false,
-    props: { disabled: Boolean },
+    props: { disabled: BOOLEAN_ATTRIBUTE },
     setup(props, { attrs, slots }) {
-      const options = toSignal(() => ({ disabled: props.disabled }))
+      const options = toSignal(() => ({ disabled: booleanAttribute(props.disabled) }))
       const made = scope.use()
       const part = (which === "trigger" ? made.triggerPart : made.closePart)(() => options.get())
       const Element = partComponent(`${name}Element`, "button", () => part)

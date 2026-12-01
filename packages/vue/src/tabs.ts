@@ -11,7 +11,16 @@ import { defineComponent, h, onBeforeUnmount, onMounted, useId, watchEffect } fr
 import type { PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  BOOLEAN_ATTRIBUTE,
+  booleanAttribute,
+  context,
+  controller,
+  fromSignal,
+  optional,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   Changes,
   PartComponent,
@@ -89,7 +98,9 @@ const List = defineComponent({
   },
 }) as unknown as PartComponent<"div", State["list"], ListProps>
 
-export interface TabProps extends TabOptions, PartComponentProps {
+export interface TabProps extends Omit<TabOptions, "disabled">, PartComponentProps {
+  /** Disables this tab: it cannot be chosen. */
+  disabled?: boolean | "true" | "false" | undefined
   /** What the tabs' value is while this tab is the active one. */
   value: unknown
 }
@@ -97,9 +108,9 @@ export interface TabProps extends TabOptions, PartComponentProps {
 const Tab = defineComponent({
   name: "TabsTab",
   inheritAttrs: false,
-  props: { value: { type: ANY, required: true }, disabled: optional(Boolean) },
+  props: { value: { type: ANY, required: true }, disabled: optional(BOOLEAN_ATTRIBUTE) },
   setup(props, { attrs, slots }) {
-    const options = toSignal(() => ({ disabled: props.disabled }))
+    const options = toSignal(() => ({ disabled: booleanAttribute(props.disabled) }))
     // A tab is its value for as long as it is in the page.
     const part = scope.use().tab(props.value, () => defined(options.get()))
     const Element = partComponent("TabsTabElement", "button", () => part)

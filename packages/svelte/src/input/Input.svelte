@@ -18,7 +18,7 @@
     ...rest
   }: InputProps<As> = $props()
   const made = controller(within(createInput, { field: useFieldAround() }), () => ({
-    disabled,
+    disabled: disabled ?? undefined,
     onValueChange(next: string, by: ChangeDetails) {
       onValueChange?.(next, by)
       value = next

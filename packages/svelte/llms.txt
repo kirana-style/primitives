@@ -605,7 +605,7 @@ Each part, and its own props:
 
 - `<AlertDialog.Root>` draws no element. A dialog that asks for an answer: a press outside it does not close it. It draws nothing. Its props are above.
 - `<AlertDialog.Trigger>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | null`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<AlertDialog.Portal>` draws no element. Draws nothing itself: its content at the end of `<body>`, or where a `<PortalProvider>` says.
 - `<AlertDialog.Backdrop>` draws a `<div>`.
 - `<AlertDialog.Viewport>` draws a `<div>`.
@@ -613,7 +613,7 @@ Each part, and its own props:
 - `<AlertDialog.Title>` draws a `<h2>`. The heading that names the dialog.
 - `<AlertDialog.Description>` draws a `<p>`. The text that describes the dialog.
 - `<AlertDialog.Close>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | null`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 
 Attributes and CSS variables, by part:
 
@@ -866,9 +866,9 @@ import { Button } from "@kirana-ui/svelte/button"
 
 Props:
 
-- `disabled?: boolean`: Disabled: a press does nothing.
 - `focusableWhenDisabled?: boolean`: Keeps a disabled button in the tab order, so what it would do can still be read.
 - `nativeButton?: boolean`: `false` when the element is not a `<button>`: it is given a button's role, a place in the tab order and its keys (Enter, Space). A link that navigates (an `<a>` or `<area>` with an `href`) stays a link: no role is written over its own, it keeps its own place in the tab order and its own Enter, and Space does not press it; disabled, it is still blocked.
+- `disabled?: boolean | null`: Disabled: a press does nothing.
 
 `<Button>` draws a `<button>`. A `<button>`, or with `child` and `nativeButton={false}` another element that acts as one; a link that navigates (`<a href>`) stays a link.
 
@@ -2001,7 +2001,7 @@ Each part, and its own props:
 
 - `<Dialog.Root>` draws no element. It draws nothing: `bind:open` is whether the dialog shows. Its props are above.
 - `<Dialog.Trigger>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | null`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<Dialog.Portal>` draws no element. Draws nothing itself: its content at the end of `<body>`, or where a `<PortalProvider>` says.
 - `<Dialog.Backdrop>` draws a `<div>`.
 - `<Dialog.Viewport>` draws a `<div>`.
@@ -2009,7 +2009,7 @@ Each part, and its own props:
 - `<Dialog.Title>` draws a `<h2>`. The heading that names the dialog.
 - `<Dialog.Description>` draws a `<p>`. The text that describes the dialog.
 - `<Dialog.Close>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | null`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 
 Attributes and CSS variables, by part:
 
@@ -2079,14 +2079,14 @@ Each part, and its own props:
 
 - `<Drawer.Root>` draws no element. A dialog that comes from an edge and is dragged back to it. It draws nothing. Its props are above.
 - `<Drawer.Trigger>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | null`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `<Drawer.Portal>` draws no element. Draws nothing itself: its content at the end of `<body>`, or where a `<PortalProvider>` says.
 - `<Drawer.Backdrop>` draws a `<div>`.
 - `<Drawer.Popup>` draws a `<div>`.
 - `<Drawer.Title>` draws a `<h2>`. The heading that names the dialog.
 - `<Drawer.Description>` draws a `<p>`. The text that describes the dialog.
 - `<Drawer.Close>` draws a `<button>`.
-    - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
+    - `disabled?: boolean | null`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 
 Attributes and CSS variables, by part:
 
@@ -2351,7 +2351,7 @@ Anatomy:
 
 Props of its root:
 
-- `disabled?: boolean`: Disables every field inside.
+- `disabled?: boolean | null`: Disables every field inside.
 
 Each part, and its own props:
 
@@ -2558,8 +2558,8 @@ import { Input } from "@kirana-ui/svelte/input"
 
 Props:
 
-- `disabled?: boolean`: Disabled: nothing can be typed in it.
 - `onValueChange?: (value: string, details: ChangeDetails) => void`: What was typed, as text, each time it changes.
+- `disabled?: boolean | null`: Disabled: nothing can be typed in it.
 - `as?: As`: The element it is: an `<input>` (the default) or a `<textarea>`.
 - `value?: string`: `bind:value`. What is typed: `bind:value`.
 
@@ -2956,7 +2956,7 @@ Each part, and its own props:
 - `<NavigationMenu.Item>` draws a `<li>`. One item of the list: a link, or a trigger with its content. Its `value` tells it from the others; an item that is given none makes its own.
     - `value?: unknown`: What tells this item from the others; an item that is given none makes its own.
 - `<NavigationMenu.Trigger>` draws a `<button>`.
-    - `disabled?: boolean`: The trigger cannot be pressed, and the pointer resting on it shows nothing.
+    - `disabled?: boolean | null`: The trigger cannot be pressed, and the pointer resting on it shows nothing.
 - `<NavigationMenu.Icon>` draws a `<span>`.
 - `<NavigationMenu.Content>` draws a `<div>`. An item's content: drawn in `<NavigationMenu.Viewport>`, while it is shown.
 - `<NavigationMenu.Link>` draws a `<a>`.
@@ -4260,7 +4260,7 @@ Each part, and its own props:
     - `activateOnFocus?: boolean`: Whether moving focus onto a tab with the arrows activates it. Default `false`.
     - `loopFocus?: boolean`: Whether the arrows wrap from the last tab to the first. Default `true`.
 - `<Tabs.Tab>` draws a `<button>`.
-    - `disabled?: boolean`: Disables this tab: it cannot be chosen.
+    - `disabled?: boolean | null`: Disables this tab: it cannot be chosen.
     - `value: unknown`: Required. What tells this tab from the others, and names its panel.
 - `<Tabs.Indicator>` draws a `<span>`.
 - `<Tabs.Panel>` draws a `<div>`.
@@ -4541,8 +4541,8 @@ Props:
 - `pressed?: boolean`: `bind:pressed`. Whether it is pressed, when the caller holds it.
 - `defaultPressed?: boolean`: Read once.
 - `onPressedChange?: (pressed: boolean, details: ChangeDetails) => void`: Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was.
-- `disabled?: boolean`: Disabled: a press does nothing.
 - `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed.
+- `disabled?: boolean | null`: Disabled: a press does nothing.
 
 `<Toggle>` draws a `<button>`. Inside a `<ToggleGroup>`, `value` makes it one of the group's toggles.
 
@@ -4606,12 +4606,12 @@ Each part, and its own props:
 
 - `<Toolbar.Root>` draws a `<div>`. Its props are above.
 - `<Toolbar.Button>` draws a `<button>`.
-    - `disabled?: boolean`: Disables this control.
     - `focusableWhenDisabled?: boolean`: Keeps this control focusable while disabled, as Base UI's: the arrows still reach it and it still says what it is, but a press, a click and the keys (Tab apart) do nothing. Default `true`. With `false`, a disabled control is the element's own `disabled`, and the arrows pass it.
+    - `disabled?: boolean | null`: Disables this control.
 - `<Toolbar.Link>` draws a `<a>`.
 - `<Toolbar.Input>` draws a `<input>`.
-    - `disabled?: boolean`: Disables this control.
     - `focusableWhenDisabled?: boolean`: Keeps this control focusable while disabled, as Base UI's: the arrows still reach it and it still says what it is, but a press, a click and the keys (Tab apart) do nothing. Default `true`. With `false`, a disabled control is the element's own `disabled`, and the arrows pass it.
+    - `disabled?: boolean | null`: Disables this control.
 - `<Toolbar.Group>` draws a `<div>`.
     - `disabled?: boolean`: Disables this control.
 - `<Toolbar.Separator>` draws a `<div>`.

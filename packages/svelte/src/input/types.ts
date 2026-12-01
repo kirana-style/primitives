@@ -9,7 +9,9 @@ import type { PartAttributes, StateFor } from "../types.ts"
 export type InputProps<As extends "input" | "textarea" = "input"> = PartAttributes<
   As,
   StateFor<"input", "input">,
-  Props & {
+  Omit<Props, "disabled"> & {
+    /** Disabled: nothing can be typed in it. */
+    disabled?: boolean | null | undefined
     /** The element it is: an `<input>` (the default) or a `<textarea>`. */
     as?: As | undefined
     /** What is typed: `bind:value`. */

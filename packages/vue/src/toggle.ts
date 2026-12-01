@@ -5,11 +5,20 @@ import type { ToggleProps as CoreProps } from "@kirana-ui/core/toggle"
 import { defineComponent, h, inject } from "vue"
 import type { PropType } from "vue"
 
-import { controller, optional, partComponent } from "./runtime.ts"
+import {
+  BOOLEAN_ATTRIBUTE,
+  booleanAttribute,
+  controller,
+  optional,
+  partComponent,
+} from "./runtime.ts"
 import type { Changes, PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
 import { TOGGLE_GROUP, TOOLBAR } from "./toolbar-context.ts"
 
-export type ToggleProps = Omit<CoreProps, "onPressedChange"> & PartComponentProps
+export type ToggleProps = Omit<CoreProps, "onPressedChange" | "disabled"> & {
+  /** Disabled: a press does nothing. */
+  disabled?: boolean | "true" | "false" | undefined
+} & PartComponentProps
 
 export type ToggleEmits = Changes<"pressed", boolean>
 
@@ -23,7 +32,7 @@ export const Toggle = defineComponent({
   props: {
     pressed: optional(Boolean),
     defaultPressed: Boolean,
-    disabled: Boolean,
+    disabled: BOOLEAN_ATTRIBUTE,
     value: { type: null as unknown as PropType<unknown>, default: undefined as unknown },
   },
   emits: ["update:pressed", "pressedChange"],
@@ -33,7 +42,7 @@ export const Toggle = defineComponent({
     const made = controller(within(createToggle, { group, toolbar }), () => ({
       pressed: props.pressed,
       defaultPressed: props.defaultPressed,
-      disabled: props.disabled,
+      disabled: booleanAttribute(props.disabled),
       value: props.value,
       onPressedChange(pressed: boolean, details: ChangeDetails) {
         emit("pressedChange", pressed, details)

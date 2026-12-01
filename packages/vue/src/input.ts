@@ -4,13 +4,14 @@ import { createInput } from "@kirana-ui/core/input"
 import { defineComponent, h } from "vue"
 
 import { useFieldAround } from "./field-context.ts"
-import { controller, partComponent } from "./runtime.ts"
+import { BOOLEAN_ATTRIBUTE, booleanAttribute, controller, partComponent } from "./runtime.ts"
 import type { PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
 
 export interface InputProps extends PartComponentProps {
   /** The text: `v-model`. */
   modelValue?: string | undefined
-  disabled?: boolean | undefined
+  /** Disabled: nothing can be typed in it. */
+  disabled?: boolean | "true" | "false" | undefined
 }
 
 export type InputEmits = {
@@ -25,11 +26,11 @@ export type InputEmits = {
 export const Input = defineComponent({
   name: "Input",
   inheritAttrs: false,
-  props: { modelValue: String, disabled: Boolean },
+  props: { modelValue: String, disabled: BOOLEAN_ATTRIBUTE },
   emits: ["update:modelValue", "valueChange"],
   setup(props, { attrs, slots, emit }) {
     const made = controller(within(createInput, { field: useFieldAround() }), () => ({
-      disabled: props.disabled,
+      disabled: booleanAttribute(props.disabled),
       onValueChange(value: string, details: ChangeDetails) {
         emit("valueChange", value, details)
         emit("update:modelValue", value)

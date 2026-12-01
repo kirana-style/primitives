@@ -3,7 +3,7 @@ import type { Fieldset as Controller, FieldsetProps } from "@kirana-ui/core/fiel
 import { defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey } from "vue"
 
-import { controller, partComponent } from "./runtime.ts"
+import { BOOLEAN_ATTRIBUTE, booleanAttribute, controller, partComponent } from "./runtime.ts"
 import type { PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
 
 type State = StatesOf<"fieldset">
@@ -21,19 +21,24 @@ function use(): Controller {
 
 const RootElement = partComponent("FieldsetRootElement", "fieldset", () => use().root)
 
-export type RootProps = Omit<FieldsetProps, "id"> & {
+export type RootProps = Omit<FieldsetProps, "id" | "disabled"> & {
   id?: string | undefined
+  /** Disables every field inside. */
+  disabled?: boolean | "true" | "false" | undefined
 } & PartComponentProps
 
 const Root = defineComponent({
   name: "FieldsetRoot",
   inheritAttrs: false,
-  props: { disabled: Boolean, id: String },
+  props: { disabled: BOOLEAN_ATTRIBUTE, id: String },
   setup(props, { attrs, slots }) {
     const generated = useId()
     provide(
       KEY,
-      controller(createFieldset, () => ({ id: props.id ?? generated, disabled: props.disabled }))
+      controller(createFieldset, () => ({
+        id: props.id ?? generated,
+        disabled: booleanAttribute(props.disabled),
+      }))
     )
     return () => h(RootElement, attrs, slots)
   },

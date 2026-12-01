@@ -85,7 +85,7 @@ export type ItemProps = PartComponentProps<
   "div",
   StateOf<Parts["item"]>,
   {
-    /** What names this message for `scrollToItem`: its id. */
+    /** What names this message for `scrollToItem`: its id, which may come after the message is drawn. */
     value?: string
     /**
      * Whether this item begins a turn: added at the end, it is brought to the top of the view
@@ -98,7 +98,7 @@ export type ButtonProps = PartComponentProps<
   "button",
   StateOf<Parts["button"]>,
   {
-    /** The end it goes to: the newest message (the default) or the first (`top`). */
+    /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
     direction?: MessageScrollerDirection
   }
 >
@@ -108,16 +108,15 @@ const Content = (props: ContentProps) => <Part of={useScroller().content} tag="d
 
 function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["value", "anchor"])
-  const options = toSignal(() => ({ anchor: local.anchor }))
-  // An item is its value for as long as it is in the page.
-  const part = useScroller().item(local.value, () => options.get())
+  const options = toSignal(() => ({ value: local.value, anchor: local.anchor }))
+  const part = useScroller().item(() => options.get())
   return <Part of={part} tag="div" {...rest} />
 }
 
 function Button(props: ButtonProps): JSX.Element {
   const [local, rest] = split(props, ["direction"])
-  // A button goes its way for as long as it is in the page.
-  const part = useScroller().buttonTo(local.direction ?? "bottom")
+  const options = toSignal(() => ({ direction: local.direction }))
+  const part = useScroller().buttonPart(() => options.get())
   return <Part of={part} tag="button" {...rest} />
 }
 

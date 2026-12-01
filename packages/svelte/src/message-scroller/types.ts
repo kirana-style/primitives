@@ -19,7 +19,7 @@ export type ItemProps = PartAttributes<
   "div",
   StateFor<"messageScroller", "item">,
   {
-    /** What names this message for `scrollToItem`: its id. */
+    /** What names this message for `scrollToItem`: its id, which may come after the message is drawn. */
     value?: string | undefined
     /**
      * Whether this item begins a turn: added at the end, it is brought to the top of the view
@@ -33,7 +33,7 @@ export type ButtonProps = PartAttributes<
   "button",
   StateFor<"messageScroller", "button">,
   {
-    /** The end it goes to: the newest message (the default) or the first (`top`). */
+    /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
     direction?: MessageScrollerDirection | undefined
   }
 >

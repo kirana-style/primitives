@@ -3846,6 +3846,13 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("ms1-button").click()
     await until(top, 220, "and the newest by the other")
     await until(where, "bottom", "which is the end")
+    // A button its page switches goes the other way from then on.
+    await id("ms1-turn").click()
+    await until(() => attribute("ms1-first", "data-direction"), "bottom", "a button switched")
+    expect((await attribute("ms1-first", "inert")) === "", "goes to the end it is at, so rests")
+    await id("ms1-turn").click()
+    await until(() => attribute("ms1-first", "data-direction"), "top", "and switched back")
+    expect((await attribute("ms1-first", "inert")) === null, "goes to the first again")
 
     // A saved conversation opens at its last turn, with what came before it peeking above.
     const opened = () => id("ms2-view").evaluate((element) => Math.round(element.scrollTop))

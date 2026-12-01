@@ -2913,10 +2913,10 @@ Each part, and its own props:
 - `<MessageScroller.Viewport>` draws a `<div>`.
 - `<MessageScroller.Content>` draws a `<div>`. The messages: what grows as one is written.
 - `<MessageScroller.Item>` draws a `<div>`. A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn.
-    - `value?: string`: What names this message for `scrollToItem`: its id.
+    - `value?: string`: What names this message for `scrollToItem`: its id, which may come after the message is drawn.
     - `anchor?: boolean`: Whether this item begins a turn: added at the end, it is brought to the top of the view and held there while the reply is written under it.
 - `<MessageScroller.Button>` draws a `<button>`.
-    - `direction?: MessageScrollerDirection`: The end it goes to: the newest message (the default) or the first (`top`).
+    - `direction?: MessageScrollerDirection`: The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it.
 
 Each message is an item, named by its `value` (its id). An item marked `anchor` begins a turn (the reader's question, a "joined" marker): added at the end, it is brought to the top of the view with `peek` pixels of the item before it above, and held there while the reply is written under it; once the reply fills the view it is followed as the newest, unless `follow` is off. Items put above (the history loaded) leave the reader's item where it was (`keepPlace`). To move it from outside, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: MessageScrollerActions | null } = { current: null }`, given as `actionsRef={actions}`, then `actions.current?.scrollToItem(id)`, `scrollToTop()`, `scrollToBottom()` (`MessageScrollerActions`, under "Types"). Where it is (`atTop`, `atBottom`, `hasOverflowY`) is the root's `child` state and its `onAtTopChange` and `onAtBottomChange`.
 

@@ -2386,7 +2386,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/message-scroller"
 ```
 
-`<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and `button`s that go to the newest message (`kui-direction="top"`: to the first). It stays at the bottom as content comes, unless the reader has scrolled away. Each message may be an `item` (`kui-value`, its id; `kui-anchor` on one that begins a turn, brought to the top when it is added). `initial` (`last-anchor` among its values), `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`, given `scrollToItem(value)`, `scrollToTop()` and `scrollToBottom()` (its `controller` has them too); it tells `at-bottom-change` and `at-top-change`.
+`<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and `button`s that go to the newest message (`kui-direction="top"`: to the first; a page may switch it). It stays at the bottom as content comes, unless the reader has scrolled away. Each message may be an `item` (`kui-value`, its id, which may come after the item is drawn; `kui-anchor` on one that begins a turn, brought to the top when it is added). `initial` (`last-anchor` among its values), `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`, given `scrollToItem(value)`, `scrollToTop()` and `scrollToBottom()` (its `controller` has them too); it tells `at-bottom-change` and `at-top-change`.
 
 Attributes of the element (each also a property, in camel case):
 

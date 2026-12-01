@@ -5,10 +5,8 @@
   import type { ItemProps } from "./types.ts"
 
   let { value, anchor, ...props }: ItemProps = $props()
-  const options = toSignal(() => ({ anchor }))
-  // An item is its value for as long as it is in the page.
-  // svelte-ignore state_referenced_locally
-  const part = useScroller().item(value, () => options.get())
+  const options = toSignal(() => ({ value, anchor }))
+  const part = useScroller().item(() => options.get())
 </script>
 
 <Part of={part} tag="div" {...props} />

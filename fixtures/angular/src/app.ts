@@ -2299,7 +2299,7 @@ const TOUR: PageStep[] = [
             </div>
           </div>
           <div class="chat-bar">
-            <button kpMessageScrollerButton [direction]="'top'" data-testid="ms1-first">
+            <button kpMessageScrollerButton [direction]="firstWay()" data-testid="ms1-first">
               First
             </button>
             <button kpMessageScrollerButton data-testid="ms1-button">Newest</button>
@@ -2334,6 +2334,13 @@ const TOUR: PageStep[] = [
             (click)="chatLines.set(grow('older', chatLines()))"
           >
             Load older
+          </button>
+          <button
+            type="button"
+            data-testid="ms1-turn"
+            (click)="firstWay.set(firstWay() === 'top' ? 'bottom' : 'top')"
+          >
+            Turn the first button
           </button>
         </div>
         <div
@@ -4143,6 +4150,8 @@ export class App {
   protected readonly rests = signal("0.5")
   // A conversation's rows: a message, a question that begins a turn (an anchor), its answer,
   // and the history loaded above. `grow` is what each button of the fixture adds.
+  // The way the first button goes, switched by the page: the button follows it.
+  protected readonly firstWay = signal<"top" | "bottom">("top")
   protected readonly chatLines = signal<Line[]>(
     Array.from({ length: 8 }, (_each, at) => ({ id: `m${at + 1}`, text: `Message ${at + 1}` }))
   )

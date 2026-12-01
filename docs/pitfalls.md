@@ -33,6 +33,16 @@ note. Three places hold them:
   after the state is set. A test waits a task; it never asserts in the same tick.
 - **Defaults are read once.** A default that follows live state reopens a panel the person
   closed.
+- **What is not a default follows its prop.** A message scroller's item took its `value` and a
+  button its `direction` as plain arguments when the part was made: React made the part again
+  when they changed, and Vue, Svelte, Solid, Angular and the custom elements kept the first,
+  so a message whose id came after it was drawn was never found by `scrollToItem`, and a
+  button switched to the other end still went to the first. The core reads them from the
+  part's options each time (`item(options)`, `buttonPart(options)`), as every other part
+  reads its own, and each adapter hands it a signal of its props. Held by
+  `tests/core/message-scroller.test.ts` ("goes to an item by the value it has now", "goes
+  the way its caller says now") and `tests/core/web.test.ts` ("a message scroller: an item's
+  value and a button's direction follow their attributes").
 - **State is never taken from an ancestor of the same kind.** A tab set inside another's panel
   has its own value. The conformance page nests one for this.
 

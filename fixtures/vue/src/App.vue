@@ -279,6 +279,8 @@ const chosenDays = ref("none")
 const shownMonth = ref("2026-03-01")
 const rests = ref("0.5")
 const chat = ref(CHAT)
+// The way the first button goes, switched by the page: the button follows it.
+const firstWay = ref<"top" | "bottom">("top")
 const ends = ref({ atTop: false, atBottom: true })
 // The conversation's actions, written once it is in the page: read when a button is pressed.
 const chatActions: { current: MessageScrollerActions | null } = { current: null }
@@ -1708,7 +1710,7 @@ function press(event: PartEvent<MouseEvent>) {
           </MessageScroller.Content>
         </MessageScroller.Viewport>
         <div class="chat-bar">
-          <MessageScroller.Button direction="top" data-testid="ms1-first"
+          <MessageScroller.Button :direction="firstWay" data-testid="ms1-first"
             >First</MessageScroller.Button
           >
           <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
@@ -1729,6 +1731,13 @@ function press(event: PartEvent<MouseEvent>) {
         <button type="button" data-testid="ms1-ask" @click="chat = grow('ask')(chat)">Ask</button>
         <button type="button" data-testid="ms1-older" @click="chat = grow('older')(chat)">
           Load older
+        </button>
+        <button
+          type="button"
+          data-testid="ms1-turn"
+          @click="firstWay = firstWay === 'top' ? 'bottom' : 'top'"
+        >
+          Turn the first button
         </button>
       </div>
       <MessageScroller.Root

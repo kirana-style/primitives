@@ -151,7 +151,7 @@ function turns(
       onTestFinished(
         bind(
           element,
-          made.item(value, () => ({ anchor }))
+          made.item(() => ({ value, anchor }))
         )
       )
     if (!later) bindIt()
@@ -163,8 +163,18 @@ function turns(
   onTestFinished(bind(view, made.viewport))
   if (late) for (const bound of rows) bound.bind()
   onTestFinished(bind(find(root, "root"), made.root))
-  onTestFinished(bind(find(root, "up"), made.buttonTo("top")))
-  onTestFinished(bind(find(root, "down"), made.buttonTo("bottom")))
+  onTestFinished(
+    bind(
+      find(root, "up"),
+      made.buttonPart(() => ({ direction: "top" }))
+    )
+  )
+  onTestFinished(
+    bind(
+      find(root, "down"),
+      made.buttonPart(() => ({ direction: "bottom" }))
+    )
+  )
   const top = () => Math.round(view.scrollTop)
   const at = (element: HTMLElement) =>
     Math.round(element.getBoundingClientRect().top - view.getBoundingClientRect().top)
@@ -338,6 +348,25 @@ describe("scrolled from outside", () => {
     expect(find(root, "root").hasAttribute("data-at-top")).toBe(false)
   })
 
+  it("goes to an item by the value it has now, given after it was drawn", async () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const { content, made, top, settle } = turns({ initial: "top", actionsRef })
+    // A message drawn before its id is known: the id arrives with the reply that saves it.
+    const value = signal<string | undefined>(undefined)
+    const late = content.children[4] as HTMLElement
+    onTestFinished(
+      bind(
+        late,
+        made.item(() => ({ value: value.get() }))
+      )
+    )
+    await settle()
+    expect(actionsRef.current!.scrollToItem("saved")).toBe(false)
+    value.set("saved")
+    expect(actionsRef.current!.scrollToItem("saved")).toBe(true)
+    await expect.poll(top).toBe(80)
+  })
+
   it("hands its actions to an object given after it began", () => {
     const actionsRef: { current: MessageScrollerActions | null } = { current: null }
     const props = signal<MessageScrollerProps>({ id: "late" })
@@ -390,5 +419,26 @@ describe("a button each way", () => {
     await userEvent.click(down)
     await expect.poll(top).toBe(100)
     await expect.poll(() => down.hasAttribute("inert")).toBe(true)
+  })
+
+  it("goes the way its caller says now, switched after it was drawn", async () => {
+    const { root, made, top, settle } = turns()
+    await settle()
+    const button = document.createElement("button")
+    root.append(button)
+    const direction = signal<"top" | "bottom">("bottom")
+    onTestFinished(
+      bind(
+        button,
+        made.buttonPart(() => ({ direction: direction.get() }))
+      )
+    )
+    expect(button.getAttribute("data-direction")).toBe("bottom")
+    expect(button.hasAttribute("inert")).toBe(true)
+    direction.set("top")
+    expect(button.getAttribute("data-direction")).toBe("top")
+    expect(button.hasAttribute("inert")).toBe(false)
+    await userEvent.click(button)
+    await expect.poll(top).toBe(0)
   })
 })

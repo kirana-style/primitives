@@ -72,14 +72,25 @@ export interface MessageScrollerActions {
   scrollToBottom(): void
 }
 
-/** What an item of a message scroller is. */
+/**
+ * What an item of a message scroller is. Read each time it is needed, so an item follows what
+ * its caller says now: a message whose id arrives after it is drawn.
+ */
 export interface MessageScrollerItemOptions {
+  /** What names this item for `scrollToItem`: its id, which may come after the item is drawn. */
+  value?: string | undefined
   /**
    * Whether this item begins a turn (the reader's message, a "joined" marker): added at the end,
    * it is brought to the top of the view, less `scrollMargin` and `peek`, and held there while
    * what follows it is written below.
    */
   anchor?: boolean | undefined
+}
+
+/** What a button of a message scroller does, read as it is drawn: a caller may switch it. */
+export interface MessageScrollerButtonOptions {
+  /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
+  direction?: MessageScrollerDirection | undefined
 }
 
 export interface MessageScroller {
@@ -105,20 +116,22 @@ export interface MessageScroller {
   /** The messages: what grows. */
   readonly content: Part
   /**
-   * A message, or any row of the conversation, as a direct child of the content. `value` names
-   * it for `scrollToItem`; an item that is an anchor begins a turn.
+   * A message, or any row of the conversation, as a direct child of the content. Its `value`
+   * names it for `scrollToItem`; an item that is an anchor begins a turn.
    */
-  item(value?: string, options?: () => MessageScrollerItemOptions): Part
+  item(options?: () => MessageScrollerItemOptions): Part
   /** A button that goes to the newest message; it is inert while that is in view. */
   readonly button: Part
-  /** A button that goes one way, to the first message or the newest; inert while that is in view. */
-  buttonTo(direction: MessageScrollerDirection): Part
+  /**
+   * A button that goes one way, to the first message or the newest, as its `direction` says
+   * now; inert while that end is in view.
+   */
+  buttonPart(options?: () => MessageScrollerButtonOptions): Part
 }
 
 const NOTHING = () => {}
 
 interface Row {
-  value: string | undefined
   options: () => MessageScrollerItemOptions
 }
 
@@ -386,7 +399,7 @@ export function createMessageScroller(
     if (!view) return false
     let target: HTMLElement | undefined
     for (const [element, row] of rows)
-      if (row.value === value && element.isConnected) target = element
+      if (row.options().value === value && element.isConnected) target = element
     if (!target) return false
     dropRoom()
     anchored = undefined
@@ -402,13 +415,11 @@ export function createMessageScroller(
     scrollToBottom: () => scrollToBottom(details("imperative-action")),
   }
 
-  const buttons = new Map<MessageScrollerDirection, Part>()
-  function buttonTo(direction: MessageScrollerDirection): Part {
-    const made = buttons.get(direction)
-    if (made) return made
-    const up = direction === "top"
-    const part: Part = {
+  function buttonPart(options: () => MessageScrollerButtonOptions = () => ({})): Part {
+    return {
       props: computed(() => {
+        const direction = options().direction ?? "bottom"
+        const up = direction === "top"
         const there = up ? atTop.get() : atBottom.get()
         return {
           type: "button",
@@ -427,8 +438,6 @@ export function createMessageScroller(
       }),
       attach: () => NOTHING,
     }
-    buttons.set(direction, part)
-    return part
   }
 
   const ends = () => ({
@@ -528,11 +537,11 @@ export function createMessageScroller(
         }
       },
     },
-    item(value, options = () => ({})) {
+    item(options = () => ({})) {
       return {
         props: computed(() => ({})),
         attach(element) {
-          rows.set(element, { value, options })
+          rows.set(element, { options })
           soon()
           return () => {
             rows.delete(element)
@@ -540,7 +549,7 @@ export function createMessageScroller(
         },
       }
     },
-    button: buttonTo("bottom"),
-    buttonTo,
+    button: buttonPart(),
+    buttonPart,
   }
 }

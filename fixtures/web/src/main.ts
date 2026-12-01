@@ -339,6 +339,14 @@ find("ms1-ask").addEventListener("click", () => {
   const at = ++counts.q!
   find("ms1-content").append(line(`q${at}`, `Question ${at}`, true), line(`a${at}`, `Answer ${at}`))
 })
+// The way the first button goes, switched by the page: the button follows its attribute.
+find("ms1-turn").addEventListener("click", () => {
+  const first = find("ms1-first")
+  first.setAttribute(
+    "kui-direction",
+    first.getAttribute("kui-direction") === "top" ? "bottom" : "top"
+  )
+})
 find("ms1-older").addEventListener("click", () => {
   const at = counts.e!
   counts.e = at + 3

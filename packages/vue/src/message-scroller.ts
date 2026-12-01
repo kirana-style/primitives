@@ -87,7 +87,7 @@ const Content = partComponent<"div", State["content"]>(
 )
 
 export interface ItemProps extends PartComponentProps {
-  /** What names this message for `scrollToItem`: its id. */
+  /** What names this message for `scrollToItem`: its id, which may come after the message is drawn. */
   value?: string | undefined
   /**
    * Whether this item begins a turn: added at the end, it is brought to the top of the view and
@@ -101,16 +101,15 @@ const Item = defineComponent({
   inheritAttrs: false,
   props: { value: String, anchor: optional(Boolean) },
   setup(props, { attrs, slots }) {
-    const options = toSignal(() => ({ anchor: props.anchor }))
-    // An item is its value for as long as it is in the page.
-    const part = scope.use().item(props.value, () => options.get())
+    const options = toSignal(() => ({ value: props.value, anchor: props.anchor }))
+    const part = scope.use().item(() => options.get())
     const Element = partComponent("MessageScrollerItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },
 }) as unknown as PartComponent<"div", State["item"], ItemProps>
 
 export interface ButtonProps extends PartComponentProps {
-  /** The end it goes to: the newest message (the default) or the first (`top`). */
+  /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
   direction?: MessageScrollerDirection | undefined
 }
 
@@ -119,7 +118,8 @@ const Button = defineComponent({
   inheritAttrs: false,
   props: { direction: String as PropType<MessageScrollerDirection> },
   setup(props, { attrs, slots }) {
-    const part = scope.use().buttonTo(props.direction ?? "bottom")
+    const options = toSignal(() => ({ direction: props.direction }))
+    const part = scope.use().buttonPart(() => options.get())
     const Element = partComponent("MessageScrollerButtonElement", "button", () => part)
     return () => h(Element, attrs, slots)
   },

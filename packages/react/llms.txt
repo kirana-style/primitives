@@ -57,6 +57,15 @@ The named types the props below mention, each with the entry of this package it 
     - `narrow: string`: Its name as a column's heading (`"M"`, `"Mo"`), and in full (`"Monday"`).
     - `short: string`
     - `long: string`
+- `CarouselActions` (`@kirana-ui/react`): What a caller does to a carousel from outside its parts: on the root's `actionsRef`, and on the controller itself. Each change reaches the same callbacks, with `details.reason` `"imperative-action"`.
+    - `goTo(index: number): void`: Goes to a slide, from 0, as a slide's button does.
+    - `goToNext(): void`: Goes on a slide, as `Next` does: from the end of the run, round to the first with `loop`.
+    - `goToPrevious(): void`: Goes back a slide, as `Previous` does.
+    - `play(): void`: Starts it playing, with `autoplay`: for a caller who does not hold `playing` (one who does changes it), as `onPlayingChange` hears.
+    - `stop(): void`: Stops it playing, as `play` starts it.
+- `CarouselAutoplay` (`@kirana-ui/react`): How a carousel plays by itself, when more than a delay is said.
+    - `delay?: number`: How long each slide stays before the next, in milliseconds. Default `4000`.
+    - `stopOnInteraction?: boolean`: Whether a move of the person's own (a drag, a scroll, a key, Previous, Next or a slide's button) stops it: `playing` then becomes `false`. Default `false`: it goes on from the slide moved to.
 - `ChangeDetails` (`@kirana-ui/react`): What a change callback is given beside the value: why it changed, what made it, and a way to refuse it.
     - `reason: string`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …
     - `event: Event | undefined`: The DOM event behind it, when there is one.
@@ -242,6 +251,7 @@ What the entries export beside the components, their parts' props types and the 
 - `AnchorOption`, from `@kirana-ui/react`: A positioner's own anchor: an element, a place in the viewport (`getBoundingClientRect`), or a function that gives one, asked each time the popup is placed. `null`, `undefined` or a function that gives neither: the popup's own anchor, its trigger.
 - `Bindable`, from `@kirana-ui/react`: A value that is the caller's while they give one and the part's own otherwise, as a signal that is asked to change.
 - `CalendarValue`, from `@kirana-ui/react`: What a calendar holds: a day, a range of days in `mode: "range"`, a list of days in `mode: "multiple"`, or `null` for none.
+- `CarouselState`, from `@kirana-ui/react`: What a carousel tells its caller of itself, beside its part's attributes.
 - `ComboboxShown`, from `@kirana-ui/react`: What a combobox's value part shows: what is chosen, and how it is named.
 - `ComponentDefinition`, from `@kirana-ui/react`: A component in the vocabulary: its parts by name.
 - `DatePickerValue`, from `@kirana-ui/react`: What a date picker holds: a day, or in `mode: "range"` a range; `null` for none.
@@ -500,7 +510,7 @@ Its other types:
 - These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onAtBottomChange`, `onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormSubmit`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPressedChange`, `onResize`, `onSelect`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange`, `onValueCommitted`, `onValueComplete` and `onVisibleChange`). A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
+- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onAtBottomChange`, `onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormSubmit`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onResize`, `onSelect`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange`, `onValueCommitted`, `onValueComplete` and `onVisibleChange`). A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
@@ -1011,10 +1021,16 @@ Props of its root:
 - `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as another slide is about to be at the start of the view: `details.cancel()` keeps the index as it was.
 - `orientation?: Orientation`: Whether the slides go across (the default) or down.
 - `loop?: boolean`: Whether going on from the last slide comes round to the first.
+- `autoplay?: boolean | number | CarouselAutoplay`: Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer is over the carousel, while focus is inside it, while the page is hidden, and always under `prefers-reduced-motion: reduce`; it takes up the time it had left when that ends. Each slide reached, however, has the whole delay. Without `loop` it stops at the last slide (`playing` becomes `false`); with it, it comes round to the first.
+- `playing?: boolean`: Whether it plays, with `autoplay`: the caller stops and restarts it by changing it.
+- `defaultPlaying?: boolean`: Whether it plays to begin with, when the caller does not hold `playing`. Default `true`. Read once.
+- `onPlayingChange?: (playing: boolean, details: ChangeDetails) => void`: Heard as it stops or starts playing: at its last slide (`details.reason` `"end"`), or at a move of the person's own with `stopOnInteraction`. `details.cancel()` keeps it as it was.
+- `actionsRef?: { current: CarouselActions | null }`: Where the carousel puts its actions for a caller outside its parts (`CarouselActions`): `current` holds them while the carousel is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
+- `allowMouseDrag?: boolean`: Whether a mouse drags the slides: pressed on the view and moved, the view follows the pointer, and let go it comes to rest on the slide nearest (one on when it was thrown). A click at the end of a drag is no press, and no text is selected. Default `true`. A finger, a pen, a wheel and the keys scroll it as the browser does, whatever this says.
 
 Each part, and its own props:
 
-- `<Carousel.Root>` draws a `<div>`. Its props are above.
+- `<Carousel.Root>` draws a `<div>`. The root's props. A `render` function is given its state with the carousel's own beside its attributes: `index`, `count`, `atStart`, `atEnd` and `playing` (`CarouselState`), so a caller draws "2 of 5" or buttons of its own from them. Its actions (`goTo`, `goToNext`, `goToPrevious`, `play`, `stop`) are a caller's through `actionsRef`: `const actions = useRef<CarouselActions | null>(null)`, then `actions.current?.goTo(2)`. Its props are above.
 - `<Carousel.Viewport>` draws a `<div>`.
 - `<Carousel.Item>` draws a `<div>`.
     - `index?: number`: Its place among the slides, from 0. Left out, its place in the page, once it is there: give it on a page a server draws, which cannot count them.
@@ -1023,12 +1039,16 @@ Each part, and its own props:
 - `<Carousel.Indicator>` draws a `<button>`.
     - `index: number`: Required. The slide it goes to, from 0.
 
+To move it from outside its parts, hold the root's actions: `const actions = useRef<CarouselActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's state, given where every part gives its state (`CarouselState`).
+
 Attributes and CSS variables, by part:
 
 - root: The carousel: a region, named by the caller.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
-- viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`).
+    - `data-playing`: Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it.
+- viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
+    - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
 - item: One slide.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.

@@ -1,12 +1,18 @@
-import type { CarouselProps } from "@kirana-ui/core/carousel"
+import type { CarouselProps, CarouselState } from "@kirana-ui/core/carousel"
 
 import type { Controlled, PartAttributes, StateFor } from "../types.ts"
 
-export type RootProps = PartAttributes<
-  "div",
-  StateFor<"carousel", "root">,
-  Controlled<CarouselProps>
->
+/** What the root's `child` snippet is told: its attributes' state and the carousel's own. */
+export type RootState = Omit<StateFor<"carousel", "root">, keyof CarouselState> & CarouselState
+
+/**
+ * The root's props: `bind:index` and `bind:playing`. Its `child` snippet is given its state
+ * with the carousel's own beside its attributes (`state.index`, `state.count`, `state.atStart`,
+ * `state.atEnd`, `state.playing`), so a caller draws "2 of 5" or buttons of its own from them.
+ * Its actions are a caller's through `actionsRef`: `const actions = { current: null }`, then
+ * `actions.current?.goTo(2)`.
+ */
+export type RootProps = PartAttributes<"div", RootState, Controlled<CarouselProps>>
 
 export type ViewportProps = PartAttributes<"div", StateFor<"carousel", "viewport">>
 

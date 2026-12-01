@@ -7,17 +7,25 @@ const ORIENTATION = valued(
   "Whether the slides go across or down."
 )
 const CURRENT = state("data-current", "Present on the slide the view is at, and on its button.")
+const PLAYING = state(
+  "data-playing",
+  "Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it."
+)
+const DRAGGING = state(
+  "data-dragging",
+  "Present while a mouse drags the slides: the design's `cursor: grabbing`, say."
+)
 
 export const carouselVocabulary = defineComponent({
   root: {
     description: "The carousel: a region, named by the caller.",
-    states: { orientation: ORIENTATION },
+    states: { orientation: ORIENTATION, playing: PLAYING },
   },
   viewport: {
     inside: "root",
     description:
-      "What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`).",
-    states: { orientation: ORIENTATION },
+      "What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.",
+    states: { orientation: ORIENTATION, dragging: DRAGGING },
   },
   item: {
     inside: "viewport",

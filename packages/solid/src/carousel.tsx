@@ -1,13 +1,18 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails, Orientation, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, Orientation, PartProps, StateOf } from "@kirana-ui/core"
 import { createCarousel } from "@kirana-ui/core/carousel"
-import type { Carousel as Controller } from "@kirana-ui/core/carousel"
+import type {
+  CarouselActions,
+  CarouselAutoplay,
+  CarouselState,
+  Carousel as Controller,
+} from "@kirana-ui/core/carousel"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { createContext, createUniqueId, useContext } from "solid-js"
+import { createContext, createMemo, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
-import { Part, controller, split } from "./runtime.tsx"
+import { Part, controller, fromSignal, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["carousel"]
@@ -20,15 +25,51 @@ function useCarousel(): Controller {
   return made
 }
 
+type RootState = Omit<StateOf<Parts["root"]>, keyof CarouselState> & CarouselState
+
+/**
+ * The root's props. A `render` function reads its state with the carousel's own beside its
+ * attributes: `index`, `count`, `atStart`, `atEnd` and `playing` (`CarouselState`), so a
+ * caller draws "2 of 5" or buttons of its own from them. Its actions are a caller's through
+ * `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`.
+ */
 export type RootProps = PartComponentProps<
   "div",
-  StateOf<Parts["root"]>,
+  RootState,
   {
+    /** Which slide is at the start of the view, from 0. */
     index?: number
+    /** The slide it starts at, when the caller does not hold `index`. Read once. */
     defaultIndex?: number
+    /**
+     * Heard as another slide is about to be at the start of the view: `details.cancel()`
+     * keeps the index as it was.
+     */
     onIndexChange?: (index: number, details: ChangeDetails) => void
+    /** Whether the slides go across (the default) or down. */
     orientation?: Orientation
+    /** Whether going on from the last slide comes round to the first. */
     loop?: boolean
+    /**
+     * Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in
+     * milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the
+     * pointer is over the carousel, while focus is inside it, while the page is hidden, and
+     * always under `prefers-reduced-motion: reduce`. Without `loop` it stops at the last slide.
+     */
+    autoplay?: boolean | number | CarouselAutoplay
+    /** Whether it plays, with `autoplay`: the caller stops and restarts it by changing it. */
+    playing?: boolean
+    /** Whether it plays to begin with, when the caller does not hold `playing`. Default `true`. */
+    defaultPlaying?: boolean
+    /** Heard as it stops or starts playing: `details.cancel()` keeps it as it was. */
+    onPlayingChange?: (playing: boolean, details: ChangeDetails) => void
+    /** Whether a mouse drags the slides. Default `true`. */
+    allowMouseDrag?: boolean
+    /**
+     * Where the carousel puts its actions for a caller outside its parts: `current` holds them
+     * while it is in the page, and is `null` once it is gone.
+     */
+    actionsRef?: { current: CarouselActions | null }
     id?: string
   }
 >
@@ -40,7 +81,14 @@ function Root(props: RootProps): JSX.Element {
     "onIndexChange",
     "orientation",
     "loop",
+    "autoplay",
+    "playing",
+    "defaultPlaying",
+    "onPlayingChange",
+    "allowMouseDrag",
+    "actionsRef",
     "id",
+    "render",
   ])
   const generated = createUniqueId()
   const direction = useContext(DirectionContext) ?? undefined
@@ -50,11 +98,27 @@ function Root(props: RootProps): JSX.Element {
     defaultIndex: local.defaultIndex,
     orientation: local.orientation,
     loop: local.loop,
+    autoplay: local.autoplay,
+    playing: local.playing,
+    defaultPlaying: local.defaultPlaying,
+    allowMouseDrag: local.allowMouseDrag,
+    actionsRef: local.actionsRef,
     onIndexChange: (index: number, details: ChangeDetails) => local.onIndexChange?.(index, details),
+    onPlayingChange: (playing: boolean, details: ChangeDetails) =>
+      local.onPlayingChange?.(playing, details),
   }))
+  const state = fromSignal(made.state)
+  // The caller's `render` reads the carousel's own state beside what its attributes say.
+  const render = createMemo(() => {
+    const given = local.render
+    return given
+      ? (handed: () => PartProps, attributes: () => StateOf<Parts["root"]>) =>
+          given(handed, () => ({ ...attributes(), ...state() }))
+      : undefined
+  })
   return (
     <Context value={made}>
-      <Part of={made.root} tag="div" {...rest} />
+      <Part of={made.root} tag="div" render={render()} {...rest} />
     </Context>
   )
 }

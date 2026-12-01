@@ -1,13 +1,13 @@
-import { within } from "@kirana-ui/core"
+import { stateOf, within } from "@kirana-ui/core"
 import type { StateOf } from "@kirana-ui/core"
 import { createCarousel } from "@kirana-ui/core/carousel"
-import type { Carousel as Controller, CarouselProps } from "@kirana-ui/core/carousel"
+import type { Carousel as Controller, CarouselProps, CarouselState } from "@kirana-ui/core/carousel"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { createContext, useContext, useMemo } from "react"
 import type { ReactElement } from "react"
 
 import { DirectionContext } from "./direction-context.ts"
-import { parts, useController, usePart } from "./runtime.tsx"
+import { parts, useController, usePart, useSignal } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["carousel"]
@@ -20,9 +20,16 @@ function useCarousel(part: string): Controller {
   return controller
 }
 
+/**
+ * The root's props. A `render` function is given its state with the carousel's own beside its
+ * attributes: `index`, `count`, `atStart`, `atEnd` and `playing` (`CarouselState`), so a
+ * caller draws "2 of 5" or buttons of its own from them. Its actions (`goTo`, `goToNext`,
+ * `goToPrevious`, `play`, `stop`) are a caller's through `actionsRef`: `const actions =
+ * useRef<CarouselActions | null>(null)`, then `actions.current?.goTo(2)`.
+ */
 export type RootProps = PartComponentProps<
   "div",
-  StateOf<Parts["root"]>,
+  Omit<StateOf<Parts["root"]>, keyof CarouselState> & CarouselState,
   Omit<CarouselProps, "id"> & { id?: string }
 >
 
@@ -32,16 +39,42 @@ function Root({
   onIndexChange,
   orientation,
   loop,
+  autoplay,
+  playing,
+  defaultPlaying,
+  onPlayingChange,
+  allowMouseDrag,
+  actionsRef,
   id,
   ...rest
 }: RootProps): ReactElement {
   const direction = useContext(DirectionContext) ?? undefined
   const controller = useController<CarouselProps, Controller>(
     within(createCarousel, { direction }),
-    { index, defaultIndex, onIndexChange, orientation, loop, id }
+    {
+      index,
+      defaultIndex,
+      onIndexChange,
+      orientation,
+      loop,
+      autoplay,
+      playing,
+      defaultPlaying,
+      onPlayingChange,
+      allowMouseDrag,
+      actionsRef,
+      id,
+    }
   )
+  const own = useSignal(controller.root.props)
+  const state = useSignal(controller.state)
   return (
-    <Context.Provider value={controller}>{usePart(controller.root, "div", rest)}</Context.Provider>
+    <Context.Provider value={controller}>
+      {usePart(controller.root, "div", rest, {
+        ...(stateOf(own) as Omit<StateOf<Parts["root"]>, keyof CarouselState>),
+        ...state,
+      })}
+    </Context.Provider>
   )
 }
 

@@ -57,6 +57,8 @@ const WEB = [
   "navigation-menu",
   "field-controls",
   "pieces",
+  // The scenario that drags the "pieces" section's carousel and plays its second.
+  "carousel",
   "sheets",
   "command",
   "toast",
@@ -119,7 +121,7 @@ const jobsFor = (engine: string) =>
 // Scenarios that measure a wait or look for one frame (a tooltip's delay, a dialog's first
 // style): played with nothing else on the machine, or what is measured is the machine and not
 // the component. Firefox failed both with six pages at once.
-const TIMED = new Set(["hover", "dialog", "popover-more", "design"])
+const TIMED = new Set(["hover", "dialog", "popover-more", "design", "carousel"])
 let playing = 0
 let held = false
 let asking = 0
@@ -3418,6 +3420,77 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await until(slide, "2", "scrolled by hand, it says where it came to rest")
     await id("cr1-view").evaluate((element) => element.scrollTo({ left: 0 }))
     await until(slide, "0", "and back")
+  },
+  async carousel({ page, snapshot, id, attribute }) {
+    /** Waits for what a scroll, a drag or a timer brings: none is done when the press returns. */
+    const until = async (read: () => Promise<unknown>, wanted: unknown, message: string) => {
+      const from = Date.now()
+      let got = await read()
+      while (got !== wanted && Date.now() - from < 3000) {
+        await page.waitForTimeout(25)
+        got = await read()
+      }
+      expect(got === wanted, `${message} (it is ${String(got)})`)
+      await settled(page)
+    }
+    const scrolled = () => id("cr1-view").evaluate((element) => Math.round(element.scrollLeft))
+    const snapping = () =>
+      id("cr1-view").evaluate((element) => element.style.getPropertyValue("scroll-snap-type"))
+
+    // A mouse drags the slides, and lets them come to rest on the one nearest.
+    await id("cr1").scrollIntoViewIfNeeded()
+    const view = (await id("cr1-view").boundingBox())!
+    await page.mouse.move(view.x + 250, view.y + 30)
+    await page.mouse.down()
+    for (const x of [240, 200, 120, 60]) await page.mouse.move(view.x + x, view.y + 30)
+    expect((await attribute("cr1-view", "data-dragging")) === "", "a mouse drags the slides")
+    const followed = await scrolled()
+    expect(followed > 150 && followed < 300, `the view follows the pointer (${followed})`)
+    expect((await snapping()) === "none", "unsnapped while it does")
+    await snapshot("slides dragged by a mouse")
+    // Still a moment before it is let go: where it lies decides, not how fast it went.
+    await page.waitForTimeout(150)
+    await page.mouse.up()
+    await until(() => attribute("cr1-view", "data-dragging"), null, "let go, it is not dragged")
+    await until(() => id("cr1-output").textContent(), "1", "it rests on the slide nearest")
+    await until(scrolled, 300, "which is where the view is")
+    await until(snapping, "", "and snapped again by the design")
+    const selected = await page.evaluate(() => getSelection()?.toString() ?? "")
+    expect(selected === "", `a drag selects no text ("${selected}")`)
+    await snapshot("slides let go")
+
+    // A carousel that plays by itself, played and paused by a button outside it.
+    const said = () => id("cr2-state").textContent()
+    await id("cr2").scrollIntoViewIfNeeded()
+    expect((await attribute("cr2", "data-playing")) === null, "not playing, it does not say so")
+    expect(
+      (await attribute("cr2-view", "aria-live")) === "polite",
+      "and what moves is read out as it moves"
+    )
+    await id("cr2-play").click()
+    await until(() => attribute("cr2", "data-playing"), "", "played, it says so")
+    expect(
+      (await attribute("cr2-view", "aria-live")) === "off",
+      "and what turns by itself is not read out"
+    )
+    expect((await said()) === "1 of 3, playing", "its caller reads its place and count")
+    await until(said, "2 of 3, playing", "it goes on by itself")
+    await id("cr2-view").hover()
+    await page.waitForTimeout(900)
+    expect((await said()) === "2 of 3, playing", "it waits while the pointer is over it")
+    await id("cr2-play").hover()
+    await id("cr2-view").focus()
+    await page.waitForTimeout(900)
+    expect((await said()) === "2 of 3, playing", "and while focus is inside it")
+    await id("cr2-play").focus()
+    await until(said, "3 of 3, the last", "then goes on, and stops at the last slide")
+    expect((await attribute("cr2", "data-playing")) === null, "where it says it no longer plays")
+    expect((await id("cr2-play").textContent())?.trim() === "Play", "its caller hears it stop")
+    await snapshot("a carousel that played to its end")
+    // Its actions, held by its caller, move it from a button outside it.
+    await id("cr2-first").click()
+    await until(said, "1 of 3", "its caller's own button takes it to the first slide")
+    expect((await attribute("cr2-0", "data-current")) === "", "which is the current one")
   },
   async toast({ page, snapshot, id, present, attribute, focused }) {
     const key = async (name: string) => {

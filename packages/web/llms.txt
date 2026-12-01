@@ -540,7 +540,7 @@ These parts write no state attribute or CSS variable of their own: `heading`, `g
 import "@kirana-ui/web/carousel"
 ```
 
-`<kui-carousel>`: `<kui-carousel>` around `kui-part="root"`, a `viewport` with an `item` for each slide (`kui-index`, from 0, or its place in the page when it has none), `previous` and `next` buttons, and an `indicator` button for a slide (`kui-index`). `index`, `default-index`, `orientation`, `loop`; it tells `index-change`.
+`<kui-carousel>`: `<kui-carousel>` around `kui-part="root"`, a `viewport` with an `item` for each slide (`kui-index`, from 0, or its place in the page when it has none), `previous` and `next` buttons, and an `indicator` button for a slide (`kui-index`). `index`, `default-index`, `orientation`, `loop`, `autoplay` (present, or a delay in milliseconds; `{ delay, stopOnInteraction }` as a property), `playing`, `default-playing`, `allow-mouse-drag`, and `actionsRef` as a property; it tells `index-change` and `playing-change`. Its `controller` has the rest: `controller.state` (`index`, `count`, `atStart`, `atEnd`, `playing`), and `goTo(index)`, `goToNext()`, `goToPrevious()`, `play()` and `stop()` to move it from outside.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -548,10 +548,19 @@ Attributes of the element (each also a property, in camel case):
 - `default-index` (number): The slide it starts at, when the caller does not hold `index`. Read once.
 - `orientation` (string): Whether the slides go across (the default) or down.
 - `loop` (boolean): Whether going on from the last slide comes round to the first.
+- `autoplay` (string): Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer is over the carousel, while focus is inside it, while the page is hidden, and always under `prefers-reduced-motion: reduce`; it takes up the time it had left when that ends. Each slide reached, however, has the whole delay. Without `loop` it stops at the last slide (`playing` becomes `false`); with it, it comes round to the first.
+- `playing` (boolean): Whether it plays, with `autoplay`: the caller stops and restarts it by changing it.
+- `default-playing` (boolean): Whether it plays to begin with, when the caller does not hold `playing`. Default `true`. Read once.
+- `allow-mouse-drag` (boolean): Whether a mouse drags the slides: pressed on the view and moved, the view follows the pointer, and let go it comes to rest on the slide nearest (one on when it was thrown). A click at the end of a drag is no press, and no text is selected. Default `true`. A finger, a pen, a wheel and the keys scroll it as the browser does, whatever this says.
+
+Properties only:
+
+- `actionsRef`: Where the carousel puts its actions for a caller outside its parts (`CarouselActions`): `current` holds them while the carousel is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 
 - `index-change`: `event.detail.index`, with `event.detail.details`. `preventDefault()` keeps `index` as it was.
+- `playing-change`: `event.detail.playing`, with `event.detail.details`. `preventDefault()` keeps `playing` as it was.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -578,8 +587,10 @@ Attributes and CSS variables, by part:
 
 - root: The carousel: a region, named by the caller.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
-- viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`).
+    - `data-playing`: Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it.
+- viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
+    - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
 - item: One slide.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.

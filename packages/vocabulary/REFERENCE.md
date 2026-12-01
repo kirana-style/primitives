@@ -3430,14 +3430,16 @@ The carousel: a region, named by the caller.
 | Attribute | When |
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | Whether the slides go across or down. |
+| `data-playing` | Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it. |
 
 ### Carousel.Viewport
 
-What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`).
+What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
 
 | Attribute | When |
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | Whether the slides go across or down. |
+| `data-dragging` | Present while a mouse drags the slides: the design's `cursor: grabbing`, say. |
 
 ### Carousel.Item
 

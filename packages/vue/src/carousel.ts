@@ -1,12 +1,17 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
 import { createCarousel } from "@kirana-ui/core/carousel"
-import type { CarouselProps, Carousel as Controller } from "@kirana-ui/core/carousel"
+import type {
+  CarouselActions,
+  CarouselProps,
+  CarouselState,
+  Carousel as Controller,
+} from "@kirana-ui/core/carousel"
 import { defineComponent, h, useId } from "vue"
 import type { PropType } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { context, controller, optional, partComponent } from "./runtime.ts"
+import { context, controller, fromSignal, optional, partComponent } from "./runtime.ts"
 import type { Changes, PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
 
 type State = StatesOf<"carousel">
@@ -15,13 +20,20 @@ const scope = context<Controller>("Carousel")
 
 const RootElement = partComponent("CarouselRootElement", "div", () => scope.use().root)
 
-export type RootProps = Omit<CarouselProps, "id" | "onIndexChange"> & {
+export type RootProps = Omit<CarouselProps, "id" | "onIndexChange" | "onPlayingChange"> & {
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"index", number>
+export type RootEmits = Changes<"index", number> & Changes<"playing", boolean>
 
-/** `v-model:index`, and `@index-change="(index, details) => …"`. */
+/**
+ * `v-model:index`, `v-model:playing`, `@index-change="(index, details) => …"` and
+ * `@playing-change`. Its default slot is given its state with the carousel's own beside its
+ * attributes (`v-slot="{ state }"`: `state.index`, `state.count`, `state.atStart`,
+ * `state.atEnd`, `state.playing`), so a caller draws "2 of 5" or buttons of its own from them.
+ * Its actions are a caller's through `:actions-ref`: `const actions = { current: null }`, then
+ * `actions.current?.goTo(2)`.
+ */
 const Root = defineComponent({
   name: "CarouselRoot",
   inheritAttrs: false,
@@ -30,28 +42,57 @@ const Root = defineComponent({
     defaultIndex: Number,
     orientation: String as PropType<Orientation>,
     loop: Boolean,
+    autoplay: {
+      type: [Boolean, Number, Object] as PropType<CarouselProps["autoplay"]>,
+      default: undefined as unknown,
+    },
+    playing: optional(Boolean),
+    defaultPlaying: optional(Boolean),
+    allowMouseDrag: optional(Boolean),
+    actionsRef: {
+      type: Object as PropType<{ current: CarouselActions | null }>,
+      default: undefined as unknown,
+    },
     id: String,
   },
-  emits: ["update:index", "indexChange"],
+  emits: ["update:index", "indexChange", "update:playing", "playingChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const direction = useDirectionAround()
-    scope.provide(
-      controller(within(createCarousel, { direction }), () => ({
-        id: props.id ?? generated,
-        index: props.index,
-        defaultIndex: props.defaultIndex,
-        orientation: props.orientation,
-        loop: props.loop,
-        onIndexChange: (index: number, details: ChangeDetails) => {
-          emit("indexChange", index, details)
-          if (!details.canceled) emit("update:index", index)
-        },
-      }))
-    )
-    return () => h(RootElement, attrs, slots)
+    const made = controller(within(createCarousel, { direction }), () => ({
+      id: props.id ?? generated,
+      index: props.index,
+      defaultIndex: props.defaultIndex,
+      orientation: props.orientation,
+      loop: props.loop,
+      autoplay: props.autoplay as CarouselProps["autoplay"],
+      playing: props.playing,
+      defaultPlaying: props.defaultPlaying,
+      allowMouseDrag: props.allowMouseDrag,
+      actionsRef: props.actionsRef as CarouselProps["actionsRef"],
+      onIndexChange: (index: number, details: ChangeDetails) => {
+        emit("indexChange", index, details)
+        if (!details.canceled) emit("update:index", index)
+      },
+      onPlayingChange: (playing: boolean, details: ChangeDetails) => {
+        emit("playingChange", playing, details)
+        if (!details.canceled) emit("update:playing", playing)
+      },
+    }))
+    scope.provide(made)
+    const state = fromSignal(made.state)
+    return () =>
+      h(RootElement, attrs, {
+        default: (given: { state: Record<string, unknown> }) =>
+          slots.default?.({ state: { ...given.state, ...state.value } }),
+      })
   },
-}) as unknown as PartComponent<"div", State["root"], RootProps, RootEmits>
+}) as unknown as PartComponent<
+  "div",
+  Omit<State["root"], keyof CarouselState> & CarouselState,
+  RootProps,
+  RootEmits
+>
 
 export type ViewportProps = PartComponentProps
 export type PreviousProps = PartComponentProps

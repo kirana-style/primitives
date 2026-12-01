@@ -1278,6 +1278,24 @@
             </div>
           </kui-carousel>
           <output data-testid="cr1-output">0</output>
+          <button type="button" data-testid="cr2-play">Play</button>
+          <button type="button" data-testid="cr2-first">First</button>
+          <kui-carousel kui-id="cr2" autoplay="300" playing="false">
+            <div kui-part="root" aria-label="Turning" class="carousel" data-testid="cr2">
+              <div kui-part="viewport" class="carousel-view" data-testid="cr2-view">
+                <div kui-part="item" kui-index="0" class="carousel-item" data-testid="cr2-0">
+                  One
+                </div>
+                <div kui-part="item" kui-index="1" class="carousel-item" data-testid="cr2-1">
+                  Two
+                </div>
+                <div kui-part="item" kui-index="2" class="carousel-item" data-testid="cr2-2">
+                  Three
+                </div>
+              </div>
+              <output data-testid="cr2-state"></output>
+            </div>
+          </kui-carousel>
         </section>
         <section data-fixture="toast">
           <button type="button" data-testid="ts1-add">Add a toast</button>

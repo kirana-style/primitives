@@ -1225,6 +1225,21 @@ function componentSection(
       ""
     )
   }
+  if (name === "Carousel") {
+    const held = "`const actions: { current: CarouselActions | null } = { current: null }`"
+    const given: Record<string, string> = {
+      react:
+        "`const actions = useRef<CarouselActions | null>(null)`, given as `actionsRef={actions}`",
+      vue: `${held}, given as \`:actions-ref="actions"\``,
+      svelte: `${held}, given as \`actionsRef={actions}\``,
+      solid: `${held}, given as \`actionsRef={actions}\``,
+      angular: `${held}, given as \`[actionsRef]="actions"\` (or the root's \`controller\`, through \`exportAs\`)`,
+    }
+    out.push(
+      `To move it from outside its parts, hold the root's actions: ${given[adapter] ?? given.react!}, then \`actions.current?.goTo(2)\`, \`goToNext()\`, \`goToPrevious()\`, and \`play()\` or \`stop()\` for a caller who does not hold \`playing\` (\`CarouselActions\`, under "Types"). What it is at (\`index\`, \`count\`, \`atStart\`, \`atEnd\`, \`playing\`) is the root's state, given where every part gives its state (\`CarouselState\`).`,
+      ""
+    )
+  }
   if (described.length > 0) {
     out.push("Attributes and CSS variables, by part:", "")
     for (const [part, each] of described)

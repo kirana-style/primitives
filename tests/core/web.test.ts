@@ -1,3 +1,4 @@
+import { PersianCalendar } from "@internationalized/date"
 import { describe, expect, it } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
@@ -508,6 +509,54 @@ describe("the components as custom elements", () => {
     expect(root.querySelector('[kui-part="toast"]')).toBe(toast)
     toaster.remove(id)
     await expect.poll(() => root.querySelector('[kui-part="toast"]')).toBe(null)
+  })
+
+  it("a calendar and a date picker in another calendar: an instance given as a property, never a name", async () => {
+    const grid = `
+          <div kui-part="heading"></div>
+          <table kui-part="grid">
+            <tbody>
+              <template kui-each="weeks">
+                <tr>
+                  <template kui-each="days">
+                    <td kui-part="cell"><button kui-part="day" data-day="{date}">{label}</button></td>
+                  </template>
+                </tr>
+              </template>
+            </tbody>
+          </table>`
+    // Made with the page: a calendar thrown here fails the test as an error of the page.
+    const root = mount(`
+      <kui-calendar kui-id="named" locale="en-US" calendar-system="persian" default-focused-value="2026-03-15">
+        <div kui-part="root" data-testid="named">${grid}</div>
+      </kui-calendar>
+      <kui-calendar kui-id="given" locale="en-US" default-focused-value="2026-03-15">
+        <div kui-part="root" data-testid="given">${grid}</div>
+      </kui-calendar>
+      <kui-date-picker kui-id="picker" locale="en-US" calendar-system="persian" default-value="2026-03-15">
+        <div kui-part="field">
+          <template kui-each="segments"><span kui-part="segment" data-type="{type}"></span></template>
+        </div>
+      </kui-date-picker>`)
+    const heading = (testid: string) =>
+      root.querySelector(`[data-testid="${testid}"] [kui-part="heading"]`)?.textContent
+    const year = () =>
+      root.querySelector('kui-date-picker [kui-part="segment"][data-type="year"]')?.textContent
+    await settled()
+    // A calendar written as a name is no calendar: the Gregorian one, and nothing thrown.
+    expect(heading("named")).toBe("March 2026")
+    expect(year()).toBe("2026")
+    // An instance, as every other framework gives one, through the property.
+    const given = root.querySelector<HTMLElement & { calendarSystem: unknown }>(
+      'kui-calendar[kui-id="given"]'
+    )!
+    given.calendarSystem = new PersianCalendar()
+    // 15 March 2026 is in Esfand 1404 of the Persian calendar.
+    await expect.poll(() => heading("given")).toContain("1404")
+    expect(given.calendarSystem).toBeInstanceOf(PersianCalendar)
+    const picker = root.querySelector<HTMLElement & { calendarSystem: unknown }>("kui-date-picker")!
+    picker.calendarSystem = new PersianCalendar()
+    await expect.poll(year).toBe("1404")
   })
 
   it("a toast: a part written empty says what the toast was added with, and is there only for one that has it", async () => {

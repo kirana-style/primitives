@@ -36,10 +36,13 @@ const calendar = calendarParts<DatePicker>((controller) => controller.calendar)
  * and a `portal` with a `positioner` around the `popup`, which holds the `calendar` with a
  * calendar's parts and templates. `value` (a range as a preset's), `default-value`, `mode`,
  * `open`, `default-open`,
- * `locale`, `min`, `max`, `calendar-system`, `fixed-weeks`, `months` (each drawn in a
+ * `locale`, `min`, `max`, `fixed-weeks`, `months` (each drawn in a
  * `<template kui-each="months">`), `paged-navigation`, `month`, `default-month`, `disabled`,
- * `read-only`, `required`, `name`, `form`; `isDateUnavailable` and `placeholders` as
- * properties; it tells `value-change`, `open-change` and `month-change`.
+ * `read-only`, `required`, `name`, `form`; `isDateUnavailable`, `placeholders` and
+ * `calendarSystem` (an instance from `@internationalized/date`, `new PersianCalendar()`) as
+ * properties; it tells `value-change`, `open-change` and `month-change`. A calendar is not an
+ * attribute: made from its name, every calendar would be in the page, and given, a page
+ * carries only the calendars it uses.
  */
 export const tag = defineElement<DatePickerProps, DatePicker & { mounted: unknown }>({
   tag: "kui-date-picker",
@@ -52,7 +55,6 @@ export const tag = defineElement<DatePickerProps, DatePicker & { mounted: unknow
     locale: "string",
     min: "string",
     max: "string",
-    "calendar-system": "string",
     "fixed-weeks": "boolean",
     months: "number",
     "paged-navigation": "boolean",
@@ -64,7 +66,7 @@ export const tag = defineElement<DatePickerProps, DatePicker & { mounted: unknow
     name: "string",
     form: "string",
   },
-  properties: ["isDateUnavailable", "placeholders"],
+  properties: ["isDateUnavailable", "placeholders", "calendarSystem"],
   create(props) {
     const range = props.peek().mode === "range"
     const picker = createDatePicker(

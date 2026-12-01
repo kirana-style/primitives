@@ -18,9 +18,11 @@ const { parts, lists } = calendarParts<Calendar>((controller) => controller)
  * `heading` and `grid`. An `<input kui-part="input">` submits the value under `name`.
  * `value` and `default-value` (a day as `2026-03-14`; a range's first and last, or a list's
  * days, with commas between), `mode`, `required`, `min-days`, `max-days`, `months`, `paged-navigation`,
- * `month`, `default-month`, `default-focused-value`, `locale`, `calendar-system`, `min`,
- * `max`, `disabled`, `read-only`, `fixed-weeks`, `name`, `form`; `isDateUnavailable` as a
- * property; it tells `value-change` and `month-change`.
+ * `month`, `default-month`, `default-focused-value`, `locale`, `min`, `max`, `disabled`,
+ * `read-only`, `fixed-weeks`, `name`, `form`; `isDateUnavailable` and `calendarSystem` (an
+ * instance from `@internationalized/date`, `new PersianCalendar()`) as properties; it tells
+ * `value-change` and `month-change`. A calendar is not an attribute: made from its name, every
+ * calendar would be in the page, and given, a page carries only the calendars it uses.
  */
 export const tag = defineElement<CalendarProps, Calendar>({
   tag: "kui-calendar",
@@ -37,7 +39,6 @@ export const tag = defineElement<CalendarProps, Calendar>({
     "default-month": "string",
     "default-focused-value": "string",
     locale: "string",
-    "calendar-system": "string",
     min: "string",
     max: "string",
     disabled: "boolean",
@@ -46,7 +47,7 @@ export const tag = defineElement<CalendarProps, Calendar>({
     name: "string",
     form: "string",
   },
-  properties: ["isDateUnavailable"],
+  properties: ["isDateUnavailable", "calendarSystem"],
   create: (props) =>
     createCalendar(
       computed(() => {

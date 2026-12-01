@@ -296,6 +296,8 @@
       ]
     }
   let chat = $state.raw(CHAT)
+  // The way the first button goes, switched by the page: the button follows it.
+  let firstWay = $state<"top" | "bottom">("top")
   let ends = $state({ atTop: false, atBottom: true })
   const chatActions: { current: MessageScrollerActions | null } = { current: null }
   // Where the conversation is, as a control beside it reads it from what the root tells.
@@ -1757,7 +1759,7 @@
         </MessageScroller.Content>
       </MessageScroller.Viewport>
       <div class="chat-bar">
-        <MessageScroller.Button direction="top" data-testid="ms1-first">First</MessageScroller.Button>
+        <MessageScroller.Button direction={firstWay} data-testid="ms1-first">First</MessageScroller.Button>
         <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
         <button
           type="button"
@@ -1775,6 +1777,12 @@
       >
       <button type="button" data-testid="ms1-older" onclick={() => (chat = grow("older")(chat))}
         >Load older</button
+      >
+      <button
+        type="button"
+        data-testid="ms1-turn"
+        onclick={() => (firstWay = firstWay === "top" ? "bottom" : "top")}
+        >Turn the first button</button
       >
     </div>
     <MessageScroller.Root id="ms2" class="chat" data-testid="ms2" initial="last-anchor" peek={20}>

@@ -326,6 +326,8 @@ export function App() {
   const [shownMonth, setShownMonth] = useState("2026-03-01")
   const [rests, setRests] = useState("0.5")
   const [chat, setChat] = useState(CHAT)
+  // The way the first button goes, switched by the page: the button follows it.
+  const [firstWay, setFirstWay] = useState<"top" | "bottom">("top")
   const [ends, setEnds] = useState({ atTop: false, atBottom: true })
   const chatActions = useRef<MessageScrollerActions | null>(null)
   const [first, setFirst] = useState(0)
@@ -2010,7 +2012,7 @@ export function App() {
             </MessageScroller.Content>
           </MessageScroller.Viewport>
           <div className="chat-bar">
-            <MessageScroller.Button direction="top" data-testid="ms1-first">
+            <MessageScroller.Button direction={firstWay} data-testid="ms1-first">
               First
             </MessageScroller.Button>
             <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
@@ -2033,6 +2035,13 @@ export function App() {
           </button>
           <button type="button" data-testid="ms1-older" onClick={() => setChat(grow("older"))}>
             Load older
+          </button>
+          <button
+            type="button"
+            data-testid="ms1-turn"
+            onClick={() => setFirstWay((way) => (way === "top" ? "bottom" : "top"))}
+          >
+            Turn the first button
           </button>
         </div>
         <MessageScroller.Root

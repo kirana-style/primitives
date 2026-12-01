@@ -108,7 +108,7 @@ export class KpMessageScrollerContent implements OnInit {
 /** On a message, or any row of the conversation, as a direct child of the content. */
 @Directive({ selector: "[kpMessageScrollerItem]" })
 export class KpMessageScrollerItem implements OnInit {
-  /** What names this message for `scrollToItem`: its id. */
+  /** What names this message for `scrollToItem`: its id, which may come after the message is drawn. */
   readonly value = input<string>()
   /**
    * Whether this item begins a turn: added at the end, it is brought to the top of the view and
@@ -117,7 +117,10 @@ export class KpMessageScrollerItem implements OnInit {
   readonly anchor = input(false, { transform: booleanAttribute })
   private readonly root = inject(KpMessageScroller)
   private readonly put = hostPart()
-  private readonly options = inputsSignal(this, () => ({ anchor: this.anchor() }))
+  private readonly options = inputsSignal(this, () => ({
+    value: this.value(),
+    anchor: this.anchor(),
+  }))
 
   ngOnChanges(changes: SimpleChanges): void {
     this.options.bound(changes)
@@ -125,20 +128,24 @@ export class KpMessageScrollerItem implements OnInit {
 
   ngOnInit(): void {
     const options = this.options()
-    // An item is its value for as long as it is in the page.
-    this.put(this.root.controller.item(this.value(), () => options.get()))
+    this.put(this.root.controller.item(() => options.get()))
   }
 }
 
 @Directive({ selector: "[kpMessageScrollerButton]" })
 export class KpMessageScrollerButton implements OnInit {
-  /** The end it goes to: the newest message (the default) or the first (`top`). */
+  /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
   readonly direction = input<MessageScrollerDirection>()
   private readonly root = inject(KpMessageScroller)
   private readonly put = hostPart()
+  private readonly options = inputsSignal(this, () => ({ direction: this.direction() }))
+
+  ngOnChanges(changes: SimpleChanges): void {
+    this.options.bound(changes)
+  }
 
   ngOnInit(): void {
-    // A button goes its way for as long as it is in the page.
-    this.put(this.root.controller.buttonTo(this.direction() ?? "bottom"))
+    const options = this.options()
+    this.put(this.root.controller.buttonPart(() => options.get()))
   }
 }

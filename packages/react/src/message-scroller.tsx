@@ -70,7 +70,7 @@ export type ItemProps = PartComponentProps<
   "div",
   StateOf<Parts["item"]>,
   {
-    /** What names this message for `scrollToItem`: its id. */
+    /** What names this message for `scrollToItem`: its id, which may come after the message is drawn. */
     value?: string
     /**
      * Whether this item begins a turn: added at the end, it is brought to the top of the view
@@ -82,11 +82,8 @@ export type ItemProps = PartComponentProps<
 
 function Item({ value, anchor, ...props }: ItemProps): ReactElement {
   const controller = useScroller("Item")
-  const options = useOptions({ anchor })
-  const part = useMemo(
-    () => controller.item(value, () => options.get()),
-    [controller, value, options]
-  )
+  const options = useOptions({ value, anchor })
+  const part = useMemo(() => controller.item(() => options.get()), [controller, options])
   return usePart(part, "div", props)
 }
 
@@ -94,13 +91,16 @@ export type ButtonProps = PartComponentProps<
   "button",
   StateOf<Parts["button"]>,
   {
-    /** The end it goes to: the newest message (the default) or the first (`top`). */
+    /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
     direction?: MessageScrollerDirection
   }
 >
 
-function Button({ direction = "bottom", ...props }: ButtonProps): ReactElement {
-  return usePart(useScroller("Button").buttonTo(direction), "button", props)
+function Button({ direction, ...props }: ButtonProps): ReactElement {
+  const controller = useScroller("Button")
+  const options = useOptions({ direction })
+  const part = useMemo(() => controller.buttonPart(() => options.get()), [controller, options])
+  return usePart(part, "button", props)
 }
 
 export const MessageScroller = /* @__PURE__ */ parts("MessageScroller", {

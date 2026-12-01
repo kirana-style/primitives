@@ -3,6 +3,7 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { createAgent } from "../../packages/core/src/agent.ts"
 import type { ChangeDetails } from "../../packages/core/src/part.ts"
+import type { MessageScroller } from "../../packages/core/src/message-scroller.ts"
 import { faults, settled } from "../../packages/core/src/testing.ts"
 import "../../packages/web/src/index.ts"
 import { controllerAround, defineElement } from "../../packages/web/src/runtime.ts"
@@ -793,5 +794,40 @@ describe("the components as custom elements", () => {
     trigger.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }))
     await expect.poll(() => host.open).toBe(true)
     host.open = false
+  })
+
+  it("a message scroller: an item's value and a button's direction follow their attributes", async () => {
+    style(`.ms-view { height: 60px; overflow-y: auto; } .ms-line { height: 20px; margin: 0; }`)
+    const lines = Array.from(
+      { length: 8 },
+      (_each, at) =>
+        `<p class="ms-line" kui-part="item" kui-value="m${at + 1}">Message ${at + 1}</p>`
+    ).join("")
+    const root = mount(`
+      <kui-message-scroller kui-id="ms" initial="top">
+        <div kui-part="root">
+          <div kui-part="viewport" class="ms-view"><div kui-part="content">${lines}</div></div>
+          <button kui-part="button" data-testid="ms-button">Go</button>
+        </div>
+      </kui-message-scroller>`)
+    const host = root.querySelector<HTMLElement & { controller: MessageScroller }>(
+      "kui-message-scroller"
+    )!
+    const button = root.querySelector<HTMLElement>('[data-testid="ms-button"]')!
+    const view = root.querySelector<HTMLElement>('[kui-part="viewport"]')!
+    await settled()
+    expect(button.getAttribute("data-direction")).toBe("bottom")
+    // A message whose id arrives after it was drawn is found by it.
+    const fifth = root.querySelectorAll<HTMLElement>('[kui-part="item"]')[4]!
+    fifth.setAttribute("kui-value", "saved")
+    await settled()
+    expect(host.controller.scrollToItem("saved")).toBe(true)
+    await expect.poll(() => Math.round(view.scrollTop)).toBe(80)
+    expect(host.controller.scrollToItem("m5")).toBe(false)
+    // A button the page switches goes the other way.
+    button.setAttribute("kui-direction", "top")
+    await expect.poll(() => button.getAttribute("data-direction")).toBe("top")
+    button.click()
+    await expect.poll(() => Math.round(view.scrollTop)).toBe(0)
   })
 })

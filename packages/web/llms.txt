@@ -4174,14 +4174,14 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/toggle"
 ```
 
-`<kui-toggle>` around a `kui-part="root"` button. Inside a `<kui-toggle-group>` it is one of the group's, by its `value`; inside a `<kui-toolbar>`, one of its items. `pressed`, `default-pressed`, `disabled`, `value`; it tells `pressed-change`.
+`<kui-toggle>` around a `kui-part="root"` button. Inside a `<kui-toggle-group>` it is one of the group's, by its `value` (one with none keeps its own `pressed`); inside a `<kui-toolbar>`, one of its items. `pressed`, `default-pressed`, `disabled`, `value`; it tells `pressed-change`.
 
 Attributes of the element (each also a property, in camel case):
 
 - `pressed` (boolean): Whether it is pressed, when the caller holds it.
 - `default-pressed` (boolean): Read once.
 - `disabled` (boolean): Disabled: a press does nothing.
-- `value` (string): In a toggle group: what the group's value holds while this one is pressed.
+- `value` (string): In a toggle group: what the group's value holds while this one is pressed. A toggle with no `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a stop of the group's arrows and disabled with it.
 
 Events:
 

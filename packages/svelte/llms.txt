@@ -4628,11 +4628,11 @@ Props:
 
 - `pressed?: boolean`: `bind:pressed`. Whether it is pressed, when the caller holds it.
 - `defaultPressed?: boolean`: Read once.
-- `onPressedChange?: (pressed: boolean, details: ChangeDetails) => void`: Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was.
-- `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed.
+- `onPressedChange?: (pressed: boolean, details: ChangeDetails) => void`: Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was. In a toggle group it is heard before the group's `onValueChange`, and a refusal here keeps the group's value as it was too.
+- `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed. A toggle with no `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a stop of the group's arrows and disabled with it.
 - `disabled?: boolean | null`: Disabled: a press does nothing.
 
-`<Toggle>` draws a `<button>`. Inside a `<ToggleGroup>`, it is one of the group's toggles: pressed while the group's value holds its `value`, its own `pressed` and `defaultPressed` unread.
+`<Toggle>` draws a `<button>`. Inside a `<ToggleGroup>`, `value` makes it one of the group's toggles; one with none keeps its own `pressed`.
 
 Attributes and CSS variables, by part:
 
@@ -4650,7 +4650,7 @@ Props:
 
 - `value?: readonly Value[]`: `bind:value`. The values of the pressed toggles: none, one, or with `multiple` several.
 - `defaultValue?: readonly Value[]`: The values pressed at the start, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: Value[], details: ChangeDetails) => void`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were.
+- `onValueChange?: (value: Value[], details: ChangeDetails) => void`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were. Heard after the toggle's own `onPressedChange`, which can refuse it first.
 - `multiple?: boolean`: Whether more than one can be pressed at a time.
 - `disabled?: boolean`: Disables every toggle of the group.
 - `orientation?: Orientation`: Whether the toggles are laid out across (the default) or down: the arrows that move between them follow.

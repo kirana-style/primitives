@@ -9,7 +9,7 @@ type Toolbar = NonNullable<ToggleAround["toolbar"]>
 
 /**
  * `<kui-toggle>` around a `kui-part="root"` button. Inside a `<kui-toggle-group>` it is one of
- * the group's, by its `value`; inside a `<kui-toolbar>`, one of its items. `pressed`,
+ * the group's, by its `value` (one with none keeps its own `pressed`); inside a `<kui-toolbar>`, one of its items. `pressed`,
  * `default-pressed`, `disabled`, `value`; it tells `pressed-change`.
  */
 export const tag = defineElement({

@@ -10,11 +10,19 @@ export interface ToggleProps {
   pressed?: boolean | undefined
   /** Read once. */
   defaultPressed?: boolean | undefined
-  /** Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was. */
+  /**
+   * Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was. In a
+   * toggle group it is heard before the group's `onValueChange`, and a refusal here keeps the
+   * group's value as it was too.
+   */
   onPressedChange?: ((pressed: boolean, details: ChangeDetails) => void) | undefined
   /** Disabled: a press does nothing. */
   disabled?: boolean | undefined
-  /** In a toggle group: what the group's value holds while this one is pressed. */
+  /**
+   * In a toggle group: what the group's value holds while this one is pressed. A toggle with no
+   * `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a stop
+   * of the group's arrows and disabled with it.
+   */
   value?: unknown
 }
 
@@ -34,7 +42,7 @@ export interface ToggleGroupLink {
 }
 
 export interface ToggleAround {
-  /** The group it is one of the toggles of: its state is then the group's. */
+  /** The group it is in: with a `value`, its state is then the group's. */
   group?: { readonly link: ToggleGroupLink } | undefined
   /** The toolbar it is an item of, when it is in no group. */
   toolbar?: { readonly stop: TabStop; readonly disabled: ReadonlySignal<boolean> } | undefined
@@ -54,7 +62,13 @@ export function createToggle(
     defaultValue: props.peek().defaultPressed ?? false,
     onChange: (value, by) => props.peek().onPressedChange?.(value, by),
   })
-  const pressed = group ? computed(() => group.has(props.get().value)) : own
+  // Only a toggle with a value is one of the group's: one with none keeps its own state.
+  const pressed = group
+    ? computed(() => {
+        const value = props.get().value
+        return value === undefined ? own.get() : group.has(value)
+      })
+    : own
   const disabled = computed(
     () =>
       Boolean(props.get().disabled) ||
@@ -64,10 +78,11 @@ export function createToggle(
   const element = signal<HTMLElement | undefined>(undefined)
   const setPressed = (next: boolean, by: ChangeDetails) => {
     if (disabled.peek()) return
-    if (group) {
-      group.set(props.peek().value, next, by)
-      // The toggle's own caller hears it too, once the group has not refused.
-      if (!by.canceled) props.peek().onPressedChange?.(next, by)
+    if (group && props.peek().value !== undefined) {
+      // The toggle's own caller is asked first, as Base UI's is: a refusal there stops the
+      // group's change too, which shares these details.
+      props.peek().onPressedChange?.(next, by)
+      if (!by.canceled) group.set(props.peek().value, next, by)
     } else own.set(next, by)
   }
   return {

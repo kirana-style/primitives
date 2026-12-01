@@ -351,6 +351,14 @@ note. Three places hold them:
 - **A toggle group in a toolbar is the toolbar's.** It has no stop and no arrows of its own:
   two rovings, one inside the other, each answer the same key.
 - **A text input in a toolbar keeps its arrows** until the caret is at that end of its text.
+- **A toggle in a group is asked before the group, and only with a value is it the group's.**
+  Its `onPressedChange` ran after the group had set its value, so `details.cancel()` there did
+  nothing; and a toggle with no `value` read the group's value for `undefined` and lost its own
+  `pressed`. The toggle's caller is now asked first, as Base UI's is, and a refusal stops the
+  group's change, which shares the details; a toggle with no `value` keeps its own state and
+  stays a stop of the group's arrows. Held by `tests/core/toolbar.test.ts` ("a toggle's own
+  refusal keeps it as it was", "a toggle with no value in a group keeps its own pressed
+  state") and the `toolbar` scenario (`tg2`).
 - **A disabled control that keeps focus is still in the arrows' way, and takes no keys.** A
   toolbar's button and input stay focusable while disabled by default, as Base UI's
   (`focusableWhenDisabled`): `aria-disabled`, no `disabled`. The roving set left out every

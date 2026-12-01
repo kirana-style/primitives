@@ -7,17 +7,24 @@ import { hostPart, inputsSignal } from "./runtime"
 import { KP_TOGGLE_GROUP, KP_TOOLBAR } from "./toolbar"
 
 /**
- * Inside a `kpToggleGroup`, it is one of the group's toggles: pressed while the group's value
- * holds its `value`, its own `[(pressed)]` and `defaultPressed` unread.
+ * Inside a `kpToggleGroup`, `value` makes it one of the group's toggles; one with none keeps its
+ * own `pressed`.
  */
 @Directive({ selector: "[kpToggle]", exportAs: "kpToggle" })
 export class KpToggle implements OnInit {
   readonly pressed = model<boolean | undefined>(undefined)
   readonly defaultPressed = input(false, { transform: booleanAttribute })
   readonly disabled = input(false, { transform: booleanAttribute })
-  /** In a toggle group: what the group's value holds while this one is pressed. */
+  /**
+   * In a toggle group: what the group's value holds while this one is pressed. A toggle with no
+   * `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a stop
+   * of the group's arrows and disabled with it.
+   */
   readonly value = input<unknown>()
-  /** The change with why it happened; `details.cancel()` keeps the value. */
+  /**
+   * The change with why it happened; `details.cancel()` keeps the value. In a toggle group it is
+   * told before the group's `valueChanged`, and a refusal here keeps the group's value too.
+   */
   readonly pressedChanged = output<{ pressed: boolean; details: ChangeDetails }>()
 
   private readonly group = inject(KP_TOGGLE_GROUP, { optional: true })

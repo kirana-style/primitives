@@ -4643,10 +4643,10 @@ Props:
 - `[(pressed)]: boolean`: Whether it is pressed, when the caller holds it.
 - `defaultPressed?: boolean`: Read once.
 - `disabled?: boolean`: Disabled: a press does nothing.
-- `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed.
-- `(pressedChanged): { pressed: boolean; details: ChangeDetails }`: The change with why it happened; `details.cancel()` keeps the value.
+- `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed. A toggle with no `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a stop of the group's arrows and disabled with it.
+- `(pressedChanged): { pressed: boolean; details: ChangeDetails }`: The change with why it happened; `details.cancel()` keeps the value. In a toggle group it is told before the group's `valueChanged`, and a refusal here keeps the group's value too.
 
-`[kpToggle]` is `KpToggle`. `exportAs: "kpToggle"`. Inside a `kpToggleGroup`, it is one of the group's toggles: pressed while the group's value holds its `value`, its own `[(pressed)]` and `defaultPressed` unread.
+`[kpToggle]` is `KpToggle`. `exportAs: "kpToggle"`. Inside a `kpToggleGroup`, `value` makes it one of the group's toggles; one with none keeps its own `pressed`.
 
 Attributes and CSS variables, by part:
 
@@ -4668,7 +4668,7 @@ Props:
 - `disabled?: boolean`: Disables every toggle of the group.
 - `orientation?: Orientation`: Whether the toggles are laid out across (the default) or down: the arrows that move between them follow.
 - `loopFocus?: boolean`: Whether the arrows go round from the last toggle to the first. Default: they do.
-- `(valueChanged): { value: Value[]; details: ChangeDetails }`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were.
+- `(valueChanged): { value: Value[]; details: ChangeDetails }`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were. Heard after the toggle's own `onPressedChange`, which can refuse it first.
 
 `[kpToggleGroup]` is `KpToggleGroup`. `exportAs: "kpToggleGroup"`. Generic: `<Value = unknown>`. Toggles that are one control. Each `kpToggle` with a `value` inside it is one of its toggles.
 

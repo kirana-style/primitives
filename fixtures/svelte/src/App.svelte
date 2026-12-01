@@ -1227,6 +1227,14 @@
       </Toggle>
     </ToggleGroup>
     <output data-testid="tg1-output">{(align as string[]).join(",")}</output>
+    <ToggleGroup aria-label="Kept" class="bar" data-testid="tg2">
+      <Toggle value="kept" onPressedChange={(_pressed, details) => details.cancel()} data-testid="tg2-kept">
+        Kept
+      </Toggle>
+      <Toggle defaultPressed data-testid="tg2-own">
+        Own
+      </Toggle>
+    </ToggleGroup>
     <Toolbar.Root aria-label="Editing" loopFocus class="bar" data-testid="tb1">
       <Toolbar.Button data-testid="tb1-save">Save</Toolbar.Button>
       <Toolbar.Button disabled focusableWhenDisabled={false} data-testid="tb1-gone">

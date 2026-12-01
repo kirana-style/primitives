@@ -15,7 +15,8 @@ export interface ToggleGroupProps<Value = unknown> {
   defaultValue?: readonly Value[] | undefined
   /**
    * Heard as a toggle is about to be pressed or released, with the values that would then be
-   * pressed: `details.cancel()` keeps them as they were.
+   * pressed: `details.cancel()` keeps them as they were. Heard after the toggle's own
+   * `onPressedChange`, which can refuse it first.
    */
   onValueChange?: ((value: Value[], details: ChangeDetails) => void) | undefined
   /** Whether more than one can be pressed at a time. */

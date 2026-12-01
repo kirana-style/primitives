@@ -29,6 +29,11 @@ document.querySelector('kui-switch[kui-id="w1"]')!.addEventListener("checked-cha
 const element = <T>(tag: string, id: string) =>
   document.querySelector<HTMLElement & T>(`${tag}[kui-id="${id}"]`)!
 
+// A toggle whose caller refuses every change: the group around it keeps its value too.
+document.addEventListener("pressed-change", (event) => {
+  if ((event.target as Element).querySelector('[data-testid="tg2-kept"]')) event.preventDefault()
+})
+
 // Buttons that count.
 let count = 0
 for (const each of ["b1", "b3", "bl1"]) {

@@ -8,7 +8,8 @@
   import { useToggleGroupAround, useToolbarAround } from "../toolbar/context.ts"
   import type { ToggleProps } from "./types.ts"
 
-  // Inside a `<ToggleGroup>`, `value` makes it one of the group's toggles.
+  // Inside a `<ToggleGroup>`, `value` makes it one of the group's toggles; one with none keeps
+  // its own `pressed`.
   let { pressed = $bindable(), defaultPressed, onPressedChange, disabled, value, ...rest }: ToggleProps = $props()
 
   function change(next: boolean, by: ChangeDetails) {

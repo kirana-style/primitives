@@ -1,6 +1,6 @@
 {
   "name": "@kirana-ui/vocabulary",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Kirana Primitives' parts, states and CSS variables, as data",
   "license": "MIT",

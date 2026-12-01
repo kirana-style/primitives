@@ -2,7 +2,7 @@
   "name": "@kirana-ui/vue",
   "version": "0.4.1",
   "private": true,
-  "description": "Kirana UI Primitives for Vue",
+  "description": "Kirana Primitives for Vue",
   "license": "MIT",
   "author": "The Kirana authors",
   "type": "module",

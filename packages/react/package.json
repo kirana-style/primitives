@@ -2,7 +2,7 @@
   "name": "@kirana-ui/react",
   "version": "0.4.1",
   "private": true,
-  "description": "Kirana UI Primitives for React",
+  "description": "Kirana Primitives for React",
   "license": "MIT",
   "author": "The Kirana authors",
   "type": "module",

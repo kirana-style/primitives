@@ -1,6 +1,6 @@
 # @kirana-ui/vocabulary
 
-Kirana UI Primitives' parts, where each goes, its states and its CSS variables, as data. The primitives ship no styles:
+Kirana Primitives' parts, where each goes, its states and its CSS variables, as data. The primitives ship no styles:
 this is the whole contract between them and a stylesheet, whatever writes it.
 
 Generated from the part definitions the core runs on (`vp run vocabulary`), so it cannot drift

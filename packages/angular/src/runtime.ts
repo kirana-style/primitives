@@ -113,7 +113,7 @@ function withHosts<T extends Record<string, unknown>>(owner: object, own: T): T 
     const key = name === "kpId" ? "id" : name
     if (!(key in own)) {
       throw new Error(
-        `Kirana UI: \`${name}\` was given by a host directive, and this directive takes no such input from its host`
+        `Kirana Primitives: \`${name}\` was given by a host directive, and this directive takes no such input from its host`
       )
     }
     const givers = given[name]!
@@ -148,7 +148,7 @@ export function hostInputs<Directive extends object>(
   const own = HOSTED.get(target)
   if (!own) {
     throw new Error(
-      "Kirana UI: hostInputs() names a directive that takes no inputs from its host (its inputs are not read through inputsSignal)"
+      "Kirana Primitives: hostInputs() names a directive that takes no inputs from its host (its inputs are not read through inputsSignal)"
     )
   }
   for (const [name, read] of Object.entries(given) as [string, (() => unknown) | undefined][]) {

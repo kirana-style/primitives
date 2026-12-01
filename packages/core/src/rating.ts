@@ -202,10 +202,12 @@ export function createRating(
             "aria-disabled": off ? "true" : undefined,
             // One stop for Tab: the item that holds the value, or the first while none does.
             tabindex: !off && (chosen || (now === 0 && place === 1)) ? "0" : "-1",
+            // The field's state first: an item's own `data-filled` (it is at or under the value
+            // drawn) wins over the field's (the rating has a value).
+            ...state(),
             "data-checked": flag(chosen),
             "data-filled": flag(place <= Math.ceil(drawn)),
             "data-half": flag(Math.ceil(drawn) === place && drawn < place),
-            ...state(),
             onClick(event: MouseEvent) {
               setValue(under(place, event), details("item-press", event))
             },

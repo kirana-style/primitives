@@ -623,6 +623,14 @@ note. Three places hold them:
   `onResize` told as `resize` reached TypeScript as a `UIEvent` with no `detail`, and a
   bubbling one would have reached `window`'s own `resize` listeners: it is `panel-resize`,
   told on the panel alone.
+- **An object prop is not an attribute.** A calendar's and a date picker's `calendarSystem` is
+  an instance from `@internationalized/date`; the custom elements declared it as the text
+  attribute `calendar-system` and handed the text to the core, which threw as the element
+  began. Made from a name with that package's `createCalendar`, every calendar would be in the
+  element's entry (about 3.7 KB gzip more for `<kui-calendar>`), so it is a property only, as the
+  date field's was: `element.calendarSystem = new PersianCalendar()`, and the attribute is
+  not read. Held by `tests/core/web.test.ts` ("a calendar and a date picker in another
+  calendar").
 - **A type that names a state is told by its value, not by the `render` beside it.** React's
   `useRender` inferred its state's type from `render`, typed as a part's (`string | true`), so a
   plain element's state with `false` or `null` in it, which the docs say are absent, did not

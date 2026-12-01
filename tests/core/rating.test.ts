@@ -1,13 +1,15 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 
 import { bind } from "../../packages/core/src/bind.ts"
+import { createField } from "../../packages/core/src/field.ts"
+import type { Field } from "../../packages/core/src/field.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { createRating } from "../../packages/core/src/rating.ts"
 import type { RatingProps } from "../../packages/core/src/rating.ts"
-import { recorder } from "../../packages/core/src/testing.ts"
+import { recorder, settled } from "../../packages/core/src/testing.ts"
 import { mount } from "./page.ts"
 
-function rating(given: Partial<RatingProps> = {}, dir = "ltr") {
+function rating(given: Partial<RatingProps> = {}, dir = "ltr", field?: Field) {
   const root = mount(`
     <form><div class="root" dir="${dir}">
       ${[1, 2, 3, 4, 5].map((each) => `<span class="item" data-place="${each}" style="display:inline-block;width:20px;height:20px"></span>`).join("")}
@@ -22,7 +24,7 @@ function rating(given: Partial<RatingProps> = {}, dir = "ltr") {
     onHoverChange: (value) => void hovered.push(value),
     ...given,
   })
-  const made = createRating(props)
+  const made = createRating(props, { field })
   onTestFinished(bind(root.querySelector<HTMLElement>(".root")!, made.root))
   const items = [...root.querySelectorAll<HTMLElement>(".item")]
   for (const each of items) onTestFinished(bind(each, made.item(Number(each.dataset.place))))
@@ -168,5 +170,41 @@ describe("a rating", () => {
     root.querySelector<HTMLButtonElement>("[type=reset]")!.click()
     expect(made.value.peek()).toBe(2)
     expect(changed.calls.at(-1)).toMatchObject({ value: 2, reason: "form-reset" })
+  })
+
+  it("in a field, an item's own data-filled says the value drawn, not the field's", async () => {
+    const field = createField(signal({ id: "f" }))
+    const holder = document.createElement("div")
+    document.body.append(holder)
+    onTestFinished(() => holder.remove())
+    onTestFinished(bind(holder, field.root))
+    const { root, items, filled, press } = rating({ defaultValue: 0 }, "ltr", field)
+    // Empty: the field is not filled, but a pointer over the fourth item draws four.
+    expect(holder.hasAttribute("data-filled")).toBe(false)
+    const box = items[3]!.getBoundingClientRect()
+    items[3]!.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        pointerType: "mouse",
+        clientX: box.left + 15,
+      })
+    )
+    expect(filled()).toBe(4)
+    root.querySelector(".root")!.dispatchEvent(new PointerEvent("pointerleave"))
+    // Two given: the field is filled, and only the first two items are.
+    press(2)
+    await settled()
+    expect(holder.hasAttribute("data-filled")).toBe(true)
+    expect(root.querySelector(".root")!.hasAttribute("data-filled")).toBe(true)
+    expect(items.map((each) => each.hasAttribute("data-filled"))).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ])
+    // The field's other states still reach every item.
+    expect(field.validate()).toBe(true)
+    expect(items.every((each) => each.hasAttribute("data-valid"))).toBe(true)
   })
 })

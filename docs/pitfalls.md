@@ -486,6 +486,14 @@ note. Three places hold them:
   a box that also joined the field took the id the label is `for`, on every box. The group
   joins, is named by the label and says the checked values; its boxes take the field's name
   and state and nothing else of it.
+- **A part's own state is written after the field's.** A field marks every part of its
+  control with its state (`data-touched`, `data-dirty`, `data-filled`, `data-focused`,
+  `data-valid`, `data-invalid`), and a part that uses one of those names for a meaning of its
+  own (a rating's item is `data-filled` up to the value drawn; a one-time code's cell when it
+  holds a character) must spread the field's state first. A rating's item spread it last, so
+  inside a field every item was filled once the rating had a value, and none while a pointer
+  drew a value over an empty one. Held by `tests/core/rating.test.ts` ("in a field, an item's
+  own data-filled says the value drawn").
 
 ## Frameworks
 

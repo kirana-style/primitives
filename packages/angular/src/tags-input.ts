@@ -55,7 +55,11 @@ export class KpTagsInput implements OnInit {
   readonly delimiter = input<string | RegExp | null>()
   /** Whether what is typed becomes a tag as focus leaves the input. Default `false`. */
   readonly addOnBlur = input(undefined, { transform: optionalBoolean })
-  /** Whether a pasted text is cut into tags at its delimiters and line ends. Default `true`. */
+  /**
+   * Whether a pasted text is cut into tags at its delimiters and line ends. Default `true`. With
+   * `false`, it is typed into the input whole, delimiters included, and stays there until a key
+   * makes it a tag: Enter, or a delimiter typed after it, makes the whole text one tag.
+   */
   readonly addOnPaste = input(undefined, { transform: optionalBoolean })
   /** Whether a tag can be edited in place, by two presses or Enter on it. Default `true`. */
   readonly editable = input(undefined, { transform: optionalBoolean })

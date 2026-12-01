@@ -29,7 +29,11 @@ export interface TagsInputProps {
   delimiter?: string | RegExp | null | undefined
   /** Whether what is typed becomes a tag as focus leaves the input. Default `false`. */
   addOnBlur?: boolean | undefined
-  /** Whether a pasted text is cut into tags at its delimiters and line ends. Default `true`. */
+  /**
+   * Whether a pasted text is cut into tags at its delimiters and line ends. Default `true`. With
+   * `false`, it is typed into the input whole, delimiters included, and stays there until a key
+   * makes it a tag: Enter, or a delimiter typed after it, makes the whole text one tag.
+   */
   addOnPaste?: boolean | undefined
   /** Whether a tag can be edited in place, by two presses or Enter on it. Default `true`. */
   editable?: boolean | undefined
@@ -131,6 +135,8 @@ export function createTagsInput(
   const readOnly = computed(() => Boolean(props.get().readOnly))
   const fixed = () => disabled.peek() || readOnly.peek()
   let input: HTMLInputElement | undefined
+  /** The input holds a text pasted where pastes are not cut, until a tag is made of it. */
+  let whole = false
   const items = new Map<string, HTMLElement>()
   const inputs = new Map<string, HTMLInputElement>()
   const made = new Map<string, Part>()
@@ -193,6 +199,16 @@ export function createTagsInput(
     const { delimiter = "," } = props.peek()
     const lines = text.split(/\r?\n/)
     return delimiter === null ? lines : lines.flatMap((each) => each.split(delimiter))
+  }
+
+  /** How long the delimiter that ends `text` is: 0 when it ends in none. */
+  function ending(text: string): number {
+    const { delimiter = "," } = props.peek()
+    if (delimiter === null || delimiter === "") return 0
+    if (typeof delimiter === "string") return text.endsWith(delimiter) ? delimiter.length : 0
+    const flags = delimiter.flags.replace(/[gy]/g, "")
+    const found = new RegExp(`(?:${delimiter.source})$`, flags).exec(text)
+    return found ? found[0].length : 0
   }
 
   /** Starts editing a tag in place, where the page drew an input for it. */
@@ -412,7 +428,10 @@ export function createTagsInput(
             if (control.value.trim() === "") return
             // Enter makes a tag: it does not submit the form the tags are in.
             event.preventDefault()
-            if (add(control.value, details("enter-key", event))) control.value = ""
+            if (add(control.value, details("enter-key", event))) {
+              control.value = ""
+              whole = false
+            }
           } else if (
             (event.key === "Backspace" || event.key === (rtl ? "ArrowRight" : "ArrowLeft")) &&
             control.selectionStart === 0 &&
@@ -427,6 +446,26 @@ export function createTagsInput(
         },
         onInput(event: Event) {
           const control = event.currentTarget as HTMLInputElement
+          const native = ((event as { nativeEvent?: Event }).nativeEvent ?? event) as InputEvent
+          const how = native.inputType ?? ""
+          if (control.value === "") whole = false
+          else if (how === "insertFromPaste" && !(props.peek().addOnPaste ?? true)) whole = true
+          if (whole) {
+            // A text pasted whole is not cut at its own delimiters: one typed after it ends the
+            // whole text as Enter does, and a deletion never does.
+            if (how.startsWith("delete") || how === "insertFromPaste") return
+            const caret = control.selectionStart ?? control.value.length
+            const before = control.value.slice(0, caret)
+            const length = ending(before)
+            if (length === 0) return
+            const text = before.slice(0, before.length - length)
+            const after = control.value.slice(caret)
+            if (add(text, details("delimiter", event))) {
+              control.value = after
+              whole = false
+            } else control.value = text + after
+            return
+          }
           const cut = pieces(control.value)
           if (cut.length < 2) return
           // What is before a delimiter is a tag; what is after it is still being typed.
@@ -446,8 +485,10 @@ export function createTagsInput(
         },
         onBlur(event: FocusEvent) {
           const control = event.currentTarget as HTMLInputElement
-          if (props.peek().addOnBlur && add(control.value, details("blur", event)))
+          if (props.peek().addOnBlur && add(control.value, details("blur", event))) {
             control.value = ""
+            whole = false
+          }
         },
       })),
       attach(element) {

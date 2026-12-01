@@ -494,6 +494,14 @@ note. Three places hold them:
   inside a field every item was filled once the rating had a value, and none while a pointer
   drew a value over an empty one. Held by `tests/core/rating.test.ts` ("in a field, an item's
   own data-filled says the value drawn").
+- **A paste that is not prevented arrives again as an input.** A tags input told not to cut a
+  paste (`addOnPaste: false`) let the browser paste, and its input handler, which cuts what is
+  typed at the delimiters, then cut the pasted text into tags all the same. The input event says
+  how the text came (`inputType` is `insertFromPaste`): such a text stays whole in the input,
+  and a delimiter typed after it ends the whole text as one tag, as Enter does. Held by
+  `tests/core/tags-input.test.ts` ("keeps a pasted text whole in the input where pastes are not
+  cut", a real paste from the clipboard, and "keeps a pasted text whole when told of it by the
+  input event alone").
 
 ## Frameworks
 

@@ -67,8 +67,8 @@ export class KpToolbar implements OnInit {
   }
 }
 
-function useToolbar(): { controller: Toolbar } {
-  const found = inject(KP_TOOLBAR, { optional: true })
+function useToolbar(skipSelf = false): { controller: Toolbar } {
+  const found = inject(KP_TOOLBAR, { optional: true, skipSelf })
   if (!found) throw new Error("A toolbar's part must be inside an element with kpToolbar")
   return found
 }
@@ -118,10 +118,17 @@ export class KpToolbarInput implements OnInit {
   }
 }
 
-@Directive({ selector: "[kpToolbarGroup]" })
+@Directive({
+  selector: "[kpToolbarGroup]",
+  // The items inside take the toolbar as the group gives it: disabled while the group is.
+  providers: [{ provide: KP_TOOLBAR, useExisting: forwardRef(() => KpToolbarGroup) }],
+})
 export class KpToolbarGroup implements OnInit {
+  /** Disables every control inside it, as the toolbar's own `disabled` does. */
   readonly disabled = input(false, { transform: booleanAttribute })
-  private readonly root = useToolbar()
+  /** The toolbar as the items inside the group take it. */
+  controller!: Toolbar
+  private readonly root = useToolbar(true)
   private readonly put = hostPart()
   private readonly options = inputsSignal(this, () => ({ disabled: this.disabled() }))
 
@@ -131,7 +138,9 @@ export class KpToolbarGroup implements OnInit {
 
   ngOnInit(): void {
     const options = this.options()
-    this.put(this.root.controller.group(() => defined(options.get())))
+    const part = this.root.controller.group(() => defined(options.get()))
+    this.controller = part.toolbar
+    this.put(part)
   }
 }
 

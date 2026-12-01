@@ -1222,6 +1222,15 @@ function press(event: PartEvent<MouseEvent>) {
         </Toolbar.Group>
         <Toggle data-testid="tb1-pin">Pin</Toggle>
       </Toolbar.Root>
+      <Toolbar.Root aria-label="Locked" class="bar" data-testid="tb2">
+        <Toolbar.Button data-testid="tb2-first">First</Toolbar.Button>
+        <Toolbar.Group disabled data-testid="tb2-set">
+          <Toolbar.Button data-testid="tb2-cut">Cut</Toolbar.Button>
+          <Toolbar.Link href="#tb2-help" data-testid="tb2-help"> Help </Toolbar.Link>
+          <Toggle data-testid="tb2-mark">Mark</Toggle>
+        </Toolbar.Group>
+        <Toolbar.Button data-testid="tb2-last">Last</Toolbar.Button>
+      </Toolbar.Root>
     </section>
     <section data-fixture="scroll-area">
       <ScrollArea.Root class="scroll" data-testid="sa1">

@@ -346,4 +346,98 @@ describe("a toolbar", () => {
     expect(find<HTMLButtonElement>(root, "b").disabled).toBe(true)
     expect(find<HTMLButtonElement>(root, "alone").disabled).toBe(true)
   })
+
+  it("a disabled group disables the controls inside it, as the root's disabled does", async () => {
+    const root = mount(`
+      <div id="bar">
+        <button id="one">One</button>
+        <div id="set">
+          <button id="cut">Cut</button>
+          <button id="gone">Gone</button>
+          <input id="size" value="12" />
+          <a id="help" href="#help">Help</a>
+          <button id="pin">Pin</button>
+          <div id="marks"><button id="b">B</button></div>
+        </div>
+        <button id="two">Two</button>
+      </div>`)
+    const off = signal({ disabled: true })
+    const made = createToolbar(signal({}))
+    const set = made.group(() => off.get())
+    const inside = set.toolbar
+    onTestFinished(bind(find(root, "bar"), made.root))
+    onTestFinished(bind(find(root, "one"), made.button()))
+    onTestFinished(bind(find(root, "set"), set))
+    onTestFinished(bind(find(root, "cut"), inside.button()))
+    onTestFinished(
+      bind(
+        find(root, "gone"),
+        inside.button(() => ({ focusableWhenDisabled: false }))
+      )
+    )
+    onTestFinished(bind(find(root, "size"), inside.input()))
+    onTestFinished(bind(find(root, "help"), inside.link()))
+    onTestFinished(bind(find(root, "pin"), createToggle(signal({}), { toolbar: inside }).root))
+    const marks = createToggleGroup(signal<ToggleGroupProps<string>>({}), { toolbar: inside })
+    onTestFinished(bind(find(root, "marks"), marks.root))
+    onTestFinished(
+      bind(find(root, "b"), createToggle(signal({ value: "b" }), { group: marks }).root)
+    )
+    onTestFinished(bind(find(root, "two"), made.button()))
+
+    expect(find(root, "set").hasAttribute("data-disabled")).toBe(true)
+    // The same attributes as in a disabled toolbar: focusable controls say `aria-disabled`.
+    for (const id of ["cut", "size", "help"]) {
+      expect(find(root, id).getAttribute("aria-disabled")).toBe("true")
+      expect(find(root, id).hasAttribute("data-disabled")).toBe(true)
+    }
+    expect(find<HTMLButtonElement>(root, "gone").disabled).toBe(true)
+    expect(find<HTMLButtonElement>(root, "pin").disabled).toBe(true)
+    expect(find<HTMLButtonElement>(root, "b").disabled).toBe(true)
+    expect(find(root, "one").hasAttribute("data-disabled")).toBe(false)
+    // A press does nothing, and the arrows reach what keeps focus and pass the rest.
+    let pressed = 0
+    for (const id of ["cut", "help"])
+      find(root, id).addEventListener(
+        "click",
+        (event) => void (event.defaultPrevented || pressed++)
+      )
+    find(root, "cut").click()
+    find(root, "help").click()
+    expect(pressed).toBe(0)
+    expect(location.hash).not.toBe("#help")
+    find(root, "one").focus()
+    await press("ArrowRight")
+    expect(focused()).toBe("cut")
+    await press("ArrowRight")
+    expect(focused()).toBe("size")
+    await press("ArrowRight")
+    expect(focused()).toBe("help")
+    await press("Enter")
+    expect(location.hash).not.toBe("#help")
+    await press("ArrowRight")
+    expect(focused()).toBe("two")
+    // Enabled again, everything in it is.
+    off.set({ disabled: false })
+    expect(find(root, "cut").hasAttribute("aria-disabled")).toBe(false)
+    expect(find(root, "help").hasAttribute("aria-disabled")).toBe(false)
+    expect(find<HTMLButtonElement>(root, "pin").disabled).toBe(false)
+    expect(find<HTMLButtonElement>(root, "b").disabled).toBe(false)
+  })
+
+  it("a link in a disabled toolbar says it, and a press on it does nothing", async () => {
+    const { root } = toolbar({ disabled: true })
+    const link = find(root, "link")
+    expect(link.getAttribute("aria-disabled")).toBe("true")
+    let followed = 0
+    link.addEventListener("click", (event) => void (event.defaultPrevented || followed++))
+    link.click()
+    expect(followed).toBe(0)
+    expect(location.hash).not.toBe("#x")
+    // It stays where the arrows reach it, as the toolbar's other disabled items do.
+    expect(link.hasAttribute("data-focusable")).toBe(true)
+    find(root, "save").focus()
+    await press("ArrowRight")
+    expect(focused()).toBe("link")
+  })
 })

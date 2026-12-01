@@ -1,7 +1,11 @@
 import { defined, within } from "@kirana-ui/core"
 import type { Part, StateOf } from "@kirana-ui/core"
 import { createToolbar } from "@kirana-ui/core/toolbar"
-import type { Toolbar as Controller, ToolbarProps } from "@kirana-ui/core/toolbar"
+import type {
+  Toolbar as Controller,
+  ToolbarGroup as GroupPart,
+  ToolbarProps,
+} from "@kirana-ui/core/toolbar"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { useContext, useMemo } from "react"
 import type { ReactElement } from "react"
@@ -45,6 +49,12 @@ export interface ItemOptions {
   disabled?: boolean
 }
 
+/** What a group of the toolbar takes of its own. */
+export interface GroupOptions {
+  /** Disables every control inside the group, as the root's `disabled` does. */
+  disabled?: boolean
+}
+
 /** What a button or an input of the toolbar takes of its own. */
 export interface ControlOptions extends ItemOptions {
   /**
@@ -56,7 +66,7 @@ export interface ControlOptions extends ItemOptions {
 
 export type ButtonProps = PartComponentProps<"button", StateOf<Parts["button"]>, ControlOptions>
 export type InputProps = PartComponentProps<"input", StateOf<Parts["input"]>, ControlOptions>
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, ItemOptions>
+export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, GroupOptions>
 /** @deprecated The item's own: `ButtonProps`, `InputProps` or `GroupProps`. */
 export type ItemProps = PartComponentProps<"div", StateOf<Parts["group"]>, ItemOptions>
 
@@ -78,7 +88,13 @@ function Input({ disabled, focusableWhenDisabled, ...props }: InputProps): React
 }
 
 function Group({ disabled, ...props }: GroupProps): ReactElement {
-  return usePart(useItem("group", { disabled }), "div", props)
+  const part = useItem("group", { disabled }) as GroupPart
+  // The items inside take the toolbar as the group gives it: disabled while the group is.
+  return (
+    <ToolbarContext.Provider value={part.toolbar}>
+      {usePart(part, "div", props)}
+    </ToolbarContext.Provider>
+  )
 }
 
 export type LinkProps = PartComponentProps<"a", StateOf<Parts["link"]>>

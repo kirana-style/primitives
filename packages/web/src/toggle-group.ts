@@ -1,10 +1,18 @@
 import { computed } from "@kirana-ui/core"
 import { createToggleGroup } from "@kirana-ui/core/toggle-group"
 import type { ToggleGroup, ToggleGroupProps } from "@kirana-ui/core/toggle-group"
+import type { Toolbar } from "@kirana-ui/core/toolbar"
 
 import { list } from "./around.ts"
 import { controllerAround, defineElement } from "./runtime.ts"
 import type { ElementOf } from "./runtime.ts"
+import { toolbarAt } from "./toolbar-group.ts"
+
+/** The toolbar it is an item of, as its group there gives it when it is in one. */
+function inToolbar(host: HTMLElement): Toolbar | undefined {
+  const toolbar = controllerAround<Toolbar>(host, "kui-toolbar")
+  return toolbar && toolbarAt(toolbar, host)
+}
 
 type Props = Omit<ToggleGroupProps<string>, "value" | "defaultValue"> & {
   id: string
@@ -34,7 +42,7 @@ export const tag = defineElement<Props, ToggleGroup<string>>({
         const own = props.get()
         return { ...own, value: list(own.value), defaultValue: list(own.defaultValue) }
       }),
-      { toolbar: controllerAround(host, "kui-toolbar") }
+      { toolbar: inToolbar(host) }
     ),
   changes: { onValueChange: { event: "value-change", prop: "value" } },
   parts: { root: (controller) => controller.root },

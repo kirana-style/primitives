@@ -19,7 +19,11 @@ export interface ToolbarProps {
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
   loop?: boolean | undefined
-  /** Disables every control of the toolbar. */
+  /**
+   * Disables every control of the toolbar: a button or an input as it is told to (focusable, by
+   * default), a toggle and a toggle group, and a link, which says `aria-disabled` and does
+   * nothing when pressed.
+   */
   disabled?: boolean | undefined
 }
 
@@ -35,20 +39,42 @@ export interface ToolbarItemOptions {
   focusableWhenDisabled?: boolean | undefined
 }
 
+export interface ToolbarGroupOptions {
+  /** Disables every control inside the group, as the toolbar's own `disabled` does. */
+  disabled?: boolean | undefined
+}
+
 export interface Toolbar {
   readonly stop: TabStop
+  /** Whether the controls made from it are disabled: the toolbar's, or a group's with it. */
   readonly disabled: ReadonlySignal<boolean>
   mount(): () => void
   readonly root: Part
   button(options?: () => ToolbarItemOptions): Part
+  /**
+   * A link. A link cannot be disabled the element's way: while the toolbar (or its group) is
+   * disabled it says `aria-disabled`, a press does nothing, and the arrows still reach it, as a
+   * disabled button's do by default.
+   */
   link(): Part
   /** A text input: the arrows are its own until the caret is at an end. */
   input(options?: () => ToolbarItemOptions): Part
-  group(options?: () => ToolbarItemOptions): Part
+  /** Items that belong together; its `toolbar` makes the items inside it. */
+  group(options?: () => ToolbarGroupOptions): ToolbarGroup
   readonly separator: Part
 }
 
+/** A group of a toolbar's items. */
+export interface ToolbarGroup extends Part {
+  /**
+   * The toolbar as the items inside the group take it: the same stop and arrows, disabled
+   * while the group or the toolbar is. Give it to the items (and toggles, toggle groups) inside.
+   */
+  readonly toolbar: Toolbar
+}
+
 const NOTHING = () => {}
+const NO_OPTIONS = (): ToolbarItemOptions => ({})
 
 /** Whether an arrow in a text input is still the text's: the caret is not at that end. */
 function inText(event: KeyboardEvent): boolean {
@@ -79,19 +105,19 @@ export function createToolbar(
   const orientation = computed(() => props.get().orientation ?? "horizontal")
 
   /**
-   * An item: a stop of the toolbar's own. `extra` is given whether the element's own `disabled`
-   * is to be written; `keeps` says whether the item can keep focus while disabled.
+   * An item: a stop of the toolbar's own, disabled with `within` (the toolbar, or the group it
+   * is in). `extra` is given whether the element's own `disabled` is to be written.
    */
   function item(
+    within: ReadonlySignal<boolean>,
     extra: (blocked: boolean) => PartProps,
-    options: () => ToolbarItemOptions,
-    keeps = true
+    options: () => ToolbarItemOptions
   ): Part {
     const element = signal<HTMLElement | undefined>(undefined)
     return {
       props: computed(() => {
-        const off = Boolean(options().disabled) || disabled.get()
-        const focusable = keeps && (options().focusableWhenDisabled ?? true)
+        const off = Boolean(options().disabled) || within.get()
+        const focusable = options().focusableWhenDisabled ?? true
         // Disabled, and still focusable: what the element's own `disabled` would stop is
         // stopped here, and the arrows reach it (`data-focusable` tells the roving set so).
         const held = off && focusable
@@ -125,51 +151,61 @@ export function createToolbar(
     }
   }
 
-  return {
-    stop,
-    disabled,
-    mount: () => NOTHING,
-    root: {
-      props: computed(() => ({
-        role: "toolbar",
-        "aria-orientation": orientation.get(),
-        "data-orientation": orientation.get(),
-        "data-disabled": flag(disabled.get()),
-        onKeyDown(event: KeyboardEvent) {
-          if (inText(event)) return
-          stop.roving.move(event, {
-            orientation: orientation.peek(),
-            loop: props.peek().loopFocus ?? props.peek().loop ?? true,
-            direction: around.direction,
-          })
-        },
-      })),
-      attach: () => NOTHING,
-    },
-    button: (options = () => ({})) =>
-      item((blocked) => ({ type: "button", disabled: flag(blocked) }), options),
-    link: () =>
-      item(
-        () => ({}),
-        () => ({}),
-        false
-      ),
-    input: (options = () => ({})) => item((blocked) => ({ disabled: flag(blocked) }), options),
-    group: (options = () => ({})) => ({
-      props: computed(() => ({
-        role: "group",
-        "data-orientation": orientation.get(),
-        "data-disabled": flag(Boolean(options().disabled) || disabled.get()),
-      })),
-      attach: () => NOTHING,
-    }),
-    separator: {
-      props: computed(() => {
-        // Across the toolbar: a row's separator stands.
-        const across = orientation.get() === "horizontal" ? "vertical" : "horizontal"
-        return { role: "separator", "aria-orientation": across, "data-orientation": across }
-      }),
-      attach: () => NOTHING,
-    },
+  /** The toolbar as the items made under `within` take it: the root's, or a group's. */
+  function scope(within: ReadonlySignal<boolean>): Toolbar {
+    return {
+      stop,
+      disabled: within,
+      mount: () => NOTHING,
+      root,
+      button: (options = () => ({})) =>
+        item(within, (blocked) => ({ type: "button", disabled: flag(blocked) }), options),
+      // A link has no `disabled` of its own: it keeps focus, as a button does by default.
+      link: () => item(within, () => ({}), NO_OPTIONS),
+      input: (options = () => ({})) =>
+        item(within, (blocked) => ({ disabled: flag(blocked) }), options),
+      group(options = () => ({})) {
+        const off = computed(() => Boolean(options().disabled) || within.get())
+        return {
+          props: computed(() => ({
+            role: "group",
+            "data-orientation": orientation.get(),
+            "data-disabled": flag(off.get()),
+          })),
+          attach: () => NOTHING,
+          toolbar: scope(off),
+        }
+      },
+      separator,
+    }
   }
+
+  const root: Part = {
+    props: computed(() => ({
+      role: "toolbar",
+      "aria-orientation": orientation.get(),
+      "data-orientation": orientation.get(),
+      "data-disabled": flag(disabled.get()),
+      onKeyDown(event: KeyboardEvent) {
+        if (inText(event)) return
+        stop.roving.move(event, {
+          orientation: orientation.peek(),
+          loop: props.peek().loopFocus ?? props.peek().loop ?? true,
+          direction: around.direction,
+        })
+      },
+    })),
+    attach: () => NOTHING,
+  }
+
+  const separator: Part = {
+    props: computed(() => {
+      // Across the toolbar: a row's separator stands.
+      const across = orientation.get() === "horizontal" ? "vertical" : "horizontal"
+      return { role: "separator", "aria-orientation": across, "data-orientation": across }
+    }),
+    attach: () => NOTHING,
+  }
+
+  return scope(disabled)
 }

@@ -2846,6 +2846,24 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await key("ArrowRight")
     expect((await focused()) === "tb1-save", "and round")
     expect((await attribute("tb1-pin", "tabindex")) === "-1", "one stop for the whole toolbar")
+
+    // A disabled group disables what is inside it, as a disabled toolbar does.
+    expect((await attribute("tb2-set", "data-disabled")) === "", "a disabled group says it")
+    expect((await attribute("tb2-cut", "aria-disabled")) === "true", "and so does a button in it")
+    expect((await attribute("tb2-help", "aria-disabled")) === "true", "and a link in it")
+    expect((await attribute("tb2-mark", "disabled")) === "", "and a toggle in it is disabled")
+    expect((await attribute("tb2-first", "aria-disabled")) === null, "what is outside is not")
+    await id("tb2-first").focus()
+    await key("ArrowRight")
+    expect((await focused()) === "tb2-cut", "the arrows reach a button that keeps focus")
+    await key("Enter")
+    await key("ArrowRight")
+    expect((await focused()) === "tb2-help", "and a link")
+    await key("Enter")
+    await snapshot("a disabled group in a toolbar")
+    expect(!page.url().endsWith("#tb2-help"), "which a press does not follow")
+    await key("ArrowRight")
+    expect((await focused()) === "tb2-last", "and pass a disabled toggle")
   },
 
   async "scroll-area"({ page, snapshot, id, present, attribute }) {

@@ -1710,6 +1710,15 @@ const TOUR: PageStep[] = [
           </div>
           <button kpToggle data-testid="tb1-pin">Pin</button>
         </div>
+        <div kpToolbar aria-label="Locked" class="bar" data-testid="tb2">
+          <button kpToolbarButton data-testid="tb2-first">First</button>
+          <div kpToolbarGroup [disabled]="true" data-testid="tb2-set">
+            <button kpToolbarButton data-testid="tb2-cut">Cut</button>
+            <a kpToolbarLink href="#tb2-help" data-testid="tb2-help">Help</a>
+            <button kpToggle data-testid="tb2-mark">Mark</button>
+          </div>
+          <button kpToolbarButton data-testid="tb2-last">Last</button>
+        </div>
       </section>
       <section data-fixture="scroll-area">
         <div kpScrollArea class="scroll" data-testid="sa1">

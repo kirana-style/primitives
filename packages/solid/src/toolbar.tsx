@@ -1,7 +1,7 @@
 import { defined, within } from "@kirana-ui/core"
 import type { Orientation, StateOf } from "@kirana-ui/core"
 import { createToolbar } from "@kirana-ui/core/toolbar"
-import type { Toolbar as Controller } from "@kirana-ui/core/toolbar"
+import type { Toolbar as Controller, ToolbarGroup as GroupPart } from "@kirana-ui/core/toolbar"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
@@ -54,6 +54,10 @@ function Root(props: RootProps): JSX.Element {
 }
 
 type ItemOptions = { disabled?: boolean | "" }
+type GroupOptions = {
+  /** Disables every control inside the group, as the root's `disabled` does. */
+  disabled?: boolean | ""
+}
 /**
  * `focusableWhenDisabled` keeps a button or an input focusable while disabled, as Base UI's:
  * the arrows still reach it, and a press does nothing. Default `true`.
@@ -62,7 +66,7 @@ type ControlOptions = ItemOptions & { focusableWhenDisabled?: boolean }
 
 export type ButtonProps = PartComponentProps<"button", StateOf<Parts["button"]>, ControlOptions>
 export type InputProps = PartComponentProps<"input", StateOf<Parts["input"]>, ControlOptions>
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, ItemOptions>
+export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, GroupOptions>
 export type LinkProps = PartComponentProps<"a", StateOf<Parts["link"]>>
 export type SeparatorProps = PartComponentProps<"div", StateOf<Parts["separator"]>>
 
@@ -75,10 +79,20 @@ const item =
       focusableWhenDisabled: local.focusableWhenDisabled,
     }))
     const part = useToolbar()[name](() => defined(options.get()))
-    return <Part of={part} tag={tag} {...rest} />
+    if (name !== "group") return <Part of={part} tag={tag} {...rest} />
+    // The items inside a group take the toolbar as the group gives it: disabled while it is.
+    return (
+      <ToolbarContext value={(part as GroupPart).toolbar}>
+        <Part of={part} tag={tag} {...rest} />
+      </ToolbarContext>
+    )
   }
 
-const Link = (props: LinkProps) => <Part of={useToolbar().link()} tag="a" {...props} />
+function Link(props: LinkProps): JSX.Element {
+  // Made once: a call in the JSX would be a getter, read again (a new part) at every read.
+  const part = useToolbar().link()
+  return <Part of={part} tag="a" {...props} />
+}
 const Separator = (props: SeparatorProps) => (
   <Part of={useToolbar().separator} tag="div" {...props} />
 )

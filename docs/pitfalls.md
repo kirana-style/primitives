@@ -385,6 +385,18 @@ note. Three places hold them:
   set keeps an element marked `data-focusable`, and a disabled input's arrows are the
   toolbar's. Held by `tests/core/toolbar.test.ts` ("keeps a disabled control focusable by
   default, as Base UI's, and lets it do nothing").
+- **A disabled group disables what is inside it, and a link is disabled by hand.** A toolbar's
+  group wrote `data-disabled` on itself and told nothing to the controls inside it, though its
+  `disabled` was described as the toolbar's is; and a link, which has no `disabled` of its own,
+  stayed pressable in a disabled toolbar with nothing said. A group gives the items inside it
+  the toolbar as it sees it (`group.toolbar`, disabled while the group or the toolbar is: each
+  adapter provides it to the group's children in place of the root's), and a disabled link
+  says `aria-disabled`, refuses a press and keeps focus, as a button does by default. Held by
+  `tests/core/toolbar.test.ts` ("a disabled group disables the controls inside it", "a link in
+  a disabled toolbar says it") and the `toolbar` scenario (`tb2`), which also found Solid's
+  link made twice: a call written in a Solid prop (`of={toolbar.link()}`) is a getter, so
+  each read made a new part, and the element was attached to one while the other drew it.
+  A part that is not cached by its maker is made once, in the component's body.
 - **An element first watched while a resize observer is reporting is an error.** Content that
   grows is reported; measuring it shows there is something to scroll; the framework draws a
   scrollbar, at once or a microtask later but still inside that report; the scrollbar is

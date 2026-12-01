@@ -308,6 +308,21 @@ describe("resizable panels sized by a length", () => {
     expect(bar.props.peek()["aria-valuenow"]).toBeUndefined()
   })
 
+  it("reads a size with spaces around it, and none from text that is not one", () => {
+    const flexOf = (defaultSize: string) => {
+      const made = createResizable(signal<ResizableProps>({ id: "text" }))
+      // Any text, as a caller without the type could pass.
+      const panel = made.panel(() => ({ defaultSize: defaultSize as never }))
+      return (panel.props.peek().style as { flex?: string }).flex
+    }
+    expect(flexOf("  200 px ")).toBe("0 0 200px")
+    expect(flexOf(".5rem")).toBe("0 0 0.5rem")
+    const none = flexOf("wide")
+    // Not a number, two points, another unit, or longer than any size: each is no size at all.
+    for (const text of ["1.2.3px", "20pt", `${"9".repeat(40)}px`, `9${" ".repeat(40)}!`])
+      expect(flexOf(text)).toBe(none)
+  })
+
   it("bounds a drag by a length, converted again when the group is resized", async () => {
     const { box, bars, widths } = split([{ minSize: "100px" }, {}])
     await settled()

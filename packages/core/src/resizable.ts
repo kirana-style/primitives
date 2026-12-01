@@ -141,7 +141,9 @@ const NOTHING = () => {}
 const EPSILON = 0.001
 const before = (a: Node, b: Node) =>
   a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-const SIZE = /^\s*(-?\d*\.?\d+)\s*(%|px|rem|em)?\s*$/
+// A number, then its unit: read from trimmed text, each character having one way to match, so a
+// long string of digits or spaces costs no more than its length.
+const SIZE = /^(-?(?:\d+(?:\.\d+)?|\.\d+))\s*(%|px|rem|em)?$/
 const round = (value: number) => Math.round(value * 1000) / 1000
 const within = (least: number, most: number, value: number) =>
   Math.min(most, Math.max(least, value))
@@ -151,7 +153,9 @@ function parse(size: ResizableSize | undefined): { value: number; unit: string }
   if (size === undefined || size === null) return undefined
   if (typeof size === "number")
     return Number.isFinite(size) ? { value: size, unit: "%" } : undefined
-  const match = SIZE.exec(String(size))
+  const text = String(size).trim()
+  // No size is this long: the rest is not read.
+  const match = text.length > 32 ? null : SIZE.exec(text)
   return match ? { value: Number(match[1]), unit: match[2] ?? "%" } : undefined
 }
 

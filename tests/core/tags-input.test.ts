@@ -1,4 +1,5 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { forElement } from "../../packages/core/src/part.ts"
@@ -244,6 +245,44 @@ describe("a tags input", () => {
     type("blue")
     find<HTMLButtonElement>("[type=reset]").focus()
     expect(made.value.peek()).toEqual(["red", "green", "blue"])
+  })
+
+  it("keeps a pasted text whole in the input where pastes are not cut", async () => {
+    const { input, find, made, changed } = tags({ defaultValue: [], addOnPaste: false })
+    // A real paste: copied from another field, pasted with the keyboard.
+    const source = document.createElement("input")
+    source.value = "Smith, John"
+    find(".root").after(source)
+    source.select()
+    await userEvent.copy()
+    input.focus()
+    await userEvent.paste()
+    expect(input.value).toBe("Smith, John")
+    expect(made.value.peek()).toEqual([])
+    expect(changed.calls).toEqual([])
+    // A delimiter typed afterwards ends it as Enter does: one tag, its own delimiters kept.
+    await userEvent.keyboard(",")
+    expect(made.value.peek()).toEqual(["Smith, John"])
+    expect(input.value).toBe("")
+    // Typed again, a delimiter cuts as it always does.
+    await userEvent.keyboard("a,b")
+    expect(made.value.peek()).toEqual(["Smith, John", "a"])
+    expect(input.value).toBe("b")
+  })
+
+  it("keeps a pasted text whole when told of it by the input event alone", () => {
+    const { input, key, made } = tags({ defaultValue: [], addOnPaste: false })
+    input.focus()
+    input.value = "red,green,blue"
+    input.dispatchEvent(
+      new InputEvent("input", { bubbles: true, inputType: "insertFromPaste", data: null })
+    )
+    expect(input.value).toBe("red,green,blue")
+    expect(made.value.peek()).toEqual([])
+    // Enter adds the text as it stands.
+    key("Enter", input)
+    expect(made.value.peek()).toEqual(["red,green,blue"])
+    expect(input.value).toBe("")
   })
 
   it("keeps the id its caller gives the input, so a label for it names it", () => {

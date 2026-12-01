@@ -3,7 +3,10 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { createMessageScroller } from "../../packages/core/src/message-scroller.ts"
-import type { MessageScrollerProps } from "../../packages/core/src/message-scroller.ts"
+import type {
+  MessageScrollerActions,
+  MessageScrollerProps,
+} from "../../packages/core/src/message-scroller.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { find, mount, style } from "./page.ts"
 
@@ -114,5 +117,278 @@ describe("a conversation that follows what is written", () => {
     const { view, top } = chat()
     view.style.height = "60px"
     await expect.poll(top).toBe(100)
+  })
+})
+
+/**
+ * A conversation of items, each 20px tall in a box 100px tall: `anchors` names the items that
+ * begin a turn. The items are bound before the viewport, as React's children attach first.
+ */
+function turns(
+  given: Partial<MessageScrollerProps> = {},
+  count = 10,
+  anchors: number[] = [],
+  late = false
+) {
+  style(`
+    .view { height: 100px; overflow-y: auto; }
+    .row { height: 20px; margin: 0; }`)
+  const root = mount(
+    `<div id="root"><div id="view" class="view"><div id="content"></div></div><button id="up">First</button><button id="down">Newest</button></div>`
+  )
+  const content = find(root, "content")
+  const view = find(root, "view")
+  const made = createMessageScroller(signal<MessageScrollerProps>({ id: "root", ...given }))
+  let numbered = 0
+  const row = (anchor = false, where: "end" | "start" = "end", later = false) => {
+    const element = document.createElement("p")
+    element.className = "row"
+    const value = `m${++numbered}`
+    element.textContent = value
+    if (where === "end") content.append(element)
+    else content.prepend(element)
+    const bindIt = () =>
+      onTestFinished(
+        bind(
+          element,
+          made.item(value, () => ({ anchor }))
+        )
+      )
+    if (!later) bindIt()
+    return Object.assign(element, { bind: bindIt })
+  }
+  // Bound after the viewport, as Angular's directives start parent first.
+  const rows = Array.from({ length: count }, (_each, at) => row(anchors.includes(at), "end", late))
+  onTestFinished(bind(content, made.content))
+  onTestFinished(bind(view, made.viewport))
+  if (late) for (const bound of rows) bound.bind()
+  onTestFinished(bind(find(root, "root"), made.root))
+  onTestFinished(bind(find(root, "up"), made.buttonTo("top")))
+  onTestFinished(bind(find(root, "down"), made.buttonTo("bottom")))
+  const top = () => Math.round(view.scrollTop)
+  const at = (element: HTMLElement) =>
+    Math.round(element.getBoundingClientRect().top - view.getBoundingClientRect().top)
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 60))
+  return { root, view, content, made, row, top, at, settle }
+}
+
+describe("a conversation of turns", () => {
+  it("brings a turn added as an anchor to the top, with a peek of the one before", async () => {
+    const { content, row, top, at, made, settle } = turns({ peek: 20 })
+    expect(top()).toBe(100)
+    const asked = row(true)
+    await expect.poll(top).toBe(180)
+    // The item before shows its last 20px above the turn.
+    expect(at(asked)).toBe(20)
+    // Room is written under the messages for it, and the newest message is in view.
+    expect(content.style.minHeight).not.toBe("")
+    expect(made.atBottom.peek()).toBe(true)
+    // The reply is written under it, and the turn stays where it is.
+    const reply = row()
+    await settle()
+    expect(top()).toBe(180)
+    // Grown past the view, the reply is followed from there, and the room is gone.
+    reply.style.height = "120px"
+    await expect.poll(top).toBe(240)
+    expect(content.style.minHeight).toBe("")
+    reply.style.height = "140px"
+    await expect.poll(top).toBe(260)
+  })
+
+  it("keeps the margin above the turn too", async () => {
+    const { row, at, settle } = turns({ peek: 20, scrollMargin: 10 })
+    const asked = row(true)
+    await settle()
+    expect(at(asked)).toBe(30)
+  })
+
+  it("lets a turn go when the reader scrolls", async () => {
+    const { view, row, top, settle } = turns({ peek: 20 })
+    row(true)
+    await expect.poll(top).toBe(180)
+    view.scrollTo({ top: 60 })
+    await settle()
+    const reply = row()
+    reply.style.height = "200px"
+    await settle()
+    expect(top()).toBe(60)
+  })
+
+  it("leaves a row that is not an anchor to be followed as before", async () => {
+    const { row, top } = turns({ peek: 20 })
+    row()
+    await expect.poll(top).toBe(120)
+  })
+
+  it("begins at the last anchored turn when told to", async () => {
+    const { top, made } = turns({ initial: "last-anchor", peek: 20 }, 10, [1, 3])
+    // The fourth item is at 60, less the peek.
+    await expect.poll(top).toBe(40)
+    expect(made.atBottom.peek()).toBe(false)
+  })
+
+  it("begins at the newest when all from the last anchor on fits", async () => {
+    const { top } = turns({ initial: "last-anchor", peek: 20 }, 10, [8])
+    await expect.poll(top).toBe(100)
+  })
+
+  it("takes the items it began with as old, whenever they attach", async () => {
+    const { top, settle } = turns({ peek: 20 }, 10, [9], true)
+    await settle()
+    expect(top()).toBe(100)
+  })
+
+  it("begins at the last anchored turn when its items attach after it", async () => {
+    const { top } = turns({ initial: "last-anchor", peek: 20 }, 10, [1, 3], true)
+    await expect.poll(top).toBe(40)
+  })
+
+  it("begins at the newest when there is no anchor", async () => {
+    const { top } = turns({ initial: "last-anchor" })
+    await expect.poll(top).toBe(100)
+  })
+
+  it("does not follow when following is off", async () => {
+    const { row, top, settle } = turns({ follow: false })
+    expect(top()).toBe(100)
+    row()
+    await settle()
+    expect(top()).toBe(100)
+  })
+})
+
+describe("history put above", () => {
+  it("keeps the item the reader was reading where it was, from the top", async () => {
+    const { content, row, top, at, settle } = turns({ initial: "top" })
+    const first = content.firstElementChild as HTMLElement
+    expect(top()).toBe(0)
+    await settle()
+    row(false, "start")
+    row(false, "start")
+    row(false, "start")
+    await expect.poll(top).toBe(60)
+    expect(at(first)).toBe(0)
+  })
+
+  it("and from the middle, where the browser does not anchor its scroll", async () => {
+    style(".view { overflow-anchor: none; }")
+    const { view, content, row, top, at, settle } = turns({ initial: "top" })
+    view.scrollTo({ top: 30 })
+    await settle()
+    const read = content.children[1] as HTMLElement
+    const was = at(read)
+    row(false, "start")
+    row(false, "start")
+    await expect.poll(top).toBe(70)
+    expect(at(read)).toBe(was)
+  })
+
+  it("and from the middle where it does, moving only once", async () => {
+    const { view, content, row, top, at, settle } = turns({ initial: "top" })
+    view.scrollTo({ top: 30 })
+    await settle()
+    const read = content.children[1] as HTMLElement
+    const was = at(read)
+    row(false, "start")
+    row(false, "start")
+    await settle()
+    expect(top()).toBe(70)
+    expect(at(read)).toBe(was)
+  })
+
+  it("leaves it to the browser when told not to keep the place", async () => {
+    const { row, top, settle } = turns({ initial: "top", keepPlace: false })
+    await settle()
+    row(false, "start")
+    await settle()
+    expect(top()).toBe(0)
+  })
+})
+
+describe("scrolled from outside", () => {
+  it("goes to an item by its value, keeping the margin, and says when there is none", async () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const { top, settle } = turns({ initial: "top", scrollMargin: 10, actionsRef })
+    await settle()
+    expect(actionsRef.current!.scrollToItem("m5")).toBe(true)
+    await expect.poll(top).toBe(70)
+    expect(actionsRef.current!.scrollToItem("nothing")).toBe(false)
+    expect(top()).toBe(70)
+  })
+
+  it("goes to the first message and to the newest, and says where it is", async () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const heard: [boolean, string][] = []
+    const { root, made, top, settle } = turns({
+      actionsRef,
+      onAtTopChange: (at, details) => void heard.push([at, details.reason]),
+    })
+    await settle()
+    expect(made.atTop.peek()).toBe(false)
+    expect(made.scrollable.peek()).toBe(true)
+    actionsRef.current!.scrollToTop()
+    await expect.poll(top).toBe(0)
+    await expect.poll(() => made.atTop.peek()).toBe(true)
+    expect(heard).toEqual([[true, "imperative-action"]])
+    expect(find(root, "root").hasAttribute("data-at-top")).toBe(true)
+    expect(find(root, "root").hasAttribute("data-at-bottom")).toBe(false)
+    actionsRef.current!.scrollToBottom()
+    await expect.poll(top).toBe(100)
+    await expect.poll(() => made.atBottom.peek()).toBe(true)
+    expect(find(root, "root").hasAttribute("data-at-top")).toBe(false)
+  })
+
+  it("hands its actions to an object given after it began", () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const props = signal<MessageScrollerProps>({ id: "late" })
+    const made = createMessageScroller(props)
+    const element = document.createElement("div")
+    document.body.append(element)
+    onTestFinished(() => element.remove())
+    onTestFinished(bind(element, made.viewport))
+    props.set({ id: "late", actionsRef })
+    expect(actionsRef.current).not.toBeNull()
+  })
+
+  it("leaves the caller's object once its viewport is gone", () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const made = createMessageScroller(signal<MessageScrollerProps>({ id: "gone", actionsRef }))
+    const element = document.createElement("div")
+    document.body.append(element)
+    const unbind = bind(element, made.viewport)
+    expect(actionsRef.current).not.toBeNull()
+    unbind()
+    element.remove()
+    expect(actionsRef.current).toBeNull()
+  })
+
+  it("says when there is nothing to scroll", async () => {
+    const { root, made, settle } = turns({}, 3)
+    await settle()
+    expect(made.scrollable.peek()).toBe(false)
+    expect(find(root, "root").hasAttribute("data-has-overflow-y")).toBe(false)
+  })
+})
+
+describe("a button each way", () => {
+  it("goes to the first message or the newest, and is inert at its end", async () => {
+    const { root, top, settle } = turns()
+    await settle()
+    const up = find(root, "up")
+    const down = find(root, "down")
+    expect(up.getAttribute("data-direction")).toBe("top")
+    expect(down.getAttribute("data-direction")).toBe("bottom")
+    expect(down.hasAttribute("inert")).toBe(true)
+    expect(down.hasAttribute("data-active")).toBe(false)
+    expect(up.hasAttribute("inert")).toBe(false)
+    expect(up.hasAttribute("data-active")).toBe(true)
+    await userEvent.click(up)
+    await expect.poll(top).toBe(0)
+    await expect.poll(() => up.hasAttribute("inert")).toBe(true)
+    expect(up.hasAttribute("data-active")).toBe(false)
+    expect(down.hasAttribute("data-active")).toBe(true)
+    await userEvent.click(down)
+    await expect.poll(top).toBe(100)
+    await expect.poll(() => down.hasAttribute("inert")).toBe(true)
   })
 })

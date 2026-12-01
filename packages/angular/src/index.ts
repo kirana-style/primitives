@@ -114,6 +114,7 @@ export {
   KpMessageScroller,
   KpMessageScrollerButton,
   KpMessageScrollerContent,
+  KpMessageScrollerItem,
   KpMessageScrollerViewport,
 } from "./message-scroller"
 export { KpAutosizeTextarea } from "./autosize"
@@ -481,5 +482,10 @@ export type {
 export type { SliderChangeDetails, SliderTold, SliderValue } from "@kirana-ui/core/slider"
 export type { ImageStatus } from "@kirana-ui/core/avatar"
 export type { CarouselActions, CarouselAutoplay, CarouselState } from "@kirana-ui/core/carousel"
+export type {
+  MessageScrollerActions,
+  MessageScrollerDirection,
+  MessageScrollerInitial,
+} from "@kirana-ui/core/message-scroller"
 export type { PositionerAnchor } from "./runtime"
 export type { TourPopupContext, TourShownStep } from "./tour"

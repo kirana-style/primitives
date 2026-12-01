@@ -3351,16 +3351,19 @@ A button that closes the dialog.
 Root
   Viewport
     Content
-  Button
+      Item (optional, repeated)
+  Button (repeated)
 ```
 
 ### MessageScroller.Root
 
-What holds the conversation and its button.
+What holds the conversation and its buttons.
 
 | Attribute | When |
 | --- | --- |
+| `data-at-top` | Present while the first message is in view. |
 | `data-at-bottom` | Present while the newest message is in view. |
+| `data-has-overflow-y` | Present while there is more to scroll to: not both ends are in view. |
 
 ### MessageScroller.Viewport
 
@@ -3368,18 +3371,27 @@ What scrolls: a log, reached by the keyboard.
 
 | Attribute | When |
 | --- | --- |
+| `data-at-top` | Present while the first message is in view. |
 | `data-at-bottom` | Present while the newest message is in view. |
+| `data-has-overflow-y` | Present while there is more to scroll to: not both ends are in view. |
 
 ### MessageScroller.Content
 
 The messages: what grows as one is written.
 
+### MessageScroller.Item
+
+A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn.
+
 ### MessageScroller.Button
 
-Goes to the newest message. Inert while that is in view.
+Goes to the newest message, or to the first with `direction` `top`. Inert while that end is in view.
 
 | Attribute | When |
 | --- | --- |
+| `data-direction` (top, bottom) | The end it goes to. |
+| `data-active` | Present while there is more to scroll to its way. |
+| `data-at-top` | Present while the first message is in view. |
 | `data-at-bottom` | Present while the newest message is in view. |
 
 ## QrCode

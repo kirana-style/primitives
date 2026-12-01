@@ -4,7 +4,7 @@ import { effect } from "@kirana-ui/core"
 import type { Field } from "@kirana-ui/core/field"
 import type { Tour } from "@kirana-ui/core/tour"
 import "@kirana-ui/web"
-import type { CarouselActions, Placed } from "@kirana-ui/web"
+import type { CarouselActions, MessageScrollerActions, Placed } from "@kirana-ui/web"
 import { toasterOf } from "@kirana-ui/web/toast"
 
 // What the other fixtures keep in their framework's state: here, a few listeners.
@@ -318,13 +318,52 @@ element("kui-drawer", "dw2").addEventListener("snap-point-change", (event) => {
     (event as CustomEvent<{ snapPoint: number | string }>).detail.snapPoint
   )
 })
-let lines = 8
+// The conversation's rows, added as each button of the fixture says: a message, a question that
+// begins a turn (an anchor) with its answer, and the history loaded above.
+const counts: Record<string, number> = { m: 8, q: 0, e: 0 }
+const line = (id: string, text: string, anchor = false) => {
+  const row = document.createElement("div")
+  row.setAttribute("kui-part", "item")
+  row.setAttribute("kui-value", id)
+  if (anchor) row.setAttribute("kui-anchor", "")
+  row.className = "chat-line"
+  row.dataset.testid = `ms1-${id}`
+  row.textContent = text
+  return row
+}
 find("ms1-add").addEventListener("click", () => {
-  const line = document.createElement("p")
-  line.className = "chat-line"
-  line.textContent = `Message ${++lines}`
-  find("ms1-content").append(line)
+  const at = ++counts.m!
+  find("ms1-content").append(line(`m${at}`, `Message ${at}`))
 })
+find("ms1-ask").addEventListener("click", () => {
+  const at = ++counts.q!
+  find("ms1-content").append(line(`q${at}`, `Question ${at}`, true), line(`a${at}`, `Answer ${at}`))
+})
+find("ms1-older").addEventListener("click", () => {
+  const at = counts.e!
+  counts.e = at + 3
+  find("ms1-content").prepend(
+    ...[1, 2, 3].map((each) => line(`e${at + each}`, `Earlier ${at + each}`))
+  )
+})
+const chat = element<{ actionsRef?: { current: MessageScrollerActions | null } }>(
+  "kui-message-scroller",
+  "ms1"
+)
+// Its actions, written into the page's own object once it has begun.
+const chatActions: { current: MessageScrollerActions | null } = { current: null }
+chat.actionsRef = chatActions
+find("ms1-goto").addEventListener("click", () => chatActions.current?.scrollToItem("m3"))
+// Where it is, as a control beside it reads it: told by its two events.
+const ends = { atTop: false, atBottom: true }
+const where = (event: Event) => {
+  Object.assign(ends, (event as CustomEvent<Partial<typeof ends>>).detail)
+  const { atTop, atBottom } = ends
+  find("ms1-where").textContent =
+    atTop && atBottom ? "both" : atTop ? "top" : atBottom ? "bottom" : "middle"
+}
+chat.addEventListener("at-top-change", where)
+chat.addEventListener("at-bottom-change", where)
 document.querySelector("kui-input")!.addEventListener("value-change", (event) => {
   find("in1-output").textContent = (event as CustomEvent<{ value: string }>).detail.value
 })

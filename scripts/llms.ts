@@ -1240,6 +1240,29 @@ function componentSection(
       ""
     )
   }
+  if (name === "MessageScroller") {
+    const held = "`const actions: { current: MessageScrollerActions | null } = { current: null }`"
+    const reach: Record<Adapter, string> = {
+      react:
+        "`const actions = useRef<MessageScrollerActions | null>(null)`, given as `actionsRef={actions}`",
+      vue: `${held}, given as \`:actions-ref="actions"\``,
+      svelte: `${held}, given as \`actionsRef={actions}\``,
+      solid: `${held}, given as \`actionsRef={actions}\``,
+      angular: `${held}, given as \`[actionsRef]="actions"\` (or the root's \`controller\`, through \`exportAs\`)`,
+    }
+    const state: Record<Adapter, string> = {
+      react: "the root's `render` state and its `onAtTopChange` and `onAtBottomChange`",
+      vue: "the root's slot state and its `at-top-change` and `at-bottom-change` events",
+      svelte: "the root's `child` state and its `onAtTopChange` and `onAtBottomChange`",
+      solid: "the root's `render` state and its `onAtTopChange` and `onAtBottomChange`",
+      angular:
+        'the root directive\'s `state()`, through its `exportAs` (`#chat="kpMessageScroller"`), and its `atTopChanged` and `atBottomChanged`',
+    }
+    out.push(
+      `Each message is an item, named by its \`value\` (its id). An item marked \`anchor\` begins a turn (the reader's question, a "joined" marker): added at the end, it is brought to the top of the view with \`peek\` pixels of the item before it above, and held there while the reply is written under it; once the reply fills the view it is followed as the newest. Items put above (the history loaded) leave the reader's item where it was (\`keepPlace\`). To move it from outside, hold its actions: ${reach[adapter]}, then \`actions.current?.scrollToItem(id)\`, \`scrollToTop()\`, \`scrollToBottom()\` (\`MessageScrollerActions\`, under "Types"). Where it is (\`atTop\`, \`atBottom\`, \`hasOverflowY\`) is ${state[adapter]}.`,
+      ""
+    )
+  }
   if (described.length > 0) {
     out.push("Attributes and CSS variables, by part:", "")
     for (const [part, each] of described)

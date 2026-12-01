@@ -1359,24 +1359,67 @@
             </div>
           </kui-drawer>
           <output data-testid="dw2-output">0.5</output>
-          <kui-message-scroller kui-id="ms1">
+          <kui-message-scroller kui-id="ms1" peek="20">
             <div kui-part="root" class="chat" data-testid="ms1">
               <div kui-part="viewport" class="chat-view" data-testid="ms1-view">
                 <div kui-part="content" class="chat-lines" data-testid="ms1-content">
-                  <p class="chat-line">Message 1</p>
-                  <p class="chat-line">Message 2</p>
-                  <p class="chat-line">Message 3</p>
-                  <p class="chat-line">Message 4</p>
-                  <p class="chat-line">Message 5</p>
-                  <p class="chat-line">Message 6</p>
-                  <p class="chat-line">Message 7</p>
-                  <p class="chat-line">Message 8</p>
+                  <div kui-part="item" kui-value="m1" class="chat-line" data-testid="ms1-m1">
+                    Message 1
+                  </div>
+                  <div kui-part="item" kui-value="m2" class="chat-line" data-testid="ms1-m2">
+                    Message 2
+                  </div>
+                  <div kui-part="item" kui-value="m3" class="chat-line" data-testid="ms1-m3">
+                    Message 3
+                  </div>
+                  <div kui-part="item" kui-value="m4" class="chat-line" data-testid="ms1-m4">
+                    Message 4
+                  </div>
+                  <div kui-part="item" kui-value="m5" class="chat-line" data-testid="ms1-m5">
+                    Message 5
+                  </div>
+                  <div kui-part="item" kui-value="m6" class="chat-line" data-testid="ms1-m6">
+                    Message 6
+                  </div>
+                  <div kui-part="item" kui-value="m7" class="chat-line" data-testid="ms1-m7">
+                    Message 7
+                  </div>
+                  <div kui-part="item" kui-value="m8" class="chat-line" data-testid="ms1-m8">
+                    Message 8
+                  </div>
                 </div>
               </div>
-              <button kui-part="button" data-testid="ms1-button">Newest</button>
+              <div class="chat-bar">
+                <button kui-part="button" kui-direction="top" data-testid="ms1-first">First</button>
+                <button kui-part="button" data-testid="ms1-button">Newest</button>
+                <button type="button" data-testid="ms1-goto">Go to message 3</button>
+                <output data-testid="ms1-where">bottom</output>
+              </div>
             </div>
           </kui-message-scroller>
-          <button type="button" data-testid="ms1-add">Add a message</button>
+          <div class="chat-bar">
+            <button type="button" data-testid="ms1-add">Add a message</button>
+            <button type="button" data-testid="ms1-ask">Ask</button>
+            <button type="button" data-testid="ms1-older">Load older</button>
+          </div>
+          <kui-message-scroller kui-id="ms2" initial="last-anchor" peek="20">
+            <div kui-part="root" class="chat" data-testid="ms2">
+              <div kui-part="viewport" class="chat-view" data-testid="ms2-view">
+                <div kui-part="content" class="chat-lines">
+                  <div kui-part="item" kui-value="s1" class="chat-line">Message 1</div>
+                  <div kui-part="item" kui-value="s2" kui-anchor class="chat-line">Question 2</div>
+                  <div kui-part="item" kui-value="s3" class="chat-line">Message 3</div>
+                  <div kui-part="item" kui-value="s4" class="chat-line">Message 4</div>
+                  <div kui-part="item" kui-value="s5" kui-anchor class="chat-line">Question 5</div>
+                  <div kui-part="item" kui-value="s6" class="chat-line">Message 6</div>
+                  <div kui-part="item" kui-value="s7" class="chat-line">Message 7</div>
+                  <div kui-part="item" kui-value="s8" class="chat-line">Message 8</div>
+                  <div kui-part="item" kui-value="s9" class="chat-line">Message 9</div>
+                  <div kui-part="item" kui-value="s10" class="chat-line">Message 10</div>
+                </div>
+              </div>
+            </div>
+          </kui-message-scroller>
         </section>
         <section data-fixture="dates">
           <kui-calendar kui-id="cal1" locale="en-US" default-focused-value="2026-03-15">

@@ -25,6 +25,7 @@ export const exclusive: string[][] = [
   ["[data-channel=\"hex\"]","[data-channel=\"red\"]","[data-channel=\"green\"]","[data-channel=\"blue\"]","[data-channel=\"hue\"]","[data-channel=\"saturation\"]","[data-channel=\"lightness\"]","[data-channel=\"alpha\"]"],
   ["[data-instant=\"click\"]","[data-instant=\"dismiss\"]"],
   ["[data-swipe-direction=\"up\"]","[data-swipe-direction=\"down\"]","[data-swipe-direction=\"left\"]","[data-swipe-direction=\"right\"]"],
+  ["[data-direction=\"top\"]","[data-direction=\"bottom\"]"],
   ["[data-swipe-direction=\"left\"]","[data-swipe-direction=\"right\"]","[data-swipe-direction=\"up\"]","[data-swipe-direction=\"down\"]"],
   ["[data-progressing]","[data-complete]","[data-indeterminate]"],
   ["[data-side=\"top\"]","[data-side=\"right\"]","[data-side=\"bottom\"]","[data-side=\"left\"]","[data-side=\"inline-start\"]","[data-side=\"inline-end\"]","[data-side=\"none\"]"],
@@ -3215,21 +3216,41 @@ export const Drawer = {
 } as const
 
 export const MessageScroller = {
-  /** What holds the conversation and its button. */
+  /** What holds the conversation and its buttons. */
   Root: {
+    /** Present while the first message is in view. */
+    atTop: "[data-at-top]",
     /** Present while the newest message is in view. */
     atBottom: "[data-at-bottom]",
+    /** Present while there is more to scroll to: not both ends are in view. */
+    hasOverflowY: "[data-has-overflow-y]",
   },
   /** What scrolls: a log, reached by the keyboard. */
   Viewport: {
+    /** Present while the first message is in view. */
+    atTop: "[data-at-top]",
     /** Present while the newest message is in view. */
     atBottom: "[data-at-bottom]",
+    /** Present while there is more to scroll to: not both ends are in view. */
+    hasOverflowY: "[data-has-overflow-y]",
   },
   /** The messages: what grows as one is written. */
   Content: {
   },
-  /** Goes to the newest message. Inert while that is in view. */
+  /** A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn. */
+  Item: {
+  },
+  /** Goes to the newest message, or to the first with `direction` `top`. Inert while that end is in view. */
   Button: {
+    /** The end it goes to. */
+    direction: {
+      top: "[data-direction=\"top\"]",
+      bottom: "[data-direction=\"bottom\"]",
+    },
+    /** Present while there is more to scroll to its way. */
+    active: "[data-active]",
+    /** Present while the first message is in view. */
+    atTop: "[data-at-top]",
     /** Present while the newest message is in view. */
     atBottom: "[data-at-bottom]",
   },

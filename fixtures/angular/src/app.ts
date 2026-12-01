@@ -1,4 +1,4 @@
-import { Component, computed, signal } from "@angular/core"
+import { Component, signal } from "@angular/core"
 import { JapaneseCalendar } from "@internationalized/date"
 import {
   KpAccordion,
@@ -221,6 +221,7 @@ import {
   KpMessageScroller,
   KpMessageScrollerButton,
   KpMessageScrollerContent,
+  KpMessageScrollerItem,
   KpMessageScrollerViewport,
   KpQrCode,
   KpQrCodeFrame,
@@ -324,6 +325,7 @@ import {
   KpTooltipTrigger,
 } from "@kirana-ui/angular"
 import type {
+  MessageScrollerActions,
   CarouselActions,
   CarouselState,
   DateRange,
@@ -352,6 +354,12 @@ import {
 interface PageStep extends TourStep {
   title: string
   body: string
+}
+/** A row of the fixture's conversation. */
+interface Line {
+  id: string
+  text: string
+  anchor?: boolean
 }
 // A value that is an object, named and sent by what its caller says of it.
 interface City {
@@ -610,6 +618,7 @@ const TOUR: PageStep[] = [
     KpMessageScroller,
     KpMessageScrollerButton,
     KpMessageScrollerContent,
+    KpMessageScrollerItem,
     KpMessageScrollerViewport,
     KpQrCode,
     KpQrCodeFrame,
@@ -2265,19 +2274,91 @@ const TOUR: PageStep[] = [
           </ng-template>
         </ng-container>
         <output data-testid="dw2-output">{{ rests() }}</output>
-        <div kpMessageScroller [kpId]="'ms1'" class="chat" data-testid="ms1">
+        <div
+          kpMessageScroller
+          #chat="kpMessageScroller"
+          [kpId]="'ms1'"
+          [peek]="20"
+          [actionsRef]="chatActions"
+          class="chat"
+          data-testid="ms1"
+        >
           <div kpMessageScrollerViewport class="chat-view" data-testid="ms1-view">
             <div kpMessageScrollerContent class="chat-lines" data-testid="ms1-content">
-              @for (line of lines(); track line) {
-                <p class="chat-line">Message {{ line }}</p>
+              @for (line of chatLines(); track line.id) {
+                <div
+                  kpMessageScrollerItem
+                  [value]="line.id"
+                  [anchor]="line.anchor ?? false"
+                  class="chat-line"
+                  [attr.data-testid]="'ms1-' + line.id"
+                >
+                  {{ line.text }}
+                </div>
               }
             </div>
           </div>
-          <button kpMessageScrollerButton data-testid="ms1-button">Newest</button>
+          <div class="chat-bar">
+            <button kpMessageScrollerButton [direction]="'top'" data-testid="ms1-first">
+              First
+            </button>
+            <button kpMessageScrollerButton data-testid="ms1-button">Newest</button>
+            <button
+              type="button"
+              data-testid="ms1-goto"
+              (click)="chatActions.current?.scrollToItem('m3')"
+            >
+              Go to message 3
+            </button>
+            <output data-testid="ms1-where">{{ where(chat.state()) }}</output>
+          </div>
         </div>
-        <button type="button" data-testid="ms1-add" (click)="said.set(said() + 1)">
-          Add a message
-        </button>
+        <div class="chat-bar">
+          <button
+            type="button"
+            data-testid="ms1-add"
+            (click)="chatLines.set(grow('add', chatLines()))"
+          >
+            Add a message
+          </button>
+          <button
+            type="button"
+            data-testid="ms1-ask"
+            (click)="chatLines.set(grow('ask', chatLines()))"
+          >
+            Ask
+          </button>
+          <button
+            type="button"
+            data-testid="ms1-older"
+            (click)="chatLines.set(grow('older', chatLines()))"
+          >
+            Load older
+          </button>
+        </div>
+        <div
+          kpMessageScroller
+          [kpId]="'ms2'"
+          [initial]="'last-anchor'"
+          [peek]="20"
+          class="chat"
+          data-testid="ms2"
+        >
+          <div kpMessageScrollerViewport class="chat-view" data-testid="ms2-view">
+            <div kpMessageScrollerContent class="chat-lines">
+              @for (line of saved; track line.id) {
+                <div
+                  kpMessageScrollerItem
+                  [value]="line.id"
+                  [anchor]="line.anchor ?? false"
+                  class="chat-line"
+                >
+                  {{ line.text }}
+                </div>
+              }
+            </div>
+          </div>
+        </div>
       </section>
       <section data-fixture="dates">
         <div
@@ -4060,8 +4141,46 @@ export class App {
   protected readonly chosenDays = signal("none")
   protected readonly shownMonth = signal<string | undefined>("2026-03-01")
   protected readonly rests = signal("0.5")
-  protected readonly said = signal(8)
-  protected readonly lines = computed(() => Array.from({ length: this.said() }, (_, at) => at + 1))
+  // A conversation's rows: a message, a question that begins a turn (an anchor), its answer,
+  // and the history loaded above. `grow` is what each button of the fixture adds.
+  protected readonly chatLines = signal<Line[]>(
+    Array.from({ length: 8 }, (_each, at) => ({ id: `m${at + 1}`, text: `Message ${at + 1}` }))
+  )
+  // The conversation's actions, written once it is in the page.
+  protected readonly chatActions: { current: MessageScrollerActions | null } = { current: null }
+  // A saved conversation that opens at its last question.
+  protected readonly saved: Line[] = Array.from({ length: 10 }, (_each, at) => ({
+    id: `s${at + 1}`,
+    text: at === 1 || at === 4 ? `Question ${at + 1}` : `Message ${at + 1}`,
+    anchor: at === 1 || at === 4,
+  }))
+
+  protected grow(kind: "add" | "ask" | "older", lines: Line[]): Line[] {
+    const counted = (prefix: string) => lines.filter((each) => each.id.startsWith(prefix)).length
+    if (kind === "add") {
+      const at = counted("m") + 1
+      return [...lines, { id: `m${at}`, text: `Message ${at}` }]
+    }
+    if (kind === "ask") {
+      const at = counted("q") + 1
+      return [
+        ...lines,
+        { id: `q${at}`, text: `Question ${at}`, anchor: true },
+        { id: `a${at}`, text: `Answer ${at}` },
+      ]
+    }
+    const at = counted("e")
+    return [
+      ...[1, 2, 3].map((each) => ({ id: `e${at + each}`, text: `Earlier ${at + each}` })),
+      ...lines,
+    ]
+  }
+
+  /** Where the conversation is, as a control beside it reads it. */
+  protected where(state: { atTop?: boolean; atBottom?: boolean }): string {
+    if (state.atTop && state.atBottom) return "both"
+    return state.atTop ? "top" : state.atBottom ? "bottom" : "middle"
+  }
   // A page's toasts are made once: a long time, so a test reads them.
   protected readonly toaster = createToaster({ timeout: 600_000 })
 

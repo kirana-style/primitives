@@ -2,12 +2,15 @@ import type { ChangeDetails } from "@kirana-ui/core"
 import { createMessageScroller } from "@kirana-ui/core/message-scroller"
 import type {
   MessageScroller as Controller,
+  MessageScrollerActions,
+  MessageScrollerDirection,
+  MessageScrollerInitial,
   MessageScrollerProps,
 } from "@kirana-ui/core/message-scroller"
 import { defineComponent, h, useId } from "vue"
 import type { PropType } from "vue"
 
-import { context, controller, partComponent } from "./runtime.ts"
+import { context, controller, optional, partComponent, toSignal } from "./runtime.ts"
 import type { PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
 
 type State = StatesOf<"messageScroller">
@@ -16,21 +19,38 @@ const scope = context<Controller>("MessageScroller")
 
 const RootElement = partComponent("MessageScrollerRootElement", "div", () => scope.use().root)
 
-export type RootProps = Omit<MessageScrollerProps, "id" | "onAtBottomChange"> & {
+export type RootProps = Omit<MessageScrollerProps, "id" | "onAtBottomChange" | "onAtTopChange"> & {
   id?: string | undefined
 } & PartComponentProps
 
 export type RootEmits = {
   /** It came to the end, or left it. */
   atBottomChange: (atBottom: boolean, details: ChangeDetails) => void
+  /** It came to the first message, or left it. */
+  atTopChange: (atTop: boolean, details: ChangeDetails) => void
 }
 
-/** `@at-bottom-change="(atBottom, details) => …"` when it comes to the end or leaves it. */
+/**
+ * `@at-bottom-change="(atBottom, details) => …"` when it comes to the end or leaves it, and
+ * `@at-top-change` the same for the first message.
+ */
 const Root = defineComponent({
   name: "MessageScrollerRoot",
   inheritAttrs: false,
-  props: { initial: String as PropType<"bottom" | "top">, threshold: Number, id: String },
-  emits: ["atBottomChange"],
+  props: {
+    initial: String as PropType<MessageScrollerInitial>,
+    threshold: Number,
+    follow: optional(Boolean),
+    scrollMargin: Number,
+    peek: Number,
+    keepPlace: optional(Boolean),
+    actionsRef: {
+      type: Object as PropType<{ current: MessageScrollerActions | null }>,
+      default: undefined as unknown,
+    },
+    id: String,
+  },
+  emits: ["atBottomChange", "atTopChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     scope.provide(
@@ -38,8 +58,15 @@ const Root = defineComponent({
         id: props.id ?? generated,
         initial: props.initial,
         threshold: props.threshold,
+        follow: props.follow,
+        scrollMargin: props.scrollMargin,
+        peek: props.peek,
+        keepPlace: props.keepPlace,
+        actionsRef: props.actionsRef as MessageScrollerProps["actionsRef"],
         onAtBottomChange: (atBottom: boolean, details: ChangeDetails) =>
           emit("atBottomChange", atBottom, details),
+        onAtTopChange: (atTop: boolean, details: ChangeDetails) =>
+          emit("atTopChange", atTop, details),
       }))
     )
     return () => h(RootElement, attrs, slots)
@@ -48,7 +75,6 @@ const Root = defineComponent({
 
 export type ViewportProps = PartComponentProps
 export type ContentProps = PartComponentProps
-export type ButtonProps = PartComponentProps
 const Viewport = partComponent<"div", State["viewport"]>(
   "MessageScrollerViewport",
   "div",
@@ -59,10 +85,44 @@ const Content = partComponent<"div", State["content"]>(
   "div",
   () => scope.use().content
 )
-const Button = partComponent<"button", State["button"]>(
-  "MessageScrollerButton",
-  "button",
-  () => scope.use().button
-)
 
-export const MessageScroller = { Root, Viewport, Content, Button }
+export interface ItemProps extends PartComponentProps {
+  /** What names this message for `scrollToItem`: its id. */
+  value?: string | undefined
+  /**
+   * Whether this item begins a turn: added at the end, it is brought to the top of the view and
+   * held there while the reply is written under it.
+   */
+  anchor?: boolean | undefined
+}
+
+const Item = defineComponent({
+  name: "MessageScrollerItem",
+  inheritAttrs: false,
+  props: { value: String, anchor: optional(Boolean) },
+  setup(props, { attrs, slots }) {
+    const options = toSignal(() => ({ anchor: props.anchor }))
+    // An item is its value for as long as it is in the page.
+    const part = scope.use().item(props.value, () => options.get())
+    const Element = partComponent("MessageScrollerItemElement", "div", () => part)
+    return () => h(Element, attrs, slots)
+  },
+}) as unknown as PartComponent<"div", State["item"], ItemProps>
+
+export interface ButtonProps extends PartComponentProps {
+  /** The end it goes to: the newest message (the default) or the first (`top`). */
+  direction?: MessageScrollerDirection | undefined
+}
+
+const Button = defineComponent({
+  name: "MessageScrollerButton",
+  inheritAttrs: false,
+  props: { direction: String as PropType<MessageScrollerDirection> },
+  setup(props, { attrs, slots }) {
+    const part = scope.use().buttonTo(props.direction ?? "bottom")
+    const Element = partComponent("MessageScrollerButtonElement", "button", () => part)
+    return () => h(Element, attrs, slots)
+  },
+}) as unknown as PartComponent<"button", State["button"], ButtonProps>
+
+export const MessageScroller = { Root, Viewport, Content, Item, Button }

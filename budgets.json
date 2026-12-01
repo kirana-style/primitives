@@ -77,8 +77,8 @@
   "react/calendar": 14550,
   "core/drawer": 8000,
   "react/drawer": 10400,
-  "core/message-scroller": 1750,
-  "react/message-scroller": 4200,
+  "core/message-scroller": 3500,
+  "react/message-scroller": 6250,
   "core/qr-code": 3550,
   "react/qr-code": 6150,
   "core/autosize": 1550,
@@ -116,5 +116,5 @@
   "core/tooltip": 14600,
   "react/tooltip": 17400,
   "react/use-render": 1100,
-  "react": 126450
+  "react": 128000
 }

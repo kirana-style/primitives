@@ -3802,6 +3802,60 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await until(() => attribute("ms1", "data-at-bottom"), "", "which is the end again")
     await id("ms1-add").click()
     await until(top, 120, "and what comes after is followed again")
+
+    // Turns, a place kept, and a conversation moved from outside it.
+    const where = () => id("ms1-where").textContent()
+    const at = (name: string) =>
+      page.evaluate((testid) => {
+        const view = document.querySelector('[data-testid="ms1-view"]')!
+        const row = document.querySelector(`[data-testid="${testid}"]`)!
+        return Math.round(row.getBoundingClientRect().top - view.getBoundingClientRect().top)
+      }, name)
+    expect((await where()) === "bottom", `a control beside it reads where it is (${await where()})`)
+    expect((await attribute("ms1-first", "data-direction")) === "top", "a button goes to the first")
+    expect((await attribute("ms1-first", "data-active")) === "", "and has somewhere to go")
+    expect((await attribute("ms1-first", "inert")) === null, "so it can be pressed")
+    expect(
+      (await attribute("ms1-button", "data-direction")) === "bottom",
+      "the other to the newest"
+    )
+    expect((await attribute("ms1-button", "data-active")) === null, "with nowhere to go")
+    await id("ms1-ask").click()
+    await until(top, 200, "a question asked is brought to the top")
+    expect(
+      (await at("ms1-q1")) === 20,
+      `with the end of the message before it (${await at("ms1-q1")})`
+    )
+    expect((await where()) === "bottom", "and its answer under it is the newest")
+    await snapshot("a turn at the top")
+    await id("ms1-goto").click()
+    await until(top, 40, "a message is gone to by its id")
+    await until(where, "middle", "between the ends")
+    await id("ms1-older").click()
+    await until(top, 100, "what is loaded above leaves the reader where they were")
+    expect(
+      (await at("ms1-m3")) === 0,
+      `the message read stays where it was (${await at("ms1-m3")})`
+    )
+    await snapshot("history loaded above")
+    await id("ms1-first").click()
+    await until(top, 0, "the first message is gone to by its button")
+    await until(where, "top", "which is the top")
+    expect((await attribute("ms1-first", "inert")) === "", "and that button has nothing to do")
+    expect((await attribute("ms1-button", "data-active")) === "", "while the other has")
+    await id("ms1-button").click()
+    await until(top, 220, "and the newest by the other")
+    await until(where, "bottom", "which is the end")
+
+    // A saved conversation opens at its last turn, with what came before it peeking above.
+    const opened = () => id("ms2-view").evaluate((element) => Math.round(element.scrollTop))
+    await id("ms2").scrollIntoViewIfNeeded()
+    expect(
+      (await opened()) === 60,
+      `a saved conversation opens at its last turn (${await opened()})`
+    )
+    expect((await attribute("ms2", "data-at-bottom")) === null, "which is not the end")
+    expect((await attribute("ms2", "data-at-top")) === null, "nor the start")
   },
   async calendar({ page, snapshot, id, attribute, focused }) {
     const key = async (name: string) => {

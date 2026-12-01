@@ -1,5 +1,6 @@
 import { JapaneseCalendar } from "@internationalized/date"
 import type {
+  MessageScrollerActions,
   CarouselActions,
   FileRejection,
   DateRange,
@@ -193,6 +194,46 @@ const BERRIES = [
   { value: "cherry", label: "Cherry" },
 ]
 /** What a status says of the pantry for what was typed: how many of its items hold the text. */
+// A conversation's rows: a message, a question that begins a turn (an anchor), its answer, and
+// the history loaded above. `grow` is what each button of the fixture adds.
+type Line = { id: string; text: string; anchor?: boolean }
+const CHAT: Line[] = Array.from({ length: 8 }, (_each, at) => ({
+  id: `m${at + 1}`,
+  text: `Message ${at + 1}`,
+}))
+// A saved conversation that opens at its last question.
+const SAVED: Line[] = Array.from({ length: 10 }, (_each, at) => ({
+  id: `s${at + 1}`,
+  text: at === 1 || at === 4 ? `Question ${at + 1}` : `Message ${at + 1}`,
+  anchor: at === 1 || at === 4,
+}))
+const grow =
+  (kind: "add" | "ask" | "older") =>
+  (lines: Line[]): Line[] => {
+    const counted = (prefix: string) => lines.filter((each) => each.id.startsWith(prefix)).length
+    if (kind === "add") {
+      const at = counted("m") + 1
+      return [...lines, { id: `m${at}`, text: `Message ${at}` }]
+    }
+    if (kind === "ask") {
+      const at = counted("q") + 1
+      return [
+        ...lines,
+        { id: `q${at}`, text: `Question ${at}`, anchor: true },
+        { id: `a${at}`, text: `Answer ${at}` },
+      ]
+    }
+    const at = counted("e")
+    return [
+      ...[1, 2, 3].map((each) => ({ id: `e${at + each}`, text: `Earlier ${at + each}` })),
+      ...lines,
+    ]
+  }
+
+// Where the conversation is, as a control beside it reads it from what the root tells.
+const whereOf = ({ atTop, atBottom }: { atTop: boolean; atBottom: boolean }) =>
+  atTop && atBottom ? "both" : atTop ? "top" : atBottom ? "bottom" : "middle"
+
 function pantryLeft(text: string): string {
   if (text === "") return ""
   const all = PANTRY.flatMap((each) => each.items)
@@ -284,7 +325,9 @@ export function App() {
   const [chosenDays, setChosenDays] = useState("none")
   const [shownMonth, setShownMonth] = useState("2026-03-01")
   const [rests, setRests] = useState("0.5")
-  const [said, setSaid] = useState(8)
+  const [chat, setChat] = useState(CHAT)
+  const [ends, setEnds] = useState({ atTop: false, atBottom: true })
+  const chatActions = useRef<MessageScrollerActions | null>(null)
   const [first, setFirst] = useState(0)
   const [ran, setRan] = useState("none")
   const [tags, setTags] = useState<string[]>(["New"])
@@ -1942,21 +1985,78 @@ export function App() {
           </Drawer.Portal>
         </Drawer.Root>
         <output data-testid="dw2-output">{rests}</output>
-        <MessageScroller.Root id="ms1" className="chat" data-testid="ms1">
+        <MessageScroller.Root
+          id="ms1"
+          className="chat"
+          data-testid="ms1"
+          peek={20}
+          actionsRef={chatActions}
+          onAtTopChange={(atTop) => setEnds((was) => ({ ...was, atTop }))}
+          onAtBottomChange={(atBottom) => setEnds((was) => ({ ...was, atBottom }))}
+        >
           <MessageScroller.Viewport className="chat-view" data-testid="ms1-view">
             <MessageScroller.Content className="chat-lines" data-testid="ms1-content">
-              {Array.from({ length: said }, (_, at) => (
-                <p key={at} className="chat-line">
-                  Message {at + 1}
-                </p>
+              {chat.map((line) => (
+                <MessageScroller.Item
+                  key={line.id}
+                  value={line.id}
+                  anchor={line.anchor}
+                  className="chat-line"
+                  data-testid={`ms1-${line.id}`}
+                >
+                  {line.text}
+                </MessageScroller.Item>
               ))}
             </MessageScroller.Content>
           </MessageScroller.Viewport>
-          <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+          <div className="chat-bar">
+            <MessageScroller.Button direction="top" data-testid="ms1-first">
+              First
+            </MessageScroller.Button>
+            <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+            <button
+              type="button"
+              data-testid="ms1-goto"
+              onClick={() => chatActions.current?.scrollToItem("m3")}
+            >
+              Go to message 3
+            </button>
+            <output data-testid="ms1-where">{whereOf(ends)}</output>
+          </div>
         </MessageScroller.Root>
-        <button type="button" data-testid="ms1-add" onClick={() => setSaid((lines) => lines + 1)}>
-          Add a message
-        </button>
+        <div className="chat-bar">
+          <button type="button" data-testid="ms1-add" onClick={() => setChat(grow("add"))}>
+            Add a message
+          </button>
+          <button type="button" data-testid="ms1-ask" onClick={() => setChat(grow("ask"))}>
+            Ask
+          </button>
+          <button type="button" data-testid="ms1-older" onClick={() => setChat(grow("older"))}>
+            Load older
+          </button>
+        </div>
+        <MessageScroller.Root
+          id="ms2"
+          className="chat"
+          data-testid="ms2"
+          initial="last-anchor"
+          peek={20}
+        >
+          <MessageScroller.Viewport className="chat-view" data-testid="ms2-view">
+            <MessageScroller.Content className="chat-lines">
+              {SAVED.map((line) => (
+                <MessageScroller.Item
+                  key={line.id}
+                  value={line.id}
+                  anchor={line.anchor}
+                  className="chat-line"
+                >
+                  {line.text}
+                </MessageScroller.Item>
+              ))}
+            </MessageScroller.Content>
+          </MessageScroller.Viewport>
+        </MessageScroller.Root>
       </section>
       <section data-fixture="dates">
         <Calendar.Root

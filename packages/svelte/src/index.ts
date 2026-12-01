@@ -172,3 +172,8 @@ export type {
 export type { SliderChangeDetails, SliderTold, SliderValue } from "@kirana-ui/core/slider"
 export type { ImageStatus } from "@kirana-ui/core/avatar"
 export type { CarouselActions, CarouselAutoplay, CarouselState } from "@kirana-ui/core/carousel"
+export type {
+  MessageScrollerActions,
+  MessageScrollerDirection,
+  MessageScrollerInitial,
+} from "@kirana-ui/core/message-scroller"

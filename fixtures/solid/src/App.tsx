@@ -64,6 +64,7 @@ import {
   Tooltip,
 } from "@kirana-ui/solid"
 import type {
+  MessageScrollerActions,
   CarouselActions,
   DateRange,
   FileRejection,
@@ -167,6 +168,46 @@ const BERRIES = [
   { value: "cherry", label: "Cherry" },
 ]
 /** What a status says of the pantry for what was typed: how many of its items hold the text. */
+// A conversation's rows: a message, a question that begins a turn (an anchor), its answer, and
+// the history loaded above. `grow` is what each button of the fixture adds.
+type Line = { id: string; text: string; anchor?: boolean }
+const CHAT: Line[] = Array.from({ length: 8 }, (_each, at) => ({
+  id: `m${at + 1}`,
+  text: `Message ${at + 1}`,
+}))
+// A saved conversation that opens at its last question.
+const SAVED: Line[] = Array.from({ length: 10 }, (_each, at) => ({
+  id: `s${at + 1}`,
+  text: at === 1 || at === 4 ? `Question ${at + 1}` : `Message ${at + 1}`,
+  anchor: at === 1 || at === 4,
+}))
+const grow =
+  (kind: "add" | "ask" | "older") =>
+  (lines: Line[]): Line[] => {
+    const counted = (prefix: string) => lines.filter((each) => each.id.startsWith(prefix)).length
+    if (kind === "add") {
+      const at = counted("m") + 1
+      return [...lines, { id: `m${at}`, text: `Message ${at}` }]
+    }
+    if (kind === "ask") {
+      const at = counted("q") + 1
+      return [
+        ...lines,
+        { id: `q${at}`, text: `Question ${at}`, anchor: true },
+        { id: `a${at}`, text: `Answer ${at}` },
+      ]
+    }
+    const at = counted("e")
+    return [
+      ...[1, 2, 3].map((each) => ({ id: `e${at + each}`, text: `Earlier ${at + each}` })),
+      ...lines,
+    ]
+  }
+
+// Where the conversation is, as a control beside it reads it from what the root tells.
+const whereOf = ({ atTop, atBottom }: { atTop: boolean; atBottom: boolean }) =>
+  atTop && atBottom ? "both" : atTop ? "top" : atBottom ? "bottom" : "middle"
+
 function pantryLeft(text: string): string {
   if (text === "") return ""
   const all = PANTRY.flatMap((each) => each.items)
@@ -258,7 +299,9 @@ export function App() {
   const [chosenDays, setChosenDays] = createSignal("none")
   const [shownMonth, setShownMonth] = createSignal("2026-03-01")
   const [rests, setRests] = createSignal("0.5")
-  const [said, setSaid] = createSignal(8)
+  const [chat, setChat] = createSignal(CHAT)
+  const [ends, setEnds] = createSignal({ atTop: false, atBottom: true })
+  const chatActions: { current: MessageScrollerActions | null } = { current: null }
   const [first, setFirst] = createSignal(0)
   const [ran, setRan] = createSignal("none")
   const [tags, setTags] = createSignal<string[]>(["New"])
@@ -1939,19 +1982,76 @@ export function App() {
           </Drawer.Portal>
         </Drawer.Root>
         <output data-testid="dw2-output">{rests()}</output>
-        <MessageScroller.Root id="ms1" class="chat" data-testid="ms1">
+        <MessageScroller.Root
+          id="ms1"
+          class="chat"
+          data-testid="ms1"
+          peek={20}
+          actionsRef={chatActions}
+          onAtTopChange={(atTop) => setEnds((was) => ({ ...was, atTop }))}
+          onAtBottomChange={(atBottom) => setEnds((was) => ({ ...was, atBottom }))}
+        >
           <MessageScroller.Viewport class="chat-view" data-testid="ms1-view">
             <MessageScroller.Content class="chat-lines" data-testid="ms1-content">
-              <For each={Array.from({ length: said() }, (_, at) => at + 1)}>
-                {(line) => <p class="chat-line">Message {line}</p>}
+              <For each={chat()}>
+                {(line) => (
+                  <MessageScroller.Item
+                    value={line.id}
+                    anchor={line.anchor}
+                    class="chat-line"
+                    data-testid={`ms1-${line.id}`}
+                  >
+                    {line.text}
+                  </MessageScroller.Item>
+                )}
               </For>
             </MessageScroller.Content>
           </MessageScroller.Viewport>
-          <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+          <div class="chat-bar">
+            <MessageScroller.Button direction="top" data-testid="ms1-first">
+              First
+            </MessageScroller.Button>
+            <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+            <button
+              type="button"
+              data-testid="ms1-goto"
+              onClick={() => chatActions.current?.scrollToItem("m3")}
+            >
+              Go to message 3
+            </button>
+            <output data-testid="ms1-where">{whereOf(ends())}</output>
+          </div>
         </MessageScroller.Root>
-        <button type="button" data-testid="ms1-add" onClick={() => setSaid((lines) => lines + 1)}>
-          Add a message
-        </button>
+        <div class="chat-bar">
+          <button type="button" data-testid="ms1-add" onClick={() => setChat(grow("add"))}>
+            Add a message
+          </button>
+          <button type="button" data-testid="ms1-ask" onClick={() => setChat(grow("ask"))}>
+            Ask
+          </button>
+          <button type="button" data-testid="ms1-older" onClick={() => setChat(grow("older"))}>
+            Load older
+          </button>
+        </div>
+        <MessageScroller.Root
+          id="ms2"
+          class="chat"
+          data-testid="ms2"
+          initial="last-anchor"
+          peek={20}
+        >
+          <MessageScroller.Viewport class="chat-view" data-testid="ms2-view">
+            <MessageScroller.Content class="chat-lines">
+              <For each={SAVED}>
+                {(line) => (
+                  <MessageScroller.Item value={line.id} anchor={line.anchor} class="chat-line">
+                    {line.text}
+                  </MessageScroller.Item>
+                )}
+              </For>
+            </MessageScroller.Content>
+          </MessageScroller.Viewport>
+        </MessageScroller.Root>
       </section>
       <section data-fixture="dates">
         <Calendar.Root

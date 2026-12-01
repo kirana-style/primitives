@@ -2380,23 +2380,33 @@ Attributes and CSS variables, by part:
 import "@kirana-ui/web/message-scroller"
 ```
 
-`<kui-message-scroller>`: `<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and a `button` that goes back to the newest. It stays at the bottom as content comes, unless the reader has scrolled away. `initial`, `threshold`; it tells `at-bottom-change`.
+`<kui-message-scroller>`: `<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and `button`s that go to the newest message (`kui-direction="top"`: to the first). It stays at the bottom as content comes, unless the reader has scrolled away. Each message may be an `item` (`kui-value`, its id; `kui-anchor` on one that begins a turn, brought to the top when it is added). `initial` (`last-anchor` among its values), `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`, given `scrollToItem(value)`, `scrollToTop()` and `scrollToBottom()` (its `controller` has them too); it tells `at-bottom-change` and `at-top-change`.
 
 Attributes of the element (each also a property, in camel case):
 
-- `initial` (string): Where it begins: at the newest message (the default), or at the first.
-- `threshold` (number): How near the end counts as at it, in pixels. Default: 24.
+- `initial` (string): Where it begins: at the newest message (the default), at the first, or at the last item marked as an anchor (`last-anchor`) with what follows it below, which is the newest when there is no anchor or when everything from the last one on fits in view.
+- `threshold` (number): How near an end counts as at it, in pixels. Default: 24.
+- `follow` (boolean): Whether what is written is followed while the newest message is in view, so a reply that streams is kept in view as it grows. Default: true. Off, it moves only when it is asked to: its button, `scrollToBottom`, a turn added as an anchor.
+- `scroll-margin` (number): The space kept above an item it brings to the top (a turn added as an anchor, `scrollToItem`), in pixels, as CSS's `scroll-margin-top`. Default: 0.
+- `peek` (number): How much of the item before an anchored turn stays in view above it, in pixels, so the new turn is read with what came before it. Default: 64.
+- `keep-place` (boolean): Whether the reader's place is kept when items are put above what they read (the history loaded): the item they were reading stays where it was on the screen. Default: true. It reads the items (`Item` parts), so a conversation with none is left as the browser has it.
+
+Properties only:
+
+- `actionsRef`: An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`, `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
 
 Events:
 
 - `at-bottom-change`: `event.detail.atBottom`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
+- `at-top-change`: `event.detail.atTop`, with `event.detail.details`. It reports something that happened: there is nothing to keep.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
 - `viewport`
 - `content`
-- `button`
+- `item`: `kui-anchor`, `kui-value`
+- `button`: `kui-direction`
 
 Anatomy:
 
@@ -2405,19 +2415,27 @@ Anatomy:
   root
     viewport
       content
-    button
+        item (optional, repeated)
+    button (repeated)
 ```
 
 Attributes and CSS variables, by part:
 
-- root: What holds the conversation and its button.
+- root: What holds the conversation and its buttons.
+    - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
+    - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.
 - viewport: What scrolls: a log, reached by the keyboard.
+    - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
-- button: Goes to the newest message. Inert while that is in view.
+    - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.
+- button: Goes to the newest message, or to the first with `direction` `top`. Inert while that end is in view.
+    - `data-direction="top | bottom"`: The end it goes to.
+    - `data-active`: Present while there is more to scroll to its way.
+    - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
 
-This part writes no state attribute or CSS variable of its own: `content`.
+These parts write no state attribute or CSS variable of their own: `content` and `item`.
 
 ### Meter
 

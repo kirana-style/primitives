@@ -666,6 +666,10 @@ section[data-fixture="container"] {
   margin: 0;
   font: 14px/20px monospace;
 }
+.chat-bar {
+  display: flex;
+  gap: 4px;
+}
 
 .calendar {
   width: 280px;

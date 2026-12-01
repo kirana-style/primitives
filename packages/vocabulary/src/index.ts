@@ -8994,12 +8994,22 @@ export const vocabulary = {
     "messageScroller": {
       "parts": {
         "root": {
-          "description": "What holds the conversation and its button.",
+          "description": "What holds the conversation and its buttons.",
           "states": {
+            "atTop": {
+              "attribute": "data-at-top",
+              "description": "Present while the first message is in view.",
+              "selector": "[data-at-top]"
+            },
             "atBottom": {
               "attribute": "data-at-bottom",
               "description": "Present while the newest message is in view.",
               "selector": "[data-at-bottom]"
+            },
+            "hasOverflowY": {
+              "attribute": "data-has-overflow-y",
+              "description": "Present while there is more to scroll to: not both ends are in view.",
+              "selector": "[data-has-overflow-y]"
             }
           },
           "exclusive": [],
@@ -9011,10 +9021,20 @@ export const vocabulary = {
         "viewport": {
           "description": "What scrolls: a log, reached by the keyboard.",
           "states": {
+            "atTop": {
+              "attribute": "data-at-top",
+              "description": "Present while the first message is in view.",
+              "selector": "[data-at-top]"
+            },
             "atBottom": {
               "attribute": "data-at-bottom",
               "description": "Present while the newest message is in view.",
               "selector": "[data-at-bottom]"
+            },
+            "hasOverflowY": {
+              "attribute": "data-has-overflow-y",
+              "description": "Present while there is more to scroll to: not both ends are in view.",
+              "selector": "[data-has-overflow-y]"
             }
           },
           "exclusive": [],
@@ -9036,9 +9056,38 @@ export const vocabulary = {
           "optional": false,
           "repeated": false
         },
+        "item": {
+          "description": "A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "content"
+          ],
+          "optional": true,
+          "repeated": true
+        },
         "button": {
-          "description": "Goes to the newest message. Inert while that is in view.",
+          "description": "Goes to the newest message, or to the first with `direction` `top`. Inert while that end is in view.",
           "states": {
+            "direction": {
+              "attribute": "data-direction",
+              "description": "The end it goes to.",
+              "values": {
+                "top": "[data-direction=\"top\"]",
+                "bottom": "[data-direction=\"bottom\"]"
+              }
+            },
+            "active": {
+              "attribute": "data-active",
+              "description": "Present while there is more to scroll to its way.",
+              "selector": "[data-active]"
+            },
+            "atTop": {
+              "attribute": "data-at-top",
+              "description": "Present while the first message is in view.",
+              "selector": "[data-at-top]"
+            },
             "atBottom": {
               "attribute": "data-at-bottom",
               "description": "Present while the newest message is in view.",
@@ -9051,7 +9100,7 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": true
         }
       }
     },

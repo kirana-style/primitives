@@ -797,6 +797,20 @@ note. Three places hold them:
   `tests/core/dialog.test.ts` ("a dialog's reading direction") and the `direction` scenario.
 - **`overflow: hidden` on the page does not stop `scrollTo`.** A test of the scroll lock reads
   the computed style, not whether a script can scroll.
+- **A browser keeps a reader's place by itself, sometimes.** Chromium and Firefox anchor a
+  scroll box when content is put above what is in view, but not at the very top of the box,
+  where loading history is asked for, and Safari not at all. A conversation that keeps the
+  reader's place measures the item they read before and after, and moves by the difference:
+  where the browser has moved already, the difference is nothing, so nothing moves twice.
+  A test of it in Chromium passes without the fix unless it begins at the top or sets
+  `overflow-anchor: none`. Held by `tests/core/message-scroller.test.ts` ("history put
+  above", three cases) and the `sheets` scenario.
+- **What is new in a list is what came after it began**, not what attached after it did. A
+  framework attaches the items of a first render before their viewport (React) or after it
+  (Angular, whose directives start parent first), so a message scroller takes everything
+  that is in its content when it begins as old, and only what is added later can be a turn
+  to bring to the top. Held by `tests/core/message-scroller.test.ts` ("begins at the last
+  anchored turn") and the `sheets` scenario's saved conversation on six adapters.
 
 ## Tests and tooling
 

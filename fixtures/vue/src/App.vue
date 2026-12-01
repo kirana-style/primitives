@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { JapaneseCalendar } from "@internationalized/date"
 import type {
+  MessageScrollerActions,
   CarouselActions,
   DateRange,
   FileRejection,
@@ -91,6 +92,46 @@ const OwnTrigger = defineComponent({
     () =>
       h("button", { "aria-controls": "k5-note", "aria-expanded": "true" }, slots.default?.()),
 })
+
+// A conversation's rows: a message, a question that begins a turn (an anchor), its answer, and
+// the history loaded above. `grow` is what each button of the fixture adds.
+type Line = { id: string; text: string; anchor?: boolean }
+const CHAT: Line[] = Array.from({ length: 8 }, (_each, at) => ({
+  id: `m${at + 1}`,
+  text: `Message ${at + 1}`,
+}))
+// A saved conversation that opens at its last question.
+const SAVED: Line[] = Array.from({ length: 10 }, (_each, at) => ({
+  id: `s${at + 1}`,
+  text: at === 1 || at === 4 ? `Question ${at + 1}` : `Message ${at + 1}`,
+  anchor: at === 1 || at === 4,
+}))
+const grow =
+  (kind: "add" | "ask" | "older") =>
+  (lines: Line[]): Line[] => {
+    const counted = (prefix: string) => lines.filter((each) => each.id.startsWith(prefix)).length
+    if (kind === "add") {
+      const at = counted("m") + 1
+      return [...lines, { id: `m${at}`, text: `Message ${at}` }]
+    }
+    if (kind === "ask") {
+      const at = counted("q") + 1
+      return [
+        ...lines,
+        { id: `q${at}`, text: `Question ${at}`, anchor: true },
+        { id: `a${at}`, text: `Answer ${at}` },
+      ]
+    }
+    const at = counted("e")
+    return [
+      ...[1, 2, 3].map((each) => ({ id: `e${at + each}`, text: `Earlier ${at + each}` })),
+      ...lines,
+    ]
+  }
+
+// Where the conversation is, as a control beside it reads it from what the root tells.
+const whereOf = ({ atTop, atBottom }: { atTop: boolean; atBottom: boolean }) =>
+  atTop && atBottom ? "both" : atTop ? "top" : atBottom ? "bottom" : "middle"
 
 const FRUITS = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape"]
 // A combobox's items as data, in groups: the combobox filters them, and a collection draws them.
@@ -237,7 +278,10 @@ const pickedRange = ref<DateRange | null>(null)
 const chosenDays = ref("none")
 const shownMonth = ref("2026-03-01")
 const rests = ref("0.5")
-const said = ref(8)
+const chat = ref(CHAT)
+const ends = ref({ atTop: false, atBottom: true })
+// The conversation's actions, written once it is in the page: read when a button is pressed.
+const chatActions: { current: MessageScrollerActions | null } = { current: null }
 // Bound, not written in the template: the type checker trips on `//` in a plain attribute.
 const LINK = "https://kirana.style"
 // A page's toasts are made once: a long time, so a test reads them.
@@ -1641,15 +1685,72 @@ function press(event: PartEvent<MouseEvent>) {
         </Drawer.Portal>
       </Drawer.Root>
       <output data-testid="dw2-output">{{ rests }}</output>
-      <MessageScroller.Root id="ms1" class="chat" data-testid="ms1">
+      <MessageScroller.Root
+        id="ms1"
+        class="chat"
+        data-testid="ms1"
+        :peek="20"
+        :actions-ref="chatActions"
+        @at-top-change="(atTop: boolean) => (ends = { ...ends, atTop })"
+        @at-bottom-change="(atBottom: boolean) => (ends = { ...ends, atBottom })"
+      >
         <MessageScroller.Viewport class="chat-view" data-testid="ms1-view">
           <MessageScroller.Content class="chat-lines" data-testid="ms1-content">
-            <p v-for="line in said" :key="line" class="chat-line">Message {{ line }}</p>
+            <MessageScroller.Item
+              v-for="line in chat"
+              :key="line.id"
+              :value="line.id"
+              :anchor="line.anchor"
+              class="chat-line"
+              :data-testid="`ms1-${line.id}`"
+              >{{ line.text }}</MessageScroller.Item
+            >
           </MessageScroller.Content>
         </MessageScroller.Viewport>
-        <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+        <div class="chat-bar">
+          <MessageScroller.Button direction="top" data-testid="ms1-first"
+            >First</MessageScroller.Button
+          >
+          <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+          <button
+            type="button"
+            data-testid="ms1-goto"
+            @click="chatActions.current?.scrollToItem('m3')"
+          >
+            Go to message 3
+          </button>
+          <output data-testid="ms1-where">{{ whereOf(ends) }}</output>
+        </div>
       </MessageScroller.Root>
-      <button type="button" data-testid="ms1-add" @click="said += 1">Add a message</button>
+      <div class="chat-bar">
+        <button type="button" data-testid="ms1-add" @click="chat = grow('add')(chat)">
+          Add a message
+        </button>
+        <button type="button" data-testid="ms1-ask" @click="chat = grow('ask')(chat)">Ask</button>
+        <button type="button" data-testid="ms1-older" @click="chat = grow('older')(chat)">
+          Load older
+        </button>
+      </div>
+      <MessageScroller.Root
+        id="ms2"
+        class="chat"
+        data-testid="ms2"
+        initial="last-anchor"
+        :peek="20"
+      >
+        <MessageScroller.Viewport class="chat-view" data-testid="ms2-view">
+          <MessageScroller.Content class="chat-lines">
+            <MessageScroller.Item
+              v-for="line in SAVED"
+              :key="line.id"
+              :value="line.id"
+              :anchor="line.anchor"
+              class="chat-line"
+              >{{ line.text }}</MessageScroller.Item
+            >
+          </MessageScroller.Content>
+        </MessageScroller.Viewport>
+      </MessageScroller.Root>
     </section>
     <section data-fixture="dates">
       <Calendar.Root

@@ -121,10 +121,10 @@ export default defineConfig({
         plugins: [reactiveSolid()],
         // One copy of Solid, the adapter's and the page's alike.
         resolve: { dedupe: ["solid-js", "@solidjs/web", "@solidjs/signals"] },
-        optimizeDeps: {
-          include: ["@floating-ui/dom"],
-          exclude: ["solid-js", "@solidjs/web", "@solidjs/signals"],
-        },
+        // Nothing is bundled ahead: every dependency of the page is an ES module already, and
+        // one found while a test runs (none resolves from this folder, so none can be named
+        // here) reloads the page under the test, which then sees two copies of Solid.
+        optimizeDeps: { noDiscovery: true, include: [] },
         test: {
           name: "solid",
           include: ["packages/solid/test/**/*.test.tsx"],

@@ -1620,6 +1620,58 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await caption()) === "A caption of its own", "the month's name is not written over it")
   },
 
+  // A part's element reached by the page's own handle, in each framework's idiom (React's `ref`,
+  // Vue's template ref, Svelte's attachment, Solid's `ref`, Angular's template variable): the
+  // page writes which element each handle holds, and lets go of it when the part leaves.
+  async handles({ page, snapshot, id }) {
+    const holding = async (expected: string, message: string) => {
+      const reached = page.getByTestId("rh1-reached")
+      try {
+        await page.waitForFunction(
+          ([element, text]) => element?.textContent?.trim() === text,
+          [await reached.elementHandle(), expected] as const,
+          { timeout: 3000 }
+        )
+      } catch {
+        expect(false, `${message}: holds "${(await reached.textContent())?.trim()}"`)
+      }
+    }
+    await snapshot("at rest")
+    await id("rh1-show").click()
+    await holding(
+      "again=rh1-root root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "every part drawn holds its handles, the element drawn through `child` and the wrapped trigger's too"
+    )
+    await snapshot("handles shown")
+
+    await id("rh1-trigger").click()
+    await holding(
+      "again=rh1-root panel=rh1-panel root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "a panel drawn once open is reached as it comes"
+    )
+    await snapshot("the panel reached")
+    await id("rh1-trigger").click()
+    await id("rh1-panel").waitFor({ state: "detached", timeout: 3000 })
+    await holding(
+      "again=rh1-root root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "and let go of when it leaves"
+    )
+
+    await id("rh2-trigger").click()
+    await holding(
+      "again=rh1-root popup=rh2-popup root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "a popup in a portal is reached once open"
+    )
+    await snapshot("the popup reached")
+    await id("rh2-close").click()
+    await id("rh2-popup").waitFor({ state: "detached", timeout: 3000 })
+    await holding(
+      "again=rh1-root root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "and let go of when it closes"
+    )
+    await snapshot("let go")
+  },
+
   // A design system built on the parts: on Angular its own directives host the primitives
   // (`hostDirectives`) and give them its defaults (`hostInputs`); elsewhere it passes props.
   async design({ page, snapshot, id, present, attribute }) {

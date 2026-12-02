@@ -74,8 +74,10 @@ import type {
 } from "@kirana-ui/solid"
 import { Primitive, mergeProps } from "@kirana-ui/solid/primitive"
 import type { PrimitiveProps } from "@kirana-ui/solid/primitive"
-import { For, Show, createSignal } from "solid-js"
+import { For, Show, createSignal, onCleanup } from "solid-js"
 import type { Accessor } from "solid-js"
+
+import { ReachTrigger } from "./ReachTrigger.tsx"
 
 // An element of the page's own with the `as` and `render` a part takes.
 function Tag(props: PrimitiveProps<"span">) {
@@ -244,8 +246,30 @@ const TOUR: PageStep[] = [
  * The page every adapter draws, element for element: the conformance run walks it and compares
  * the DOM of each state across adapters. Change it in every fixture at once.
  */
+
+// The parts' elements the page holds by its own handles (a `ref`, letting go in the cleanup of
+// the scope it is handed the element in), each by the test id of the element it was given,
+// read as the text is written: Solid hands an element to a ref before its spread props are on it.
+function reached() {
+  const [held, setHeld] = createSignal<Record<string, Element>>({})
+  const reach = (name: string) => (element: HTMLElement) => {
+    setHeld((now) => ({ ...now, [name]: element }))
+    onCleanup(() => setHeld(({ [name]: _gone, ...rest }) => rest))
+  }
+  const holding = () =>
+    Object.entries(held())
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(
+        ([name, element]) => `${name}=${element.getAttribute("data-testid") ?? element.localName}`
+      )
+      .join(" ")
+  return [holding, reach] as const
+}
+
 export function App() {
   const [controlled, setControlled] = createSignal(false)
+  const [holding, reach] = reached()
+  const [showHandles, setShowHandles] = createSignal(false)
   const [fruit, setFruit] = createSignal<string | null>("Banana")
   const [basket, setBasket] = createSignal<string[]>(["Banana"])
   const [action, setAction] = createSignal("none")
@@ -496,6 +520,44 @@ export function App() {
           </Calendar.Next>
           <Calendar.Grid data-testid="k6-grid" />
         </Calendar.Root>
+      </section>
+
+      <section data-fixture="handles">
+        {/* Each part's element reached by the page's own handle (a `ref`), on a part that draws
+            its element, on one drawn as the page's own element, twice on one element, on a
+            panel and a popup drawn only while open, the popup in a portal, and through a
+            wrapper of the page's own that spreads its props on the part. */}
+        <Collapsible.Root id="rh1" data-testid="rh1-root" ref={[reach("root"), reach("again")]}>
+          <Collapsible.Trigger
+            ref={reach("trigger")}
+            render={(props) => (
+              <button {...props()} data-testid="rh1-trigger">
+                Reach
+              </button>
+            )}
+          />
+          <Collapsible.Panel class="panel" data-testid="rh1-panel" ref={reach("panel")}>
+            <p>Reached</p>
+          </Collapsible.Panel>
+        </Collapsible.Root>
+        <Popover.Root id="rh2">
+          <ReachTrigger data-testid="rh2-trigger" ref={reach("wrapped")}>
+            Open reached
+          </ReachTrigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup class="popup" data-testid="rh2-popup" ref={reach("popup")}>
+                <Popover.Close data-testid="rh2-close">Close</Popover.Close>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+        {/* Written once asked: a server hands no element to a handle, and the page it sends is
+            compared with the one drawn. */}
+        <button type="button" data-testid="rh1-show" onClick={() => setShowHandles(true)}>
+          Show handles
+        </button>
+        <output data-testid="rh1-reached">{showHandles() ? holding() : ""}</output>
       </section>
 
       <section data-fixture="design">

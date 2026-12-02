@@ -1,8 +1,8 @@
 import { composeProps, mergeProps as layer, stateAttributes } from "@kirana-ui/core"
-import { cloneElement, createElement, isValidElement, useCallback } from "react"
+import { cloneElement, createElement, isValidElement, useCallback, useRef } from "react"
 import type { ReactElement, Ref } from "react"
 
-import { REF_IS_A_PROP, give, refOf } from "./element.ts"
+import { REF_IS_A_PROP, give, letGo, refOf } from "./element.ts"
 import type { RenderProp } from "./runtime.tsx"
 
 export type { RenderProp } from "./runtime.tsx"
@@ -32,7 +32,9 @@ export interface UseRenderOptions<State extends Record<string, unknown>> {
  * Gives a plain element of one's own (a badge, a breadcrumb's link) the `render` prop a part
  * takes, by a part's rule: `props` lie under the `render` element's own props, classes join,
  * styles are merged property by property, both handlers of an event run (`props`' first), the
- * `render` element's own children are drawn when it has any, and every ref gets the element.
+ * `render` element's own children are drawn when it has any, and every ref gets the element
+ * (a function ref that returns a cleanup has it called when the element leaves, as React 19
+ * does).
  */
 export function useRender<State extends Record<string, unknown> = Record<string, never>>({
   render,
@@ -44,11 +46,13 @@ export function useRender<State extends Record<string, unknown> = Record<string,
   const asked = isValidElement(render) ? render : undefined
   const theirs = asked ? refOf(asked) : undefined
   const { ref: given, ...own } = (props ?? {}) as { ref?: Ref<HTMLElement> }
+  // What lets go of the element each ref was handed: its cleanup, or `null`.
+  const handed = useRef<(() => void)[]>([])
   const attach = useCallback(
     (element: HTMLElement | null) => {
-      give(ref, element)
-      give(given, element)
-      give(theirs, element)
+      letGo(handed.current)
+      if (element)
+        handed.current = [give(ref, element), give(given, element), give(theirs, element)]
     },
     [ref, given, theirs]
   )

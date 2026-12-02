@@ -10,7 +10,7 @@ import type {
   DatePickerValueOf,
 } from "@kirana-ui/core/date-picker"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { createContext, createUniqueId, useContext } from "solid-js"
+import { createContext, createUniqueId, untrack, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { Calendar, CalendarContext } from "./calendar.tsx"
@@ -129,7 +129,7 @@ function Field(props: FieldProps): JSX.Element {
   const [local, rest] = split(props, ["range"])
   const picker = useDatePicker()
   // Its end is the one it was drawn for.
-  const field = (local.range === "end" && picker.endField) || picker.field
+  const field = (untrack(() => local.range) === "end" && picker.endField) || picker.field
   return (
     <DateFieldContext value={field}>
       <Part of={field.root} tag="div" {...rest} />
@@ -140,7 +140,9 @@ function Field(props: FieldProps): JSX.Element {
 /** Makes the value the one it is given: pressed while it is. */
 function Preset(props: PresetProps): JSX.Element {
   const [local, rest] = split(props, ["value"])
-  return <Part of={useDatePicker().preset(local.value)} tag="button" {...rest} />
+  // A preset is its value for as long as it is in the page.
+  const part = useDatePicker().preset(untrack(() => local.value))
+  return <Part of={part} tag="button" {...rest} />
 }
 
 export const DatePicker = {

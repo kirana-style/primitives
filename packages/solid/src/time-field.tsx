@@ -8,7 +8,7 @@ import type {
   TimeFieldSegment,
 } from "@kirana-ui/core/time-field"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { For, createContext, createUniqueId, useContext } from "solid-js"
+import { For, createContext, createUniqueId, untrack, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
@@ -86,7 +86,7 @@ export type SegmentsProps = {
 /** Draws its child once for each piece of the time, in the locale's order. */
 function Segments(props: SegmentsProps): JSX.Element {
   const segments = fromSignal(useTimeField().segments)
-  return <For each={segments()}>{(segment) => props.children(segment)}</For>
+  return <For each={segments()}>{(segment) => untrack(() => props.children(segment))}</For>
 }
 
 export type SegmentProps = PartComponentProps<
@@ -101,7 +101,8 @@ export type SegmentProps = PartComponentProps<
 /** One piece: a part that is typed, or what stands between two. It writes its own text. */
 function Segment(props: SegmentProps): JSX.Element {
   const [local, rest] = split(props, ["segment"])
-  const made = useTimeField().segment(local.segment)
+  // A segment is its piece for as long as it is in the page.
+  const made = useTimeField().segment(untrack(() => local.segment))
   const shown = fromSignal(made.text)
   return (
     <Part of={made.part} tag="span" {...rest}>

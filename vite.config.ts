@@ -80,7 +80,8 @@ export default defineConfig({
         },
       },
       // The Solid adapter in a browser, with Solid's development build and its diagnostics:
-      // what only Solid's scheduler shows (`packages/solid/vite.config.ts`).
+      // what only Solid's scheduler shows, and where a part reads its props wrongly
+      // (`packages/solid/vite.config.ts`).
       "packages/solid/vite.config.ts",
     ],
   },
@@ -106,7 +107,7 @@ export default defineConfig({
         // A task is given only the environment it names: without this, `BROWSERS` never
         // reached the configuration, and every run was Chromium and Firefox whatever was asked.
         cache: {
-          input: sourcesIn("packages/core", "packages/solid", "tests/core"),
+          input: sourcesIn("packages/core", "packages/solid", "tests/core", "fixtures/solid"),
           output: [],
           env: ["BROWSERS"],
         },

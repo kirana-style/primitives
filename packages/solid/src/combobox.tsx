@@ -331,7 +331,7 @@ function Collection<Value = unknown>(props: CollectionProps<Value>): JSX.Element
   // By key: an item that is left keeps its element.
   const keys = () => entries().map((each) => each.key)
   const of = (key: string) => entries().find((each) => each.key === key)!
-  return <For each={keys()}>{(key) => props.children(untrack(() => of(key)))}</For>
+  return <For each={keys()}>{(key) => untrack(() => props.children(of(key)))}</For>
 }
 
 const part =

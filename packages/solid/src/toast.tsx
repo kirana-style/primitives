@@ -2,7 +2,7 @@ import { createToast, createToaster as createCoreToaster } from "@kirana-ui/core
 import type * as Core from "@kirana-ui/core/toast"
 import type { StateOf } from "@kirana-ui/core"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { For, Show, createContext, createMemo, createUniqueId, useContext } from "solid-js"
+import { For, Show, createContext, createMemo, createUniqueId, untrack, useContext } from "solid-js"
 import type { Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
@@ -102,7 +102,9 @@ function List(props: ListProps): JSX.Element {
     equals: (a, b) => a.length === b.length && a.every((each, at) => each === b[at]),
   })
   return (
-    <For each={ids()}>{(id) => props.children(() => toasts().find((each) => each.id === id)!)}</For>
+    <For each={ids()}>
+      {(id) => untrack(() => props.children(() => toasts().find((each) => each.id === id)!))}
+    </For>
   )
 }
 
@@ -111,7 +113,7 @@ export type RootProps = PartComponentProps<"div", StateOf<Parts["root"]>, { toas
 function Root(props: RootProps): JSX.Element {
   const [local, rest] = split(props, ["toast"])
   // A root is its toast for as long as it is in the page.
-  const parts = useToast().toast(local.toast.id)
+  const parts = useToast().toast(untrack(() => local.toast.id))
   return (
     <ToastContext value={parts}>
       <Part of={parts.root} tag="div" {...rest} />

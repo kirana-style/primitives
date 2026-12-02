@@ -74,7 +74,7 @@ import type {
 } from "@kirana-ui/solid"
 import { Primitive, mergeProps } from "@kirana-ui/solid/primitive"
 import type { PrimitiveProps } from "@kirana-ui/solid/primitive"
-import { For, Show, createSignal, onCleanup } from "solid-js"
+import { For, Show, createSignal, onSettled } from "solid-js"
 import type { Accessor } from "solid-js"
 
 import { ReachTrigger } from "./ReachTrigger.tsx"
@@ -247,15 +247,26 @@ const TOUR: PageStep[] = [
  * the DOM of each state across adapters. Change it in every fixture at once.
  */
 
-// The parts' elements the page holds by its own handles (a `ref`, letting go in the cleanup of
-// the scope it is handed the element in), each by the test id of the element it was given,
-// read as the text is written: Solid hands an element to a ref before its spread props are on it.
+// The parts' elements the page holds by its own handles (a `ref`), each by the test id of the
+// element it was given, read as the text is written: Solid hands an element to a ref before its
+// spread props are on it. Solid gives a ref nothing when its element leaves, and its development
+// build refuses a cleanup registered inside one, so the page lets go of an element by finding it
+// out of the page, looked for whenever the page changes.
 function reached() {
   const [held, setHeld] = createSignal<Record<string, Element>>({})
   const reach = (name: string) => (element: HTMLElement) => {
     setHeld((now) => ({ ...now, [name]: element }))
-    onCleanup(() => setHeld(({ [name]: _gone, ...rest }) => rest))
   }
+  onSettled(() => {
+    const watch = new MutationObserver(() =>
+      setHeld((now) => {
+        const kept = Object.entries(now).filter(([, element]) => element.isConnected)
+        return kept.length === Object.keys(now).length ? now : Object.fromEntries(kept)
+      })
+    )
+    watch.observe(document.body, { childList: true, subtree: true })
+    return () => watch.disconnect()
+  })
   const holding = () =>
     Object.entries(held())
       .sort(([a], [b]) => (a < b ? -1 : 1))

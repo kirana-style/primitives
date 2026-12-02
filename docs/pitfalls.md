@@ -635,6 +635,19 @@ note. Three places hold them:
   focus fell to the page. `Calendar.Weeks` keeps a week by its first day, as the other adapters
   key it, and hands its child days that read the week now there. Held by the conformance run's
   `calendars` scenario ("and focus follows into it").
+- **Solid 2 warns where a component reads a prop in its body**, outside a tracking scope
+  (`STRICT_READ_UNTRACKED`, in its development build only). A part that is its item for as
+  long as it is in the page (a slide's or an indicator's `index`, a segment's `segment`, a
+  toast's `toast`, a head cell's `weekday`, a page's `page`, a preset's `value`, the picker
+  field's `range`) read that prop once in its body, and a list part called its `children`
+  inside `<For>`'s callback: each warned once per item whenever the caller wrote the prop
+  from an expression or a design system spread its props onto the part, which a fixture
+  writing literals never showed. A deliberate one-time read is `untrack(() => local.index)`;
+  a prop that should follow its caller is read where it is used, in JSX or an accessor; a
+  handler is read when it is called, through `untrack` when that can happen while Solid
+  settles the page (an avatar's `onLoadingStatusChange`). Held by
+  `packages/solid/test/strict-reads.test.tsx`: both fixture pages in Solid's development
+  build, every part given its props through a signal and every button pressed, no warning.
 - **Angular's hydration finds each node by walking from the one before it.** An element a
   directive adds by hand between Angular's own nodes, the select's hidden input after its
   trigger, is taken for the node Angular looks for next, and hydration fails. A view container

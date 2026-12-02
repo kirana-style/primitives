@@ -284,7 +284,6 @@ export function App() {
   const splitActions = useRef<ResizableActions | null>(null)
   const [slide, setSlide] = useState("0")
   const [turning, setTurning] = useState(false)
-  const [told, setTold] = useState(false)
   const turnings = useRef<CarouselActions | null>(null)
   const [toastAction, setToastAction] = useState("")
   const [drawn, setDrawn] = useState("closed")
@@ -1845,14 +1844,7 @@ export function App() {
           <Carousel.Indicator index={2} aria-label="Slide 3" data-testid="cr1-dot-2" />
         </Carousel.Root>
         <output data-testid="cr1-output">{slide}</output>
-        <button
-          type="button"
-          data-testid="cr2-play"
-          onClick={() => {
-            setTold(true)
-            setTurning(!turning)
-          }}
-        >
+        <button type="button" data-testid="cr2-play" onClick={() => setTurning(!turning)}>
           {turning ? "Pause" : "Play"}
         </button>
         <button type="button" data-testid="cr2-first" onClick={() => turnings.current?.goTo(0)}>
@@ -1863,6 +1855,7 @@ export function App() {
           aria-label="Turning"
           className="carousel"
           data-testid="cr2"
+          count={3}
           autoplay={300}
           playing={turning}
           onPlayingChange={setTurning}
@@ -1871,9 +1864,7 @@ export function App() {
             <div {...props}>
               {props.children}
               <output data-testid="cr2-state">
-                {told
-                  ? `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
-                  : ""}
+                {`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}
               </output>
             </div>
           )}

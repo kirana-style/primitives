@@ -24,6 +24,7 @@ interface Cases {
   content: Record<string, () => unknown>
   primitive: Record<Drawn, () => unknown>
   disabled: Record<string, (value: boolean | "" | undefined) => unknown>
+  carousel: (given: { count?: number; defaultIndex?: number }) => unknown
 }
 
 let server: ViteDevServer
@@ -206,5 +207,20 @@ describe("on the server", () => {
     expect(part("")).toMatch(/ data-disabled[ =>]/)
     expect(part("")).toEqual(part(true))
     expect(part(undefined)).not.toMatch(/ data-disabled[ =>]/)
+  })
+
+  it("draws a carousel's counter and its ends from the count it is given", () => {
+    const gallery = (given: { count?: number; defaultIndex?: number }) =>
+      html(() => cases.carousel(given))
+    const first = gallery({ count: 3 })
+    expect(first).toMatch(/<output[^>]*>1 of 3<\/output>/)
+    expect(first).toMatch(/<button [^>]*disabled[^>]*>Previous</)
+    expect(first).not.toMatch(/<button [^>]*disabled[^>]*>Next</)
+    const last = gallery({ count: 3, defaultIndex: 2 })
+    expect(last).toMatch(/<output[^>]*>3 of 3<\/output>/)
+    expect(last).not.toMatch(/<button [^>]*disabled[^>]*>Previous</)
+    expect(last).toMatch(/<button [^>]*disabled[^>]*>Next</)
+    // Without it, a server cannot count the slides.
+    expect(gallery({})).toMatch(/<output[^>]*>1 of 0<\/output>/)
   })
 })

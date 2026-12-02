@@ -1536,7 +1536,9 @@ function componentSection(
   }
   if (name === "Carousel") {
     out.push(
-      `To move it from outside its parts, hold the root's actions (\`actionsRef\`, in "Using it"): ${actionsGiven(adapter, "Carousel")}, then \`actions.current?.goTo(2)\`, \`goToNext()\`, \`goToPrevious()\`, and \`play()\` or \`stop()\` for a caller who does not hold \`playing\` (\`CarouselActions\`, under "Types"). What it is at (\`index\`, \`count\`, \`atStart\`, \`atEnd\`, \`playing\`) is ${CAROUSEL_STATE[adapter]} (\`CarouselState\`).`,
+      `To move it from outside its parts, hold the root's actions (\`actionsRef\`, in "Using it"): ${actionsGiven(adapter, "Carousel")}, then \`actions.current?.goTo(2)\`, \`goToNext()\`, \`goToPrevious()\`, and \`play()\` or \`stop()\` for a caller who does not hold \`playing\` (\`CarouselActions\`, under "Types"). What it is at (\`index\`, \`count\`, \`atStart\`, \`atEnd\`, \`playing\`) is ${CAROUSEL_STATE[adapter]} (\`CarouselState\`). Its slides are counted in the page a moment after it is there: until then, and on a server, \`count\` is the root's \`count\` (0 without it), \`atStart\` says whether \`index\` is 0, and \`atEnd\` whether it is the last of \`count\`, so a page a server draws gives the root \`count\` and each slide its \`index\`, and a counter drawn from the state ("1 of 3") reads the same before and after hydration. Once the view is in the page, \`atStart\` and \`atEnd\` say where its scroll is, and \`count\` the slides in it.`,
+      "",
+      `The viewport is a tab stop (\`tabindex="0"\`): Tab reaches it between the slides' own controls and the buttons, which name it with \`aria-controls\`. Focused, the arrows, Home and End go a slide (the carousel takes them with \`preventDefault\`, so a key handler of the design's own skips an event whose \`defaultPrevented\` is set), and Page Up, Page Down and Space scroll it as the browser does, the carousel then naming the slide it came to rest on. The library draws no outline: give the viewport a \`:focus-visible\` style.`,
       ""
     )
   }

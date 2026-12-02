@@ -145,6 +145,9 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
 - **A controlled value does not change**: the callback must write the value back.
 - **Nothing happens on a server**: nothing should. A controller touches no DOM until its
   element exists; popups appear once the page has hydrated.
+- **A counter reads "1 of 0" on a server**: a carousel counts its slides in the page. On a
+  page a server draws, give the root `count` and each slide its `index` (as Steps takes
+  `count` and each step its `index`).
 - **An import does not resolve**: the entry is not one of the package's. `llms.txt` lists
   them all ("Install and entries") and writes every import whole.
 

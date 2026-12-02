@@ -204,6 +204,57 @@ describe("a carousel", () => {
     expect(made.state.peek()).toMatchObject({ index: 3, atStart: false })
   })
 
+  it("says the count it is given until its slides are counted, as a server draws it", async () => {
+    // Made and not in the page, as on a server: nothing is counted or measured yet.
+    const first = createCarousel(signal<CarouselProps>({ id: "c3", count: 3 }))
+    expect(first.state.peek()).toEqual({
+      index: 0,
+      count: 3,
+      atStart: true,
+      atEnd: false,
+      playing: false,
+    })
+    expect(first.previous.props.peek().disabled).toBe("")
+    expect(first.next.props.peek().disabled).toBeUndefined()
+    // At the last slide it is given, there is nothing after it and something before.
+    const last = createCarousel(signal<CarouselProps>({ id: "c4", count: 3, defaultIndex: 2 }))
+    expect(last.state.peek()).toMatchObject({ index: 2, count: 3, atStart: false, atEnd: true })
+    expect(last.previous.props.peek().disabled).toBeUndefined()
+    expect(last.next.props.peek().disabled).toBe("")
+    expect(last.indicator(2).props.peek()["aria-current"]).toBe("true")
+    // With no count, as before: none, and so no end it can know of.
+    const none = createCarousel(signal<CarouselProps>({ id: "c5" }))
+    expect(none.state.peek()).toMatchObject({ count: 0, atStart: true, atEnd: false })
+  })
+
+  it("counts its slides once they are in the page, whatever count it was given", async () => {
+    const { root, made } = carousel({ count: 6 })
+    expect(made.count.peek()).toBe(6)
+    await expect.poll(() => made.count.peek()).toBe(4)
+    await expect.poll(() => off(find(root, "previous"))).toBe(true)
+    await userEvent.click(find(root, "dot3"))
+    await expect.poll(() => off(find(root, "next"))).toBe(true)
+    expect(made.state.peek()).toMatchObject({ index: 3, count: 4, atEnd: true })
+  })
+
+  it("draws what it was given until it is measured, so nothing changes as it begins", async () => {
+    const { root, made } = carousel({ count: 4 })
+    const drawn = () => ({
+      state: made.state.peek(),
+      previous: off(find(root, "previous")),
+      next: off(find(root, "next")),
+    })
+    const before = drawn()
+    expect(before).toEqual({
+      state: { index: 0, count: 4, atStart: true, atEnd: false, playing: false },
+      previous: true,
+      next: false,
+    })
+    // Measured and counted a task later: the same.
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(drawn()).toEqual(before)
+  })
+
   it("is moved from outside by a caller's own controls", async () => {
     const { view, made, heard } = carousel()
     await expect.poll(() => made.count.peek()).toBe(4)

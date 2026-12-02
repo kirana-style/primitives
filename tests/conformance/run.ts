@@ -3501,6 +3501,8 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     // A carousel that plays by itself, played and paused by a button outside it.
     const said = () => id("cr2-state").textContent()
     await id("cr2").scrollIntoViewIfNeeded()
+    // Given its count, it reads it as a server drew it, before anything has moved it.
+    expect((await said()) === "1 of 3", `its caller reads its place and count (${await said()})`)
     expect((await attribute("cr2", "data-playing")) === null, "not playing, it does not say so")
     expect(
       (await attribute("cr2-view", "aria-live")) === "polite",

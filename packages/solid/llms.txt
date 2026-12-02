@@ -1020,6 +1020,7 @@ Props of its root:
 - `index?: number`: Which slide the view is at, from 0: the one resting where the design snaps it, by its `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its end at the view's).
 - `defaultIndex?: number`: The slide it starts at, when the caller does not hold `index`. Read once. Default `0`.
 - `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
+- `count?: number`: How many slides there are, for a page a server draws, which cannot count them: until the slides are counted in the page (a moment after it is there), the state's `count` says it, and `atEnd` and whether `Next` is disabled follow from it. From then on the page's count is what it says: every slide is in the page, so the page wins where the two disagree. Left out, `count` is 0 until then.
 - `orientation?: Orientation`: Whether the slides go across (the default) or down.
 - `loop?: boolean`: Whether going on from the last slide comes round to the first.
 - `autoplay?: boolean | number | CarouselAutoplay`: Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer is over the carousel, while focus is inside it, while the page is hidden, and always under `prefers-reduced-motion: reduce`. Without `loop` it stops at the last slide.
@@ -1031,7 +1032,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Carousel.Root>` draws a `<div>`. The root's props. A `render` function reads its state with the carousel's own beside its attributes: `index`, `count`, `atStart`, `atEnd` and `playing` (`CarouselState`), so a caller draws "2 of 5" or buttons of its own from them. Its actions are a caller's through `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`. Its props are above.
+- `<Carousel.Root>` draws a `<div>`. The root's props. A `render` function reads its state with the carousel's own beside its attributes: `index`, `count`, `atStart`, `atEnd` and `playing` (`CarouselState`), so a caller draws "2 of 5" or buttons of its own from them. On a page a server draws, give the root `count`: until the slides are counted in the page, `count` is 0 without it. Its actions are a caller's through `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`. Its props are above.
 - `<Carousel.Viewport>` draws a `<div>`.
 - `<Carousel.Item>` draws a `<div>`.
     - `index?: number`: Its place among the slides, from 0. Left out, its place in the page, once it is there: give it on a page a server draws, which cannot count them.
@@ -1040,14 +1041,16 @@ Each part, and its own props:
 - `<Carousel.Indicator>` draws a `<button>`.
     - `index: number`: Required. The slide it goes to, from 0.
 
-To move it from outside its parts, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: CarouselActions | null } = { current: null }`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's `render` state (`CarouselState`).
+To move it from outside its parts, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: CarouselActions | null } = { current: null }`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's `render` state (`CarouselState`). Its slides are counted in the page a moment after it is there: until then, and on a server, `count` is the root's `count` (0 without it), `atStart` says whether `index` is 0, and `atEnd` whether it is the last of `count`, so a page a server draws gives the root `count` and each slide its `index`, and a counter drawn from the state ("1 of 3") reads the same before and after hydration. Once the view is in the page, `atStart` and `atEnd` say where its scroll is, and `count` the slides in it.
+
+The viewport is a tab stop (`tabindex="0"`): Tab reaches it between the slides' own controls and the buttons, which name it with `aria-controls`. Focused, the arrows, Home and End go a slide (the carousel takes them with `preventDefault`, so a key handler of the design's own skips an event whose `defaultPrevented` is set), and Page Up, Page Down and Space scroll it as the browser does, the carousel then naming the slide it came to rest on. The library draws no outline: give the viewport a `:focus-visible` style.
 
 Attributes and CSS variables, by part:
 
 - root: The carousel: a region, named by the caller.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-playing`: Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it.
-- viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
+- viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`. It is a tab stop (`tabindex="0"`), so the keyboard reaches it: the arrows, Home and End go a slide (the carousel takes them, with `preventDefault`), and Page Up, Page Down and Space scroll it as the browser does. Previous, Next and each indicator name it with `aria-controls`. Give it a `:focus-visible` style: the library draws none.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
 - item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.

@@ -233,7 +233,6 @@
   }
   let slide = $state("0")
   let turning = $state(false)
-  let told = $state(false)
   const turnings: { current: CarouselActions | null } = { current: null }
   let toastAction = $state("")
   let drawn = $state("closed")
@@ -1612,10 +1611,7 @@
     <button
       type="button"
       data-testid="cr2-play"
-      onclick={() => {
-        told = true
-        turning = !turning
-      }}
+      onclick={() => (turning = !turning)}
     >
       {turning ? "Pause" : "Play"}
     </button>
@@ -1628,6 +1624,7 @@
       aria-label="Turning"
       class="carousel"
       data-testid="cr2"
+      count={3}
       autoplay={300}
       actionsRef={turnings}
     >
@@ -1639,9 +1636,7 @@
             <Carousel.Item index={2} class="carousel-item" data-testid="cr2-2">Three</Carousel.Item>
           </Carousel.Viewport>
           <output data-testid="cr2-state"
-            >{told
-              ? `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
-              : ""}</output
+            >{`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}</output
           >
         </div>
       {/snippet}

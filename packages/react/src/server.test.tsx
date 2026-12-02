@@ -9,6 +9,7 @@ import {
   Avatar,
   Button,
   Calendar,
+  Carousel,
   Checkbox,
   Collapsible,
   Combobox,
@@ -262,6 +263,40 @@ describe("on the server", () => {
         '<span data-image-loading-status="idle"><img src="/b.png" alt="B" aria-hidden="true"/></span>'
     )
     expect(html).not.toContain(">B<")
+  })
+
+  it("draws a carousel's counter and its ends from the count it is given", () => {
+    const gallery = (given: { count?: number; defaultIndex?: number }) =>
+      renderToString(
+        <Carousel.Root
+          id="g"
+          {...given}
+          render={(props, state) => (
+            <div {...props}>
+              {props.children}
+              <output>{`${state.index + 1} of ${state.count}`}</output>
+            </div>
+          )}
+        >
+          <Carousel.Viewport>
+            <Carousel.Item index={0}>One</Carousel.Item>
+            <Carousel.Item index={1}>Two</Carousel.Item>
+            <Carousel.Item index={2}>Three</Carousel.Item>
+          </Carousel.Viewport>
+          <Carousel.Previous>Previous</Carousel.Previous>
+          <Carousel.Next>Next</Carousel.Next>
+        </Carousel.Root>
+      )
+    const first = gallery({ count: 3 })
+    expect(first).toContain("<output>1 of 3</output>")
+    expect(first).toMatch(/<button [^>]*disabled=""[^>]*>Previous</)
+    expect(first).not.toMatch(/<button [^>]*disabled=""[^>]*>Next</)
+    const last = gallery({ count: 3, defaultIndex: 2 })
+    expect(last).toContain("<output>3 of 3</output>")
+    expect(last).not.toMatch(/<button [^>]*disabled=""[^>]*>Previous</)
+    expect(last).toMatch(/<button [^>]*disabled=""[^>]*>Next</)
+    // Without it, a server cannot count the slides.
+    expect(gallery({})).toContain("<output>1 of 0</output>")
   })
 })
 

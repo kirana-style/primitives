@@ -2319,7 +2319,9 @@ const TOUR: PageStep[] = [
             <button kpMessageScrollerButton [direction]="firstWay()" data-testid="ms1-first">
               First
             </button>
-            <button kpMessageScrollerButton data-testid="ms1-button">Newest</button>
+            <button kpMessageScrollerButton [behavior]="'instant'" data-testid="ms1-button">
+              Newest
+            </button>
             <button
               type="button"
               data-testid="ms1-goto"
@@ -2327,7 +2329,17 @@ const TOUR: PageStep[] = [
             >
               Go to message 3
             </button>
+            <button
+              type="button"
+              data-testid="ms1-show"
+              (click)="
+                chatActions.current?.scrollToItem('m5', { block: 'end', behavior: 'instant' })
+              "
+            >
+              Show message 5
+            </button>
             <output data-testid="ms1-where">{{ where(chat.state()) }}</output>
+            <output data-testid="ms1-current">{{ chat.state().currentItem ?? "none" }}</output>
           </div>
         </div>
         <div class="chat-bar">

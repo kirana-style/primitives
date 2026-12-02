@@ -2541,7 +2541,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/message-scroller"
 ```
 
-`<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and `button`s that go to the newest message (`kui-direction="top"`: to the first; a page may switch it). It stays at the bottom as content comes, unless the reader has scrolled away. Each message may be an `item` (`kui-value`, its id, which may come after the item is drawn; `kui-anchor` on one that begins a turn, brought to the top when it is added). `initial` (`last-anchor` among its values), `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`, given `scrollToItem(value)`, `scrollToTop()` and `scrollToBottom()` (its `controller` has them too); it tells `at-bottom-change` and `at-top-change`.
+`<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and `button`s that go to the newest message (`kui-direction="top"`: to the first; a page may switch it; `kui-behavior` says how: `auto`, `instant` or `smooth`). It stays at the bottom as content comes, unless the reader has scrolled away. Each message may be an `item` (`kui-value`, its id, which may come after the item is drawn; `kui-anchor` on one that begins a turn, brought to the top when it is added). `initial` (`last-anchor` among its values), `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`, given `scrollToItem(value, options)`, `scrollToTop(options)` and `scrollToBottom(options)` (its `controller` has them too, and `controller.state`: `currentItem`, `itemsInView`); it tells `at-bottom-change`, `at-top-change`, `current-item-change` (`detail.value`) and `items-in-view-change` (`detail.values`).
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2560,6 +2560,8 @@ Events:
 
 - `at-bottom-change`: `event.detail.atBottom`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 - `at-top-change`: `event.detail.atTop`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
+- `current-item-change`: `event.detail.value`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
+- `items-in-view-change`: `event.detail.values`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2567,7 +2569,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `viewport`
 - `content`
 - `item`: `kui-anchor`, `kui-value`
-- `button`: `kui-direction`
+- `button`: `kui-behavior`, `kui-direction`
 
 Anatomy:
 
@@ -2590,13 +2592,16 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
     - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.
+- item: A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn.
+    - `data-in-view`: Present while it is in view: it reaches below the line a turn rests at (`scrollMargin` and `peek` below the top of the view) and above the bottom of the view.
+    - `data-current`: Present on the turn the reader is in: the last anchor whose top has reached the line a turn rests at, kept after its top has gone above the view.
 - button: Goes to the newest message, or to the first with `direction` `top`. Inert while that end is in view.
     - `data-direction="top | bottom"`: The end it goes to.
     - `data-active`: Present while there is more to scroll to its way.
     - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
 
-These parts write no state attribute or CSS variable of their own: `content` and `item`.
+This part writes no state attribute or CSS variable of its own: `content`.
 
 ### Meter
 

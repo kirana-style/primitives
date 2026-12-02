@@ -7,12 +7,15 @@ import type { ElementOf } from "./runtime.ts"
 /**
  * `<kui-message-scroller>` around `kui-part="root"`, a `viewport` with its `content`, and
  * `button`s that go to the newest message (`kui-direction="top"`: to the first; a page may
- * switch it). It stays at the bottom as content comes, unless the reader has scrolled away. Each
- * message may be an `item` (`kui-value`, its id, which may come after the item is drawn;
- * `kui-anchor` on one that begins a turn, brought to the top when it is added). `initial` (`last-anchor` among its values), `threshold`, `follow`, `scroll-margin`,
- * `peek`, `keep-place`, and the property `actionsRef`, given `scrollToItem(value)`,
- * `scrollToTop()` and `scrollToBottom()` (its `controller` has them too); it tells
- * `at-bottom-change` and `at-top-change`.
+ * switch it; `kui-behavior` says how: `auto`, `instant` or `smooth`). It stays at the bottom as
+ * content comes, unless the reader has scrolled away. Each message may be an `item`
+ * (`kui-value`, its id, which may come after the item is drawn; `kui-anchor` on one that begins
+ * a turn, brought to the top when it is added). `initial` (`last-anchor` among its values),
+ * `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`,
+ * given `scrollToItem(value, options)`, `scrollToTop(options)` and `scrollToBottom(options)` (its
+ * `controller` has them too, and `controller.state`: `currentItem`, `itemsInView`); it tells
+ * `at-bottom-change`, `at-top-change`, `current-item-change` (`detail.value`) and
+ * `items-in-view-change` (`detail.values`).
  */
 export const tag = defineElement<MessageScrollerProps, MessageScroller>({
   tag: "kui-message-scroller",
@@ -29,6 +32,8 @@ export const tag = defineElement<MessageScrollerProps, MessageScroller>({
   changes: {
     onAtBottomChange: { event: "at-bottom-change", prop: "atBottom", hold: false },
     onAtTopChange: { event: "at-top-change", prop: "atTop", hold: false },
+    onCurrentItemChange: { event: "current-item-change", prop: "value", hold: false },
+    onItemsInViewChange: { event: "items-in-view-change", prop: "values", hold: false },
   },
   parts: {
     root: (controller) => controller.root,
@@ -50,11 +55,18 @@ export const tag = defineElement<MessageScrollerProps, MessageScroller>({
       }
     },
     button(controller, element) {
-      const changed = partProps(element, { direction: "string" }, {})
+      const changed = partProps(element, { direction: "string", behavior: "string" }, {})
       return {
         part: controller.buttonPart(() => {
           changed.props.get()
-          return { direction: element.getAttribute("kui-direction") === "top" ? "top" : "bottom" }
+          const behavior = element.getAttribute("kui-behavior")
+          return {
+            direction: element.getAttribute("kui-direction") === "top" ? "top" : "bottom",
+            behavior:
+              behavior === "instant" || behavior === "smooth" || behavior === "auto"
+                ? behavior
+                : undefined,
+          }
         }),
         mount: changed.mount,
       }
@@ -69,6 +81,8 @@ declare global {
       {
         "at-bottom-change": ["onAtBottomChange", "atBottom"]
         "at-top-change": ["onAtTopChange", "atTop"]
+        "current-item-change": ["onCurrentItemChange", "value"]
+        "items-in-view-change": ["onItemsInViewChange", "values"]
       }
     >
   }

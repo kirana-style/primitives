@@ -1414,9 +1414,13 @@
               </div>
               <div class="chat-bar">
                 <button kui-part="button" kui-direction="top" data-testid="ms1-first">First</button>
-                <button kui-part="button" data-testid="ms1-button">Newest</button>
+                <button kui-part="button" kui-behavior="instant" data-testid="ms1-button">
+                  Newest
+                </button>
                 <button type="button" data-testid="ms1-goto">Go to message 3</button>
+                <button type="button" data-testid="ms1-show">Show message 5</button>
                 <output data-testid="ms1-where">bottom</output>
+                <output data-testid="ms1-current">none</output>
               </div>
             </div>
           </kui-message-scroller>

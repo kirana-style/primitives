@@ -878,6 +878,12 @@ note. Three places hold them:
   that is in its content when it begins as old, and only what is added later can be a turn
   to bring to the top. Held by `tests/core/message-scroller.test.ts` ("begins at the last
   anchored turn") and the `sheets` scenario's saved conversation on six adapters.
+- **Two edges that meet are equal only on a whole pixel.** A message's top and its view's
+  bottom are the same number until the page puts the view at a fraction of a pixel, where
+  Firefox rounds the two apart: the message scroller counted one item more in view on one
+  adapter's page than on another's. An edge is compared with half a pixel to spare. Held by
+  `tests/core/message-scroller.test.ts` ("reads the same items in view wherever on the page
+  it is drawn").
 
 ## Tests and tooling
 

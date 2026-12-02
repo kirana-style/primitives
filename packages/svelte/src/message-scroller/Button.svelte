@@ -4,8 +4,8 @@
   import { useScroller } from "./context.ts"
   import type { ButtonProps } from "./types.ts"
 
-  let { direction, ...props }: ButtonProps = $props()
-  const options = toSignal(() => ({ direction }))
+  let { direction, behavior, ...props }: ButtonProps = $props()
+  const options = toSignal(() => ({ direction, behavior }))
   const part = useScroller().buttonPart(() => options.get())
 </script>
 

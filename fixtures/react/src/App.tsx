@@ -329,6 +329,8 @@ export function App() {
   const [firstWay, setFirstWay] = useState<"top" | "bottom">("top")
   const [ends, setEnds] = useState({ atTop: false, atBottom: true })
   const chatActions = useRef<MessageScrollerActions | null>(null)
+  // The turn the reader is in, as a control beside the conversation reads it.
+  const [turn, setTurn] = useState("none")
   const [first, setFirst] = useState(0)
   const [ran, setRan] = useState("none")
   const [tags, setTags] = useState<string[]>(["New"])
@@ -2009,6 +2011,7 @@ export function App() {
           actionsRef={chatActions}
           onAtTopChange={(atTop) => setEnds((was) => ({ ...was, atTop }))}
           onAtBottomChange={(atBottom) => setEnds((was) => ({ ...was, atBottom }))}
+          onCurrentItemChange={(value) => setTurn(value ?? "none")}
         >
           <MessageScroller.Viewport className="chat-view" data-testid="ms1-view">
             <MessageScroller.Content className="chat-lines" data-testid="ms1-content">
@@ -2029,7 +2032,9 @@ export function App() {
             <MessageScroller.Button direction={firstWay} data-testid="ms1-first">
               First
             </MessageScroller.Button>
-            <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+            <MessageScroller.Button behavior="instant" data-testid="ms1-button">
+              Newest
+            </MessageScroller.Button>
             <button
               type="button"
               data-testid="ms1-goto"
@@ -2037,7 +2042,17 @@ export function App() {
             >
               Go to message 3
             </button>
+            <button
+              type="button"
+              data-testid="ms1-show"
+              onClick={() =>
+                chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })
+              }
+            >
+              Show message 5
+            </button>
             <output data-testid="ms1-where">{whereOf(ends)}</output>
+            <output data-testid="ms1-current">{turn}</output>
           </div>
         </MessageScroller.Root>
         <div className="chat-bar">

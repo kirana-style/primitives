@@ -484,8 +484,13 @@ export type { ImageStatus } from "@kirana-ui/core/avatar"
 export type { CarouselActions, CarouselAutoplay, CarouselState } from "@kirana-ui/core/carousel"
 export type {
   MessageScrollerActions,
+  MessageScrollerBehavior,
+  MessageScrollerBlock,
   MessageScrollerDirection,
   MessageScrollerInitial,
+  MessageScrollerItemScrollOptions,
+  MessageScrollerScrollOptions,
+  MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
 export type { PositionerAnchor } from "./runtime"
 export type { TourPopupContext, TourShownStep } from "./tour"

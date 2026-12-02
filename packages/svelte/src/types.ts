@@ -125,7 +125,11 @@ export type HeldText = {
 /** A root's props: its controller's, with the id optional (one is made), and its element's. */
 export type RootProps<Props, State = PartState> = PartAttributes<"div", State, Controlled<Props>>
 
-/** A part whose `children` snippet is given something: the written value, say. */
+/**
+ * The props of a part of your own whose `children` snippet is given something (`Given`, the
+ * snippet's arguments), as the library's parts that say a value give it (`Select.Value`). A
+ * part's `children` is otherwise its content, given nothing: its state goes to `child`.
+ */
 export type GivenAttributes<Given extends unknown[], State = PartState> = PartAttributes<
   "div",
   State,

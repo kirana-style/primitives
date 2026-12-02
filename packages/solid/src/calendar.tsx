@@ -175,7 +175,7 @@ export type WeekdaysProps = { children: (weekday: CalendarWeekday) => JSX.Elemen
 /** Draws its child once for each day of the week, in the locale's order. */
 function Weekdays(props: WeekdaysProps): JSX.Element {
   const weekdays = fromSignal(useCalendar().weekdays)
-  return <For each={weekdays()}>{(weekday) => props.children(weekday)}</For>
+  return <For each={weekdays()}>{(weekday) => untrack(() => props.children(weekday))}</For>
 }
 
 export type WeeksProps = { children: (week: readonly CalendarDay[]) => JSX.Element }
@@ -191,18 +191,20 @@ function Weeks(props: WeeksProps): JSX.Element {
   return (
     <For each={weeks()} keyed={(week) => week[0]!.date}>
       {(week) =>
-        props.children(
-          untrack(week).map((_, at) => ({
-            get date() {
-              return week()[at]!.date
-            },
-            get label() {
-              return week()[at]!.label
-            },
-            get outside() {
-              return week()[at]!.outside
-            },
-          }))
+        untrack(() =>
+          props.children(
+            week().map((_, at) => ({
+              get date() {
+                return week()[at]!.date
+              },
+              get label() {
+                return week()[at]!.label
+              },
+              get outside() {
+                return week()[at]!.outside
+              },
+            }))
+          )
         )
       }
     </For>
@@ -217,7 +219,8 @@ export type HeadCellProps = PartComponentProps<
 
 function HeadCell(props: HeadCellProps): JSX.Element {
   const [local, rest] = split(props, ["weekday"])
-  const part = useCalendar().headCell(local.weekday)
+  // A head cell is its day of the week for as long as it is in the page.
+  const part = useCalendar().headCell(untrack(() => local.weekday))
   return <Part of={part} tag="th" {...rest} />
 }
 

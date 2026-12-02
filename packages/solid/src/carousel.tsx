@@ -8,7 +8,7 @@ import type {
   Carousel as Controller,
 } from "@kirana-ui/core/carousel"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { createContext, createMemo, createUniqueId, useContext } from "solid-js"
+import { createContext, createMemo, createUniqueId, untrack, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
@@ -147,7 +147,7 @@ const Viewport = (props: ViewportProps) => <Part of={useCarousel().viewport} tag
 function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["index"])
   // A slide is its place for as long as it is in the page.
-  const part = useCarousel().item(local.index)
+  const part = useCarousel().item(untrack(() => local.index))
   return <Part of={part} tag="div" {...rest} />
 }
 const Previous = (props: PreviousProps) => (
@@ -158,7 +158,7 @@ const Next = (props: NextProps) => <Part of={useCarousel().next} tag="button" {.
 function Indicator(props: IndicatorProps): JSX.Element {
   const [local, rest] = split(props, ["index"])
   // A button is its slide for as long as it is in the page.
-  const part = useCarousel().indicator(local.index)
+  const part = useCarousel().indicator(untrack(() => local.index))
   return <Part of={part} tag="button" {...rest} />
 }
 

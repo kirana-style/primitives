@@ -7,7 +7,7 @@ import type {
   ValidityKey,
 } from "@kirana-ui/core/field"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { Show, createUniqueId, onSettled, useContext } from "solid-js"
+import { Show, createUniqueId, onSettled, untrack, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { FieldContext } from "./field-context.ts"
@@ -97,7 +97,9 @@ export type ValidityProps = { children: (validity: () => FieldValidity) => JSX.E
 
 /** Draws nothing itself: its child, a function, is given the field's validity. */
 function Validity(props: ValidityProps): JSX.Element {
-  return props.children(fromSignal(useField().validity))
+  // Drawn once: the child reads the validity through the accessor it is given.
+  const validity = fromSignal(useField().validity)
+  return untrack(() => props.children(validity))
 }
 
 export type LabelProps = PartComponentProps<"label", StateOf<Parts["label"]>>

@@ -68,15 +68,16 @@ function Items(props: ItemsProps): JSX.Element {
   const keys = () => entries().map((each) => each.key)
   const of = (key: string) => entries().find((each) => each.key === key)!
   // Each key's piece once, as it comes into the row.
-  return <For each={keys()}>{(key) => props.children(untrack(() => of(key)))}</For>
+  return <For each={keys()}>{(key) => untrack(() => props.children(of(key)))}</For>
 }
 
 export type ItemProps = PartComponentProps<"button", StateOf<Parts["item"]>, { page: number }>
 
 function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["page"])
-  const made = usePagination()
-  return <Part of={made.item(local.page)} tag="button" {...rest} />
+  // An item is its page for as long as it is in the page: the list draws another for another.
+  const part = usePagination().item(untrack(() => local.page))
+  return <Part of={part} tag="button" {...rest} />
 }
 
 export type EllipsisProps = PartComponentProps<"span", StateOf<Parts["ellipsis"]>>

@@ -50,7 +50,8 @@ function Image(props: ImageProps): JSX.Element {
     () => local.src,
     (src) => made.source.set(src)
   )
-  const report = made.statusReport(() => local.onLoadingStatusChange)
+  // The handler is read as the status changes, which can be while Solid settles the page.
+  const report = made.statusReport(() => untrack(() => local.onLoadingStatusChange))
   onSettled(() => report.mount())
   const mounted = fromSignal(made.imageMounted)
   return (

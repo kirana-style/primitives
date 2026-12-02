@@ -8,6 +8,7 @@ import {
   AlertDialog,
   Button,
   Calendar,
+  Carousel,
   Checkbox,
   Collapsible,
   Combobox,
@@ -88,6 +89,43 @@ describe("on the server", () => {
     expect(html.match(/<button/g)).toHaveLength(1)
     // The caller's slot wins over what the toast was added with.
     expect(html).toContain('<div id="ts-plain-title">Mine</div>')
+  })
+
+  it("draws a carousel's counter and its ends from the count it is given", async () => {
+    const gallery = async (given: { count?: number; defaultIndex?: number }) =>
+      uncommented(
+        await renderToString(
+          createSSRApp({
+            render: () =>
+              h(
+                Carousel.Root,
+                { id: "g", ...given },
+                {
+                  default: ({ state }: { state: { index: number; count: number } }) => [
+                    h(Carousel.Viewport, null, () =>
+                      ["One", "Two", "Three"].map((text, index) =>
+                        h(Carousel.Item, { index }, () => text)
+                      )
+                    ),
+                    h(Carousel.Previous, null, () => "Previous"),
+                    h(Carousel.Next, null, () => "Next"),
+                    h("output", `${state.index + 1} of ${state.count}`),
+                  ],
+                }
+              ),
+          })
+        )
+      )
+    const first = await gallery({ count: 3 })
+    expect(first).toContain("<output>1 of 3</output>")
+    expect(first).toMatch(/<button [^>]* disabled[ =>][^>]*>Previous</)
+    expect(first).not.toMatch(/<button [^>]* disabled[ =>][^>]*>Next</)
+    const last = await gallery({ count: 3, defaultIndex: 2 })
+    expect(last).toContain("<output>3 of 3</output>")
+    expect(last).not.toMatch(/<button [^>]* disabled[ =>][^>]*>Previous</)
+    expect(last).toMatch(/<button [^>]* disabled[ =>][^>]*>Next</)
+    // Without it, a server cannot count the slides.
+    expect(await gallery({})).toContain("<output>1 of 0</output>")
   })
 })
 

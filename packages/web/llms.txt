@@ -546,12 +546,13 @@ These parts write no state attribute or CSS variable of their own: `heading`, `g
 import "@kirana-ui/web/carousel"
 ```
 
-`<kui-carousel>` around `kui-part="root"`, a `viewport` with an `item` for each slide (`kui-index`, from 0, or its place in the page when it has none), `previous` and `next` buttons, and an `indicator` button for a slide (`kui-index`). `index`, `default-index`, `orientation`, `loop`, `autoplay` (present, or a delay in milliseconds; `{ delay, stopOnInteraction }` as a property), `playing`, `default-playing`, `allow-mouse-drag`, and `actionsRef` as a property; it tells `index-change` and `playing-change`. Its `controller` has the rest: `controller.state` (`index`, `count`, `atStart`, `atEnd`, `playing`), and `goTo(index)`, `goToNext()`, `goToPrevious()`, `play()` and `stop()` to move it from outside.
+`<kui-carousel>` around `kui-part="root"`, a `viewport` with an `item` for each slide (`kui-index`, from 0, or its place in the page when it has none), `previous` and `next` buttons, and an `indicator` button for a slide (`kui-index`). `index`, `default-index`, `count` (the slides in the page, once they are counted, when it is left out), `orientation`, `loop`, `autoplay` (present, or a delay in milliseconds; `{ delay, stopOnInteraction }` as a property), `playing`, `default-playing`, `allow-mouse-drag`, and `actionsRef` as a property; it tells `index-change` and `playing-change`. Its `controller` has the rest: `controller.state` (`index`, `count`, `atStart`, `atEnd`, `playing`), and `goTo(index)`, `goToNext()`, `goToPrevious()`, `play()` and `stop()` to move it from outside.
 
 Attributes of the element (each also a property, in camel case):
 
 - `index` (number): Which slide is at the start of the view, from 0.
 - `default-index` (number): The slide it starts at, when the caller does not hold `index`. Read once.
+- `count` (number): How many slides there are, for a page a server draws, which cannot count them: until the slides are counted in the page (a moment after it is there), the state's `count` says it, and `atEnd` and whether `Next` is disabled follow from it. From then on the page's count is what it says: every slide is in the page, since the view scrolls to it, so the page wins where the two disagree. Left out, `count` is 0 until then.
 - `orientation` (string): Whether the slides go across (the default) or down.
 - `loop` (boolean): Whether going on from the last slide comes round to the first.
 - `autoplay` (string): Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer is over the carousel, while focus is inside it, while the page is hidden, and always under `prefers-reduced-motion: reduce`; it takes up the time it had left when that ends. Each slide reached, however, has the whole delay. Without `loop` it stops at the last slide (`playing` becomes `false`); with it, it comes round to the first.
@@ -594,7 +595,7 @@ Attributes and CSS variables, by part (`kui-part`):
 - root: The carousel: a region, named by the caller.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-playing`: Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it.
-- viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
+- viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`. It is a tab stop (`tabindex="0"`), so the keyboard reaches it: the arrows, Home and End go a slide (the carousel takes them, with `preventDefault`), and Page Up, Page Down and Space scroll it as the browser does. Previous, Next and each indicator name it with `aria-controls`. Give it a `:focus-visible` style: the library draws none.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
 - item: One slide.

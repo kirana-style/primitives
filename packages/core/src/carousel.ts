@@ -31,6 +31,14 @@ export interface CarouselProps {
    * index as it was.
    */
   onIndexChange?: ((index: number, details: ChangeDetails) => void) | undefined
+  /**
+   * How many slides there are, for a page a server draws, which cannot count them: until the
+   * slides are counted in the page (a moment after it is there), the state's `count` says it,
+   * and `atEnd` and whether `Next` is disabled follow from it. From then on the page's count is
+   * what it says: every slide is in the page, since the view scrolls to it, so the page wins
+   * where the two disagree. Left out, `count` is 0 until then.
+   */
+  count?: number | undefined
   /** Whether the slides go across (the default) or down. */
   orientation?: Orientation | undefined
   /** Whether going on from the last slide comes round to the first. */
@@ -94,11 +102,20 @@ export interface CarouselActions {
 export interface CarouselState {
   /** The slide at the start of the view, from 0. */
   index: number
-  /** How many slides are in the page: 0 until they are (and on a server). */
+  /**
+   * How many slides are in the page, counted a moment after it is there. Until then (and on a
+   * server) the root's `count`, or 0 when it has none.
+   */
   count: number
-  /** Whether the view is at the start of its run, with nothing before it. */
+  /**
+   * Whether the view is at the start of its run, with nothing before it. Until the view is
+   * measured (and on a server), whether `index` is 0.
+   */
   atStart: boolean
-  /** Whether the view is at the end of its run, with nothing after it. */
+  /**
+   * Whether the view is at the end of its run, with nothing after it. Until the view is measured
+   * (and on a server), whether `index` is the last of `count`; never with no count.
+   */
   atEnd: boolean
   /** Whether it plays by itself: `autoplay` is on and `playing`. A pause does not end it. */
   playing: boolean
@@ -130,7 +147,12 @@ export interface Carousel {
   stop(details?: ChangeDetails): void
   mount(): () => void
   readonly root: Part
-  /** What scrolls: the slides are its children, snapped by the design's CSS. */
+  /**
+   * What scrolls: the slides are its children, snapped by the design's CSS. It is a tab stop
+   * (`tabindex="0"`), so the keyboard reaches it: the arrows, Home and End go a slide (taken
+   * with `preventDefault`), and the browser's other keys scroll it. Previous, Next and each
+   * indicator name it with `aria-controls`. The design gives it a `:focus-visible` style.
+   */
   readonly viewport: Part
   /**
    * One slide, by its place from 0. Left out, its place among the slides in the page, read
@@ -185,9 +207,13 @@ export function createCarousel(
   })
   const items = new Set<{ element: HTMLElement | undefined }>()
   const changed = signal(0)
-  // Where the scroll is, of its whole run: nothing before it, nothing after it.
-  const atStart = signal(true)
-  const atEnd = signal(false)
+  // Where the scroll is, of its whole run, once it is measured: nothing before it, nothing
+  // after it.
+  const measured = signal(false)
+  const measuredStart = signal(true)
+  const measuredEnd = signal(false)
+  // The slides in the page have been counted: the count given is no longer what is said.
+  const counted = signal(false)
   const dragging = signal(false)
   // What holds the time back while it plays.
   const hovered = signal(false)
@@ -220,9 +246,17 @@ export function createCarousel(
       .filter((each): each is HTMLElement => each !== undefined)
       .sort(before)
   const count = computed(() => {
+    const given = props.get().count
+    if (given !== undefined && !counted.get()) return Math.max(0, Math.round(given))
     changed.get()
     return ordered().length
   })
+  // Until the view is measured (and on a server), its ends are told by its index and count, so
+  // a page a server draws says what the browser then measures.
+  const atStart = computed(() => (measured.get() ? measuredStart.get() : index.get() <= 0))
+  const atEnd = computed(() =>
+    measured.get() ? measuredEnd.get() : count.get() > 0 && index.get() >= count.get() - 1
+  )
   const horizontal = () => orientation.peek() === "horizontal"
 
   /** How far a slide's start is from the view's, along the way the slides go. */
@@ -264,8 +298,9 @@ export function createCarousel(
     const across = horizontal()
     const at = Math.abs(across ? view.scrollLeft : view.scrollTop)
     const run = across ? view.scrollWidth - view.clientWidth : view.scrollHeight - view.clientHeight
-    atStart.set(at <= 1)
-    atEnd.set(at >= run - 1)
+    measuredStart.set(at <= 1)
+    measuredEnd.set(at >= run - 1)
+    measured.set(true)
   }
 
   function scrollTo(slide: number) {
@@ -683,6 +718,7 @@ export function createCarousel(
         // Its slides are in the page a moment after it: where it begins is read then, and it
         // begins at its index with no glide.
         const begin = setTimeout(() => {
+          counted.set(true)
           const target = ordered()[index.peek()]
           if (target && index.peek() > 0) {
             const by = offset(target)

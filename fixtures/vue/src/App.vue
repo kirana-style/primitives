@@ -251,7 +251,6 @@ const showLayout = (layout: ResizableLayout) => {
 }
 const slide = ref("0")
 const turning = ref(false)
-const told = ref(false)
 const turnings: { current: CarouselActions | null } = { current: null }
 const toastAction = ref("")
 const drawn = ref("closed")
@@ -1558,16 +1557,7 @@ function press(event: PartEvent<MouseEvent>) {
         <Carousel.Indicator :index="2" aria-label="Slide 3" data-testid="cr1-dot-2" />
       </Carousel.Root>
       <output data-testid="cr1-output">{{ slide }}</output>
-      <button
-        type="button"
-        data-testid="cr2-play"
-        @click="
-          () => {
-            told = true
-            turning = !turning
-          }
-        "
-      >
+      <button type="button" data-testid="cr2-play" @click="turning = !turning">
         {{ turning ? "Pause" : "Play" }}
       </button>
       <button type="button" data-testid="cr2-first" @click="turnings.current?.goTo(0)">
@@ -1580,6 +1570,7 @@ function press(event: PartEvent<MouseEvent>) {
         aria-label="Turning"
         class="carousel"
         data-testid="cr2"
+        :count="3"
         :autoplay="300"
         :actions-ref="turnings"
       >
@@ -1589,9 +1580,7 @@ function press(event: PartEvent<MouseEvent>) {
           <Carousel.Item :index="2" class="carousel-item" data-testid="cr2-2">Three</Carousel.Item>
         </Carousel.Viewport>
         <output data-testid="cr2-state">{{
-          told
-            ? `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
-            : ""
+          `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
         }}</output>
       </Carousel.Root>
     </section>

@@ -588,7 +588,12 @@ note. Three places hold them:
   as no place (no `data-current`, a step's trigger with no id), and the page then marks it. A
   page a server draws gives `index`. The core never counts the order parts were made in, which
   React's StrictMode doubles and a list that changes reorders (`tests/core/carousel.test.ts`,
-  `tests/core/steps.test.ts`, "count an item with no index").
+  `tests/core/steps.test.ts`, "count an item with no index"). A count is the same: a carousel
+  drawn by a server said "1 of 0", and its Previous was disabled at a slide past the first
+  until the view was measured. The root takes `count`, said until the slides are counted, and
+  until the view is measured its ends are told by `index` and `count`, so the page draws what
+  the server sent (`tests/core/carousel.test.ts`, "says the count it is given until its slides
+  are counted", and the carousel's case in each adapter's `server.test`).
 - **Svelte warns on a void element given a content block**, children or not:
   `<svelte:element this="input">{@render children?.()}</svelte:element>` warned on every
   render of every hidden input. `Part.svelte` draws a void tag without one. Held by

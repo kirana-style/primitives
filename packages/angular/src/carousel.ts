@@ -35,12 +35,14 @@ const toAutoplay = (value: unknown): CarouselProps["autoplay"] => {
   if (typeof value === "string") return numberAttribute(value)
   return value as CarouselProps["autoplay"]
 }
+const optionalNumber = (value: unknown) => (value == null ? undefined : numberAttribute(value))
 const optionalBoolean = (value: unknown) => (value == null ? undefined : booleanAttribute(value))
 
 /**
  * `<div kpCarousel #carousel="kpCarousel">`: `[(index)]`, `[(playing)]`. `state()` is its
  * state for the template, its attributes' with the carousel's own beside them
- * (`carousel.state().index`, `count`, `atStart`, `atEnd`, `playing`). Its actions are a caller's
+ * (`carousel.state().index`, `count`, `atStart`, `atEnd`, `playing`); on a page a server
+ * draws, give it `[count]`, or `count` is 0 until the slides are counted. Its actions are a caller's
  * through `[actionsRef]` (`{ current: null }`, then `actions.current?.goTo(2)`), or the
  * `controller` itself: `carousel.controller.goTo(2)`.
  */
@@ -51,6 +53,14 @@ export class KpCarousel implements OnInit {
   readonly defaultIndex = input<number | undefined, unknown>(undefined, {
     transform: numberAttribute,
   })
+  /**
+   * How many slides there are, for a page a server draws, which cannot count them: until the
+   * slides are counted in the page (a moment after it is there), `state().count` says it, and
+   * `atEnd` and whether `Next` is disabled follow from it. From then on the page's count is
+   * what it says: every slide is in the page, so the page wins where the two disagree. Left
+   * out, `count` is 0 until then.
+   */
+  readonly count = input(undefined, { transform: optionalNumber })
   readonly orientation = input<Orientation>()
   readonly loop = input(false, { transform: booleanAttribute })
   /**
@@ -99,6 +109,7 @@ export class KpCarousel implements OnInit {
     id: this.kpId() ?? this.generated,
     index: this.index(),
     defaultIndex: this.defaultIndex(),
+    count: this.count(),
     orientation: this.orientation(),
     loop: this.loop(),
     autoplay: this.autoplay(),

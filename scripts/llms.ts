@@ -91,7 +91,7 @@ const TITLES: Record<Adapter | "web", string> = {
 const IDIOM: Record<Adapter, string[]> = {
   react: [
     "Each component is a namespace of parts: `<Dialog.Root>`, `<Dialog.Trigger>`. A component with one part is the component: `<Button>`.",
-    'A part renders its own element and takes that element\'s props. `render` draws another element or component in its place: `<Dialog.Trigger render={<a href="/x" />} />`, or a function `(props, state) => …`.',
+    'A part renders its own element and takes that element\'s props, and a `ref` given to it gets that element (or the one `render` draws). `render` draws another element or component in its place: `<Dialog.Trigger render={<a href="/x" />} />`, or a function `(props, state) => …`.',
     "With a `render` element there are three layers of props, lowest first: the props handed to the part, the `render` element's own props, the part's own (its role, ARIA, state attributes and handlers). A higher layer wins an attribute it gives, and one it leaves `undefined` stays; `className`s are joined; `style`s are merged property by property, the higher layer winning a property; every handler of an event runs, lowest first (the part's caller's, the element's, the part's), and `event.preventKiranaHandler()` called in either of the first two stops only the part's own. The `render` element's own children are drawn when it has any, the part's otherwise. The part's `ref` and the `render` element's own ref both get the element. So `<Button nativeButton={false} data-slot=\"button\" render={<span data-slot=\"step\">Next</span>} />` is `<span data-slot=\"step\">Next</span>` with the button's role and handlers.",
     'An attribute no layer gives a value is left out of the props, never handed on as `undefined`. A component the `render` element names is given the merged props, and what it writes on its own root is its own: an attribute it writes after `{...props}` wins over all three layers, the part\'s state included, and one written before them stays wherever the props hold no value for it. `render={<Day />}` with `function Day(props) { return <td data-disabled="true" {...props} /> }` keeps `data-disabled="true"` on a day the part does not disable, and shows the part\'s `data-selected` on a chosen one.',
     'A function `render` is given the props handed to the part merged under the part\'s own, to spread on its element, and the part\'s state, read from the part\'s `data-*` attributes listed below, camel-cased: `data-open` is `state.open === true`, `data-side="bottom"` is `state.side === "bottom"`, `data-starting-style` is `state.startingStyle`, and a state that does not hold is absent. `Carousel.Root` alone gives more beside them: what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`). `<Popover.Popup render={(props, state) => <div {...props}>{state.side}</div>} />`.',
@@ -129,13 +129,14 @@ const IDIOM: Record<Adapter, string[]> = {
     "A part drawn on an element that has a `disabled` attribute of its own (a `<button>`, an `<input>`, a `<fieldset>`) takes for its `disabled` what that element takes: `null` is absent, so `disabled={null}` leaves it enabled.",
     "A part that draws a list gives each entry to its `children` snippet: `{#snippet children(segment)}…{/snippet}`.",
     "A part that says a value gives it to its `children` snippet, to draw something else: in `<Select.Value>`, `{#snippet children({ value, label })}…{/snippet}` (with `multiple`, `{ values, labels }`, in the items' order); in `<Slider.Value>`, `{#snippet children(text, values)}…{/snippet}`.",
+    "These parts alone give their `children` snippet something: GIVEN:children. Every other part's `children` is its content, given nothing: what the part is (its state, and a carousel's `index` and `count` beside it) goes to its `child` snippet only, which draws the part's element as well, as a function `render` does on React and Solid: `<Carousel.Root>{#snippet child({ props, state })}<div {...props}>…<p>{state.index + 1} of {state.count}</p></div>{/snippet}</Carousel.Root>`. A value the caller binds (`bind:index`) is read from its own variable.",
     "A `Positioner`'s `anchor` is an element (what `bind:this` filled), an object with `getBoundingClientRect`, or a function that gives one of those.",
     "Svelte 5.",
     "Each part's props are a type of the same entry, named for the part alone, without the component's name: `Tabs.Root`'s are `RootProps`, `Tabs.Tab`'s `TabProps`, `Tabs.Panel`'s `PanelProps` (`import type { RootProps, TabProps } from \"@kirana-ui/svelte/tabs\"`); a component of one part names them for itself (`ButtonProps`). They are the part's own props listed below, `child`, and the attributes of the element it draws.",
   ],
   solid: [
     "Each component is a namespace of parts: `<Dialog.Root>`, `<Dialog.Trigger>`. A component with one part is the component: `<Button>`.",
-    'A part renders its own element and takes that element\'s attributes (`class`, not `className`). `as="a"` draws another element; `render` draws the caller\'s own, spreading the part\'s props: `render={(props, state) => <a {...props()} href="/x" />}`.',
+    'A part renders its own element and takes that element\'s attributes (`class`, not `className`), and a `ref` given to it gets that element (or the one `render` draws). `as="a"` draws another element; `render` draws the caller\'s own, spreading the part\'s props: `render={(props, state) => <a {...props()} href="/x" />}`.',
     "What `render` is given are two accessors. `props()` is the attributes given to the part merged under the part's own (its role, ARIA, state attributes and handlers): the part's win, and one it leaves `undefined` stays; classes are joined; styles are merged; for an event the caller's handler runs first, then the part's unless the caller called `event.preventKiranaHandler()`. The element is the caller's to write: an attribute it writes after `{...props()}` wins over all of that, the part's own included, and one written before it loses to the same attribute in `props()`, which holds no attribute that neither the part nor its caller gives a value. Solid writes a literal attribute written before a spread into the element's template, once: after the part has given that attribute and stops, the literal is not written again. Give such an attribute to the part instead (`<Collapsible.Trigger aria-controls=\"note\" render={…} />`), under the part's own, where it comes back when the part has nothing to say. The element `render` draws needs nothing from the library: it spreads the props it is given.",
     'A part that draws a `<button>` writes `type="button"`, so that it never submits a form by accident; a `type` given to the part wins (`<Button type="submit">`), and with `as` on another element (`as="a"`) it writes none. `props()` holds `type: "button"`, since the part cannot know what `render` draws: the browser takes it off an element that is not a button once it is in the page, and a server draws it unless the element leaves it out of what it spreads (a later `type={undefined}` does not take it out, as Solid merges props): `<a {...(({ type, ...rest }) => rest)(props())} href="/x" />`. With `nativeButton={false}`, a link that navigates stays a link, with no `role`, no `tabindex` and none of the button\'s keys (its Enter is its own, and Space does not press it); a disabled one still has `tabindex="-1"` and `aria-disabled`. `props()` holds `role: "button"` and `tabindex: "0"` until `render`\'s element is in the page, where a link loses them, and a server draws them unless the link leaves them out of what it spreads, as `type` (and keeps `tabindex` when it is disabled): `<a {...(({ type, role, tabindex, ...rest }) => rest)(props())} href="/x" />`.',
     '`state()` is the part\'s state, read from the part\'s `data-*` attributes listed below, camel-cased: `data-open` is `state().open === true`, `data-side="bottom"` is `state().side === "bottom"`, `data-starting-style` is `state().startingStyle`, and a state that does not hold is absent. `Carousel.Root` alone gives more beside them: what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`).',
@@ -256,6 +257,7 @@ const DESIGN: Record<Adapter, string[]> = {
   ],
   vue: [
     'For an element of your own that takes `as` and `as-child` (a badge, a breadcrumb\'s link): `import { Primitive } from "@kirana-ui/vue/primitive"`. `<Primitive as="span">` draws that element (a `div` by default) with the attributes it is given; `<Primitive as-child>` draws the element in its slot, by the same rule: the slotted element\'s own props lie over the attributes on the `Primitive`, classes joined, styles merged, both listeners of an event run.',
+    'A template ref on a part (`<MessageScroller.Root ref="root">`, `useTemplateRef("root")`) is the part\'s component instance, as on any component, not its element. `elementOf(root.value)`, from `@kirana-ui/vue/runtime`, is the element the part draws, or with `as-child` the slotted element: read it once the component is mounted (`onMounted`, or a `watch` on the ref), as the ref is `null` before. `root.value.$el` is the same element only while the part has one root element: with `as-child` over a component of several roots it is a text node, the fragment\'s start, which `elementOf` steps past. A ref written on the slotted element itself (`<Dialog.Trigger as-child><a ref="link" href="/x">`) is that element, kept beside the part\'s own; `elementOf` takes an instance, and gives `null` for an element. A part that draws no element (a root that only provides, a portal) has none to give: `elementOf` on it finds an element that is not its own. A `Primitive` is reached the same way.',
     `${TOOLTIP_WAIT} A design system whose tooltips open at once passes \`delay\` on its own root: \`<Tooltip.Root :delay="0" v-bind="$attrs">\` in its own component (its caller's \`delay\` still wins).`,
   ],
   svelte: [
@@ -706,6 +708,34 @@ function agentKinds(): string[] {
     ([, kind = "", selector = ""]) =>
       `- \`${kind}\` (${code(selector.slice(1, -1))}): ${(actions.get(kind) ?? []).map(code).join(", ")}`
   )
+}
+
+/**
+ * The kinds whose choices a step may name (a radio, a tab, a node of a tree), from the roles
+ * the bridge's `resolve` matches in its `groups`, named as `KINDS` names them.
+ */
+function agentChoiceKinds(): string[] {
+  const text = read("packages/core/src/agent.ts")
+  const groups = /const groups = all\.filter\([\s\S]*?\n {4}\}\)/.exec(text)?.[0] ?? ""
+  const roles = [...groups.matchAll(/'\[role="(\w+)"\]'/g)].map((each) => each[1]!)
+  const kinds = [
+    ...(/const KINDS[\s\S]*?\n\]/.exec(text)?.[0] ?? "").matchAll(
+      /\["([\w-]+)", '\[role="(\w+)"\]'/g
+    ),
+  ]
+  const named = kinds.filter(([, , role]) => roles.includes(role!)).map(([, kind]) => code(kind!))
+  if (named.length !== roles.length)
+    throw new Error(`the agent's choices name roles no kind has: ${roles.join(", ")}`)
+  return named
+}
+
+/** Those kinds as a sentence says them: "`radio-group`, `tree` (a node that is shown) or `tabs`". */
+function agentChoices(): string {
+  const named = agentChoiceKinds().map((each) =>
+    // A node inside a closed branch is not one a person sees, and not one a step finds.
+    each === "`tree`" ? "`tree` (a node that is shown)" : each
+  )
+  return named.length < 2 ? named.join("") : `${named.slice(0, -1).join(", ")} or ${named.at(-1)}`
 }
 
 /** An interface of the core as lines: each member as written, with its comment. */
@@ -1658,16 +1688,29 @@ const pascal = (name: string) =>
 
 /**
  * Svelte's parts whose `child` snippet is given what they keep (`input`, `text`), read from
- * each part's source: `HELD:input` in a line of "Using it" is the list of them.
+ * each part's source: `HELD:input` in a line of "Using it" is the list of them. `GIVEN:children`
+ * is the parts whose `children` snippet is given something, read from their props' types.
  */
 function givenTo(line: string, own: AdapterReference): string {
-  return line.replace(/HELD:(\w+)/g, (_whole, what: string) => {
-    const parts: string[] = []
-    for (const component of own.components.values())
-      for (const part of component.parts)
-        if (part.held?.includes(what)) parts.push(code(`${component.name}.${part.part}`))
-    return list(parts)
-  })
+  return line
+    .replace(/HELD:(\w+)/g, (_whole, what: string) => {
+      const parts: string[] = []
+      for (const component of own.components.values())
+        for (const part of component.parts)
+          if (part.held?.includes(what)) parts.push(code(`${component.name}.${part.part}`))
+      return list(parts)
+    })
+    .replace(/GIVEN:(\w+)/g, (_whole, what: string) => {
+      const parts: string[] = []
+      for (const component of own.components.values())
+        for (const part of component.parts) {
+          const snippet = part.props.find((prop) => prop.name === what)
+          if (snippet && /Snippet<\[/.test(snippet.type))
+            parts.push(code(`${component.name}.${part.part}`))
+        }
+      if (parts.length === 0) throw new Error(`no part gives its ${what} snippet anything`)
+      return list(parts)
+    })
 }
 
 async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
@@ -1818,7 +1861,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     "",
     ...membersOf("./agent", "AgentKind"),
     "",
-    "A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by a choice of one radio group or tab list (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.",
+    `A step finds its component by its \`ref\`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a ${agentChoices()} (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. \`press\` on a name that is in no open part of the page looks in each closed menu, as far as \`allow\` lets it open one.`,
     "",
     "The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):",
     "",
@@ -1926,6 +1969,7 @@ export async function build(): Promise<{ files: Record<string, string>; problems
 const WEB = [
   'Importing an entry defines its element: `import "@kirana-ui/web/dialog"`. `import "@kirana-ui/web"` defines them all.',
   'The custom element (`<kui-dialog>`) holds the component and draws nothing: it takes no room (`display: contents`) and has no shadow root. Every part, the root among them, is an element of the page\'s own inside it, named by `kui-part`: `<button kui-part="trigger">`. So a trigger is a real button, and the page is the page the other adapters draw.',
+  "A part is the page's own element, reached as any element is (`querySelector('[kui-part=\"viewport\"]')`, a framework's ref on it). What it is shows in the `data-*` attributes it writes, listed below, and a change is an event on the custom element. A custom element's `controller` (`document.querySelector(\"kui-carousel\").controller`, there once the element is in the page) holds what the attributes do not say, where its section names it: a carousel's `controller.state` (`index`, `count` …).",
   'A part on a `<button>` writes `type="button"`, so that it never submits a form by accident, unless the element has a `type` of its own (`<button kui-part="root" type="submit">`); a part on an element that is not a button (`<a kui-part="trigger" href="/x">`) writes none. A button on a link that navigates stays a link: `<kui-button native-button="false"><a kui-part="root" href="/x">` is given no `role`, no `tabindex` and none of the button\'s keys (its Enter is its own, and Space does not press it); a disabled one still has `tabindex="-1"` and `aria-disabled`.',
   "A prop is an attribute in kebab case on the custom element (`default-open`), and a property in camel case (`element.defaultOpen`, `element.open = true`). A prop that is a function or an object is a property only, listed for its element.",
   "A change is an event on the custom element, named for its callback (`open-change`, `value-change`): `event.detail` holds the value under its prop's name (`detail.open`) and, where the callback is given them, `detail.details` (`reason`, `event`, `source`, `cancel()`). `event.preventDefault()` keeps the value as it was, on the events each element below says so of. The element then holds the value: it is controlled by writing the property back.",

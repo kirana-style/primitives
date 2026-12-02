@@ -3717,7 +3717,7 @@ export const Carousel = {
     /** Present while a mouse drags the slides: the design's `cursor: grabbing`, say. */
     dragging: "[data-dragging]",
   },
-  /** One slide. */
+  /** One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends. */
   Item: {
     /** Whether the slides go across or down. */
     orientation: {

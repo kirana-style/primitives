@@ -48,7 +48,10 @@ const optionalBoolean = (value: unknown) => (value == null ? undefined : boolean
  */
 @Directive({ selector: "[kpCarousel]", exportAs: "kpCarousel" })
 export class KpCarousel implements OnInit {
-  /** Which slide is at the start of the view: `[(index)]`. */
+  /**
+   * Which slide the view is at, from 0: the one resting where the design snaps it, by its
+   * `scroll-snap-align`: `[(index)]`.
+   */
   readonly index = model<number | undefined>(undefined)
   readonly defaultIndex = input<number | undefined, unknown>(undefined, {
     transform: numberAttribute,

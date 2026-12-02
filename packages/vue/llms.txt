@@ -294,7 +294,7 @@ What the entries export beside the components, their parts' props types and the 
 - `controller(create: (props: ReadonlySignal<P>) => C, read: () => P)`, from `@kirana-ui/vue/runtime`: A component's controller, made once, following its props.
 - `DefaultSlot`, from `@kirana-ui/vue/runtime`: A component's default slot, given `Slot`.
 - `ElementAttributes`, from `@kirana-ui/vue/runtime`: What the element of a tag takes, listeners included (`onClick` is `@click`, its event a `MouseEvent` with `preventKiranaHandler()`, which keeps the part's own listener out of it): Vue's own attributes for the tag, a plain element's for a tag Vue does not know, and any `data-*` attribute.
-- `elementOf(instance: unknown)`, from `@kirana-ui/vue/runtime`: A component's instance as its element: its root, or with several roots the first element after the fragment's own mark.
+- `elementOf(instance: unknown)`, from `@kirana-ui/vue/runtime`: A component's instance as its element: its root, or with several roots the first element after the fragment's own mark. A template ref on a part is the part's instance, and this is the element it draws, or with `as-child` the slotted element. `null` for anything that is not a mounted instance, an element among them.
 - `fromSignal(source: ReadonlySignal<T>)`, from `@kirana-ui/vue/runtime`: A core signal as a Vue ref, read-only: tracked by whatever reads `.value`.
 - `Hold`, from `@kirana-ui/vue/runtime`: What a part keeps in its element beside its content (a control's native input, a code cell's character, the text it writes): given the content, it returns what the element holds. `composed` says the element is the caller's own (`as-child`), and the content that element's.
 - `Listeners`, from `@kirana-ui/vue/runtime`: A component's events as the listeners among its props: `openChange` is `onOpenChange`.
@@ -409,7 +409,7 @@ A kind of component of your own, given as `kinds` (`AgentKind`):
 - `read(element: Element): Pick< AgentComponent, "value" | "values" | "checked" | "open" | "min" | "max" | "items" > & { readonly actions: readonly string[] }`: What it holds now, and what it can be asked. Disabled, it is offered nothing.
 - `perform( element: Element, action: string, args: readonly unknown[] ): void | string | Promise<void | string>`: Does one of its actions. A text it returns is said as the step's failure.
 
-A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by a choice of one radio group or tab list (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
+A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a `radio-group`, `tree` (a node that is shown) or `tabs` (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
 
 The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):
 
@@ -536,6 +536,7 @@ Its other types:
 ### For a design system
 
 - For an element of your own that takes `as` and `as-child` (a badge, a breadcrumb's link): `import { Primitive } from "@kirana-ui/vue/primitive"`. `<Primitive as="span">` draws that element (a `div` by default) with the attributes it is given; `<Primitive as-child>` draws the element in its slot, by the same rule: the slotted element's own props lie over the attributes on the `Primitive`, classes joined, styles merged, both listeners of an event run.
+- A template ref on a part (`<MessageScroller.Root ref="root">`, `useTemplateRef("root")`) is the part's component instance, as on any component, not its element. `elementOf(root.value)`, from `@kirana-ui/vue/runtime`, is the element the part draws, or with `as-child` the slotted element: read it once the component is mounted (`onMounted`, or a `watch` on the ref), as the ref is `null` before. `root.value.$el` is the same element only while the part has one root element: with `as-child` over a component of several roots it is a text node, the fragment's start, which `elementOf` steps past. A ref written on the slotted element itself (`<Dialog.Trigger as-child><a ref="link" href="/x">`) is that element, kept beside the part's own; `elementOf` takes an instance, and gives `null` for an element. A part that draws no element (a root that only provides, a portal) has none to give: `elementOf` on it finds an element that is not its own. A `Primitive` is reached the same way.
 - Tooltips need no provider: one is open at a time across the page, and while one shows the next opens without its wait, by themselves. A tooltip waits 600 ms before it opens (a hover card 600 ms, and 300 ms before it closes). A design system whose tooltips open at once passes `delay` on its own root: `<Tooltip.Root :delay="0" v-bind="$attrs">` in its own component (its caller's `delay` still wins).
 
 ## Components
@@ -1031,7 +1032,7 @@ Anatomy:
 
 Props of its root:
 
-- `index?: number`: `v-model:index`. Which slide is at the start of the view, from 0.
+- `index?: number`: `v-model:index`. Which slide the view is at, from 0: the one resting where the design snaps it, by its `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its end at the view's).
 - `defaultIndex?: number`: The slide it starts at, when the caller does not hold `index`. Read once. Default `0`.
 - `count?: number`: How many slides there are, for a page a server draws, which cannot count them: until the slides are counted in the page (a moment after it is there), the state's `count` says it, and `atEnd` and whether `Next` is disabled follow from it. From then on the page's count is what it says: every slide is in the page, since the view scrolls to it, so the page wins where the two disagree. Left out, `count` is 0 until then.
 - `orientation?: Orientation`: Whether the slides go across (the default) or down.
@@ -1041,7 +1042,7 @@ Props of its root:
 - `defaultPlaying?: boolean`: Whether it plays to begin with, when the caller does not hold `playing`. Default `true`. Read once.
 - `actionsRef?: { current: CarouselActions | null }`: Where the carousel puts its actions for a caller outside its parts (`CarouselActions`): `current` holds them while the carousel is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `allowMouseDrag?: boolean`: Whether a mouse drags the slides: pressed on the view and moved, the view follows the pointer, and let go it comes to rest on the slide nearest (one on when it was thrown). A click at the end of a drag is no press, and no text is selected. Default `true`. A finger, a pen, a wheel and the keys scroll it as the browser does, whatever this says.
-- `@index-change: (value: number, details: ChangeDetails) => void`: Heard as another slide is about to be at the start of the view: `details.cancel()` keeps the index as it was.
+- `@index-change: (value: number, details: ChangeDetails) => void`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
 - `@playing-change: (value: boolean, details: ChangeDetails) => void`: Heard as it stops or starts playing: at its last slide (`details.reason` `"end"`), or at a move of the person's own with `stopOnInteraction`. `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
@@ -1067,7 +1068,7 @@ Attributes and CSS variables, by part:
 - viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`. It is a tab stop (`tabindex="0"`), so the keyboard reaches it: the arrows, Home and End go a slide (the carousel takes them, with `preventDefault`), and Page Up, Page Down and Space scroll it as the browser does. Previous, Next and each indicator name it with `aria-controls`. Give it a `:focus-visible` style: the library draws none.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
-- item: One slide.
+- item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.
 - previous: Goes back a slide.

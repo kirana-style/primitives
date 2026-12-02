@@ -19,12 +19,13 @@ const PAGE = `
 
 function carousel(
   given: Partial<CarouselProps> = {},
-  options: { dir?: "rtl"; each?: string } = {}
+  options: { dir?: "rtl"; each?: string; align?: string; css?: string } = {}
 ) {
   style(`
     .view { display: flex; width: 300px; height: 60px; overflow: auto; scroll-snap-type: both mandatory; }
     .view[data-orientation="vertical"] { flex-direction: column; }
-    .slide { flex: 0 0 ${options.each ?? "100%"}; scroll-snap-align: start; }`)
+    .slide { flex: 0 0 ${options.each ?? "100%"}; scroll-snap-align: ${options.align ?? "start"}; }
+    ${options.css ?? ""}`)
   const root = mount(PAGE)
   if (options.dir) root.setAttribute("dir", options.dir)
   const heard: [number, string][] = []
@@ -268,6 +269,185 @@ describe("a carousel", () => {
       [3, "imperative-action"],
       [2, "imperative-action"],
     ])
+  })
+})
+
+// Four slides half the view wide. Centred, they rest at 0 (the first cannot come further),
+// 75, 225 and 300 (the last cannot go further); at their end, at 0 (the first two), 150 and 300.
+describe("a carousel whose slides snap at the centre or the end", () => {
+  const half = (align: string, css = "") => ({ each: "50%", align, css })
+
+  it("goes on and back to where the design centres each slide", async () => {
+    const { root, view, made, heard } = carousel({}, half("center"))
+    await expect.poll(() => made.count.peek()).toBe(4)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(75)
+    // At rest there, it stays: the slide centred is the one it is at.
+    await wait(200)
+    expect(made.index.peek()).toBe(1)
+    expect(view.scrollLeft).toBe(75)
+    expect(find(root, "s1").hasAttribute("data-current")).toBe(true)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(225)
+    await userEvent.click(find(root, "next"))
+    // The last cannot be centred: the run ends first, and that is its place.
+    await expect.poll(() => view.scrollLeft).toBe(300)
+    await expect.poll(() => off(find(root, "next"))).toBe(true)
+    await wait(200)
+    expect(made.index.peek()).toBe(3)
+    expect(find(root, "dot3").getAttribute("aria-current")).toBe("true")
+    await userEvent.click(find(root, "previous"))
+    await expect.poll(() => view.scrollLeft).toBe(225)
+    await wait(200)
+    expect(made.state.peek()).toMatchObject({ index: 2, atStart: false, atEnd: false })
+    expect(heard).toEqual([
+      [1, "next"],
+      [2, "next"],
+      [3, "next"],
+      [2, "previous"],
+    ])
+  })
+
+  it("steps when a step glides, as the design's own page does", async () => {
+    const { root, view, made } = carousel({}, half("center", ".view { scroll-behavior: smooth; }"))
+    await expect.poll(() => made.count.peek()).toBe(4)
+    made.goToNext()
+    await expect.poll(() => view.scrollLeft).toBe(75)
+    await wait(300)
+    expect(made.index.peek()).toBe(1)
+    expect(view.scrollLeft).toBe(75)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(225)
+    await wait(300)
+    expect(made.index.peek()).toBe(2)
+  })
+
+  it("goes to where the design puts each slide at the end", async () => {
+    const { root, view, made, heard } = carousel({}, half("end"))
+    await expect.poll(() => made.count.peek()).toBe(4)
+    // The first two both rest at the start of the run: the second is there already.
+    await userEvent.click(find(root, "next"))
+    await wait(200)
+    expect(made.index.peek()).toBe(1)
+    expect(view.scrollLeft).toBe(0)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(150)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(300)
+    await wait(200)
+    expect(made.index.peek()).toBe(3)
+    await userEvent.click(find(root, "dot0"))
+    await expect.poll(() => view.scrollLeft).toBe(0)
+    await wait(200)
+    expect(made.index.peek()).toBe(0)
+    expect(heard).toEqual([
+      [1, "next"],
+      [2, "next"],
+      [3, "next"],
+      [0, "indicator"],
+    ])
+  })
+
+  it("says which slide a scroll of the person's own centred", async () => {
+    const { view, made, heard } = carousel({}, half("center"))
+    await expect.poll(() => made.count.peek()).toBe(4)
+    view.scrollTo({ left: 230 })
+    await expect.poll(() => made.index.peek()).toBe(2)
+    await wait(200)
+    expect(view.scrollLeft).toBe(225)
+    view.scrollTo({ left: 300 })
+    await expect.poll(() => made.index.peek()).toBe(3)
+    expect(heard).toEqual([
+      [2, "scroll"],
+      [3, "scroll"],
+    ])
+  })
+
+  it("goes the way the text reads", async () => {
+    const { root, view, made } = carousel({}, { ...half("center"), dir: "rtl" })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(-75)
+    view.focus()
+    await press("ArrowLeft")
+    await expect.poll(() => view.scrollLeft).toBe(-225)
+    await press("End")
+    await expect.poll(() => view.scrollLeft).toBe(-300)
+    await wait(200)
+    expect(made.index.peek()).toBe(3)
+  })
+
+  it("goes down to where the design centres each slide", async () => {
+    const { view, made } = carousel({ orientation: "vertical" }, half("center"))
+    await expect.poll(() => made.count.peek()).toBe(4)
+    view.focus()
+    await press("ArrowDown")
+    await expect.poll(() => view.scrollTop).toBe(15)
+    await press("ArrowDown")
+    await expect.poll(() => view.scrollTop).toBe(45)
+    await wait(200)
+    expect(made.index.peek()).toBe(2)
+  })
+
+  it("comes round when it loops", async () => {
+    const { root, view, made } = carousel({ loop: true }, half("center"))
+    await expect.poll(() => made.count.peek()).toBe(4)
+    await userEvent.click(find(root, "previous"))
+    await expect.poll(() => view.scrollLeft).toBe(300)
+    await wait(200)
+    expect(made.index.peek()).toBe(3)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(0)
+    await wait(200)
+    expect(made.index.peek()).toBe(0)
+  })
+
+  it("begins at the slide it is given, centred", async () => {
+    const { view, made } = carousel({ defaultIndex: 2 }, half("center"))
+    await expect.poll(() => view.scrollLeft).toBe(225)
+    await wait(200)
+    expect(made.index.peek()).toBe(2)
+  })
+
+  it("plays on through the slides the design centres", async () => {
+    const { view, made } = carousel({ autoplay: 100 }, half("center"))
+    await expect.poll(() => made.index.peek()).toBe(1)
+    await expect.poll(() => view.scrollLeft).toBe(75)
+    await expect.poll(() => made.index.peek()).toBe(2)
+    await expect.poll(() => view.scrollLeft).toBe(225)
+  })
+
+  it("comes to rest, dragged, on the slide centred nearest", async () => {
+    const { view, made, heard } = carousel({}, half("center"))
+    await expect.poll(() => made.count.peek()).toBe(4)
+    drag(view, "pointerdown", 250)
+    for (const x of [240, 200, 180, 170]) {
+      await wait(20)
+      drag(view, "pointermove", x)
+    }
+    await wait(120)
+    drag(view, "pointerup", 170)
+    await expect.poll(() => made.index.peek()).toBe(1)
+    await expect.poll(() => view.scrollLeft).toBe(75)
+    await wait(200)
+    expect(made.index.peek()).toBe(1)
+    expect(heard).toEqual([[1, "drag"]])
+  })
+
+  it("counts the view's scroll padding", async () => {
+    // Slides snapped at their start, 30px inside the view: they rest at 0, 120, 270 and 300.
+    const { root, view, made } = carousel(
+      {},
+      half("start", ".view { scroll-padding-inline-start: 30px; }")
+    )
+    await expect.poll(() => made.count.peek()).toBe(4)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(120)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => view.scrollLeft).toBe(270)
+    await wait(200)
+    expect(made.index.peek()).toBe(2)
+    expect(view.scrollLeft).toBe(270)
   })
 })
 

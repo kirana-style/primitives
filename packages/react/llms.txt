@@ -1027,9 +1027,9 @@ Anatomy:
 
 Props of its root:
 
-- `index?: number`: Which slide is at the start of the view, from 0.
+- `index?: number`: Which slide the view is at, from 0: the one resting where the design snaps it, by its `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its end at the view's).
 - `defaultIndex?: number`: The slide it starts at, when the caller does not hold `index`. Read once. Default `0`.
-- `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as another slide is about to be at the start of the view: `details.cancel()` keeps the index as it was.
+- `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
 - `orientation?: Orientation`: Whether the slides go across (the default) or down.
 - `loop?: boolean`: Whether going on from the last slide comes round to the first.
 - `autoplay?: boolean | number | CarouselAutoplay`: Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer is over the carousel, while focus is inside it, while the page is hidden, and always under `prefers-reduced-motion: reduce`; it takes up the time it had left when that ends. Each slide reached, however, has the whole delay. Without `loop` it stops at the last slide (`playing` becomes `false`); with it, it comes round to the first.
@@ -1060,7 +1060,7 @@ Attributes and CSS variables, by part:
 - viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
-- item: One slide.
+- item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.
 - previous: Goes back a slide.

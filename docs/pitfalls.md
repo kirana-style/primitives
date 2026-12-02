@@ -948,10 +948,23 @@ note. Three places hold them:
 - **A part that is told its place says it on a server.** A slide that found its place from
   the page had none on a server, so the current one was marked only after hydration. A
   carousel's slide takes its `index`, like a code's cell.
-- **A scroll is the browser's.** The carousel scrolls a real box (`scrollBy`, with the
+- **A scroll is the browser's.** The carousel scrolls a real box (`scrollTo`, with the
   design's `scroll-behavior` and `scroll-snap`) and reads where it came to rest; nothing is
   transformed. Where a scroll ends is read after it has been still a moment, and a test
   waits for that, never for a fixed time.
+- **A carousel goes where the snap rests, and reads the same place back.** It put the slide it
+  went to at the start of the view and named the slide whose start was nearest the view's, so
+  with slides snapped `center` or `end` the browser rested the view elsewhere, the carousel
+  read that as the slide before, and scrolled back: Next did nothing. Both now read each
+  slide's computed `scroll-snap-align`, `scroll-margin` and the view's `scroll-padding`, held
+  within the run, and where several slides rest at one end of the run the one the view is at
+  stays (`tests/core/carousel.test.ts`, "a carousel whose slides snap at the centre or the
+  end").
+- **A step is a place, never a distance.** The move that sets the index and the index's own
+  effect both scroll, and where the carousel begins is read a task later: with
+  `scroll-behavior: smooth`, Firefox added a second `scrollBy` to what was left of the first,
+  and went two slides on. `scrollTo` a place is the same however often it is asked
+  (`tests/core/carousel.test.ts`, "steps when a step glides, as the design's own page does").
 - **A box that snaps snaps every scroll a script makes.** A drag that set `scrollLeft` at each
   move was put back on the slide it started from each time, and turning the snapping back on
   while the view lay between two slides sent it to the slide it last rested on, not the

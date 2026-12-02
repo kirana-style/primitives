@@ -37,13 +37,17 @@ export type RootProps = PartComponentProps<
   "div",
   RootState,
   {
-    /** Which slide is at the start of the view, from 0. */
+    /**
+     * Which slide the view is at, from 0: the one resting where the design snaps it, by its
+     * `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its
+     * end at the view's).
+     */
     index?: number
     /** The slide it starts at, when the caller does not hold `index`. Read once. */
     defaultIndex?: number
     /**
-     * Heard as another slide is about to be at the start of the view: `details.cancel()`
-     * keeps the index as it was.
+     * Heard as the view is about to be at another slide: `details.cancel()` keeps the index
+     * as it was.
      */
     onIndexChange?: (index: number, details: ChangeDetails) => void
     /** Whether the slides go across (the default) or down. */

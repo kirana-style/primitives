@@ -1,7 +1,7 @@
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
-import { computed, signal } from "./reactivity.ts"
-import type { ReadonlySignal } from "./reactivity.ts"
+import { computed, effect, signal } from "./reactivity.ts"
+import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
 
 /** Where a conversation begins. */
@@ -9,6 +9,61 @@ export type MessageScrollerInitial = "bottom" | "top" | "last-anchor"
 
 /** The way a message scroller's button goes: to the first message or to the newest. */
 export type MessageScrollerDirection = "top" | "bottom"
+
+/**
+ * How a jump goes, in the platform's words (`ScrollToOptions`' `behavior`): `auto` leaves it
+ * to the design's `scroll-behavior` and the reader's reduced motion.
+ */
+export type MessageScrollerBehavior = "auto" | "instant" | "smooth"
+
+/** Where a jump puts an item in the view, in the platform's words (`ScrollIntoViewOptions`' `block`). */
+export type MessageScrollerBlock = "start" | "center" | "end" | "nearest"
+
+/** How a jump to an end goes. */
+export interface MessageScrollerScrollOptions {
+  /**
+   * How it gets there: at once (`instant`), gliding (`smooth`), or as the design's
+   * `scroll-behavior` says (`auto`, the default), which a reader's reduced motion can make
+   * instant.
+   */
+  behavior?: MessageScrollerBehavior | undefined
+}
+
+/** How a jump to an item goes, and where the item is put in the view. */
+export interface MessageScrollerItemScrollOptions extends MessageScrollerScrollOptions {
+  /**
+   * Where the item is put: its top at the top of the view (`start`, the default), its middle in
+   * the middle (`center`), its bottom at the bottom (`end`), or the least move that shows it
+   * whole (`nearest`, which does not move when it is in view already), as `scrollIntoView`'s
+   * `block`.
+   */
+  block?: MessageScrollerBlock | undefined
+  /**
+   * The space kept between the item and the edge it is put against, in pixels: above it for
+   * `start`, below it for `end`, either for `nearest`; `center` keeps none. Left out, the
+   * root's `scrollMargin`.
+   */
+  scrollMargin?: number | undefined
+}
+
+/**
+ * Where the reader is, by item, beside the root's attributes. Read from the line an anchored
+ * turn rests at: `scrollMargin` and `peek` below the top of the view.
+ */
+export interface MessageScrollerState {
+  /**
+   * The `value` of the turn the reader is in: the last item marked `anchor` whose top has
+   * reached the line, which stays the turn after its top has gone above the view. `null`
+   * before the first turn, for a turn with no `value`, and on a server.
+   */
+  currentItem: string | null
+  /**
+   * The `value`s of the items in view, top to bottom: those that reach below the line and
+   * above the bottom of the view. An item with no `value` is marked (`data-in-view`) but not
+   * listed. Empty on a server.
+   */
+  itemsInView: readonly string[]
+}
 
 export interface MessageScrollerProps {
   id: string
@@ -47,6 +102,17 @@ export interface MessageScrollerProps {
   /** Heard when it comes to the first message or leaves it. */
   onAtTopChange?: ((atTop: boolean, details: ChangeDetails) => void) | undefined
   /**
+   * Heard when the reader comes into another turn: the `value` of the last anchored item whose
+   * top has reached the line `scrollMargin` and `peek` below the top of the view, or `null`
+   * above the first.
+   */
+  onCurrentItemChange?: ((value: string | null, details: ChangeDetails) => void) | undefined
+  /**
+   * Heard when the items in view change: their `value`s, top to bottom, of those that reach
+   * below the line `scrollMargin` and `peek` below the top of the view.
+   */
+  onItemsInViewChange?: ((values: readonly string[], details: ChangeDetails) => void) | undefined
+  /**
    * An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`,
    * `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
    */
@@ -62,14 +128,17 @@ export interface MessageScrollerProps {
  */
 export interface MessageScrollerActions {
   /**
-   * Brings the item of this `value` to the top of the view, less `scrollMargin`, and stops
-   * following. False when no item in the page has that value.
+   * Brings the item of this `value` into view, at the top less `scrollMargin` unless `options`
+   * say otherwise, and stops following. While the conversation holds no items yet (a saved one
+   * still loading), the call is kept and made once its items are drawn, unless another jump,
+   * the reader's scroll or the viewport leaving the page comes first; it is dropped when none
+   * of them has that value. False when items are drawn and none has it.
    */
-  scrollToItem(value: string): boolean
+  scrollToItem(value: string, options?: MessageScrollerItemScrollOptions): boolean
   /** Goes to the first message, and stops following. */
-  scrollToTop(): void
+  scrollToTop(options?: MessageScrollerScrollOptions): void
   /** Goes to the newest message, and follows what comes after unless `follow` is off. */
-  scrollToBottom(): void
+  scrollToBottom(options?: MessageScrollerScrollOptions): void
 }
 
 /**
@@ -91,6 +160,11 @@ export interface MessageScrollerItemOptions {
 export interface MessageScrollerButtonOptions {
   /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
   direction?: MessageScrollerDirection | undefined
+  /**
+   * How it gets there: as the design's `scroll-behavior` says (`auto`, the default), at once
+   * (`instant`) or gliding (`smooth`).
+   */
+  behavior?: MessageScrollerBehavior | undefined
 }
 
 export interface MessageScroller {
@@ -100,15 +174,26 @@ export interface MessageScroller {
   readonly atTop: ReadonlySignal<boolean>
   /** Whether there is anything to scroll to: not both ends are in view. */
   readonly scrollable: ReadonlySignal<boolean>
+  /** The turn the reader is in and the items in view, as one value for a caller to draw from. */
+  readonly state: ReadonlySignal<MessageScrollerState>
   /** Goes to the newest message, and follows what comes after unless `follow` is off. */
-  scrollToBottom(details?: ChangeDetails): void
+  scrollToBottom(
+    options?: MessageScrollerScrollOptions | ChangeDetails,
+    details?: ChangeDetails
+  ): void
   /** Goes to the first message, and stops following. */
-  scrollToTop(details?: ChangeDetails): void
+  scrollToTop(options?: MessageScrollerScrollOptions | ChangeDetails, details?: ChangeDetails): void
   /**
-   * Brings the item of this `value` to the top of the view, less `scrollMargin`, and stops
-   * following. False when no item in the page has that value.
+   * Brings the item of this `value` into view as `options` say, and stops following; kept
+   * while the conversation holds no items yet, as `MessageScrollerActions.scrollToItem` is.
+   * False when items are drawn and none has that value. (`details` alone in the second place,
+   * as before options were taken, is still read as `details`.)
    */
-  scrollToItem(value: string, details?: ChangeDetails): boolean
+  scrollToItem(
+    value: string,
+    options?: MessageScrollerItemScrollOptions | ChangeDetails,
+    details?: ChangeDetails
+  ): boolean
   mount(): () => void
   readonly root: Part
   /** What scrolls. */
@@ -117,7 +202,8 @@ export interface MessageScroller {
   readonly content: Part
   /**
    * A message, or any row of the conversation, as a direct child of the content. Its `value`
-   * names it for `scrollToItem`; an item that is an anchor begins a turn.
+   * names it for `scrollToItem`; an item that is an anchor begins a turn. It says whether it
+   * is in view (`data-in-view`) and whether it is the turn the reader is in (`data-current`).
    */
   item(options?: () => MessageScrollerItemOptions): Part
   /** A button that goes to the newest message; it is inert while that is in view. */
@@ -133,9 +219,36 @@ const NOTHING = () => {}
 
 interface Row {
   options: () => MessageScrollerItemOptions
+  inView: Signal<boolean>
+  current: Signal<boolean>
 }
 
+const NO_STATE: MessageScrollerState = { currentItem: null, itemsInView: [] }
+
+const sameValues = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((value, at) => value === b[at])
+
+const sameState = (a: MessageScrollerState, b: MessageScrollerState) =>
+  a.currentItem === b.currentItem && sameValues(a.itemsInView, b.itemsInView)
+
+/** Options given in the place `details` once had: the one form that has a `reason` is details. */
+const isDetails = (given: object | undefined): given is ChangeDetails =>
+  given !== undefined && "reason" in given
+
 const px = (value: string) => parseFloat(value) || 0
+const bottomOf = (element: Element) => element.getBoundingClientRect().bottom
+
+/** The first of `children`, in the order they are drawn, that `past` holds for: by halving. */
+function halve(children: HTMLCollection, past: (child: Element) => boolean): number {
+  let low = 0
+  let high = children.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (past(children[middle]!)) high = middle
+    else low = middle + 1
+  }
+  return low
+}
 
 /**
  * A conversation that stays at its newest message while one is written, and stops following
@@ -172,6 +285,14 @@ export function createMessageScroller(
   let queued = false
   // The first item the reader sees, and where it was in the view, for the place to keep.
   let place: { element: HTMLElement; top: number } | undefined
+  // Where the reader is, by item: the items marked in view, and the turn marked current.
+  const state = signal<MessageScrollerState>(NO_STATE, sameState)
+  let shown = new Set<Row>()
+  let currentRow: Row | undefined
+  // A jump to an item asked for before any item was drawn, made once they are.
+  let waiting:
+    | { value: string; options: MessageScrollerItemScrollOptions; by: ChangeDetails }
+    | undefined
 
   const threshold = () => props.peek().threshold ?? 24
   const keeps = () => props.peek().keepPlace ?? true
@@ -279,6 +400,12 @@ export function createMessageScroller(
     measure(details("content-change"))
   }
 
+  /** What it holds or its box changed: and with it, perhaps, which items are in view. */
+  function observed() {
+    changed()
+    look(details("content-change"))
+  }
+
   /** The first item the reader sees, and where, so items put above can leave it there. */
   function remember() {
     place = undefined
@@ -286,20 +413,59 @@ export function createMessageScroller(
     const children = box.children
     const viewTop = view.getBoundingClientRect().top
     // The rows are in the order they are drawn: the first one whose bottom is in view.
-    let low = 0
-    let high = children.length
-    while (low < high) {
-      const middle = (low + high) >> 1
-      if (children[middle]!.getBoundingClientRect().bottom > viewTop) high = middle
-      else low = middle + 1
-    }
-    for (let at = low; at < children.length; at++) {
+    for (
+      let at = halve(children, (child) => bottomOf(child) > viewTop);
+      at < children.length;
+      at++
+    ) {
       const child = children[at] as HTMLElement
       if (!rows.has(child)) continue
       const top = child.getBoundingClientRect().top - viewTop
       if (top < view.clientHeight) place = { element: child, top }
       return
     }
+  }
+
+  /**
+   * Which items are in view and which turn the reader is in, read against the line a turn rests
+   * at. The rows are in the order they are drawn, so each end is found by halving: what is read
+   * of the page is the few items in view and a dozen more, however long the conversation.
+   */
+  function look(by: ChangeDetails) {
+    if (!view || !box) return
+    const children = box.children
+    const { top, bottom } = view.getBoundingClientRect()
+    const line = top + (props.peek().scrollMargin ?? 0) + (props.peek().peek ?? 64)
+    const inView = new Set<Row>()
+    const values: string[] = []
+    for (let at = halve(children, (child) => bottomOf(child) > line); at < children.length; at++) {
+      const child = children[at]!
+      if (child.getBoundingClientRect().top >= bottom) break
+      const row = rows.get(child as HTMLElement)
+      if (!row) continue
+      inView.add(row)
+      const value = row.options().value
+      if (value !== undefined) values.push(value)
+    }
+    // The turn: the last anchor at or before the last child whose top has reached the line.
+    let turn: Row | undefined
+    let at = halve(children, (child) => child.getBoundingClientRect().top > line + 0.5)
+    while (!turn && at-- > 0) {
+      const row = rows.get(children[at] as HTMLElement)
+      if (row?.options().anchor) turn = row
+    }
+    for (const row of shown) if (!inView.has(row)) row.inView.set(false)
+    for (const row of inView) row.inView.set(true)
+    shown = inView
+    currentRow?.current.set(false)
+    turn?.current.set(true)
+    currentRow = turn
+    const was = state.peek()
+    const currentItem = turn?.options().value ?? null
+    const told = props.peek()
+    state.set({ currentItem, itemsInView: values })
+    if (currentItem !== was.currentItem) told.onCurrentItemChange?.(currentItem, by)
+    if (!sameValues(was.itemsInView, values)) told.onItemsInViewChange?.(values, by)
   }
 
   function lastAnchor(): HTMLElement | undefined {
@@ -373,52 +539,116 @@ export function createMessageScroller(
   function soon() {
     if (queued) return
     queued = true
-    queueMicrotask(settle)
+    queueMicrotask(() => {
+      settle()
+      // A jump asked for before anything was drawn is made once something is.
+      if (waiting && rows.size) {
+        const { value, options, by } = waiting
+        waiting = undefined
+        scrollToItem(value, options, by)
+      }
+      look(details("content-change"))
+    })
   }
 
-  function scrollToBottom(by: ChangeDetails = details("scroll-to-bottom")) {
+  /** A jump's options and details, from the controller's two places for them. */
+  function given<O extends object>(
+    options: O | ChangeDetails | undefined,
+    by: ChangeDetails | undefined,
+    reason: string
+  ): [O, ChangeDetails] {
+    if (isDetails(options)) return [{} as O, options]
+    return [options ?? ({} as O), by ?? details(reason)]
+  }
+
+  function scrollToBottom(
+    asked?: MessageScrollerScrollOptions | ChangeDetails,
+    told?: ChangeDetails
+  ) {
+    const [options, by] = given(asked, told, "scroll-to-bottom")
     if (!view) return
+    waiting = undefined
     dropRoom()
     anchored = undefined
     mode = follows() ? "following" : "free"
-    // How it gets there is the design's (`scroll-behavior`), and the person's (reduced motion).
-    view.scrollTo({ top: view.scrollHeight })
+    // How it gets there is the design's (`scroll-behavior`) unless the caller says, and the
+    // person's (reduced motion).
+    view.scrollTo({ top: view.scrollHeight, behavior: options.behavior ?? "auto" })
     if (far() <= threshold()) measure(by)
+    look(by)
   }
 
-  function scrollToTop(by: ChangeDetails = details("scroll-to-top")) {
+  function scrollToTop(asked?: MessageScrollerScrollOptions | ChangeDetails, told?: ChangeDetails) {
+    const [options, by] = given(asked, told, "scroll-to-top")
     if (!view) return
+    waiting = undefined
     dropRoom()
     anchored = undefined
     mode = "free"
-    view.scrollTo({ top: 0 })
+    view.scrollTo({ top: 0, behavior: options.behavior ?? "auto" })
     if (view.scrollTop <= threshold()) measure(by)
+    look(by)
   }
 
-  function scrollToItem(value: string, by: ChangeDetails = details("scroll-to-item")): boolean {
+  /** Where the box scrolls to put an item where `block` says, keeping `margin` at that edge. */
+  function placeOf(target: HTMLElement, block: MessageScrollerBlock, margin: number): number {
+    const top = offsetOf(target)
+    const height = target.getBoundingClientRect().height
+    const tall = view!.clientHeight
+    const toStart = top - margin
+    const toEnd = top + height - tall + margin
+    if (block === "center") return top + height / 2 - tall / 2
+    if (block === "end") return toEnd
+    if (block === "nearest") {
+      const now = view!.scrollTop
+      // In view already, it does not move; one taller than the view shows its top.
+      if (toStart >= now && toEnd <= now) return now
+      return toStart < now || height + 2 * margin > tall ? toStart : toEnd
+    }
+    return toStart
+  }
+
+  function scrollToItem(
+    value: string,
+    asked?: MessageScrollerItemScrollOptions | ChangeDetails,
+    told?: ChangeDetails
+  ): boolean {
+    const [options, by] = given(asked, told, "scroll-to-item")
     if (!view) return false
     let target: HTMLElement | undefined
     for (const [element, row] of rows)
       if (row.options().value === value && element.isConnected) target = element
-    if (!target) return false
+    if (!target) {
+      // Nothing drawn yet (a saved conversation still loading): kept until something is. With
+      // items drawn, a value none has is the caller's to ask for again once its item is.
+      if (rows.size) return false
+      waiting = { value, options, by }
+      return true
+    }
+    waiting = undefined
     dropRoom()
     anchored = undefined
     mode = "free"
-    view.scrollTo({ top: Math.max(0, offsetOf(target) - (props.peek().scrollMargin ?? 0)) })
+    const margin = options.scrollMargin ?? props.peek().scrollMargin ?? 0
+    view.scrollTo({
+      top: Math.max(0, placeOf(target, options.block ?? "start", margin)),
+      behavior: options.behavior ?? "auto",
+    })
     measure(by)
+    look(by)
     return true
   }
 
   const actions: MessageScrollerActions = {
-    scrollToItem: (value) => scrollToItem(value, details("imperative-action")),
-    scrollToTop: () => scrollToTop(details("imperative-action")),
-    scrollToBottom: () => scrollToBottom(details("imperative-action")),
+    scrollToItem: (value, options) => scrollToItem(value, options, details("imperative-action")),
+    scrollToTop: (options) => scrollToTop(options, details("imperative-action")),
+    scrollToBottom: (options) => scrollToBottom(options, details("imperative-action")),
   }
 
   function buttonPart(options: () => MessageScrollerButtonOptions = () => ({})): Part {
     return {
       props: computed(() => {
-        const direction = options().direction ?? "bottom"
+        const { direction = "bottom", behavior } = options()
         const up = direction === "top"
         const there = up ? atTop.get() : atBottom.get()
         return {
@@ -432,8 +662,8 @@ export function createMessageScroller(
           "data-at-bottom": flag(atBottom.get()),
           onClick: (event: Event) =>
             up
-              ? scrollToTop(details("button-press", event))
-              : scrollToBottom(details("button-press", event)),
+              ? scrollToTop({ behavior }, details("button-press", event))
+              : scrollToBottom({ behavior }, details("button-press", event)),
         }
       }),
       attach: () => NOTHING,
@@ -450,6 +680,7 @@ export function createMessageScroller(
     atBottom,
     atTop,
     scrollable,
+    state,
     scrollToBottom,
     scrollToTop,
     scrollToItem,
@@ -480,6 +711,13 @@ export function createMessageScroller(
         }
         hand()
         const unhand = props.subscribe(hand)
+        // Heard before the scroll that follows is told of it, while `last` is still the place
+        // this scroller left it at: a move from there is the reader's, and drops a kept jump.
+        const looked = (event: Event) => {
+          if (waiting && Math.abs(element.scrollTop - last) > 1) waiting = undefined
+          look(details("scroll", event))
+        }
+        element.addEventListener("scroll", looked, { passive: true })
         const scrolled = (event: Event) => {
           const top = element.scrollTop
           const near = far() <= threshold()
@@ -500,15 +738,17 @@ export function createMessageScroller(
         }
         element.addEventListener("scroll", scrolled, { passive: true })
         // Taller or shorter (a keyboard opens under it), the end is somewhere else.
-        const observer = new ResizeObserver(changed)
+        const observer = new ResizeObserver(observed)
         observer.observe(element)
         if (initial !== "top") go(element.scrollHeight)
         // What it holds is in the page with it: where it begins is decided now if it can be.
         if (rows.size) begin()
         soon()
         return () => {
+          element.removeEventListener("scroll", looked)
           element.removeEventListener("scroll", scrolled)
           observer.disconnect()
+          waiting = undefined
           unhand()
           if (ref && ref.current === actions) ref.current = null
           if (view === element) view = undefined
@@ -522,10 +762,10 @@ export function createMessageScroller(
         // What is written is followed as it is written, before it is drawn: a message added,
         // a word added to one. A browser reports a new size only when it next draws, which
         // is a frame late, and not at all while it draws nothing.
-        const written = new MutationObserver(changed)
+        const written = new MutationObserver(observed)
         written.observe(element, { childList: true, subtree: true, characterData: true })
         // And what grows with nothing written: a picture that loads, a font that arrives.
-        const observer = new ResizeObserver(changed)
+        const observer = new ResizeObserver(observed)
         observer.observe(element)
         return () => {
           written.disconnect()
@@ -538,13 +778,26 @@ export function createMessageScroller(
       },
     },
     item(options = () => ({})) {
+      const row: Row = { options, inView: signal(false), current: signal(false) }
       return {
-        props: computed(() => ({})),
+        props: computed(() => ({
+          "data-in-view": flag(row.inView.get()),
+          "data-current": flag(row.current.get()),
+        })),
         attach(element) {
-          rows.set(element, { options })
-          soon()
+          rows.set(element, row)
+          // Read again when a value or an anchor is given after the item is drawn.
+          const unwatch = effect(() => {
+            const read = options()
+            void [read.value, read.anchor]
+            soon()
+          })
           return () => {
+            unwatch()
             rows.delete(element)
+            row.inView.set(false)
+            row.current.set(false)
+            soon()
           }
         },
       }

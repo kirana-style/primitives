@@ -29,6 +29,16 @@ export const messageScrollerVocabulary = defineComponent({
     optional: true,
     description:
       "A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn.",
+    states: {
+      inView: state(
+        "data-in-view",
+        "Present while it is in view: it reaches below the line a turn rests at (`scrollMargin` and `peek` below the top of the view) and above the bottom of the view."
+      ),
+      current: state(
+        "data-current",
+        "Present on the turn the reader is in: the last anchor whose top has reached the line a turn rests at, kept after its top has gone above the view."
+      ),
+    },
   },
   button: {
     inside: "root",

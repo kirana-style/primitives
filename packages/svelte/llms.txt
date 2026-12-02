@@ -303,7 +303,7 @@ What the entries export beside the components, their parts' props types and the 
 - `controller(create: (props: ReadonlySignal<P>) => C, read: () => P)`, from `@kirana-ui/svelte/runtime`: A component's controller, made once, following its props.
 - `ElementAttributes`, from `@kirana-ui/svelte/runtime`: An element's attributes and events as a part takes them: Svelte's own, without the bindings and directives only an element has. A handler's event has `preventKiranaHandler()`, which keeps the part's own handler out of it. A `class` is Svelte's (text, a list, an object of conditions) but for a bare number, which is never a class a caller meant.
 - `fromSignal(source: ReadonlySignal<T>)`, from `@kirana-ui/svelte/runtime`: A core signal read as Svelte state: `current` is tracked by whatever reads it.
-- `GivenAttributes`, from `@kirana-ui/svelte/runtime`: A part whose `children` snippet is given something: the written value, say.
+- `GivenAttributes`, from `@kirana-ui/svelte/runtime`: The props of a part of your own whose `children` snippet is given something (`Given`, the snippet's arguments), as the library's parts that say a value give it (`Select.Value`). A part's `children` is otherwise its content, given nothing: its state goes to `child`.
 - `HeldInput`, from `@kirana-ui/svelte/runtime`: What a form control's `child` snippet is given beside its props and state.
 - `HeldText`, from `@kirana-ui/svelte/runtime`: What a part that writes its own text gives its `child` snippet beside its props and state.
 - `Part`, from `@kirana-ui/svelte` or `@kirana-ui/svelte/runtime`: The element of a part (`of`, drawn as `tag`), or the caller's own through `child`: for a component of one's own, made on the core's services. Its props are the type `PartProps`, from the same entries.
@@ -414,7 +414,7 @@ A kind of component of your own, given as `kinds` (`AgentKind`):
 - `read(element: Element): Pick< AgentComponent, "value" | "values" | "checked" | "open" | "min" | "max" | "items" > & { readonly actions: readonly string[] }`: What it holds now, and what it can be asked. Disabled, it is offered nothing.
 - `perform( element: Element, action: string, args: readonly unknown[] ): void | string | Promise<void | string>`: Does one of its actions. A text it returns is said as the step's failure.
 
-A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by a choice of one radio group or tab list (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
+A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a `radio-group`, `tree` (a node that is shown) or `tabs` (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
 
 The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):
 
@@ -518,6 +518,7 @@ Its other types:
 - A part drawn on an element that has a `disabled` attribute of its own (a `<button>`, an `<input>`, a `<fieldset>`) takes for its `disabled` what that element takes: `null` is absent, so `disabled={null}` leaves it enabled.
 - A part that draws a list gives each entry to its `children` snippet: `{#snippet children(segment)}…{/snippet}`.
 - A part that says a value gives it to its `children` snippet, to draw something else: in `<Select.Value>`, `{#snippet children({ value, label })}…{/snippet}` (with `multiple`, `{ values, labels }`, in the items' order); in `<Slider.Value>`, `{#snippet children(text, values)}…{/snippet}`.
+- These parts alone give their `children` snippet something: `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Value`, `Combobox.Collection`, `DateField.Segments`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Field.Validity`, `FileUpload.Items`, `Meter.Value`, `Pagination.Items`, `Progress.Value`, `Rating.Items`, `Select.Value`, `Slider.Value`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List` and `Tour.Popup`. Every other part's `children` is its content, given nothing: what the part is (its state, and a carousel's `index` and `count` beside it) goes to its `child` snippet only, which draws the part's element as well, as a function `render` does on React and Solid: `<Carousel.Root>{#snippet child({ props, state })}<div {...props}>…<p>{state.index + 1} of {state.count}</p></div>{/snippet}</Carousel.Root>`. A value the caller binds (`bind:index`) is read from its own variable.
 - A `Positioner`'s `anchor` is an element (what `bind:this` filled), an object with `getBoundingClientRect`, or a function that gives one of those.
 - Svelte 5.
 - Each part's props are a type of the same entry, named for the part alone, without the component's name: `Tabs.Root`'s are `RootProps`, `Tabs.Tab`'s `TabProps`, `Tabs.Panel`'s `PanelProps` (`import type { RootProps, TabProps } from "@kirana-ui/svelte/tabs"`); a component of one part names them for itself (`ButtonProps`). They are the part's own props listed below, `child`, and the attributes of the element it draws.
@@ -1040,9 +1041,9 @@ Anatomy:
 
 Props of its root:
 
-- `index?: number`: `bind:index`. Which slide is at the start of the view, from 0.
+- `index?: number`: `bind:index`. Which slide the view is at, from 0: the one resting where the design snaps it, by its `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its end at the view's).
 - `defaultIndex?: number`: The slide it starts at, when the caller does not hold `index`. Read once. Default `0`.
-- `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as another slide is about to be at the start of the view: `details.cancel()` keeps the index as it was.
+- `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
 - `orientation?: Orientation`: Whether the slides go across (the default) or down.
 - `loop?: boolean`: Whether going on from the last slide comes round to the first.
 - `autoplay?: boolean | number | CarouselAutoplay`: Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer is over the carousel, while focus is inside it, while the page is hidden, and always under `prefers-reduced-motion: reduce`; it takes up the time it had left when that ends. Each slide reached, however, has the whole delay. Without `loop` it stops at the last slide (`playing` becomes `false`); with it, it comes round to the first.
@@ -1054,7 +1055,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `<Carousel.Root>` draws a `<div>`. The root's props: `bind:index` and `bind:playing`. Its `child` snippet is given its state with the carousel's own beside its attributes (`state.index`, `state.count`, `state.atStart`, `state.atEnd`, `state.playing`), so a caller draws "2 of 5" or buttons of its own from them. Its actions are a caller's through `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`. Its props are above.
+- `<Carousel.Root>` draws a `<div>`. The root's props: `bind:index` and `bind:playing`. Its `child` snippet is given its state with the carousel's own beside its attributes (`state.index`, `state.count`, `state.atStart`, `state.atEnd`, `state.playing`), so a caller draws "2 of 5" or buttons of its own from them, and the root's element with them (`<div {...props}>`). Its `children` snippet is given nothing. Its actions are a caller's through `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`. Its props are above.
 - `<Carousel.Viewport>` draws a `<div>`.
 - `<Carousel.Item>` draws a `<div>`.
     - `index?: number`: Its place among the items, from 0. Left out, its place in the page, once it is there: give it on a page a server draws, which cannot count them.
@@ -1073,7 +1074,7 @@ Attributes and CSS variables, by part:
 - viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
-- item: One slide.
+- item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.
 - previous: Goes back a slide.

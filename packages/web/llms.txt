@@ -20,6 +20,7 @@ An agent's skill is in the package: `node_modules/@kirana-ui/web/skills/kirana-u
 
 - Importing an entry defines its element: `import "@kirana-ui/web/dialog"`. `import "@kirana-ui/web"` defines them all.
 - The custom element (`<kui-dialog>`) holds the component and draws nothing: it takes no room (`display: contents`) and has no shadow root. Every part, the root among them, is an element of the page's own inside it, named by `kui-part`: `<button kui-part="trigger">`. So a trigger is a real button, and the page is the page the other adapters draw.
+- A part is the page's own element, reached as any element is (`querySelector('[kui-part="viewport"]')`, a framework's ref on it). What it is shows in the `data-*` attributes it writes, listed below, and a change is an event on the custom element. A custom element's `controller` (`document.querySelector("kui-carousel").controller`, there once the element is in the page) holds what the attributes do not say, where its section names it: a carousel's `controller.state` (`index`, `count` …).
 - A part on a `<button>` writes `type="button"`, so that it never submits a form by accident, unless the element has a `type` of its own (`<button kui-part="root" type="submit">`); a part on an element that is not a button (`<a kui-part="trigger" href="/x">`) writes none. A button on a link that navigates stays a link: `<kui-button native-button="false"><a kui-part="root" href="/x">` is given no `role`, no `tabindex` and none of the button's keys (its Enter is its own, and Space does not press it); a disabled one still has `tabindex="-1"` and `aria-disabled`.
 - A prop is an attribute in kebab case on the custom element (`default-open`), and a property in camel case (`element.defaultOpen`, `element.open = true`). A prop that is a function or an object is a property only, listed for its element.
 - A change is an event on the custom element, named for its callback (`open-change`, `value-change`): `event.detail` holds the value under its prop's name (`detail.open`) and, where the callback is given them, `detail.details` (`reason`, `event`, `source`, `cancel()`). `event.preventDefault()` keeps the value as it was, on the events each element below says so of. The element then holds the value: it is controlled by writing the property back.
@@ -550,7 +551,7 @@ import "@kirana-ui/web/carousel"
 
 Attributes of the element (each also a property, in camel case):
 
-- `index` (number): Which slide is at the start of the view, from 0.
+- `index` (number): Which slide the view is at, from 0: the one resting where the design snaps it, by its `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its end at the view's).
 - `default-index` (number): The slide it starts at, when the caller does not hold `index`. Read once.
 - `orientation` (string): Whether the slides go across (the default) or down.
 - `loop` (boolean): Whether going on from the last slide comes round to the first.
@@ -597,7 +598,7 @@ Attributes and CSS variables, by part (`kui-part`):
 - viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
-- item: One slide.
+- item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.
 - previous: Goes back a slide.

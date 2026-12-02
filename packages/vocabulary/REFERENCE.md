@@ -3673,7 +3673,7 @@ What scrolls. The slides are its children; the design snaps them (`scroll-snap-t
 
 ### Carousel.Item
 
-One slide.
+One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.
 
 | Attribute | When |
 | --- | --- |

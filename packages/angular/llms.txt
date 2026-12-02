@@ -450,7 +450,7 @@ A kind of component of your own, given as `kinds` (`AgentKind`):
 - `read(element: Element): Pick< AgentComponent, "value" | "values" | "checked" | "open" | "min" | "max" | "items" > & { readonly actions: readonly string[] }`: What it holds now, and what it can be asked. Disabled, it is offered nothing.
 - `perform( element: Element, action: string, args: readonly unknown[] ): void | string | Promise<void | string>`: Does one of its actions. A text it returns is said as the step's failure.
 
-A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by a choice of one radio group or tab list (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
+A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a `radio-group`, `tree` (a node that is shown) or `tabs` (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
 
 The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):
 
@@ -1078,7 +1078,7 @@ kpCarousel
 
 Props of its root:
 
-- `[(index)]: number`: Which slide is at the start of the view: `[(index)]`.
+- `[(index)]: number`: Which slide the view is at, from 0: the one resting where the design snaps it, by its `scroll-snap-align`: `[(index)]`.
 - `defaultIndex?: number`: The slide it starts at, when the caller does not hold `index`. Read once. Default `0`.
 - `orientation?: Orientation`: Whether the slides go across (the default) or down.
 - `loop?: boolean`: Whether going on from the last slide comes round to the first.
@@ -1087,7 +1087,7 @@ Props of its root:
 - `defaultPlaying?: boolean`: Whether it plays to begin with, when the caller does not hold `playing`. Default `true`.
 - `allowMouseDrag?: boolean`: Whether a mouse drags the slides. Default `true`.
 - `actionsRef?: { current: CarouselActions | null }`: Where the carousel puts its actions for a caller outside its parts: `current` holds them while it is in the page, and is `null` once it is gone.
-- `(indexChanged): { index: number; details: ChangeDetails }`: Heard as another slide is about to be at the start of the view: `details.cancel()` keeps the index as it was.
+- `(indexChanged): { index: number; details: ChangeDetails }`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
 - `(playingChanged): { playing: boolean; details: ChangeDetails }`: About to stop or start playing; `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
@@ -1111,7 +1111,7 @@ Attributes and CSS variables, by part:
 - viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
-- item: One slide.
+- item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.
 - previous: Goes back a slide.

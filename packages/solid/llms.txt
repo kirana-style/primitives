@@ -405,7 +405,7 @@ A kind of component of your own, given as `kinds` (`AgentKind`):
 - `read(element: Element): Pick< AgentComponent, "value" | "values" | "checked" | "open" | "min" | "max" | "items" > & { readonly actions: readonly string[] }`: What it holds now, and what it can be asked. Disabled, it is offered nothing.
 - `perform( element: Element, action: string, args: readonly unknown[] ): void | string | Promise<void | string>`: Does one of its actions. A text it returns is said as the step's failure.
 
-A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by a choice of one radio group or tab list (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
+A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a `radio-group`, `tree` (a node that is shown) or `tabs` (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
 
 The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):
 
@@ -500,7 +500,7 @@ Its other types:
 ## Using it
 
 - Each component is a namespace of parts: `<Dialog.Root>`, `<Dialog.Trigger>`. A component with one part is the component: `<Button>`.
-- A part renders its own element and takes that element's attributes (`class`, not `className`). `as="a"` draws another element; `render` draws the caller's own, spreading the part's props: `render={(props, state) => <a {...props()} href="/x" />}`.
+- A part renders its own element and takes that element's attributes (`class`, not `className`), and a `ref` given to it gets that element (or the one `render` draws). `as="a"` draws another element; `render` draws the caller's own, spreading the part's props: `render={(props, state) => <a {...props()} href="/x" />}`.
 - What `render` is given are two accessors. `props()` is the attributes given to the part merged under the part's own (its role, ARIA, state attributes and handlers): the part's win, and one it leaves `undefined` stays; classes are joined; styles are merged; for an event the caller's handler runs first, then the part's unless the caller called `event.preventKiranaHandler()`. The element is the caller's to write: an attribute it writes after `{...props()}` wins over all of that, the part's own included, and one written before it loses to the same attribute in `props()`, which holds no attribute that neither the part nor its caller gives a value. Solid writes a literal attribute written before a spread into the element's template, once: after the part has given that attribute and stops, the literal is not written again. Give such an attribute to the part instead (`<Collapsible.Trigger aria-controls="note" render={…} />`), under the part's own, where it comes back when the part has nothing to say. The element `render` draws needs nothing from the library: it spreads the props it is given.
 - A part that draws a `<button>` writes `type="button"`, so that it never submits a form by accident; a `type` given to the part wins (`<Button type="submit">`), and with `as` on another element (`as="a"`) it writes none. `props()` holds `type: "button"`, since the part cannot know what `render` draws: the browser takes it off an element that is not a button once it is in the page, and a server draws it unless the element leaves it out of what it spreads (a later `type={undefined}` does not take it out, as Solid merges props): `<a {...(({ type, ...rest }) => rest)(props())} href="/x" />`. With `nativeButton={false}`, a link that navigates stays a link, with no `role`, no `tabindex` and none of the button's keys (its Enter is its own, and Space does not press it); a disabled one still has `tabindex="-1"` and `aria-disabled`. `props()` holds `role: "button"` and `tabindex: "0"` until `render`'s element is in the page, where a link loses them, and a server draws them unless the link leaves them out of what it spreads, as `type` (and keeps `tabindex` when it is disabled): `<a {...(({ type, role, tabindex, ...rest }) => rest)(props())} href="/x" />`.
 - `state()` is the part's state, read from the part's `data-*` attributes listed below, camel-cased: `data-open` is `state().open === true`, `data-side="bottom"` is `state().side === "bottom"`, `data-starting-style` is `state().startingStyle`, and a state that does not hold is absent. Two roots give more beside them: `Carousel.Root` what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`), and `MessageScroller.Root` where the reader is (`currentItem`, `itemsInView`, `MessageScrollerState`).
@@ -1026,9 +1026,9 @@ Anatomy:
 
 Props of its root:
 
-- `index?: number`: Which slide is at the start of the view, from 0.
+- `index?: number`: Which slide the view is at, from 0: the one resting where the design snaps it, by its `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its end at the view's).
 - `defaultIndex?: number`: The slide it starts at, when the caller does not hold `index`. Read once. Default `0`.
-- `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as another slide is about to be at the start of the view: `details.cancel()` keeps the index as it was.
+- `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
 - `orientation?: Orientation`: Whether the slides go across (the default) or down.
 - `loop?: boolean`: Whether going on from the last slide comes round to the first.
 - `autoplay?: boolean | number | CarouselAutoplay`: Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer is over the carousel, while focus is inside it, while the page is hidden, and always under `prefers-reduced-motion: reduce`. Without `loop` it stops at the last slide.
@@ -1059,7 +1059,7 @@ Attributes and CSS variables, by part:
 - viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
-- item: One slide.
+- item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.
 - previous: Goes back a slide.

@@ -240,7 +240,9 @@ export type PlainInstance<Props, Emits extends ObjectEmitsOptions, Slot> = Insta
 
 /**
  * A component's instance as its element: its root, or with several roots the first element
- * after the fragment's own mark.
+ * after the fragment's own mark. A template ref on a part is the part's instance, and this is
+ * the element it draws, or with `as-child` the slotted element. `null` for anything that is
+ * not a mounted instance, an element among them.
  */
 export function elementOf(instance: unknown): Element | null {
   let found = (instance as { $el?: Node | null } | null)?.$el ?? null

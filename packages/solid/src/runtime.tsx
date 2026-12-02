@@ -37,14 +37,29 @@ export function fromSignal<T>(source: ReadonlySignal<T>): () => T {
   return () => read().value
 }
 
-/** Hands `write` each value of `read`, before the page's own bindings run. */
+/**
+ * Hands `write` each value of `read` in the flush where it changed, before the parts that read
+ * what it changes are computed: the page is drawn once, from the core's state with the new value.
+ * Made before those parts; `write` sets core signals.
+ */
 export function follow<T>(read: () => T, write: (value: T) => void): void {
-  createRenderEffect(read, (value) => {
-    write(value)
+  // Computed, not an effect: an effect's write lands once the flush has computed the parts from
+  // the core's old state, and they are computed again (Solid's `EFFECT_RELAY_TEAR`), with the
+  // caller's own effects run in between on a page half drawn. A memo made before the parts runs
+  // before them in the flush, and the core's answer reaches their accessors before they read.
+  createMemo(() => {
+    const value = read()
+    // Outside the memo's scope: what the core does with the value is not this computation's
+    // (it may tell the caller, whose handler writes its own state: an avatar's loading status
+    // as its `src` changes), and Solid refuses a write made inside one.
+    runWithOwner(null, () => write(value))
   })
 }
 
-/** A core signal that follows Solid state: the core hears a changed prop before anything renders. */
+/**
+ * A core signal that follows Solid state: the core hears a changed prop in the flush where it
+ * changed, before the parts that read the core are drawn.
+ */
 export function toSignal<T extends Record<string, unknown>>(read: () => T): ReadonlySignal<T> {
   const source = signal(untrack(read), sameProps as (a: T, b: T) => boolean)
   follow(read, (value) => source.set(value))

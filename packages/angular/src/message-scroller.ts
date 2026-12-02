@@ -1,24 +1,39 @@
-import { Directive, booleanAttribute, inject, input, numberAttribute, output } from "@angular/core"
+import {
+  DestroyRef,
+  Directive,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  numberAttribute,
+  output,
+  signal as angularSignal,
+  untracked,
+} from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
+import { effect } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import { createMessageScroller } from "@kirana-ui/core/message-scroller"
 import type {
   MessageScroller,
   MessageScrollerActions,
+  MessageScrollerBehavior,
   MessageScrollerDirection,
   MessageScrollerInitial,
+  MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 
-import { KpIds, hostPart, inputsSignal, statePart } from "./runtime"
+import { KpIds, hostPart, inputsSignal, onServer, statePart } from "./runtime"
 
 type Parts = Vocabulary["messageScroller"]
 
 /**
  * On the element that holds the conversation and its buttons. `state()` is where it is
- * (`atTop`, `atBottom`, `hasOverflowY`), for the template (`#chat="kpMessageScroller"`), and
- * `[actionsRef]` is given what moves it: `scrollToItem(value)`, `scrollToTop()`,
- * `scrollToBottom()` (the `controller` has them too).
+ * (`atTop`, `atBottom`, `hasOverflowY`) and where the reader is (`currentItem`, `itemsInView`),
+ * for the template (`#chat="kpMessageScroller"`), and `[actionsRef]` is given what moves it:
+ * `scrollToItem(value, options)`, `scrollToTop(options)`, `scrollToBottom(options)` (the
+ * `controller` has them too).
  */
 @Directive({ selector: "[kpMessageScroller]", exportAs: "kpMessageScroller" })
 export class KpMessageScroller implements OnInit {
@@ -50,12 +65,30 @@ export class KpMessageScroller implements OnInit {
   readonly atBottomChanged = output<{ atBottom: boolean; details: ChangeDetails }>()
   /** It came to the first message, or left it. */
   readonly atTopChanged = output<{ atTop: boolean; details: ChangeDetails }>()
+  /** The reader came into another turn: its `value`, or `null` above the first. */
+  readonly currentItemChanged = output<{ value: string | null; details: ChangeDetails }>()
+  /** The items in view changed: their `value`s, top to bottom. */
+  readonly itemsInViewChanged = output<{ values: readonly string[]; details: ChangeDetails }>()
 
   controller!: MessageScroller
   private readonly generated = inject(KpIds).make()
+  private readonly destroy = inject(DestroyRef)
+  private readonly server = onServer()
   private readonly put = statePart<StateOf<Parts["root"]>>()
-  /** Where it is, as the root's `data-*` attributes say it: `state().atBottom`. */
-  readonly state = this.put.state
+  private readonly own = angularSignal<MessageScrollerState>(
+    { currentItem: null, itemsInView: [] },
+    {
+      equal: (a, b) =>
+        a.currentItem === b.currentItem &&
+        a.itemsInView.length === b.itemsInView.length &&
+        a.itemsInView.every((value, at) => value === b.itemsInView[at]),
+    }
+  )
+  /**
+   * Where it is, as the root's `data-*` attributes say it (`state().atBottom`), and where the
+   * reader is (`state().currentItem`, `state().itemsInView`).
+   */
+  readonly state = computed(() => ({ ...this.put.state(), ...this.own() }))
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
     initial: this.initial(),
@@ -69,6 +102,10 @@ export class KpMessageScroller implements OnInit {
       this.atBottomChanged.emit({ atBottom, details }),
     onAtTopChange: (atTop: boolean, details: ChangeDetails) =>
       this.atTopChanged.emit({ atTop, details }),
+    onCurrentItemChange: (value: string | null, details: ChangeDetails) =>
+      this.currentItemChanged.emit({ value, details }),
+    onItemsInViewChange: (values: readonly string[], details: ChangeDetails) =>
+      this.itemsInViewChanged.emit({ values, details }),
   }))
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -78,6 +115,15 @@ export class KpMessageScroller implements OnInit {
   ngOnInit(): void {
     this.controller = createMessageScroller(this.props())
     this.put(this.controller.root)
+    const { state } = this.controller
+    if (this.server) this.own.set(state.peek())
+    else
+      this.destroy.onDestroy(
+        effect(() => {
+          const next = state.get()
+          untracked(() => this.own.set(next))
+        })
+      )
   }
 }
 
@@ -136,9 +182,17 @@ export class KpMessageScrollerItem implements OnInit {
 export class KpMessageScrollerButton implements OnInit {
   /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
   readonly direction = input<MessageScrollerDirection>()
+  /**
+   * How it gets there: as the design's `scroll-behavior` says (`auto`, the default), at once
+   * (`instant`) or gliding (`smooth`).
+   */
+  readonly behavior = input<MessageScrollerBehavior>()
   private readonly root = inject(KpMessageScroller)
   private readonly put = hostPart()
-  private readonly options = inputsSignal(this, () => ({ direction: this.direction() }))
+  private readonly options = inputsSignal(this, () => ({
+    direction: this.direction(),
+    behavior: this.behavior(),
+  }))
 
   ngOnChanges(changes: SimpleChanges): void {
     this.options.bound(changes)

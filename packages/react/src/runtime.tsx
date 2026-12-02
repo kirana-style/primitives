@@ -52,7 +52,7 @@ import { createPortal } from "react-dom"
 
 import { DirectionContext } from "./direction-context.ts"
 
-import { REF_IS_A_PROP, give, refOf } from "./element.ts"
+import { REF_IS_A_PROP, give, letGo, refOf } from "./element.ts"
 
 /** A layout effect in the browser, an effect (which never runs) on a server. */
 export const useIsomorphicLayoutEffect =
@@ -288,8 +288,9 @@ interface Attached {
  * element's own, the part's. A higher layer wins an attribute; classes join; styles are merged
  * property by property; every handler of an event runs, lowest first, and
  * `event.preventKiranaHandler()` in a caller's stops the part's. The `render` element's own
- * children are drawn when it has any, and both its ref and the part's `ref` get the element.
- * `hold` is for a part that keeps something of its own in its element (a hidden input): it is
+ * children are drawn when it has any, and both its ref and the part's `ref` get the element;
+ * a function ref that returns a cleanup has it called when the element leaves, as React 19
+ * does, and is never handed `null`. `hold` is for a part that keeps something of its own in its element (a hidden input): it is
  * given the content and returns what the element holds, whoever drew the element.
  */
 export function usePart<Tag extends PartTag, State = PartState>(
@@ -306,9 +307,12 @@ export function usePart<Tag extends PartTag, State = PartState>(
   const asked = isValidElement(render) ? render : undefined
   const theirs = asked ? refOf(asked) : undefined
   const held = useRef<Attached | undefined>(undefined)
+  // What lets go of the element each caller's ref was handed: its cleanup, or `null`.
+  const handed = useRef<(() => void)[]>([])
   const attach = useCallback(
     (element: HTMLElement | null) => {
       const now = held.current
+      letGo(handed.current)
       if (!element) {
         // React takes a ref away and hands it straight back when the caller's `ref` is a new
         // function, and in StrictMode when the element is first drawn. The part's DOM work is
@@ -332,8 +336,7 @@ export function usePart<Tag extends PartTag, State = PartState>(
         untype(element)
         held.current = { element, part, detach: part.attach(element), leaving: false }
       }
-      give(ref, element)
-      give(theirs, element)
+      if (element) handed.current = [give(ref, element), give(theirs, element)]
     },
     [part, ref, theirs]
   )

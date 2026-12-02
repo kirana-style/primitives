@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core"
+import { Component, inject, signal } from "@angular/core"
 import { JapaneseCalendar } from "@internationalized/date"
 import {
   KpAccordion,
@@ -345,8 +345,10 @@ import {
   KuiDialogTitle,
   KuiDialogTrigger,
   KuiMark,
+  KuiReach,
   KuiTooltip,
   KuiTooltipPositioner,
+  Reached,
 } from "./design-system"
 
 // A tour's steps: what each says is the page's own, kept beside the step. One is about an element
@@ -389,6 +391,7 @@ const TOUR: PageStep[] = [
   selector: "app-root",
   imports: [
     KuiCode,
+    KuiReach,
     KuiPin,
     KuiDialog,
     KuiDialogClose,
@@ -841,6 +844,38 @@ const TOUR: PageStep[] = [
           <button kpCalendarNext aria-label="Next month" data-testid="k6-next">Next</button>
           <table kpCalendarGrid data-testid="k6-grid"></table>
         </div>
+      </section>
+
+      <section data-fixture="handles">
+        <!-- Each part's element reached by the page's own handle (a directive beside the
+             part's), on the part's element, twice on one element, on a panel and a popup drawn
+             only while open, the popup in a portal. -->
+        <div kpCollapsible [kpId]="'rh1'" data-testid="rh1-root" [kuiReach]="'root again'">
+          <button kpCollapsibleTrigger data-testid="rh1-trigger" [kuiReach]="'trigger'">
+            Reach
+          </button>
+          <div *kpCollapsiblePanel class="panel" data-testid="rh1-panel" [kuiReach]="'panel'">
+            <p>Reached</p>
+          </div>
+        </div>
+        <ng-container kpPopover [kpId]="'rh2'">
+          <button kpPopoverTrigger data-testid="rh2-trigger" [kuiReach]="'wrapped'">
+            Open reached
+          </button>
+          <ng-template kpPopoverPortal>
+            <div kpPopoverPositioner>
+              <div kpPopoverPopup class="popup" data-testid="rh2-popup" [kuiReach]="'popup'">
+                <button kpPopoverClose data-testid="rh2-close">Close</button>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+        <!-- Written once asked: a server hands no element to a handle, and the page it sends is
+             compared with the one drawn. -->
+        <button type="button" data-testid="rh1-show" (click)="showHandles.set(true)">
+          Show handles
+        </button>
+        <output data-testid="rh1-reached">{{ showHandles() ? reached.holding() : "" }}</output>
       </section>
 
       <section data-fixture="design">
@@ -2138,11 +2173,7 @@ const TOUR: PageStep[] = [
           ></button>
         </div>
         <output data-testid="cr1-output">{{ slide() }}</output>
-        <button
-          type="button"
-          data-testid="cr2-play"
-          (click)="told.set(true); turning.set(!turning())"
-        >
+        <button type="button" data-testid="cr2-play" (click)="turning.set(!turning())">
           {{ turning() ? "Pause" : "Play" }}
         </button>
         <button type="button" data-testid="cr2-first" (click)="turnings.current?.goTo(0)">
@@ -2155,6 +2186,7 @@ const TOUR: PageStep[] = [
           aria-label="Turning"
           class="carousel"
           data-testid="cr2"
+          [count]="3"
           [autoplay]="300"
           [(playing)]="turning"
           [actionsRef]="turnings"
@@ -2322,7 +2354,9 @@ const TOUR: PageStep[] = [
             <button kpMessageScrollerButton [direction]="firstWay()" data-testid="ms1-first">
               First
             </button>
-            <button kpMessageScrollerButton data-testid="ms1-button">Newest</button>
+            <button kpMessageScrollerButton [behavior]="'instant'" data-testid="ms1-button">
+              Newest
+            </button>
             <button
               type="button"
               data-testid="ms1-goto"
@@ -2330,7 +2364,17 @@ const TOUR: PageStep[] = [
             >
               Go to message 3
             </button>
+            <button
+              type="button"
+              data-testid="ms1-show"
+              (click)="
+                chatActions.current?.scrollToItem('m5', { block: 'end', behavior: 'instant' })
+              "
+            >
+              Show message 5
+            </button>
             <output data-testid="ms1-where">{{ where(chat.state()) }}</output>
+            <output data-testid="ms1-current">{{ chat.state().currentItem ?? "none" }}</output>
           </div>
         </div>
         <div class="chat-bar">
@@ -4146,6 +4190,8 @@ const TOUR: PageStep[] = [
   `,
 })
 export class App {
+  protected readonly reached = inject(Reached)
+  protected readonly showHandles = signal(false)
   protected readonly fruits = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape"]
   protected readonly controlled = signal<boolean | undefined>(false)
   protected readonly fruit = signal<string | null>("Banana")
@@ -4167,11 +4213,9 @@ export class App {
   protected readonly shares = signal("25,75")
   protected readonly slide = signal("0")
   protected readonly turning = signal(false)
-  protected readonly told = signal(false)
   protected readonly turnings: { current: CarouselActions | null } = { current: null }
-  /** What the turning carousel says of itself, once it has been played. */
+  /** What the turning carousel says of itself: on a server too, from the count it is given. */
   protected turned(state: CarouselState): string {
-    if (!this.told()) return ""
     const last = state.atEnd ? ", the last" : ""
     return `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
   }

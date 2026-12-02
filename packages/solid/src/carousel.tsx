@@ -30,22 +30,35 @@ type RootState = Omit<StateOf<Parts["root"]>, keyof CarouselState> & CarouselSta
 /**
  * The root's props. A `render` function reads its state with the carousel's own beside its
  * attributes: `index`, `count`, `atStart`, `atEnd` and `playing` (`CarouselState`), so a
- * caller draws "2 of 5" or buttons of its own from them. Its actions are a caller's through
- * `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`.
+ * caller draws "2 of 5" or buttons of its own from them. On a page a server draws, give the
+ * root `count`: until the slides are counted in the page, `count` is 0 without it. Its actions
+ * are a caller's through `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`.
  */
 export type RootProps = PartComponentProps<
   "div",
   RootState,
   {
-    /** Which slide is at the start of the view, from 0. */
+    /**
+     * Which slide the view is at, from 0: the one resting where the design snaps it, by its
+     * `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its
+     * end at the view's).
+     */
     index?: number
     /** The slide it starts at, when the caller does not hold `index`. Read once. */
     defaultIndex?: number
     /**
-     * Heard as another slide is about to be at the start of the view: `details.cancel()`
-     * keeps the index as it was.
+     * Heard as the view is about to be at another slide: `details.cancel()` keeps the index
+     * as it was.
      */
     onIndexChange?: (index: number, details: ChangeDetails) => void
+    /**
+     * How many slides there are, for a page a server draws, which cannot count them: until the
+     * slides are counted in the page (a moment after it is there), the state's `count` says
+     * it, and `atEnd` and whether `Next` is disabled follow from it. From then on the page's
+     * count is what it says: every slide is in the page, so the page wins where the two
+     * disagree. Left out, `count` is 0 until then.
+     */
+    count?: number
     /** Whether the slides go across (the default) or down. */
     orientation?: Orientation
     /** Whether going on from the last slide comes round to the first. */
@@ -79,6 +92,7 @@ function Root(props: RootProps): JSX.Element {
     "index",
     "defaultIndex",
     "onIndexChange",
+    "count",
     "orientation",
     "loop",
     "autoplay",
@@ -96,6 +110,7 @@ function Root(props: RootProps): JSX.Element {
     id: local.id ?? generated,
     index: local.index,
     defaultIndex: local.defaultIndex,
+    count: local.count,
     orientation: local.orientation,
     loop: local.loop,
     autoplay: local.autoplay,

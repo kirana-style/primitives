@@ -12,6 +12,7 @@
   } from "@kirana-ui/svelte"
 
   import Mark from "./Mark.svelte"
+  import ReachTrigger from "./ReachTrigger.svelte"
   import Tag from "./Tag.svelte"
   import {
     Calendar,
@@ -233,7 +234,6 @@
   }
   let slide = $state("0")
   let turning = $state(false)
-  let told = $state(false)
   const turnings: { current: CarouselActions | null } = { current: null }
   let toastAction = $state("")
   let drawn = $state("closed")
@@ -300,6 +300,8 @@
   let firstWay = $state<"top" | "bottom">("top")
   let ends = $state({ atTop: false, atBottom: true })
   const chatActions: { current: MessageScrollerActions | null } = { current: null }
+  // The turn the reader is in, as a control beside the conversation reads it.
+  let turn = $state("none")
   // Where the conversation is, as a control beside it reads it from what the root tells.
   const whereOf = ({ atTop, atBottom }: { atTop: boolean; atBottom: boolean }) =>
     atTop && atBottom ? "both" : atTop ? "top" : atBottom ? "bottom" : "middle"
@@ -332,6 +334,23 @@
   function press(event: PartEvent<MouseEvent>) {
     presses += 1
     if (locked) event.preventKiranaHandler()
+  }
+
+  // The parts' elements the page holds by its own handles, each by the test id of the element
+  // it was given, and let go of when the part leaves.
+  let reached = $state<Record<string, string>>({})
+  let showHandles = $state(false)
+  const holding = $derived(
+    Object.keys(reached)
+      .sort()
+      .map((name) => `${name}=${reached[name]}`)
+      .join(" ")
+  )
+  const reach = (name: string) => (element: Element) => {
+    reached[name] = element.getAttribute("data-testid") ?? element.localName
+    return () => {
+      delete reached[name]
+    }
   }
 </script>
 
@@ -455,6 +474,37 @@
       <Calendar.Next aria-label="Next month" data-testid="k6-next">Next</Calendar.Next>
       <Calendar.Grid data-testid="k6-grid" />
     </Calendar.Root>
+  </section>
+
+  <section data-fixture="handles">
+    <!-- Each part's element reached by the page's own handle (an attachment), on a part that
+         draws its element, on one drawn through `child`, twice on one element, on a panel and a
+         popup drawn only while open, the popup in a portal, and through a wrapper of the page's
+         own that spreads its props on the part. -->
+    <Collapsible.Root id="rh1" data-testid="rh1-root" {@attach reach("root")} {@attach reach("again")}>
+      <Collapsible.Trigger {@attach reach("trigger")}>
+        {#snippet child({ props })}
+          <button {...props} data-testid="rh1-trigger">Reach</button>
+        {/snippet}
+      </Collapsible.Trigger>
+      <Collapsible.Panel class="panel" data-testid="rh1-panel" {@attach reach("panel")}>
+        <p>Reached</p>
+      </Collapsible.Panel>
+    </Collapsible.Root>
+    <Popover.Root id="rh2">
+      <ReachTrigger data-testid="rh2-trigger" {@attach reach("wrapped")}>Open reached</ReachTrigger>
+      <Popover.Portal>
+        <Popover.Positioner>
+          <Popover.Popup class="popup" data-testid="rh2-popup" {@attach reach("popup")}>
+            <Popover.Close data-testid="rh2-close">Close</Popover.Close>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+    <!-- Written once asked: a server hands no element to a handle, and the page it sends is
+         compared with the one drawn. -->
+    <button type="button" data-testid="rh1-show" onclick={() => (showHandles = true)}>Show handles</button>
+    <output data-testid="rh1-reached">{showHandles ? holding : ""}</output>
   </section>
 
   <section data-fixture="design">
@@ -1612,10 +1662,7 @@
     <button
       type="button"
       data-testid="cr2-play"
-      onclick={() => {
-        told = true
-        turning = !turning
-      }}
+      onclick={() => (turning = !turning)}
     >
       {turning ? "Pause" : "Play"}
     </button>
@@ -1628,6 +1675,7 @@
       aria-label="Turning"
       class="carousel"
       data-testid="cr2"
+      count={3}
       autoplay={300}
       actionsRef={turnings}
     >
@@ -1639,9 +1687,7 @@
             <Carousel.Item index={2} class="carousel-item" data-testid="cr2-2">Three</Carousel.Item>
           </Carousel.Viewport>
           <output data-testid="cr2-state"
-            >{told
-              ? `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
-              : ""}</output
+            >{`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}</output
           >
         </div>
       {/snippet}
@@ -1764,6 +1810,7 @@
       actionsRef={chatActions}
       onAtTopChange={(atTop) => (ends = { ...ends, atTop })}
       onAtBottomChange={(atBottom) => (ends = { ...ends, atBottom })}
+      onCurrentItemChange={(value) => (turn = value ?? "none")}
     >
       <MessageScroller.Viewport class="chat-view" data-testid="ms1-view">
         <MessageScroller.Content class="chat-lines" data-testid="ms1-content">
@@ -1779,12 +1826,22 @@
       </MessageScroller.Viewport>
       <div class="chat-bar">
         <MessageScroller.Button direction={firstWay} data-testid="ms1-first">First</MessageScroller.Button>
-        <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+        <MessageScroller.Button behavior="instant" data-testid="ms1-button"
+          >Newest</MessageScroller.Button
+        >
         <button
           type="button"
           data-testid="ms1-goto"
           onclick={() => chatActions.current?.scrollToItem("m3")}>Go to message 3</button
-        ><output data-testid="ms1-where">{whereOf(ends)}</output>
+        ><button
+          type="button"
+          data-testid="ms1-show"
+          onclick={() =>
+            chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })}
+          >Show message 5</button
+        ><output data-testid="ms1-where">{whereOf(ends)}</output><output data-testid="ms1-current"
+          >{turn}</output
+        >
       </div>
     </MessageScroller.Root>
     <div class="chat-bar">

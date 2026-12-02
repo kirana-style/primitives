@@ -3659,6 +3659,10 @@ export const MessageScroller = {
   },
   /** A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn. */
   Item: {
+    /** Present while it is in view: it reaches below the line a turn rests at (`scrollMargin` and `peek` below the top of the view) and above the bottom of the view. */
+    inView: "[data-in-view]",
+    /** Present on the turn the reader is in: the last anchor whose top has reached the line a turn rests at, kept after its top has gone above the view. */
+    current: "[data-current]",
   },
   /** Goes to the newest message, or to the first with `direction` `top`. Inert while that end is in view. */
   Button: {
@@ -3707,7 +3711,7 @@ export const Carousel = {
     /** Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it. */
     playing: "[data-playing]",
   },
-  /** What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`. */
+  /** What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`. It is a tab stop (`tabindex="0"`), so the keyboard reaches it: the arrows, Home and End go a slide (the carousel takes them, with `preventDefault`), and Page Up, Page Down and Space scroll it as the browser does. Previous, Next and each indicator name it with `aria-controls`. Give it a `:focus-visible` style: the library draws none. */
   Viewport: {
     /** Whether the slides go across or down. */
     orientation: {
@@ -3717,7 +3721,7 @@ export const Carousel = {
     /** Present while a mouse drags the slides: the design's `cursor: grabbing`, say. */
     dragging: "[data-dragging]",
   },
-  /** One slide. */
+  /** One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends. */
   Item: {
     /** Whether the slides go across or down. */
     orientation: {

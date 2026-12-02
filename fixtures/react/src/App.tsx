@@ -75,6 +75,8 @@ import {
 import { mergeProps, useRender } from "@kirana-ui/react/use-render"
 import type { RenderProp } from "@kirana-ui/react/use-render"
 import { Fragment, useRef, useState } from "react"
+
+import { ReachTrigger } from "./ReachTrigger.tsx"
 import type { ComponentProps } from "react"
 
 // A page's toasts are made once, apart from any component: a long time, so a test reads them.
@@ -126,6 +128,39 @@ function Mark({
 // the props it is given: those the part has a value for are the part's, the others its own.
 function OwnTrigger(props: ComponentProps<"button">) {
   return <button aria-controls="k5-note" aria-expanded="true" {...props} />
+}
+
+// The parts' elements the page holds by its own handles, each by the test id of the element it
+// was given, and let go of when the part leaves: a ref returns what lets go, as React 19 takes.
+function useReached() {
+  const [reached, setReached] = useState<Record<string, string>>({})
+  const [reach] = useState(() => {
+    // React 19 never hands `null` to a ref that returned its cleanup.
+    const one = (name: string) => (element: Element | null) => {
+      if (!element) return
+      const testid = element.getAttribute("data-testid") ?? element.localName
+      setReached((now) => ({ ...now, [name]: testid }))
+      return () => setReached(({ [name]: _gone, ...rest }) => rest)
+    }
+    const root = one("root")
+    const again = one("again")
+    return {
+      // Two handles on one element: React takes one ref, which hands it to both.
+      root: (element: Element | null) => {
+        const leave = [root(element), again(element)]
+        return () => leave.forEach((each) => each?.())
+      },
+      trigger: one("trigger"),
+      panel: one("panel"),
+      wrapped: one("wrapped"),
+      popup: one("popup"),
+    }
+  })
+  const holding = Object.keys(reached)
+    .sort()
+    .map((name) => `${name}=${reached[name]}`)
+    .join(" ")
+  return [holding, reach] as const
 }
 
 // A picture of one pixel, and an address that is not a picture.
@@ -273,6 +308,8 @@ const TOUR: PageStep[] = [
 
 export function App() {
   const [controlled, setControlled] = useState(false)
+  const [holding, reach] = useReached()
+  const [showHandles, setShowHandles] = useState(false)
   const [fruit, setFruit] = useState<string | null>("Banana")
   const [basket, setBasket] = useState<string[]>(["Banana"])
   const [action, setAction] = useState("none")
@@ -284,7 +321,6 @@ export function App() {
   const splitActions = useRef<ResizableActions | null>(null)
   const [slide, setSlide] = useState("0")
   const [turning, setTurning] = useState(false)
-  const [told, setTold] = useState(false)
   const turnings = useRef<CarouselActions | null>(null)
   const [toastAction, setToastAction] = useState("")
   const [drawn, setDrawn] = useState("closed")
@@ -330,6 +366,8 @@ export function App() {
   const [firstWay, setFirstWay] = useState<"top" | "bottom">("top")
   const [ends, setEnds] = useState({ atTop: false, atBottom: true })
   const chatActions = useRef<MessageScrollerActions | null>(null)
+  // The turn the reader is in, as a control beside the conversation reads it.
+  const [turn, setTurn] = useState("none")
   const [first, setFirst] = useState(0)
   const [ran, setRan] = useState("none")
   const [tags, setTags] = useState<string[]>(["New"])
@@ -509,6 +547,40 @@ export function App() {
           </Calendar.Next>
           <Calendar.Grid data-testid="k6-grid" />
         </Calendar.Root>
+      </section>
+
+      <section data-fixture="handles">
+        {/* Each part's element reached by the page's own handle (a ref), on a part that draws
+            its element, on one drawn as the page's own element, twice on one element, on a
+            panel and a popup drawn only while open, the popup in a portal, and through a
+            wrapper of the page's own that spreads its props on the part. */}
+        <Collapsible.Root id="rh1" data-testid="rh1-root" ref={reach.root}>
+          <Collapsible.Trigger
+            ref={reach.trigger}
+            render={<button data-testid="rh1-trigger">Reach</button>}
+          />
+          <Collapsible.Panel className="panel" data-testid="rh1-panel" ref={reach.panel}>
+            <p>Reached</p>
+          </Collapsible.Panel>
+        </Collapsible.Root>
+        <Popover.Root id="rh2">
+          <ReachTrigger data-testid="rh2-trigger" ref={reach.wrapped}>
+            Open reached
+          </ReachTrigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup className="popup" data-testid="rh2-popup" ref={reach.popup}>
+                <Popover.Close data-testid="rh2-close">Close</Popover.Close>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+        {/* Written once asked: a server hands no element to a handle, and the page it sends is
+            compared with the one drawn. */}
+        <button type="button" data-testid="rh1-show" onClick={() => setShowHandles(true)}>
+          Show handles
+        </button>
+        <output data-testid="rh1-reached">{showHandles ? holding : ""}</output>
       </section>
 
       <section data-fixture="design">
@@ -1845,14 +1917,7 @@ export function App() {
           <Carousel.Indicator index={2} aria-label="Slide 3" data-testid="cr1-dot-2" />
         </Carousel.Root>
         <output data-testid="cr1-output">{slide}</output>
-        <button
-          type="button"
-          data-testid="cr2-play"
-          onClick={() => {
-            setTold(true)
-            setTurning(!turning)
-          }}
-        >
+        <button type="button" data-testid="cr2-play" onClick={() => setTurning(!turning)}>
           {turning ? "Pause" : "Play"}
         </button>
         <button type="button" data-testid="cr2-first" onClick={() => turnings.current?.goTo(0)}>
@@ -1863,6 +1928,7 @@ export function App() {
           aria-label="Turning"
           className="carousel"
           data-testid="cr2"
+          count={3}
           autoplay={300}
           playing={turning}
           onPlayingChange={setTurning}
@@ -1871,9 +1937,7 @@ export function App() {
             <div {...props}>
               {props.children}
               <output data-testid="cr2-state">
-                {told
-                  ? `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
-                  : ""}
+                {`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}
               </output>
             </div>
           )}
@@ -2018,6 +2082,7 @@ export function App() {
           actionsRef={chatActions}
           onAtTopChange={(atTop) => setEnds((was) => ({ ...was, atTop }))}
           onAtBottomChange={(atBottom) => setEnds((was) => ({ ...was, atBottom }))}
+          onCurrentItemChange={(value) => setTurn(value ?? "none")}
         >
           <MessageScroller.Viewport className="chat-view" data-testid="ms1-view">
             <MessageScroller.Content className="chat-lines" data-testid="ms1-content">
@@ -2038,7 +2103,9 @@ export function App() {
             <MessageScroller.Button direction={firstWay} data-testid="ms1-first">
               First
             </MessageScroller.Button>
-            <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+            <MessageScroller.Button behavior="instant" data-testid="ms1-button">
+              Newest
+            </MessageScroller.Button>
             <button
               type="button"
               data-testid="ms1-goto"
@@ -2046,7 +2113,17 @@ export function App() {
             >
               Go to message 3
             </button>
+            <button
+              type="button"
+              data-testid="ms1-show"
+              onClick={() =>
+                chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })
+              }
+            >
+              Show message 5
+            </button>
             <output data-testid="ms1-where">{whereOf(ends)}</output>
+            <output data-testid="ms1-current">{turn}</output>
           </div>
         </MessageScroller.Root>
         <div className="chat-bar">

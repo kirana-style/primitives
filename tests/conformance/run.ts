@@ -279,6 +279,11 @@ const withoutStyles = (dom: string) =>
     .replace(/^\s*<[^\n]*role="treeitem"[^\n]*$/gm, (line) =>
       line.replace(/ aria-(?:posinset|setsize)="\d+"| aria-labelledby="[^"]*-text-[^"]*"/g, "")
     )
+    // Which messages are in view, and which turn the reader is in, are read from the view: a
+    // server, which has none, marks no message.
+    .replace(/^\s*<[^\n]*class="chat-line"[^\n]*$/gm, (line) =>
+      line.replace(/ data-(?:current|in-view)(?=[ >]|$)/g, "")
+    )
     .replace(/\nfocus: .*$/s, "")
 
 function serve(adapter: string) {
@@ -1618,6 +1623,58 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("k6-next").click()
     await snapshot("the month turned under a caption of its own")
     expect((await caption()) === "A caption of its own", "the month's name is not written over it")
+  },
+
+  // A part's element reached by the page's own handle, in each framework's idiom (React's `ref`,
+  // Vue's template ref, Svelte's attachment, Solid's `ref`, Angular's template variable): the
+  // page writes which element each handle holds, and lets go of it when the part leaves.
+  async handles({ page, snapshot, id }) {
+    const holding = async (expected: string, message: string) => {
+      const reached = page.getByTestId("rh1-reached")
+      try {
+        await page.waitForFunction(
+          ([element, text]) => element?.textContent?.trim() === text,
+          [await reached.elementHandle(), expected] as const,
+          { timeout: 3000 }
+        )
+      } catch {
+        expect(false, `${message}: holds "${(await reached.textContent())?.trim()}"`)
+      }
+    }
+    await snapshot("at rest")
+    await id("rh1-show").click()
+    await holding(
+      "again=rh1-root root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "every part drawn holds its handles, the element drawn through `child` and the wrapped trigger's too"
+    )
+    await snapshot("handles shown")
+
+    await id("rh1-trigger").click()
+    await holding(
+      "again=rh1-root panel=rh1-panel root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "a panel drawn once open is reached as it comes"
+    )
+    await snapshot("the panel reached")
+    await id("rh1-trigger").click()
+    await id("rh1-panel").waitFor({ state: "detached", timeout: 3000 })
+    await holding(
+      "again=rh1-root root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "and let go of when it leaves"
+    )
+
+    await id("rh2-trigger").click()
+    await holding(
+      "again=rh1-root popup=rh2-popup root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "a popup in a portal is reached once open"
+    )
+    await snapshot("the popup reached")
+    await id("rh2-close").click()
+    await id("rh2-popup").waitFor({ state: "detached", timeout: 3000 })
+    await holding(
+      "again=rh1-root root=rh1-root trigger=rh1-trigger wrapped=rh2-trigger",
+      "and let go of when it closes"
+    )
+    await snapshot("let go")
   },
 
   // A design system built on the parts: on Angular its own directives host the primitives
@@ -3501,6 +3558,8 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     // A carousel that plays by itself, played and paused by a button outside it.
     const said = () => id("cr2-state").textContent()
     await id("cr2").scrollIntoViewIfNeeded()
+    // Given its count, it reads it as a server drew it, before anything has moved it.
+    expect((await said()) === "1 of 3", `its caller reads its place and count (${await said()})`)
     expect((await attribute("cr2", "data-playing")) === null, "not playing, it does not say so")
     expect(
       (await attribute("cr2-view", "aria-live")) === "polite",
@@ -3850,7 +3909,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
         const row = document.querySelector(`[data-testid="${testid}"]`)!
         return Math.round(row.getBoundingClientRect().top - view.getBoundingClientRect().top)
       }, name)
+    const inTurn = () => id("ms1-current").textContent()
     expect((await where()) === "bottom", `a control beside it reads where it is (${await where()})`)
+    expect((await inTurn()) === "none", `with no turn yet (${await inTurn()})`)
+    expect((await attribute("ms1-m11", "data-in-view")) === "", "the newest message is in view")
+    expect((await attribute("ms1-m6", "data-in-view")) === null, "one above the view is not")
     expect((await attribute("ms1-first", "data-direction")) === "top", "a button goes to the first")
     expect((await attribute("ms1-first", "data-active")) === "", "and has somewhere to go")
     expect((await attribute("ms1-first", "inert")) === null, "so it can be pressed")
@@ -3866,10 +3929,19 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       `with the end of the message before it (${await at("ms1-q1")})`
     )
     expect((await where()) === "bottom", "and its answer under it is the newest")
+    await until(inTurn, "q1", "the turn brought up is the one the reader is in")
+    expect((await attribute("ms1-q1", "data-current")) === "", "and says so")
+    expect((await attribute("ms1-q1", "data-in-view")) === "", "in view")
+    expect(
+      (await attribute("ms1-m11", "data-in-view")) === null,
+      "the message peeking above the turn is not counted in view"
+    )
     await snapshot("a turn at the top")
     await id("ms1-goto").click()
     await until(top, 40, "a message is gone to by its id")
     await until(where, "middle", "between the ends")
+    await until(inTurn, "none", "above the turn, the reader is in none")
+    expect((await attribute("ms1-q1", "data-current")) === null, "and the turn says so")
     await id("ms1-older").click()
     await until(top, 100, "what is loaded above leaves the reader where they were")
     expect(
@@ -3892,6 +3964,10 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("ms1-turn").click()
     await until(() => attribute("ms1-first", "data-direction"), "top", "and switched back")
     expect((await attribute("ms1-first", "inert")) === null, "goes to the first again")
+    // A jump the caller shapes: a message put at the bottom of the view, at once.
+    await id("ms1-show").click()
+    await until(top, 60, "a message is put at the end of the view")
+    expect((await at("ms1-m5")) === 80, `its bottom at the bottom (${await at("ms1-m5")})`)
 
     // A saved conversation opens at its last turn, with what came before it peeking above.
     const opened = () => id("ms2-view").evaluate((element) => Math.round(element.scrollTop))

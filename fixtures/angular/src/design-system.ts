@@ -1,4 +1,16 @@
-import { Component, Directive, booleanAttribute, computed, input, signal } from "@angular/core"
+import {
+  Component,
+  Directive,
+  ElementRef,
+  Injectable,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  signal,
+} from "@angular/core"
+import type { OnDestroy } from "@angular/core"
 import {
   KpDialog,
   KpDialogBackdrop,
@@ -146,6 +158,57 @@ export class KuiPin {
       length: this.length,
       mode: computed(() => (this.digits() ? "numeric" : undefined)),
       value: this.code,
+    })
+  }
+}
+
+/**
+ * The parts' elements the page holds by its own handles, each by the test id of the element it
+ * was given, and let go of when the part leaves.
+ */
+@Injectable({ providedIn: "root" })
+export class Reached {
+  readonly held = signal<Record<string, string>>({})
+  readonly holding = computed(() => {
+    const held = this.held()
+    return Object.keys(held)
+      .sort()
+      .map((name) => `${name}=${held[name]}`)
+      .join(" ")
+  })
+}
+
+/**
+ * A handle of the page's own on an element (Angular's form of an attachment or a ref): a
+ * directive beside a part's on the same element, holding it under each name it is given
+ * (`'root again'`) while the element is there. Once drawn in a browser, as the other pages'
+ * handles are: a server hands no element over.
+ */
+@Directive({ selector: "[kuiReach]" })
+export class KuiReach implements OnDestroy {
+  readonly kuiReach = input.required<string>()
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  private readonly reached = inject(Reached)
+  private held = false
+
+  constructor() {
+    afterNextRender(() => {
+      this.held = true
+      const testid = this.element.getAttribute("data-testid") ?? this.element.localName
+      this.reached.held.update((now) => {
+        const next = { ...now }
+        for (const name of this.kuiReach().split(" ")) next[name] = testid
+        return next
+      })
+    })
+  }
+
+  ngOnDestroy(): void {
+    if (!this.held) return
+    this.reached.held.update((now) => {
+      const next = { ...now }
+      for (const name of this.kuiReach().split(" ")) delete next[name]
+      return next
     })
   }
 }

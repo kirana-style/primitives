@@ -2,6 +2,7 @@ import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
+import { details as told } from "../../packages/core/src/part.ts"
 import { createMessageScroller } from "../../packages/core/src/message-scroller.ts"
 import type {
   MessageScrollerActions,
@@ -440,5 +441,194 @@ describe("a button each way", () => {
     expect(button.hasAttribute("inert")).toBe(false)
     await userEvent.click(button)
     await expect.poll(top).toBe(0)
+  })
+})
+
+describe("where the reader is, by item", () => {
+  const marked = (content: HTMLElement, attribute: string) =>
+    [...content.children]
+      .filter((each) => each.hasAttribute(attribute))
+      .map((each) => each.textContent)
+
+  it("marks the items in view below the line a turn rests at, and the turn the reader is in", async () => {
+    const current: [string | null, string][] = []
+    const inView: string[][] = []
+    const { view, content, made, settle } = turns(
+      {
+        initial: "top",
+        peek: 20,
+        onCurrentItemChange: (value, details) => void current.push([value, details.reason]),
+        onItemsInViewChange: (values) => void inView.push([...values]),
+      },
+      10,
+      [2, 6]
+    )
+    await settle()
+    // The line is 20px down: the first item is above it, the sixth below the view.
+    expect(marked(content, "data-in-view")).toEqual(["m2", "m3", "m4", "m5"])
+    expect(made.state.peek()).toEqual({ currentItem: null, itemsInView: ["m2", "m3", "m4", "m5"] })
+    expect(marked(content, "data-current")).toEqual([])
+    view.scrollTo({ top: 60 })
+    await settle()
+    // The third item's top has passed the line; the seventh's is still below it.
+    expect(marked(content, "data-in-view")).toEqual(["m5", "m6", "m7", "m8"])
+    expect(marked(content, "data-current")).toEqual(["m3"])
+    expect(made.state.peek().currentItem).toBe("m3")
+    expect(current).toEqual([["m3", "scroll"]])
+    expect(inView.at(-1)).toEqual(["m5", "m6", "m7", "m8"])
+    // The seventh's top at the line: it is the turn now.
+    view.scrollTo({ top: 100 })
+    await settle()
+    expect(marked(content, "data-current")).toEqual(["m7"])
+    expect(current.at(-1)).toEqual(["m7", "scroll"])
+  })
+
+  it("reads the same items in view wherever on the page it is drawn", async () => {
+    // An item that ends at the line, or begins at the view's end, is out of view. Their edges
+    // are the same number only until the page puts the view at a fraction of a pixel, where
+    // the two are rounded apart: one page then counted an item more than another.
+    const { view, content, made, settle } = turns({ initial: "top", peek: 20 }, 10)
+    const page = document.documentElement
+    onTestFinished(() => void page.style.removeProperty("padding-top"))
+    for (const shift of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) {
+      page.style.paddingTop = `${4000 + shift}px`
+      view.scrollTo({ top: 0 })
+      await settle()
+      view.scrollTo({ top: 60 })
+      await settle()
+      expect(marked(content, "data-in-view"), `at ${shift}px`).toEqual(["m5", "m6", "m7", "m8"])
+      expect(made.state.peek().itemsInView, `at ${shift}px`).toEqual(["m5", "m6", "m7", "m8"])
+    }
+  })
+
+  it("keeps the margin in the line, and reads a value given after the item was drawn", async () => {
+    const { content, made, settle } = turns({ initial: "top", peek: 0, scrollMargin: 30 })
+    await settle()
+    expect(made.state.peek().itemsInView).toEqual(["m2", "m3", "m4", "m5"])
+    const late = content.children[2] as HTMLElement
+    const value = signal<string | undefined>(undefined)
+    onTestFinished(
+      bind(
+        late,
+        made.item(() => ({ value: value.get(), anchor: true }))
+      )
+    )
+    await settle()
+    value.set("saved")
+    await settle()
+    expect(made.state.peek().itemsInView).toContain("saved")
+  })
+
+  it("says the turn brought to the top is the one the reader is in", async () => {
+    const { row, made, settle } = turns({ peek: 20 })
+    const asked = row(true)
+    await settle()
+    expect(asked.hasAttribute("data-current")).toBe(true)
+    expect(made.state.peek().currentItem).toBe(asked.textContent)
+  })
+
+  it("reads only the items near the view, however many there are", async () => {
+    const { view, made, settle } = turns({ initial: "top", peek: 0 }, 2000, [0, 1000])
+    await settle()
+    let reads = 0
+    const read = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      reads++
+      return read.call(this)
+    }
+    onTestFinished(() => void (Element.prototype.getBoundingClientRect = read))
+    view.scrollTo({ top: 20_010 })
+    await settle()
+    expect(made.state.peek().currentItem).toBe("m1001")
+    expect(reads).toBeLessThan(150)
+  })
+})
+
+describe("a jump the caller shapes", () => {
+  function asking(view: HTMLElement) {
+    const asked: (ScrollToOptions | undefined)[] = []
+    const scrollTo = view.scrollTo.bind(view) as (options?: ScrollToOptions) => void
+    view.scrollTo = ((options?: ScrollToOptions) => {
+      asked.push(options)
+      scrollTo(options)
+    }) as typeof view.scrollTo
+    return asked
+  }
+
+  it("puts an item at the start, the middle, the end or the nearest edge, with a margin of its own", async () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const { top, settle } = turns({ initial: "top", scrollMargin: 10, actionsRef })
+    await settle()
+    const go = actionsRef.current!
+    go.scrollToItem("m5", { block: "end" })
+    await expect.poll(top).toBe(10)
+    go.scrollToItem("m6", { block: "center" })
+    await expect.poll(top).toBe(60)
+    go.scrollToItem("m4", { scrollMargin: 0 })
+    await expect.poll(top).toBe(60)
+    // In view already, the nearest edge is where it is.
+    go.scrollToItem("m5", { block: "nearest" })
+    await settle()
+    expect(top()).toBe(60)
+    go.scrollToItem("m2", { block: "nearest" })
+    await expect.poll(top).toBe(10)
+    go.scrollToItem("m9", { block: "nearest" })
+    await expect.poll(top).toBe(90)
+  })
+
+  it("goes as the caller says, or as the design does", async () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const { root, view, made, settle } = turns({ initial: "top", actionsRef })
+    await settle()
+    const asked = asking(view)
+    actionsRef.current!.scrollToItem("m3", { behavior: "instant" })
+    actionsRef.current!.scrollToBottom({ behavior: "smooth" })
+    actionsRef.current!.scrollToTop()
+    expect(asked.map((each) => each?.behavior)).toEqual(["instant", "smooth", "auto"])
+    const button = document.createElement("button")
+    root.append(button)
+    onTestFinished(
+      bind(
+        button,
+        made.buttonPart(() => ({ behavior: "instant" }))
+      )
+    )
+    button.click()
+    expect(asked.at(-1)?.behavior).toBe("instant")
+  })
+
+  it("keeps a jump asked for before anything is drawn, and makes it once the items are", async () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const { row, top, settle } = turns({ actionsRef }, 0)
+    await settle()
+    expect(actionsRef.current!.scrollToItem("m3", { scrollMargin: 0 })).toBe(true)
+    for (let n = 0; n < 10; n++) row()
+    await expect.poll(top).toBe(40)
+    await settle()
+    expect(top()).toBe(40)
+  })
+
+  it("drops a kept jump for another, and one no item drawn answers", async () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const { row, top, settle } = turns({ actionsRef, initial: "top" }, 0)
+    await settle()
+    actionsRef.current!.scrollToItem("m3")
+    actionsRef.current!.scrollToBottom()
+    for (let n = 0; n < 10; n++) row()
+    // At the newest, following, not at the third.
+    await expect.poll(top).toBe(100)
+    // With items drawn, a value none has is refused.
+    expect(actionsRef.current!.scrollToItem("m40")).toBe(false)
+  })
+
+  it("still reads details alone in the controller's second place", async () => {
+    const heard: string[] = []
+    const { made, settle } = turns({
+      initial: "top",
+      onAtTopChange: (_at, details) => void heard.push(details.reason),
+    })
+    await settle()
+    made.scrollToItem("m5", told("mine"))
+    expect(heard).toEqual(["mine"])
   })
 })

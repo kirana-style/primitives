@@ -287,22 +287,19 @@ element("kui-carousel", "cr1").addEventListener("index-change", (event) => {
   find("cr1-output").textContent = String((event as CustomEvent<{ index: number }>).detail.index)
 })
 // The turning carousel: played and paused by a button outside it, and what it says of
-// itself read from its controller's state once it has been played.
+// itself read from its controller's state.
 const turning = document.querySelector<HTMLElementTagNameMap["kui-carousel"]>(
   'kui-carousel[kui-id="cr2"]'
 )!
-let told = false
 const turned = () => {
   const state = turning.controller?.state.peek()
   if (!state) return
   find("cr2-play").textContent = state.playing ? "Pause" : "Play"
   const last = state.atEnd ? ", the last" : ""
-  find("cr2-state").textContent = told
-    ? `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
-    : ""
+  find("cr2-state").textContent =
+    `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
 }
 find("cr2-play").addEventListener("click", () => {
-  told = true
   turning.playing = !turning.playing
   turned()
 })
@@ -367,6 +364,14 @@ const chat = element<{ actionsRef?: { current: MessageScrollerActions | null } }
 const chatActions: { current: MessageScrollerActions | null } = { current: null }
 chat.actionsRef = chatActions
 find("ms1-goto").addEventListener("click", () => chatActions.current?.scrollToItem("m3"))
+find("ms1-show").addEventListener("click", () =>
+  chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })
+)
+// The turn the reader is in, as a control beside the conversation reads it.
+chat.addEventListener("current-item-change", (event) => {
+  find("ms1-current").textContent =
+    (event as CustomEvent<{ value: string | null }>).detail.value ?? "none"
+})
 // Where it is, as a control beside it reads it: told by its two events.
 const ends = { atTop: false, atBottom: true }
 const where = (event: Event) => {

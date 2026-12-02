@@ -588,7 +588,12 @@ note. Three places hold them:
   as no place (no `data-current`, a step's trigger with no id), and the page then marks it. A
   page a server draws gives `index`. The core never counts the order parts were made in, which
   React's StrictMode doubles and a list that changes reorders (`tests/core/carousel.test.ts`,
-  `tests/core/steps.test.ts`, "count an item with no index").
+  `tests/core/steps.test.ts`, "count an item with no index"). A count is the same: a carousel
+  drawn by a server said "1 of 0", and its Previous was disabled at a slide past the first
+  until the view was measured. The root takes `count`, said until the slides are counted, and
+  until the view is measured its ends are told by `index` and `count`, so the page draws what
+  the server sent (`tests/core/carousel.test.ts`, "says the count it is given until its slides
+  are counted", and the carousel's case in each adapter's `server.test`).
 - **Svelte warns on a void element given a content block**, children or not:
   `<svelte:element this="input">{@render children?.()}</svelte:element>` warned on every
   render of every hidden input. `Part.svelte` draws a void tag without one. Held by
@@ -609,6 +614,20 @@ note. Three places hold them:
   boxed (Solid takes a function given to a signal as a computation) and allowed to be written
   wherever the core changes. A context with no provider throws, so the adapter's contexts start
   at `null`.
+- **Solid hands a prop to the core in a computation, never in an effect.** `toSignal` and
+  `follow` wrote the core from a render effect, which Solid runs after it has computed the
+  flush: a part whose caller also read the changed signal (a placeholder that says the tags are
+  full, a tab's title) was computed with the new prop and the core's old state, then again once
+  the core answered, and the caller's own effect on that signal ran in between and found the
+  page half drawn (a tab's `aria-selected`, an accordion trigger's `aria-expanded`, a dialog
+  trigger's `data-popup-open` still the old ones). Solid's development build reports it as
+  `EFFECT_RELAY_TEAR`. The write is a memo made before the parts that read the core, so it runs
+  first in the flush and the parts are computed once. The core's work with the value runs
+  outside the memo's scope (`runWithOwner(null, …)`): it may tell the caller at once (an
+  avatar's loading status as its `src` changes), and Solid refuses a write the caller's handler
+  makes inside a computation. Held by `packages/solid/test/frame.test.tsx`, which plays a
+  controlled Tags Input, Tabs, Accordion, Dialog and Carousel, and an avatar whose `src`
+  changes, in Solid's development build with its attribution on.
 - **A list an adapter draws keeps an entry by what it is, not by the object.** Solid 1 drew a
   caller's held month in the same turn, so a calendar's weeks kept by reference were already
   the new month's when focus moved; Solid 2 draws it a microtask later, and the day focus had
@@ -791,6 +810,19 @@ note. Three places hold them:
   or through `child`'s `props` to the caller's own, and a wrapper that spreads its props
   passes its caller's attachments on. Held by the Svelte page's `k3` and `k4` (the count goes
   up only when both elements were reached) and the type test in `fixtures/svelte/src/Types.svelte`.
+- **A handle written on a part is the caller's, whole.** Svelte's parts merge their caller's
+  props with the core's `mergeProps`, which walks attributes by name, so the symbol each
+  `{@attach}` is keyed by was left out: an attachment on a part never ran, though it ran on
+  `Primitive`, the only place a test wrote one. The Svelte part now carries its caller's
+  attachments to its element, or through `child`'s `props` to the caller's own; the core
+  keeps its merge, since a symbol key means something only to Svelte. React's parts handed a
+  caller's ref the element and later `null`, so a ref that returns its cleanup, as React 19
+  takes one, was never cleaned up and was handed a `null` it did not expect: the cleanup is
+  now kept and called when the element leaves (`packages/react/src/refs.test.tsx`). Held on
+  every framework by the fixtures' `handles` section and scenario: a handle on a part that
+  draws its element, on one drawn as the caller's element, two on one element, on a panel
+  and a popup drawn only while open, the popup in a portal, and through a wrapper that
+  spreads its props on the part, each let go of when its part leaves.
 - **Angular: a required input cannot be given by a host.** Angular makes a host expose a
   host directive's required input, and every caller of the host then binds it, so a design
   system could not work a command item's `value` out of its own inputs: it drew the primitive
@@ -886,6 +918,12 @@ note. Three places hold them:
   that is in its content when it begins as old, and only what is added later can be a turn
   to bring to the top. Held by `tests/core/message-scroller.test.ts` ("begins at the last
   anchored turn") and the `sheets` scenario's saved conversation on six adapters.
+- **Two edges that meet are equal only on a whole pixel.** A message's top and its view's
+  bottom are the same number until the page puts the view at a fraction of a pixel, where
+  Firefox rounds the two apart: the message scroller counted one item more in view on one
+  adapter's page than on another's. An edge is compared with half a pixel to spare. Held by
+  `tests/core/message-scroller.test.ts` ("reads the same items in view wherever on the page
+  it is drawn").
 
 ## Tests and tooling
 
@@ -961,10 +999,23 @@ note. Three places hold them:
 - **A part that is told its place says it on a server.** A slide that found its place from
   the page had none on a server, so the current one was marked only after hydration. A
   carousel's slide takes its `index`, like a code's cell.
-- **A scroll is the browser's.** The carousel scrolls a real box (`scrollBy`, with the
+- **A scroll is the browser's.** The carousel scrolls a real box (`scrollTo`, with the
   design's `scroll-behavior` and `scroll-snap`) and reads where it came to rest; nothing is
   transformed. Where a scroll ends is read after it has been still a moment, and a test
   waits for that, never for a fixed time.
+- **A carousel goes where the snap rests, and reads the same place back.** It put the slide it
+  went to at the start of the view and named the slide whose start was nearest the view's, so
+  with slides snapped `center` or `end` the browser rested the view elsewhere, the carousel
+  read that as the slide before, and scrolled back: Next did nothing. Both now read each
+  slide's computed `scroll-snap-align`, `scroll-margin` and the view's `scroll-padding`, held
+  within the run, and where several slides rest at one end of the run the one the view is at
+  stays (`tests/core/carousel.test.ts`, "a carousel whose slides snap at the centre or the
+  end").
+- **A step is a place, never a distance.** The move that sets the index and the index's own
+  effect both scroll, and where the carousel begins is read a task later: with
+  `scroll-behavior: smooth`, Firefox added a second `scrollBy` to what was left of the first,
+  and went two slides on. `scrollTo` a place is the same however often it is asked
+  (`tests/core/carousel.test.ts`, "steps when a step glides, as the design's own page does").
 - **A box that snaps snaps every scroll a script makes.** A drag that set `scrollLeft` at each
   move was put back on the slide it started from each time, and turning the snapping back on
   while the view lay between two slides sent it to the slide it last rested on, not the

@@ -1,8 +1,4 @@
-import { readFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
-
 import { defineConfig } from "vite-plus"
-import type { Plugin } from "vite-plus"
 import { playwright } from "vite-plus/test/browser-playwright"
 
 // The engines `vp run browser` runs in. CI adds WebKit (`BROWSERS=chromium,firefox,webkit`),
@@ -13,49 +9,7 @@ const BROWSERS = (process.env.BROWSERS ?? "chromium,firefox").split(",") as (
   | "webkit"
 )[]
 
-// Headless Chromium can stop drawing frames, and an animation then never ends: without the GPU
-// it keeps its clock. Made for each project, which names its instances on the objects.
-const instances = () =>
-  BROWSERS.map((browser) =>
-    browser === "chromium"
-      ? {
-          browser,
-          provider: playwright({
-            launchOptions: { args: ["--disable-gpu", "--disable-software-rasterizer"] },
-          }),
-        }
-      : { browser }
-  )
-
 const FIXTURES = ["react", "vue", "svelte", "solid", "angular", "web"]
-
-/**
- * `@kirana-ui/solid` for the Solid project's tests: every export as it is, but each part given
- * its props through a signal (`packages/solid/test/reactive-props.ts`).
- */
-function reactiveSolid(): Plugin {
-  const id = "\0reactive-solid"
-  const index = fileURLToPath(new URL("packages/solid/src/index.ts", import.meta.url))
-  const wrap = fileURLToPath(new URL("packages/solid/test/reactive-props.ts", import.meta.url))
-  return {
-    name: "reactive-solid",
-    enforce: "pre",
-    resolveId: (source) => (source === "@kirana-ui/solid" ? id : null),
-    load(loaded) {
-      if (loaded !== id) return null
-      const names = [...readFileSync(index, "utf8").matchAll(/^export \{([^}]+)\} from/gm)]
-        .flatMap((match) => match[1]!.split(","))
-        .map((name) => name.trim())
-        .filter((name) => /^[A-Z]/.test(name))
-      return [
-        `import * as solid from ${JSON.stringify(index)}`,
-        `import { reactive } from ${JSON.stringify(wrap)}`,
-        `export * from ${JSON.stringify(index)}`,
-        ...names.map((name) => `export const ${name} = reactive(solid.${name}, "${name}")`),
-      ].join("\n")
-    },
-  }
-}
 
 /**
  * The workspace's sources, named rather than traced: tracing a task's file access can miss reads
@@ -110,33 +64,25 @@ export default defineConfig({
             headless: true,
             screenshotFailures: false,
             provider: playwright(),
-            instances: instances(),
+            // Headless Chromium can stop drawing frames, and an animation then never ends:
+            // without the GPU it keeps its clock.
+            instances: BROWSERS.map((browser) =>
+              browser === "chromium"
+                ? {
+                    browser,
+                    provider: playwright({
+                      launchOptions: { args: ["--disable-gpu", "--disable-software-rasterizer"] },
+                    }),
+                  }
+                : { browser }
+            ),
           },
         },
       },
-      // The Solid adapter in Solid's development build, which warns where a part reads its
-      // props wrongly: the fixture's pages, every part given its props through a signal.
-      {
-        extends: "./fixtures/solid/vite.config.ts",
-        plugins: [reactiveSolid()],
-        // One copy of Solid, the adapter's and the page's alike.
-        resolve: { dedupe: ["solid-js", "@solidjs/web", "@solidjs/signals"] },
-        // Nothing is bundled ahead: every dependency of the page is an ES module already, and
-        // one found while a test runs (none resolves from this folder, so none can be named
-        // here) reloads the page under the test, which then sees two copies of Solid.
-        optimizeDeps: { noDiscovery: true, include: [] },
-        test: {
-          name: "solid",
-          include: ["packages/solid/test/**/*.test.tsx"],
-          browser: {
-            enabled: true,
-            headless: true,
-            screenshotFailures: false,
-            provider: playwright(),
-            instances: instances(),
-          },
-        },
-      },
+      // The Solid adapter in a browser, with Solid's development build and its diagnostics:
+      // what only Solid's scheduler shows, and where a part reads its props wrongly
+      // (`packages/solid/vite.config.ts`).
+      "packages/solid/vite.config.ts",
     ],
   },
   // The workspace's tasks: `vp run <name>`. A cached task replays its output and restores its
@@ -154,14 +100,14 @@ export default defineConfig({
         command: "vp test run --project unit",
         cache: { input: SOURCES, output: [] },
       },
-      // The core's services on their own, with no framework, in Chromium and Firefox; and the
-      // Solid adapter's development warnings, in the same engines.
+      // The core's services on their own, with no framework, and the Solid adapter's browser
+      // tests, in Chromium and Firefox.
       browser: {
         command: "vp test run --project browser --project solid",
         // A task is given only the environment it names: without this, `BROWSERS` never
         // reached the configuration, and every run was Chromium and Firefox whatever was asked.
         cache: {
-          input: sourcesIn("packages/core", "tests/core", "packages/solid", "fixtures/solid"),
+          input: sourcesIn("packages/core", "packages/solid", "tests/core", "fixtures/solid"),
           output: [],
           env: ["BROWSERS"],
         },

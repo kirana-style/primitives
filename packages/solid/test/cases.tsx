@@ -4,6 +4,7 @@ import type { JSX } from "@solidjs/web"
 
 import { Button } from "../src/button.tsx"
 import { Calendar } from "../src/calendar.tsx"
+import { Carousel } from "../src/carousel.tsx"
 import { Checkbox } from "../src/checkbox.tsx"
 import { Collapsible } from "../src/collapsible.tsx"
 import { DateField } from "../src/date-field.tsx"
@@ -288,3 +289,25 @@ export const disabled: Record<string, (value: Flag) => JSX.Element> = {
   input: (value) => <Input data-kind="part" disabled={value} />,
   fieldset: (value) => <Fieldset.Root data-kind="part" disabled={value} />,
 }
+
+/** A gallery whose counter is drawn from the root's state, given its count or not. */
+export const carousel = (given: { count?: number; defaultIndex?: number }) => (
+  <Carousel.Root
+    id="g"
+    {...given}
+    render={(props, state) => (
+      <div {...props()}>
+        {props().children}
+        <output>{`${state().index + 1} of ${state().count}`}</output>
+      </div>
+    )}
+  >
+    <Carousel.Viewport>
+      <Carousel.Item index={0}>One</Carousel.Item>
+      <Carousel.Item index={1}>Two</Carousel.Item>
+      <Carousel.Item index={2}>Three</Carousel.Item>
+    </Carousel.Viewport>
+    <Carousel.Previous>Previous</Carousel.Previous>
+    <Carousel.Next>Next</Carousel.Next>
+  </Carousel.Root>
+)

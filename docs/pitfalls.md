@@ -614,6 +614,20 @@ note. Three places hold them:
   boxed (Solid takes a function given to a signal as a computation) and allowed to be written
   wherever the core changes. A context with no provider throws, so the adapter's contexts start
   at `null`.
+- **Solid hands a prop to the core in a computation, never in an effect.** `toSignal` and
+  `follow` wrote the core from a render effect, which Solid runs after it has computed the
+  flush: a part whose caller also read the changed signal (a placeholder that says the tags are
+  full, a tab's title) was computed with the new prop and the core's old state, then again once
+  the core answered, and the caller's own effect on that signal ran in between and found the
+  page half drawn (a tab's `aria-selected`, an accordion trigger's `aria-expanded`, a dialog
+  trigger's `data-popup-open` still the old ones). Solid's development build reports it as
+  `EFFECT_RELAY_TEAR`. The write is a memo made before the parts that read the core, so it runs
+  first in the flush and the parts are computed once. The core's work with the value runs
+  outside the memo's scope (`runWithOwner(null, …)`): it may tell the caller at once (an
+  avatar's loading status as its `src` changes), and Solid refuses a write the caller's handler
+  makes inside a computation. Held by `packages/solid/test/frame.test.tsx`, which plays a
+  controlled Tags Input, Tabs, Accordion, Dialog and Carousel, and an avatar whose `src`
+  changes, in Solid's development build with its attribution on.
 - **A list an adapter draws keeps an entry by what it is, not by the object.** Solid 1 drew a
   caller's held month in the same turn, so a calendar's weeks kept by reference were already
   the new month's when focus moved; Solid 2 draws it a microtask later, and the day focus had

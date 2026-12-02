@@ -169,6 +169,7 @@
       },
       "devDependencies": {
         "@solidjs/compiler": "catalog:",
+        "@solidjs/vite-plugin": "catalog:",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
         "typescript": "~6.0.3",

@@ -282,7 +282,6 @@ export function App() {
   const splitActions: { current: ResizableActions | null } = { current: null }
   const [slide, setSlide] = createSignal("0")
   const [turning, setTurning] = createSignal(false)
-  const [told, setTold] = createSignal(false)
   const turnings: { current: CarouselActions | null } = { current: null }
   const [toastAction, setToastAction] = createSignal("")
   const [drawn, setDrawn] = createSignal("closed")
@@ -328,6 +327,8 @@ export function App() {
   const [firstWay, setFirstWay] = createSignal<"top" | "bottom">("top")
   const [ends, setEnds] = createSignal({ atTop: false, atBottom: true })
   const chatActions: { current: MessageScrollerActions | null } = { current: null }
+  // The turn the reader is in, as a control beside the conversation reads it.
+  const [turn, setTurn] = createSignal("none")
   const [first, setFirst] = createSignal(0)
   const [ran, setRan] = createSignal("none")
   const [tags, setTags] = createSignal<string[]>(["New"])
@@ -1904,14 +1905,7 @@ export function App() {
           <Carousel.Indicator index={2} aria-label="Slide 3" data-testid="cr1-dot-2" />
         </Carousel.Root>
         <output data-testid="cr1-output">{slide()}</output>
-        <button
-          type="button"
-          data-testid="cr2-play"
-          onClick={() => {
-            setTold(true)
-            setTurning(!turning())
-          }}
-        >
+        <button type="button" data-testid="cr2-play" onClick={() => setTurning(!turning())}>
           {turning() ? "Pause" : "Play"}
         </button>
         <button type="button" data-testid="cr2-first" onClick={() => turnings.current?.goTo(0)}>
@@ -1922,6 +1916,7 @@ export function App() {
           aria-label="Turning"
           class="carousel"
           data-testid="cr2"
+          count={3}
           autoplay={300}
           playing={turning()}
           onPlayingChange={(next: boolean) => setTurning(next)}
@@ -1930,9 +1925,7 @@ export function App() {
             <div {...props()}>
               {props().children}
               <output data-testid="cr2-state">
-                {told()
-                  ? `${state().index + 1} of ${state().count}${state().atEnd ? ", the last" : ""}${state().playing ? ", playing" : ""}`
-                  : ""}
+                {`${state().index + 1} of ${state().count}${state().atEnd ? ", the last" : ""}${state().playing ? ", playing" : ""}`}
               </output>
             </div>
           )}
@@ -2077,6 +2070,7 @@ export function App() {
           actionsRef={chatActions}
           onAtTopChange={(atTop) => setEnds((was) => ({ ...was, atTop }))}
           onAtBottomChange={(atBottom) => setEnds((was) => ({ ...was, atBottom }))}
+          onCurrentItemChange={(value) => setTurn(value ?? "none")}
         >
           <MessageScroller.Viewport class="chat-view" data-testid="ms1-view">
             <MessageScroller.Content class="chat-lines" data-testid="ms1-content">
@@ -2098,7 +2092,9 @@ export function App() {
             <MessageScroller.Button direction={firstWay()} data-testid="ms1-first">
               First
             </MessageScroller.Button>
-            <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+            <MessageScroller.Button behavior="instant" data-testid="ms1-button">
+              Newest
+            </MessageScroller.Button>
             <button
               type="button"
               data-testid="ms1-goto"
@@ -2106,7 +2102,17 @@ export function App() {
             >
               Go to message 3
             </button>
+            <button
+              type="button"
+              data-testid="ms1-show"
+              onClick={() =>
+                chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })
+              }
+            >
+              Show message 5
+            </button>
             <output data-testid="ms1-where">{whereOf(ends())}</output>
+            <output data-testid="ms1-current">{turn()}</output>
           </div>
         </MessageScroller.Root>
         <div class="chat-bar">

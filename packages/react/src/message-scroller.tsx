@@ -1,15 +1,18 @@
 import type { StateOf } from "@kirana-ui/core"
+import { stateOf } from "@kirana-ui/core"
 import { createMessageScroller } from "@kirana-ui/core/message-scroller"
 import type {
   MessageScroller as Controller,
+  MessageScrollerBehavior,
   MessageScrollerDirection,
   MessageScrollerProps,
+  MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { createContext, useContext, useMemo } from "react"
 import type { ReactElement } from "react"
 
-import { parts, useController, useOptions, usePart } from "./runtime.tsx"
+import { parts, useController, useOptions, usePart, useSignal } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["messageScroller"]
@@ -23,9 +26,14 @@ function useScroller(part: string): Controller {
   return controller
 }
 
+/**
+ * The root's props. A `render` function is given its state with where the reader is beside its
+ * attributes: `currentItem` and `itemsInView` (`MessageScrollerState`), so an outline or a
+ * status beside the conversation draws from them.
+ */
 export type RootProps = PartComponentProps<
   "div",
-  StateOf<Parts["root"]>,
+  StateOf<Parts["root"]> & MessageScrollerState,
   Omit<MessageScrollerProps, "id"> & { id?: string }
 >
 
@@ -38,6 +46,8 @@ function Root({
   keepPlace,
   onAtBottomChange,
   onAtTopChange,
+  onCurrentItemChange,
+  onItemsInViewChange,
   actionsRef,
   id,
   ...rest
@@ -51,11 +61,20 @@ function Root({
     keepPlace,
     onAtBottomChange,
     onAtTopChange,
+    onCurrentItemChange,
+    onItemsInViewChange,
     actionsRef,
     id,
   })
+  const own = useSignal(controller.root.props)
+  const state = useSignal(controller.state)
   return (
-    <Context.Provider value={controller}>{usePart(controller.root, "div", rest)}</Context.Provider>
+    <Context.Provider value={controller}>
+      {usePart(controller.root, "div", rest, {
+        ...(stateOf(own) as StateOf<Parts["root"]>),
+        ...state,
+      })}
+    </Context.Provider>
   )
 }
 
@@ -93,12 +112,17 @@ export type ButtonProps = PartComponentProps<
   {
     /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
     direction?: MessageScrollerDirection
+    /**
+     * How it gets there: as the design's `scroll-behavior` says (`auto`, the default), at once
+     * (`instant`) or gliding (`smooth`).
+     */
+    behavior?: MessageScrollerBehavior
   }
 >
 
-function Button({ direction, ...props }: ButtonProps): ReactElement {
+function Button({ direction, behavior, ...props }: ButtonProps): ReactElement {
   const controller = useScroller("Button")
-  const options = useOptions({ direction })
+  const options = useOptions({ direction, behavior })
   const part = useMemo(() => controller.buttonPart(() => options.get()), [controller, options])
   return usePart(part, "button", props)
 }

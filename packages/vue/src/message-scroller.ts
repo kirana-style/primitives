@@ -3,14 +3,16 @@ import { createMessageScroller } from "@kirana-ui/core/message-scroller"
 import type {
   MessageScroller as Controller,
   MessageScrollerActions,
+  MessageScrollerBehavior,
   MessageScrollerDirection,
   MessageScrollerInitial,
   MessageScrollerProps,
+  MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
 import { defineComponent, h, useId } from "vue"
 import type { PropType } from "vue"
 
-import { context, controller, optional, partComponent, toSignal } from "./runtime.ts"
+import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
 import type { PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
 
 type State = StatesOf<"messageScroller">
@@ -19,7 +21,10 @@ const scope = context<Controller>("MessageScroller")
 
 const RootElement = partComponent("MessageScrollerRootElement", "div", () => scope.use().root)
 
-export type RootProps = Omit<MessageScrollerProps, "id" | "onAtBottomChange" | "onAtTopChange"> & {
+export type RootProps = Omit<
+  MessageScrollerProps,
+  "id" | "onAtBottomChange" | "onAtTopChange" | "onCurrentItemChange" | "onItemsInViewChange"
+> & {
   id?: string | undefined
 } & PartComponentProps
 
@@ -28,11 +33,18 @@ export type RootEmits = {
   atBottomChange: (atBottom: boolean, details: ChangeDetails) => void
   /** It came to the first message, or left it. */
   atTopChange: (atTop: boolean, details: ChangeDetails) => void
+  /** The reader came into another turn: its `value`, or `null` above the first. */
+  currentItemChange: (value: string | null, details: ChangeDetails) => void
+  /** The items in view changed: their `value`s, top to bottom. */
+  itemsInViewChange: (values: readonly string[], details: ChangeDetails) => void
 }
 
 /**
  * `@at-bottom-change="(atBottom, details) => …"` when it comes to the end or leaves it, and
- * `@at-top-change` the same for the first message.
+ * `@at-top-change` the same for the first message; `@current-item-change` when the reader comes
+ * into another turn, `@items-in-view-change` when the items in view change. Its default slot is
+ * given its state with where the reader is beside its attributes (`v-slot="{ state }"`:
+ * `state.currentItem`, `state.itemsInView`).
  */
 const Root = defineComponent({
   name: "MessageScrollerRoot",
@@ -50,10 +62,10 @@ const Root = defineComponent({
     },
     id: String,
   },
-  emits: ["atBottomChange", "atTopChange"],
+  emits: ["atBottomChange", "atTopChange", "currentItemChange", "itemsInViewChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
-    scope.provide(
+    const made = scope.provide(
       controller(createMessageScroller, () => ({
         id: props.id ?? generated,
         initial: props.initial,
@@ -67,11 +79,20 @@ const Root = defineComponent({
           emit("atBottomChange", atBottom, details),
         onAtTopChange: (atTop: boolean, details: ChangeDetails) =>
           emit("atTopChange", atTop, details),
+        onCurrentItemChange: (value: string | null, details: ChangeDetails) =>
+          emit("currentItemChange", value, details),
+        onItemsInViewChange: (values: readonly string[], details: ChangeDetails) =>
+          emit("itemsInViewChange", values, details),
       }))
     )
-    return () => h(RootElement, attrs, slots)
+    const state = fromSignal(made.state)
+    return () =>
+      h(RootElement, attrs, {
+        default: (given: { state: Record<string, unknown> }) =>
+          slots.default?.({ state: { ...given.state, ...state.value } }),
+      })
   },
-}) as unknown as PartComponent<"div", State["root"], RootProps, RootEmits>
+}) as unknown as PartComponent<"div", State["root"] & MessageScrollerState, RootProps, RootEmits>
 
 export type ViewportProps = PartComponentProps
 export type ContentProps = PartComponentProps
@@ -111,14 +132,22 @@ const Item = defineComponent({
 export interface ButtonProps extends PartComponentProps {
   /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
   direction?: MessageScrollerDirection | undefined
+  /**
+   * How it gets there: as the design's `scroll-behavior` says (`auto`, the default), at once
+   * (`instant`) or gliding (`smooth`).
+   */
+  behavior?: MessageScrollerBehavior | undefined
 }
 
 const Button = defineComponent({
   name: "MessageScrollerButton",
   inheritAttrs: false,
-  props: { direction: String as PropType<MessageScrollerDirection> },
+  props: {
+    direction: String as PropType<MessageScrollerDirection>,
+    behavior: String as PropType<MessageScrollerBehavior>,
+  },
   setup(props, { attrs, slots }) {
-    const options = toSignal(() => ({ direction: props.direction }))
+    const options = toSignal(() => ({ direction: props.direction, behavior: props.behavior }))
     const part = scope.use().buttonPart(() => options.get())
     const Element = partComponent("MessageScrollerButtonElement", "button", () => part)
     return () => h(Element, attrs, slots)

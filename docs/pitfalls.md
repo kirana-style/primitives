@@ -588,7 +588,12 @@ note. Three places hold them:
   as no place (no `data-current`, a step's trigger with no id), and the page then marks it. A
   page a server draws gives `index`. The core never counts the order parts were made in, which
   React's StrictMode doubles and a list that changes reorders (`tests/core/carousel.test.ts`,
-  `tests/core/steps.test.ts`, "count an item with no index").
+  `tests/core/steps.test.ts`, "count an item with no index"). A count is the same: a carousel
+  drawn by a server said "1 of 0", and its Previous was disabled at a slide past the first
+  until the view was measured. The root takes `count`, said until the slides are counted, and
+  until the view is measured its ends are told by `index` and `count`, so the page draws what
+  the server sent (`tests/core/carousel.test.ts`, "says the count it is given until its slides
+  are counted", and the carousel's case in each adapter's `server.test`).
 - **Svelte warns on a void element given a content block**, children or not:
   `<svelte:element this="input">{@render children?.()}</svelte:element>` warned on every
   render of every hidden input. `Part.svelte` draws a void tag without one. Held by
@@ -886,6 +891,12 @@ note. Three places hold them:
   that is in its content when it begins as old, and only what is added later can be a turn
   to bring to the top. Held by `tests/core/message-scroller.test.ts` ("begins at the last
   anchored turn") and the `sheets` scenario's saved conversation on six adapters.
+- **Two edges that meet are equal only on a whole pixel.** A message's top and its view's
+  bottom are the same number until the page puts the view at a fraction of a pixel, where
+  Firefox rounds the two apart: the message scroller counted one item more in view on one
+  adapter's page than on another's. An edge is compared with half a pixel to spare. Held by
+  `tests/core/message-scroller.test.ts` ("reads the same items in view wherever on the page
+  it is drawn").
 
 ## Tests and tooling
 
@@ -961,10 +972,23 @@ note. Three places hold them:
 - **A part that is told its place says it on a server.** A slide that found its place from
   the page had none on a server, so the current one was marked only after hydration. A
   carousel's slide takes its `index`, like a code's cell.
-- **A scroll is the browser's.** The carousel scrolls a real box (`scrollBy`, with the
+- **A scroll is the browser's.** The carousel scrolls a real box (`scrollTo`, with the
   design's `scroll-behavior` and `scroll-snap`) and reads where it came to rest; nothing is
   transformed. Where a scroll ends is read after it has been still a moment, and a test
   waits for that, never for a fixed time.
+- **A carousel goes where the snap rests, and reads the same place back.** It put the slide it
+  went to at the start of the view and named the slide whose start was nearest the view's, so
+  with slides snapped `center` or `end` the browser rested the view elsewhere, the carousel
+  read that as the slide before, and scrolled back: Next did nothing. Both now read each
+  slide's computed `scroll-snap-align`, `scroll-margin` and the view's `scroll-padding`, held
+  within the run, and where several slides rest at one end of the run the one the view is at
+  stays (`tests/core/carousel.test.ts`, "a carousel whose slides snap at the centre or the
+  end").
+- **A step is a place, never a distance.** The move that sets the index and the index's own
+  effect both scroll, and where the carousel begins is read a task later: with
+  `scroll-behavior: smooth`, Firefox added a second `scrollBy` to what was left of the first,
+  and went two slides on. `scrollTo` a place is the same however often it is asked
+  (`tests/core/carousel.test.ts`, "steps when a step glides, as the design's own page does").
 - **A box that snaps snaps every scroll a script makes.** A drag that set `scrollLeft` at each
   move was put back on the slide it started from each time, and turning the snapping back on
   while the view lay between two slides sent it to the slide it last rested on, not the

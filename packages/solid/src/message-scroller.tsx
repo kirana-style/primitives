@@ -1,16 +1,18 @@
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, PartProps, StateOf } from "@kirana-ui/core"
 import { createMessageScroller } from "@kirana-ui/core/message-scroller"
 import type {
   MessageScroller as Controller,
   MessageScrollerActions,
+  MessageScrollerBehavior,
   MessageScrollerDirection,
   MessageScrollerInitial,
+  MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { createContext, createUniqueId, useContext } from "solid-js"
+import { createContext, createMemo, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
-import { Part, controller, split, toSignal } from "./runtime.tsx"
+import { Part, controller, fromSignal, split, toSignal } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["messageScroller"]
@@ -23,9 +25,16 @@ function useScroller(): Controller {
   return made
 }
 
+type RootState = StateOf<Parts["root"]> & MessageScrollerState
+
+/**
+ * The root's props. A `render` function reads its state with where the reader is beside its
+ * attributes: `currentItem` and `itemsInView` (`MessageScrollerState`), so an outline or a
+ * status beside the conversation draws from them.
+ */
 export type RootProps = PartComponentProps<
   "div",
-  StateOf<Parts["root"]>,
+  RootState,
   {
     initial?: MessageScrollerInitial
     threshold?: number
@@ -35,6 +44,13 @@ export type RootProps = PartComponentProps<
     keepPlace?: boolean
     onAtBottomChange?: (atBottom: boolean, details: ChangeDetails) => void
     onAtTopChange?: (atTop: boolean, details: ChangeDetails) => void
+    /**
+     * Heard when the reader comes into another turn: the `value` of the last anchored item
+     * whose top has reached the line `scrollMargin` and `peek` below the top of the view.
+     */
+    onCurrentItemChange?: (value: string | null, details: ChangeDetails) => void
+    /** Heard when the items in view change: their `value`s, top to bottom. */
+    onItemsInViewChange?: (values: readonly string[], details: ChangeDetails) => void
     /**
      * An object of the caller's whose `current` is set to the scroller's actions while its
      * viewport is in the page, and to `null` after.
@@ -54,8 +70,11 @@ function Root(props: RootProps): JSX.Element {
     "keepPlace",
     "onAtBottomChange",
     "onAtTopChange",
+    "onCurrentItemChange",
+    "onItemsInViewChange",
     "actionsRef",
     "id",
+    "render",
   ])
   const generated = createUniqueId()
   const made = controller(createMessageScroller, () => ({
@@ -71,10 +90,23 @@ function Root(props: RootProps): JSX.Element {
       local.onAtBottomChange?.(atBottom, details),
     onAtTopChange: (atTop: boolean, details: ChangeDetails) =>
       local.onAtTopChange?.(atTop, details),
+    onCurrentItemChange: (value: string | null, details: ChangeDetails) =>
+      local.onCurrentItemChange?.(value, details),
+    onItemsInViewChange: (values: readonly string[], details: ChangeDetails) =>
+      local.onItemsInViewChange?.(values, details),
   }))
+  const state = fromSignal(made.state)
+  // The caller's `render` reads where the reader is beside what its attributes say.
+  const render = createMemo(() => {
+    const given = local.render
+    return given
+      ? (handed: () => PartProps, attributes: () => StateOf<Parts["root"]>) =>
+          given(handed, () => ({ ...attributes(), ...state() }))
+      : undefined
+  })
   return (
     <Context value={made}>
-      <Part of={made.root} tag="div" {...rest} />
+      <Part of={made.root} tag="div" render={render()} {...rest} />
     </Context>
   )
 }
@@ -100,6 +132,11 @@ export type ButtonProps = PartComponentProps<
   {
     /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
     direction?: MessageScrollerDirection
+    /**
+     * How it gets there: as the design's `scroll-behavior` says (`auto`, the default), at once
+     * (`instant`) or gliding (`smooth`).
+     */
+    behavior?: MessageScrollerBehavior
   }
 >
 
@@ -114,8 +151,8 @@ function Item(props: ItemProps): JSX.Element {
 }
 
 function Button(props: ButtonProps): JSX.Element {
-  const [local, rest] = split(props, ["direction"])
-  const options = toSignal(() => ({ direction: local.direction }))
+  const [local, rest] = split(props, ["direction", "behavior"])
+  const options = toSignal(() => ({ direction: local.direction, behavior: local.behavior }))
   const part = useScroller().buttonPart(() => options.get())
   return <Part of={part} tag="button" {...rest} />
 }

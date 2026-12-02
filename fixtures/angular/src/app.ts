@@ -2173,11 +2173,7 @@ const TOUR: PageStep[] = [
           ></button>
         </div>
         <output data-testid="cr1-output">{{ slide() }}</output>
-        <button
-          type="button"
-          data-testid="cr2-play"
-          (click)="told.set(true); turning.set(!turning())"
-        >
+        <button type="button" data-testid="cr2-play" (click)="turning.set(!turning())">
           {{ turning() ? "Pause" : "Play" }}
         </button>
         <button type="button" data-testid="cr2-first" (click)="turnings.current?.goTo(0)">
@@ -2190,6 +2186,7 @@ const TOUR: PageStep[] = [
           aria-label="Turning"
           class="carousel"
           data-testid="cr2"
+          [count]="3"
           [autoplay]="300"
           [(playing)]="turning"
           [actionsRef]="turnings"
@@ -2357,7 +2354,9 @@ const TOUR: PageStep[] = [
             <button kpMessageScrollerButton [direction]="firstWay()" data-testid="ms1-first">
               First
             </button>
-            <button kpMessageScrollerButton data-testid="ms1-button">Newest</button>
+            <button kpMessageScrollerButton [behavior]="'instant'" data-testid="ms1-button">
+              Newest
+            </button>
             <button
               type="button"
               data-testid="ms1-goto"
@@ -2365,7 +2364,17 @@ const TOUR: PageStep[] = [
             >
               Go to message 3
             </button>
+            <button
+              type="button"
+              data-testid="ms1-show"
+              (click)="
+                chatActions.current?.scrollToItem('m5', { block: 'end', behavior: 'instant' })
+              "
+            >
+              Show message 5
+            </button>
             <output data-testid="ms1-where">{{ where(chat.state()) }}</output>
+            <output data-testid="ms1-current">{{ chat.state().currentItem ?? "none" }}</output>
           </div>
         </div>
         <div class="chat-bar">
@@ -4204,11 +4213,9 @@ export class App {
   protected readonly shares = signal("25,75")
   protected readonly slide = signal("0")
   protected readonly turning = signal(false)
-  protected readonly told = signal(false)
   protected readonly turnings: { current: CarouselActions | null } = { current: null }
-  /** What the turning carousel says of itself, once it has been played. */
+  /** What the turning carousel says of itself: on a server too, from the count it is given. */
   protected turned(state: CarouselState): string {
-    if (!this.told()) return ""
     const last = state.atEnd ? ", the last" : ""
     return `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
   }

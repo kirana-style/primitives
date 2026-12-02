@@ -11,6 +11,7 @@ import { describe, expect, it } from "vite-plus/test"
 const PAGE = `
 <script lang="ts">
   import * as Calendar from "./src/calendar/index.ts"
+  import * as Carousel from "./src/carousel/index.ts"
   import * as Checkbox from "./src/checkbox/index.ts"
   import * as Collapsible from "./src/collapsible/index.ts"
   import * as DateField from "./src/date-field/index.ts"
@@ -59,6 +60,22 @@ const PAGE = `
 <NumberField.Root id="nameless" defaultValue={3}>
   {#snippet child({ props, input })}<article {...props}>{@render input()}</article>{/snippet}
 </NumberField.Root>
+{#each [{ id: "first", count: 3 }, { id: "last", count: 3, defaultIndex: 2 }, { id: "uncounted" }] as given (given.id)}
+  <Carousel.Root {...given}>
+    {#snippet child({ props, state })}
+      <div {...props}>
+        <Carousel.Viewport>
+          <Carousel.Item index={0}>One</Carousel.Item>
+          <Carousel.Item index={1}>Two</Carousel.Item>
+          <Carousel.Item index={2}>Three</Carousel.Item>
+        </Carousel.Viewport>
+        <Carousel.Previous data-kind={given.id}>Previous</Carousel.Previous>
+        <Carousel.Next data-kind={given.id}>Next</Carousel.Next>
+        <output data-kind={given.id}>{state.index + 1} of {state.count}</output>
+      </div>
+    {/snippet}
+  </Carousel.Root>
+{/each}
 <Otp.Root id="otp" length={2} defaultValue="7">
   <Otp.Slot index={0}>
     {#snippet child({ props, char })}<em {...props}>{char}</em>{/snippet}
@@ -319,6 +336,19 @@ describe("on the server", () => {
     expect(html).toMatch(/<a[^>]*>Undo<\/a>/)
     // A field's error has no words on a server: its snippet is still given `text` to render.
     expect(html).toMatch(/<em [^>]*class="error"[^>]*>Wrong: <\/em>/)
+  })
+
+  it("draws a carousel's counter and its ends from the count it is given", () => {
+    const button = (kind: string, text: string) =>
+      new RegExp(`<button [^>]*data-kind="${kind}"[^>]*>${text}<`).exec(html)![0]
+    expect(html).toContain('<output data-kind="first">1 of 3</output>')
+    expect(button("first", "Previous")).toContain('disabled=""')
+    expect(button("first", "Next")).not.toContain('disabled=""')
+    expect(html).toContain('<output data-kind="last">3 of 3</output>')
+    expect(button("last", "Previous")).not.toContain('disabled=""')
+    expect(button("last", "Next")).toContain('disabled=""')
+    // Without it, a server cannot count the slides.
+    expect(html).toContain('<output data-kind="uncounted">1 of 0</output>')
   })
 
   it("leaves a caller's `part` attribute on the element, for `::part()`", () => {

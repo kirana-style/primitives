@@ -292,7 +292,6 @@ const showLayout = (layout: ResizableLayout) => {
 }
 const slide = ref("0")
 const turning = ref(false)
-const told = ref(false)
 const turnings: { current: CarouselActions | null } = { current: null }
 const toastAction = ref("")
 const drawn = ref("closed")
@@ -325,6 +324,8 @@ const firstWay = ref<"top" | "bottom">("top")
 const ends = ref({ atTop: false, atBottom: true })
 // The conversation's actions, written once it is in the page: read when a button is pressed.
 const chatActions: { current: MessageScrollerActions | null } = { current: null }
+// The turn the reader is in, as a control beside the conversation reads it.
+const turn = ref("none")
 // Bound, not written in the template: the type checker trips on `//` in a plain attribute.
 const LINK = "https://kirana.style"
 // A page's toasts are made once: a long time, so a test reads them.
@@ -1628,16 +1629,7 @@ function press(event: PartEvent<MouseEvent>) {
         <Carousel.Indicator :index="2" aria-label="Slide 3" data-testid="cr1-dot-2" />
       </Carousel.Root>
       <output data-testid="cr1-output">{{ slide }}</output>
-      <button
-        type="button"
-        data-testid="cr2-play"
-        @click="
-          () => {
-            told = true
-            turning = !turning
-          }
-        "
-      >
+      <button type="button" data-testid="cr2-play" @click="turning = !turning">
         {{ turning ? "Pause" : "Play" }}
       </button>
       <button type="button" data-testid="cr2-first" @click="turnings.current?.goTo(0)">
@@ -1650,6 +1642,7 @@ function press(event: PartEvent<MouseEvent>) {
         aria-label="Turning"
         class="carousel"
         data-testid="cr2"
+        :count="3"
         :autoplay="300"
         :actions-ref="turnings"
       >
@@ -1659,9 +1652,7 @@ function press(event: PartEvent<MouseEvent>) {
           <Carousel.Item :index="2" class="carousel-item" data-testid="cr2-2">Three</Carousel.Item>
         </Carousel.Viewport>
         <output data-testid="cr2-state">{{
-          told
-            ? `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
-            : ""
+          `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
         }}</output>
       </Carousel.Root>
     </section>
@@ -1784,6 +1775,7 @@ function press(event: PartEvent<MouseEvent>) {
         :actions-ref="chatActions"
         @at-top-change="(atTop: boolean) => (ends = { ...ends, atTop })"
         @at-bottom-change="(atBottom: boolean) => (ends = { ...ends, atBottom })"
+        @current-item-change="(value: string | null) => (turn = value ?? 'none')"
       >
         <MessageScroller.Viewport class="chat-view" data-testid="ms1-view">
           <MessageScroller.Content class="chat-lines" data-testid="ms1-content">
@@ -1802,7 +1794,9 @@ function press(event: PartEvent<MouseEvent>) {
           <MessageScroller.Button :direction="firstWay" data-testid="ms1-first"
             >First</MessageScroller.Button
           >
-          <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+          <MessageScroller.Button behavior="instant" data-testid="ms1-button"
+            >Newest</MessageScroller.Button
+          >
           <button
             type="button"
             data-testid="ms1-goto"
@@ -1810,7 +1804,15 @@ function press(event: PartEvent<MouseEvent>) {
           >
             Go to message 3
           </button>
+          <button
+            type="button"
+            data-testid="ms1-show"
+            @click="chatActions.current?.scrollToItem('m5', { block: 'end', behavior: 'instant' })"
+          >
+            Show message 5
+          </button>
           <output data-testid="ms1-where">{{ whereOf(ends) }}</output>
+          <output data-testid="ms1-current">{{ turn }}</output>
         </div>
       </MessageScroller.Root>
       <div class="chat-bar">

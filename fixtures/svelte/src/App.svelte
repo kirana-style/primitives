@@ -234,7 +234,6 @@
   }
   let slide = $state("0")
   let turning = $state(false)
-  let told = $state(false)
   const turnings: { current: CarouselActions | null } = { current: null }
   let toastAction = $state("")
   let drawn = $state("closed")
@@ -301,6 +300,8 @@
   let firstWay = $state<"top" | "bottom">("top")
   let ends = $state({ atTop: false, atBottom: true })
   const chatActions: { current: MessageScrollerActions | null } = { current: null }
+  // The turn the reader is in, as a control beside the conversation reads it.
+  let turn = $state("none")
   // Where the conversation is, as a control beside it reads it from what the root tells.
   const whereOf = ({ atTop, atBottom }: { atTop: boolean; atBottom: boolean }) =>
     atTop && atBottom ? "both" : atTop ? "top" : atBottom ? "bottom" : "middle"
@@ -1661,10 +1662,7 @@
     <button
       type="button"
       data-testid="cr2-play"
-      onclick={() => {
-        told = true
-        turning = !turning
-      }}
+      onclick={() => (turning = !turning)}
     >
       {turning ? "Pause" : "Play"}
     </button>
@@ -1677,6 +1675,7 @@
       aria-label="Turning"
       class="carousel"
       data-testid="cr2"
+      count={3}
       autoplay={300}
       actionsRef={turnings}
     >
@@ -1688,9 +1687,7 @@
             <Carousel.Item index={2} class="carousel-item" data-testid="cr2-2">Three</Carousel.Item>
           </Carousel.Viewport>
           <output data-testid="cr2-state"
-            >{told
-              ? `${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`
-              : ""}</output
+            >{`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}</output
           >
         </div>
       {/snippet}
@@ -1813,6 +1810,7 @@
       actionsRef={chatActions}
       onAtTopChange={(atTop) => (ends = { ...ends, atTop })}
       onAtBottomChange={(atBottom) => (ends = { ...ends, atBottom })}
+      onCurrentItemChange={(value) => (turn = value ?? "none")}
     >
       <MessageScroller.Viewport class="chat-view" data-testid="ms1-view">
         <MessageScroller.Content class="chat-lines" data-testid="ms1-content">
@@ -1828,12 +1826,22 @@
       </MessageScroller.Viewport>
       <div class="chat-bar">
         <MessageScroller.Button direction={firstWay} data-testid="ms1-first">First</MessageScroller.Button>
-        <MessageScroller.Button data-testid="ms1-button">Newest</MessageScroller.Button>
+        <MessageScroller.Button behavior="instant" data-testid="ms1-button"
+          >Newest</MessageScroller.Button
+        >
         <button
           type="button"
           data-testid="ms1-goto"
           onclick={() => chatActions.current?.scrollToItem("m3")}>Go to message 3</button
-        ><output data-testid="ms1-where">{whereOf(ends)}</output>
+        ><button
+          type="button"
+          data-testid="ms1-show"
+          onclick={() =>
+            chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })}
+          >Show message 5</button
+        ><output data-testid="ms1-where">{whereOf(ends)}</output><output data-testid="ms1-current"
+          >{turn}</output
+        >
       </div>
     </MessageScroller.Root>
     <div class="chat-bar">

@@ -101,7 +101,12 @@ caller's stops the part's. With Solid's `render={(props, state) => …}` and Sve
 `{#snippet child({ props, state })}` the caller spreads `props` on its own element. The
 part's state comes with it (`state.open`, `state.side`, from its `data-*` attributes; a
 carousel's root adds `index`, `count`, `atStart`, `atEnd` and `playing`): the second argument
-of React's function `render`, an accessor in Solid, `v-slot="{ state }"` in Vue. On Angular a part a template draws by (a password's indicator, a step, a rating's item, a
+of React's function `render`, an accessor in Solid, `child`'s `state` in Svelte (a Svelte
+part's `children` snippet is given nothing, save on the parts `llms.txt` names: a list's
+entries, a written value),
+`v-slot="{ state }"` in Vue. A part's element is its `ref` on React and Solid, an
+`{@attach}` on Svelte, and on Vue `elementOf(ref.value)` from `@kirana-ui/vue/runtime`: a
+template ref on a part is its component instance. On Angular a part a template draws by (a password's indicator, a step, a rating's item, a
 dropzone: `llms.txt` lists them) gives it as `state()`, a signal reached through its
 `exportAs`: `<div kpFileUpload #upload="kpFileUpload">`, then
 `@if (upload.state().empty) { … }`; a directive of your own that hosts one reads
@@ -140,6 +145,9 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
 - **A controlled value does not change**: the callback must write the value back.
 - **Nothing happens on a server**: nothing should. A controller touches no DOM until its
   element exists; popups appear once the page has hydrated.
+- **A counter reads "1 of 0" on a server**: a carousel counts its slides in the page. On a
+  page a server draws, give the root `count` and each slide its `index` (as Steps takes
+  `count` and each step its `index`).
 - **An import does not resolve**: the entry is not one of the package's. `llms.txt` lists
   them all ("Install and entries") and writes every import whole.
 

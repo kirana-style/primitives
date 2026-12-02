@@ -22,15 +22,27 @@ export interface CarouselAutoplay {
 
 export interface CarouselProps {
   id: string
-  /** Which slide is at the start of the view, from 0. */
+  /**
+   * Which slide the view is at, from 0: the one resting where the design snaps it, by its
+   * `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its end
+   * at the view's).
+   */
   index?: number | undefined
   /** The slide it starts at, when the caller does not hold `index`. Read once. */
   defaultIndex?: number | undefined
   /**
-   * Heard as another slide is about to be at the start of the view: `details.cancel()` keeps the
-   * index as it was.
+   * Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it
+   * was.
    */
   onIndexChange?: ((index: number, details: ChangeDetails) => void) | undefined
+  /**
+   * How many slides there are, for a page a server draws, which cannot count them: until the
+   * slides are counted in the page (a moment after it is there), the state's `count` says it,
+   * and `atEnd` and whether `Next` is disabled follow from it. From then on the page's count is
+   * what it says: every slide is in the page, since the view scrolls to it, so the page wins
+   * where the two disagree. Left out, `count` is 0 until then.
+   */
+  count?: number | undefined
   /** Whether the slides go across (the default) or down. */
   orientation?: Orientation | undefined
   /** Whether going on from the last slide comes round to the first. */
@@ -92,13 +104,22 @@ export interface CarouselActions {
 
 /** What a carousel tells its caller of itself, beside its part's attributes. */
 export interface CarouselState {
-  /** The slide at the start of the view, from 0. */
+  /** The slide the view is at, from 0: the one resting where its `scroll-snap-align` puts it. */
   index: number
-  /** How many slides are in the page: 0 until they are (and on a server). */
+  /**
+   * How many slides are in the page, counted a moment after it is there. Until then (and on a
+   * server) the root's `count`, or 0 when it has none.
+   */
   count: number
-  /** Whether the view is at the start of its run, with nothing before it. */
+  /**
+   * Whether the view is at the start of its run, with nothing before it. Until the view is
+   * measured (and on a server), whether `index` is 0.
+   */
   atStart: boolean
-  /** Whether the view is at the end of its run, with nothing after it. */
+  /**
+   * Whether the view is at the end of its run, with nothing after it. Until the view is measured
+   * (and on a server), whether `index` is the last of `count`; never with no count.
+   */
   atEnd: boolean
   /** Whether it plays by itself: `autoplay` is on and `playing`. A pause does not end it. */
   playing: boolean
@@ -130,7 +151,12 @@ export interface Carousel {
   stop(details?: ChangeDetails): void
   mount(): () => void
   readonly root: Part
-  /** What scrolls: the slides are its children, snapped by the design's CSS. */
+  /**
+   * What scrolls: the slides are its children, snapped by the design's CSS. It is a tab stop
+   * (`tabindex="0"`), so the keyboard reaches it: the arrows, Home and End go a slide (taken
+   * with `preventDefault`), and the browser's other keys scroll it. Previous, Next and each
+   * indicator name it with `aria-controls`. The design gives it a `:focus-visible` style.
+   */
   readonly viewport: Part
   /**
    * One slide, by its place from 0. Left out, its place among the slides in the page, read
@@ -185,9 +211,13 @@ export function createCarousel(
   })
   const items = new Set<{ element: HTMLElement | undefined }>()
   const changed = signal(0)
-  // Where the scroll is, of its whole run: nothing before it, nothing after it.
-  const atStart = signal(true)
-  const atEnd = signal(false)
+  // Where the scroll is, of its whole run, once it is measured: nothing before it, nothing
+  // after it.
+  const measured = signal(false)
+  const measuredStart = signal(true)
+  const measuredEnd = signal(false)
+  // The slides in the page have been counted: the count given is no longer what is said.
+  const counted = signal(false)
   const dragging = signal(false)
   // What holds the time back while it plays.
   const hovered = signal(false)
@@ -220,9 +250,17 @@ export function createCarousel(
       .filter((each): each is HTMLElement => each !== undefined)
       .sort(before)
   const count = computed(() => {
+    const given = props.get().count
+    if (given !== undefined && !counted.get()) return Math.max(0, Math.round(given))
     changed.get()
     return ordered().length
   })
+  // Until the view is measured (and on a server), its ends are told by its index and count, so
+  // a page a server draws says what the browser then measures.
+  const atStart = computed(() => (measured.get() ? measuredStart.get() : index.get() <= 0))
+  const atEnd = computed(() =>
+    measured.get() ? measuredEnd.get() : count.get() > 0 && index.get() >= count.get() - 1
+  )
   const horizontal = () => orientation.peek() === "horizontal"
 
   /** How far a slide's start is from the view's, along the way the slides go. */
@@ -237,25 +275,41 @@ export function createCarousel(
   }
 
   /**
-   * How far the view scrolls to bring a slide to where the design snaps it (its
-   * `scroll-snap-align`: start, centre or end), within its run.
+   * How far the view scrolls to bring a slide to where the browser's snap rests it: its
+   * `scroll-snap-align` (start, centre or end; none is read as start), its `scroll-margin`
+   * and the view's `scroll-padding`, within its run. The same place when the carousel goes to
+   * a slide and when it says which slide the view is at, so the two never disagree.
    */
   function aligned(slide: HTMLElement): number {
     if (!view) return 0
     const across = horizontal()
-    const values = getComputedStyle(slide).scrollSnapAlign.split(" ")
+    const rtl = across && directionOf(view, around.direction) === "rtl"
+    const own = getComputedStyle(slide)
+    const values = own.scrollSnapAlign.split(" ")
+    // Block first, then inline: across is the inline axis.
     const align = (across ? values[1] : undefined) ?? values[0]
     const room = across ? view.clientWidth : view.clientHeight
     const size = across ? slide.getBoundingClientRect().width : slide.getBoundingClientRect().height
-    const rtl = across && directionOf(view, around.direction) === "rtl"
-    let by = offset(slide)
-    const shift = align === "center" ? (size - room) / 2 : align === "end" ? size - room : 0
-    by += rtl ? -shift : shift
+    // Its two sides along the way the slides go, the reading start first.
+    const sides = across ? (rtl ? ["right", "left"] : ["left", "right"]) : ["top", "bottom"]
+    const length = (style: CSSStyleDeclaration, name: string) => {
+      const value = style.getPropertyValue(name)
+      return value.endsWith("%") ? (parseFloat(value) * room) / 100 : parseFloat(value) || 0
+    }
+    const box = getComputedStyle(view)
+    const [padStart, padEnd] = sides.map((side) => length(box, `scroll-padding-${side}`))
+    const [marginStart, marginEnd] = sides.map((side) => length(own, `scroll-margin-${side}`))
+    // Along the way the slides read: the slide's snap area against the view's snapport.
+    const start = (rtl ? -offset(slide) : offset(slide)) - marginStart! - padStart!
+    const area = size + marginStart! + marginEnd!
+    const port = room - padStart! - padEnd!
+    const by =
+      align === "center" ? start + (area - port) / 2 : align === "end" ? start + area - port : start
     // Never past either end of the run.
     const at = across ? view.scrollLeft : view.scrollTop
     const run = across ? view.scrollWidth - view.clientWidth : view.scrollHeight - view.clientHeight
     const from = Math.abs(at)
-    const to = Math.max(0, Math.min(run, from + (rtl ? -by : by)))
+    const to = Math.max(0, Math.min(run, from + by))
     return rtl ? -(to - from) : to - from
   }
 
@@ -264,16 +318,21 @@ export function createCarousel(
     const across = horizontal()
     const at = Math.abs(across ? view.scrollLeft : view.scrollTop)
     const run = across ? view.scrollWidth - view.clientWidth : view.scrollHeight - view.clientHeight
-    atStart.set(at <= 1)
-    atEnd.set(at >= run - 1)
+    measuredStart.set(at <= 1)
+    measuredEnd.set(at >= run - 1)
+    measured.set(true)
   }
 
-  function scrollTo(slide: number) {
+  function scrollTo(slide: number, behavior?: ScrollBehavior) {
     const target = ordered()[slide]
     if (!view || !target) return
-    const by = offset(target)
+    // To a place, not by a distance: asked again before a glide ends (the index's effect and
+    // the move that set it both ask, and where it begins is read a task later), a distance
+    // would be added to what is left of the glide.
+    const across = horizontal()
+    const to = (across ? view.scrollLeft : view.scrollTop) + aligned(target)
     // How it gets there is the design's (`scroll-behavior`), and the person's (reduced motion).
-    view.scrollBy(horizontal() ? { left: by } : { top: by })
+    view.scrollTo({ [across ? "left" : "top"]: to, ...(behavior ? { behavior } : {}) })
   }
 
   /** A move of the person's own: with `stopOnInteraction`, it stops playing. */
@@ -297,7 +356,11 @@ export function createCarousel(
   let released: { slide: number; event: Event } | undefined
   let rest: ReturnType<typeof setTimeout> | undefined
 
-  /** The slide whose start is nearest the view's, once a scroll has come to rest. */
+  /**
+   * The slide nearest where the browser's snap rests it, once a scroll has come to rest. Where
+   * several are there (the first slides centred, the last at the start, where the run ends), the
+   * one the view is at stays.
+   */
   function settled(event?: Event) {
     ends()
     // The pointer still holds it: nothing has come to rest.
@@ -315,19 +378,11 @@ export function createCarousel(
       if (change.canceled) scrollTo(index.peek())
       return
     }
-    let nearest = 0
-    let least = Infinity
-    all.forEach((each, at) => {
-      const far = Math.abs(offset(each))
-      if (far < least - 0.5) {
-        least = far
-        nearest = at
-      }
-    })
+    const far = all.map((each) => Math.abs(aligned(each)))
+    const least = Math.min(...far)
     const current = index.peek()
-    if (nearest === current) return
-    // At the end of its run the last slides never reach the start: the one asked for stays.
-    if (atEnd.peek() && current > nearest) return
+    if (far[current] !== undefined && far[current] <= least + 0.5) return
+    const nearest = far.indexOf(least)
     const by = details("scroll", event)
     index.set(nearest, by)
     if (!by.canceled) interacted(by)
@@ -683,14 +738,8 @@ export function createCarousel(
         // Its slides are in the page a moment after it: where it begins is read then, and it
         // begins at its index with no glide.
         const begin = setTimeout(() => {
-          const target = ordered()[index.peek()]
-          if (target && index.peek() > 0) {
-            const by = offset(target)
-            element.scrollBy({
-              ...(horizontal() ? { left: by } : { top: by }),
-              behavior: "instant",
-            })
-          }
+          counted.set(true)
+          if (index.peek() > 0) scrollTo(index.peek(), "instant")
           ends()
         })
         // Wider or narrower, its run is another: a task later than the report.

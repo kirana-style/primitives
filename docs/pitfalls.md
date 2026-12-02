@@ -783,6 +783,19 @@ note. Three places hold them:
   or through `child`'s `props` to the caller's own, and a wrapper that spreads its props
   passes its caller's attachments on. Held by the Svelte page's `k3` and `k4` (the count goes
   up only when both elements were reached) and the type test in `fixtures/svelte/src/Types.svelte`.
+- **A handle written on a part is the caller's, whole.** Svelte's parts merge their caller's
+  props with the core's `mergeProps`, which walks attributes by name, so the symbol each
+  `{@attach}` is keyed by was left out: an attachment on a part never ran, though it ran on
+  `Primitive`, the only place a test wrote one. The Svelte part now carries its caller's
+  attachments to its element, or through `child`'s `props` to the caller's own; the core
+  keeps its merge, since a symbol key means something only to Svelte. React's parts handed a
+  caller's ref the element and later `null`, so a ref that returns its cleanup, as React 19
+  takes one, was never cleaned up and was handed a `null` it did not expect: the cleanup is
+  now kept and called when the element leaves (`packages/react/src/refs.test.tsx`). Held on
+  every framework by the fixtures' `handles` section and scenario: a handle on a part that
+  draws its element, on one drawn as the caller's element, two on one element, on a panel
+  and a popup drawn only while open, the popup in a portal, and through a wrapper that
+  spreads its props on the part, each let go of when its part leaves.
 - **Angular: a required input cannot be given by a host.** Angular makes a host expose a
   host directive's required input, and every caller of the host then binds it, so a design
   system could not work a command item's `value` out of its own inputs: it drew the primitive

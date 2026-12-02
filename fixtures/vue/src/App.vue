@@ -76,7 +76,8 @@ import {
   Tooltip,
 } from "@kirana-ui/vue"
 import { Primitive } from "@kirana-ui/vue/primitive"
-import { defineComponent, h, ref } from "vue"
+import { computed, defineComponent, h, ref } from "vue"
+import type { ComponentPublicInstance } from "vue"
 
 // The page every adapter draws, element for element: the conformance run walks it and compares
 // the DOM of each state across adapters. Change it in every fixture at once.
@@ -92,6 +93,46 @@ const OwnTrigger = defineComponent({
     () =>
       h("button", { "aria-controls": "k5-note", "aria-expanded": "true" }, slots.default?.()),
 })
+
+// A trigger of the page's own on the part: Vue lays the attributes it is given on its root.
+const ReachTrigger = defineComponent({
+  setup:
+    (_, { slots }) =>
+    () =>
+      h(Popover.Trigger, null, slots),
+})
+
+// The parts' elements the page holds by its own handles (a template ref, which on a component
+// is its instance: its element is `$el`), each by the test id of the element it was given, and
+// let go of when the part leaves.
+const reached = ref<Record<string, string>>({})
+const showHandles = ref(false)
+const holding = computed(() =>
+  Object.keys(reached.value)
+    .sort()
+    .map((name) => `${name}=${reached.value[name]}`)
+    .join(" ")
+)
+const hold = (names: string[]) => (instance: unknown) => {
+  const element = (instance as ComponentPublicInstance | null)?.$el as Node | null | undefined
+  const testid =
+    element instanceof Element ? (element.getAttribute("data-testid") ?? element.localName) : null
+  const next = { ...reached.value }
+  for (const name of names) {
+    if (testid) next[name] = testid
+    else delete next[name]
+  }
+  // Vue hands a function ref over again at each update: only a change is written.
+  if (JSON.stringify(next) !== JSON.stringify(reached.value)) reached.value = next
+}
+// Two handles on one element: Vue takes one ref, which holds it for both.
+const reach = {
+  root: hold(["root", "again"]),
+  trigger: hold(["trigger"]),
+  panel: hold(["panel"]),
+  wrapped: hold(["wrapped"]),
+  popup: hold(["popup"]),
+}
 
 // A conversation's rows: a message, a question that begins a turn (an anchor), its answer, and
 // the history loaded above. `grow` is what each button of the fixture adds.
@@ -461,6 +502,35 @@ function press(event: PartEvent<MouseEvent>) {
         <Calendar.Next aria-label="Next month" data-testid="k6-next">Next</Calendar.Next>
         <Calendar.Grid data-testid="k6-grid" />
       </Calendar.Root>
+    </section>
+
+    <section data-fixture="handles">
+      <!-- Each part's element reached by the page's own handle (a template ref), on a part that
+           draws its element, on one drawn as the page's own element, twice on one element, on a
+           panel and a popup drawn only while open, the popup in a portal, and through a
+           component of the page's own drawing the part. -->
+      <Collapsible.Root id="rh1" data-testid="rh1-root" :ref="reach.root">
+        <Collapsible.Trigger as-child :ref="reach.trigger">
+          <button data-testid="rh1-trigger">Reach</button>
+        </Collapsible.Trigger>
+        <Collapsible.Panel class="panel" data-testid="rh1-panel" :ref="reach.panel">
+          <p>Reached</p>
+        </Collapsible.Panel>
+      </Collapsible.Root>
+      <Popover.Root id="rh2">
+        <ReachTrigger data-testid="rh2-trigger" :ref="reach.wrapped">Open reached</ReachTrigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup class="popup" data-testid="rh2-popup" :ref="reach.popup">
+              <Popover.Close data-testid="rh2-close">Close</Popover.Close>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+      <!-- Written once asked: a server hands no element to a handle, and the page it sends is
+           compared with the one drawn. -->
+      <button type="button" data-testid="rh1-show" @click="showHandles = true">Show handles</button>
+      <output data-testid="rh1-reached">{{ showHandles ? holding : "" }}</output>
     </section>
 
     <section data-fixture="design">

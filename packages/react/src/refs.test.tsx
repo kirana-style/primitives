@@ -123,6 +123,51 @@ describe("a part's ref", () => {
     expect(theirs.current).toBe(other)
   })
 
+  it("lets go of the element as React 19 does: by the cleanup a function ref returns", () => {
+    // A ref that returns its cleanup is never handed `null`: what it holds, it lets go of there.
+    const log: string[] = []
+    const holding = (name: string) => (given: HTMLElement | null) => {
+      log.push(given ? `${name} given` : `${name} null`)
+      return () => void log.push(`${name} let go`)
+    }
+    let attach: Ref<HTMLElement> | undefined
+    const Probe = forwardRef<HTMLAnchorElement, object>((_props, ref) => {
+      attach = ref as Ref<HTMLElement>
+      return <a />
+    })
+    renderToString(
+      <Collapsible.Root>
+        <Collapsible.Trigger ref={holding("part")} render={<Probe ref={holding("element")} />} />
+      </Collapsible.Root>
+    )
+    const give = attach as (given: HTMLElement | null) => void
+    give(element())
+    expect(log).toEqual(["part given", "element given"])
+    give(null)
+    expect(log).toEqual(["part given", "element given", "part let go", "element let go"])
+
+    // One that returns nothing is handed `null`, as before; an object ref is emptied.
+    const seen: unknown[] = []
+    const object = createRef<HTMLAnchorElement>()
+    renderToString(
+      <Collapsible.Root>
+        <Collapsible.Trigger
+          ref={(given) => void seen.push(given)}
+          render={<Probe ref={object} />}
+        />
+      </Collapsible.Root>
+    )
+    const again = attach as (given: HTMLElement | null) => void
+    const one = element()
+    again(one)
+    expect(object.current).toBe(one)
+    again(null)
+    expect(seen).toHaveLength(2)
+    expect(seen[0]).toBe(one)
+    expect(seen[1]).toBe(null)
+    expect(object.current).toBe(null)
+  })
+
   it("names its parts for DevTools, and keeps the name a shared part has", () => {
     expect((Dialog.Trigger as { displayName?: string }).displayName).toBe("Dialog.Trigger")
     expect((Button as { displayName?: string }).displayName).toBe("Button")

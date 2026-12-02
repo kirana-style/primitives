@@ -76,8 +76,18 @@ function toSvelte(props: PartProps): PartProps {
 }
 
 /**
- * What a part's element spreads: the caller's props merged under the part's, and an attachment
- * that runs the part's DOM work. A `child` snippet spreads the same object on its own element,
+ * The caller's attachments (`{@attach}`), each a property under a symbol of Svelte's, which the
+ * core's merge does not read: it walks the attributes by name.
+ */
+function attachmentsOf(props: PartProps): Record<symbol, unknown> {
+  const out: Record<symbol, unknown> = {}
+  for (const key of Object.getOwnPropertySymbols(props)) out[key] = (props as typeof out)[key]
+  return out
+}
+
+/**
+ * What a part's element spreads: the caller's props merged under the part's, the caller's own
+ * attachments, and an attachment that runs the part's DOM work. A `child` snippet spreads the same object on its own element,
  * where what the element writes after the spread wins, and is given `state` beside it: the
  * part's state (`open`, `side` …), read from its `data-*` attributes. `tag` is the element's
  * when the part draws its own, and `undefined` for a `child` snippet's.
@@ -97,6 +107,7 @@ export function partProps(
     })
   const current = $derived({
     ...mergeProps(caller(), toSvelte(forElement(own.current, caller(), tag?.()))),
+    ...attachmentsOf(caller()),
     [key]: attachment,
   })
   const state = $derived(stateOf(own.current))

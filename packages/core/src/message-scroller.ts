@@ -438,9 +438,15 @@ export function createMessageScroller(
     const line = top + (props.peek().scrollMargin ?? 0) + (props.peek().peek ?? 64)
     const inView = new Set<Row>()
     const values: string[] = []
-    for (let at = halve(children, (child) => bottomOf(child) > line); at < children.length; at++) {
+    // Half a pixel either way: an item that ends at the line, or begins at the view's end, is
+    // out of view, and a page that puts the view at a fraction of a pixel rounds the two apart.
+    for (
+      let at = halve(children, (child) => bottomOf(child) > line + 0.5);
+      at < children.length;
+      at++
+    ) {
       const child = children[at]!
-      if (child.getBoundingClientRect().top >= bottom) break
+      if (child.getBoundingClientRect().top >= bottom - 0.5) break
       const row = rows.get(child as HTMLElement)
       if (!row) continue
       inView.add(row)

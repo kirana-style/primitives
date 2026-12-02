@@ -483,6 +483,24 @@ describe("where the reader is, by item", () => {
     expect(current.at(-1)).toEqual(["m7", "scroll"])
   })
 
+  it("reads the same items in view wherever on the page it is drawn", async () => {
+    // An item that ends at the line, or begins at the view's end, is out of view. Their edges
+    // are the same number only until the page puts the view at a fraction of a pixel, where
+    // the two are rounded apart: one page then counted an item more than another.
+    const { view, content, made, settle } = turns({ initial: "top", peek: 20 }, 10)
+    const page = document.documentElement
+    onTestFinished(() => void page.style.removeProperty("padding-top"))
+    for (const shift of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) {
+      page.style.paddingTop = `${4000 + shift}px`
+      view.scrollTo({ top: 0 })
+      await settle()
+      view.scrollTo({ top: 60 })
+      await settle()
+      expect(marked(content, "data-in-view"), `at ${shift}px`).toEqual(["m5", "m6", "m7", "m8"])
+      expect(made.state.peek().itemsInView, `at ${shift}px`).toEqual(["m5", "m6", "m7", "m8"])
+    }
+  })
+
   it("keeps the margin in the line, and reads a value given after the item was drawn", async () => {
     const { content, made, settle } = turns({ initial: "top", peek: 0, scrollMargin: 30 })
     await settle()

@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.4.3](https://github.com/kirana-style/primitives/compare/v0.4.2...v0.4.3) (2026-12-02)
+
+
+### Features
+
+* a carousel takes its count, so a server draws its counter ([#105](https://github.com/kirana-style/primitives/pull/105)) ([07f9350](https://github.com/kirana-style/primitives/commit/07f9350ee3b9c1b7690e7ee1c832e53e8f6e11ce))
+* a message scroller says what is in view; its jumps take options ([#106](https://github.com/kirana-style/primitives/pull/106)) ([bdf5ceb](https://github.com/kirana-style/primitives/commit/bdf5cebcd4df1fc39a6baed2de6b6b01614dd17e))
+
+
+### Bug fixes
+
+* a carousel steps slides snapped at the centre or the end ([#104](https://github.com/kirana-style/primitives/pull/104)) ([4f398be](https://github.com/kirana-style/primitives/commit/4f398be7783921244cf9b36550aa8abec28cea20))
+* a controlled solid part draws its new value in the same frame ([#108](https://github.com/kirana-style/primitives/pull/108)) ([1db81ff](https://github.com/kirana-style/primitives/commit/1db81ff20215263c8cb63672408232d3f8d425ef))
+* parts run a svelte attachment and a react ref's cleanup ([#107](https://github.com/kirana-style/primitives/pull/107)) ([86cd2d2](https://github.com/kirana-style/primitives/commit/86cd2d2fd5de15266c1e1d883d6f61e15fcc6055))
+* solid parts read the prop that names their item without a warning ([#109](https://github.com/kirana-style/primitives/pull/109)) ([263b86d](https://github.com/kirana-style/primitives/commit/263b86d74f2d54008f87ffbc33d654da49c53751))
+
+
+### Documentation
+
+* how vue reaches a part's element, and what svelte's snippets get ([#103](https://github.com/kirana-style/primitives/pull/103)) ([c15660f](https://github.com/kirana-style/primitives/commit/c15660f35b10ae7578b5bc48fc41ec485ef51df8))
+
+
+### Dependencies
+
+* bump @analogjs/vite-plugin-angular from 2.9.7 to 3.0.0 ([#102](https://github.com/kirana-style/primitives/pull/102)) ([cc0523d](https://github.com/kirana-style/primitives/commit/cc0523d53c9ce75dc511ed243290dc9e9726649b))
+* bump the minor-and-patch group with 11 updates ([#101](https://github.com/kirana-style/primitives/pull/101)) ([9a3625b](https://github.com/kirana-style/primitives/commit/9a3625bcfd450fd061fcfec770b21580877816c5))
+
 ## [0.4.2](https://github.com/kirana-style/primitives/compare/v0.4.1...v0.4.2) (2026-12-01)
 
 

@@ -226,6 +226,9 @@ export default defineConfig({
       "typescript/unbound-method": "off",
       "typescript/no-base-to-string": "off",
       "typescript/restrict-template-expressions": "off",
+      // A `void` read is deliberate here: a signal tracked, a layout forced, a value taken and
+      // not passed on, or an arrow that returns nothing.
+      "typescript/no-meaningless-void-operator": "off",
       // React Compiler's rules read an adapter's own plumbing as a mistake: the ref it merges
       // and hands on, and the reactive graph's nodes.
       "react/refs": "off",

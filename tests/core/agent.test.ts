@@ -1,7 +1,7 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 
 import { agentTools, createAgent, registerTools } from "../../packages/core/src/agent.ts"
-import type { AgentEvent, AgentKind } from "../../packages/core/src/agent.ts"
+import type { AgentAction, AgentEvent, AgentKind } from "../../packages/core/src/agent.ts"
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCollapsible } from "../../packages/core/src/collapsible.ts"
 import { createDateField } from "../../packages/core/src/date-field.ts"
@@ -704,6 +704,51 @@ describe("the agent bridge, beside a person", () => {
     expect(back.ok).toBe(false)
     expect(back.error).toContain("Project name")
     expect(agent.history().map((each) => each.undone)).toEqual([false, true, false])
+  })
+
+  it("asks the policy about a step that takes a change back, naming the change", async () => {
+    const { root, find } = page()
+    const asked: AgentAction[] = []
+    // Deny by default: what the agent may do, by label and action.
+    const listed = new Set(["Notifications: toggle"])
+    const strict = createAgent({
+      root,
+      allow(action) {
+        asked.push(action)
+        return listed.has(`${action.label}: ${action.action}`)
+      },
+    })
+    const toggle = { steps: [{ ref: "Notifications", action: "toggle" }] }
+    expect((await strict.act(toggle)).ok).toBe(true)
+    expect(asked[0]!.undoes).toBeUndefined()
+    // The way back is the step that restores the old value, which the list does not hold.
+    const refused = await strict.undo()
+    expect(refused.ok).toBe(false)
+    expect(refused.error).toContain("Refused")
+    expect(find(".switch").getAttribute("aria-checked")).toBe("true")
+    const back = asked.at(-1)!
+    expect(back.action).toBe("setChecked")
+    expect(back.args).toEqual([false])
+    expect(back.undoes).toMatchObject({
+      ref: back.ref,
+      action: "toggle",
+      source: "agent",
+      text: "The agent turned Notifications on",
+    })
+    expect((await strict.undoSource("agent")).ok).toBe(false)
+
+    // A policy that judges a step taking a change back by the change it reverses.
+    const judged = createAgent({
+      root,
+      allow: (action) => listed.has(`${action.label}: ${(action.undoes ?? action).action}`),
+    })
+    expect((await judged.act(toggle)).ok).toBe(true)
+    expect(find(".switch").getAttribute("aria-checked")).toBe("false")
+    expect((await judged.undo()).ok).toBe(true)
+    expect(find(".switch").getAttribute("aria-checked")).toBe("true")
+    await judged.redo()
+    expect((await judged.undoSource("agent")).ok).toBe(true)
+    expect(find(".switch").getAttribute("aria-checked")).toBe("true")
   })
 
   it("goes to any point of what was done, back and forward", async () => {

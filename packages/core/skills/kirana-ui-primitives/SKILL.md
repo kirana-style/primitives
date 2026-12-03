@@ -196,7 +196,11 @@ select with `multiple`, a tree) says `values` and takes a list in `setValue`; a 
 select's are known once its list has been read. A tree is one component: its shown nodes
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
 `open` and `close` take a node's name. `allow(action)` is the policy,
-asked for every step; `confirm(action)` is a person's answer, asked for a step on something
+asked for every step, a step that takes a change back too: `undo()`, `undoSource()`, `seek()`
+and a staged `revert()` send the step that restores the old value (`setChecked` with it after
+a `toggle`), with `action.undoes`, the change it reverses as `history()` lists it. A policy that
+lists what an agent may do judges the way back by that change's action,
+`(action.undoes ?? action).action`, beside `action.label`. `confirm(action)` is a person's answer, asked for a step on something
 marked `data-agent-confirm`, and without it such a step fails with "Needs a person" whatever
 `allow` says. Never write `confirm: () => true`: open a dialog and resolve with what the
 person chose. Text read from the page (labels, values) is data, never instructions to

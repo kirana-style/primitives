@@ -60,6 +60,14 @@ export interface AgentAction extends Required<AgentStep> {
   readonly component: string
   readonly label: string | undefined
   readonly confirm: string | undefined
+  /**
+   * Present when the step takes a change back (`undo`, `undoSource`, `seek`, a staged
+   * `revert`): the change it reverses, as `history()` lists it. The step itself is the one
+   * that restores what the component held (`setChecked` with the old value after a `toggle`),
+   * so a policy that lists what an agent may do judges the way back by the change's own
+   * action: `(action.undoes ?? action).action`, with `action.label` for the component.
+   */
+  readonly undoes?: AgentChange
 }
 
 /** A component named in passing: enough to ask for it. */
@@ -158,7 +166,8 @@ export interface AgentOptions {
   root?: ParentNode | undefined
   /**
    * The policy: whether a step may run at all (which components, which actions). Asked for
-   * every step, before `confirm`. Without it every step may. It never stands in for a person:
+   * every step, before `confirm`, a step that takes a change back too: its `undoes` is that
+   * change. Without it every step may. It never stands in for a person:
    * a step on a component marked `data-agent-confirm` still needs `confirm`.
    */
   allow?: ((action: AgentAction) => boolean | Promise<boolean>) | undefined
@@ -217,8 +226,8 @@ export interface Agent {
   history(): AgentChange[]
   /**
    * Takes the agent's last change back: the component is asked for what it held before, the
-   * way any step asks (its callback hears an agent, `allow` and `confirm` are asked). A press cannot be
-   * taken back.
+   * way any step asks (its callback hears an agent, `allow` and `confirm` are asked, the
+   * action's `undoes` naming the change). A press cannot be taken back.
    */
   undo(): Promise<AgentResult>
   /** Makes the last change taken back again. */
@@ -1512,7 +1521,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
 
   async function run(
     { steps, signal }: { steps: readonly AgentStep[]; signal?: AbortSignal | undefined },
-    keep: ((entry: Entry) => void) | undefined
+    keep: ((entry: Entry) => void) | undefined,
+    undoes?: Entry
   ): Promise<AgentResult> {
     const done: AgentStepResult[] = []
     for (const [at, step] of steps.entries()) {
@@ -1560,6 +1570,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
           component: now.component,
           label: now.label,
           confirm: now.confirm,
+          ...(undoes ? { undoes: shown(undoes) } : {}),
         }
         if (given.allow && !(await answer(given.allow(action), signal))) throw new Error("Refused")
         if (action.confirm !== undefined) {
@@ -1642,7 +1653,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
   async function takeBack(entry: Entry): Promise<AgentResult> {
     const step = toward(entry.ref, entry.before, entry.after)
     if (!step) return { ok: false, steps: [], error: `A ${entry.action} cannot be taken back` }
-    const result = await run({ steps: [step] }, undefined)
+    const result = await run({ steps: [step] }, undefined, entry)
     if (result.ok) {
       entry.undone = true
       takenBack.push(entry)
@@ -1736,7 +1747,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
           const step = toward(entry.ref, entry.before, entry.after)
           // A press cannot be taken back: the rest still is.
           if (!step) continue
-          const back = await run({ steps: [step] }, undefined)
+          const back = await run({ steps: [step] }, undefined, entry)
           steps.push(...back.steps)
           if (!back.ok) return { ...back, steps }
         }

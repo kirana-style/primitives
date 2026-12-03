@@ -362,7 +362,7 @@ What the entries export beside the components, their parts' props types and the 
 `createAgent(options)` takes (`AgentOptions`):
 
 - `root?: ParentNode`: The part of the page the agent may read and use. Default: the document.
-- `allow?: ((action: AgentAction) => boolean | Promise<boolean>)`: The policy: whether a step may run at all (which components, which actions). Asked for every step, before `confirm`. Without it every step may. It never stands in for a person: a step on a component marked `data-agent-confirm` still needs `confirm`.
+- `allow?: ((action: AgentAction) => boolean | Promise<boolean>)`: The policy: whether a step may run at all (which components, which actions). Asked for every step, before `confirm`, a step that takes a change back too: its `undoes` is that change. Without it every step may. It never stands in for a person: a step on a component marked `data-agent-confirm` still needs `confirm`.
 - `confirm?: ((action: AgentAction & { readonly confirm: string }) => boolean | Promise<boolean>)`: A person's answer for a step on a component marked `data-agent-confirm` (or inside something marked): show `action.confirm`, the mark's text, and resolve with what they chose. Without it such a step fails with "Needs a person", whatever `allow` says.
 - `timeout?: number`: How long `allow` and `confirm` may take to answer, in milliseconds: after it the step fails with "No answer". Without it a step waits for as long as a person takes.
 - `limit?: number`: How many components a snapshot lists before it says how many more there are. Default 200.
@@ -377,7 +377,7 @@ and gives (`Agent`):
 - `subscribe(listener: (changed: AgentComponent[], changes: AgentEvent[]) => void): () => void`: Hears the components that changed, a moment after they do, and each change apart: which state, from what, to what, and what made it. Returns the stop.
 - `record(): () => void`: Starts keeping what a person and the page change too, each with its source, beside what the agent does. Changes to one control close together are one. Returns the stop.
 - `history(): AgentChange[]`: What was changed, the oldest first: the agent's through `act`, and from `record()` on, everyone's.
-- `undo(): Promise<AgentResult>`: Takes the agent's last change back: the component is asked for what it held before, the way any step asks (its callback hears an agent, `allow` and `confirm` are asked). A press cannot be taken back.
+- `undo(): Promise<AgentResult>`: Takes the agent's last change back: the component is asked for what it held before, the way any step asks (its callback hears an agent, `allow` and `confirm` are asked, the action's `undoes` naming the change). A press cannot be taken back.
 - `redo(): Promise<AgentResult>`: Makes the last change taken back again.
 - `undoSource(source: ChangeSource): Promise<AgentResult>`: Takes back every standing change one source made, the newest first, and leaves the rest: `undoSource("agent")` after a person has gone on working. A control someone else changed since is left as they left it, and said in `error`.
 - `seek(count: number): Promise<AgentResult>`: Goes to where the first `count` changes stand and the rest are taken back.
@@ -407,6 +407,7 @@ A step (`AgentStep`) and what `allow` and `confirm` are asked about (`AgentActio
 - `component: string`
 - `label: string | undefined`
 - `confirm: string | undefined`
+- `undoes?: AgentChange`: Present when the step takes a change back (`undo`, `undoSource`, `seek`, a staged `revert`): the change it reverses, as `history()` lists it. The step itself is the one that restores what the component held (`setChecked` with the old value after a `toggle`), so a policy that lists what an agent may do judges the way back by the change's own action: `(action.undoes ?? action).action`, with `action.label` for the component.
 
 What a step did (`AgentStepResult`), and a change in `history()` (`AgentChange`):
 

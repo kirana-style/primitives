@@ -1365,6 +1365,12 @@ note. Three places hold them:
   back the copy, and `seek(0)` went to the wrong value. While a step, a menu opened to find an
   item or a list opened to read it is moving a control, the page is compared once, at its end,
   as the agent's ("keeps a step that takes many events once while recording").
+- **The way back is not the step that was allowed.** `undo` asks the policy about the step
+  that restores what a control held, `setChecked` with the old value after a `toggle`, so a
+  policy that listed what the agent may do refused every undo of it. The step is still asked
+  (a policy may refuse a way back), and carries `undoes`, the change it reverses, for the
+  policy to judge it by ("asks the policy about a step that takes a change back, naming the
+  change").
 - **A signal may be aborted before the wait for it begins.** The wait for `allow` and
   `confirm` heard the signal's `abort` event only: one aborted inside `confirm`, or by the
   policy itself, was never heard and `act` never ended. The wait now looks at `aborted` first

@@ -14,3 +14,4 @@ bench/out
 pr-description.md
 dist-packages
 .svelte-kit
+.vitest/

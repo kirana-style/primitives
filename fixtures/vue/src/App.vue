@@ -341,6 +341,8 @@ const tall = ref(false)
 const rowLoaded = ref(false)
 const chosen = ref<string[]>(["Banana"])
 const pick = ref<string | null>(null)
+// The item the reader is on, previewed as it moves.
+const cb1Lit = ref<string | null>(null)
 const outside = ref(0)
 const view = ref<unknown>("list")
 const presses = ref(0)
@@ -1190,7 +1192,13 @@ function press(event: PartEvent<MouseEvent>) {
     </section>
     <section data-fixture="combobox">
       <form data-testid="cb1-form">
-        <Combobox.Root id="cb1" name="pick" auto-highlight v-model:value="pick">
+        <Combobox.Root
+          id="cb1"
+          name="pick"
+          auto-highlight
+          v-model:value="pick"
+          @highlighted-value-change="(next: unknown) => (cb1Lit = next as string | null)"
+        >
           <Combobox.Input aria-label="Fruit" data-testid="cb1-input" />
           <Combobox.Trigger aria-label="Show fruits" data-testid="cb1-trigger">
             ▾
@@ -1217,6 +1225,7 @@ function press(event: PartEvent<MouseEvent>) {
         </Combobox.Root>
       </form>
       <output data-testid="cb1-output">{{ pick ?? "none" }}</output>
+      <output data-testid="cb1-lit">{{ cb1Lit ?? "none" }}</output>
     </section>
     <section data-fixture="menu-more">
       <div class="bar">

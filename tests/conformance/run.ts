@@ -2391,6 +2391,8 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       await settled(page)
     }
     const output = () => id("cb1-output").textContent()
+    // The highlighted item, as the caller hears it: what a page previews.
+    const lit = () => id("cb1-lit").textContent()
     const submitted = () =>
       page.evaluate(() =>
         new FormData(document.querySelector<HTMLFormElement>('[data-testid="cb1-form"]')!).get(
@@ -2425,16 +2427,19 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       "which names the first shown item"
     )
     expect((await attribute("cb1-Apple", "data-highlighted")) === "", "the highlighted one")
+    expect((await lit()) === "Apple", "the caller hears the highlight")
     expect((await page.evaluate(() => window.scrollY)) === scrolled, "the page has not moved")
     await key("ArrowDown")
     expect(
       (await attribute("cb1-input", "aria-activedescendant")) === "cb1-Apricot",
       "ArrowDown moves the highlight"
     )
+    expect((await lit()) === "Apricot", "and the caller hears it move")
     await page.keyboard.type("x")
     await settled(page)
     await snapshot("nothing shown")
     expect((await shown()) === "", "nothing holds the text")
+    expect((await lit()) === "none", "with nothing shown, none is highlighted")
     expect(await present("cb1-empty"), "and the list says so")
     await key("Backspace")
     expect(!(await present("cb1-empty")), "until something does again")
@@ -2443,6 +2448,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await snapshot("chosen by Enter")
     expect(!(await present("cb1-popup")), "Enter chooses the highlighted item and closes")
     expect((await output()) === "Apple", "the caller hears the value")
+    expect((await lit()) === "none", "closed, none is highlighted")
     expect((await text()) === "Apple", "the input says it")
     expect((await submitted()) === "Apple", "the form submits it")
     expect((await focused()) === "cb1-input", "focus is still in the input")
@@ -2458,6 +2464,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       "on the chosen one"
     )
     expect((await attribute("cb1-Apple", "aria-selected")) === "true", "which is selected")
+    expect((await lit()) === "Apple", "which the caller hears is highlighted")
     await page.keyboard.type("z")
     await settled(page)
     await key("Escape")
@@ -2473,6 +2480,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect(await present("cb1-popup"), "a disabled item is not chosen")
     await id("cb1-Cherry").hover()
     expect((await attribute("cb1-Cherry", "data-highlighted")) === "", "the pointer highlights")
+    expect((await lit()) === "Cherry", "which the caller hears")
     await id("cb1-Cherry").click()
     await snapshot("chosen by a press")
     expect((await output()) === "Cherry", "a press chooses")

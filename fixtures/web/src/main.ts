@@ -177,6 +177,12 @@ for (const each of ["sm2", "sm3"]) {
   element<{ items: Record<string, string> }>("kui-select", each).items = SIZES
 }
 one("kui-combobox", "cb1", "cb1-output")
+// The item the reader is on, previewed as it moves.
+element("kui-combobox", "cb1").addEventListener("highlighted-value-change", (event) => {
+  if (event.target !== event.currentTarget) return
+  find("cb1-lit").textContent =
+    (event as CustomEvent<{ highlightedValue: string | null }>).detail.highlightedValue ?? "none"
+})
 one("kui-combobox", "pl3", "pl3-output")
 // A combobox's items as data, in groups: the combobox filters them, and a collection draws them.
 const PANTRY = [

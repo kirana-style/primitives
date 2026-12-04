@@ -70,7 +70,10 @@ from one core. The package for a framework is all a project installs.
    names are Base UI's: `loopFocus`, `disablePointerDismissal`, a multiple Select's or
    Combobox's list in `value`, One-Time Code's `validationType` and `onValueComplete`, a
    toast's `timeout`. The older names still work, are marked `@deprecated` (an editor strikes
-   them through) and are not in `llms.txt`: never write them.
+   them through) and are not in `llms.txt`: never write them. One is not Base UI's: the item
+   a Combobox or a Command has highlighted is `highlightedValue` (with
+   `defaultHighlightedValue` and `onHighlightedValueChange`, told `null` for none), where Base
+   UI's Combobox has `onItemHighlighted`; preview the item the reader is on from it.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
    props of the parts `llms.txt` lists them for, and of no others.

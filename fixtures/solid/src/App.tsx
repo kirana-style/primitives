@@ -348,6 +348,8 @@ export function App() {
   const [rowLoaded, setRowLoaded] = createSignal(false)
   const [chosen, setChosen] = createSignal<string[]>(["Banana"])
   const [pick, setPick] = createSignal<string | null>(null)
+  // The item the reader is on, previewed as it moves.
+  const [cb1Lit, setCb1Lit] = createSignal<string | null>(null)
   const [outside, setOutside] = createSignal(0)
   const [view, setView] = createSignal("list")
   const [presses, setPresses] = createSignal(0)
@@ -1398,6 +1400,7 @@ export function App() {
             autoHighlight
             value={pick()}
             onValueChange={(next) => setPick(next as string | null)}
+            onHighlightedValueChange={(next) => setCb1Lit(next as string | null)}
           >
             <Combobox.Input aria-label="Fruit" data-testid="cb1-input" />
             <Combobox.Trigger aria-label="Show fruits" data-testid="cb1-trigger">
@@ -1427,6 +1430,7 @@ export function App() {
           </Combobox.Root>
         </form>
         <output data-testid="cb1-output">{pick() ?? "none"}</output>
+        <output data-testid="cb1-lit">{cb1Lit() ?? "none"}</output>
       </section>
       <section data-fixture="menu-more">
         <div class="bar">

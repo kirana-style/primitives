@@ -78,6 +78,8 @@ function Root<Value = unknown, Multiple extends boolean | undefined = false>(
     presentation: props.presentation,
     sheetBelow: props.sheetBelow,
     autoHighlight: props.autoHighlight,
+    highlightedValue: props.highlightedValue,
+    defaultHighlightedValue: props.defaultHighlightedValue,
     name: props.name,
     form: props.form,
     items: props.items,
@@ -91,6 +93,8 @@ function Root<Value = unknown, Multiple extends boolean | undefined = false>(
     onInputValueChange: (value: string, details: ChangeDetails) =>
       props.onInputValueChange?.(value, details),
     onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+    onHighlightedValueChange: (value: Value | null, details: ChangeDetails) =>
+      props.onHighlightedValueChange?.(value, details),
   }))
   const named = fromSignal(made.named)
   return (

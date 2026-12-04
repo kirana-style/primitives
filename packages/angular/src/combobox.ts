@@ -122,6 +122,16 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
    * Off by default.
    */
   readonly autoHighlight = input(false, { transform: booleanAttribute })
+  /**
+   * The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`);
+   * `null` for none. Not with `kpAutocomplete`.
+   */
+  readonly highlightedValue = model<Value | null | undefined>(undefined)
+  /**
+   * The item the list is on the first time it opens with nothing typed, when the caller does
+   * not hold `highlightedValue`; `null` for none. Not with `kpAutocomplete`.
+   */
+  readonly defaultHighlightedValue = input<Value | null>()
   /** For values that are objects: the text the input shows for one, and what is filtered. */
   readonly itemToStringLabel = input<(value: Value) => string>()
   /** For values that are objects: the text the form is sent for one. */
@@ -141,6 +151,8 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   /** Heard as the input's text is about to change; `details.cancel()` keeps it as it was. */
   readonly inputValueChanged = output<{ value: string; details: ChangeDetails }>()
   readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  /** The highlight moved: told `null` when no item is highlighted, as when the list closes. */
+  readonly highlightedValueChanged = output<{ value: Value | null; details: ChangeDetails }>()
 
   controller!: Combobox<Value>
   private readonly autocomplete =
@@ -173,6 +185,8 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
     presentation: this.presentation(),
     sheetBelow: this.sheetBelow(),
     autoHighlight: this.autoHighlight(),
+    highlightedValue: this.highlightedValue(),
+    defaultHighlightedValue: this.defaultHighlightedValue(),
     itemToStringLabel: this.itemToStringLabel(),
     itemToStringValue: this.itemToStringValue(),
     onValueChange: (value: Value | Value[] | null, details: ChangeDetails) => {
@@ -208,10 +222,20 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
         this.props.sync()
       }
     },
+    onHighlightedValueChange: (value: Value | null, details: ChangeDetails) => {
+      this.highlightedValueChanged.emit({ value, details })
+      // Written back only to a caller who binds it: held by the directive, the highlight would
+      // stop following what the list keeps by itself.
+      if (details.canceled || !this.holdsHighlight) return
+      this.highlightedValue.set(value)
+      this.props.sync()
+    },
   }))
   private readonly mount = mounted()
+  private holdsHighlight = false
 
   ngOnChanges(changes: SimpleChanges): void {
+    if ("highlightedValue" in changes) this.holdsHighlight = true
     this.props.bound(changes)
   }
 

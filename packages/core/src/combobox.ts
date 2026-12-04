@@ -216,6 +216,28 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
    * item, if it has one.
    */
   autoHighlight?: boolean | undefined
+  /**
+   * The highlighted item's value: the one Enter chooses, what a page previews as the reader
+   * goes through the list. `null`: none is. Given, it is the caller's, shown while the list is
+   * open: the keys, the pointer and what is typed only ask for a change, which the caller is
+   * told of and writes back.
+   */
+  highlightedValue?: Value | null | undefined
+  /**
+   * The item the list is on the first time it opens with nothing typed, in place of the chosen
+   * one, when the caller does not hold `highlightedValue`; `null` for none. With `inline`, the
+   * item highlighted from the start. Read once.
+   */
+  defaultHighlightedValue?: Value | null | undefined
+  /**
+   * Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer
+   * (`"item-hover"`), what is typed, which puts it on the first item still shown with
+   * `autoHighlight` (`"input-change"`), or anything else, such as the list opening on the
+   * chosen item, closing, or the highlighted item leaving the page (`"none"`). Told `null` when
+   * no item is highlighted, as when the list closes. `details.cancel()` keeps a move of the
+   * keys or the pointer from happening.
+   */
+  onHighlightedValueChange?: ((value: Value | null, details: ChangeDetails) => void) | undefined
 }
 
 export interface ComboboxItemOptions {
@@ -240,6 +262,8 @@ export interface Combobox<Value = unknown> {
   readonly mounted: ReadonlySignal<boolean>
   readonly value: ReadonlySignal<Value | null>
   readonly inputValue: ReadonlySignal<string>
+  /** The highlighted item's value, or `null`: the caller's while it holds one. */
+  readonly highlightedValue: ReadonlySignal<Value | null>
   /** Whether no item is shown for what was typed. */
   readonly empty: ReadonlySignal<boolean>
   /** Whether the combobox has a name: whether its hidden input is drawn. */
@@ -737,6 +761,97 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     list.highlight(list.rows()[0], true)
   }
 
+  // The value each row stands for: the highlight is told by it.
+  const rowValue = new WeakMap<ListRow, Value>()
+  const valueOf = (row: ListRow | undefined): Value | null =>
+    row && rowValue.has(row) ? (rowValue.get(row) as Value) : null
+  // The item the list is on the first time it opens, in place of the chosen one. Read once.
+  let opening = props.peek().defaultHighlightedValue
+  // The highlight as the caller was last told it, or as it came from the caller: a move the
+  // list makes to follow the caller is not told back.
+  let lit: Value | null = null
+  // Moves that tell the caller themselves, or are not told: the list follows the caller.
+  let quiet = 0
+  // A key's move to a row a virtualizer has yet to draw: told as that row arrives.
+  let late: ChangeDetails | undefined
+  const highlightedValue = computed(() => {
+    const want = props.get().highlightedValue
+    return want !== undefined ? want : valueOf(list.highlighted.get())
+  })
+
+  /** Puts the highlight on a row without telling: where it starts, or the caller's. */
+  function quietly(row: ListRow | undefined) {
+    quiet++
+    try {
+      list.highlight(row, true)
+    } finally {
+      quiet--
+    }
+    lit = valueOf(list.highlighted.peek())
+  }
+
+  /**
+   * Shows the highlight a caller holds while the list is open: its item, while it is shown, and
+   * otherwise none. Closing is the list's own move, and is told.
+   */
+  function showGiven() {
+    const want = props.peek().highlightedValue
+    if (want === undefined || !(inline || open.peek())) return
+    const row = want === null ? undefined : rows.get(want)
+    const target = row && list.rows().includes(row) ? row : undefined
+    if (list.highlighted.peek() !== target || !Object.is(lit, valueOf(target))) quietly(target)
+  }
+
+  /** Tells the caller where the list's own highlight is, if it moved since it was told. */
+  function tellLit(by: ChangeDetails | string) {
+    const next = valueOf(list.highlighted.peek())
+    if (Object.is(next, lit)) return
+    lit = next
+    const want = props.peek().highlightedValue
+    if (want === undefined || !Object.is(next, want)) {
+      props.peek().onHighlightedValueChange?.(next, typeof by === "string" ? details(by) : by)
+    }
+    // A caller who holds the highlight was only asked: what is shown is still its own.
+    showGiven()
+  }
+
+  /** A move the list makes by itself (what is typed, the list opening), told once it is made. */
+  function onItsOwn(reason: string, move: () => void) {
+    quiet++
+    try {
+      move()
+    } finally {
+      quiet--
+    }
+    tellLit(reason)
+  }
+
+  /** A move a person makes, a key or the pointer: told first, and refused there. */
+  function askMove(by: ChangeDetails, move: () => void) {
+    opening = undefined
+    const before = list.highlighted.peek()
+    quiet++
+    try {
+      move()
+    } finally {
+      quiet--
+    }
+    const after = list.highlighted.peek()
+    if (after === before) {
+      if (list.holding()) late = by
+      return
+    }
+    const next = valueOf(after)
+    const want = props.peek().highlightedValue
+    if (!Object.is(next, want === undefined ? lit : want)) {
+      props.peek().onHighlightedValueChange?.(next, by)
+      // Decided by what was asked, not by reading the value back.
+      if (by.canceled) return quietly(before)
+    }
+    lit = next
+    showGiven()
+  }
+
   /** Reads where the input is, once it or what it may be in is in the page or has left. */
   function sort() {
     if (inline) return
@@ -913,6 +1028,11 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
    */
   function land() {
     highlightOnOpen()
+    // A caller who holds the highlight is asked for the item the list opens on. With none to
+    // open on it is not asked for none: its own stays shown. (Svelte's binding holds what it
+    // is told even when nothing is bound, so a combobox is held after its first move, and must
+    // open as one that is not.)
+    if (props.peek().highlightedValue !== undefined && !list.highlighted.peek()) showGiven()
     complete()
   }
 
@@ -920,6 +1040,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   function follow(text: string) {
     if (text === asked || !(inline || open.peek())) return void (asked = text)
     asked = text
+    // Once something is typed, the item asked for at the start is not asked for.
+    opening = undefined
     // Typed at, nothing is highlighted unless asked to; a suggestion, only for text.
     awaited = false
     if (!auto() || (free && text.trim() === "")) return list.highlight(undefined)
@@ -929,7 +1051,30 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     else list.highlight(list.rows()[0], true)
   }
 
+  /** A list that is always there starts on the item asked for, once that item is in the page. */
+  function startInline() {
+    if (!inline || opening === undefined || props.peek().highlightedValue !== undefined) return
+    if (opening === null) return void (opening = undefined)
+    const row = rows.get(opening)
+    if (!row || !list.rows().includes(row)) return
+    opening = undefined
+    // Where it starts is not a change.
+    quietly(row)
+  }
+
   function highlightOnOpen() {
+    // The item asked for at the start, the first time the list opens with nothing typed.
+    const start = opening
+    opening = undefined
+    if (start !== undefined && !typed.peek()) {
+      const every = list.collection()
+      if (every) {
+        const at = start === null ? -1 : (every.indexOf?.(start) ?? -1)
+        return at >= 0 ? list.goto(at) : list.highlight(undefined)
+      }
+      const row = start === null ? undefined : rows.get(start)
+      return list.highlight(row && list.rows().includes(row) ? row : undefined, true)
+    }
     const first = typed.peek() && auto()
     if (free || multiple) {
       // No one value to open on. Without `autoHighlight` Enter is the typed text's until an
@@ -961,6 +1106,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     mounted: inline ? computed(() => true) : layer.mounted,
     value,
     inputValue,
+    highlightedValue,
     empty,
     named: computed(() => name.get() !== undefined),
     clearable: clearPresence.mounted,
@@ -1162,7 +1308,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
             setValue(null, details("input-clear", event))
           }
           if (!inline && !open.peek()) setOpen(true, details("input-change", event))
-          complete()
+          onItsOwn("input-change", () => complete())
         },
         onClick(event: Event) {
           if (free && !free()) return
@@ -1199,7 +1345,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault()
             if (!inline && !open.peek()) return setOpen(true, details("list-navigation", event))
-            list.move(event.key === "ArrowDown" ? 1 : -1)
+            const step = event.key === "ArrowDown" ? 1 : -1
+            askMove(details("list-navigation", event), () => list.move(step))
             if (!completing()) return
             // The item the arrows are on is written into the input; what was typed stays the
             // text the list is filtered by.
@@ -1422,6 +1569,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
         listed.set(true)
         sort()
         const stops = [
+          // Taken out of the page, the list holds no highlight, and a caller was told so.
+          () => (lit = null),
           () => listed.set(false),
           sheet.swipe.attach(element),
           list.attach(element),
@@ -1434,7 +1583,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
               return untracked(() => list.highlight(undefined))
             }
             queueMicrotask(() => {
-              if (popup === element && open.peek()) land()
+              if (popup === element && open.peek())
+                onItsOwn(typed.peek() ? "input-change" : "none", land)
             })
           }),
           // And as what is typed changes, on the first item still shown. Followed here, not
@@ -1442,18 +1592,41 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
           // the list is filtered by what the caller has given.
           effect(() => {
             const text = query.get()
-            untracked(() => {
-              follow(text)
-              // A completion highlights its item, after the text's own highlight.
-              complete(true)
-            })
+            untracked(() =>
+              onItsOwn("input-change", () => {
+                follow(text)
+                // A completion highlights its item, after the text's own highlight.
+                complete(true)
+              })
+            )
           }),
           // As items come into the page and leave it.
           effect(() => {
             registered.get()
             untracked(() => {
-              arrive()
-              complete()
+              startInline()
+              onItsOwn("input-change", () => {
+                arrive()
+                complete()
+              })
+            })
+          }),
+          // A caller who holds the highlight has it shown, as it changes and as its item comes.
+          effect(() => {
+            void props.get().highlightedValue
+            open.get()
+            registered.get()
+            untracked(showGiven)
+          }),
+          // Any other move (the list closing, the highlighted item leaving the page) is told as
+          // it is made.
+          effect(() => {
+            list.highlighted.get()
+            untracked(() => {
+              if (quiet) return
+              const by = late ?? "none"
+              late = undefined
+              tellLit(by)
             })
           }),
         ]
@@ -1571,6 +1744,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
         hidden: !visible.peek(),
         index: options().index,
       }))
+      rowValue.set(row, item)
       const visible: ReadonlySignal<boolean> = computed(() => {
         drawn.get()
         const text = query.get()
@@ -1600,7 +1774,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
             "data-highlighted": flag(row.active.get()),
             "data-disabled": flag(off),
             onPointerMove(event: PointerEvent) {
-              if (pointerMoved(event) && !off && !row.active.peek()) list.highlight(row)
+              if (pointerMoved(event) && !off && !row.active.peek())
+                askMove(details("item-hover", event), () => list.highlight(row))
             },
             onClick(event: Event) {
               if (!options().disabled) choose(item, row.label(), event)

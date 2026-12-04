@@ -495,6 +495,16 @@ note. Three places hold them:
   `tests/core/navigation-menu.test.ts` ("stays open with the pointer on the content, though
   the popup's handlers never reach it") and the conformance run's `navigation-menu` scenario
   ("the pointer on the content keeps it open", which failed on the four React subjects).
+- **The way from a trigger to its popup is kept.** A trigger closed its popup `closeDelay`
+  after the pointer left it, whatever the pointer did next: crossing the gap a popup's offset
+  leaves took longer at a reading pace, and a pointer going down to a link at the popup's far
+  end crossed the next trigger, which opened in its place. The pointer's moves are followed
+  from where it left the open item's trigger: while they stay in the triangle to the popup's
+  near edge the popup stays and a trigger crossed is not rested on; off it, or stopped on it
+  for 300ms, what the pointer is on by then has it (the trigger under it opens after `delay`,
+  anything else closes after `closeDelay`). The way is the menu's submenu service
+  (`services/safe-area.ts`), which now knows a popup above or below. Held by
+  `tests/core/navigation-menu.test.ts` ("the way from a navigation's trigger to its popup").
 - **The press that follows a pointer's opening is not a wish to close.** A pointer resting on
   a trigger opens it; the click that comes a moment after is the same intent.
 - **Content is not in what a server sends**: it is drawn while shown. A site that needs its

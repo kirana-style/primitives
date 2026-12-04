@@ -1569,6 +1569,8 @@ Props of its root:
 - `presentation?: Presentation`: How the list opens: `"sheet"` from the bottom edge, modal, with a backdrop, the input then in the popup; `"auto"` a sheet on a narrow touch screen. Default `"popup"`.
 - `sheetBelow?: number`: With `presentation="auto"`: the viewport's width under which a coarse pointer opens a sheet. Default 640.
 - `autoHighlight?: boolean`: The first item shown for what was typed is highlighted as one types, so Enter chooses it. Off by default.
+- `[(highlightedValue)]: Value | null`: The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`); `null` for none. Not with `kpAutocomplete`.
+- `defaultHighlightedValue?: Value | null`: The item the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none. Not with `kpAutocomplete`.
 - `itemToStringLabel?: (value: Value) => string`: For values that are objects: the text the input shows for one, and what is filtered.
 - `itemToStringValue?: (value: Value) => string`: For values that are objects: the text the form is sent for one.
 - `mode?: "list" | "both" | "inline" | "none"`: With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"` and `"inline"` write the rest of the first that begins with what is typed into the input.
@@ -1576,6 +1578,7 @@ Props of its root:
 - `(valueChanged): { value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null details: ChangeDetails }`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
 - `(inputValueChanged): { value: string; details: ChangeDetails }`: Heard as the input's text is about to change; `details.cancel()` keeps it as it was.
 - `(openChanged): { open: boolean; details: ChangeDetails }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `(highlightedValueChanged): { value: Value | null; details: ChangeDetails }`: The highlight moved: told `null` when no item is highlighted, as when the list closes.
 
 Each part, and its own props:
 

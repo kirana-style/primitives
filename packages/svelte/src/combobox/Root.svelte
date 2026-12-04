@@ -37,6 +37,9 @@
     presentation,
     sheetBelow,
     autoHighlight,
+    highlightedValue = $bindable(),
+    defaultHighlightedValue,
+    onHighlightedValueChange,
     itemToStringLabel,
     itemToStringValue,
     id,
@@ -73,6 +76,20 @@
     if (!by.canceled) open = next
   }
 
+  // Svelte keeps an object written to a `$bindable()` prop, or to a bound `$state`, as a proxy
+  // of it, which is not the item: the core is handed the item the proxy was made for.
+  let wrote: { kept: unknown; item: Value | null } | undefined
+
+  function changeHighlight(next: Value | null, by: ChangeDetails) {
+    onHighlightedValueChange?.(next, by)
+    if (by.canceled) return
+    highlightedValue = next
+    wrote = { kept: highlightedValue, item: next }
+  }
+
+  const givenHighlight = () =>
+    wrote && highlightedValue === wrote.kept ? wrote.item : highlightedValue
+
   const made = provide(
     controller(
       within(createCombobox, { field: useFieldAround(), direction: useDirectionAround() }),
@@ -100,6 +117,9 @@
         presentation,
         sheetBelow,
         autoHighlight,
+        highlightedValue: givenHighlight(),
+        defaultHighlightedValue,
+        onHighlightedValueChange: changeHighlight,
         itemToStringLabel,
         itemToStringValue,
         onValueChange: changeValue,

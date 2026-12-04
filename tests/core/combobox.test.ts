@@ -1135,3 +1135,191 @@ describe("a combobox, in Base UI's words", () => {
     await expect.poll(() => indicator.mounted.peek()).toBe(false)
   })
 })
+
+describe("a combobox's highlight", () => {
+  const lit = (root: HTMLElement) => root.querySelector("[data-highlighted]")?.id.slice(2)
+
+  it("tells it as it moves, so a page can preview the item the reader is on", async () => {
+    const told: string[] = []
+    const { root, input, made } = combobox({
+      onHighlightedValueChange: (value, by) => void told.push(`${value} ${by.reason}`),
+    })
+    expect(made.highlightedValue.peek()).toBe(null)
+    input.focus()
+    await userEvent.keyboard("ap")
+    await settled()
+    // What is typed puts it on the first item shown.
+    expect(made.highlightedValue.peek()).toBe("Apple")
+    await press("ArrowDown")
+    expect(made.highlightedValue.peek()).toBe("Apricot")
+    expect(lit(root)).toBe("Apricot")
+    // Closed, none is highlighted, and the caller is told so.
+    await press("Escape")
+    expect(made.highlightedValue.peek()).toBe(null)
+    expect(told).toEqual(["Apple input-change", "Apricot list-navigation", "null none"])
+    // Opened on nothing chosen, nothing is highlighted until the pointer goes to an item.
+    await userEvent.click(find(root, "toggle"))
+    await settled()
+    expect(told).toHaveLength(3)
+    await userEvent.hover(root.querySelector<HTMLElement>("#c-Cherry")!)
+    expect(made.highlightedValue.peek()).toBe("Cherry")
+    expect(told.at(-1)).toBe("Cherry item-hover")
+  })
+
+  it("opens on the chosen item, and tells that", async () => {
+    const told: (string | null)[] = []
+    const { input, made } = combobox({
+      defaultValue: "Banana",
+      onHighlightedValueChange: (value) => void told.push(value),
+    })
+    input.focus()
+    await press("ArrowDown")
+    await settled()
+    expect(made.highlightedValue.peek()).toBe("Banana")
+    expect(told).toEqual(["Banana"])
+  })
+
+  it("lets a move be refused, and opens the first time on the item asked for", async () => {
+    const told: string[] = []
+    const { root, input, made } = combobox({
+      defaultValue: "Apple",
+      defaultHighlightedValue: "Cherry",
+      onHighlightedValueChange: (value, by) => {
+        told.push(`${value} ${by.reason}`)
+        if (value === "Banana") by.cancel()
+      },
+    })
+    input.focus()
+    await press("ArrowDown")
+    await settled()
+    // The item asked for, in place of the chosen one.
+    expect(input.getAttribute("aria-activedescendant")).toBe("c-Cherry")
+    // Up from Cherry is Banana (Blueberry is disabled): refused, it stays.
+    await press("ArrowUp")
+    expect(input.getAttribute("aria-activedescendant")).toBe("c-Cherry")
+    expect(lit(root)).toBe("Cherry")
+    expect(made.highlightedValue.peek()).toBe("Cherry")
+    expect(told).toEqual(["Cherry none", "Banana list-navigation"])
+    // Asked for once: opened again, the list is on the chosen item.
+    await press("Escape")
+    await press("ArrowDown")
+    await settled()
+    expect(input.getAttribute("aria-activedescendant")).toBe("c-Apple")
+  })
+
+  it("shows the highlight its caller holds, and asks it for every move", async () => {
+    const told: (string | null)[] = []
+    const { root, input, made, props } = combobox({
+      highlightedValue: "Banana",
+      onHighlightedValueChange: (value) => void told.push(value),
+    })
+    expect(made.highlightedValue.peek()).toBe("Banana")
+    input.focus()
+    await press("ArrowDown")
+    await settled()
+    // Opened, the caller's item is shown, and that is no change to tell.
+    expect(input.getAttribute("aria-activedescendant")).toBe("c-Banana")
+    expect(told).toEqual([])
+    // The keys step from the caller's item, and only ask.
+    await press("ArrowDown")
+    expect(told).toEqual(["Cherry"])
+    expect(lit(root)).toBe("Banana")
+    props.set({ ...props.peek(), highlightedValue: "Apple" })
+    await settled()
+    expect(lit(root)).toBe("Apple")
+    expect(input.getAttribute("aria-activedescendant")).toBe("c-Apple")
+    // `null`: none is shown.
+    props.set({ ...props.peek(), highlightedValue: null })
+    await settled()
+    expect(lit(root)).toBe(undefined)
+    expect(input.hasAttribute("aria-activedescendant")).toBe(false)
+    // What is typed asks for the first item shown, at each change of the text.
+    await userEvent.keyboard("a")
+    await settled()
+    await userEvent.keyboard("p")
+    await settled()
+    expect(told).toEqual(["Cherry", "Apple", "Apple"])
+    expect(lit(root)).toBe(undefined)
+    // Enter chooses what is shown highlighted: the caller's.
+    props.set({ ...props.peek(), highlightedValue: "Apricot" })
+    await settled()
+    await press("Enter")
+    expect(made.value.peek()).toBe("Apricot")
+  })
+
+  it("held by a caller who writes back each value later, looks as it does when not held", async () => {
+    // As a framework's binding does (Svelte's `$bindable()` holds what it is told even when
+    // nothing is bound): the value comes back in the caller's own time.
+    const told: string[] = []
+    const { root, input, made, props } = combobox({
+      onHighlightedValueChange(value, by) {
+        told.push(`${value} ${by.reason}`)
+        if (!by.canceled)
+          queueMicrotask(() => props.set({ ...props.peek(), highlightedValue: value }))
+      },
+    })
+    input.focus()
+    await userEvent.keyboard("ap")
+    await settled()
+    expect(made.highlightedValue.peek()).toBe("Apple")
+    await press("ArrowDown")
+    await settled()
+    expect(lit(root)).toBe("Apricot")
+    expect(input.getAttribute("aria-activedescendant")).toBe("c-Apricot")
+    await press("Escape")
+    await settled()
+    expect(made.highlightedValue.peek()).toBe(null)
+    expect(told).toEqual(["Apple input-change", "Apricot list-navigation", "null none"])
+    // Opened again, the pointer moves it as before.
+    await userEvent.click(find(root, "toggle"))
+    await settled()
+    await userEvent.hover(root.querySelector<HTMLElement>("#c-Cherry")!)
+    await settled()
+    expect(lit(root)).toBe("Cherry")
+    expect(told.at(-1)).toBe("Cherry item-hover")
+    // Chosen and closed, it is held at `null` now: opened again, it is on the chosen item.
+    await userEvent.click(root.querySelector<HTMLElement>("#c-Cherry")!)
+    await settled()
+    expect(props.peek().highlightedValue).toBe(null)
+    await press("ArrowDown")
+    await settled()
+    expect(input.getAttribute("aria-activedescendant")).toBe("c-Cherry")
+    expect(made.highlightedValue.peek()).toBe("Cherry")
+  })
+})
+
+describe("a combobox whose list is always in the page, highlighted from the start", () => {
+  it("starts on the item asked for, which is no change to tell", async () => {
+    const root = mount(`<input id="input" /><div id="list"></div>`)
+    const told: (string | null)[] = []
+    const made = createCombobox(
+      signal<ComboboxProps<string>>({
+        id: "p",
+        inline: true,
+        defaultHighlightedValue: "Open",
+        onHighlightedValueChange: (value) => void told.push(value),
+      })
+    )
+    const host = find(root, "list")
+    for (const each of ["New", "Open", "Print"]) {
+      const element = document.createElement("div")
+      element.textContent = each
+      host.append(element)
+      onTestFinished(
+        bind(
+          element,
+          made.item(each, () => ({ id: `p-${each}` }))
+        )
+      )
+    }
+    onTestFinished(bind(find(root, "input"), made.input))
+    onTestFinished(bind(host, made.popup))
+    await settled()
+    expect(made.highlightedValue.peek()).toBe("Open")
+    expect(host.querySelector("[data-highlighted]")?.id).toBe("p-Open")
+    expect(told).toEqual([])
+    find<HTMLInputElement>(root, "input").focus()
+    await press("ArrowDown")
+    expect(told).toEqual(["Print"])
+  })
+})

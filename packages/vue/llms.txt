@@ -1533,10 +1533,13 @@ Props of its root:
 - `inline?: boolean`: The list is always in the page, under the input, with no popup: a command palette. An item chosen is told to the caller, and the input keeps what was typed.
 - `virtualized?: ListCollection`: Every row, when only some are in the page (a virtualizer draws the ones in view). The caller then filters: the collection is what is left, and each item is given its `index`.
 - `autoHighlight?: boolean`: The first item shown for what was typed is highlighted as one types, so Enter chooses it. Off by default: typing then highlights nothing, and Enter chooses once an arrow or the pointer has gone to an item. Either way a list opened with nothing typed is on its chosen item, if it has one.
+- `highlightedValue?: Value | null`: `v-model:highlightedValue`. The highlighted item's value: the one Enter chooses, what a page previews as the reader goes through the list. `null`: none is. Given, it is the caller's, shown while the list is open: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
+- `defaultHighlightedValue?: Value | null`: The item the list is on the first time it opens with nothing typed, in place of the chosen one, when the caller does not hold `highlightedValue`; `null` for none. With `inline`, the item highlighted from the start. Read once.
 - `multiple?: Multiple`: Several values: `value` and `@value-change` then hold a list. Read once.
 - `@value-change: (value: Multiple extends true ? Value[] : Value | null, details: ChangeDetails) => void`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
 - `@input-value-change: (value: string, details: ChangeDetails) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
 - `@open-change: (value: boolean, details: ChangeDetails) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `@highlighted-value-change: (value: Value | null, details: ChangeDetails) => void`: Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer (`"item-hover"`), what is typed, which puts it on the first item still shown with `autoHighlight` (`"input-change"`), or anything else, such as the list opening on the chosen item, closing, or the highlighted item leaving the page (`"none"`). Told `null` when no item is highlighted, as when the list closes. `details.cancel()` keeps a move of the keys or the pointer from happening.
 
 Each part, and its own props:
 

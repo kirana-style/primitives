@@ -315,6 +315,8 @@
   let rowLoaded = $state(false)
   let chosen = $state<readonly unknown[] | undefined>(["Banana"])
   let pick = $state<unknown>(null)
+  // The item the reader is on, previewed as it moves.
+  let cb1Lit = $state<unknown>(null)
   let outside = $state(0)
   let view = $state<unknown>("list")
   let presses = $state(0)
@@ -1181,6 +1183,7 @@
         name="pick"
         autoHighlight
         bind:value={pick}
+        onHighlightedValueChange={(next) => (cb1Lit = next)}
       >
         <Combobox.Input aria-label="Fruit" data-testid="cb1-input" />
         <Combobox.Trigger aria-label="Show fruits" data-testid="cb1-trigger">
@@ -1208,6 +1211,7 @@
       </Combobox.Root>
     </form>
     <output data-testid="cb1-output">{pick ?? "none"}</output>
+    <output data-testid="cb1-lit">{cb1Lit ?? "none"}</output>
   </section>
   <section data-fixture="menu-more">
     <div class="bar">

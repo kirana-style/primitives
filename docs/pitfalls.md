@@ -193,6 +193,21 @@ note. Three places hold them:
   the list starts, with the rows a framework attaches in that task, is not told. Held by
   `tests/core/command.test.ts` ("shows the highlight its caller holds", "starts its highlight
   where asked") and the `command` scenario (`cm2`).
+  A combobox does the same with one more turn: it closes, and closing is told (`null`), so a
+  Svelte combobox is held at `null` from its first close on. Opening on the chosen item is
+  then asked for (the caller writes it back, and it is shown), but opening on nothing is not
+  told as `null` over the caller's own, and the caller's item is not put back over a close: the
+  first skipped the chosen item for good once held, the second swallowed the close a caller
+  previews by. A person's move is asked before it shows and put back when refused; the list's
+  own moves are told after (what is typed, `"input-change"`; the rest `"none"`). Held by
+  `tests/core/combobox.test.ts` ("held by a caller who writes back each value later", "shows
+  the highlight its caller holds") and the `combobox` scenario (`cb1-lit`).
+- **What a framework hands back may be a proxy of the item, not the item.** Svelte keeps a
+  plain object written to a `$bindable()` prop (or to a bound `$state`) as a proxy of it, and a
+  Vue `ref` keeps one as a reactive proxy: the highlight a combobox of objects was told came
+  back as an object no item is, so none was shown and Enter chose nothing. Svelte's root hands
+  the core the item it wrote while the prop is still the proxy it made of it; Vue's passes the
+  prop through `toRaw`. Held by the `combobox-data` scenario (`cd3`, a city chosen by Enter).
 - **A command item that always renders is shown, not matched.** It stays whatever is typed,
   keeps its group shown and is reached by the keys, but the list is `empty` while it is the
   only item shown, so "Nothing found" and a kept "Create" row stand together. Held by

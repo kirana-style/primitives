@@ -11,7 +11,7 @@ import type {
   ComboboxProps,
   ComboboxShown,
 } from "@kirana-ui/core/combobox"
-import { defineComponent, Fragment, h, inject, provide, useId } from "vue"
+import { defineComponent, Fragment, h, inject, provide, toRaw, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -77,7 +77,13 @@ const HiddenInput = partComponent("ComboboxHiddenInput", "input", () => scope.us
 /** `Multiple` is read from `multiple`: with it, `value` and `@value-change` hold a list. */
 export type RootProps<Value = unknown, Multiple extends boolean | undefined = false> = Omit<
   ComboboxProps<Value, Multiple>,
-  "id" | "multiple" | "onValueChange" | "onValuesChange" | "onInputValueChange" | "onOpenChange"
+  | "id"
+  | "multiple"
+  | "onValueChange"
+  | "onValuesChange"
+  | "onInputValueChange"
+  | "onOpenChange"
+  | "onHighlightedValueChange"
 > & {
   id?: string | undefined
   /** Several values: `value` and `@value-change` then hold a list. Read once. */
@@ -94,10 +100,12 @@ export type RootEmits<Value = unknown, Multiple extends boolean | undefined = fa
   /** @deprecated Use `valueChange`, told the list with `multiple`. Both are emitted. */
   valuesChange: (value: Value[], details: ChangeDetails) => void
 } & Changes<"inputValue", string> &
-  Changes<"open", boolean>
+  Changes<"open", boolean> &
+  Changes<"highlightedValue", Value | null>
 
 /**
- * `v-model:value`, `v-model:inputValue`, `v-model:open`; the `-change` events carry the details.
+ * `v-model:value`, `v-model:inputValue`, `v-model:open`, `v-model:highlightedValue`; the
+ * `-change` events carry the details.
  * With `multiple`, the value is a list (`v-model:values`, the older shape, is still emitted).
  */
 const Root = defineComponent({
@@ -120,6 +128,8 @@ const Root = defineComponent({
     presentation: String as PropType<ComboboxProps["presentation"]>,
     sheetBelow: Number,
     autoHighlight: Boolean,
+    highlightedValue: { type: ANY, default: undefined as unknown },
+    defaultHighlightedValue: { type: ANY, default: undefined as unknown },
     name: String,
     form: String,
     items: [Array, Object] as PropType<ComboboxProps["items"]>,
@@ -146,6 +156,8 @@ const Root = defineComponent({
     "openChange",
     "update:values",
     "valuesChange",
+    "update:highlightedValue",
+    "highlightedValueChange",
   ],
   setup(props, { slots, emit }) {
     const generated = useId()
@@ -170,6 +182,9 @@ const Root = defineComponent({
         presentation: props.presentation,
         sheetBelow: props.sheetBelow,
         autoHighlight: props.autoHighlight,
+        // A caller's `ref` keeps an object as a reactive proxy of it, which is not the item.
+        highlightedValue: toRaw(props.highlightedValue),
+        defaultHighlightedValue: props.defaultHighlightedValue,
         name: props.name,
         form: props.form,
         items: props.items,
@@ -192,6 +207,10 @@ const Root = defineComponent({
         onOpenChange(open: boolean, details: ChangeDetails) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
+        },
+        onHighlightedValueChange(value: unknown, details: ChangeDetails) {
+          emit("highlightedValueChange", value, details)
+          if (!details.canceled) emit("update:highlightedValue", value)
         },
       }))
     )

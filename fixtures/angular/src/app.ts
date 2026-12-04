@@ -1628,6 +1628,7 @@ const TOUR: PageStep[] = [
             [name]="'pick'"
             [autoHighlight]="true"
             [(value)]="pick"
+            (highlightedValueChanged)="cb1Lit.set($any($event.value))"
           >
             <input kpComboboxInput aria-label="Fruit" data-testid="cb1-input" />
             <button kpComboboxTrigger aria-label="Show fruits" data-testid="cb1-trigger">▾</button>
@@ -1655,6 +1656,7 @@ const TOUR: PageStep[] = [
           </ng-container>
         </form>
         <output data-testid="cb1-output">{{ pick() ?? "none" }}</output>
+        <output data-testid="cb1-lit">{{ cb1Lit() ?? "none" }}</output>
       </section>
       <section data-fixture="menu-more">
         <div class="bar">
@@ -4341,6 +4343,8 @@ export class App {
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3C/svg%3E"
   protected readonly chosen = signal(["Banana"])
   protected readonly pick = signal<string | null>(null)
+  /** The item the reader is on, previewed as it moves. */
+  protected readonly cb1Lit = signal<string | null>(null)
   protected readonly sought = signal<string | null>(null)
   // A combobox's items as data, in groups: the combobox filters them, and a collection draws them.
   protected readonly pantry = [

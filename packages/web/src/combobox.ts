@@ -131,13 +131,15 @@ export const LISTS = {
  * own for its items: the element filters, and draws what is left.
  * With a name it draws the hidden input a form reads. `value`,
  * `default-value`, `input-value`, `default-input-value`, `open`, `default-open`, `disabled`,
- * `read-only`, `required`, `inline`, `auto-highlight`, `multiple` (with it, `value`
+ * `read-only`, `required`, `inline`, `auto-highlight`, `highlighted-value`,
+ * `default-highlighted-value`, `multiple` (with it, `value`
  * and `default-value` hold the chosen values with commas between),
  * `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a
  * `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`,
  * `filter`, `itemToStringLabel` and `itemToStringValue` as
- * properties; it tells `value-change`,
- * `input-value-change` and `open-change`.
+ * properties, and `highlightedValue = null` for none highlighted; it tells `value-change`,
+ * `input-value-change`, `open-change` and `highlighted-value-change`
+ * (`detail.highlightedValue`, `null` when none is).
  */
 export const tag = defineElement<Props, Combobox<string>>({
   tag: "kui-combobox",
@@ -153,6 +155,8 @@ export const tag = defineElement<Props, Combobox<string>>({
     required: "boolean",
     inline: "boolean",
     "auto-highlight": "boolean",
+    "highlighted-value": "string",
+    "default-highlighted-value": "string",
     multiple: "boolean",
     values: "string",
     "default-values": "string",
@@ -190,6 +194,7 @@ export const tag = defineElement<Props, Combobox<string>>({
     onValuesChange: { event: "values-change", prop: "values" },
     onInputValueChange: { event: "input-value-change", prop: "inputValue" },
     onOpenChange: { event: "open-change", prop: "open" },
+    onHighlightedValueChange: { event: "highlighted-value-change", prop: "highlightedValue" },
   },
   // A combobox's list may open as a sheet, over a backdrop: an autocomplete's does not.
   parts: { ...PARTS, backdrop: (controller) => controller.backdrop },
@@ -204,6 +209,7 @@ declare global {
         "values-change": ["onValuesChange", "values"]
         "input-value-change": ["onInputValueChange", "inputValue"]
         "open-change": ["onOpenChange", "open"]
+        "highlighted-value-change": ["onHighlightedValueChange", "highlightedValue"]
       }
     > &
       Placed

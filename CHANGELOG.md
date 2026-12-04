@@ -5,19 +5,19 @@
 
 ### Features
 
-* combobox tells and takes the highlighted item, as command does ([#115](https://github.com/kirana-style/primitives/issues/115)) ([cf79b41](https://github.com/kirana-style/primitives/commit/cf79b4171af67b9d4aee5f2e9943985c03847dba))
-* navigation menu keeps the pointer's way from a trigger to its popup ([#116](https://github.com/kirana-style/primitives/issues/116)) ([ac23b6f](https://github.com/kirana-style/primitives/commit/ac23b6fc62e6b48b534477b256ed1a499b4db884))
+* combobox tells and takes the highlighted item, as command does ([#115](https://github.com/kirana-style/primitives/pull/115)) ([cf79b41](https://github.com/kirana-style/primitives/commit/cf79b4171af67b9d4aee5f2e9943985c03847dba))
+* navigation menu keeps the pointer's way from a trigger to its popup ([#116](https://github.com/kirana-style/primitives/pull/116)) ([ac23b6f](https://github.com/kirana-style/primitives/commit/ac23b6fc62e6b48b534477b256ed1a499b4db884))
 
 
 ### Bug fixes
 
-* an agent's undo tells the policy which change it takes back ([#111](https://github.com/kirana-style/primitives/issues/111)) ([d3b4a6d](https://github.com/kirana-style/primitives/commit/d3b4a6d413a9590992354a10ebb01686634a2974))
-* navigation menu's popup stays open under the pointer and resizes ([#114](https://github.com/kirana-style/primitives/issues/114)) ([9889ebe](https://github.com/kirana-style/primitives/commit/9889ebe0db105f3658776cdba7557c7f4f757f3b))
+* an agent's undo tells the policy which change it takes back ([#111](https://github.com/kirana-style/primitives/pull/111)) ([d3b4a6d](https://github.com/kirana-style/primitives/commit/d3b4a6d413a9590992354a10ebb01686634a2974))
+* navigation menu's popup stays open under the pointer and resizes ([#114](https://github.com/kirana-style/primitives/pull/114)) ([9889ebe](https://github.com/kirana-style/primitives/commit/9889ebe0db105f3658776cdba7557c7f4f757f3b))
 
 
 ### Dependencies
 
-* vite+ 1.9.0 ([#113](https://github.com/kirana-style/primitives/issues/113)) ([4b0f517](https://github.com/kirana-style/primitives/commit/4b0f517644b03eaf8371721583fbc00f34540b3b))
+* vite+ 1.9.0 ([#113](https://github.com/kirana-style/primitives/pull/113)) ([4b0f517](https://github.com/kirana-style/primitives/commit/4b0f517644b03eaf8371721583fbc00f34540b3b))
 
 ## [0.4.3](https://github.com/kirana-style/primitives/compare/v0.4.2...v0.4.3) (2026-12-02)
 

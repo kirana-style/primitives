@@ -4,7 +4,8 @@ import { userEvent } from "vite-plus/test/browser"
 import { bind } from "../../packages/core/src/bind.ts"
 import { NAVIGATION_DELAY, createNavigationMenu } from "../../packages/core/src/navigation-menu.ts"
 import type { NavigationMenuProps } from "../../packages/core/src/navigation-menu.ts"
-import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
+import type { Part } from "../../packages/core/src/part.ts"
+import { computed, effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
 import { find, focused, mount, park, style } from "./page.ts"
 
 beforeEach(park)
@@ -20,12 +21,22 @@ const PAGE = `
 
 const LINKS: Record<string, string[]> = { products: ["apps", "tools"], docs: ["guide"] }
 
-/** A navigation drawn as an adapter draws one, in plain DOM. */
-function navigation(given: Partial<NavigationMenuProps<string>> = {}) {
-  style(`
-    #viewport > div { width: 200px; height: 80px; }
-    #viewport > div[id$="content-1"] { width: 120px; height: 40px; }
-    #popup { transition: opacity 80ms linear; }`)
+/** The contents sized by their own box, the popup by its own. */
+const SIZED = `
+  #viewport > div { width: 200px; height: 80px; }
+  #viewport > div[id$="content-1"] { width: 120px; height: 40px; }
+  #popup { transition: opacity 80ms linear; }`
+
+/**
+ * A navigation drawn as an adapter draws one, in plain DOM. `popup` stands in for the popup's
+ * part: an adapter that hands the events of the content inside it elsewhere (React, whose portal's
+ * events go along its components, not the page) gives it none of its handlers.
+ */
+function navigation(
+  given: Partial<NavigationMenuProps<string>> = {},
+  { css = SIZED, popup = (part: Part) => part } = {}
+) {
+  style(css)
   const root = mount(PAGE)
   const reasons: string[] = []
   const made = createNavigationMenu(
@@ -55,7 +66,7 @@ function navigation(given: Partial<NavigationMenuProps<string>> = {}) {
           root.append(positioner)
           undo = [
             bind(positioner, made.positioner),
-            bind(find(positioner, "popup"), made.popup),
+            bind(find(positioner, "popup"), popup(made.popup)),
             bind(find(positioner, "viewport"), made.viewport),
           ]
         } else if (!mounted && positioner) {
@@ -256,6 +267,79 @@ describe("a navigation menu", () => {
     await wait(80)
     expect(made.value.peek()).toBe(null)
     expect(reasons).toEqual(["trigger-hover", "trigger-hover"])
+  })
+
+  it("stays open with the pointer on the content, though the popup's handlers never reach it", async () => {
+    // React hands a portal's events to the components around it, not to the elements around it
+    // in the page: the content is drawn from its item, so the popup's own handlers never hear
+    // the pointer come in from the trigger. The popup hears it on its element.
+    const { root, made, reasons } = navigation(
+      {},
+      {
+        popup: (part) => ({
+          props: computed(() =>
+            Object.fromEntries(
+              Object.entries(part.props.get()).filter(([name]) => !/^on[A-Z]/.test(name))
+            )
+          ),
+          attach: part.attach,
+        }),
+      }
+    )
+    await userEvent.hover(find(root, "t-products"))
+    await wait(NAVIGATION_DELAY + 40)
+    expect(made.value.peek()).toBe("products")
+    await userEvent.hover(find(root, "tools"))
+    await wait(80)
+    expect(made.value.peek()).toBe("products")
+    await userEvent.hover(find(root, "after"))
+    await wait(80)
+    expect(made.value.peek()).toBe(null)
+    expect(reasons).toEqual(["trigger-hover", "trigger-hover"])
+  })
+
+  it("sizes the popup by what the content holds, when the content fills the popup", async () => {
+    // Base UI's viewport, as shadcn/ui styles it: the popup takes the size it is given, and the
+    // content fills it. Measured as it lies, the content would be the popup's last size.
+    const { root } = navigation(
+      {},
+      {
+        css: `
+          #popup {
+            width: var(--popup-width);
+            height: var(--popup-height);
+            overflow: hidden;
+            transition: width 1s, height 1s;
+          }
+          #viewport { width: 100%; height: 100%; }
+          #viewport > div { height: 100%; }
+          #viewport a { display: block; width: 200px; height: 40px; }
+          #viewport #guide { width: 120px; }`,
+      }
+    )
+    find(root, "t-products").click()
+    await settled()
+    const popup = find(root, "popup")
+    expect(popup.style.getPropertyValue("--popup-width")).toBe("200px")
+    expect(popup.style.getPropertyValue("--popup-height")).toBe("80px")
+    find(root, "t-docs").click()
+    await settled()
+    expect(popup.style.getPropertyValue("--popup-width")).toBe("120px")
+    expect(popup.style.getPropertyValue("--popup-height")).toBe("40px")
+    // Measured without touching the popup: it moves from one size to the next as its style
+    // says, and measuring again as the content follows it does not stop that.
+    const moving = () =>
+      popup
+        .getAnimations()
+        .some((animation) => (animation as CSSTransition).transitionProperty === "width")
+    expect(moving()).toBe(true)
+    await wait(100)
+    expect(moving()).toBe(true)
+    expect(popup.style.getPropertyValue("--popup-width")).toBe("120px")
+    find(root, "t-products").click()
+    await settled()
+    expect(popup.style.getPropertyValue("--popup-width")).toBe("200px")
+    expect(popup.style.getPropertyValue("--popup-height")).toBe("80px")
   })
 
   it("marks the link of the page the reader is on", () => {

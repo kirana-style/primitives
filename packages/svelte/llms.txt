@@ -3207,7 +3207,7 @@ Each part, and its own props:
 - `<NavigationMenu.Portal>` draws no element. Draws nothing itself: its content at the end of `<body>`, or where a `<PortalProvider>` says.
 - `<NavigationMenu.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
 - `<NavigationMenu.Popup>` draws a `<div>`.
-- `<NavigationMenu.Viewport>` draws a `<div>`. Where the contents are drawn, inside the popup.
+- `<NavigationMenu.Viewport>` draws a `<div>`. Where the contents are drawn, inside the popup. For the moment a content is measured, it is laid out as a column at its widest, each content at its own size, and put back before anything is drawn.
 - `<NavigationMenu.Arrow>` draws a `<div>`.
 - `<NavigationMenu.Backdrop>` draws a `<div>`.
 
@@ -3246,8 +3246,8 @@ Attributes and CSS variables, by part:
     - `--available-width`: The width between the anchor and the edge of the viewport.
     - `--available-height`: The height between the anchor and the edge of the viewport.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
-    - `--positioner-width`: The open content's width.
-    - `--positioner-height`: The open content's height.
+    - `--positioner-width`: The open content's width, measured as the popup's is.
+    - `--positioner-height`: The open content's height, measured as the popup's is.
 - popup: The panel every item's content is shown in.
     - `data-open`: Present when it is open.
     - `data-closed`: Present when it is closed.
@@ -3256,8 +3256,8 @@ Attributes and CSS variables, by part:
     - `data-side="top | right | bottom | left | inline-start | inline-end"`: The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor.
     - `data-align="start | center | end"`: How it is aligned with the anchor.
     - `data-anchor-hidden`: Present while the anchor is out of view: scrolled away, or clipped by a box around it.
-    - `--popup-width`: The open content's width.
-    - `--popup-height`: The open content's height.
+    - `--popup-width`: The open content's width, measured by what it holds, not by the popup it lies in: a content that fills the popup (`width: auto`, `height: 100%`) gives its own. One with no width of its own is measured at its widest (`max-content`).
+    - `--popup-height`: The open content's height, measured by what it holds at that width, not by the popup it lies in.
 - arrow: An element that points at the open item's trigger.
     - `data-open`: Present when it is open.
     - `data-closed`: Present when it is closed.

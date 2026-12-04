@@ -460,6 +460,26 @@ note. Three places hold them:
   answers.
 - **A size written while a resize observer reports it is written a task later.** The popup is
   nearer the root than the content whose size it takes.
+- **The content's size is what it holds, not where it lies.** A content that fills the popup
+  (Base UI's viewport as shadcn/ui styles it: `height: 100%`, `width: auto`) measured as it
+  lay gave the popup its own last size back, and the popup never changed size after the
+  first item. The viewport is laid out for the measure as a column at its widest
+  (`max-content`), each content at its own size or the one its style gives, a leaving one
+  beside it included, and its `style` attribute put back as it was before anything is drawn.
+  The popup is never touched: releasing its size to measure it would stop a transition of
+  its size each time the content, following it, is measured again. Held by
+  `tests/core/navigation-menu.test.ts` ("sizes the popup by what the content holds, when the
+  content fills the popup").
+- **The popup hears the pointer and the keys on its element, never through its props.** React
+  hands a portal's events to the components around it, not to the elements around it in the
+  page: the content is drawn from its item, so the popup's handlers never heard the pointer
+  come in from the trigger, and the close that leaving the trigger scheduled ran out under
+  the pointer (and when the pointer crossed the popup's own edge first, React told the popup
+  it had left). Its `pointerenter`, `pointerleave` and Tab on the content's last stop are
+  listened to in `attach`, which every adapter calls. Held by
+  `tests/core/navigation-menu.test.ts` ("stays open with the pointer on the content, though
+  the popup's handlers never reach it") and the conformance run's `navigation-menu` scenario
+  ("the pointer on the content keeps it open", which failed on the four React subjects).
 - **The press that follows a pointer's opening is not a wish to close.** A pointer resting on
   a trigger opens it; the click that comes a moment after is the same intent.
 - **Content is not in what a server sends**: it is drawn while shown. A site that needs its

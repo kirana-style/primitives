@@ -1406,8 +1406,8 @@ Places the popup against the open item's trigger. It carries the geometry.
 | `--available-width` | The width between the anchor and the edge of the viewport. |
 | `--available-height` | The height between the anchor and the edge of the viewport. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
-| `--positioner-width` | The open content's width. |
-| `--positioner-height` | The open content's height. |
+| `--positioner-width` | The open content's width, measured as the popup's is. |
+| `--positioner-height` | The open content's height, measured as the popup's is. |
 
 ### NavigationMenu.Popup
 
@@ -1425,12 +1425,12 @@ The panel every item's content is shown in.
 
 | Variable | Holds |
 | --- | --- |
-| `--popup-width` | The open content's width. |
-| `--popup-height` | The open content's height. |
+| `--popup-width` | The open content's width, measured by what it holds, not by the popup it lies in: a content that fills the popup (`width: auto`, `height: 100%`) gives its own. One with no width of its own is measured at its widest (`max-content`). |
+| `--popup-height` | The open content's height, measured by what it holds at that width, not by the popup it lies in. |
 
 ### NavigationMenu.Viewport
 
-Where the contents are drawn, inside the popup.
+Where the contents are drawn, inside the popup. For the moment a content is measured, it is laid out as a column at its widest, each content at its own size, and put back before anything is drawn.
 
 ### NavigationMenu.Arrow
 

@@ -142,6 +142,10 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
   the styles of where its trigger is. Style the popup itself.
 - **An exit never finishes**: the part waits for its own transitions and animations to end.
   An animation that never ends on the part itself keeps it in the page.
+- **A navigation menu's popup is too wide**: `--popup-width` and `--popup-height` are the
+  open content's own size, whether it fills the popup (`width: auto`, `height: 100%`) or
+  not. A content with no width of its own is measured at its widest (`max-content`), so long
+  text in it is one line: give the content a width or a `max-width`.
 - **A controlled value does not change**: the callback must write the value back.
 - **Nothing happens on a server**: nothing should. A controller touches no DOM until its
   element exists; popups appear once the page has hydrated.
@@ -166,7 +170,9 @@ The shape: `createX(props: ReadonlySignal<Props>, around?) => { ...signals, ...p
 (`{ field }`, `{ direction }`); a controller that is inside nothing takes none. A part is
 `{ props, attach }`: `props` a signal of attributes (HTML names) and handlers (`onClick`);
 `attach(element)` does DOM work and returns its undo. Make no DOM call when the controller is
-made. Hold a value in `bindable`, and decide from `details.canceled`, never by reading the
+made. A part that holds what another part draws through a portal (a popup around a content
+drawn from elsewhere) listens on its element in `attach`: React hands a portal's events to
+the components around it, not to the elements around it in the page. Hold a value in `bindable`, and decide from `details.canceled`, never by reading the
 value back.
 
 ## Letting an agent use the page

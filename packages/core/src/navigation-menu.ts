@@ -103,6 +103,16 @@ export const NAVIGATION_DELAY = 50
 const HOVER_PRESS = 300
 const NOTHING = () => {}
 const ITEM: Part = { props: computed(() => ({})), attach: () => NOTHING }
+/**
+ * The viewport, for the moment a content is measured: a column as wide as its widest content,
+ * whose contents each take their own width (or the one their style gives) and their own height
+ * (a percentage of a height that is not given is none). One that is leaving and still in the
+ * flow beside it does not widen it.
+ */
+const MEASURE =
+  ";display:flex!important;flex-direction:column!important;align-items:flex-start!important" +
+  ";width:max-content!important;height:max-content!important;min-width:0!important" +
+  ";min-height:0!important;max-width:none!important;max-height:none!important"
 
 /**
  * A site's navigation: a row of links and of triggers that show a panel of more links. The
@@ -192,16 +202,34 @@ export function createNavigationMenu<Value = unknown>(
     branches: () => [list],
   })
 
-  /** The open content's size, for a popup that grows and shrinks from one item to the next. */
+  /**
+   * The open content's size, for a popup that grows and shrinks from one item to the next: the
+   * size the content takes by what it holds, not the size it has in the popup. A content that
+   * fills the popup (Base UI's viewport, as shadcn/ui styles it: `height: 100%`, `width: auto`)
+   * would otherwise measure the popup, still the last item's size. The viewport around it is laid
+   * out for the measure as a column at its widest (`max-content`), each content at its own size,
+   * and put back before anything is drawn. The popup itself is not touched, so a transition of
+   * its size runs on, measured again or not.
+   */
   function size() {
     const current = value.peek()
     const element = current === null ? undefined : contents.get(current)
     if (!element) return
+    const holder = element.parentElement
+    const viewport = holder && holder === viewportElement.peek() ? holder : undefined
+    const own = viewport?.getAttribute("style") ?? null
+    viewport?.setAttribute("style", (own ?? "") + MEASURE)
+    const width = element.offsetWidth
+    const height = element.offsetHeight
+    if (viewport) {
+      if (own === null) viewport.removeAttribute("style")
+      else viewport.setAttribute("style", own)
+    }
     for (const target of [popup, positioner]) {
       if (!target) continue
       const name = target === popup ? "popup" : "positioner"
-      setGeometry(target, `--${name}-width`, `${element.offsetWidth}px`)
-      setGeometry(target, `--${name}-height`, `${element.offsetHeight}px`)
+      setGeometry(target, `--${name}-width`, `${width}px`)
+      setGeometry(target, `--${name}-height`, `${height}px`)
     }
   }
   // Content that changes size while it is shown. Written a task later: the popup is nearer the
@@ -389,13 +417,43 @@ export function createNavigationMenu<Value = unknown>(
     tabbables(element)[0]?.focus({ preventScroll: true })
   }
 
-  const hover = {
-    onPointerEnter(event: PointerEvent) {
+  // Heard on the popup's element, never through its props: React hands the events of a portal's
+  // content to the components around it, and the content is drawn from its item, so the popup's
+  // handlers would never hear the pointer come in from the trigger, or Tab on the content's last
+  // stop. The page's own events go through every element around the content.
+  const listen = (element: HTMLElement) => {
+    const came = (event: PointerEvent) => {
       if (event.pointerType === "mouse") clear()
-    },
-    onPointerLeave(event: PointerEvent) {
+    }
+    const went = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && value.peek() !== null) leaveSoon(event)
-    },
+    }
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return
+      const current = value.peek()
+      const content = current === null ? undefined : contents.get(current)
+      const trigger = current === null ? undefined : triggers.get(current)
+      if (!content || !trigger) return
+      const stops = tabbables(content)
+      const active = content.ownerDocument.activeElement
+      if (event.shiftKey && active === stops[0]) {
+        event.preventDefault()
+        trigger.focus()
+      } else if (!event.shiftKey && active === stops[stops.length - 1]) {
+        // Back to the trigger, and the key goes on from there: to what follows the trigger in
+        // the page, as if the content had been written after it.
+        trigger.focus()
+        setValue(null, details("focus-out", event))
+      }
+    }
+    element.addEventListener("pointerenter", came)
+    element.addEventListener("pointerleave", went)
+    element.addEventListener("keydown", key)
+    return () => {
+      element.removeEventListener("pointerenter", came)
+      element.removeEventListener("pointerleave", went)
+      element.removeEventListener("keydown", key)
+    }
   }
 
   return {
@@ -529,31 +587,14 @@ export function createNavigationMenu<Value = unknown>(
         ...layer.state(),
         ...layer.placed(),
         ...layer.hidden(),
-        ...hover,
-        onKeyDown(event: KeyboardEvent) {
-          if (event.key !== "Tab") return
-          const current = value.peek()
-          const content = current === null ? undefined : contents.get(current)
-          const trigger = current === null ? undefined : triggers.get(current)
-          if (!content || !trigger) return
-          const stops = tabbables(content)
-          const active = content.ownerDocument.activeElement
-          if (event.shiftKey && active === stops[0]) {
-            event.preventDefault()
-            trigger.focus()
-          } else if (!event.shiftKey && active === stops[stops.length - 1]) {
-            // Back to the trigger, and the key goes on from there: to what follows the trigger
-            // in the page, as if the content had been written after it.
-            trigger.focus()
-            setValue(null, details("focus-out", event))
-          }
-        },
       })),
       attach(element) {
         popup = element
         const detach = layer.attach(element)
+        const unlisten = listen(element)
         size()
         return () => {
+          unlisten()
           detach()
           if (popup === element) popup = undefined
         }

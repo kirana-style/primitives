@@ -3176,7 +3176,7 @@ Props of its root:
 - `value?: Value | null`: `v-model:value`. The item whose content is shown; `null` is "none".
 - `defaultValue?: Value | null`: The item whose content it starts with, when the caller does not hold `value`. Read once.
 - `delay?: number`: How long the pointer rests on a trigger before its content shows, in milliseconds. Default `50`.
-- `closeDelay?: number`: How long after the pointer leaves the content goes, in milliseconds. Default `50`.
+- `closeDelay?: number`: How long after the pointer leaves the content goes, in milliseconds. A pointer on its way from the trigger to the popup has not left. Default `50`.
 - `orientation?: Orientation`: Whether the triggers are laid out across (the default) or down: the arrows that move between them follow.
 - `@value-change: (value: Value | null, details: ChangeDetails) => void`: Heard as another item's content is about to show, or none: `details.cancel()` keeps the value as it was.
 

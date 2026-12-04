@@ -14,6 +14,7 @@ import type { PositionOptions } from "./services/position.ts"
 import { createPresence } from "./services/presence.ts"
 import { createRoving } from "./services/roving.ts"
 import type { Orientation } from "./services/roving.ts"
+import { SAFE_AREA_REST, createSafeArea } from "./services/safe-area.ts"
 
 export interface NavigationMenuProps<Value = unknown> {
   id: string
@@ -28,7 +29,10 @@ export interface NavigationMenuProps<Value = unknown> {
   onValueChange?: ((value: Value | null, details: ChangeDetails) => void) | undefined
   /** How long the pointer rests on a trigger before its content shows, in milliseconds. */
   delay?: number | undefined
-  /** How long after the pointer leaves the content goes, in milliseconds. */
+  /**
+   * How long after the pointer leaves the content goes, in milliseconds. A pointer on its way
+   * from the trigger to the popup has not left.
+   */
   closeDelay?: number | undefined
   /**
    * Whether the triggers are laid out across (the default) or down: the arrows that move between
@@ -158,10 +162,21 @@ export function createNavigationMenu<Value = unknown>(
   const contents = new Map<Value, HTMLElement>()
   const items = new Map<Value, NavigationMenuItem>()
 
+  // The way from the open item's trigger to the popup: across the gap between them, and across
+  // the triggers beside it, which a pointer going down to a link at the popup's far end passes.
+  const way = createSafeArea()
+  let unfollow: (() => void) | undefined
+  const leaveWay = () => {
+    unfollow?.()
+    unfollow = undefined
+    way.clear()
+  }
+
   const clear = () => {
     clearTimeout(opening)
     clearTimeout(closing)
     opening = closing = undefined
+    leaveWay()
   }
 
   function setValue(next: Value | null, by: ChangeDetails) {
@@ -253,6 +268,58 @@ export function createNavigationMenu<Value = unknown>(
     }, props.peek().closeDelay ?? NAVIGATION_DELAY)
   }
 
+  /** The pointer rests on a trigger: its content shows after the delay. */
+  const rest = (key: Value, event: Event) => {
+    clearTimeout(opening)
+    opening = setTimeout(() => {
+      opening = undefined
+      hovered = performance.now()
+      setValue(key, details("trigger-hover", event))
+    }, props.peek().delay ?? NAVIGATION_DELAY)
+  }
+
+  /** Whether the pointer is on its way to the popup, which then stays as it is for now. */
+  const onWay = (event: PointerEvent) => {
+    if (!unfollow || !popup) return false
+    if (!way.holds(event.clientX, event.clientY, popup.getBoundingClientRect())) return false
+    clearTimeout(opening)
+    opening = undefined
+    // Kept while the pointer moves: one that stops on the way is where it wanted to be.
+    clearTimeout(closing)
+    closing = setTimeout(() => {
+      closing = undefined
+      arrive(event)
+    }, SAFE_AREA_REST)
+    return true
+  }
+
+  /** The pointer is off the way, or stopped on it: what it is on by now has it. */
+  const arrive = (event: PointerEvent) => {
+    leaveWay()
+    const target = event.target instanceof Element ? event.target : undefined
+    if (target && popup?.contains(target)) return
+    for (const [key, trigger] of triggers) {
+      if (!target || !trigger.contains(target)) continue
+      if (Object.is(value.peek(), key)) clearTimeout(closing)
+      else if (!trigger.matches(":disabled, [data-disabled]")) rest(key, event)
+      return
+    }
+    if (value.peek() !== null) leaveSoon(event)
+  }
+
+  /** The pointer left the open item's trigger: its moves are followed while they go to the popup. */
+  const follow = (event: PointerEvent) => {
+    leaveWay()
+    const page = (event.currentTarget as Element | null)?.ownerDocument
+    if (!page || !popup) return
+    way.leave(event.clientX, event.clientY)
+    const moved = (move: PointerEvent) => {
+      if (move.pointerType === "mouse" && !onWay(move)) arrive(move)
+    }
+    page.addEventListener("pointermove", moved)
+    unfollow = () => page.removeEventListener("pointermove", moved)
+  }
+
   // An item is made when one of its parts is first read: an item that is only a link has no
   // trigger and no content, and makes nothing.
   function item(key: Value): NavigationMenuItem {
@@ -327,19 +394,18 @@ export function createNavigationMenu<Value = unknown>(
           },
           onPointerEnter(event: PointerEvent) {
             if (event.pointerType !== "mouse" || off) return
+            // Crossed on the way from the open item's trigger to its popup: not rested on.
+            if (!shown.peek() && onWay(event)) return
             clear()
-            if (shown.peek()) return
-            opening = setTimeout(() => {
-              opening = undefined
-              hovered = performance.now()
-              setValue(key, details("trigger-hover", event))
-            }, props.peek().delay ?? NAVIGATION_DELAY)
+            if (!shown.peek()) rest(key, event)
           },
           onPointerLeave(event: PointerEvent) {
             if (event.pointerType !== "mouse") return
             clearTimeout(opening)
             opening = undefined
-            if (value.peek() !== null) leaveSoon(event)
+            if (value.peek() === null) return
+            leaveSoon(event)
+            if (shown.peek()) follow(event)
           },
           onKeyDown(event: KeyboardEvent) {
             const into = orientation.peek() === "horizontal" ? "ArrowDown" : "ArrowRight"

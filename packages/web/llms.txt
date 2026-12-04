@@ -2665,7 +2665,7 @@ Attributes of the element (each also a property, in camel case):
 - `value` (string): The item whose content is shown; `null` is "none".
 - `default-value` (string): The item whose content it starts with, when the caller does not hold `value`. Read once.
 - `delay` (number): How long the pointer rests on a trigger before its content shows, in milliseconds.
-- `close-delay` (number): How long after the pointer leaves the content goes, in milliseconds.
+- `close-delay` (number): How long after the pointer leaves the content goes, in milliseconds. A pointer on its way from the trigger to the popup has not left.
 - `orientation` (string): Whether the triggers are laid out across (the default) or down: the arrows that move between them follow.
 
 Events:

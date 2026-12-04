@@ -1189,6 +1189,17 @@ describe("the way to a submenu", () => {
     expect(way.holds(350, 170, box)).toBe(false)
   })
 
+  it("holds to a popup below or above, where the pointer left over or under it", () => {
+    const way = createSafeArea()
+    way.leave(220, 60)
+    expect(way.holds(260, 80, box)).toBe(true)
+    expect(way.holds(288, 96, box)).toBe(true)
+    // Along the trigger's row is not the way down.
+    expect(way.holds(280, 62, box)).toBe(false)
+    way.leave(250, 340)
+    expect(way.holds(240, 320, box)).toBe(true)
+  })
+
   it("is not kept for a pointer that rests on it", async () => {
     const way = createSafeArea()
     way.leave(100, 150)

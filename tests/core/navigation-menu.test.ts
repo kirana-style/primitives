@@ -6,6 +6,7 @@ import { NAVIGATION_DELAY, createNavigationMenu } from "../../packages/core/src/
 import type { NavigationMenuProps } from "../../packages/core/src/navigation-menu.ts"
 import type { Part } from "../../packages/core/src/part.ts"
 import { computed, effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
+import { SAFE_AREA_REST } from "../../packages/core/src/services/safe-area.ts"
 import { find, focused, mount, park, style } from "./page.ts"
 
 beforeEach(park)
@@ -464,5 +465,94 @@ describe("a navigation menu, in Base UI's words", () => {
     onTestFinished(bind(find(root, "inner"), inner.root))
     expect(find(root, "outer").hasAttribute("data-nested")).toBe(false)
     expect(find(root, "inner").hasAttribute("data-nested")).toBe(true)
+  })
+})
+
+describe("the way from a navigation's trigger to its popup", () => {
+  const pointer = (type: string, target: Element | Document, x: number, y: number) =>
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        pointerType: "mouse",
+        clientX: x,
+        clientY: y,
+        // As the page sends them: a move goes up to the document, coming in and leaving do not.
+        bubbles: type === "pointermove",
+      })
+    )
+
+  /** Products open by the pointer, its popup a gap below the trigger. */
+  async function opened() {
+    const drawn = navigation()
+    drawn.made.positioning.set({ sideOffset: 40 })
+    const trigger = find(drawn.root, "t-products")
+    const { left, bottom } = trigger.getBoundingClientRect()
+    pointer("pointerenter", trigger, left + 4, bottom - 2)
+    await wait(NAVIGATION_DELAY + 40)
+    expect(drawn.made.value.peek()).toBe("products")
+    const popup = find(drawn.root, "popup")
+    await expect.poll(() => popup.getBoundingClientRect().top - bottom).toBeGreaterThan(30)
+    const box = popup.getBoundingClientRect()
+    return { ...drawn, trigger, popup, box, from: [left + 4, bottom + 1] as const }
+  }
+
+  it("keeps the popup while the pointer crosses the gap, for longer than the close delay", async () => {
+    const { made, trigger, popup, box, from } = await opened()
+    pointer("pointerleave", trigger, ...from)
+    // Six steps down the gap, 20ms apart: four times the close delay the fixture gives.
+    for (let step = 1; step <= 6; step++) {
+      pointer("pointermove", document.body, from[0], from[1] + ((box.top - from[1]) * step) / 7)
+      await wait(20)
+    }
+    expect(made.value.peek()).toBe("products")
+    pointer("pointerenter", popup, from[0], box.top + 2)
+    await wait(80)
+    expect(made.value.peek()).toBe("products")
+  })
+
+  it("does not open the trigger beside it for a pointer crossing it on the way", async () => {
+    const { root, made, trigger } = await opened()
+    const beside = find(root, "t-docs")
+    const edge = beside.getBoundingClientRect()
+    // Out through the trigger's side, low on the next one, towards the popup's far end.
+    const out = [trigger.getBoundingClientRect().right, edge.bottom - 6] as const
+    pointer("pointerleave", trigger, ...out)
+    pointer("pointerenter", beside, out[0] + 1, out[1] + 1)
+    for (let step = 1; step <= 4; step++) {
+      pointer("pointermove", beside, out[0] + step * 2, out[1] + step)
+      await wait(20)
+    }
+    expect(made.value.peek()).toBe("products")
+  })
+
+  it("lets the trigger beside it open once the pointer is off the way", async () => {
+    const { root, made, trigger } = await opened()
+    const beside = find(root, "t-docs")
+    const edge = beside.getBoundingClientRect()
+    const out = [trigger.getBoundingClientRect().right, edge.top + edge.height / 2] as const
+    pointer("pointerleave", trigger, ...out)
+    pointer("pointerenter", beside, out[0] + 1, out[1])
+    // Along the list, and a little up: no way to a popup that lies below.
+    pointer("pointermove", beside, out[0] + 12, out[1] - 3)
+    await wait(NAVIGATION_DELAY + 40)
+    expect(made.value.peek()).toBe("docs")
+  })
+
+  it("closes for a pointer that leaves away from the popup, after the close delay", async () => {
+    const { made, trigger, from } = await opened()
+    const top = trigger.getBoundingClientRect().top
+    pointer("pointerleave", trigger, from[0], top - 1)
+    pointer("pointermove", document.body, from[0], top - 6)
+    await wait(80)
+    expect(made.value.peek()).toBe(null)
+  })
+
+  it("closes for a pointer that stops in the gap", async () => {
+    const { made, trigger, box, from } = await opened()
+    pointer("pointerleave", trigger, ...from)
+    pointer("pointermove", document.body, from[0], (from[1] + box.top) / 2)
+    await wait(120)
+    expect(made.value.peek()).toBe("products")
+    await wait(SAFE_AREA_REST)
+    expect(made.value.peek()).toBe(null)
   })
 })

@@ -1389,7 +1389,7 @@ export const NavigationMenu = {
     /** Present while the anchor is out of view: scrolled away, or clipped by a box around it. */
     anchorHidden: "[data-anchor-hidden]",
   },
-  /** Where the contents are drawn, inside the popup. */
+  /** Where the contents are drawn, inside the popup. For the moment a content is measured, it is laid out as a column at its widest, each content at its own size, and put back before anything is drawn. */
   Viewport: {
   },
   /** An element that points at the open item's trigger. */

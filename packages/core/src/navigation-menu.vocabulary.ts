@@ -95,8 +95,8 @@ export const navigationMenuVocabulary = defineComponent({
     exclusive: EITHER_OPEN,
     variables: {
       ...ANCHORED,
-      "--positioner-width": "The open content's width.",
-      "--positioner-height": "The open content's height.",
+      "--positioner-width": "The open content's width, measured as the popup's is.",
+      "--positioner-height": "The open content's height, measured as the popup's is.",
     },
   },
   popup: {
@@ -105,11 +105,17 @@ export const navigationMenuVocabulary = defineComponent({
     states: { ...TRANSITION, ...PLACEMENT, anchorHidden: ANCHOR_HIDDEN },
     exclusive: EITHER_FRAME,
     variables: {
-      "--popup-width": "The open content's width.",
-      "--popup-height": "The open content's height.",
+      "--popup-width":
+        "The open content's width, measured by what it holds, not by the popup it lies in: a content that fills the popup (`width: auto`, `height: 100%`) gives its own. One with no width of its own is measured at its widest (`max-content`).",
+      "--popup-height":
+        "The open content's height, measured by what it holds at that width, not by the popup it lies in.",
     },
   },
-  viewport: { inside: "popup", description: "Where the contents are drawn, inside the popup." },
+  viewport: {
+    inside: "popup",
+    description:
+      "Where the contents are drawn, inside the popup. For the moment a content is measured, it is laid out as a column at its widest, each content at its own size, and put back before anything is drawn.",
+  },
   arrow: {
     inside: "popup",
     description: "An element that points at the open item's trigger.",

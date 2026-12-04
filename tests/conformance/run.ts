@@ -3136,6 +3136,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("nm1-products").hover()
     await page.waitForSelector('[data-testid="nm1-products-content"]')
     await snapshot("opened by the pointer")
+    // Into the content, which React draws from its item through a portal: the popup around it
+    // still hears the pointer arrive, and the close the trigger scheduled is called off.
+    await id("nm1-apps").hover()
+    await page.waitForTimeout(300)
+    expect(await present("nm1-products-content"), "the pointer on the content keeps it open")
     await page.mouse.move(2, 2)
     await page.waitForSelector('[data-testid="nm1-popup"]', { state: "detached" })
     expect(!(await present("nm1-products-content")), "the pointer leaving closes it")

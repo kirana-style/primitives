@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/web`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/web/agent`, `@kirana-ui/web/testing`).
 
-Its entries: an entry per element (`@kirana-ui/web/tabs`, 59 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
+Its entries: an entry per element (`@kirana-ui/web/tabs`, 60 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them. It is its own package, and not installed with this one.
 
@@ -3566,6 +3566,82 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-scrolling`: Present while the area is scrolled its way.
 
 This part writes no state attribute or CSS variable of its own: `corner`.
+
+### SegmentedControl
+
+```
+import "@kirana-ui/web/segmented-control"
+```
+
+`<kui-segmented-control>` around `kui-part="root"`, with an `indicator` inside it and an `item` for each `value`. An item draws the hidden native radio a form and a label reach; an item's `kui-id` is that radio's id, which a `<label for>` names. `value`, `default-value`, `disabled`, `read-only`, `required`, `name`, `form`, `orientation`, `loop-focus`; it tells `value-change`.
+
+Attributes of the element (each also a property, in camel case):
+
+- `value` (string): The chosen item's value; `null` is "none".
+- `default-value` (string): The value it starts with, when the caller does not hold `value`. Read once.
+- `disabled` (boolean): Disables every item: none can take focus or be chosen.
+- `read-only` (boolean): Shown as it is, focusable, not changeable: the arrows move focus and choose nothing.
+- `required` (boolean): Needed: in a `Field`, choosing none is then invalid.
+- `name` (string): With a name, the chosen value is submitted with the form around the control.
+- `form` (string): The id of the form the control belongs to, when it is not inside it.
+- `orientation` (string): Whether the items are laid out across (the default) or down. The arrows of both axes move between them either way, as between native radios; it is said to assistive technology and to a design, and it is the axis the indicator's move is told along.
+- `loop-focus` (boolean): Whether the arrows go round from the last item to the first. Default: they do.
+
+Events:
+
+- `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
+
+Parts (`kui-part`), each with the `kui-` attributes its element is read for:
+
+- `root`
+- `indicator`
+- `item`: `kui-disabled`, `kui-id`, `kui-value`
+
+Anatomy:
+
+```
+<kui-segmented-control>
+  root
+    indicator (optional)
+    item (repeated)
+```
+
+Attributes and CSS variables, by part (`kui-part`):
+
+- root: The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when it can be read but not changed.
+    - `data-required`: Present when the form needs it.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
+- indicator: The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
+    - `--checked-item-left`: The chosen item's distance from the root's left edge.
+    - `--checked-item-right`: The chosen item's distance from the root's right edge.
+    - `--checked-item-top`: The chosen item's distance from the root's top edge.
+    - `--checked-item-bottom`: The chosen item's distance from the root's bottom edge.
+    - `--checked-item-width`: The chosen item's width.
+    - `--checked-item-height`: The chosen item's height.
+- item: One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when it can be read but not changed.
+    - `data-required`: Present when the form needs it.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
 
 ### Select
 

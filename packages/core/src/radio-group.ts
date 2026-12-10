@@ -60,7 +60,14 @@ const NONE = Symbol("none")
 
 export function createRadioGroup<Value = unknown>(
   props: ReadonlySignal<RadioGroupProps<Value>>,
-  around: { field?: Field | undefined } & DirectionAround = {}
+  around: {
+    field?: Field | undefined
+    /**
+     * Whether the arrows go round from the last item to the first, asked at each key: a
+     * component made on the group (a segmented control) says. Native radios do.
+     */
+    loop?: (() => boolean) | undefined
+  } & DirectionAround = {}
 ): RadioGroup<Value> {
   const { field } = around
   let member: FieldMembership | undefined
@@ -160,7 +167,11 @@ export function createRadioGroup<Value = unknown>(
         ...field?.aria(),
         ...state(),
         onKeyDown(event: KeyboardEvent) {
-          const next = roving.move(event, { orientation: "both", direction: around.direction })
+          const next = roving.move(event, {
+            orientation: "both",
+            loop: around.loop?.() ?? true,
+            direction: around.direction,
+          })
           // Arrows choose as they move, as native radios do.
           if (next) press(values.get(next)!, false, event)
         },

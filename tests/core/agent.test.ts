@@ -23,6 +23,7 @@ import { createRadioGroup } from "../../packages/core/src/radio-group.ts"
 import { effect, signal } from "../../packages/core/src/reactivity.ts"
 import { createResizable } from "../../packages/core/src/resizable.ts"
 import type { ResizableProps } from "../../packages/core/src/resizable.ts"
+import { createSegmentedControl } from "../../packages/core/src/segmented-control.ts"
 import { createSelect } from "../../packages/core/src/select.ts"
 import type { SelectProps } from "../../packages/core/src/select.ts"
 import { createSlider } from "../../packages/core/src/slider.ts"
@@ -523,6 +524,49 @@ describe("the agent bridge, on what a page really writes", () => {
     const done = await agent.act({ steps: [{ ref: "Plan", action: "setValue", args: ["Pro"] }] })
     expect(done.steps[0]!.now?.value).toBe("Pro")
     expect(chosen.calls.at(-1)).toMatchObject({ value: "pro", source: "agent" })
+  })
+
+  it("reads a segmented control as the radio group it is, and chooses by an item's text", async () => {
+    const root = mount(`
+      <div class="control" aria-label="View">
+        <span class="mark"></span>
+        <span class="item" data-v="list">List<input /></span>
+        <span class="item" data-v="grid">Grid<input /></span>
+        <span class="item" data-v="board">Board<input /></span>
+      </div>`)
+    const chosen = recorder<string | null>()
+    const control = createSegmentedControl<string>(
+      signal({ id: "view", defaultValue: "list", onValueChange: chosen.listen })
+    )
+    onTestFinished(bind(root.querySelector<HTMLElement>(".control")!, control.root))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".mark")!, control.indicator))
+    for (const each of root.querySelectorAll<HTMLElement>(".item")) {
+      const value = each.dataset.v!
+      const options = () => ({ disabled: value === "board" })
+      onTestFinished(bind(each, control.item(value, options)))
+      onTestFinished(bind(each.querySelector("input")!, control.itemInput(value, options)))
+    }
+    const agent = createAgent({ root })
+    const [read] = agent.snapshot()
+    expect(agent.snapshot()).toHaveLength(1)
+    expect(read).toMatchObject({
+      component: "radio-group",
+      label: "View",
+      value: "List",
+      items: [
+        { value: "List", label: "List" },
+        { value: "Grid", label: "Grid" },
+        { value: "Board", label: "Board" },
+      ],
+      actions: ["setValue"],
+    })
+    const done = await agent.act({ steps: [{ ref: "View", action: "setValue", args: ["Grid"] }] })
+    expect(done.steps[0]!.now?.value).toBe("Grid")
+    expect(chosen.calls.at(-1)).toMatchObject({ value: "grid", source: "agent" })
+    // A disabled item is not chosen for an agent, as it is not for a person.
+    await agent.act({ steps: [{ ref: "View", action: "setValue", args: ["Board"] }] })
+    expect(control.value.peek()).toBe("grid")
+    expect(chosen.calls.map((each) => each.value)).toEqual(["grid"])
   })
 
   it("sets a slider at once through its thumb's input, and names the thumb as its slider", async () => {

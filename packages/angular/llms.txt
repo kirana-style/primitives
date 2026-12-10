@@ -583,7 +583,7 @@ Its other types:
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
 - Every change callback is an output whose event is `{ value, details }` under the value's own name (`$event.open`, `$event.page`): `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`(checkedChanged)`, `(editingChanged)`, `(expandedChanged)`, `(filesChanged)`, `(formatChanged)`, `(highlightedValueChanged)`, `(indexChanged)`, `(inputValueChanged)`, `(layoutChanged)`, `(monthChanged)`, `(openChanged)`, `(pageChanged)`, `(playingChanged)`, `(pressedChanged)`, `(selectedChanged)`, `(sizesChanged)`, `(snapPointChanged)`, `(stepChanged)`, `(valueChanged)` and `(visibleChanged)`). These outputs carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `(atBottomChanged)`, `(atTopChanged)`, `(currentItemChanged)`, `(formSubmit)`, `(itemSelected)`, `(itemsInViewChanged)`, `(resized)`, `(valueChanged)` of `Input` and `PasswordInput`, `(valueCommitted)` and `(valueCompleted)`. An output that reports something that happened carries only that, and cannot be refused: `(clearErrors)`, `(filesRejected)`, `(hoverChanged)`, `(loadingStatusChanged)` and `(valueInvalid)`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `[kpAccordionPanel]`, `[kpAvatarImage]` written as an attribute, `[kpCollapsiblePanel]`, `[kpScrollAreaScrollbar]`, `[kpTabsPanel]` and `[kpTreeGroup]`.
-- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
+- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
 - `[kpCarousel]`, `[kpMessageScroller]` and `[kpResizableGroup]` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, a field of the component, given as `[actionsRef]="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. The same actions are on the root directive's `controller`, reached through its `exportAs`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
@@ -602,7 +602,7 @@ Its other types:
 - A part that comes and goes is structural (`*kpDialogPortal`), and an attribute cannot put a structural directive around its own element: draw it in a component's template around `<ng-content />`. `@Component({ selector: "[uiDialogContent]", imports: [KpDialogPortal, KpDialogBackdrop, KpDialogPopup], template: `<ng-template kpDialogPortal><div kpDialogBackdrop></div><div kpDialogPopup><ng-content /></div></ng-template>` })`. A part given to it (`<h2 uiDialogTitle>`) is made where it is written, so it finds its root there, inside the design system's `[uiDialog]`, not where it is drawn: the title labels the popup.
 - `hostInputs(directive, given)` gives a primitive the design system hosts its inputs, where its callers do not: call it in the hosting directive's constructor or a field initialiser, with each value a function read like a signal, so one worked out from the design system's own inputs follows them: `hostInputs(KpTooltip, { delay: () => 0, disabled: computed(() => !this.collapsed()) })`, `hostInputs(KpCommand, { filter: computed(() => (this.shouldFilter() ? undefined : null)) })`, `hostInputs(KpTooltipPositioner, { sideOffset: () => 4 })`. An input the element binds, one the host exposes and its caller writes, wins over what is given. It is typed against the primitive's inputs (`HostInputs<KpTooltip>`, `InputsOf<KpTooltip>`), and an input that does not reach the component (a structural directive's own value, a trigger's own waits) throws when the primitive starts. No subclass of a primitive is needed for any of this.
 - A model is given as any input is: `hostInputs(KpOtp, { value: this.code })` holds the primitive's value for it, and what is typed is told through the primitive's `valueChange`, which the host exposes to hear it. A value of `undefined` gives nothing: the primitive's own input stands, so a model given `undefined` is the primitive's to hold, as if no host had named it.
-- A required input (`input.required`) is one Angular makes every host expose (`inputs: ["value"]`) and every caller then bind, so `hostInputs` cannot give it: what is bound on the element wins. The required ones name the part itself, where nothing honest could stand in: an item's `value` in a select, a listbox, a combobox, a radio group, a menu's radio group and tabs (`kpTabsPanel` too), a combobox chip's `value` (what its remove button takes away), the `value` of a progress bar and a meter, a toast's `toast` and its viewport's `toaster`, a pagination's `count`, and the `index`, `date`, `weekday`, `segment` and `page` of a part drawn for each place (a slot, a slide, a day, an entry). Expose each and let the design system's caller bind it, as `kuiComboboxItem` exposes `value`; a command item's `value` is not required, since its `label` or its text stands for it, so a host may give it.
+- A required input (`input.required`) is one Angular makes every host expose (`inputs: ["value"]`) and every caller then bind, so `hostInputs` cannot give it: what is bound on the element wins. The required ones name the part itself, where nothing honest could stand in: an item's `value` in a select, a listbox, a combobox, a radio group, a segmented control, a menu's radio group and tabs (`kpTabsPanel` too), a combobox chip's `value` (what its remove button takes away), the `value` of a progress bar and a meter, a toast's `toast` and its viewport's `toaster`, a pagination's `count`, and the `index`, `date`, `weekday`, `segment` and `page` of a part drawn for each place (a slot, a slide, a day, an entry). Expose each and let the design system's caller bind it, as `kuiComboboxItem` exposes `value`; a command item's `value` is not required, since its `label` or its text stands for it, so a host may give it.
 - Hosts inside hosts (`kuiPin` hosting `kuiCode` hosting `KpOtp`) may each give the same input: the outermost wins, since Angular makes a host directive before the directive that hosts it, and an outer host that gives `undefined` leaves the input to the one inside it. An outer host cannot expose again what the inner one exposes (Angular exposes a host directive's own inputs only): it takes such an input itself and gives it, `hostInputs(KpOtp, { kpId: this.kpId, length: this.length })`. Two directives side by side on one element that give the same input to a primitive one of them hosts follow the order of the template's `imports`, which nothing on the element shows: give each input from one of them. One primitive hosted twice on one element is refused by Angular in development.
 - Tooltips need no provider: one is open at a time across the page, and while one shows the next opens without its wait, by themselves. A tooltip waits 600 ms before it opens (a hover card 600 ms, and 300 ms before it closes). A design system whose tooltips open at once gives `delay` to the tooltip it hosts: `hostInputs(KpTooltip, { delay: () => 0 })`, exposing `delay` so a caller can still set it.
 
@@ -4090,6 +4090,81 @@ Attributes and CSS variables, by part:
     - `data-scrolling`: Present while the area is scrolled its way.
 
 This part writes no state attribute or CSS variable of its own: `corner`.
+
+### SegmentedControl
+
+```
+import { KpSegmentedControl, KpSegmentedControlItem, KpSegmentedControlIndicator } from "@kirana-ui/angular"
+```
+
+Parts: `[kpSegmentedControl]`, `[kpSegmentedControlItem]`, `[kpSegmentedControlIndicator]`.
+
+Anatomy:
+
+```
+kpSegmentedControl
+  kpSegmentedControlIndicator (optional)
+  kpSegmentedControlItem (repeated)
+```
+
+Props of its root:
+
+- `[(value)]: Value | null`: The chosen item's value; `null` is "none".
+- `defaultValue?: NoInfer<Value> | null`: The value it starts with, when the caller does not hold `value`. Read once.
+- `disabled?: boolean`: Disables every item: none can take focus or be chosen.
+- `readOnly?: boolean`: Shown as it is, focusable, not changeable: the arrows move focus and choose nothing.
+- `required?: boolean`: Needed: in a `Field`, choosing none is then invalid.
+- `name?: string`: With a name, the chosen value is submitted with the form around the control.
+- `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `orientation?: Orientation`: Whether the items are laid out across (the default) or down.
+- `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
+- `(valueChanged): { value: Value | null; details: ChangeDetails }`: The change with why it happened; `details.cancel()` keeps the value.
+
+Each part, and its own props:
+
+- `[kpSegmentedControl]` is `KpSegmentedControl`. `exportAs: "kpSegmentedControl"`. Generic: `<Value = unknown>`. Its props are above.
+- `[kpSegmentedControlItem]` is `KpSegmentedControlItem`. On an item's element. It draws the hidden native radio inside it, which a form and a label reach.
+    - `value: unknown`: Required. What the control's value is while this item is the chosen one.
+    - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass it.
+    - `kpId?: string`: The id of the item's native radio, unique in the page: a `<label for>` names it.
+- `[kpSegmentedControlIndicator]` is `KpSegmentedControlIndicator`. The mark behind the chosen item, inside the root: it carries that item's place and size.
+
+Attributes and CSS variables, by part:
+
+- root: The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when it can be read but not changed.
+    - `data-required`: Present when the form needs it.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
+- indicator: The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
+    - `--checked-item-left`: The chosen item's distance from the root's left edge.
+    - `--checked-item-right`: The chosen item's distance from the root's right edge.
+    - `--checked-item-top`: The chosen item's distance from the root's top edge.
+    - `--checked-item-bottom`: The chosen item's distance from the root's bottom edge.
+    - `--checked-item-width`: The chosen item's width.
+    - `--checked-item-height`: The chosen item's height.
+- item: One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when it can be read but not changed.
+    - `data-required`: Present when the form needs it.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
 
 ### Select
 

@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/vue`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/vue/agent`, `@kirana-ui/vue/testing`), so nothing is imported from a package the project did not install. The one exception is a component of your own, built on `@kirana-ui/core/authoring`: its controller imports the core by name, so that project installs `@kirana-ui/core` too, at this package's exact version (they must be one copy). It runs on the project's own `vue` ^3.5.0.
 
-Its entries: an entry per component (`@kirana-ui/vue/tabs`, 59 of them, each named under its component below), the package root `@kirana-ui/vue` (every component at once, for a bundler that shakes trees), and `@kirana-ui/vue/runtime`, `@kirana-ui/vue/agent`, `@kirana-ui/vue/testing`, `@kirana-ui/vue/primitive` and `@kirana-ui/vue/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/vue/direction`, `PortalProvider` in the package root.
+Its entries: an entry per component (`@kirana-ui/vue/tabs`, 60 of them, each named under its component below), the package root `@kirana-ui/vue` (every component at once, for a bundler that shakes trees), and `@kirana-ui/vue/runtime`, `@kirana-ui/vue/agent`, `@kirana-ui/vue/testing`, `@kirana-ui/vue/primitive` and `@kirana-ui/vue/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/vue/direction`, `PortalProvider` in the package root.
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them (`import { vocabulary } from "@kirana-ui/vocabulary"`, `import { Dialog } from "@kirana-ui/vocabulary/keys"`: `Dialog.Popup.open` is `"[data-open]"`). It is its own package, and not installed with this one.
 
@@ -549,7 +549,7 @@ Its other types:
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
 - Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`@checked-change`, `@editing-change`, `@expanded-change`, `@files-change`, `@format-change`, `@highlighted-value-change`, `@index-change`, `@input-value-change`, `@layout-change`, `@month-change`, `@open-change`, `@page-change`, `@playing-change`, `@pressed-change`, `@selected-change`, `@sizes-change`, `@snap-point-change`, `@step-change`, `@value-change` and `@visible-change`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `@at-bottom-change`, `@at-top-change`, `@current-item-change`, `@items-in-view-change`, `@resize`, `@select`, `@value-change` of `Input` and `PasswordInput`, `@value-committed`, `@value-complete` and `onFormSubmit`. A callback that reports something that happened takes only that, and cannot be refused: `@files-reject`, `@hover-change`, `@loading-status-change`, `@value-invalid` and `onClearErrors`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
-- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
+- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
 - `<Carousel.Root>`, `<MessageScroller.Root>` and `<Resizable.Group>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
@@ -4054,6 +4054,81 @@ Attributes and CSS variables, by part:
     - `data-scrolling`: Present while the area is scrolled its way.
 
 This part writes no state attribute or CSS variable of its own: `corner`.
+
+### SegmentedControl
+
+```
+import { SegmentedControl } from "@kirana-ui/vue/segmented-control"
+```
+
+Parts: `<SegmentedControl.Root>`, `<SegmentedControl.Item>`, `<SegmentedControl.Indicator>`.
+
+Anatomy:
+
+```
+<SegmentedControl.Root>
+  <SegmentedControl.Indicator> (optional)
+  <SegmentedControl.Item> (repeated)
+```
+
+Props of its root:
+
+- `value?: Value | null`: `v-model:value`. The chosen item's value; `null` is "none".
+- `defaultValue?: Value | null`: The value it starts with, when the caller does not hold `value`. Read once.
+- `disabled?: boolean`: Disables every item: none can take focus or be chosen.
+- `readOnly?: boolean`: Shown as it is, focusable, not changeable: the arrows move focus and choose nothing.
+- `required?: boolean`: Needed: in a `Field`, choosing none is then invalid.
+- `name?: string`: With a name, the chosen value is submitted with the form around the control.
+- `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `orientation?: Orientation`: Whether the items are laid out across (the default) or down. The arrows of both axes move between them either way, as between native radios; it is said to assistive technology and to a design, and it is the axis the indicator's move is told along.
+- `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
+- `@value-change: (value: Value | null, details: ChangeDetails) => void`: `null` only when a form's reset takes the control back to "none".
+
+Each part, and its own props:
+
+- `<SegmentedControl.Root>` draws a `<div>`. Generic: `<Value = unknown>`. `v-model:value`, or `value` with `@value-change="(value, details) => …"`. Its props are above.
+- `<SegmentedControl.Item>` draws a `<span>`.
+    - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass it.
+    - `id?: string`: The id of the item's native radio, unique in the page: a `<label for>` names it.
+    - `value: unknown`: Required. What the control's value is while this item is the chosen one.
+- `<SegmentedControl.Indicator>` draws a `<span>`.
+
+Attributes and CSS variables, by part:
+
+- root: The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when it can be read but not changed.
+    - `data-required`: Present when the form needs it.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
+- indicator: The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
+    - `--checked-item-left`: The chosen item's distance from the root's left edge.
+    - `--checked-item-right`: The chosen item's distance from the root's right edge.
+    - `--checked-item-top`: The chosen item's distance from the root's top edge.
+    - `--checked-item-bottom`: The chosen item's distance from the root's bottom edge.
+    - `--checked-item-width`: The chosen item's width.
+    - `--checked-item-height`: The chosen item's height.
+- item: One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when it can be read but not changed.
+    - `data-required`: Present when the form needs it.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+    - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
 
 ### Select
 

@@ -306,6 +306,11 @@ export {
   KpSelectValue,
 } from "./select"
 export { KpRadioGroup, KpRadioGroupIndicator, KpRadioGroupItem } from "./radio-group"
+export {
+  KpSegmentedControl,
+  KpSegmentedControlIndicator,
+  KpSegmentedControlItem,
+} from "./segmented-control"
 export { KpSwitch, KpSwitchThumb } from "./switch"
 export { KpTabs, KpTabsIndicator, KpTabsList, KpTabsPanel, KpTabsTab } from "./tabs"
 export {

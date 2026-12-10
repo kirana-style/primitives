@@ -10,6 +10,7 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { RadioGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRadioGroup } from "@kirana-ui/core/radio-group"
 import type { RadioGroup } from "@kirana-ui/core/radio-group"
 
@@ -29,7 +30,10 @@ export class KpRadioGroup<Value = unknown> implements OnInit {
   readonly form = input<string>()
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly valueChanged = output<{ value: Value | null; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: Value | null
+    details: ChangeDetails<RadioGroupValueChangeReason>
+  }>()
 
   controller!: RadioGroup<Value>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -44,7 +48,7 @@ export class KpRadioGroup<Value = unknown> implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (value: Value | null, details: ChangeDetails) => {
+    onValueChange: (value: Value | null, details: ChangeDetails<RadioGroupValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

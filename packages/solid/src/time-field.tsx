@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { TimeFieldValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTimeField } from "@kirana-ui/core/time-field"
 import type {
   IsoTime,
@@ -68,7 +69,7 @@ function Root(props: RootProps): JSX.Element {
     required: local.required,
     name: local.name,
     form: local.form,
-    onValueChange: (value: IsoTime | null, details: ChangeDetails) =>
+    onValueChange: (value: IsoTime | null, details: ChangeDetails<TimeFieldValueChangeReason>) =>
       local.onValueChange?.(value, details),
   }))
   return (

@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { TourOpenChangeReason, TourStepChangeReason } from "@kirana-ui/core/reasons"
 import { createTour } from "@kirana-ui/core/tour"
 import type { Tour as Controller, TourProps, TourStep } from "@kirana-ui/core/tour"
 import { defineComponent, h, useId } from "vue"
@@ -36,7 +37,8 @@ export type RootProps<Step extends TourStep = TourStep> = Omit<
   "id" | "onOpenChange" | "onStepChange"
 > & { id?: string | undefined }
 
-export type RootEmits = Changes<"open", boolean> & Changes<"step", number>
+export type RootEmits = Changes<"open", boolean, ChangeDetails<TourOpenChangeReason>> &
+  Changes<"step", number, ChangeDetails<TourStepChangeReason>>
 
 /** `v-model:open` and `v-model:step`, or each with its `@…-change="(value, details) => …"`. */
 const Root = defineComponent({
@@ -70,11 +72,11 @@ const Root = defineComponent({
         closeOnOutsidePress: props.closeOnOutsidePress,
         interactive: props.interactive,
         keyboardNavigation: props.keyboardNavigation,
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<TourOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },
-        onStepChange(step: number, details: ChangeDetails) {
+        onStepChange(step: number, details: ChangeDetails<TourStepChangeReason>) {
           emit("stepChange", step, details)
           if (!details.canceled) emit("update:step", step)
         },

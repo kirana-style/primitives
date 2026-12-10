@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { CheckboxCheckedChangeReason } from "@kirana-ui/core/reasons"
   import { createCheckbox } from "@kirana-ui/core/checkbox"
 
   import Part from "../Part.svelte"
@@ -28,7 +29,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<CheckboxCheckedChangeReason>) {
     onCheckedChange?.(next, by)
     if (!by.canceled) checked = next
   }

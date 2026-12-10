@@ -1,8 +1,10 @@
 import { within } from "@kirana-ui/core"
+import type { SliderValueChangeReason, SliderValueCommittedReason } from "@kirana-ui/core/reasons"
 import { createSlider } from "@kirana-ui/core/slider"
 import type {
   Slider as Controller,
   SliderChangeDetails,
+  SliderChangeNotice,
   SliderProps,
   SliderTold,
   SliderValue,
@@ -45,10 +47,13 @@ export type RootValue<Value extends SliderValue = SliderValue> = SliderTold<Valu
 export type RootEmits<Value extends SliderValue = SliderValue> = Changes<
   "value",
   RootValue<Value>,
-  SliderChangeDetails
+  SliderChangeDetails<SliderValueChangeReason>
 > & {
   /** The change is done: the pointer was let go, or a key moved a thumb. */
-  valueCommitted: (value: RootValue<Value>, details: SliderChangeDetails) => void
+  valueCommitted: (
+    value: RootValue<Value>,
+    details: SliderChangeNotice<SliderValueCommittedReason>
+  ) => void
 }
 
 /** `v-model:value`, or `value` with `@value-change="(value, details) => …"`. */
@@ -82,12 +87,17 @@ const Root = defineComponent({
       controller(within(createSlider, { field, direction: useDirectionAround() }), () => ({
         ...props,
         id: props.id ?? generated,
-        onValueChange(value: number | number[], details: SliderChangeDetails) {
+        onValueChange(
+          value: number | number[],
+          details: SliderChangeDetails<SliderValueChangeReason>
+        ) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },
-        onValueCommitted: (value: number | number[], details: SliderChangeDetails) =>
-          emit("valueCommitted", value, details),
+        onValueCommitted: (
+          value: number | number[],
+          details: SliderChangeNotice<SliderValueCommittedReason>
+        ) => emit("valueCommitted", value, details),
       }))
     )
     return () => h(RootElement, attrs, slots)

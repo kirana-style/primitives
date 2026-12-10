@@ -11,7 +11,11 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+import type {
+  NumberFieldValueChangeReason,
+  NumberFieldValueCommittedReason,
+} from "@kirana-ui/core/reasons"
 import { createNumberField } from "@kirana-ui/core/number-field"
 import type { NumberField } from "@kirana-ui/core/number-field"
 
@@ -45,12 +49,18 @@ export class KpNumberField implements OnInit {
   readonly form = input<string>()
   /** What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both. */
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: number | null; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: number | null
+    details: ChangeDetails<NumberFieldValueChangeReason>
+  }>()
   /**
    * A change that is done: focus left the input after typing, or a key, a button or the wheel
    * moved it. Letting go of a scrub emits it too, even when it moved nothing.
    */
-  readonly valueCommitted = output<{ value: number | null; details: ChangeDetails }>()
+  readonly valueCommitted = output<{
+    value: number | null
+    details: ChangeNotice<NumberFieldValueCommittedReason>
+  }>()
 
   controller!: NumberField
   private readonly field = inject(KP_FIELD, { optional: true })
@@ -73,15 +83,17 @@ export class KpNumberField implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (value: number | null, details: ChangeDetails) => {
+    onValueChange: (value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)
         this.props.sync()
       }
     },
-    onValueCommitted: (value: number | null, details: ChangeDetails) =>
-      this.valueCommitted.emit({ value, details }),
+    onValueCommitted: (
+      value: number | null,
+      details: ChangeNotice<NumberFieldValueCommittedReason>
+    ) => this.valueCommitted.emit({ value, details }),
   }))
   private readonly part = hostPart()
   private readonly inner = innerPart("input")

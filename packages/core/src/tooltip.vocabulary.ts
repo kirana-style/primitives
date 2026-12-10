@@ -21,7 +21,14 @@ const INSTANT = valued(
 // The component's parts as data, apart from its controller: a page that uses the component does
 // not carry these descriptions.
 export const tooltipVocabulary = defineComponent({
-  root: { description: "Holds the tooltip: whether it is open. It draws no element." },
+  root: {
+    description: "Holds the tooltip: whether it is open. It draws no element.",
+    callbacks: {
+      onOpenChange: {
+        reasons: ["trigger-hover", "trigger-focus", "trigger-press", "sibling-open", "escape-key"],
+      },
+    },
+  },
   trigger: {
     inside: "root",
     description: "The element the tooltip describes.",

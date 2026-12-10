@@ -3,7 +3,12 @@ import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
-import type { ChangeDetails, Part, PartStyle } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Part, PartStyle } from "./part.ts"
+import type {
+  ColorPickerFormatChangeReason,
+  ColorPickerValueChangeReason,
+  ColorPickerValueCommittedReason,
+} from "./reasons.ts"
 import { batch, computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import {
@@ -49,15 +54,21 @@ export interface ColorPickerProps {
   /** Read once. Default `#000000`. */
   defaultValue?: string | undefined
   /** Each step of a drag, each key, each colour typed or chosen: refusable. */
-  onValueChange?: ((value: string, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: string, details: ChangeDetails<ColorPickerValueChangeReason>) => void)
+    | undefined
   /** When the pointer lets go, after each key, when a typed channel is left: the value to save. */
-  onValueCommitted?: ((value: string, details: ChangeDetails) => void) | undefined
+  onValueCommitted?:
+    | ((value: string, details: ChangeNotice<ColorPickerValueCommittedReason>) => void)
+    | undefined
   /** How the value is written, when the caller holds it. */
   format?: ColorFormat | undefined
   /** Read once. Default `"hex"`. */
   defaultFormat?: ColorFormat | undefined
   /** When the format trigger goes to the next format: refusable. */
-  onFormatChange?: ((format: ColorFormat, details: ChangeDetails) => void) | undefined
+  onFormatChange?:
+    | ((format: ColorFormat, details: ChangeDetails<ColorPickerFormatChangeReason>) => void)
+    | undefined
   /**
    * Whether the opacity can be chosen. With it, the value always carries its alpha
    * (`#rrggbbaa`, `rgba()`, `hsla()`); without it, never. Default false.
@@ -158,12 +169,12 @@ export function createColorPicker(
   const { field } = around
   let member: FieldMembership | undefined
 
-  const value = bindable<string>({
+  const value = bindable<string, ColorPickerValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? "#000000",
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
   })
-  const format = bindable<ColorFormat>({
+  const format = bindable<ColorFormat, ColorPickerFormatChangeReason>({
     value: () => props.get().format,
     defaultValue: props.peek().defaultFormat ?? "hex",
     onChange: (next, by) => props.peek().onFormatChange?.(next, by),
@@ -230,7 +241,7 @@ export function createColorPicker(
   const current = () => pending ?? color.peek()
 
   /** Sets the colour; says whether the value changed. A hue moved on grey changes no value. */
-  function change(next: Hsva, by: ChangeDetails): boolean {
+  function change(next: Hsva, by: ChangeDetails<ColorPickerValueChangeReason>): boolean {
     if (locked()) return false
     const fixed = opaque(next)
     const written = formatColor(fixed, format.peek(), alphaOn.peek())
@@ -248,14 +259,14 @@ export function createColorPicker(
     return true
   }
 
-  function commit(reason: string, event?: Event) {
+  function commit(reason: ColorPickerValueCommittedReason, event?: Event) {
     props.peek().onValueCommitted?.(latest ?? text.peek(), details(reason, event))
     // From here the value is the caller's again, or the picker's own.
     latest = undefined
     pending = undefined
   }
 
-  function setColor(next: string | Hsva, by: ChangeDetails): boolean {
+  function setColor(next: string | Hsva, by: ChangeDetails<ColorPickerValueChangeReason>): boolean {
     const parsed = typeof next === "string" ? parseColor(next, current()) : next
     if (!parsed) return false
     const moved = change(parsed, by)
@@ -607,7 +618,7 @@ export function createColorPicker(
     let before: string | undefined
 
     /** Takes what is typed, or puts the channel back, and commits a change since focus came. */
-    function settle(reason: string, event: Event) {
+    function settle(reason: "input-blur" | "input-commit", event: Event) {
       const was = typed.peek()
       if (was === null) return
       const taken = takeChannel(channel, was, current())

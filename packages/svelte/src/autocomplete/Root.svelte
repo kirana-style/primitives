@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { AutocompleteOpenChangeReason, AutocompleteValueChangeReason } from "@kirana-ui/core/reasons"
   import { createAutocomplete } from "@kirana-ui/core/autocomplete"
 
   import { provide } from "../combobox/context.ts"
@@ -32,12 +33,12 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function changeValue(next: string, by: ChangeDetails) {
+  function changeValue(next: string, by: ChangeDetails<AutocompleteValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }
 
-  function changeOpen(next: boolean, by: ChangeDetails) {
+  function changeOpen(next: boolean, by: ChangeDetails<AutocompleteOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }

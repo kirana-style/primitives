@@ -31,6 +31,9 @@ export const checkboxVocabulary = defineComponent({
       ...FIELD,
     },
     exclusive: [...EITHER_CHECKED, ...EITHER_VALID],
+    callbacks: {
+      onCheckedChange: { reasons: ["press", "form-reset"] },
+    },
   },
   indicator: {
     inside: "root",

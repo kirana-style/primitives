@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { TreeExpandedChangeReason, TreeSelectedChangeReason } from "@kirana-ui/core/reasons"
   import { createTree } from "@kirana-ui/core/tree"
   import type { Tree } from "@kirana-ui/core/tree"
 
@@ -24,12 +25,12 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
-  function expand(next: Value[], by: ChangeDetails) {
+  function expand(next: Value[], by: ChangeDetails<TreeExpandedChangeReason>) {
     onExpandedChange?.(next, by)
     if (!by.canceled) expandedValue = next
   }
 
-  function select(next: Value[], by: ChangeDetails) {
+  function select(next: Value[], by: ChangeDetails<TreeSelectedChangeReason>) {
     onSelectedChange?.(next, by)
     if (!by.canceled) selectedValue = next
   }

@@ -20,6 +20,7 @@ import {
   Select,
   Slider,
   Toast,
+  TriggerMenu,
   createToaster,
 } from "./index.ts"
 import { usePart } from "./runtime.tsx"
@@ -297,6 +298,31 @@ describe("on the server", () => {
     expect(last).toMatch(/<button [^>]*disabled=""[^>]*>Next</)
     // Without it, a server cannot count the slides.
     expect(gallery({})).toContain("<output>1 of 0</output>")
+  })
+
+  it("draws a trigger menu's field, what opens it and its text, and no list", () => {
+    const html = renderToString(
+      <>
+        <TriggerMenu.Root id="tm" triggers={["@", "/"]}>
+          <TriggerMenu.Textarea aria-label="Message" defaultValue="Hi @ho" />
+          <TriggerMenu.Portal>
+            <TriggerMenu.Positioner>
+              <TriggerMenu.Popup>
+                <TriggerMenu.Item value="hollis">Hollis Grant</TriggerMenu.Item>
+              </TriggerMenu.Popup>
+            </TriggerMenu.Positioner>
+          </TriggerMenu.Portal>
+        </TriggerMenu.Root>
+        <TriggerMenu.Root id="tm2">
+          <TriggerMenu.Input aria-label="Assignee" />
+        </TriggerMenu.Root>
+      </>
+    )
+    expect(html).toMatch(/<textarea [^>]*data-triggers="@ \/"[^>]*>Hi @ho<\/textarea>/)
+    expect(html).toMatch(/<textarea [^>]*aria-haspopup="listbox"/)
+    expect(html).not.toMatch(/<textarea [^>]*role=/)
+    expect(html).toMatch(/<input [^>]*role="combobox"[^>]*aria-expanded="false"/)
+    expect(html).not.toContain("Hollis Grant")
   })
 })
 

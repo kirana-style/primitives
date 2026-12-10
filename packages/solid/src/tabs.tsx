@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { TabsValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTabs } from "@kirana-ui/core/tabs"
 import type { Tabs as Controller, TabsProps } from "@kirana-ui/core/tabs"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -50,7 +51,8 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     value: local.value,
     defaultValue: local.defaultValue,
     orientation: local.orientation,
-    onValueChange: (value: Value, details: ChangeDetails) => local.onValueChange?.(value, details),
+    onValueChange: (value: Value, details: ChangeDetails<TabsValueChangeReason>) =>
+      local.onValueChange?.(value, details),
   }))
   return (
     <Context value={made}>

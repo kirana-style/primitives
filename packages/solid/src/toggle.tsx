@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { TogglePressedChangeReason } from "@kirana-ui/core/reasons"
 import { createToggle } from "@kirana-ui/core/toggle"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { useContext } from "solid-js"
@@ -15,7 +16,7 @@ export type ToggleProps = PartComponentProps<
   {
     pressed?: boolean
     defaultPressed?: boolean
-    onPressedChange?: (pressed: boolean, details: ChangeDetails) => void
+    onPressedChange?: (pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void
     disabled?: boolean | ""
     /**
      * In a toggle group: what the group's value holds while this one is pressed. A toggle with
@@ -41,7 +42,7 @@ export function Toggle(props: ToggleProps): JSX.Element {
     defaultPressed: local.defaultPressed,
     disabled: booleanAttribute(local.disabled),
     value: local.value,
-    onPressedChange: (pressed: boolean, details: ChangeDetails) =>
+    onPressedChange: (pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) =>
       local.onPressedChange?.(pressed, details),
   }))
   return <Part of={made.root} tag="button" {...rest} />

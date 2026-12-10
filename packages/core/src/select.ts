@@ -1,7 +1,12 @@
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { defaultId, details, flag, handleOf, holdHandle } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
+import type {
+  SelectOpenChangeReason,
+  SelectValueChangeReason,
+  SelectValuesChangeReason,
+} from "./reasons.ts"
 import { directionOf } from "./direction.ts"
 import { batch, computed, effect, keyed, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
@@ -58,14 +63,25 @@ export interface SelectProps<Value = unknown, Multiple extends boolean | undefin
    * values there would then be): `details.cancel()` keeps it as it was.
    */
   onValueChange?:
-    | ((value: Multiple extends true ? Value[] : Value | null, details: ChangeDetails) => void)
+    | ((
+        value: Multiple extends true ? Value[] : Value | null,
+        details: ChangeDetails<SelectValueChangeReason>
+      ) => void)
     | undefined
   /** Whether the list is open, when the caller holds it. */
   open?: boolean | undefined
   /** Whether the list starts open, when the caller does not hold `open`. Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as the list is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void)
+    | undefined
+  /**
+   * Where the select puts its handle for a caller outside its parts (`SelectActions`): `current`
+   * holds it while the select is in the page, and is `null` once it is gone. React's `useRef`,
+   * or a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: SelectActions<Value> | null } | undefined
   /** Disabled: it cannot be changed. */
   disabled?: boolean | undefined
   /**
@@ -117,7 +133,9 @@ export interface SelectProps<Value = unknown, Multiple extends boolean | undefin
    * @deprecated Use `onValueChange`, told the list with `multiple`, the one called when both are
    * given.
    */
-  onValuesChange?: ((values: Value[], details: ChangeDetails) => void) | undefined
+  onValuesChange?:
+    | ((values: Value[], details: ChangeDetails<SelectValuesChangeReason>) => void)
+    | undefined
   /**
    * Every row, when only some are in the page (a virtualizer draws the ones in view). Each item
    * is then given its `index`.
@@ -132,6 +150,28 @@ export interface SelectItemOptions {
   label?: string
   /** Its place among all the rows, in a virtualized list. */
   index?: number
+}
+
+/** What a select is now, as its handle's `state()` says it. */
+export interface SelectState<Value = unknown> {
+  /** Whether its list is open. */
+  readonly open: boolean
+  /** The chosen value, `null` for none; with `multiple`, always `null`. */
+  readonly value: Value | null
+  /** With `multiple`: the chosen values, in the order they were chosen. Empty otherwise. */
+  readonly values: readonly Value[]
+}
+
+/**
+ * What a caller does to a select from outside its parts, and how it reads and follows it. Each
+ * change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be
+ * refused there.
+ */
+export interface SelectActions<Value = unknown> extends Handle<SelectState<Value>> {
+  /** Opens its list, as its trigger does. */
+  open(): void
+  /** Closes its list, choosing nothing. */
+  close(): void
 }
 
 /** What a select's value part shows: what is chosen, and how it is named. */
@@ -260,14 +300,14 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
   let member: FieldMembership | undefined
   const id = props.peek().id
   const popupId = `${id}-popup`
-  const open = bindable({
+  const open = bindable<boolean, SelectOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: props.peek().defaultOpen ?? false,
     onChange: (next, by) => props.peek().onOpenChange?.(next, by),
   })
   const multiple = Boolean(props.peek().multiple)
   // `undefined` means "not controlled", so "none" is `null` on the way in and out.
-  const value = bindable<Value | null>({
+  const value = bindable<Value | null, SelectValueChangeReason>({
     value: () => (multiple ? undefined : (props.get().value as Value | null | undefined)),
     defaultValue: multiple ? null : ((props.peek().defaultValue as Value | null) ?? null),
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -275,7 +315,7 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
   // With `multiple`, Base UI's `value` holding the list first, then the older `values`.
   const asList = (held: unknown) =>
     multiple && Array.isArray(held) ? (held as readonly Value[]) : undefined
-  const values = bindable<readonly Value[]>({
+  const values = bindable<readonly Value[], SelectValuesChangeReason>({
     value: () => asList(props.get().value) ?? props.get().values,
     defaultValue: asList(props.peek().defaultValue) ?? props.peek().defaultValues ?? NONE,
     onChange(next, by) {
@@ -445,7 +485,7 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
   // For choosing by a letter while the list is closed: the open list has its own.
   const typeahead = createTypeahead()
 
-  function setOpen(next: boolean, by: ChangeDetails) {
+  function setOpen(next: boolean, by: ChangeDetails<SelectOpenChangeReason>) {
     if (disabled.peek()) return
     // A finger's list is placed beside its trigger: over it, the finger would hide the item.
     if (next) {
@@ -476,12 +516,12 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
     return firstOf(all.length > 0 ? all.map((each) => texts.get(each)) : texts.values())
   }
 
-  function setValue(next: Value | null, by: ChangeDetails) {
+  function setValue(next: Value | null, by: ChangeDetails<SelectValueChangeReason>) {
     value.set(next, by)
     if (!by.canceled) member?.changed(next === null ? "" : sent(next))
   }
 
-  function setValues(next: readonly Value[], by: ChangeDetails) {
+  function setValues(next: readonly Value[], by: ChangeDetails<SelectValuesChangeReason>) {
     values.set(next, by)
     if (!by.canceled) member?.changed(held(next))
   }
@@ -504,6 +544,17 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
       setValue(item, details("item-press", event))
       setOpen(false, details("item-press", event))
     })
+  }
+
+  // What its handle says it is, and what the handle does: each a change of its own.
+  const state = computed<SelectState<Value>>(
+    () => ({ open: open.get(), value: value.get(), values: values.get() }),
+    (a, b) => a.open === b.open && Object.is(a.value, b.value) && a.values === b.values
+  )
+  const actions: SelectActions<Value> = {
+    open: () => setOpen(true, details("imperative-action")),
+    close: () => setOpen(false, details("imperative-action")),
+    ...handleOf(state),
   }
 
   const shown = computed<SelectShown<Value>>(
@@ -543,7 +594,12 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
     setValues,
     positioning: placement.positioning,
     alignItemWithTrigger,
-    mount: () => layer.start(),
+    mount() {
+      const stops = [layer.start(), holdHandle(() => props.get().actionsRef, actions)]
+      return () => {
+        for (const stop of stops.reverse()) stop()
+      }
+    },
     selected: chosen,
     trigger: {
       props: computed(() => ({

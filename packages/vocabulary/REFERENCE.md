@@ -4,7 +4,8 @@
 
 Every part's states and CSS variables. A state is an attribute on the part's element: style
 it with an attribute selector (`.panel[data-open]`). A variable is a custom property on the
-element: read it with `var()`. The names follow Base UI's.
+element: read it with `var()`. The names follow Base UI's. A part that takes change
+callbacks lists the reasons each is told (`details.reason`), which the last section says.
 
 Each component opens with its anatomy: every part under the part it is written inside.
 `(optional)` is a wrapper that may be left out, what it holds then written where it would
@@ -29,6 +30,10 @@ Groups the items.
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | The way the items are laid out, and the arrows that move between their triggers. |
 | `data-disabled` | Present when it is disabled. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `trigger-press` |
 
 ### Accordion.Item
 
@@ -96,6 +101,10 @@ Root
 ### AlertDialog.Root
 
 Holds the dialog: whether it is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-press`, `close-press`, `escape-key`, `imperative-action` |
 
 ### AlertDialog.Trigger
 
@@ -235,6 +244,10 @@ The box. It holds a hidden native checkbox, which a form and a label reach.
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onCheckedChange` | `press`, `form-reset` |
+
 ### Checkbox.Indicator
 
 The mark. In the page while the box is checked or indeterminate. `data-indeterminate` and `data-checked` say which mark to draw, a dash or a tick: in CSS (`[data-indeterminate]`), or from the part's state. Through its exit the box is already unchecked, and both are absent.
@@ -273,6 +286,10 @@ The group: `role="group"`, with its `id`. Name it with `aria-label`, or `aria-la
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `press`, `form-reset` |
+
 ## Collapsible
 
 ```
@@ -292,6 +309,10 @@ Groups the trigger and the panel.
 | `data-disabled` | Present when it is disabled. |
 | `data-starting-style` | Present for the first style of the panel's entrance, as on the panel. |
 | `data-ending-style` | Present through the panel's exit, as on the panel. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-press` |
 
 ### Collapsible.Trigger
 
@@ -355,6 +376,14 @@ Root
 ### Combobox.Root
 
 Holds the combobox: its value, what is typed and whether the list is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `item-press`, `chip-remove-press`, `input-clear`, `clear-press`, `form-reset` |
+| `onValuesChange` | `item-press`, `chip-remove-press`, `clear-press`, `form-reset` |
+| `onInputValueChange` | `input-change`, `input-reset`, `item-press`, `input-submit`, `input-blur`, `clear-press`, `form-reset` |
+| `onOpenChange` | `trigger-press`, `input-change`, `list-navigation`, `item-press`, `input-submit`, `focus-out`, `escape-key`, `outside-press`, `swipe` |
+| `onHighlightedValueChange` | `list-navigation`, `item-hover`, `input-change`, `none` |
 
 ### Combobox.Input
 
@@ -584,6 +613,10 @@ Root
 
 Holds the menu: whether it is open. It draws no element.
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-press`, `trigger-hover`, `item-press`, `list-navigation`, `focus-out`, `escape-key`, `outside-press`, `sibling-open` |
+
 ### ContextMenu.Trigger
 
 The area a secondary press, or a long press on a touch screen, opens the menu in.
@@ -686,6 +719,10 @@ An item that is checked or not. Choosing it leaves the menu open.
 | `data-highlighted` | Present on the item the pointer or the keyboard is on. |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onCheckedChange` | `item-press` |
+
 ### ContextMenu.CheckboxItemIndicator
 
 A mark a checkbox item shows while it is checked.
@@ -705,6 +742,10 @@ Radio items of which one is chosen.
 | Attribute | When |
 | --- | --- |
 | `data-disabled` | Present when it is disabled. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `item-press` |
 
 ### ContextMenu.RadioItem
 
@@ -760,6 +801,10 @@ Root
 ### Dialog.Root
 
 Holds the dialog: whether it is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-press`, `close-press`, `escape-key`, `outside-press`, `imperative-action` |
 
 ### Dialog.Trigger
 
@@ -947,6 +992,10 @@ The group's name.
 
 The form. A submit checks every field in it and stops, with focus on the first that is invalid.
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onFormSubmit` (cannot be refused) | `submit` |
+
 ## HoverCard
 
 ```
@@ -961,6 +1010,10 @@ Root
 ### HoverCard.Root
 
 Holds the card: whether it is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-hover`, `trigger-focus`, `trigger-press`, `sibling-open`, `escape-key` |
 
 ### HoverCard.Trigger
 
@@ -1040,6 +1093,10 @@ The list. It is one stop for Tab.
 | --- | --- |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `item-press`, `form-reset` |
+
 ### Listbox.Group
 
 Items that belong together, named by their label.
@@ -1093,6 +1150,10 @@ Root
 ### Menu.Root
 
 Holds the menu: whether it is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-press`, `trigger-hover`, `item-press`, `list-navigation`, `focus-out`, `escape-key`, `outside-press`, `sibling-open` |
 
 ### Menu.Trigger
 
@@ -1197,6 +1258,10 @@ An item that is checked or not. Choosing it leaves the menu open.
 | `data-highlighted` | Present on the item the pointer or the keyboard is on. |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onCheckedChange` | `item-press` |
+
 ### Menu.CheckboxItemIndicator
 
 A mark a checkbox item shows while it is checked.
@@ -1216,6 +1281,10 @@ Radio items of which one is chosen.
 | Attribute | When |
 | --- | --- |
 | `data-disabled` | Present when it is disabled. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `item-press` |
 
 ### Menu.RadioItem
 
@@ -1330,6 +1399,10 @@ The navigation.
 | `data-orientation` (horizontal, vertical) | Whether the list is a row or a column. |
 | `data-open` | Present while an item's content is shown. |
 | `data-nested` | Present on a navigation menu inside another's content: a submenu of it. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `trigger-press`, `trigger-hover`, `list-navigation`, `link-press`, `focus-out`, `escape-key`, `outside-press` |
 
 ### NavigationMenu.List
 
@@ -1483,6 +1556,11 @@ The code: the input and its cells.
 | `data-required` | Present when the form needs it. |
 | `data-complete` | Present when every character is in. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `input-change`, `form-reset` |
+| `onValueComplete` (cannot be refused) | `input-change` |
+
 ### Otp.Input
 
 The one input the code is typed in. A design lays it over the cells, unseen. It is named by the root's `id`; an `id` given to it is kept, so a `<label for>` names it.
@@ -1541,6 +1619,10 @@ The field: a group of the date's parts.
 | `data-readonly` | Present when its value cannot be changed. |
 | `data-invalid` | Present when the date is outside what it takes, or is asked for and half typed. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `step`, `typed`, `cleared`, `clear`, `reset` |
+
 ### DateField.Segments
 
 The date's segments, in the locale's order: each is given to draw. It draws no element.
@@ -1575,6 +1657,10 @@ A text input. Inside a field it is the field's control.
 | `data-focused` | Present while the input has focus. |
 | `data-valid` | In a field: present once the value was checked and found right. |
 | `data-invalid` | In a field: present while the value is wrong. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` (cannot be refused) | `input-change` |
 
 ## Label
 
@@ -1613,6 +1699,12 @@ A list of commands with the input that filters it.
 | --- | --- |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onInputValueChange` | `input-change` |
+| `onHighlightedValueChange` | `input-focus`, `input-change`, `list-navigation`, `item-hover` |
+| `onSelect` (cannot be refused) | `item-press` |
+
 ### Command.Input
 
 The text input. What is typed filters the list; focus stays in it.
@@ -1650,6 +1742,10 @@ One command. Hidden while it does not match what is typed, unless it always rend
 | `data-highlighted` | Present on the item the pointer or the keyboard is on. |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onSelect` (cannot be refused) | `item-press` |
+
 ### Command.Separator
 
 A line between groups. Hidden while something is typed.
@@ -1682,6 +1778,11 @@ Groups the number field's parts.
 | `data-scrubbing` | Present while the number is dragged from its scrub area. |
 | `data-valid` | In a field: present once the number was checked and found right. |
 | `data-invalid` | In a field: present while the number is wrong. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `input-change`, `input-clear`, `input-blur`, `keyboard`, `increment-press`, `decrement-press`, `wheel`, `scrub`, `form-reset` |
+| `onValueCommitted` (cannot be refused) | `input-blur`, `keyboard`, `increment-press`, `decrement-press`, `wheel`, `scrub` |
 
 ### NumberField.Group
 
@@ -1814,6 +1915,11 @@ Root
 ### Autocomplete.Root
 
 Holds the autocomplete: the text, and whether the suggestions are open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `input-change`, `item-press`, `input-submit`, `input-blur`, `clear-press`, `form-reset` |
+| `onOpenChange` | `trigger-press`, `input-change`, `list-navigation`, `item-press`, `input-submit`, `focus-out`, `escape-key`, `outside-press` |
 
 ### Autocomplete.Input
 
@@ -1980,6 +2086,10 @@ The pages of a list, as a navigation.
 | --- | --- |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onPageChange` | `item-press`, `previous-press`, `next-press` |
+
 ### Pagination.Items
 
 The row's entries, pages and the gaps between them: each is given to draw. It draws no element.
@@ -2038,6 +2148,10 @@ The items, as one choice: a radio group. It holds the hidden input a form reads.
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `item-press`, `keyboard`, `form-reset` |
+
 ### Rating.Items
 
 The items, from 1 to `count`: each place is given to draw. It draws no element.
@@ -2083,6 +2197,10 @@ A task in steps, taken in order.
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | Whether the steps are laid out across or down. |
 | `data-complete` | Present once every step is done. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onStepChange` | `trigger-press`, `previous-press`, `next-press` |
 
 ### Steps.List
 
@@ -2200,6 +2318,11 @@ A text edited in place. Enter keeps the edit (in a `<textarea>`, where Enter is 
 | `data-valid` | In a field: present once the text was checked and found right. |
 | `data-invalid` | In a field: present while the text is wrong. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `enter-key`, `blur`, `submit-press`, `form-reset` |
+| `onEditingChange` | `focus`, `preview-press`, `trigger-press`, `enter-key`, `escape-key`, `blur`, `submit-press`, `cancel-press`, `form-reset` |
+
 ### Editable.Preview
 
 The text as it reads, or the placeholder while there is none: hidden while editing.
@@ -2303,6 +2426,11 @@ A password that can be shown while it is typed. It is hidden again as its form i
 | `data-visible` | Present while the password can be read. |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onVisibleChange` | `toggle-press`, `form-submit`, `form-reset` |
+| `onValueChange` (cannot be refused) | `input-change` |
+
 ### PasswordInput.Input
 
 The `<input>`: a password, or text while it is shown. In a `Field` it is the field's control.
@@ -2366,6 +2494,10 @@ Several short texts held as tags, and the input a new one is typed in. It holds 
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-empty` | Present while it holds no tag. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `enter-key`, `delimiter`, `paste`, `blur`, `item-remove-press`, `item-remove-key`, `clear-press`, `form-reset` |
 
 ### TagsInput.List
 
@@ -2516,6 +2648,10 @@ Files chosen to be sent. It holds the hidden file input, as its last child, and 
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
 | `data-empty` | Present while it holds no file. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onFilesChange` | `pick`, `drop`, `paste`, `item-remove-press`, `clear-press`, `form-reset` |
 
 ### FileUpload.Dropzone
 
@@ -2673,6 +2809,10 @@ The field: a group of the time's parts. Inside a `Field` it is the field's contr
 | `data-focused` | In a field: present while one of its parts has focus. |
 | `data-valid` | In a field: present once the time was checked and found right. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `step`, `typed`, `cleared`, `clear`, `form-reset` |
+
 ### TimeField.Segments
 
 The time's segments, in the locale's order: each is given to draw. It draws no element.
@@ -2712,6 +2852,11 @@ Root
 ### Tree.Root
 
 The tree. Its nodes are one stop for Tab.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onExpandedChange` | `item-press`, `indicator-press`, `keyboard` |
+| `onSelectedChange` | `item-press`, `keyboard` |
 
 ### Tree.Item
 
@@ -2769,6 +2914,80 @@ A branch's children. In the page while the branch is open, and through its exit'
 | `--tree-group-height` | The group's content height while it opens or closes, `auto` once it is open. |
 | `--tree-group-width` | The group's content width while it opens or closes, `auto` once it is open. |
 
+## DataGrid
+
+```
+Root
+  Header (optional)
+    Row (repeated)
+      ColumnHeader (repeated)
+        SelectAll
+      Cell (repeated)
+        SelectRow
+  Body (optional)
+    Row (as above)
+```
+
+### DataGrid.Root
+
+The grid: a table the page draws, its rows given by the caller's own list. It is one stop for Tab: itself until a cell has had focus, that cell after; Tab leaves it past the controls its cells hold. The arrows move one cell at a time (left and right with the reading direction), Home and End to a row's ends and with Ctrl or ⌘ to the grid's, Page Up and Page Down by `pageSize` rows. Space chooses the row focus is in or takes it away, Shift with Space or an arrow up or down chooses a range, Ctrl or ⌘ with A every row.
+
+### DataGrid.Header
+
+The rows of column headers: a `thead`.
+
+### DataGrid.Body
+
+The rows of data: a `tbody`.
+
+### DataGrid.Row
+
+One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed.
+
+| Attribute | When |
+| --- | --- |
+| `data-selected` | Present on a chosen row. |
+| `data-disabled` | Present when it is disabled. |
+
+### DataGrid.ColumnHeader
+
+A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it.
+
+| Attribute | When |
+| --- | --- |
+| `data-highlighted` | Present on the cell focus is on, or in, while it is in the grid. |
+| `data-sortable` | Present on a header a press sorts by. |
+| `data-sort-direction` (ascending, descending) | Which way the rows are sorted by this column, on the column sorted by. |
+
+### DataGrid.Cell
+
+One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.
+
+| Attribute | When |
+| --- | --- |
+| `data-highlighted` | Present on the cell focus is on, or in, while it is in the grid. |
+
+### DataGrid.SelectAll
+
+A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.
+
+| Attribute | When |
+| --- | --- |
+| `data-checked` | Present when it is checked. |
+| `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when it chooses nothing. |
+| `data-indeterminate` | Present while some rows are chosen and not all. |
+
+### DataGrid.SelectRow
+
+A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.
+
+| Attribute | When |
+| --- | --- |
+| `data-checked` | Present when it is checked. |
+| `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when it chooses nothing. |
+
 ## ColorPicker
 
 ```
@@ -2808,6 +3027,12 @@ Groups the picker's parts. It holds the hidden input a form reads, and the colou
 | Variable | Holds |
 | --- | --- |
 | `--color` | The colour, with its alpha. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `area-press`, `track-press`, `drag`, `keyboard`, `input-change`, `input-blur`, `input-commit`, `swatch-press`, `eye-dropper`, `format-change`, `form-reset` |
+| `onValueCommitted` (cannot be refused) | `commit`, `keyboard`, `input-blur`, `input-commit`, `swatch-press`, `eye-dropper` |
+| `onFormatChange` | `format-change` |
 
 ### ColorPicker.Area
 
@@ -3053,6 +3278,11 @@ Root
 
 Holds the tour: its steps, whether it is open and which step is shown. It draws no element.
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `close-press`, `finish`, `escape-key`, `outside-press` |
+| `onStepChange` | `next-press`, `previous-press`, `next-key`, `previous-key` |
+
 ### Tour.Portal
 
 Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.
@@ -3152,6 +3382,107 @@ A button that goes on a step. On the last step it finishes the tour.
 
 A button that ends the tour.
 
+## TriggerMenu
+
+```
+Root
+  Input
+  Textarea
+  Portal
+    Positioner
+      Popup
+        Empty
+        Group (optional, repeated)
+          GroupLabel
+          Item (repeated)
+```
+
+### TriggerMenu.Root
+
+Holds the trigger menu: its triggers, whether it is open, and what was typed after the trigger. It draws no element.
+
+### TriggerMenu.Input
+
+The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines.
+
+| Attribute | When |
+| --- | --- |
+| `data-popup-open` | Present while the menu is open. |
+| `data-trigger` | While the menu is open: the trigger that was typed (`@`, `/`). |
+| `data-triggers` | The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type. |
+
+### TriggerMenu.Textarea
+
+The field on a `<textarea>`: the same as `input`, but a text box, the one role a text area may take, that names the list while it is open.
+
+| Attribute | When |
+| --- | --- |
+| `data-popup-open` | Present while the menu is open. |
+| `data-trigger` | While the menu is open: the trigger that was typed (`@`, `/`). |
+| `data-triggers` | The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type. |
+
+### TriggerMenu.Portal
+
+Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.
+
+### TriggerMenu.Positioner
+
+Places the list under the trigger that was typed, where the caret stood before it: it stays there as the query grows, and goes above the line where there is no room below. It carries the geometry.
+
+| Attribute | When |
+| --- | --- |
+| `data-open` | Present when it is open. |
+| `data-closed` | Present when it is closed. |
+| `data-side` (top, right, bottom, left, inline-start, inline-end) | The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. |
+| `data-align` (start, center, end) | How it is aligned with the anchor. |
+| `data-anchor-hidden` | Present while the anchor is out of view: scrolled away, or clipped by a box around it. |
+| `data-empty` | Present when no item is shown for what was typed after the trigger. |
+| `data-trigger` | The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look. |
+
+| Variable | Holds |
+| --- | --- |
+| `--anchor-width` | The anchor's width. |
+| `--anchor-height` | The anchor's height. |
+| `--available-width` | The width between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
+
+### TriggerMenu.Popup
+
+The list of items, a listbox. A press in it keeps focus and the caret in the field.
+
+| Attribute | When |
+| --- | --- |
+| `data-open` | Present when it is open. |
+| `data-closed` | Present when it is closed. |
+| `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
+| `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
+| `data-side` (top, right, bottom, left, inline-start, inline-end) | The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. |
+| `data-align` (start, center, end) | How it is aligned with the anchor. |
+| `data-empty` | Present when no item is shown for what was typed after the trigger. |
+| `data-trigger` | The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look. |
+
+### TriggerMenu.Empty
+
+What is shown when no item is. While it is shown the menu stays open, until a space is typed or the line ends.
+
+### TriggerMenu.Group
+
+Items that belong together, named by their label; given a `trigger`, its items answer that trigger only. Hidden while none of them is shown.
+
+### TriggerMenu.GroupLabel
+
+The name of a group. Outside a group it is plain text, and names nothing.
+
+### TriggerMenu.Item
+
+One suggestion. Hidden while it does not match what was typed, or answers another trigger than the one typed.
+
+| Attribute | When |
+| --- | --- |
+| `data-highlighted` | Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses. |
+| `data-disabled` | Present when it is disabled. |
+
 ## DatePicker
 
 ```
@@ -3182,6 +3513,12 @@ Root
 ### DatePicker.Root
 
 Holds the date picker: its value, the month shown and whether the calendar is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `day-press`, `day-deselect`, `step`, `typed`, `cleared`, `clear`, `clear-press`, `preset-press`, `reset` |
+| `onOpenChange` | `trigger-press`, `trigger-hover`, `close-press`, `day-press`, `escape-key`, `outside-press`, `sibling-open` |
+| `onMonthChange` | `next`, `previous`, `keyboard`, `day-press`, `go-to` |
 
 ### DatePicker.Field
 
@@ -3523,6 +3860,11 @@ The calendar.
 | `data-disabled` | Present when it is disabled. |
 | `data-readonly` | Present when its value cannot be changed. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `day-press`, `day-deselect`, `form-reset` |
+| `onMonthChange` | `next`, `previous`, `keyboard`, `day-press`, `go-to` |
+
 ### Calendar.Months
 
 The months shown, with several: each is given to draw its heading and its grid. It draws no element, and is left out for one month.
@@ -3595,6 +3937,143 @@ The button for a day.
 
 The hidden input it is submitted by, when it has a name: one more is drawn after it for each other day.
 
+## MonthPicker
+
+```
+Root
+  Heading
+  Previous
+  Next
+  Grid
+    Rows
+      Cell (repeated)
+        Month
+  Input
+```
+
+### MonthPicker.Root
+
+A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the month that is the stop for Tab), its description and messages describe it, and the field checks it.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Heading
+
+Names the year shown. Read out when it changes.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Previous
+
+Shows the year before.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Next
+
+Shows the year after.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Grid
+
+The table of the year's months: a grid the arrows move in, from one year into the next.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Rows
+
+The rows of the year shown, `columns` months each: each is given to draw its row of months. It draws no element.
+
+### MonthPicker.Cell
+
+A month's cell.
+
+| Attribute | When |
+| --- | --- |
+| `data-selected` | Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys). |
+| `data-today` | Present on the month today is in. |
+| `data-disabled` | Present on a month out of reach: before `min`, after `max`, or every month while it is disabled. |
+| `data-unavailable` | Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-range-start` | Present on the first month of a range. |
+| `data-range-end` | Present on the last month of a range. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Month
+
+The button for a month.
+
+| Attribute | When |
+| --- | --- |
+| `data-selected` | Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys). |
+| `data-today` | Present on the month today is in. |
+| `data-disabled` | Present on a month out of reach: before `min`, after `max`, or every month while it is disabled. |
+| `data-unavailable` | Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-range-start` | Present on the first month of a range. |
+| `data-range-end` | Present on the last month of a range. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Input
+
+The hidden input it is submitted by, when it has a name: one more is drawn after it for the last month of a range.
+
 ## Drawer
 
 ```
@@ -3611,6 +4090,11 @@ Root
 ### Drawer.Root
 
 Holds the dialog: whether it is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-press`, `close-press`, `escape-key`, `outside-press`, `swipe`, `imperative-action` |
+| `onSnapPointChange` | `swipe` |
 
 ### Drawer.Trigger
 
@@ -3715,6 +4199,13 @@ What holds the conversation and its buttons.
 | `data-at-bottom` | Present while the newest message is in view. |
 | `data-has-overflow-y` | Present while there is more to scroll to: not both ends are in view. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onAtBottomChange` (cannot be refused) | `initial`, `content-change`, `scroll`, `button-press`, `imperative-action`, `scroll-to-bottom`, `scroll-to-top`, `scroll-to-item` |
+| `onAtTopChange` (cannot be refused) | `initial`, `content-change`, `scroll`, `button-press`, `imperative-action`, `scroll-to-bottom`, `scroll-to-top`, `scroll-to-item` |
+| `onCurrentItemChange` (cannot be refused) | `content-change`, `scroll`, `button-press`, `imperative-action`, `scroll-to-bottom`, `scroll-to-top`, `scroll-to-item` |
+| `onItemsInViewChange` (cannot be refused) | `content-change`, `scroll`, `button-press`, `imperative-action`, `scroll-to-bottom`, `scroll-to-top`, `scroll-to-item` |
+
 ### MessageScroller.Viewport
 
 What scrolls: a log, reached by the keyboard.
@@ -3798,6 +4289,11 @@ The carousel: a region, named by the caller.
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | Whether the slides go across or down. |
 | `data-playing` | Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onIndexChange` | `next`, `previous`, `indicator`, `keyboard`, `drag`, `scroll`, `autoplay`, `imperative-action` |
+| `onPlayingChange` | `next`, `previous`, `indicator`, `keyboard`, `drag`, `scroll`, `end`, `imperative-action` |
 
 ### Carousel.Viewport
 
@@ -3892,6 +4388,10 @@ One toast.
 | `--toast-swipe-movement-x` | How far it has been dragged across. |
 | `--toast-swipe-movement-y` | How far it has been dragged up or down. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onClose` (cannot be refused) | `close-press`, `swipe`, `escape-key`, `timeout`, `action-press`, `dismiss` |
+
 ### Toast.Content
 
 What holds a toast's contents, when the design sizes the toast itself.
@@ -3933,6 +4433,10 @@ A button of the toast's own: the action it was added with, when nothing else is 
 | --- | --- |
 | `data-type` | The kind the toast was added as. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onAction` | `action-press` |
+
 ## Popover
 
 ```
@@ -3951,6 +4455,10 @@ Root
 ### Popover.Root
 
 Holds the popover: whether it is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-press`, `trigger-hover`, `close-press`, `escape-key`, `outside-press`, `sibling-open` |
 
 ### Popover.Trigger
 
@@ -4129,6 +4637,10 @@ Groups the items: one of them is chosen at most.
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `press`, `form-reset` |
+
 ### RadioGroup.Item
 
 One choice. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.
@@ -4167,6 +4679,69 @@ The mark. In the page while its item is the chosen one.
 | `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
 | `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 
+## SegmentedControl
+
+```
+Root
+  Indicator (optional)
+  Item (repeated)
+```
+
+### SegmentedControl.Root
+
+The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when it can be read but not changed. |
+| `data-required` | Present when the form needs it. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+| `data-orientation` (horizontal, vertical) | Whether its items are in a row or a column. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. |
+
+### SegmentedControl.Indicator
+
+The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
+
+| Attribute | When |
+| --- | --- |
+| `data-orientation` (horizontal, vertical) | Whether its items are in a row or a column. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. |
+
+| Variable | Holds |
+| --- | --- |
+| `--checked-item-left` | The chosen item's distance from the root's left edge. |
+| `--checked-item-right` | The chosen item's distance from the root's right edge. |
+| `--checked-item-top` | The chosen item's distance from the root's top edge. |
+| `--checked-item-bottom` | The chosen item's distance from the root's bottom edge. |
+| `--checked-item-width` | The chosen item's width. |
+| `--checked-item-height` | The chosen item's height. |
+
+### SegmentedControl.Item
+
+One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.
+
+| Attribute | When |
+| --- | --- |
+| `data-checked` | Present when it is checked. |
+| `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when it can be read but not changed. |
+| `data-required` | Present when the form needs it. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+| `data-orientation` (horizontal, vertical) | Whether its items are in a row or a column. |
+
 ## Resizable
 
 ```
@@ -4184,6 +4759,11 @@ The panels and the bars between them. A design lays it out as a flex box: `displ
 | `data-orientation` (horizontal, vertical) | Whether the panels are side by side or one over the other. |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onSizesChange` | `drag`, `keyboard`, `group-resize`, `imperative-action` |
+| `onLayoutChange` | `drag`, `keyboard`, `group-resize`, `imperative-action` |
+
 ### Resizable.Panel
 
 One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share (a length not yet measured against the group, as a server draws it, is written as `flex: 0 0 <length>`). Its `overflow` is the design's, and so is how its content is laid out: the panel is a flex item of the group and draws no box of its own around what it holds, so a child that should fill it takes `flex: 1` (or the panel is given `display: grid`), and one that scrolls takes `overflow: auto`.
@@ -4196,6 +4776,10 @@ One panel. It carries its share of the group, written as its `flex` with `min-wi
 | Variable | Holds |
 | --- | --- |
 | `--panel-size` | The panel's share, in hundredths of the group. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onResize` (cannot be refused) | `drag`, `keyboard`, `group-resize`, `imperative-action` |
 
 ### Resizable.Handle
 
@@ -4332,6 +4916,12 @@ Root
 ### Select.Root
 
 Holds the select: its value and whether the list is open. It draws no element.
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `item-press`, `typeahead`, `form-reset` |
+| `onValuesChange` | `item-press`, `form-reset` |
+| `onOpenChange` | `trigger-press`, `item-press`, `focus-out`, `escape-key`, `outside-press`, `window-resize`, `ancestor-scroll`, `swipe`, `imperative-action` |
 
 ### Select.Trigger
 
@@ -4532,6 +5122,11 @@ Groups the slider's parts.
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `track-press`, `drag`, `keyboard`, `input`, `form-reset` |
+| `onValueCommitted` (cannot be refused) | `commit` |
+
 ### Slider.Value
 
 The value, written.
@@ -4627,6 +5222,60 @@ What is dragged, and what the keyboard moves: a slider to assistive technology. 
 | --- | --- |
 | `--position` | With thumbs that stay inside the control: where the thumb's centre is. |
 
+## SortableList
+
+```
+Root
+  List
+    Item (repeated)
+      Handle (optional)
+  Status
+```
+
+### SortableList.Root
+
+Holds the list: its order is the caller's, told through `onMove`. It draws no element.
+
+### SortableList.List
+
+What holds the items: a list. Nothing in it is moved while an item is dragged; the items say where to draw themselves.
+
+| Attribute | When |
+| --- | --- |
+| `data-orientation` (vertical, horizontal) | Whether the items lie one under the other or side by side. |
+| `data-dragging` | Present while one of its items is picked up. |
+| `data-disabled` | Present when it is disabled. |
+
+### SortableList.Item
+
+An item. Without `handle` on the root it is what is dragged: a stop for Tab, picked up by Space or Enter, moved by the arrows, dropped by Space or Enter and put back by Escape.
+
+| Attribute | When |
+| --- | --- |
+| `data-orientation` (vertical, horizontal) | Whether the items lie one under the other or side by side. |
+| `data-dragging` | Present while it is picked up, by a pointer or a key, and until the page holds the order it was dropped in. |
+| `data-drop-target` | Present on the item whose place the dragged one would take if let go now. |
+| `data-disabled` | Present when it cannot be picked up: it, or the list, is disabled. |
+
+| Variable | Holds |
+| --- | --- |
+| `--sortable-list-item-offset-x` | How far across to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`. |
+| `--sortable-list-item-offset-y` | How far down to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`. |
+
+### SortableList.Handle
+
+The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place.
+
+| Attribute | When |
+| --- | --- |
+| `data-orientation` (vertical, horizontal) | Whether the items lie one under the other or side by side. |
+| `data-dragging` | Present while its item is picked up. |
+| `data-disabled` | Present when its item cannot be picked up. |
+
+### SortableList.Status
+
+The live region each step is said in, politely: picked up, moved to a place, dropped, put back. Its text is the core's (`message` on the root words it); the design hides it from sight and leaves it in the page.
+
 ## Switch
 
 ```
@@ -4651,6 +5300,10 @@ The track. It holds a hidden native checkbox, which a form and a label reach.
 | `data-focused` | Inside a Field: present while the control has focus. |
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onCheckedChange` | `press`, `form-reset` |
 
 ### Switch.Thumb
 
@@ -4688,6 +5341,10 @@ Groups the tabs and their panels.
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | The way the tabs are laid out. |
 | `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `press`, `focus`, `initial` |
 
 ### Tabs.List
 
@@ -4751,6 +5408,10 @@ The button. It stays pressed until it is pressed again.
 | `data-pressed` | Present while it is pressed. |
 | `data-disabled` | Present when it is disabled. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onPressedChange` | `press` |
+
 ## ToggleGroup
 
 ### ToggleGroup.Root
@@ -4762,6 +5423,10 @@ The group. A toggle inside it with a `value` is one of its toggles.
 | `data-orientation` (horizontal, vertical) | Whether its toggles are in a row or a column. |
 | `data-multiple` | Present when several can be pressed at a time. |
 | `data-disabled` | Present when it is disabled. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `press` |
 
 ## Toolbar
 
@@ -4845,6 +5510,10 @@ Root
 
 Holds the tooltip: whether it is open. It draws no element.
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `trigger-hover`, `trigger-focus`, `trigger-press`, `sibling-open`, `escape-key` |
+
 ### Tooltip.Trigger
 
 The element the tooltip describes.
@@ -4906,3 +5575,99 @@ An element that points at the trigger, placed along the popup's edge.
 | `data-align` (start, center, end) | How it is aligned with the anchor. |
 | `data-instant` (delay, focus, dismiss) | Present when it opened or closed without its usual wait, for a design that skips the motion then. |
 | `data-uncentered` | Present when the popup was pushed along its edge, so the arrow is not at the trigger's centre. |
+
+## Reasons
+
+What each reason a callback is told means. A dismissal is one `isDismissal(reason)` is true
+for: a person put something away rather than chose something in it.
+
+| Reason | Means |
+| --- | --- |
+| `trigger-press` | Its trigger was pressed: a click, a tap, Enter or Space, an arrow key that opens a menu, a secondary or long press that opens a context menu; or a step's trigger, a pointer pressing a hover card's or a tooltip's trigger. |
+| `trigger-hover` | The pointer rested on a trigger, or left it and what it opened. |
+| `trigger-focus` | Keyboard focus reached a trigger that opens on focus, or left it. |
+| `close-press` | A Close part was pressed. |
+| `outside-press` (a dismissal) | A press outside it. |
+| `escape-key` (a dismissal) | Escape: a popup closes, an edit is given up. |
+| `focus-out` (a dismissal) | Focus left it (Tab out of a menu, a list or a navigation menu), or the highlight left a submenu's trigger. |
+| `sibling-open` | Another popup took its place: the pointer reached another tooltip's trigger, or another menu of the bar opened. |
+| `swipe` (a dismissal) | A finger, a pen or a mouse dragged it away (a drawer, a toast, a list shown as a sheet), or to another of a drawer's snap points. |
+| `window-resize` | The window changed size while a select's list lay over its trigger. |
+| `ancestor-scroll` | A box around a select's trigger scrolled while its list lay over it. |
+| `link-press` | A link in a navigation menu was pressed. |
+| `finish` | The last step's Next was pressed. |
+| `press` | A control of one element was pressed: a checkbox, a switch, a radio, a toggle, a tab. |
+| `item-press` | An item was chosen: a menu's, a list's, a command's, a tree's, a page of a pagination. |
+| `item-hover` | The pointer moved onto an item, which took the highlight. |
+| `list-navigation` | Arrow keys moved through a list or across menus, or opened a list or a submenu from its trigger. |
+| `typeahead` | Letters typed on a closed select chose the item they begin. |
+| `indicator-press` | A tree item's indicator was pressed. |
+| `indicator` | A carousel's indicator was pressed. |
+| `focus` | Focus reached it: a tab that is chosen as focus reaches it, an editable's preview that starts the edit. |
+| `initial` | Nothing was chosen, so the first enabled tab was; or a conversation was first measured. |
+| `none` | The list moved its highlight by itself: it opened, it was filtered, or the item left the page. |
+| `imperative-action` | An action given through `actionsRef`, or a controller's own method. |
+| `form-reset` | The form it is in was reset. |
+| `reset` | The form a date field is in was reset. |
+| `form-submit` | The form it is in was submitted: a password shown is hidden again. |
+| `submit` | The form was submitted. |
+| `input-change` | Something was typed, pasted or deleted in its input. |
+| `input-clear` | Its input was emptied. |
+| `input-blur` | Focus left its input, which keeps what was typed. |
+| `input-submit` | Enter in an autocomplete with no suggestion taken: the text is kept as typed. |
+| `input-commit` | Enter in a colour picker's input. |
+| `input-reset` | Its input was written again with what is chosen. |
+| `input-focus` | Its input took focus, and the first item the highlight. |
+| `input` | A slider thumb's own input was given a value (assistive technology, an agent). |
+| `clear-press` | A Clear part was pressed. |
+| `chip-remove-press` | A chip's remove button, or Backspace or Delete on a chip or in an empty input. |
+| `item-remove-press` | An item's remove button was pressed: a tag's, a file's. |
+| `item-remove-key` | Backspace or Delete took a tag away. |
+| `enter-key` | Enter: an edit is kept, a tag is added. |
+| `blur` | Focus left an edit: an editable's input, a tag being edited, a tags input that adds on blur. |
+| `delimiter` | A delimiter was typed in a tags input. |
+| `paste` | Text or files were pasted. |
+| `drop` | Files were dropped. |
+| `pick` | Files were chosen in the browser's picker. |
+| `toggle-press` | A password input's toggle was pressed. |
+| `preview-press` | An editable's preview was pressed. |
+| `submit-press` | An editable's Submit was pressed. |
+| `cancel-press` | An editable's Cancel was pressed. |
+| `keyboard` | A key moved it: an arrow, Home, End, Page Up or Page Down. |
+| `drag` | It was dragged: a thumb, a handle, a colour's area, the slides. |
+| `track-press` | A press on a track moved its thumb there. |
+| `area-press` | A press on a colour picker's area moved its thumb there. |
+| `swatch-press` | A colour picker's swatch was pressed. |
+| `eye-dropper` | A colour was picked from the screen. |
+| `format-change` | A colour picker's format button was pressed: the colour is written another way. |
+| `commit` | A drag or a press let go of the value. |
+| `increment-press` | A number field's increment button was pressed, or held. |
+| `decrement-press` | A number field's decrement button was pressed, or held. |
+| `wheel` | The wheel stepped a focused number field. |
+| `scrub` | A drag on a number field's scrub area. |
+| `group-resize` | A resizable group changed size, and panels given lengths kept them. |
+| `day-press` | A day was pressed. |
+| `day-deselect` | The chosen day was pressed again, and is chosen no more. |
+| `preset-press` | A date picker's preset was pressed. |
+| `go-to` | A calendar was asked to show a day's month (`goTo`): a date picker's value, typed. |
+| `step` | An arrow, Home or End stepped a part of a date or time field. |
+| `typed` | Digits or a letter typed into a part of a date or time field. |
+| `cleared` | Backspace or Delete emptied a part of a date or time field. |
+| `clear` | A date or time field's `clear()`. |
+| `next` | A Next button was pressed: a calendar's, a carousel's. |
+| `previous` | A Previous button was pressed: a calendar's, a carousel's. |
+| `next-press` | A Next part was pressed: a pagination's, a steps', a tour's. |
+| `previous-press` | A Previous part was pressed: a pagination's, a steps', a tour's. |
+| `next-key` | The arrow key that goes on, in a tour. |
+| `previous-key` | The arrow key that goes back, in a tour. |
+| `autoplay` | A carousel that plays went on by itself. |
+| `end` | A carousel that plays came to its last slide, and stopped. |
+| `scroll` | The person scrolled it some way of their own: a wheel, a trackpad, a scrollbar, a finger. |
+| `content-change` | What a conversation holds changed, or its view changed size. |
+| `button-press` | A message scroller's button was pressed. |
+| `scroll-to-bottom` | A message scroller's `scrollToBottom()`, given no details. |
+| `scroll-to-top` | A message scroller's `scrollToTop()`, given no details. |
+| `scroll-to-item` | A message scroller's `scrollToItem()`, given no details. |
+| `dismiss` | `toaster.dismiss()`, given no details. |
+| `timeout` | A toast's time ran out. |
+| `action-press` | A toast's action was pressed. |

@@ -1,5 +1,10 @@
 import { defined, within } from "@kirana-ui/core"
-import type { ChangeDetails, Orientation, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, Orientation, StateOf } from "@kirana-ui/core"
+import type {
+  ResizableLayoutChangeReason,
+  ResizablePanelResizeReason,
+  ResizableSizesChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createResizable } from "@kirana-ui/core/resizable"
 import type {
   Resizable as Controller,
@@ -30,8 +35,11 @@ export type GroupProps = PartComponentProps<
   StateOf<Parts["group"]>,
   {
     orientation?: Orientation
-    onSizesChange?: (sizes: number[], details: ChangeDetails) => void
-    onLayoutChange?: (layout: ResizableLayout, details: ChangeDetails) => void
+    onSizesChange?: (sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) => void
+    onLayoutChange?: (
+      layout: ResizableLayout,
+      details: ChangeDetails<ResizableLayoutChangeReason>
+    ) => void
     defaultLayout?: Readonly<Record<string, ResizableSize>>
     actionsRef?: { current: ResizableActions | null }
     keyboardStep?: number
@@ -60,10 +68,12 @@ function Group(props: GroupProps): JSX.Element {
     disabled: local.disabled,
     defaultLayout: local.defaultLayout,
     actionsRef: local.actionsRef,
-    onSizesChange: (sizes: number[], details: ChangeDetails) =>
+    onSizesChange: (sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) =>
       local.onSizesChange?.(sizes, details),
-    onLayoutChange: (layout: ResizableLayout, details: ChangeDetails) =>
-      local.onLayoutChange?.(layout, details),
+    onLayoutChange: (
+      layout: ResizableLayout,
+      details: ChangeDetails<ResizableLayoutChangeReason>
+    ) => local.onLayoutChange?.(layout, details),
   }))
   return (
     <Context value={made}>
@@ -82,7 +92,7 @@ export type PanelProps = PartComponentProps<
     maxSize?: ResizableSize
     collapsible?: boolean
     collapsedSize?: ResizableSize
-    onResize?: (size: number, details: ChangeDetails) => void
+    onResize?: (size: number, details: ChangeNotice<ResizablePanelResizeReason>) => void
   }
 >
 
@@ -103,7 +113,8 @@ function Panel(props: PanelProps): JSX.Element {
     maxSize: local.maxSize,
     collapsible: local.collapsible,
     collapsedSize: local.collapsedSize,
-    onResize: (size: number, details: ChangeDetails) => local.onResize?.(size, details),
+    onResize: (size: number, details: ChangeNotice<ResizablePanelResizeReason>) =>
+      local.onResize?.(size, details),
   }))
   const part = useResizable().panel(() => defined(options.get()))
   return <Part of={part} tag="div" {...rest} />

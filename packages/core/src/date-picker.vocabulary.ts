@@ -9,9 +9,38 @@ export const datePickerVocabulary = defineComponent({
   root: {
     description:
       "Holds the date picker: its value, the month shown and whether the calendar is open. It draws no element.",
+    callbacks: {
+      onValueChange: {
+        reasons: [
+          "day-press",
+          "day-deselect",
+          "step",
+          "typed",
+          "cleared",
+          "clear",
+          "clear-press",
+          "preset-press",
+          "reset",
+        ],
+      },
+      onOpenChange: {
+        reasons: [
+          "trigger-press",
+          "trigger-hover",
+          "close-press",
+          "day-press",
+          "escape-key",
+          "outside-press",
+          "sibling-open",
+        ],
+      },
+      onMonthChange: { reasons: ["next", "previous", "keyboard", "day-press", "go-to"] },
+    },
   },
   field: {
     ...dateFieldVocabulary.root,
+    // The picker's root hears every change, its field's and its calendar's.
+    callbacks: {},
     description:
       'The field a day is typed in: with `mode: "range"`, one for the first day (`range="start"`) and one for the last (`range="end"`).',
     inside: "root",
@@ -24,7 +53,7 @@ export const datePickerVocabulary = defineComponent({
   portal: popoverVocabulary.portal,
   positioner: popoverVocabulary.positioner,
   popup: popoverVocabulary.popup,
-  calendar: { ...calendarVocabulary.root, inside: "popup" },
+  calendar: { ...calendarVocabulary.root, callbacks: {}, inside: "popup" },
   months: { ...calendarVocabulary.months, inside: "calendar" },
   heading: calendarVocabulary.heading,
   previous: { ...calendarVocabulary.previous, inside: "calendar" },

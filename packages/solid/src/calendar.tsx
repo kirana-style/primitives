@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { CalendarMonthChangeReason, CalendarValueChangeReason } from "@kirana-ui/core/reasons"
 import { createCalendar } from "@kirana-ui/core/calendar"
 import type {
   Calendar as Controller,
@@ -102,9 +103,10 @@ function Root<Mode extends CalendarMode = "single">(props: RootProps<Mode>): JSX
     fixedWeeks: local.fixedWeeks,
     name: local.name,
     form: local.form,
-    onValueChange: (value: CalendarValue, details: ChangeDetails) =>
+    onValueChange: (value: CalendarValue, details: ChangeDetails<CalendarValueChangeReason>) =>
       local.onValueChange?.(value as CalendarValueOf<Mode>, details),
-    onMonthChange: (month: string, details: ChangeDetails) => local.onMonthChange?.(month, details),
+    onMonthChange: (month: string, details: ChangeDetails<CalendarMonthChangeReason>) =>
+      local.onMonthChange?.(month, details),
   }))
   return (
     <Context value={made}>

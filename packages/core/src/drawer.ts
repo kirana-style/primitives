@@ -4,6 +4,7 @@ import type { DirectionAround } from "./direction.ts"
 import { bindable } from "./bindable.ts"
 import { flag } from "./part.ts"
 import type { ChangeDetails } from "./part.ts"
+import type { DrawerOpenChangeReason, DrawerSnapPointChangeReason } from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -12,7 +13,11 @@ import { createSwipe, dragging } from "./services/swipe.ts"
 /** The way a drawer is swiped to close it: towards the edge it came from. */
 export type DrawerSide = "up" | "down" | "left" | "right"
 
-export interface DrawerProps extends DialogProps {
+export interface DrawerProps extends Omit<DialogProps, "onOpenChange"> {
+  /** Heard as it is about to open or close: `details.cancel()` keeps it as it was. */
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<DrawerOpenChangeReason>) => void)
+    | undefined
   /** The way it is dragged to close it: the edge it came from. Default: `"down"`. */
   swipeDirection?: DrawerSide | undefined
   /**
@@ -28,7 +33,9 @@ export interface DrawerProps extends DialogProps {
   /**
    * Heard as it is about to rest at another snap point: `details.cancel()` keeps it where it was.
    */
-  onSnapPointChange?: ((snapPoint: DrawerSnapPoint, details: ChangeDetails) => void) | undefined
+  onSnapPointChange?:
+    | ((snapPoint: DrawerSnapPoint, details: ChangeDetails<DrawerSnapPointChangeReason>) => void)
+    | undefined
 }
 
 /** How much of a drawer shows at a place it rests: a share of it, or a length. */
@@ -92,7 +99,7 @@ export function createDrawer(
   const points = computed(() => places.get().map((each) => each.share))
   // With none asked for it rests at the smallest, which for a length is known once the
   // drawer has been measured: so "none" is kept, not answered early.
-  const snap = bindable<DrawerSnapPoint | undefined>({
+  const snap = bindable<DrawerSnapPoint | undefined, DrawerSnapPointChangeReason>({
     value: () => props.get().snapPoint,
     defaultValue: props.peek().defaultSnapPoint,
     onChange: (value, by) => value !== undefined && props.peek().onSnapPointChange?.(value, by),
@@ -141,7 +148,7 @@ export function createDrawer(
   return {
     ...dialog,
     snapPoint: resting,
-    setSnapPoint: (value, by) => snap.set(value, by),
+    setSnapPoint: (value, by: ChangeDetails<DrawerSnapPointChangeReason>) => snap.set(value, by),
     backdrop: {
       props: computed(() => ({
         ...dialog.backdrop.props.get(),

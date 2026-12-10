@@ -14,6 +14,9 @@ export const dateFieldVocabulary = defineComponent({
       readonly: state("data-readonly", "Present when its value cannot be changed."),
       invalid: INVALID,
     },
+    callbacks: {
+      onValueChange: { reasons: ["step", "typed", "cleared", "clear", "reset"] },
+    },
   },
   segments: {
     description:

@@ -16,6 +16,9 @@ export const collapsibleVocabulary = defineComponent({
       endingStyle: state("data-ending-style", "Present through the panel's exit, as on the panel."),
     },
     exclusive: EITHER_FRAME,
+    callbacks: {
+      onOpenChange: { reasons: ["trigger-press"] },
+    },
   },
   trigger: {
     inside: "root",

@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation, PartProps, StateOf } from "@kirana-ui/core"
+import type {
+  CarouselIndexChangeReason,
+  CarouselPlayingChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createCarousel } from "@kirana-ui/core/carousel"
 import type {
   CarouselActions,
@@ -29,10 +33,11 @@ type RootState = Omit<StateOf<Parts["root"]>, keyof CarouselState> & CarouselSta
 
 /**
  * The root's props. A `render` function reads its state with the carousel's own beside its
- * attributes: `index`, `count`, `atStart`, `atEnd` and `playing` (`CarouselState`), so a
- * caller draws "2 of 5" or buttons of its own from them. On a page a server draws, give the
- * root `count`: until the slides are counted in the page, `count` is 0 without it. Its actions
- * are a caller's through `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`.
+ * attributes: `index`, `count`, `atStart`, `atEnd`, `canPrevious`, `canNext` and `playing`
+ * (`CarouselState`), so a caller draws "2 of 5" or buttons of its own from them. On a page a server
+ * draws, give the root `count`: until the slides are counted in the page, `count` is 0 without it.
+ * Its actions are a caller's through `actionsRef`: `const actions = { current: null }`, then
+ * `actions.current?.goTo(2)`.
  */
 export type RootProps = PartComponentProps<
   "div",
@@ -50,7 +55,7 @@ export type RootProps = PartComponentProps<
      * Heard as the view is about to be at another slide: `details.cancel()` keeps the index
      * as it was.
      */
-    onIndexChange?: (index: number, details: ChangeDetails) => void
+    onIndexChange?: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) => void
     /**
      * How many slides there are, for a page a server draws, which cannot count them: until the
      * slides are counted in the page (a moment after it is there), the state's `count` says
@@ -75,7 +80,10 @@ export type RootProps = PartComponentProps<
     /** Whether it plays to begin with, when the caller does not hold `playing`. Default `true`. */
     defaultPlaying?: boolean
     /** Heard as it stops or starts playing: `details.cancel()` keeps it as it was. */
-    onPlayingChange?: (playing: boolean, details: ChangeDetails) => void
+    onPlayingChange?: (
+      playing: boolean,
+      details: ChangeDetails<CarouselPlayingChangeReason>
+    ) => void
     /** Whether a mouse drags the slides. Default `true`. */
     allowMouseDrag?: boolean
     /**
@@ -118,8 +126,9 @@ function Root(props: RootProps): JSX.Element {
     defaultPlaying: local.defaultPlaying,
     allowMouseDrag: local.allowMouseDrag,
     actionsRef: local.actionsRef,
-    onIndexChange: (index: number, details: ChangeDetails) => local.onIndexChange?.(index, details),
-    onPlayingChange: (playing: boolean, details: ChangeDetails) =>
+    onIndexChange: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) =>
+      local.onIndexChange?.(index, details),
+    onPlayingChange: (playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason>) =>
       local.onPlayingChange?.(playing, details),
   }))
   const state = fromSignal(made.state)

@@ -20,6 +20,20 @@ export const tagsInputVocabulary = defineComponent({
       empty: state("data-empty", "Present while it holds no tag."),
     },
     exclusive: EITHER_VALID,
+    callbacks: {
+      onValueChange: {
+        reasons: [
+          "enter-key",
+          "delimiter",
+          "paste",
+          "blur",
+          "item-remove-press",
+          "item-remove-key",
+          "clear-press",
+          "form-reset",
+        ],
+      },
+    },
   },
   list: {
     inside: "root",

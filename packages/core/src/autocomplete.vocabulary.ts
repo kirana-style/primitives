@@ -25,6 +25,30 @@ export const autocompleteVocabulary = defineComponent({
     ...root,
     description:
       "Holds the autocomplete: the text, and whether the suggestions are open. It draws no element.",
+    callbacks: {
+      onValueChange: {
+        reasons: [
+          "input-change",
+          "item-press",
+          "input-submit",
+          "input-blur",
+          "clear-press",
+          "form-reset",
+        ],
+      },
+      onOpenChange: {
+        reasons: [
+          "trigger-press",
+          "input-change",
+          "list-navigation",
+          "item-press",
+          "input-submit",
+          "focus-out",
+          "escape-key",
+          "outside-press",
+        ],
+      },
+    },
   },
   input: {
     ...input,

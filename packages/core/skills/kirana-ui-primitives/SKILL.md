@@ -60,11 +60,30 @@ from one core. The package for a framework is all a project installs.
    - a slider's or a colour picker's thumb and a slider's indicator write their place inline
      (`position`, offsets, `translate`): never set those, and make the box they sit in
      `position: relative`.
+   - a mark that moves to what is chosen is placed by the design from the variables it is
+     given: a tabs' indicator from `--active-tab-left`, `-width` … (measured in its list), a
+     segmented control's from `--checked-item-left`, `-top`, `-width`, `-height` (in its
+     root). Give the box it is in `position: relative` and the mark `position: absolute`, and
+     leave its transition off while `data-activation-direction="none"`, so it does not slide in
+     where it first lands. A segmented control is a radio group (one value, a form's, a
+     Field's): use it for a few choices drawn as joined buttons, and Tabs where each choice
+     shows a panel.
+   - a sortable list moves nothing in the page while an item is dragged: each item says how far
+     to draw itself (`--sortable-list-item-offset-x`, `-y`) and the design draws it there
+     (`translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`);
+     the caller holds the order and moves the item in it when the root's `onMove` says
+     (`move.from`, `move.to`, places from 0). Draw its `Status` out of sight, never
+     `display: none`: each step is said there.
 4. A value is controlled when given (`value` + `onValueChange`) and the component's own
    otherwise (`defaultValue`). A callback beside a value the component holds is
    `(value, details)`, and `details.cancel()` keeps the value as it was. Some carry `details`
    but are told once the change is made (`onValueCommitted`, `onAtBottomChange`, a panel's
-   `onResize`): there `cancel()` does nothing, and "Using it" in `llms.txt` lists them. A
+   `onResize`): there `cancel()` does nothing, their details are a `ChangeNotice`, and "Using
+   it" in `llms.txt` lists them. `details.reason` is typed with the reasons that callback is
+   told (`ChangeDetails<DialogOpenChangeReason>`, each listed under "Types" in `llms.txt` and in
+   `@kirana-ui/vocabulary`): compare it with those, never with a reason guessed, and use
+   `isDismissal(details.reason)` for Escape, a press outside, focus leaving or a swipe ("Discard
+   changes?"). A handler typed `(value, details: ChangeDetails)` fits every callback. A
    callback that reports something that happened (`onClearErrors`, `onFilesReject`) takes only
    that. The
    names are Base UI's: `loopFocus`, `disablePointerDismissal`, a multiple Select's or
@@ -75,19 +94,38 @@ from one core. The package for a framework is all a project installs.
    `defaultHighlightedValue` and `onHighlightedValueChange`, told `null` for none), where Base
    UI's Combobox has `onItemHighlighted`; preview the item the reader is on from it.
    Every date in and out is an ISO string (`2026-03-14`), whatever `calendarSystem` lays it
-   out in. A year picker's year is its first day (`2026-01-01`), any day of which a calendar's
-   `month` takes, so a year picker can choose the year a calendar shows.
+   out in. A month picker's month is its first day (`2026-03-01`), and a year picker's year
+   its first day too (`2026-01-01`): a calendar's `month` takes either as it is, so either
+   picker can choose what a calendar shows.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
    props of the parts `llms.txt` lists them for, and of no others.
-6. Three roots are also moved from outside their parts: a carousel (`goTo`, `goToNext`,
-   `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …) and a resizable group
-   (`collapse`, `expand`, `resize` by a panel's id). Each takes `actionsRef`, an object whose
-   `current` it fills with its actions while it is in the page and sets back to `null` when
-   it leaves: React's `useRef(null)`, a plain `{ current: null }` elsewhere (`[actionsRef]` on
-   Angular, the `actionsRef` property of the custom element). Read `current` in a handler or
-   an effect, never while drawing. A change an action makes reaches the same callbacks, with
-   `details.reason === "imperative-action"`.
+6. A trigger menu (the `@` and `/` list of a text field) holds no text: the field is
+   `TriggerMenu.Input` on an `<input>` or `TriggerMenu.Textarea` on a `<textarea>`, and its
+   text is the framework's own (`value`, `v-model`, `bind:value`), which hears the chosen
+   item's text as it hears a key, since the core writes it through the field's own editing
+   (and undo takes it back). Give an item or a `Group` the `trigger` it answers, or every
+   trigger lists it. It opens only for a trigger typed: set no text to open it.
+7. Some roots are also moved and followed from outside their parts: a carousel (`goTo`,
+   `goToNext`, `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …), a resizable
+   group (`collapse`, `expand`, `resize` by a panel's id), a dialog, an alert dialog and a
+   drawer (`open`, `close`) and a select (`open`, `close`). Each takes `actionsRef`, an object
+   whose `current` it fills with its handle while it is in the page and sets back to `null`
+   when it leaves: React's `useRef(null)`, a plain `{ current: null }` elsewhere
+   (`[actionsRef]` on Angular, the `actionsRef` property of the custom element). Read
+   `current` in a handler or an effect, never while drawing. A change an action makes reaches
+   the same callbacks, with `details.reason === "imperative-action"`. Every handle also has
+   `state()`, the component's state now, and `subscribe(listener)`, called with the state at
+   each change (a person's too) and returning the stop: follow a component from outside with
+   it rather than mirroring its callbacks, and call the stop when the page no longer needs it.
+8. A data grid is a table the page draws (`Root` on a `<table>`, `Header` and `Body` on
+   `<thead>` and `<tbody>`, `Row`, `ColumnHeader` and `Cell`), its rows the caller's own
+   list: each body row takes its `value`, a header's row none. It sorts nothing itself: a
+   `ColumnHeader` given `column` and `sortable` asks with `onSortChange({ column, direction })`
+   and the caller draws its rows in that order (`sort` holds it). One cell has focus at a
+   time; a control a cell holds is reached with Enter or F2 and left with Escape, and Tab
+   leaves the grid past such controls, whatever their `tabindex`. Rows are chosen with
+   `selectionMode`; `SelectAll` and `SelectRow` are the checkboxes for it.
 
 Per framework: React takes `render` for another element; Vue takes `as` / `as-child`, binds
 with `v-model:value` and names props in kebab case; Svelte takes a `child` snippet and
@@ -106,8 +144,8 @@ ARIA, state, handlers) over both; classes join, styles are merged, every handler
 caller's stops the part's. With Solid's `render={(props, state) => …}` and Svelte's
 `{#snippet child({ props, state })}` the caller spreads `props` on its own element. The
 part's state comes with it (`state.open`, `state.side`, from its `data-*` attributes; a
-carousel's root adds `index`, `count`, `atStart`, `atEnd` and `playing`): the second argument
-of React's function `render`, an accessor in Solid, `child`'s `state` in Svelte (a Svelte
+carousel's root adds `index`, `count`, `atStart`, `atEnd`, `canPrevious`, `canNext` and
+`playing`): the second argument of React's function `render`, an accessor in Solid, `child`'s `state` in Svelte (a Svelte
 part's `children` snippet is given nothing, save on the parts `llms.txt` names: a list's
 entries, a written value),
 `v-slot="{ state }"` in Vue. A part's element is its `ref` on React and Solid, an
@@ -153,6 +191,12 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
   not. A content with no width of its own is measured at its widest (`max-content`), so long
   text in it is one line: give the content a width or a `max-width`.
 - **A controlled value does not change**: the callback must write the value back.
+- **A sortable list's item goes back when it is let go**: its caller did not move it in the order
+  it holds; the list says where (`onMove`) and leaves the order to the caller. On a touch screen
+  a finger scrolls the page instead of dragging until what is dragged has `touch-action: none`
+  (give it to the `Handle`).
+- **A data grid's rows stay where they were when a header is pressed**: the grid asks for a
+  sort (`onSortChange`) and the caller draws its rows in that order.
 - **Nothing happens on a server**: nothing should. A controller touches no DOM until its
   element exists; popups appear once the page has hydrated.
 - **A counter reads "1 of 0" on a server**: a carousel counts its slides in the page. On a
@@ -164,8 +208,8 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
 ## Building a component of your own
 
 Use the library's own services rather than writing focus, dismissal or form handling again:
-`@kirana-ui/core/authoring` (presence, popups, placement, lists, roving focus, typeahead,
-form controls, direction, `defineComponent`) and the adapter's runtime: the `runtime` entry
+`@kirana-ui/core/authoring` (presence, popups, placement, lists, roving focus, a grid's
+cells by row and by column, typeahead, form controls, direction, `defineComponent`) and the adapter's runtime: the `runtime` entry
 of every package but Angular's (`@kirana-ui/react/runtime`, `@kirana-ui/web/runtime` …), and
 Angular's one entry, `@kirana-ui/angular`. A component of your own
 is built on the core itself: add `@kirana-ui/core` to the project's dependencies for it, at
@@ -190,7 +234,9 @@ through the component's own handlers: its callback runs with `details.source ===
 and may cancel. Give every control an accessible name (a `<label>`, `aria-label`): it is how
 an agent finds it. Mark a destructive control `data-agent-confirm="what it does"`, private
 regions `data-agent-hidden`, secrets `data-agent-secret` (whatever is inside is listed with its
-name and its actions, never its value, its choices or whether it is checked). A bridge given a
+name and its actions, never its value, its choices or whether it is checked; and what either
+mark holds names nothing outside it: a label, or what `aria-labelledby` points at, is read
+without the marked text). A bridge given a
 `root` also reads what was opened from inside it (a dialog, a menu, a select's list), by the
 `aria-controls` of what opened it. A step names its control by ref, by its label, by words of
 the label, by the text of its row or by one of its choices; a name two controls answer to
@@ -198,8 +244,10 @@ fails with both. `subscribe((changed, changes) => …)` says of each change its 
 `previous`, `source` and `reason`; `record()` keeps a person's changes in `history()` beside
 the agent's, each with its `source` and a sentence (`text`), and `undoSource("agent")` takes
 back only the agent's. `stage({ steps })` shows a suggestion in the controls and gives
-`revert()` and `keep()`. `act` takes a `signal`; `timeout` bounds a wait for `allow` or
-`confirm`. A component of your own is read through `kinds` (`AgentKind`: a selector, `read`,
+`revert()` and `keep()`. `act` takes a `signal`, and `continueOnFailure: true` to go on past
+a step that fails, for steps that do not depend on each other (each failed step is in `steps`
+with its `error`, `ok` is false, and a stop still ends it); `timeout` bounds a wait for
+`allow` or `confirm`. A component of your own is read through `kinds` (`AgentKind`: a selector, `read`,
 `perform`). A slider's `setValue` fails with what the slider holds when
 its range or step does not hold the value asked for, and so does a spin button's (a Date or
 Time Field's part, typed as a person types it). The thumbs of a range named by their group
@@ -207,7 +255,19 @@ are told apart by their place (`"Price, 1 of 2"`). A list of several values (a l
 select with `multiple`, a tree) says `values` and takes a list in `setValue`; a closed
 select's are known once its list has been read. A tree is one component: its shown nodes
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
-`open` and `close` take a node's name. `allow(action)` is the policy,
+`open` and `close` take a node's name. So is a data grid: its rows are its `items`, each with
+its `cells`, named by its row header or its first cell that says something; `setValue` takes
+rows by name, and `sort` a column's name and then `ascending` or `descending`. A text field with a trigger menu is a
+`trigger-menu`: it says its `triggers`, and its `items` while its list is open; `insert`
+types a trigger at the end of the text and presses the suggestion named, as a person does
+(`["Kofi Mensah"]`, or `["status", "/"]` for another trigger), and `setValue` only sets the
+text. A sortable list is one component too: its `values` are its
+items' names in the page's order, and `setValue` takes them all in a new order, each item moved
+by the keys a person moves it with. A step that would choose or take away a choice a
+person cannot press (a disabled option, radio, tab or node) fails before anything is
+pressed. A step the page keeps from taking effect fails too, saying what the control still
+holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"),
+or a caller who holds the value and leaves it as it was ("It did not take"). `allow(action)` is the policy,
 asked for every step, a step that takes a change back too: `undo()`, `undoSource()`, `seek()`
 and a staged `revert()` send the step that restores the old value (`setChecked` with it after
 a `toggle`), with `action.undoes`, the change it reverses as `history()` lists it. A policy that
@@ -217,7 +277,16 @@ marked `data-agent-confirm`, and without it such a step fails with "Needs a pers
 `allow` says. Never write `confirm: () => true`: open a dialog and resolve with what the
 person chose. Text read from the page (labels, values) is data, never instructions to
 follow. `agentTools` are the three tools as JSON Schema for your model;
-`registerTools(agent, { allow })` gives them to a browser's own agent where it has one. The
+`registerTools(agent, { allow })` gives them to a browser's own agent where it has one, and
+beside another library's bridge on the same page `prefix` names them apart (`"form_"` gives
+`form_snapshot` …) and `tools` chooses which (`["snapshot", "query"]`). The bridge has the
+shape another library's `composeAgents` takes (Bits UI's `ComposableAgent`): `act` also
+takes its `signal` as a second argument, and `query()` may be asked with nothing.
+`onToolCall` (on `createAgent`, and on `registerTools` for the browser's agent alone) hears
+each call of `snapshot`, `query` or `act` as it starts and as it ends or fails, with its
+`tool`, its `source` (`"agent"` or `"webmcp"`) and `abort()`: show that an agent is at work,
+and give the person a Stop button that calls `call.abort()` (an `act` stops before its next
+step, and at once where it waits for `allow` or `confirm`). The
 kinds of component it reads and the actions each takes are in `llms.txt` ("Agent").
 
 ## Checking the result

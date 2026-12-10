@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { ChangeDetails } from "@kirana-ui/core"
+  import type { ChangeNotice } from "@kirana-ui/core"
+  import type { FormSubmitReason } from "@kirana-ui/core/reasons"
   import { createForm } from "@kirana-ui/core/form"
   import type { FormErrors, FormValues } from "@kirana-ui/core/form"
 
@@ -17,7 +18,7 @@
       validationMode,
       // Only when the caller takes the values: without it the form submits as a form does.
       onFormSubmit: onFormSubmit
-        ? (values: FormValues, details: ChangeDetails) => onFormSubmit?.(values, details)
+        ? (values: FormValues, details: ChangeNotice<FormSubmitReason>) => onFormSubmit?.(values, details)
         : undefined,
       onClearErrors: (left: FormErrors) => onClearErrors?.(left),
     }))

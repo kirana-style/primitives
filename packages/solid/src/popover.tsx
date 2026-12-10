@@ -1,5 +1,6 @@
 import { defined } from "@kirana-ui/core"
 import type { Anchor, ChangeDetails, PositionOptions, Signal, StateOf } from "@kirana-ui/core"
+import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createPopover } from "@kirana-ui/core/popover"
 import type { Popover as Controller, PopoverTriggerOptions } from "@kirana-ui/core/popover"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -28,7 +29,7 @@ function usePopover(): Controller {
 export type RootProps = {
   open?: boolean
   defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails) => void
+  onOpenChange?: (open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void
   /**
    * What the page behind it may do while it is open. `false` (the default): everything.
    * `true`: nothing, the page is inert and does not scroll, and Tab stays inside the popover.
@@ -47,7 +48,8 @@ function Root(props: RootProps): JSX.Element {
     open: props.open,
     modal: props.modal,
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
   }))
   return <Context value={made}>{props.children}</Context>
 }

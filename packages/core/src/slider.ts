@@ -3,7 +3,8 @@ import type { DirectionAround } from "./direction.ts"
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
-import type { ChangeDetails, Part, PartStyle } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Part, PartStyle } from "./part.ts"
+import type { SliderValueChangeReason, SliderValueCommittedReason } from "./reasons.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -13,7 +14,13 @@ import type { Orientation } from "./services/roving.ts"
 export type SliderValue = number | readonly number[]
 
 /** A slider's change details: the details of any change, and which thumb moved. */
-export interface SliderChangeDetails extends ChangeDetails {
+export interface SliderChangeDetails<Reason extends string = string> extends ChangeDetails<Reason> {
+  /** The thumb that moved. */
+  readonly index: number
+}
+
+/** What a slider's `onValueCommitted` is told: the details of a commit, and which thumb moved. */
+export interface SliderChangeNotice<Reason extends string = string> extends ChangeNotice<Reason> {
   /** The thumb that moved. */
   readonly index: number
 }
@@ -34,9 +41,13 @@ export interface SliderProps<Value extends SliderValue = SliderValue> {
   /** Read once. Default `min`. */
   defaultValue?: Value | undefined
   /** Each step of a drag and each key. */
-  onValueChange?: ((value: SliderTold<Value>, details: SliderChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: SliderTold<Value>, details: SliderChangeDetails<SliderValueChangeReason>) => void)
+    | undefined
   /** When the pointer lets go, and after each key: the value to save. */
-  onValueCommitted?: ((value: SliderTold<Value>, details: SliderChangeDetails) => void) | undefined
+  onValueCommitted?:
+    | ((value: SliderTold<Value>, details: SliderChangeNotice<SliderValueCommittedReason>) => void)
+    | undefined
   /** Default 0. */
   min?: number | undefined
   /** Default 100. */
@@ -301,7 +312,11 @@ export function createSlider<Value extends SliderValue = SliderValue>(
   let latest: readonly number[] | undefined
 
   /** Moves a thumb, and says whether it moved. */
-  function setValue(index: number, raw: number, by: SliderChangeDetails): boolean {
+  function setValue(
+    index: number,
+    raw: number,
+    by: SliderChangeDetails<SliderValueChangeReason>
+  ): boolean {
     if (disabled.peek() || readOnly.peek()) return false
     const list = latest ?? values.peek()
     if (index < 0 || index >= list.length) return false
@@ -316,8 +331,11 @@ export function createSlider<Value extends SliderValue = SliderValue>(
     return true
   }
 
-  const by = (reason: string, index: number, event?: Event): SliderChangeDetails =>
-    Object.assign(details(reason, event), { index })
+  const by = <Reason extends SliderValueChangeReason | SliderValueCommittedReason>(
+    reason: Reason,
+    index: number,
+    event?: Event
+  ): SliderChangeDetails<Reason> => Object.assign(details(reason, event), { index })
 
   function commit(index: number, event: Event) {
     props.peek().onValueCommitted?.(shaped(latest ?? values.peek()), by("commit", index, event))

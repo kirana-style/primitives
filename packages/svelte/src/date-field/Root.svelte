@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
   import { within } from "@kirana-ui/core"
+  import type { DateFieldValueChangeReason } from "@kirana-ui/core/reasons"
   import { createDateField } from "@kirana-ui/core/date-field"
 
   import Part from "../Part.svelte"
@@ -28,7 +29,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: string | null, by: ChangeDetails) {
+  function change(next: string | null, by: ChangeDetails<DateFieldValueChangeReason>) {
     onValueChange?.(next, by)
     // Written back only to a caller who holds it.
     if (!by.canceled && value !== undefined) value = next

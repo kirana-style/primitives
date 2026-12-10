@@ -1,7 +1,12 @@
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
-import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { details, flag, handleOf } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Handle, Part } from "./part.ts"
+import type {
+  ResizableLayoutChangeReason,
+  ResizablePanelResizeReason,
+  ResizableSizesChangeReason,
+} from "./reasons.ts"
 import { batch, computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import type { Orientation } from "./services/roving.ts"
@@ -23,13 +28,22 @@ export type ResizableSize =
 /** Each panel's share, in hundredths of the group, by the panel's id. */
 export type ResizableLayout = Record<string, number>
 
+/** What a resizable group is now, as its handle's `state()` says it. */
+export interface ResizableState {
+  /** Each panel's share, in the page's order, summing to 100. */
+  readonly sizes: readonly number[]
+  /** Each share by its panel's id; a panel with none is left out. */
+  readonly layout: ResizableLayout
+}
+
 /**
  * What a caller can do to the panels from outside, by a panel's id. The caller's `actionsRef`
  * object holds them in its `current` while the group is in the page, and `null` after; the same
  * actions are on the controller, where an adapter hands it out. Each change is told with
- * `details.reason` `"imperative-action"`.
+ * `details.reason` `"imperative-action"`. `state()` is each panel's share now
+ * (`ResizableState`), and `subscribe(listener)` follows the shares as they change.
  */
-export interface ResizableActions {
+export interface ResizableActions extends Handle<ResizableState> {
   /** Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours. */
   collapse(id: string): void
   /** Opens a folded panel to the size it had before, or to its `minSize`. */
@@ -56,13 +70,17 @@ export interface ResizableProps {
    * Heard as the panels are about to be resized: each panel's share, in the page's order, summing
    * to 100. `details.cancel()` keeps them as they were.
    */
-  onSizesChange?: ((sizes: number[], details: ChangeDetails) => void) | undefined
+  onSizesChange?:
+    | ((sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) => void)
+    | undefined
   /**
    * Heard next, as the panels are about to be resized: each share by its panel's id, as
    * `defaultLayout` takes it back; a panel with none is left out. `details.cancel()` keeps them
    * as they were.
    */
-  onLayoutChange?: ((layout: ResizableLayout, details: ChangeDetails) => void) | undefined
+  onLayoutChange?:
+    | ((layout: ResizableLayout, details: ChangeDetails<ResizableLayoutChangeReason>) => void)
+    | undefined
   /**
    * The panels' sizes to begin with, by each panel's id (the layout the group reported, kept and
    * given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it
@@ -111,7 +129,7 @@ export interface ResizablePanelOptions {
   /** Its size while folded: a number in hundredths of the group, or a length. Default: 0. */
   collapsedSize?: ResizableSize | undefined
   /** Heard once its share has changed, in hundredths of the group. */
-  onResize?: ((size: number, details: ChangeDetails) => void) | undefined
+  onResize?: ((size: number, details: ChangeNotice<ResizablePanelResizeReason>) => void) | undefined
 }
 
 export interface Resizable extends ResizableActions {
@@ -214,6 +232,7 @@ export function createResizable(
   }
 
   const layout = computed(() => layoutOf(ordered(), sizes.get()))
+  const state = computed<ResizableState>(() => ({ sizes: sizes.get(), layout: layout.get() }))
 
   /** A length in pixels, from the page's or the group's font size. */
   function pixels(value: number, unit: string): number {
@@ -373,7 +392,7 @@ export function createResizable(
     setSizes(next, details("group-resize"))
   }
 
-  function setSizes(next: readonly number[], by: ChangeDetails) {
+  function setSizes(next: readonly number[], by: ChangeDetails<ResizableSizesChangeReason>) {
     const all = ordered()
     if (next.length !== all.length) return
     const total = next.reduce((sum, each) => sum + each, 0) || 1
@@ -393,7 +412,7 @@ export function createResizable(
    * Gives panel `at` the share `target`, taking it from the panels after it, nearest first, and
    * then from those before, each within its bounds. A folded panel neither gives nor takes.
    */
-  function adjust(at: number, target: number, by: ChangeDetails) {
+  function adjust(at: number, target: number, by: ChangeDetails<ResizableSizesChangeReason>) {
     const all = ordered()
     const next = all.map((each) => each.size.peek())
     let rest = target - next[at]!
@@ -417,7 +436,7 @@ export function createResizable(
 
   const placeOf = (key: string) => ordered().findIndex((each) => each.options().id === key)
 
-  function collapseAt(at: number, by: ChangeDetails) {
+  function collapseAt(at: number, by: ChangeDetails<ResizableSizesChangeReason>) {
     const panel = ordered()[at]
     if (!panel || folded(panel)) return
     const own = bounds(panel)
@@ -427,7 +446,7 @@ export function createResizable(
     if (!by.canceled) panel.restore = was
   }
 
-  function expandAt(at: number, by: ChangeDetails) {
+  function expandAt(at: number, by: ChangeDetails<ResizableSizesChangeReason>) {
     const panel = ordered()[at]
     if (!panel || !folded(panel)) return
     const own = bounds(panel)
@@ -439,7 +458,12 @@ export function createResizable(
    * Answers what a drag carries to its next move: how far it has pushed a collapsible panel past
    * its least without folding it, or a folded one without opening it.
    */
-  function shift(at: number, delta: number, by: ChangeDetails, carried = 0): number {
+  function shift(
+    at: number,
+    delta: number,
+    by: ChangeDetails<ResizableSizesChangeReason>,
+    carried = 0
+  ): number {
     const all = ordered()
     const first = all[at]
     const second = all[at + 1]
@@ -524,6 +548,7 @@ export function createResizable(
       })
       setSizes(next, details("imperative-action"))
     },
+    ...handleOf(state),
   }
 
   return {

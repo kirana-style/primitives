@@ -69,6 +69,12 @@ section[data-fixture="dialog"] {
   gap: 8px;
   align-items: center;
 }
+/* A row, so no white space between its controls moves the select it opens. */
+section[data-fixture="control"] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 /* A long dialog scrolls in its viewport, which lies over the page. */
 .viewport {
   position: fixed;
@@ -695,6 +701,23 @@ section[data-fixture="container"] {
   gap: 16px;
 }
 
+.month-picker {
+  width: 280px;
+}
+.month-picker table {
+  border-collapse: collapse;
+}
+.month-picker td button {
+  min-width: 64px;
+  height: 28px;
+}
+.month-picker [data-selected] {
+  background: #cde;
+}
+.month-picker [data-unavailable] {
+  text-decoration: line-through;
+}
+
 .year-picker {
   width: 280px;
 }
@@ -978,4 +1001,141 @@ section[data-fixture="container"] {
 .tour-title {
   margin: 0;
   font-size: 16px;
+}
+
+/* A segmented control: joined buttons, and a mark behind the chosen one, placed by what the
+   library measures. The items come after the mark, so they are drawn over it. */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid #999;
+}
+.segmented[data-orientation="vertical"] {
+  flex-direction: column;
+}
+.segment {
+  position: relative;
+  padding: 2px 8px;
+  cursor: default;
+  outline: none;
+}
+.segment[data-checked] {
+  font-weight: 600;
+}
+.segment[data-disabled] {
+  opacity: 0.5;
+}
+.segment-mark {
+  position: absolute;
+  top: var(--checked-item-top);
+  left: var(--checked-item-left);
+  width: var(--checked-item-width);
+  height: var(--checked-item-height);
+  background: #ddd;
+}
+
+/* The sortable lists: rows of a fixed size, drawn where each says, the live region out of sight. */
+.sortable {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 200px;
+  margin: 0;
+  padding: 0;
+}
+.sortable[data-orientation="horizontal"] {
+  flex-direction: row;
+  width: auto;
+}
+.sortable-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding-inline: 6px;
+  border: 1px solid #ccc;
+  background: white;
+  translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0);
+}
+.sortable[data-orientation="horizontal"] > .sortable-item {
+  width: 80px;
+}
+.sortable-item[data-dragging] {
+  position: relative;
+  z-index: 1;
+}
+.sortable-handle {
+  touch-action: none;
+}
+.sortable-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The data grid: a table whose focused cell, chosen rows and sort are drawn from their states. */
+.data-grid {
+  border-collapse: collapse;
+}
+.data-grid th,
+.data-grid td {
+  height: 24px;
+  padding: 0 8px;
+  text-align: start;
+  outline: none;
+}
+.data-grid [data-highlighted] {
+  box-shadow: inset 0 0 0 2px #06c;
+}
+.data-grid [role="row"][data-selected] {
+  background: #e5f0ff;
+}
+.data-grid [role="row"][data-disabled] {
+  opacity: 0.5;
+}
+.data-grid [data-sort-direction="ascending"]::after {
+  content: " ↑";
+}
+.data-grid [data-sort-direction="descending"]::after {
+  content: " ↓";
+}
+.grid-box {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #999;
+  background: white;
+}
+.grid-box[data-checked] {
+  background: #06c;
+}
+.grid-box[data-indeterminate] {
+  background: linear-gradient(#06c, #06c) center / 8px 2px no-repeat white;
+}
+
+/* The trigger menus: fields of one font and size, so a trigger is drawn at the same place on
+   every page, and room under them, so their lists open downwards. */
+section[data-fixture="mentions"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 480px;
+}
+.mention-field {
+  box-sizing: border-box;
+  width: 360px;
+  padding: 4px;
+  border: 1px solid #999;
+  font: 14px/20px monospace;
+}
+textarea.mention-field {
+  height: 64px;
+  resize: none;
 }

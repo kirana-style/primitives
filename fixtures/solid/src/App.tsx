@@ -1,6 +1,7 @@
 import { JapaneseCalendar } from "@internationalized/date"
 import {
   Calendar,
+  MonthPicker,
   YearPicker,
   Autocomplete,
   Command,
@@ -18,8 +19,10 @@ import {
   FileUpload,
   TimeField,
   Tree,
+  DataGrid,
   ColorPicker,
   Tour,
+  TriggerMenu,
   PortalProvider,
   Drawer,
   MessageScroller,
@@ -52,9 +55,11 @@ import {
   Popover,
   Progress,
   RadioGroup,
+  SegmentedControl,
   Select,
   Separator,
   Slider,
+  SortableList,
   Switch,
   Tabs,
   Resizable,
@@ -67,11 +72,17 @@ import {
 import type {
   MessageScrollerActions,
   CarouselActions,
+  DialogActions,
+  SelectActions,
   DateRange,
   FileRejection,
   OffsetFunction,
   ResizableActions,
   ResizableLayout,
+  ChangeDetails,
+  SortableListMessage,
+  SortableListMove,
+  DataGridSort,
 } from "@kirana-ui/solid"
 import { Primitive, mergeProps } from "@kirana-ui/solid/primitive"
 import type { PrimitiveProps } from "@kirana-ui/solid/primitive"
@@ -106,6 +117,8 @@ function Mark(props: PrimitiveProps<"button", { active: boolean }>) {
 const toaster = createToaster({ timeout: 600_000 })
 // A date field typed in a calendar of eras: the one calendar this page carries.
 const JAPANESE = new JapaneseCalendar()
+// The months a month picker reaches but cannot choose: every August.
+const noAugust = (month: string) => month.endsWith("-08-01")
 // The year a year picker reaches but cannot choose.
 const no2023 = (year: string) => year === "2023-01-01"
 const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
@@ -141,6 +154,8 @@ const ROWS = {
   },
 }
 const COMMANDS = ["New", "Open", "Print"]
+// The triggers of the trigger menu over a text area: people after `@`, commands after `/`.
+const MENTIONS = ["@", "/"]
 const PLACES = ["Oslo", "Osaka", "Paris"]
 const LINES = Array.from({ length: 20 }, (_each, at) => `Row ${at + 1}`)
 const LOAD = ["load"]
@@ -231,6 +246,20 @@ type City = (typeof CITIES)[number]
 const cityName = (city: City) => city.name
 const cityCode = (city: City) => city.code
 const STEPS = ["Account", "Profile", "Review"]
+// The data grid's rows: the page draws them in the order its grid's sort asks for.
+const FILES = [
+  { id: "notes", name: "Notes", size: 4, locked: false },
+  { id: "budget", name: "Budget", size: 12, locked: false },
+  { id: "archive", name: "Archive", size: 30, locked: true },
+  { id: "photo", name: "Photo", size: 8, locked: false },
+]
+function sortFiles(sort: DataGridSort | null) {
+  if (!sort) return FILES
+  const way = sort.direction === "ascending" ? 1 : -1
+  return [...FILES].sort((a, b) =>
+    sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+  )
+}
 // A tour's steps: what each says is the page's own, kept beside the step. One is about an element
 // of its own section, one about another section's, and the last about none.
 interface PageStep {
@@ -280,8 +309,29 @@ function reached() {
   return [holding, reach] as const
 }
 
+// The sortable lists' items, by value, and what each is called.
+const ORCHARD: Record<string, string> = {
+  apple: "Apple",
+  banana: "Banana",
+  cherry: "Cherry",
+  damson: "Damson",
+}
+/** A list with one item moved, as a caller who holds the order moves it. */
+function reordered<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item!)
+  return next
+}
+/** The second list's words for a drop; the other steps keep the default. */
+const stageWords = (step: SortableListMessage) =>
+  step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
+
 export function App() {
   const [controlled, setControlled] = createSignal(false)
+  const [fruits, setFruits] = createSignal(Object.keys(ORCHARD))
+  const [sorted, setSorted] = createSignal("none")
+  const [stages, setStages] = createSignal(["one", "two", "three"])
   const [holding, reach] = reached()
   const [showHandles, setShowHandles] = createSignal(false)
   const [fruit, setFruit] = createSignal<string | null>("Banana")
@@ -297,6 +347,31 @@ export function App() {
   const [slide, setSlide] = createSignal("0")
   const [turning, setTurning] = createSignal(false)
   const turnings: { current: CarouselActions | null } = { current: null }
+  const [turned, setTurned] = createSignal("")
+  // Components followed from outside their parts, through their handles.
+  const dialogHandle: { current: DialogActions | null } = { current: null }
+  const selectHandle: { current: SelectActions<string> | null } = { current: null }
+  const [dialogFollowed, setDialogFollowed] = createSignal("")
+  const [selectFollowed, setSelectFollowed] = createSignal("")
+  const follow = () => {
+    const dialog = dialogHandle.current
+    const select = selectHandle.current
+    if (!dialog || !select) return
+    const sayDialog = (state: { open: boolean }) =>
+      setDialogFollowed(state.open ? "open" : "closed")
+    const saySelect = (state: { open: boolean; value: string | null }) =>
+      setSelectFollowed(`${state.open ? "open" : "closed"}, ${state.value ?? "none"}`)
+    sayDialog(dialog.state())
+    saySelect(select.state())
+    dialog.subscribe(sayDialog)
+    select.subscribe(saySelect)
+  }
+  const followTurning = () => {
+    const carousel = turnings.current
+    if (!carousel) return
+    setTurned(String(carousel.state().index + 1))
+    carousel.subscribe((state) => setTurned(String(state.index + 1)))
+  }
   const [toastAction, setToastAction] = createSignal("")
   const [drawn, setDrawn] = createSignal("closed")
   const [born, setBorn] = createSignal("none")
@@ -316,11 +391,20 @@ export function App() {
   const [turnedAway, setTurnedAway] = createSignal("")
   const [opened, setOpened] = createSignal("docs")
   const [picks, setPicks] = createSignal("letter")
+  const [gridSort, setGridSort] = createSignal<DataGridSort | null>({
+    column: "name",
+    direction: "ascending",
+  })
+  const [gridPicks, setGridPicks] = createSignal("notes")
+  const [gridOpened, setGridOpened] = createSignal("")
   const [hue, setHue] = createSignal("#ff0000ff")
   const [kept, setKept] = createSignal("")
   const [written, setWritten] = createSignal("hex")
   const [touring, setTouring] = createSignal(false)
   const [toured, setToured] = createSignal("0")
+  const [viewed, setViewed] = createSignal("list")
+  const [alignment, setAlignment] = createSignal("top")
+  const [density, setDensity] = createSignal("")
   const [qty, setQty] = createSignal("5")
   const [place, setPlace] = createSignal("")
   const [named, setNamed] = createSignal("")
@@ -380,6 +464,14 @@ export function App() {
   const [sought, setSought] = createSignal<string | null>(null)
   const [looked, setLooked] = createSignal("")
   const [sealed, setSealed] = createSignal(true)
+  // What the trigger menus' callers hold: the text area's text, and what each told.
+  const [message, setMessage] = createSignal("")
+  const [mentioned, setMentioned] = createSignal("none")
+  const [mentionOpen, setMentionOpen] = createSignal("closed")
+  const [assigned, setAssigned] = createSignal("none")
+  const [startMonth, setStartMonth] = createSignal("2026-03-01")
+  // The range of months, held by its caller: what it gives back must keep the months.
+  const [period, setPeriod] = createSignal<DateRange | null>(null)
   const [bornYear, setBornYear] = createSignal("2026-01-01")
   // The range of years, held by its caller: what it gives back must keep the years.
   const [years, setYears] = createSignal<DateRange | null>(null)
@@ -1169,6 +1261,47 @@ export function App() {
           </Select.Root>
         </form>
       </section>
+      <section data-fixture="control">
+        <button type="button" data-testid="hc-follow" onClick={follow}>
+          Follow
+        </button>
+        <button type="button" data-testid="hd5-open" onClick={() => dialogHandle.current?.open()}>
+          Open from outside
+        </button>
+        <button type="button" data-testid="hs5-open" onClick={() => selectHandle.current?.open()}>
+          Pick from outside
+        </button>
+        <output data-testid="hd5-state">{dialogFollowed()}</output>
+        <output data-testid="hs5-state">{selectFollowed()}</output>
+        <Dialog.Root id="hd5" actionsRef={dialogHandle}>
+          <Dialog.Trigger data-testid="hd5-trigger">Open dialog</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Backdrop class="backdrop" data-testid="hd5-backdrop" />
+            <Dialog.Popup class="dialog" data-testid="hd5-popup">
+              <Dialog.Title>Followed</Dialog.Title>
+              <Dialog.Close data-testid="hd5-close">Close</Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+        <Select.Root id="hs5" defaultValue="Apple" actionsRef={selectHandle}>
+          <Select.Trigger data-testid="hs5-trigger">
+            <Select.Value placeholder="Pick a fruit" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner sideOffset={4} data-testid="hs5-positioner">
+              <Select.Popup class="popup" data-testid="hs5-popup">
+                <For each={["Apple", "Pear"]}>
+                  {(each) => (
+                    <Select.Item value={each} class="item" data-testid={`hs5-${each}`}>
+                      <Select.ItemText>{each}</Select.ItemText>
+                    </Select.Item>
+                  )}
+                </For>
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </section>
       <section data-fixture="menu">
         <Menu.Root id="mn1">
           <Menu.Trigger data-testid="mn1-trigger">File</Menu.Trigger>
@@ -1932,6 +2065,10 @@ export function App() {
         <button type="button" data-testid="cr2-first" onClick={() => turnings.current?.goTo(0)}>
           First
         </button>
+        <button type="button" data-testid="cr2-follow" onClick={followTurning}>
+          Follow
+        </button>
+        <output data-testid="cr2-followed">{turned()}</output>
         <Carousel.Root
           id="cr2"
           aria-label="Turning"
@@ -1947,6 +2084,9 @@ export function App() {
               {props().children}
               <output data-testid="cr2-state">
                 {`${state().index + 1} of ${state().count}${state().atEnd ? ", the last" : ""}${state().playing ? ", playing" : ""}`}
+              </output>
+              <output data-testid="cr2-ways">
+                {`${state().canPrevious ? "back" : ""}${state().canPrevious && state().canNext ? " and " : ""}${state().canNext ? "on" : ""}`}
               </output>
             </div>
           )}
@@ -2297,7 +2437,9 @@ export function App() {
                       <tr>
                         <Calendar.Weekdays>
                           {(weekday) => (
-                            <Calendar.HeadCell weekday={weekday}>{weekday.short}</Calendar.HeadCell>
+                            <Calendar.HeadCell weekday={weekday}>
+                              {weekday.twoLetter}
+                            </Calendar.HeadCell>
                           )}
                         </Calendar.Weekdays>
                       </tr>
@@ -3956,6 +4098,469 @@ export function App() {
             </Tour.Positioner>
           </Tour.Portal>
         </Tour.Root>
+      </section>
+
+      <section data-fixture="segmented">
+        <form class="editing" data-testid="sg1-form">
+          <div class="item">
+            <SegmentedControl.Root
+              id="sg1"
+              name="view"
+              defaultValue="list"
+              aria-label="View"
+              class="segmented"
+              data-testid="sg1"
+              onValueChange={(next: string | null) => setViewed(String(next))}
+            >
+              <SegmentedControl.Indicator class="segment-mark" data-testid="sg1-mark" />
+              <SegmentedControl.Item value="list" class="segment" data-testid="sg1-list">
+                List
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="grid" class="segment" data-testid="sg1-grid">
+                Grid
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="board" disabled class="segment" data-testid="sg1-board">
+                Board
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="table" class="segment" data-testid="sg1-table">
+                Table
+              </SegmentedControl.Item>
+            </SegmentedControl.Root>
+            <output form="" data-testid="sg1-output">
+              {viewed()}
+            </output>
+          </div>
+          <button type="reset" data-testid="sg1-reset">
+            Reset
+          </button>
+        </form>
+        <div class="item">
+          <SegmentedControl.Root
+            id="sg2"
+            value={alignment()}
+            onValueChange={(next: string | null) => setAlignment(String(next))}
+            orientation="vertical"
+            loopFocus={false}
+            aria-label="Align"
+            class="segmented"
+            data-testid="sg2"
+          >
+            <SegmentedControl.Indicator class="segment-mark" data-testid="sg2-mark" />
+            <SegmentedControl.Item value="top" class="segment" data-testid="sg2-top">
+              Top
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="middle" class="segment" data-testid="sg2-middle">
+              Middle
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="bottom" class="segment" data-testid="sg2-bottom">
+              Bottom
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+          <output form="" data-testid="sg2-output">
+            {alignment()}
+          </output>
+          <button type="button" data-testid="sg2-set" onClick={() => setAlignment("bottom")}>
+            To the bottom
+          </button>
+        </div>
+        <Form onFormSubmit={(values) => setDensity(JSON.stringify(values))} data-testid="sg3-form">
+          <Field.Root id="sg3-field" name="density" data-testid="sg3-field">
+            <Field.Label data-testid="sg3-label">Density</Field.Label>
+            <SegmentedControl.Root required class="segmented" data-testid="sg3">
+              <SegmentedControl.Indicator class="segment-mark" data-testid="sg3-mark" />
+              <SegmentedControl.Item value="compact" class="segment" data-testid="sg3-compact">
+                Compact
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="roomy" class="segment" data-testid="sg3-roomy">
+                Roomy
+              </SegmentedControl.Item>
+            </SegmentedControl.Root>
+            <Field.Error data-testid="sg3-error" />
+          </Field.Root>
+          <button type="submit" data-testid="sg3-submit">
+            Send
+          </button>
+          <output form="" data-testid="sg3-sent">
+            {density()}
+          </output>
+        </Form>
+        <div class="item">
+          <SegmentedControl.Root
+            id="sg4"
+            disabled
+            defaultValue="light"
+            aria-label="Theme"
+            class="segmented"
+            data-testid="sg4"
+          >
+            <SegmentedControl.Indicator class="segment-mark" data-testid="sg4-mark" />
+            <SegmentedControl.Item value="light" class="segment" data-testid="sg4-light">
+              Light
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="dark" class="segment" data-testid="sg4-dark">
+              Dark
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+        </div>
+        <div class="item" dir="rtl">
+          <SegmentedControl.Root
+            id="sg5"
+            defaultValue="one"
+            aria-label="Pages"
+            class="segmented"
+            data-testid="sg5"
+          >
+            <SegmentedControl.Indicator class="segment-mark" data-testid="sg5-mark" />
+            <SegmentedControl.Item value="one" class="segment" data-testid="sg5-one">
+              One
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="two" class="segment" data-testid="sg5-two">
+              Two
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="three" class="segment" data-testid="sg5-three">
+              Three
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+        </div>
+      </section>
+
+      <section data-fixture="sorting">
+        <SortableList.Root
+          onMove={(move: SortableListMove, details: ChangeDetails) => {
+            setFruits((now) => reordered(now, move.from, move.to))
+            setSorted(`${String(move.value)}:${move.from}>${move.to}:${details.source}`)
+          }}
+        >
+          <SortableList.List class="sortable" aria-label="Fruit" data-testid="so1">
+            <For each={fruits()}>
+              {(each) => (
+                <SortableList.Item
+                  value={each}
+                  disabled={each === "cherry"}
+                  class="sortable-item"
+                  data-testid={`so1-${each}`}
+                >
+                  {ORCHARD[each]}
+                </SortableList.Item>
+              )}
+            </For>
+          </SortableList.List>
+          <SortableList.Status class="sortable-status" data-testid="so1-status" />
+        </SortableList.Root>
+        <div class="item">
+          <output form="" data-testid="so1-order">
+            {fruits().join(",")}
+          </output>
+          <output form="" data-testid="so1-moved">
+            {sorted()}
+          </output>
+        </div>
+        <div dir="rtl" class="item">
+          <SortableList.Root
+            orientation="horizontal"
+            handle
+            message={stageWords}
+            onMove={(move: SortableListMove) =>
+              setStages((now) => reordered(now, move.from, move.to))
+            }
+          >
+            <SortableList.List class="sortable" aria-label="Stages" data-testid="so2">
+              <For each={stages()}>
+                {(stage) => (
+                  <SortableList.Item
+                    value={stage}
+                    class="sortable-item"
+                    data-testid={`so2-${stage}`}
+                  >
+                    <SortableList.Handle
+                      aria-label={`Move ${stage}`}
+                      class="sortable-handle"
+                      data-testid={`so2-${stage}-handle`}
+                    >
+                      ⠿
+                    </SortableList.Handle>
+                    <span>{stage}</span>
+                  </SortableList.Item>
+                )}
+              </For>
+            </SortableList.List>
+            <SortableList.Status class="sortable-status" data-testid="so2-status" />
+          </SortableList.Root>
+          <output form="" data-testid="so2-order">
+            {stages().join(",")}
+          </output>
+        </div>
+      </section>
+
+      <section data-fixture="grid">
+        <div class="item">
+          <DataGrid.Root
+            id="dg1"
+            aria-label="Files"
+            selectionMode="multiple"
+            defaultSelectedValue={["notes"]}
+            sort={gridSort()}
+            onSortChange={(next: DataGridSort) => setGridSort(next)}
+            onSelectedChange={(next: unknown[]) => setGridPicks(next.join(","))}
+            class="data-grid"
+            data-testid="dg1"
+          >
+            <DataGrid.Header data-testid="dg1-head">
+              <DataGrid.Row data-testid="dg1-head-row">
+                <DataGrid.ColumnHeader data-testid="dg1-h-pick">
+                  <DataGrid.SelectAll class="grid-box" data-testid="dg1-all" />
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader column="name" sortable data-testid="dg1-h-name">
+                  Name
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader column="size" sortable data-testid="dg1-h-size">
+                  Size
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader data-testid="dg1-h-open">Open</DataGrid.ColumnHeader>
+              </DataGrid.Row>
+            </DataGrid.Header>
+            <DataGrid.Body data-testid="dg1-body">
+              <For each={sortFiles(gridSort())}>
+                {(file) => (
+                  <DataGrid.Row
+                    value={file.id}
+                    disabled={file.locked}
+                    data-testid={`dg1-${file.id}`}
+                  >
+                    <DataGrid.Cell data-testid={`dg1-${file.id}-pick`}>
+                      <DataGrid.SelectRow class="grid-box" data-testid={`dg1-${file.id}-box`} />
+                    </DataGrid.Cell>
+                    <DataGrid.Cell data-testid={`dg1-${file.id}-name`}>{file.name}</DataGrid.Cell>
+                    <DataGrid.Cell data-testid={`dg1-${file.id}-size`}>
+                      {file.size} KB
+                    </DataGrid.Cell>
+                    <DataGrid.Cell data-testid={`dg1-${file.id}-open`}>
+                      <button
+                        type="button"
+                        data-testid={`dg1-${file.id}-button`}
+                        onClick={() => setGridOpened(file.id)}
+                      >
+                        Open
+                      </button>
+                    </DataGrid.Cell>
+                  </DataGrid.Row>
+                )}
+              </For>
+            </DataGrid.Body>
+          </DataGrid.Root>
+        </div>
+        <div class="item">
+          <output form="" data-testid="dg1-selected">
+            {gridPicks()}
+          </output>
+          <output form="" data-testid="dg1-sort">
+            {gridSort() ? `${gridSort()!.column} ${gridSort()!.direction}` : ""}
+          </output>
+          <output form="" data-testid="dg1-opened">
+            {gridOpened()}
+          </output>
+          <button type="button" data-testid="dg1-after">
+            After
+          </button>
+        </div>
+      </section>
+      <section data-fixture="mentions">
+        <TriggerMenu.Root
+          id="mt1"
+          triggers={MENTIONS}
+          onOpenChange={(next, details) =>
+            setMentionOpen(`${next ? "open" : "closed"} ${details.reason}`)
+          }
+          onSelect={(value, details) => setMentioned(`${details.trigger}${value}`)}
+        >
+          <TriggerMenu.Textarea
+            aria-label="Message"
+            class="mention-field"
+            value={message()}
+            onInput={(event) => setMessage(event.currentTarget.value)}
+            data-testid="mt1"
+          />
+          <TriggerMenu.Portal>
+            <TriggerMenu.Positioner sideOffset={4} data-testid="mt1-positioner">
+              <TriggerMenu.Popup aria-label="Suggestions" class="popup" data-testid="mt1-popup">
+                <TriggerMenu.Empty data-testid="mt1-empty">No one found</TriggerMenu.Empty>
+                <TriggerMenu.Group id="mt1-people" trigger="@" data-testid="mt1-people">
+                  <TriggerMenu.GroupLabel data-testid="mt1-people-label">
+                    People
+                  </TriggerMenu.GroupLabel>
+                  <TriggerMenu.Item
+                    value="hollis"
+                    id="mt1-hollis"
+                    class="item"
+                    data-testid="mt1-hollis"
+                  >
+                    Hollis Grant
+                  </TriggerMenu.Item>
+                  <TriggerMenu.Item value="ines" id="mt1-ines" class="item" data-testid="mt1-ines">
+                    Inès Moreau
+                  </TriggerMenu.Item>
+                  <TriggerMenu.Item value="kofi" id="mt1-kofi" class="item" data-testid="mt1-kofi">
+                    Kofi Mensah
+                  </TriggerMenu.Item>
+                  <TriggerMenu.Item
+                    value="tomasz"
+                    disabled
+                    id="mt1-tomasz"
+                    class="item"
+                    data-testid="mt1-tomasz"
+                  >
+                    Tomasz Wójcik
+                  </TriggerMenu.Item>
+                </TriggerMenu.Group>
+                <TriggerMenu.Group id="mt1-commands" trigger="/" data-testid="mt1-commands">
+                  <TriggerMenu.GroupLabel data-testid="mt1-commands-label">
+                    Commands
+                  </TriggerMenu.GroupLabel>
+                  <TriggerMenu.Item
+                    value="status"
+                    id="mt1-status"
+                    class="item"
+                    data-testid="mt1-status"
+                  >
+                    status
+                  </TriggerMenu.Item>
+                  <TriggerMenu.Item
+                    value="clear"
+                    id="mt1-clear"
+                    class="item"
+                    data-testid="mt1-clear"
+                  >
+                    clear
+                  </TriggerMenu.Item>
+                </TriggerMenu.Group>
+              </TriggerMenu.Popup>
+            </TriggerMenu.Positioner>
+          </TriggerMenu.Portal>
+        </TriggerMenu.Root>
+        <div class="item">
+          <output form="" data-testid="mt1-output">
+            {mentioned()}
+          </output>
+          <output form="" data-testid="mt1-open">
+            {mentionOpen()}
+          </output>
+          <output form="" data-testid="mt1-text">
+            {message()}
+          </output>
+        </div>
+        <TriggerMenu.Root id="mt2" onSelect={(value) => setAssigned(value)}>
+          <TriggerMenu.Input aria-label="Assignee" class="mention-field" data-testid="mt2" />
+          <TriggerMenu.Portal>
+            <TriggerMenu.Positioner sideOffset={4} data-testid="mt2-positioner">
+              <TriggerMenu.Popup aria-label="People" class="popup" data-testid="mt2-popup">
+                <TriggerMenu.Item
+                  value="hollis"
+                  id="mt2-hollis"
+                  class="item"
+                  data-testid="mt2-hollis"
+                >
+                  Hollis Grant
+                </TriggerMenu.Item>
+                <TriggerMenu.Item value="kofi" id="mt2-kofi" class="item" data-testid="mt2-kofi">
+                  Kofi Mensah
+                </TriggerMenu.Item>
+              </TriggerMenu.Popup>
+            </TriggerMenu.Positioner>
+          </TriggerMenu.Portal>
+        </TriggerMenu.Root>
+        <output form="" data-testid="mt2-output">
+          {assigned()}
+        </output>
+      </section>
+      <section data-fixture="months">
+        <form class="item" data-testid="mp1-form">
+          <Field.Root id="mp1f" name="start" data-testid="mp1-field">
+            <Field.Label data-testid="mp1-label">Start month</Field.Label>
+            <MonthPicker.Root
+              id="mp1"
+              locale="en-US"
+              required
+              defaultValue="2026-03-01"
+              min="2025-06-01"
+              max="2027-05-01"
+              isMonthUnavailable={noAugust}
+              class="month-picker"
+              data-testid="mp1"
+              onValueChange={(next) => setStartMonth(String(next))}
+            >
+              <MonthPicker.Previous aria-label="Previous year" data-testid="mp1-previous">
+                Previous
+              </MonthPicker.Previous>
+              <MonthPicker.Heading data-testid="mp1-heading" />
+              <MonthPicker.Next aria-label="Next year" data-testid="mp1-next">
+                Next
+              </MonthPicker.Next>
+              <MonthPicker.Grid data-testid="mp1-grid">
+                <tbody>
+                  <MonthPicker.Rows>
+                    {(row) => (
+                      <tr>
+                        <For each={row}>
+                          {(month) => (
+                            <MonthPicker.Cell month={month.month}>
+                              <MonthPicker.Month data-testid={`mp1-${month.month}`}>
+                                {month.short}
+                              </MonthPicker.Month>
+                            </MonthPicker.Cell>
+                          )}
+                        </For>
+                      </tr>
+                    )}
+                  </MonthPicker.Rows>
+                </tbody>
+              </MonthPicker.Grid>
+              <MonthPicker.Input data-testid="mp1-input" />
+            </MonthPicker.Root>
+          </Field.Root>
+          <button type="reset" data-testid="mp1-reset">
+            Reset
+          </button>
+        </form>
+        <output data-testid="mp1-output">{startMonth()}</output>
+        <MonthPicker.Root
+          id="mp2"
+          locale="en-US"
+          mode="range"
+          columns={4}
+          defaultYear="2026-01-01"
+          class="month-picker"
+          data-testid="mp2"
+          value={period()}
+          onValueChange={(next) => setPeriod(next)}
+        >
+          <MonthPicker.Previous aria-label="Previous year" data-testid="mp2-previous">
+            Previous
+          </MonthPicker.Previous>
+          <MonthPicker.Heading data-testid="mp2-heading" />
+          <MonthPicker.Next aria-label="Next year" data-testid="mp2-next">
+            Next
+          </MonthPicker.Next>
+          <MonthPicker.Grid data-testid="mp2-grid">
+            <tbody>
+              <MonthPicker.Rows>
+                {(row) => (
+                  <tr>
+                    <For each={row}>
+                      {(month) => (
+                        <MonthPicker.Cell month={month.month}>
+                          <MonthPicker.Month data-testid={`mp2-${month.month}`}>
+                            {month.long}
+                          </MonthPicker.Month>
+                        </MonthPicker.Cell>
+                      )}
+                    </For>
+                  </tr>
+                )}
+              </MonthPicker.Rows>
+            </tbody>
+          </MonthPicker.Grid>
+        </MonthPicker.Root>
+        <output data-testid="mp2-output">{JSON.stringify(period())}</output>
       </section>
       <section data-fixture="years">
         <form class="item" data-testid="yp1-form">

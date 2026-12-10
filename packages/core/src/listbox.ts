@@ -1,6 +1,7 @@
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { ListboxValueChangeReason } from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { byPlace } from "./services/list-places.ts"
@@ -18,7 +19,9 @@ export interface ListboxProps<Value = unknown> {
    * Heard as an item is about to be chosen or taken away, with the values there would then be:
    * `details.cancel()` keeps them as they were.
    */
-  onValueChange?: ((value: Value[], details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value[], details: ChangeDetails<ListboxValueChangeReason>) => void)
+    | undefined
   /** Whether more than one can be chosen: a press then adds or takes away. */
   multiple?: boolean | undefined
   /** Disabled: no item can be chosen. */
@@ -75,7 +78,7 @@ const NONE: readonly never[] = []
 export function createListbox<Value = unknown>(
   props: ReadonlySignal<ListboxProps<Value>>
 ): Listbox<Value> {
-  const value = bindable<readonly Value[]>({
+  const value = bindable<readonly Value[], ListboxValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? NONE,
     onChange: (next, by) => props.peek().onValueChange?.([...next], by),
@@ -104,7 +107,8 @@ export function createListbox<Value = unknown>(
     return found
   }
 
-  const setValue = (next: Value[], by: ChangeDetails) => value.set(next, by)
+  const setValue = (next: Value[], by: ChangeDetails<ListboxValueChangeReason>) =>
+    value.set(next, by)
 
   function choose(item: Value, event: Event) {
     const now = value.peek()

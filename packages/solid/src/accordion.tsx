@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { AccordionValueChangeReason } from "@kirana-ui/core/reasons"
 import { createAccordion } from "@kirana-ui/core/accordion"
 import type {
   AccordionItem,
@@ -61,7 +62,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     orientation: local.orientation,
     loop: local.loop,
     loopFocus: local.loopFocus,
-    onValueChange: (value: Value[], details: ChangeDetails) =>
+    onValueChange: (value: Value[], details: ChangeDetails<AccordionValueChangeReason>) =>
       local.onValueChange?.(value, details),
   }))
   return (

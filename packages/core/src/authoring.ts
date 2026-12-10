@@ -10,6 +10,10 @@
 // A part's states and variables as data: what a design system and a test read.
 export { defineComponent } from "./part.ts"
 export type { ComponentDefinition, PartDefinition, StateDefinition } from "./part.ts"
+// A component's handle for `actionsRef`: its state now and a way to follow it, held while the
+// component is in the page.
+export { handleOf, holdHandle } from "./part.ts"
+export type { Handle } from "./part.ts"
 export {
   ANCHORED,
   CHECKED,

@@ -3,6 +3,7 @@ import type { ChangeDetails } from "@kirana-ui/core"
 import { createSelect } from "@kirana-ui/core/select"
 import type {
   Select as Controller,
+  SelectActions,
   SelectGroup,
   SelectItemOptions,
   SelectProps,
@@ -106,6 +107,10 @@ const Root = defineComponent({
       type: Function as PropType<(value: unknown) => string>,
       default: undefined as unknown,
     },
+    actionsRef: {
+      type: Object as PropType<{ current: SelectActions | null }>,
+      default: undefined as unknown,
+    },
     id: String,
   },
   emits: [
@@ -122,6 +127,7 @@ const Root = defineComponent({
     const made = scope.provide(
       controller(within(createSelect, { field }), () => ({
         id: props.id ?? generated,
+        actionsRef: props.actionsRef as SelectProps["actionsRef"],
         value: props.value,
         defaultValue: props.defaultValue,
         open: props.open,

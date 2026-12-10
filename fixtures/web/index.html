@@ -644,6 +644,40 @@
             </kui-select>
           </form>
         </section>
+        <section data-fixture="control">
+          <button type="button" data-testid="hc-follow">Follow</button>
+          <button type="button" data-testid="hd5-open">Open from outside</button>
+          <button type="button" data-testid="hs5-open">Pick from outside</button>
+          <output data-testid="hd5-state"></output>
+          <output data-testid="hs5-state"></output>
+          <kui-dialog kui-id="hd5">
+            <button kui-part="trigger" data-testid="hd5-trigger">Open dialog</button>
+            <div kui-part="portal">
+              <div kui-part="backdrop" class="backdrop" data-testid="hd5-backdrop"></div>
+              <div kui-part="popup" class="dialog" data-testid="hd5-popup">
+                <h2 kui-part="title">Followed</h2>
+                <button kui-part="close" data-testid="hd5-close">Close</button>
+              </div>
+            </div>
+          </kui-dialog>
+          <kui-select kui-id="hs5" default-value="Apple">
+            <button kui-part="trigger" data-testid="hs5-trigger">
+              <span kui-part="value" kui-placeholder="Pick a fruit"></span>
+            </button>
+            <div kui-part="portal">
+              <div kui-part="positioner" kui-side-offset="4" data-testid="hs5-positioner">
+                <div kui-part="popup" class="popup" data-testid="hs5-popup">
+                  <div kui-part="item" kui-value="Apple" class="item" data-testid="hs5-Apple">
+                    <span kui-part="item-text">Apple</span>
+                  </div>
+                  <div kui-part="item" kui-value="Pear" class="item" data-testid="hs5-Pear">
+                    <span kui-part="item-text">Pear</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </kui-select>
+        </section>
         <section data-fixture="menu">
           <kui-menu kui-id="mn1">
             <button kui-part="trigger" data-testid="mn1-trigger">File</button>
@@ -1304,6 +1338,8 @@
           <output data-testid="cr1-output">0</output>
           <button type="button" data-testid="cr2-play">Play</button>
           <button type="button" data-testid="cr2-first">First</button>
+          <button type="button" data-testid="cr2-follow">Follow</button>
+          <output data-testid="cr2-followed"></output>
           <kui-carousel kui-id="cr2" count="3" autoplay="300" playing="false">
             <div kui-part="root" aria-label="Turning" class="carousel" data-testid="cr2">
               <div kui-part="viewport" class="carousel-view" data-testid="cr2-view">

@@ -31,6 +31,7 @@
     sheetBelow,
     itemToStringLabel,
     itemToStringValue,
+    actionsRef,
     id,
     children,
   }: RootProps<Value, Multiple> = $props()
@@ -84,6 +85,7 @@
       itemToStringValue,
       onValueChange: changeValue,
       onOpenChange: changeOpen,
+      actionsRef,
     }))
   )
   const named = fromSignal(made.named)

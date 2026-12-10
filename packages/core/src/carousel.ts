@@ -1,8 +1,8 @@
 import { bindable } from "./bindable.ts"
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
-import { details, flag, sameProps } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { details, flag, handleOf, sameProps } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -84,9 +84,10 @@ export interface CarouselProps {
  * What a caller does to a carousel from outside its parts. The caller's `actionsRef` object
  * holds them in its `current` while the carousel is in the page, and `null` after; the same
  * actions are on the controller, where an adapter hands it out. Each change is told with
- * `details.reason` `"imperative-action"`.
+ * `details.reason` `"imperative-action"`. `state()` is what the carousel is at now
+ * (`CarouselState`, as its root's state says it), and `subscribe(listener)` follows it.
  */
-export interface CarouselActions {
+export interface CarouselActions extends Handle<CarouselState> {
   /** Goes to a slide, from 0, as a slide's button does. */
   goTo(index: number): void
   /** Goes on a slide, as `Next` does: from the end of the run, round to the first with `loop`. */
@@ -536,6 +537,7 @@ export function createCarousel(
     goToPrevious: () => goToPrevious(),
     play: () => play(),
     stop: () => stop(),
+    ...handleOf(state),
   }
 
   return {

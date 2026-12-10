@@ -22,7 +22,13 @@ import type {
   ReadonlySignal,
 } from "@kirana-ui/core"
 import { createSelect } from "@kirana-ui/core/select"
-import type { Select, SelectGroup, SelectProps, SelectShown } from "@kirana-ui/core/select"
+import type {
+  Select,
+  SelectActions,
+  SelectGroup,
+  SelectProps,
+  SelectShown,
+} from "@kirana-ui/core/select"
 
 import { KP_FIELD } from "./field-token"
 import {
@@ -97,6 +103,11 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
   readonly itemToStringLabel = input<(value: Value) => string>()
   /** For values that are objects: the text the form is sent for one. */
   readonly itemToStringValue = input<(value: Value) => string>()
+  /**
+   * Where the select puts its handle (`SelectActions`): `current` holds it while the select is
+   * in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: SelectActions<Value> | null }>()
   readonly kpId = input<string>()
   readonly valueChanged = output<{
     value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null
@@ -111,6 +122,7 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    actionsRef: this.actionsRef(),
     value: this.value(),
     defaultValue: this.defaultValue(),
     open: this.open(),

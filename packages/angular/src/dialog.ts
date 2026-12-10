@@ -14,7 +14,7 @@ import { createAlertDialog } from "@kirana-ui/core/alert-dialog"
 import { createDialog } from "@kirana-ui/core/dialog"
 import { createDrawer } from "@kirana-ui/core/drawer"
 import type { DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
-import type { Dialog } from "@kirana-ui/core/dialog"
+import type { Dialog, DialogActions } from "@kirana-ui/core/dialog"
 
 import { KP_DIRECTION } from "./direction-token"
 import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
@@ -68,6 +68,11 @@ export class KpDialog implements OnInit {
    * it where it was.
    */
   readonly snapPointChanged = output<{ snapPoint: DrawerSnapPoint; details: ChangeDetails }>()
+  /**
+   * Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is
+   * in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: DialogActions | null }>()
   readonly kpId = input<string>()
   readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
 
@@ -77,6 +82,7 @@ export class KpDialog implements OnInit {
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    actionsRef: this.actionsRef(),
     open: this.open(),
     defaultOpen: this.defaultOpen(),
     modal: this.modal(),
@@ -132,6 +138,11 @@ export class KpDialog implements OnInit {
 export class KpAlertDialog implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
+  /**
+   * Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is
+   * in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: DialogActions | null }>()
   readonly kpId = input<string>()
   readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
 
@@ -140,6 +151,7 @@ export class KpAlertDialog implements OnInit {
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    actionsRef: this.actionsRef(),
     open: this.open(),
     defaultOpen: this.defaultOpen(),
     onOpenChange: (open: boolean, details: ChangeDetails) => {

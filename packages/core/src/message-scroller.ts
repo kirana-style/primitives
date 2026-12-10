@@ -1,5 +1,5 @@
-import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { details, flag, handleOf } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -124,9 +124,10 @@ export interface MessageScrollerProps {
  * them in its `current` while the viewport is in the page, and `null` after; the same actions
  * are on the controller, where an adapter hands it out. Each is told with `details.reason`
  * `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`,
- * `"scroll-to-top"` and `"scroll-to-bottom"`.
+ * `"scroll-to-top"` and `"scroll-to-bottom"`. `state()` is where the reader is now
+ * (`MessageScrollerState`, as its root's state says it), and `subscribe(listener)` follows it.
  */
-export interface MessageScrollerActions {
+export interface MessageScrollerActions extends Handle<MessageScrollerState> {
   /**
    * Brings the item of this `value` into view, at the top less `scrollMargin` unless `options`
    * say otherwise, and stops following. While the conversation holds no items yet (a saved one
@@ -649,6 +650,7 @@ export function createMessageScroller(
     scrollToItem: (value, options) => scrollToItem(value, options, details("imperative-action")),
     scrollToTop: (options) => scrollToTop(options, details("imperative-action")),
     scrollToBottom: (options) => scrollToBottom(options, details("imperative-action")),
+    ...handleOf(state),
   }
 
   function buttonPart(options: () => MessageScrollerButtonOptions = () => ({})): Part {

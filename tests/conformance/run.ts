@@ -48,6 +48,7 @@ const WEB = [
   "menubar",
   "select",
   "select-multiple",
+  "control",
   "combobox",
   "measures",
   "entry",
@@ -1890,6 +1891,40 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
   },
 
+  async control({ page, snapshot, id, focused }) {
+    /** Waits for what a framework draws in its own time: nothing is drawn when the press returns. */
+    const until = async (testid: string, wanted: string, message: string) => {
+      const from = Date.now()
+      let got = await id(testid).textContent()
+      while (got !== wanted && Date.now() - from < 3000) {
+        await page.waitForTimeout(25)
+        got = await id(testid).textContent()
+      }
+      expect(got === wanted, `${message} (it says "${got}")`)
+      await settled(page)
+    }
+    await id("hc-follow").scrollIntoViewIfNeeded()
+    await id("hc-follow").click()
+    await until("hd5-state", "closed", "a dialog's handle says it is closed")
+    await until("hs5-state", "closed, Apple", "a select's handle says what it holds")
+    await id("hd5-open").click()
+    await until("hd5-state", "open", "the dialog's handle opens it, and is told so")
+    await snapshot("a dialog opened by its handle")
+    expect((await focused()) === "hd5-close", "focus goes into it, as from its trigger")
+    await page.keyboard.press("Escape")
+    await until("hd5-state", "closed", "and a person's Escape is followed too")
+    await snapshot("the dialog closed by a person")
+    await id("hs5-open").click()
+    await until("hs5-state", "open, Apple", "the select's handle opens its list")
+    await snapshot("a select opened by its handle")
+    await id("hs5-Pear").click()
+    await until(
+      "hs5-state",
+      "closed, Pear",
+      "a person's choice is followed: the value, the list closed"
+    )
+    await snapshot("a value chosen, followed by the handle")
+  },
   async select({ page, snapshot, id, present, attribute, focused }) {
     const output = () => id("s1-output").textContent()
     const submitted = () =>
@@ -3598,9 +3633,14 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await attribute("cr2", "data-playing")) === null, "where it says it no longer plays")
     expect((await id("cr2-play").textContent())?.trim() === "Play", "its caller hears it stop")
     await snapshot("a carousel that played to its end")
+    // Its handle, held by its caller, says where it is now and follows it from outside.
+    const following = () => id("cr2-followed").textContent()
+    await id("cr2-follow").click()
+    await until(following, "3", "its handle says the slide it is at")
     // Its actions, held by its caller, move it from a button outside it.
     await id("cr2-first").click()
     await until(said, "1 of 3", "its caller's own button takes it to the first slide")
+    await until(following, "1", "which its handle follows")
     expect((await attribute("cr2-0", "data-current")) === "", "which is the current one")
   },
   async toast({ page, snapshot, id, present, attribute, focused }) {

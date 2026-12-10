@@ -328,6 +328,8 @@ import type {
   MessageScrollerActions,
   CarouselActions,
   CarouselState,
+  DialogActions,
+  SelectActions,
   DateRange,
   FileRejection,
   OffsetFunction,
@@ -1405,6 +1407,43 @@ const TOUR: PageStep[] = [
           </ng-container>
         </form>
       </section>
+      <section data-fixture="control">
+        <button type="button" data-testid="hc-follow" (click)="follow()">Follow</button>
+        <button type="button" data-testid="hd5-open" (click)="dialogHandle.current?.open()">
+          Open from outside
+        </button>
+        <button type="button" data-testid="hs5-open" (click)="selectHandle.current?.open()">
+          Pick from outside
+        </button>
+        <output data-testid="hd5-state">{{ dialogFollowed() }}</output>
+        <output data-testid="hs5-state">{{ selectFollowed() }}</output>
+        <ng-container kpDialog [kpId]="'hd5'" [actionsRef]="dialogHandle">
+          <button kpDialogTrigger data-testid="hd5-trigger">Open dialog</button>
+          <ng-template kpDialogPortal>
+            <div kpDialogBackdrop class="backdrop" data-testid="hd5-backdrop"></div>
+            <div kpDialogPopup class="dialog" data-testid="hd5-popup">
+              <h2 kpDialogTitle>Followed</h2>
+              <button kpDialogClose data-testid="hd5-close">Close</button>
+            </div>
+          </ng-template>
+        </ng-container>
+        <ng-container kpSelect [kpId]="'hs5'" [defaultValue]="'Apple'" [actionsRef]="selectHandle">
+          <button kpSelectTrigger data-testid="hs5-trigger">
+            <span kpSelectValue [placeholder]="'Pick a fruit'"></span>
+          </button>
+          <ng-template kpSelectPortal>
+            <div kpSelectPositioner [sideOffset]="4" data-testid="hs5-positioner">
+              <div kpSelectPopup class="popup" data-testid="hs5-popup">
+                @for (each of ["Apple", "Pear"]; track each) {
+                  <div kpSelectItem [value]="each" class="item" [attr.data-testid]="'hs5-' + each">
+                    <span kpSelectItemText>{{ each }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </section>
       <section data-fixture="menu">
         <ng-container kpMenu [kpId]="'mn1'">
           <button kpMenuTrigger data-testid="mn1-trigger">File</button>
@@ -2181,6 +2220,8 @@ const TOUR: PageStep[] = [
         <button type="button" data-testid="cr2-first" (click)="turnings.current?.goTo(0)">
           First
         </button>
+        <button type="button" data-testid="cr2-follow" (click)="followTurning()">Follow</button>
+        <output data-testid="cr2-followed">{{ turnedTo() }}</output>
         <div
           kpCarousel
           #cr2="kpCarousel"
@@ -4216,6 +4257,31 @@ export class App {
   protected readonly slide = signal("0")
   protected readonly turning = signal(false)
   protected readonly turnings: { current: CarouselActions | null } = { current: null }
+  protected readonly turnedTo = signal("")
+  // Components followed from outside their parts, through their handles.
+  protected readonly dialogHandle: { current: DialogActions | null } = { current: null }
+  protected readonly selectHandle: { current: SelectActions<string> | null } = { current: null }
+  protected readonly dialogFollowed = signal("")
+  protected readonly selectFollowed = signal("")
+  protected follow(): void {
+    const dialog = this.dialogHandle.current
+    const select = this.selectHandle.current
+    if (!dialog || !select) return
+    const sayDialog = (state: { open: boolean }) =>
+      this.dialogFollowed.set(state.open ? "open" : "closed")
+    const saySelect = (state: { open: boolean; value: string | null }) =>
+      this.selectFollowed.set(`${state.open ? "open" : "closed"}, ${state.value ?? "none"}`)
+    sayDialog(dialog.state())
+    saySelect(select.state())
+    dialog.subscribe(sayDialog)
+    select.subscribe(saySelect)
+  }
+  protected followTurning(): void {
+    const carousel = this.turnings.current
+    if (!carousel) return
+    this.turnedTo.set(String(carousel.state().index + 1))
+    carousel.subscribe((state) => this.turnedTo.set(String(state.index + 1)))
+  }
   /** What the turning carousel says of itself: on a server too, from the count it is given. */
   protected turned(state: CarouselState): string {
     const last = state.atEnd ? ", the last" : ""

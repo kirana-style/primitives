@@ -57,12 +57,14 @@ The named types the props below mention, each with the entry of this package it 
     - `narrow: string`: Its name as a column's heading (`"M"`, `"Mo"`), and in full (`"Monday"`).
     - `short: string`
     - `long: string`
-- `CarouselActions` (`@kirana-ui/vue`): What a caller does to a carousel from outside its parts. The caller's `actionsRef` object holds them in its `current` while the carousel is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
+- `CarouselActions` (`@kirana-ui/vue`): What a caller does to a carousel from outside its parts. The caller's `actionsRef` object holds them in its `current` while the carousel is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`. `state()` is what the carousel is at now (`CarouselState`, as its root's state says it), and `subscribe(listener)` follows it.
     - `goTo(index: number): void`: Goes to a slide, from 0, as a slide's button does.
     - `goToNext(): void`: Goes on a slide, as `Next` does: from the end of the run, round to the first with `loop`.
     - `goToPrevious(): void`: Goes back a slide, as `Previous` does.
     - `play(): void`: Starts it playing, with `autoplay`: for a caller who does not hold `playing` (one who does changes it), as `onPlayingChange` hears.
     - `stop(): void`: Stops it playing, as `play` starts it.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `CarouselAutoplay` (`@kirana-ui/vue`): How a carousel plays by itself, when more than a delay is said.
     - `delay?: number`: How long each slide stays before the next, in milliseconds. Default `4000`.
     - `stopOnInteraction?: boolean`: Whether a move of the person's own (a drag, a scroll, a key, Previous, Next or a slide's button) stops it: `playing` then becomes `false`. Default `false`: it goes on from the slide moved to.
@@ -119,6 +121,11 @@ The named types the props below mention, each with the entry of this package it 
     - `start: IsoDate`
     - `end: IsoDate`
 - `DateUnit` (`@kirana-ui/vue`): `"era" | "day" | "month" | "year"`. A part of a date that is typed on its own; the era only in a calendar that has several.
+- `DialogActions` (`@kirana-ui/vue`): What a caller does to a dialog from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(): void`: Opens it, as its trigger does.
+    - `close(): void`: Closes it, as a close button does.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `DrawerSide` (`@kirana-ui/vue`): `"up" | "down" | "left" | "right"`. The way a drawer is swiped to close it: towards the edge it came from.
 - `DrawerSnapPoint` (`@kirana-ui/vue`): `number | string`. How much of a drawer shows at a place it rests: a share of it, or a length.
 - `FieldValidity` (`@kirana-ui/vue`): What a field knows of its control's value once it has been checked.
@@ -151,10 +158,12 @@ The named types the props below mention, each with the entry of this package it 
     - `disabled?(index: number): boolean`
     - `indexOf?(value: unknown): number`: The place of a value, or -1: where a list opens on what is chosen.
     - `scrollToIndex(index: number): void`: Brings a row into the page: the virtualizer's own scroll.
-- `MessageScrollerActions` (`@kirana-ui/vue`): What a caller can do to a conversation from outside. The caller's `actionsRef` object holds them in its `current` while the viewport is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each is told with `details.reason` `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`, `"scroll-to-top"` and `"scroll-to-bottom"`.
+- `MessageScrollerActions` (`@kirana-ui/vue`): What a caller can do to a conversation from outside. The caller's `actionsRef` object holds them in its `current` while the viewport is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each is told with `details.reason` `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`, `"scroll-to-top"` and `"scroll-to-bottom"`. `state()` is where the reader is now (`MessageScrollerState`, as its root's state says it), and `subscribe(listener)` follows it.
     - `scrollToItem(value: string, options?: MessageScrollerItemScrollOptions): boolean`: Brings the item of this `value` into view, at the top less `scrollMargin` unless `options` say otherwise, and stops following. While the conversation holds no items yet (a saved one still loading), the call is kept and made once its items are drawn, unless another jump, the reader's scroll or the viewport leaving the page comes first; it is dropped when none of them has that value. False when items are drawn and none has it.
     - `scrollToTop(options?: MessageScrollerScrollOptions): void`: Goes to the first message, and stops following.
     - `scrollToBottom(options?: MessageScrollerScrollOptions): void`: Goes to the newest message, and follows what comes after unless `follow` is off.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `MessageScrollerBehavior` (`@kirana-ui/vue`): `"auto" | "instant" | "smooth"`. How a jump goes, in the platform's words (`ScrollToOptions`' `behavior`): `auto` leaves it to the design's `scroll-behavior` and the reader's reduced motion.
 - `MessageScrollerBlock` (`@kirana-ui/vue`): `"start" | "center" | "end" | "nearest"`. Where a jump puts an item in the view, in the platform's words (`ScrollIntoViewOptions`' `block`).
 - `MessageScrollerDirection` (`@kirana-ui/vue`): `"top" | "bottom"`. The way a message scroller's button goes: to the first message or to the newest.
@@ -182,17 +191,24 @@ The named types the props below mention, each with the entry of this package it 
     - `get(): T`: The value, tracked by the computed or effect that reads it.
     - `peek(): T`: The value, untracked.
     - `subscribe(listener: () => void): () => void`: Calls `listener` after each change (not at once). Returns the unsubscribe.
-- `ResizableActions` (`@kirana-ui/vue`): What a caller can do to the panels from outside, by a panel's id. The caller's `actionsRef` object holds them in its `current` while the group is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
+- `ResizableActions` (`@kirana-ui/vue`): What a caller can do to the panels from outside, by a panel's id. The caller's `actionsRef` object holds them in its `current` while the group is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`. `state()` is each panel's share now (`ResizableState`), and `subscribe(listener)` follows the shares as they change.
     - `collapse(id: string): void`: Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours.
     - `expand(id: string): void`: Opens a folded panel to the size it had before, or to its `minSize`.
     - `resize(id: string, size: ResizableSize): void`: Gives a panel a size, within its `minSize` and `maxSize`, taken from its neighbours.
     - `isCollapsed(id: string): boolean`: Whether a collapsible panel is folded.
     - `getLayout(): ResizableLayout`: Each panel's share by its id; a panel with none is left out.
     - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names those shares, the others keeping theirs, then scales every share alike so that they sum to 100. Unlike `resize`, it holds no panel to its `minSize`, `maxSize` or `collapsedSize`.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `ResizableLayout` (`@kirana-ui/vue`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's id.
 - `ResizableSize` (`@kirana-ui/vue`): `number | `${number}` | `${number}%` | `${number}px` | `${number}rem` | `${number}em``. A panel's size. A number is hundredths of the group (`25` is a quarter), as is a string with no unit or with `%` (`"25"`, `"25%"`). A string with `px`, `rem` or `em` is a length (`"200px"`, `"10rem"`), converted against the space the panels share, and again whenever the group is resized; `em` is the group's own font size.
 - `RootEmits` (`@kirana-ui/vue/menu`): `Changes<"open", boolean>`
 - `RootValue<Value extends SliderValue = SliderValue>` (`@kirana-ui/vue/slider`): `SliderTold<Value>`. What comes back is what was given: a number for one thumb, a list for a range.
+- `SelectActions<Value = unknown>` (`@kirana-ui/vue`): What a caller does to a select from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(): void`: Opens its list, as its trigger does.
+    - `close(): void`: Closes its list, choosing nothing.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `Side` (`@kirana-ui/vue`): `PhysicalSide | "inline-start" | "inline-end"`. The side of its anchor a popup is on. `inline-start` and `inline-end` turn with the reading direction: `inline-end` is the right in English and the left in Arabic.
 - `SliderChangeDetails` (`@kirana-ui/vue`): A slider's change details: the details of any change, and which thumb moved.
     - `index: number`: The thumb that moved.
@@ -268,7 +284,9 @@ What the entries export beside the components, their parts' props types and the 
 - `ComboboxShown`, from `@kirana-ui/vue`: What a combobox's value part shows: what is chosen, and how it is named.
 - `ComponentDefinition`, from `@kirana-ui/vue`: A component in the vocabulary: its parts by name.
 - `DatePickerValue`, from `@kirana-ui/vue`: What a date picker holds: a day, or in `mode: "range"` a range; `null` for none.
+- `DialogState`, from `@kirana-ui/vue`: What a dialog is now, as its handle's `state()` says it.
 - `Direction`, from `@kirana-ui/vue`: The reading direction: left to right, or right to left.
+- `Handle`, from `@kirana-ui/vue`: What every `actionsRef` handle gives beside its component's own actions: the component's state now, and a way to follow it from outside its parts.
 - `ItemLabels`, from `@kirana-ui/vue`: The labels of a control's values, as its caller gives them: a list of values with their labels, or, for values that are text, the labels by value (`{ apple: "Apple" }`).
 - `MessageScrollerState`, from `@kirana-ui/vue`: Where the reader is, by item, beside the root's attributes. Read from the line an anchored turn rests at: `scrollMargin` and `peek` below the top of the view.
 - `Part`, from `@kirana-ui/vue`: One part of a component as the core gives it: the props for its element, and the DOM work that starts once the element is in the page. Its props are the type `PartProps`, from the same entries.
@@ -276,7 +294,9 @@ What the entries export beside the components, their parts' props types and the 
 - `PartState`, from `@kirana-ui/vue`: A part's state as its caller reads it: `true` for a flag, its value for a state that has one.
 - `PartStyle`, from `@kirana-ui/vue`: A part's `style`: property names as CSS writes them (`width`, `--thumb-offset`).
 - `PositionOptions`, from `@kirana-ui/vue`: How a popup is placed against its anchor: what every positioner takes.
+- `ResizableState`, from `@kirana-ui/vue`: What a resizable group is now, as its handle's `state()` says it.
 - `SelectShown`, from `@kirana-ui/vue`: What a select's value part shows: what is chosen, and how it is named.
+- `SelectState`, from `@kirana-ui/vue`: What a select is now, as its handle's `state()` says it.
 - `Signal`, from `@kirana-ui/vue`: A value that is read and written, and that tells when it changes.
 - `StateDefinition`, from `@kirana-ui/vue`: A state of a part in the vocabulary: the attribute that marks it, and what it means.
 - `StateOf`, from `@kirana-ui/vue`: The state of a part, from its definition in the vocabulary: a state its attribute marks by being present is `true` or absent, one with values is one of them or absent. It is what `stateOf` reads from the part's props.
@@ -533,7 +553,7 @@ Its other types:
 - Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`@checked-change`, `@editing-change`, `@expanded-change`, `@files-change`, `@format-change`, `@highlighted-value-change`, `@index-change`, `@input-value-change`, `@layout-change`, `@month-change`, `@open-change`, `@page-change`, `@playing-change`, `@pressed-change`, `@selected-change`, `@sizes-change`, `@snap-point-change`, `@step-change`, `@value-change` and `@visible-change`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `@at-bottom-change`, `@at-top-change`, `@current-item-change`, `@items-in-view-change`, `@resize`, `@select`, `@value-change` of `Input` and `PasswordInput`, `@value-committed`, `@value-complete` and `onFormSubmit`. A callback that reports something that happened takes only that, and cannot be refused: `@files-reject`, `@hover-change`, `@loading-status-change`, `@value-invalid` and `onClearErrors`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
-- `<Carousel.Root>`, `<MessageScroller.Root>` and `<Resizable.Group>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`.
+- `<AlertDialog.Root>`, `<Carousel.Root>`, `<Dialog.Root>`, `<Drawer.Root>`, `<MessageScroller.Root>`, `<Resizable.Group>` and `<Select.Root>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now (the same object until it changes), and `subscribe(listener)`, which calls `listener` with the state at each change, a person's and the page's as well as its own, and returns the stop (`Handle`): `const stop = actions.current?.subscribe((state) => …)`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
 - An entrance starts from `[data-starting-style]` and an exit ends at `[data-ending-style]`: write the hidden style under both and transition between. A part leaves the page when its own motion has ended.
@@ -644,6 +664,7 @@ Props of its root:
 
 - `open?: boolean`: `v-model:open`. Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
+- `actionsRef?: { current: DialogActions | null }`: Where the dialog puts its handle for a caller outside its parts (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `@open-change: (value: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
@@ -2142,6 +2163,7 @@ Props of its root:
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `modal?: boolean`: Blocks the page behind it and traps focus. Default `true`.
 - `disablePointerDismissal?: boolean`: Keeps it open when the pointer presses outside it. Default `false`. Escape always closes it: a caller who must keep it open cancels the change whose `details.reason` is `"escape-key"`.
+- `actionsRef?: { current: DialogActions | null }`: Where the dialog puts its handle for a caller outside its parts (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `@open-change: (value: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
@@ -2215,6 +2237,7 @@ Props of its root:
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `modal?: boolean`: Blocks the page behind it and traps focus. Default `true`.
 - `disablePointerDismissal?: boolean`: Keeps it open when the pointer presses outside it. Default `false`. Escape always closes it: a caller who must keep it open cancels the change whose `details.reason` is `"escape-key"`.
+- `actionsRef?: { current: DialogActions | null }`: Where the dialog puts its handle for a caller outside its parts (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `swipeDirection?: DrawerSide`: The way it is dragged to close it: the edge it came from. Default: `"down"`.
 - `snapPoints?: readonly DrawerSnapPoint[]`: Places it rests at, each how much of itself shows: a share (`0.4`, or `"40%"`) or a length (`"148px"`, `"20rem"`). `[0.4, 1]` is a drawer that opens two fifths shown and is dragged up to the whole. Without any, it is whole.
 - `snapPoint?: DrawerSnapPoint`: `v-model:snapPoint`. Which of them it rests at, as it was given.
@@ -4075,6 +4098,7 @@ Props of its root:
 - `defaultValue?: (Multiple extends true ? readonly Value[] : Value | null)`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
 - `open?: boolean`: `v-model:open`. Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
+- `actionsRef?: { current: SelectActions<Value> | null }`: Where the select puts its handle for a caller outside its parts (`SelectActions`): `current` holds it while the select is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable: the list still opens to be read, and no item can be chosen. Its value is still submitted with the form.
 - `required?: boolean`: In a field, "none" is then wrong.

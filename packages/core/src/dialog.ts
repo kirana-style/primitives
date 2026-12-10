@@ -1,8 +1,8 @@
 import { bindable } from "./bindable.ts"
 import { carryDirection } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
-import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { details, flag, handleOf, holdHandle } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { setGeometry } from "./services/geometry.ts"
@@ -38,6 +38,30 @@ export interface DialogProps {
    * over this and over `closeOnOutsidePress`.
    */
   dismissible?: boolean | undefined
+  /**
+   * Where the dialog puts its handle for a caller outside its parts (`DialogActions`): `current`
+   * holds it while the dialog is in the page, and is `null` once it is gone. React's `useRef`,
+   * or a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: DialogActions | null } | undefined
+}
+
+/** What a dialog is now, as its handle's `state()` says it. */
+export interface DialogState {
+  /** Whether it is open: from the moment it is asked to open until it is asked to close. */
+  readonly open: boolean
+}
+
+/**
+ * What a caller does to a dialog from outside its parts, and how it reads and follows it. Each
+ * change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be
+ * refused there.
+ */
+export interface DialogActions extends Handle<DialogState> {
+  /** Opens it, as its trigger does. */
+  open(): void
+  /** Closes it, as a close button does. */
+  close(): void
 }
 
 /** What a dialog's trigger, or one of its close buttons, takes of its own. */
@@ -106,6 +130,15 @@ export function createDialog(
   const viewport = signal<HTMLElement | undefined>(undefined)
 
   const setOpen = (next: boolean, by: ChangeDetails) => open.set(next, by)
+  const state = computed<DialogState>(
+    () => ({ open: open.get() }),
+    (a, b) => a.open === b.open
+  )
+  const actions: DialogActions = {
+    open: () => setOpen(true, details("imperative-action")),
+    close: () => setOpen(false, details("imperative-action")),
+    ...handleOf(state),
+  }
   const popup = createPopup({
     open,
     setOpen,
@@ -162,7 +195,12 @@ export function createDialog(
     open,
     mounted: popup.mounted,
     setOpen,
-    mount: () => popup.start(),
+    mount() {
+      const stops = [popup.start(), holdHandle(() => props.get().actionsRef, actions)]
+      return () => {
+        for (const stop of stops.reverse()) stop()
+      }
+    },
     trigger: triggerPart(() => ({})),
     triggerPart,
     closePart,

@@ -22,6 +22,7 @@
     defaultSnapPoint,
     onSnapPointChange,
     onOpenChange,
+    actionsRef,
     id,
     children,
   }: RootProps = $props()
@@ -53,6 +54,7 @@
       defaultSnapPoint,
       onSnapPointChange: rest,
       onOpenChange: change,
+      actionsRef,
     }))
   )
 </script>

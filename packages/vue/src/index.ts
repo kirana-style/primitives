@@ -167,3 +167,9 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+// A component's handle, given through `actionsRef`: its actions, its state now (`state()`) and
+// a way to follow it (`subscribe`).
+export type { Handle } from "@kirana-ui/core"
+export type { DialogActions, DialogState } from "@kirana-ui/core/dialog"
+export type { ResizableState } from "@kirana-ui/core/resizable"
+export type { SelectActions, SelectState } from "@kirana-ui/core/select"

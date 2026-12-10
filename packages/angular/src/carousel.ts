@@ -39,12 +39,12 @@ const optionalNumber = (value: unknown) => (value == null ? undefined : numberAt
 const optionalBoolean = (value: unknown) => (value == null ? undefined : booleanAttribute(value))
 
 /**
- * `<div kpCarousel #carousel="kpCarousel">`: `[(index)]`, `[(playing)]`. `state()` is its
- * state for the template, its attributes' with the carousel's own beside them
- * (`carousel.state().index`, `count`, `atStart`, `atEnd`, `playing`); on a page a server
- * draws, give it `[count]`, or `count` is 0 until the slides are counted. Its actions are a caller's
- * through `[actionsRef]` (`{ current: null }`, then `actions.current?.goTo(2)`), or the
- * `controller` itself: `carousel.controller.goTo(2)`.
+ * `<div kpCarousel #carousel="kpCarousel">`: `[(index)]`, `[(playing)]`. `state()` is its state for
+ * the template, its attributes' with the carousel's own beside them (`carousel.state().index`,
+ * `count`, `atStart`, `atEnd`, `canPrevious`, `canNext`, `playing`); on a page a server draws, give
+ * it `[count]`, or `count` is 0 until the slides are counted. Its actions are a caller's through
+ * `[actionsRef]` (`{ current: null }`, then `actions.current?.goTo(2)`), or the `controller`
+ * itself: `carousel.controller.goTo(2)`.
  */
 @Directive({ selector: "[kpCarousel]", exportAs: "kpCarousel" })
 export class KpCarousel implements OnInit {
@@ -102,7 +102,15 @@ export class KpCarousel implements OnInit {
   private readonly server = onServer()
   private readonly part = statePart<StateOf<Parts["root"]>>()
   private readonly own = angularSignal<CarouselState>(
-    { index: 0, count: 0, atStart: true, atEnd: false, playing: false },
+    {
+      index: 0,
+      count: 0,
+      atStart: true,
+      atEnd: false,
+      playing: false,
+      canPrevious: false,
+      canNext: true,
+    },
     { equal: sameProps as unknown as (a: CarouselState, b: CarouselState) => boolean }
   )
   /** The root's state: its `data-*` attributes' and the carousel's own. */

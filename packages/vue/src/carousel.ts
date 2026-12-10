@@ -29,12 +29,11 @@ export type RootEmits = Changes<"index", number> & Changes<"playing", boolean>
 /**
  * `v-model:index`, `v-model:playing`, `@index-change="(index, details) => …"` and
  * `@playing-change`. Its default slot is given its state with the carousel's own beside its
- * attributes (`v-slot="{ state }"`: `state.index`, `state.count`, `state.atStart`,
- * `state.atEnd`, `state.playing`), so a caller draws "2 of 5" or buttons of its own from them.
- * On a page a server draws, give it `:count`: until the slides are counted in the page,
- * `state.count` is 0 without it.
- * Its actions are a caller's through `:actions-ref`: `const actions = { current: null }`, then
- * `actions.current?.goTo(2)`.
+ * attributes (`v-slot="{ state }"`: `state.index`, `state.count`, `state.atStart`, `state.atEnd`,
+ * `state.canPrevious`, `state.canNext`, `state.playing`), so a caller draws "2 of 5" or buttons of
+ * its own from them. On a page a server draws, give it `:count`: until the slides are counted in
+ * the page, `state.count` is 0 without it. Its actions are a caller's through `:actions-ref`:
+ * `const actions = { current: null }`, then `actions.current?.goTo(2)`.
  */
 const Root = defineComponent({
   name: "CarouselRoot",

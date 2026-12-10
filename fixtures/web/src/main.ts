@@ -304,6 +304,9 @@ const turned = () => {
   const last = state.atEnd ? ", the last" : ""
   find("cr2-state").textContent =
     `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
+  const both = state.canPrevious && state.canNext ? " and " : ""
+  find("cr2-ways").textContent =
+    `${state.canPrevious ? "back" : ""}${both}${state.canNext ? "on" : ""}`
 }
 find("cr2-play").addEventListener("click", () => {
   turning.playing = !turning.playing

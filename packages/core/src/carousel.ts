@@ -100,6 +100,10 @@ export interface CarouselActions {
   play(): void
   /** Stops it playing, as `play` starts it. */
   stop(): void
+  /** Whether `goToPrevious` has somewhere to go: always with `loop`, else while not at the start. */
+  canPrevious(): boolean
+  /** Whether `goToNext` has somewhere to go: always with `loop`, else while it is not at the end. */
+  canNext(): boolean
 }
 
 /** What a carousel tells its caller of itself, beside its part's attributes. */
@@ -123,6 +127,16 @@ export interface CarouselState {
   atEnd: boolean
   /** Whether it plays by itself: `autoplay` is on and `playing`. A pause does not end it. */
   playing: boolean
+  /**
+   * Whether Previous has somewhere to go: always with `loop`, which goes round from the first
+   * slide to the last; else while it is not `atStart`. Previous is disabled while it does not.
+   */
+  canPrevious: boolean
+  /**
+   * Whether Next has somewhere to go: always with `loop`, which goes round from the end to the
+   * first slide; else while it is not `atEnd`. Next is disabled while it does not.
+   */
+  canNext: boolean
 }
 
 export interface Carousel {
@@ -133,6 +147,10 @@ export interface Carousel {
   readonly atStart: ReadonlySignal<boolean>
   /** Whether the view is at the end of its run. */
   readonly atEnd: ReadonlySignal<boolean>
+  /** Whether Previous has somewhere to go: always with `loop`, else while not at the start. */
+  readonly canPrevious: ReadonlySignal<boolean>
+  /** Whether Next has somewhere to go: always with `loop`, else while not at the end. */
+  readonly canNext: ReadonlySignal<boolean>
   /** Whether it plays by itself: `autoplay` is on and `playing`. */
   readonly playing: ReadonlySignal<boolean>
   /** Whether a mouse is dragging the slides. */
@@ -261,6 +279,9 @@ export function createCarousel(
   const atEnd = computed(() =>
     measured.get() ? measuredEnd.get() : count.get() > 0 && index.get() >= count.get() - 1
   )
+  // Whether Previous and Next go anywhere: with `loop` they go round from either end.
+  const canPrevious = computed(() => Boolean(props.get().loop) || !atStart.get())
+  const canNext = computed(() => Boolean(props.get().loop) || !atEnd.get())
   const horizontal = () => orientation.peek() === "horizontal"
 
   /** How far a slide's start is from the view's, along the way the slides go. */
@@ -491,7 +512,7 @@ export function createCarousel(
   const button = (delta: 1 | -1): Part => ({
     props: computed(() => {
       count.get()
-      const off = !props.get().loop && (delta === 1 ? atEnd.get() : atStart.get())
+      const off = !(delta === 1 ? canNext.get() : canPrevious.get())
       return {
         type: "button",
         "aria-controls": `${id}-viewport`,
@@ -521,6 +542,8 @@ export function createCarousel(
       atStart: atStart.get(),
       atEnd: atEnd.get(),
       playing: playing.get(),
+      canPrevious: canPrevious.get(),
+      canNext: canNext.get(),
     }),
     sameProps as unknown as (a: CarouselState, b: CarouselState) => boolean
   )
@@ -536,6 +559,8 @@ export function createCarousel(
     goToPrevious: () => goToPrevious(),
     play: () => play(),
     stop: () => stop(),
+    canPrevious: () => canPrevious.peek(),
+    canNext: () => canNext.peek(),
   }
 
   return {
@@ -543,6 +568,8 @@ export function createCarousel(
     count,
     atStart,
     atEnd,
+    canPrevious,
+    canNext,
     playing,
     dragging,
     state,

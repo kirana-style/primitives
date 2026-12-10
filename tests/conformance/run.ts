@@ -3573,6 +3573,8 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("cr2").scrollIntoViewIfNeeded()
     // Given its count, it reads it as a server drew it, before anything has moved it.
     expect((await said()) === "1 of 3", `its caller reads its place and count (${await said()})`)
+    const ways = () => id("cr2-ways").textContent()
+    expect((await ways()) === "on", `and that it can go on, not back (${await ways()})`)
     expect((await attribute("cr2", "data-playing")) === null, "not playing, it does not say so")
     expect(
       (await attribute("cr2-view", "aria-live")) === "polite",
@@ -3586,6 +3588,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
     expect((await said()) === "1 of 3, playing", "its caller reads its place and count")
     await until(said, "2 of 3, playing", "it goes on by itself")
+    expect((await ways()) === "back and on", "and can go either way from there")
     await id("cr2-view").hover()
     await page.waitForTimeout(900)
     expect((await said()) === "2 of 3, playing", "it waits while the pointer is over it")
@@ -3595,12 +3598,14 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await said()) === "2 of 3, playing", "and while focus is inside it")
     await id("cr2-play").focus()
     await until(said, "3 of 3, the last", "then goes on, and stops at the last slide")
+    expect((await ways()) === "back", "where it can go back, and not on")
     expect((await attribute("cr2", "data-playing")) === null, "where it says it no longer plays")
     expect((await id("cr2-play").textContent())?.trim() === "Play", "its caller hears it stop")
     await snapshot("a carousel that played to its end")
     // Its actions, held by its caller, move it from a button outside it.
     await id("cr2-first").click()
     await until(said, "1 of 3", "its caller's own button takes it to the first slide")
+    expect((await ways()) === "on", "from where it can go on again")
     expect((await attribute("cr2-0", "data-current")) === "", "which is the current one")
   },
   async toast({ page, snapshot, id, present, attribute, focused }) {

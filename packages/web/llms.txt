@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/web`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/web/agent`, `@kirana-ui/web/testing`).
 
-Its entries: an entry per element (`@kirana-ui/web/tabs`, 64 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
+Its entries: an entry per element (`@kirana-ui/web/tabs`, 65 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them. It is its own package, and not installed with this one.
 
@@ -5227,3 +5227,147 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-disabled`: Present when it is disabled.
 
 These parts write no state attribute or CSS variable of their own: `empty`, `group` and `group-label`.
+
+### YearPicker
+
+```
+import "@kirana-ui/web/year-picker"
+```
+
+`<kui-year-picker>` around `kui-part="root"`, with `previous` and `next` buttons, a `heading` (it says the page's years) and a `grid` table. The table holds a `<template kui-each="rows">` with a row, which holds a `<template kui-each="years">` with a `cell` and its `year` button (`{year}`, the year's first day; `{label}`, `{index}`). An `<input kui-part="input">` submits the value under `name`. `value` and `default-value` (a year as its first day, `2026-01-01`; a range's first and last, with a comma between), `mode`, `required`, `years-per-page`, `page`, `default-page`, `default-focused-value`, `locale`, `min`, `max`, `disabled`, `read-only`, `columns`, `name`, `form`; `isYearUnavailable` and `calendarSystem` (an instance from `@internationalized/date`) as properties; it tells `value-change` and `page-change`. Inside a `<kui-field>` it is the field's control.
+
+Attributes of the element (each also a property, in camel case):
+
+- `value` (string): A year, as its first day (`"2026-01-01"`); with `mode: "range"` a first and a last year, each as its first day. `null` for none. Any day given is read as its year. In another `calendarSystem` a year's first day is that calendar's (`"2026-03-21"` for the Persian 1405), so the value is always an ISO date.
+- `default-value` (string): The value it starts with, when the caller does not hold `value`. Read once.
+- `mode` (string): Whether one year is chosen (the default), or a first and a last (`"range"`): two presses.
+- `required` (boolean): Needed: a year once chosen stays chosen (pressed again, it is kept), and in a `Field` none chosen is invalid. Without it, the chosen year pressed again is taken away, heard with the reason `"year-deselect"`. A range is always begun again by a press, never cleared.
+- `years-per-page` (number): How many years a page holds: 12 by default (a decade and the years either side), 10 for a decade.
+- `page` (string): The page shown, when the caller holds it: any day of its first year.
+- `default-page` (string): The page it starts on, when the caller does not hold `page`: any day of its first year. Read once. Without it, the page that holds the year it opens on, begun at a decade (2020 to 2031 for 2026).
+- `default-focused-value` (string): The year it opens on, focusable when Tab reaches the grid; any day of it.
+- `locale` (string): The language and region its numbers follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's.
+- `min` (string): The first year that can be chosen: any day of it.
+- `max` (string): The last year that can be chosen: any day of it.
+- `disabled` (boolean): Disabled: no year can be chosen.
+- `read-only` (boolean): Shown as it is: the years can be moved through, and none can be chosen.
+- `columns` (number): How many years a row holds: 3 by default (four rows of a page of twelve), 4 for three rows. The arrows up and down move by a row.
+- `name` (string): The name its hidden input submits the value under: a year's first day; the first and the last of a range, as two entries. In a `Field`, the field's name by default.
+- `form` (string): The id of the form it belongs to, when it is not inside it.
+
+Properties only:
+
+- `isYearUnavailable`: Years that cannot be chosen, though they can be reached: given each year's first day.
+- `calendarSystem`: The calendar its years are counted in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`).
+
+Events:
+
+- `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
+- `page-change`: `event.detail.page`, with `event.detail.details`. `preventDefault()` keeps `page` as it was.
+
+Parts (`kui-part`), each with the `kui-` attributes its element is read for:
+
+- `root`
+- `heading`
+- `previous`
+- `next`
+- `grid`
+- `cell`
+- `year`
+- `input`
+
+Lists (`<template kui-each="…">`): `rows`, `years`.
+
+Anatomy:
+
+```
+<kui-year-picker>
+  root
+    heading
+    previous
+    next
+    grid
+      <template kui-each="rows">
+        <template kui-each="years">
+          cell (repeated)
+            year
+    input
+```
+
+Attributes and CSS variables, by part (`kui-part`):
+
+- root: A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the year that is the stop for Tab), its description and messages describe it, and the field checks it.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- heading: Names the years of the page shown (`2020 – 2031`). Read out when they change.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- previous: Shows the page before.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- next: Shows the page after.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- grid: The table of the page's years: a grid the arrows move in, from one page into the next.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- cell: A year's cell.
+    - `data-selected`: Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the year today is in.
+    - `data-disabled`: Present on a year out of reach: before `min`, after `max`, or every year while it is disabled.
+    - `data-unavailable`: Present on a year that cannot be chosen (`isYearUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first year of a range.
+    - `data-range-end`: Present on the last year of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- year: The button for a year.
+    - `data-selected`: Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the year today is in.
+    - `data-disabled`: Present on a year out of reach: before `min`, after `max`, or every year while it is disabled.
+    - `data-unavailable`: Present on a year that cannot be chosen (`isYearUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first year of a range.
+    - `data-range-end`: Present on the last year of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+
+This part writes no state attribute or CSS variable of its own: `input`.

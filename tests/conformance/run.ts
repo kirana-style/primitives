@@ -82,6 +82,7 @@ const WEB = [
   "grid",
   "mentions",
   "months",
+  "years",
 ]
 
 /**
@@ -6505,6 +6506,129 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await focused()) === "mp2-2025-09-01", "focus going with them")
     await snapshot("the year before, by the keys")
   },
+  async years({ page, snapshot, id, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const press = async (testid: string) => {
+      await id(testid).click()
+      await settled(page)
+    }
+    const text = async (testid: string) => (await id(testid).textContent())?.trim()
+    const stops = (testid: string) =>
+      page.locator(`[data-testid="${testid}"] td button[tabindex="0"]`).count()
+    await id("yp1").evaluate((element) => element.scrollIntoView({ block: "center" }))
+    expect(
+      (await text("yp1-heading")) === "2020 – 2031",
+      `it names the page's years (${await text("yp1-heading")})`
+    )
+    expect((await attribute("yp1-grid", "role")) === "grid", "its years are a grid")
+    expect(
+      (await attribute("yp1-grid", "aria-labelledby")) === "yp1-heading",
+      "named by the page's years"
+    )
+    expect((await attribute("yp1", "role")) === "group", "a group around its parts")
+    expect(
+      (await attribute("yp1", "aria-labelledby")) === (await attribute("yp1-label", "id")),
+      "named by its field's label"
+    )
+    expect(
+      (await attribute("yp1-label", "for")) === (await attribute("yp1", "id")),
+      "which is for it"
+    )
+    expect((await id("yp1-grid").locator("tbody tr").count()) === 4, "four rows of three")
+    expect((await stops("yp1")) === 1, "one year is the stop for Tab")
+    expect((await attribute("yp1-2026-01-01", "tabindex")) === "0", "the chosen one")
+    expect((await attribute("yp1-2026-01-01", "data-selected")) === "", "which says it is chosen")
+    expect(
+      (await attribute("yp1-2023-01-01", "data-unavailable")) === "",
+      "a year that cannot be chosen says so"
+    )
+    expect(
+      (await attribute("yp1-input", "value")) === "2026-01-01" &&
+        (await attribute("yp1-input", "name")) === "born",
+      "its hidden input submits the year under the field's name"
+    )
+    await snapshot("two year pickers at rest")
+
+    await press("yp1-label")
+    expect((await focused()) === "yp1-2026-01-01", "a press on the label goes to the chosen year")
+    await key("ArrowRight")
+    expect((await focused()) === "yp1-2027-01-01", "the arrows go by a year")
+    await key("ArrowDown")
+    expect((await focused()) === "yp1-2030-01-01", "and by a row")
+    await key("End")
+    expect((await focused()) === "yp1-2031-01-01", "End goes to the row's last year")
+    await key("Home")
+    expect((await focused()) === "yp1-2029-01-01", "Home to its first")
+    await key("ArrowUp")
+    await key("ArrowUp")
+    expect((await focused()) === "yp1-2023-01-01", "a year that cannot be chosen is reached")
+    await key("Enter")
+    expect((await text("yp1-output")) === "2026-01-01", "and is not chosen")
+    await key("ArrowRight")
+    await key("Enter")
+    expect((await text("yp1-output")) === "2024-01-01", "Enter chooses the year focus is on")
+    expect((await attribute("yp1-input", "value")) === "2024-01-01", "which the form gets")
+    await snapshot("a year chosen by the keys")
+    await key("PageDown")
+    expect((await text("yp1-heading")) === "2032 – 2043", "Page Down turns the page")
+    expect((await focused()) === "yp1-2036-01-01", "and focus goes with it")
+    expect((await attribute("yp1-next", "disabled")) === "", "with no page after it to show")
+    expect(
+      (await attribute("yp1-2041-01-01", "data-disabled")) === "",
+      "the years after the last are out of reach"
+    )
+    await press("yp1-previous")
+    await press("yp1-previous")
+    expect((await text("yp1-heading")) === "2008 – 2019", "its buttons turn the page")
+    expect((await attribute("yp1-previous", "disabled")) === "", "and stop at the first")
+    expect(
+      (await attribute("yp1-2017-01-01", "data-disabled")) === "",
+      "the years before the first are out of reach"
+    )
+    await press("yp1-next")
+    await press("yp1-reset")
+    expect((await text("yp1-output")) === "2026-01-01", "a form's reset puts its year back")
+    expect((await attribute("yp1-2026-01-01", "data-selected")) === "", "which says so")
+    await snapshot("a year picker its form reset")
+
+    // A range of years, held by its caller: the years are kept, and focus with them.
+    await id("yp2").evaluate((element) => element.scrollIntoView({ block: "center" }))
+    expect((await text("yp2-heading")) === "2020 – 2029", "a decade a page")
+    expect((await id("yp2-grid").locator("tbody tr").count()) === 3, "in rows of four")
+    expect(
+      (await attribute("yp2-grid", "aria-multiselectable")) === "true",
+      "a range is several years"
+    )
+    await press("yp2-2021-01-01")
+    await id("yp2-2024-01-01").hover()
+    await settled(page)
+    expect(
+      (await attribute("yp2-2023-01-01", "data-selected")) === "",
+      "a range being chosen is drawn as far as the pointer"
+    )
+    await keepsItself(id("yp2-2024-01-01"), () => id("yp2-2024-01-01").click())
+    await settled(page)
+    expect(
+      (await text("yp2-output")) === '{"start":"2021-01-01","end":"2024-01-01"}',
+      `two presses choose a range (${await text("yp2-output")})`
+    )
+    expect(
+      (await attribute("yp2-2021-01-01", "data-range-start")) === "" &&
+        (await attribute("yp2-2024-01-01", "data-range-end")) === "" &&
+        (await attribute("yp2-2022-01-01", "data-selected")) === "",
+      "its ends and the years between say so"
+    )
+    await snapshot("a range of years chosen")
+    await key("ArrowUp")
+    expect((await focused()) === "yp2-2020-01-01", "the arrows go up a row of four")
+    await key("ArrowUp")
+    expect((await text("yp2-heading")) === "2010 – 2019", "and onto the page before")
+    expect((await focused()) === "yp2-2016-01-01", "focus going with them")
+    await snapshot("the page before, by the keys")
+  },
 }
 
 /** The second page's scenarios: generated ids, and a popover open when the page is first drawn. */
@@ -6691,6 +6815,9 @@ const PARTS: Record<string, readonly [keyof typeof vocabulary, string]> = {
   mp1: ["monthPicker", "root"],
   "mp1-grid": ["monthPicker", "grid"],
   "mp1-2026-03-01": ["monthPicker", "month"],
+  yp1: ["yearPicker", "root"],
+  "yp1-grid": ["yearPicker", "grid"],
+  "yp1-2026-01-01": ["yearPicker", "year"],
 }
 const PART_STATES = Object.fromEntries(
   Object.entries(PARTS).map(([testid, [component, part]]) => {

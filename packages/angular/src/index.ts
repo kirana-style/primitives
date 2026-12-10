@@ -97,6 +97,17 @@ export {
   KpDateFieldSegments,
 } from "./date-field"
 export {
+  KpYearPicker,
+  KpYearPickerCell,
+  KpYearPickerGrid,
+  KpYearPickerHeading,
+  KpYearPickerInput,
+  KpYearPickerNext,
+  KpYearPickerPrevious,
+  KpYearPickerRows,
+  KpYearPickerYear,
+} from "./year-picker"
+export {
   KpCalendar,
   KpCalendarCell,
   KpCalendarDay,
@@ -468,6 +479,12 @@ export type {
   StateDefinition,
   StateOf,
 } from "@kirana-ui/core"
+export type {
+  YearPickerMode,
+  YearPickerValue,
+  YearPickerValueOf,
+  YearPickerYear,
+} from "@kirana-ui/core/year-picker"
 export type {
   CalendarDay,
   CalendarMode,

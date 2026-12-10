@@ -77,6 +77,8 @@
   "react/trigger-menu": 21750,
   "core/date-picker": 28800,
   "react/date-picker": 32900,
+  "core/year-picker": 10650,
+  "react/year-picker": 13600,
   "core/calendar": 11150,
   "react/calendar": 14550,
   "core/month-picker": 10550,

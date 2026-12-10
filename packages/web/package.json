@@ -75,7 +75,8 @@
     "./tooltip": "./src/tooltip.ts",
     "./tour": "./src/tour.ts",
     "./tree": "./src/tree.ts",
-    "./trigger-menu": "./src/trigger-menu.ts"
+    "./trigger-menu": "./src/trigger-menu.ts",
+    "./year-picker": "./src/year-picker.ts"
   },
   "dependencies": {
     "@kirana-ui/core": "workspace:*"

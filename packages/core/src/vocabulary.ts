@@ -43,6 +43,7 @@ import { colorPickerVocabulary } from "./color-picker.vocabulary.ts"
 import { tourVocabulary } from "./tour.vocabulary.ts"
 import { triggerMenuVocabulary } from "./trigger-menu.vocabulary.ts"
 import { datePickerVocabulary } from "./date-picker.vocabulary.ts"
+import { yearPickerVocabulary } from "./year-picker.vocabulary.ts"
 import { calendarVocabulary } from "./calendar.vocabulary.ts"
 import { monthPickerVocabulary } from "./month-picker.vocabulary.ts"
 import { drawerVocabulary } from "./drawer.vocabulary.ts"
@@ -121,6 +122,7 @@ export const vocabulary = {
   tour: tourVocabulary,
   triggerMenu: triggerMenuVocabulary,
   datePicker: datePickerVocabulary,
+  yearPicker: yearPickerVocabulary,
   calendar: calendarVocabulary,
   monthPicker: monthPickerVocabulary,
   drawer: drawerVocabulary,

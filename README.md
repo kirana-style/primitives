@@ -4,9 +4,9 @@ Headless components for React, Vue, Svelte, Solid and Angular, and as custom ele
 is no framework: one framework-free core that holds every behaviour, and a thin adapter per
 framework that renders it in that framework's idiom.
 
-> **Status: before 1.0.** On npm as `@kirana-ui/*`, one version for every package. Sixty-four components on every adapter:
+> **Status: before 1.0.** On npm as `@kirana-ui/*`, one version for every package. Sixty-five components on every adapter:
 > Accordion, Alert Dialog, Autocomplete, Autosize (a text area), Avatar, Button, Calendar, Carousel, Checkbox, Checkbox Group, Collapsible, Color Picker, Combobox, Command, Context Menu, Data Grid, Date Field, Date Picker, Dialog, Drawer, Editable, Field, Fieldset, File Upload, Form, Hover Card, Input, Label, Listbox, Menu, Menubar, Message Scroller, Meter, Month Picker, Navigation Menu, Number Field, One-Time Code (`Otp`), Pagination, Password Input,
-> Popover, Progress, QR Code, Radio Group, Rating, Resizable, Select, Scroll Area, Segmented Control, Separator, Slider, Sortable List, Steps, Switch, Tabs, Tags Input, Time Field, Toast, Toggle, Toggle Group, Toolbar, Tooltip, Tour, Tree, Trigger Menu (the `@` and `/` popup of a text field); and the
+> Popover, Progress, QR Code, Radio Group, Rating, Resizable, Select, Scroll Area, Segmented Control, Separator, Slider, Sortable List, Steps, Switch, Tabs, Tags Input, Time Field, Toast, Toggle, Toggle Group, Toolbar, Tooltip, Tour, Tree, Trigger Menu (the `@` and `/` popup of a text field), Year Picker; and the
 > Direction provider. The API will change.
 
 Install the package for your framework, which brings the core with it:
@@ -73,9 +73,9 @@ npm install @kirana-ui/react   # or @kirana-ui/vue, @kirana-ui/svelte, @kirana-u
   system's own parts (`design`), the direction provider (`direction`), a virtualized list
   (`virtual`), a portal's container (`container`), and the second page (`ids`, `open-popup`,
   `late`). `WEB` in `tests/conformance/run.ts` lists what they play.
-- **Small.** The core has one dependency (`@floating-ui/dom`), and the calendar and the month
-  picker a second of their own (`@internationalized/date`): a page that draws neither carries
-  none of it.
+- **Small.** The core has one dependency (`@floating-ui/dom`), and the calendar, the month
+  picker and the year picker a second of their own (`@internationalized/date`): a page that
+  draws none of them carries none of it.
 - **Renders on a server.** A controller touches no DOM until its element exists, so the page a
   server sends is the page at rest, and hydration finds nothing to correct (tested on all five).
   Ids nobody gave are the same on the server and in the browser, and a popup that is open from

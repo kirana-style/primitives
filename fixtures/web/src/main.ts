@@ -522,6 +522,18 @@ element("kui-month-picker", "mp2").addEventListener("value-change", (event) => {
     (event as CustomEvent<{ value: unknown }>).detail.value
   )
 })
+// A year picker in a field, 2023 out of reach; a range of years, written out whole.
+element<{ isYearUnavailable: (year: string) => boolean }>(
+  "kui-year-picker",
+  "yp1"
+).isYearUnavailable = (year) => year === "2023-01-01"
+one("kui-year-picker", "yp1", "yp1-output", "null")
+element("kui-year-picker", "yp2").addEventListener("value-change", (event) => {
+  if (event.target !== event.currentTarget) return
+  find("yp2-output").textContent = JSON.stringify(
+    (event as CustomEvent<{ value: unknown }>).detail.value
+  )
+})
 element("kui-pagination", "pg1").addEventListener("page-change", (event) => {
   find("pg1-output").textContent = String((event as CustomEvent<{ page: number }>).detail.page)
 })

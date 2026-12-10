@@ -1107,6 +1107,13 @@ note. Three places hold them:
   adapter's page than on another's. An edge is compared with half a pixel to spare. Held by
   `tests/core/message-scroller.test.ts` ("reads the same items in view wherever on the page
   it is drawn").
+- **Two engines write one date range with different spaces.** A year picker's heading is the
+  page's years as the locale writes a range (`2020 – 2031`): Node's data puts thin spaces
+  (U+2009) around the dash, Bun's and the browsers' plain ones, so a page a server drew would
+  say other text than the page that hydrated it. The core writes a range's thin and narrow
+  spaces as plain ones. Held by `tests/core/year-picker.test.ts` ("lays a page of years out in
+  rows") and the conformance run's `years` scenario, which compares each server's page with the
+  page at rest.
 
 ## Tests and tooling
 
@@ -1170,6 +1177,13 @@ note. Three places hold them:
   that could not deliver within a frame). Whether a test runner's "page error" hears them
   varied between this machine and CI: the conformance page listens for the window's `error`
   itself, so the two fail alike.
+- **The test pointer stays where the file before left it.** The core's browser tests share a
+  page per engine, and the real pointer is wherever the last test that hovered or clicked put
+  it, in whatever file ran before. Chromium sends a pointer enter to an element drawn under a
+  pointer that did not move: a date picker's range begun by typing was drawn as far as the day
+  that came under it, and its test failed on every run once new files changed the order. A
+  file whose parts answer the pointer begins each test with `beforeEach(park)`
+  (`tests/core/page.ts`), which takes it to the page's far corner.
 - **Nothing says the pointer or focus left an element that was taken out.** A toast closed
   under the pointer is gone before any leave is sent, and a framework that makes its own
   leave from what was under the pointer (React) never makes that one; a button that had

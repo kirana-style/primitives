@@ -54,6 +54,7 @@
     "./tour": "./src/tour.tsx",
     "./trigger-menu": "./src/trigger-menu.tsx",
     "./date-picker": "./src/date-picker.tsx",
+    "./year-picker": "./src/year-picker.tsx",
     "./calendar": "./src/calendar.tsx",
     "./month-picker": "./src/month-picker.tsx",
     "./drawer": "./src/drawer.ts",

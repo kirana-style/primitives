@@ -3686,6 +3686,83 @@
           </kui-month-picker>
           <output data-testid="mp2-output">null</output>
         </section>
+        <section data-fixture="years">
+          <form class="item" data-testid="yp1-form">
+            <kui-field kui-id="yp1f" name="born">
+              <div kui-part="root" data-testid="yp1-field">
+                <label kui-part="label" data-testid="yp1-label">Year</label>
+                <kui-year-picker
+                  kui-id="yp1"
+                  locale="en-US"
+                  required
+                  default-value="2026-01-01"
+                  min="2018-06-01"
+                  max="2040-01-01"
+                >
+                  <div kui-part="root" class="year-picker" data-testid="yp1">
+                    <button
+                      kui-part="previous"
+                      aria-label="Previous years"
+                      data-testid="yp1-previous"
+                    >
+                      Previous
+                    </button>
+                    <div kui-part="heading" data-testid="yp1-heading"></div>
+                    <button kui-part="next" aria-label="Next years" data-testid="yp1-next">
+                      Next
+                    </button>
+                    <table kui-part="grid" data-testid="yp1-grid">
+                      <tbody>
+                        <template kui-each="rows">
+                          <tr>
+                            <template kui-each="years">
+                              <td kui-part="cell">
+                                <button kui-part="year" data-testid="yp1-{year}">{label}</button>
+                              </td>
+                            </template>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </table>
+                    <input kui-part="input" data-testid="yp1-input" />
+                  </div>
+                </kui-year-picker>
+              </div>
+            </kui-field>
+            <button type="reset" data-testid="yp1-reset">Reset</button>
+          </form>
+          <output data-testid="yp1-output">2026-01-01</output>
+          <kui-year-picker
+            kui-id="yp2"
+            locale="en-US"
+            mode="range"
+            years-per-page="10"
+            columns="4"
+            default-page="2020-01-01"
+          >
+            <div kui-part="root" class="year-picker" data-testid="yp2">
+              <button kui-part="previous" aria-label="Previous years" data-testid="yp2-previous">
+                Previous
+              </button>
+              <div kui-part="heading" data-testid="yp2-heading"></div>
+              <button kui-part="next" aria-label="Next years" data-testid="yp2-next">Next</button>
+              <table kui-part="grid" data-testid="yp2-grid">
+                <tbody>
+                  <template kui-each="rows">
+                    <tr>
+                      <template kui-each="years">
+                        <td kui-part="cell">
+                          <button kui-part="year" data-testid="yp2-{year}">{label}</button>
+                        </td>
+                      </template>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </kui-year-picker>
+          <output data-testid="yp2-output">null</output>
+        </section>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

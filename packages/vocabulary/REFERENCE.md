@@ -3697,6 +3697,143 @@ Makes the value the day, or the range, it is given. Pressed while the value is t
 | `data-pressed` | Present while the value is the one it gives. |
 | `data-disabled` | Present when it is disabled. |
 
+## YearPicker
+
+```
+Root
+  Heading
+  Previous
+  Next
+  Grid
+    Rows
+      Cell (repeated)
+        Year
+  Input
+```
+
+### YearPicker.Root
+
+A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the year that is the stop for Tab), its description and messages describe it, and the field checks it.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### YearPicker.Heading
+
+Names the years of the page shown (`2020 – 2031`). Read out when they change.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### YearPicker.Previous
+
+Shows the page before.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### YearPicker.Next
+
+Shows the page after.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### YearPicker.Grid
+
+The table of the page's years: a grid the arrows move in, from one page into the next.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### YearPicker.Rows
+
+The rows of the page shown, `columns` years each: each is given to draw its row of years. It draws no element.
+
+### YearPicker.Cell
+
+A year's cell.
+
+| Attribute | When |
+| --- | --- |
+| `data-selected` | Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys). |
+| `data-today` | Present on the year today is in. |
+| `data-disabled` | Present on a year out of reach: before `min`, after `max`, or every year while it is disabled. |
+| `data-unavailable` | Present on a year that cannot be chosen (`isYearUnavailable`), though it can be reached. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-range-start` | Present on the first year of a range. |
+| `data-range-end` | Present on the last year of a range. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### YearPicker.Year
+
+The button for a year.
+
+| Attribute | When |
+| --- | --- |
+| `data-selected` | Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys). |
+| `data-today` | Present on the year today is in. |
+| `data-disabled` | Present on a year out of reach: before `min`, after `max`, or every year while it is disabled. |
+| `data-unavailable` | Present on a year that cannot be chosen (`isYearUnavailable`), though it can be reached. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-range-start` | Present on the first year of a range. |
+| `data-range-end` | Present on the last year of a range. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### YearPicker.Input
+
+The hidden input it is submitted by, when it has a name: one more is drawn after it for the last year of a range.
+
 ## Calendar
 
 ```

@@ -19,6 +19,7 @@ import { createSelect } from "./select.ts"
 import { createSortableList } from "./sortable-list.ts"
 import { createTagsInput } from "./tags-input.ts"
 import { vocabulary } from "./vocabulary.ts"
+import { createYearPicker } from "./year-picker.ts"
 
 type Component = keyof typeof vocabulary
 
@@ -56,6 +57,9 @@ describe("each part's vocabulary", () => {
     const months = createMonthPicker(props({ id: "mp", defaultValue: "2026-03-01" }), {
       field: field(),
     })
+    const years = createYearPicker(props({ id: "yp", defaultValue: "2026-01-01" }), {
+      field: field(),
+    })
     const parts: [Component, string, Part][] = [
       ["rating", "root", rating.root],
       ["rating", "item", rating.item(1)],
@@ -89,6 +93,14 @@ describe("each part's vocabulary", () => {
       ["colorPicker", "valueText", color.valueText],
       ["colorPicker", "formatTrigger", color.formatTrigger],
       ["checkboxGroup", "root", group.root],
+      ["yearPicker", "root", years.root],
+      ["yearPicker", "heading", years.heading],
+      ["yearPicker", "previous", years.previous],
+      ["yearPicker", "next", years.next],
+      ["yearPicker", "grid", years.grid],
+      ["yearPicker", "cell", years.cell("2026-01-01")],
+      ["yearPicker", "year", years.year("2026-01-01")],
+      ["yearPicker", "input", years.input],
       ["label", "label", label.label],
       ["segmentedControl", "root", segmented.root],
       ["segmentedControl", "item", segmented.item("a")],

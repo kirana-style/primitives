@@ -1,5 +1,5 @@
 import { PersianCalendar } from "@internationalized/date"
-import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { beforeEach, describe, expect, it, onTestFinished } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
@@ -8,7 +8,10 @@ import type { DatePickerProps, DatePickerValue } from "../../packages/core/src/d
 import type { DateField } from "../../packages/core/src/date-field.ts"
 import { details } from "../../packages/core/src/part.ts"
 import { effect, signal } from "../../packages/core/src/reactivity.ts"
-import { mount } from "./page.ts"
+import { mount, park } from "./page.ts"
+
+// A range being chosen is drawn as far as the pointer: each test begins with it where no day is.
+beforeEach(park)
 
 function picker(given: Partial<DatePickerProps> = {}) {
   const root = mount(

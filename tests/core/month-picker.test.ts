@@ -1,5 +1,5 @@
 import { EthiopicCalendar, PersianCalendar } from "@internationalized/date"
-import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { beforeEach, describe, expect, it, onTestFinished } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
@@ -8,7 +8,10 @@ import type { Field } from "../../packages/core/src/field.ts"
 import { createMonthPicker } from "../../packages/core/src/month-picker.ts"
 import type { MonthPickerProps, MonthPickerValue } from "../../packages/core/src/month-picker.ts"
 import { effect, signal } from "../../packages/core/src/reactivity.ts"
-import { find, mount } from "./page.ts"
+import { find, mount, park } from "./page.ts"
+
+// A range being chosen is drawn as far as the pointer: each test begins with it where no day is.
+beforeEach(park)
 
 /** Draws a month picker with no framework: its rows again whenever its rows change. */
 function picker(

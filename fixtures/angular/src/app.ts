@@ -245,6 +245,15 @@ import {
   KpMonthPickerNext,
   KpMonthPickerPrevious,
   KpMonthPickerRows,
+  KpYearPicker,
+  KpYearPickerCell,
+  KpYearPickerGrid,
+  KpYearPickerHeading,
+  KpYearPickerInput,
+  KpYearPickerNext,
+  KpYearPickerPrevious,
+  KpYearPickerRows,
+  KpYearPickerYear,
   KpMessageScroller,
   KpMessageScrollerButton,
   KpMessageScrollerContent,
@@ -702,6 +711,15 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
     KpMonthPickerNext,
     KpMonthPickerPrevious,
     KpMonthPickerRows,
+    KpYearPicker,
+    KpYearPickerCell,
+    KpYearPickerGrid,
+    KpYearPickerHeading,
+    KpYearPickerInput,
+    KpYearPickerNext,
+    KpYearPickerPrevious,
+    KpYearPickerRows,
+    KpYearPickerYear,
     KpMessageScroller,
     KpMessageScrollerButton,
     KpMessageScrollerContent,
@@ -4787,6 +4805,80 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
         </div>
         <output data-testid="mp2-output">{{ json(period()) }}</output>
       </section>
+      <section data-fixture="years">
+        <form class="item" data-testid="yp1-form">
+          <div kpField [kpId]="'yp1f'" [name]="'born'" data-testid="yp1-field">
+            <label kpFieldLabel data-testid="yp1-label">Year</label>
+            <div
+              kpYearPicker
+              [kpId]="'yp1'"
+              [locale]="'en-US'"
+              [required]="true"
+              [defaultValue]="'2026-01-01'"
+              [min]="'2018-06-01'"
+              [max]="'2040-01-01'"
+              [isYearUnavailable]="no2023"
+              class="year-picker"
+              data-testid="yp1"
+              (valueChanged)="bornYear.set('' + $event.value)"
+            >
+              <button kpYearPickerPrevious aria-label="Previous years" data-testid="yp1-previous">
+                Previous
+              </button>
+              <div kpYearPickerHeading data-testid="yp1-heading"></div>
+              <button kpYearPickerNext aria-label="Next years" data-testid="yp1-next">Next</button>
+              <table kpYearPickerGrid data-testid="yp1-grid">
+                <tbody>
+                  <tr *kpYearPickerRows="let row">
+                    @for (year of row; track year.year) {
+                      <td kpYearPickerCell [year]="year.year">
+                        <button kpYearPickerYear [attr.data-testid]="'yp1-' + year.year">
+                          {{ year.label }}
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                </tbody>
+              </table>
+              <input kpYearPickerInput data-testid="yp1-input" />
+            </div>
+          </div>
+          <button type="reset" data-testid="yp1-reset">Reset</button>
+        </form>
+        <output data-testid="yp1-output">{{ bornYear() }}</output>
+        <div
+          kpYearPicker
+          [kpId]="'yp2'"
+          [locale]="'en-US'"
+          [mode]="'range'"
+          [yearsPerPage]="10"
+          [columns]="4"
+          [defaultPage]="'2020-01-01'"
+          class="year-picker"
+          data-testid="yp2"
+          [(value)]="years"
+        >
+          <button kpYearPickerPrevious aria-label="Previous years" data-testid="yp2-previous">
+            Previous
+          </button>
+          <div kpYearPickerHeading data-testid="yp2-heading"></div>
+          <button kpYearPickerNext aria-label="Next years" data-testid="yp2-next">Next</button>
+          <table kpYearPickerGrid data-testid="yp2-grid">
+            <tbody>
+              <tr *kpYearPickerRows="let row">
+                @for (year of row; track year.year) {
+                  <td kpYearPickerCell [year]="year.year">
+                    <button kpYearPickerYear [attr.data-testid]="'yp2-' + year.year">
+                      {{ year.label }}
+                    </button>
+                  </td>
+                }
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <output data-testid="yp2-output">{{ json(years()) }}</output>
+      </section>
     </main>
   `,
 })
@@ -5063,6 +5155,11 @@ export class App {
   protected readonly startMonth = signal("2026-03-01")
   /** The range of months, held by its caller: what it gives back must keep the months. */
   protected readonly period = signal<DateRange | null>(null)
+  /** The year a year picker reaches but cannot choose. */
+  protected readonly no2023 = (year: string) => year === "2023-01-01"
+  protected readonly bornYear = signal("2026-01-01")
+  /** The range of years, held by its caller: what it gives back must keep the years. */
+  protected readonly years = signal<DateRange | null>(null)
   /** What a status says of the pantry for what was typed: how many of its items hold the text. */
   protected pantryLeft(text: string): string {
     if (text === "") return ""

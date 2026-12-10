@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/react`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/react/agent`, `@kirana-ui/react/testing`), so nothing is imported from a package the project did not install. The one exception is a component of your own, built on `@kirana-ui/core/authoring`: its controller imports the core by name, so that project installs `@kirana-ui/core` too, at this package's exact version (they must be one copy). It runs on the project's own `react` ^18.0.0 || ^19.0.0 and `react-dom` ^18.0.0 || ^19.0.0.
 
-Its entries: an entry per component (`@kirana-ui/react/tabs`, 64 of them, each named under its component below), the package root `@kirana-ui/react` (every component at once, for a bundler that shakes trees), and `@kirana-ui/react/runtime`, `@kirana-ui/react/agent`, `@kirana-ui/react/testing`, `@kirana-ui/react/use-render` and `@kirana-ui/react/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/react/direction`, `PortalProvider` in the package root.
+Its entries: an entry per component (`@kirana-ui/react/tabs`, 65 of them, each named under its component below), the package root `@kirana-ui/react` (every component at once, for a bundler that shakes trees), and `@kirana-ui/react/runtime`, `@kirana-ui/react/agent`, `@kirana-ui/react/testing`, `@kirana-ui/react/use-render` and `@kirana-ui/react/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/react/direction`, `PortalProvider` in the package root.
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them (`import { vocabulary } from "@kirana-ui/vocabulary"`, `import { Dialog } from "@kirana-ui/vocabulary/keys"`: `Dialog.Popup.open` is `"[data-open]"`). It is its own package, and not installed with this one.
 
@@ -399,6 +399,12 @@ The named types the props below mention, each with the entry of this package it 
     - `query: string`: What was typed after the trigger.
 - `ValidationMode` (`@kirana-ui/react`): `"onSubmit" | "onBlur" | "onChange"`. When a field checks its value. Once it is found invalid, it checks on every change.
 - `ValidityKey` (`@kirana-ui/react`): `Exclude<keyof ValidityState, "valid">`. What the browser found wrong with the value, by the names of its `ValidityState`.
+- `YearPickerMode` (`@kirana-ui/react`): `"single" | "range"`. Whether it chooses one year, or a first and a last.
+- `YearPickerValueOf<Mode extends YearPickerMode | undefined>` (`@kirana-ui/react`): `Mode extends "range" ? DateRange | null : IsoDate | null`. The value of one mode: a year or `null`, a range or `null`.
+- `YearPickerYear` (`@kirana-ui/react`): A year in the grid of the page shown.
+    - `year: IsoDate`: Its first day.
+    - `index: number`: Its place on the page, from 0.
+    - `label: string`: The year as the locale writes it (`"2026"`), as a cell writes it.
 
 ## Reasons
 
@@ -525,6 +531,7 @@ What the entries export beside the components, their parts' props types and the 
 - `Signal`, from `@kirana-ui/react`: A value that is read and written, and that tells when it changes.
 - `StateDefinition`, from `@kirana-ui/react`: A state of a part in the vocabulary: the attribute that marks it, and what it means.
 - `StateOf`, from `@kirana-ui/react`: The state of a part, from its definition in the vocabulary: a state its attribute marks by being present is `true` or absent, one with values is one of them or absent. It is what `stateOf` reads from the part's props.
+- `YearPickerValue`, from `@kirana-ui/react`: What a year picker holds: a year, as its first day (`"2026-01-01"`); a range of years in `mode: "range"`, each end a year's first day; or `null` for none.
 - `CalendarContext`, from `@kirana-ui/react/calendar`: The calendar its parts are inside. Exported for a component that is made of one (a date picker provides its own to the calendar's parts).
 - `DateFieldContext`, from `@kirana-ui/react/date-field`: The date field its parts are inside. Exported for a component that is made of one (a date picker provides its own to the date field's parts).
 - `DirectionProvider({ direction, children }: DirectionProviderProps)`, from `@kirana-ui/react` or `@kirana-ui/react/direction`: States the reading direction for the components inside. It draws nothing: set the page's own `dir` attribute with it. Its props are the type `DirectionProviderProps`, from the same entries.
@@ -800,13 +807,13 @@ Its other types:
 - A part that says a value draws what a function child makes of it instead: `<Select.Value>{(value, label) => …}</Select.Value>` (with `multiple`, `(values, labels)`, in the items' order), `<Slider.Value>{(text, values) => …}</Slider.Value>`.
 - Each part's props are a type of the same entry, named for the part alone, without the component's name: `Tabs.Root`'s are `RootProps`, `Tabs.Tab`'s `TabProps`, `Tabs.Panel`'s `PanelProps` (`import type { RootProps, TabProps } from "@kirana-ui/react/tabs"`); a component of one part names them for itself (`ButtonProps`). They are the part's own props listed below, `render`, `ref`, and the props of the element it draws.
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
-- These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `MonthPicker.Rows`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `SortableList.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root`, `Tour.Root` and `TriggerMenu.Root`. Every other part draws the element named for it below.
+- These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `MonthPicker.Rows`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `SortableList.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root`, `Tour.Root`, `TriggerMenu.Root` and `YearPicker.Rows`. Every other part draws the element named for it below.
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip`, `Tour` and `TriggerMenu` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
 - Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onMove`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelect`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onSortChange`, `onStepChange`, `onValueChange`, `onVisibleChange` and `onYearChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onCurrentItemChange`, `onFormSubmit`, `onItemsInViewChange`, `onQueryChange`, `onResize`, `onSelect` of `Command`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
 - `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
-- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `MonthPicker`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
+- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `MonthPicker`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput`, `TimeField` and `YearPicker` and of no other component.
 - `<AlertDialog.Root>`, `<Carousel.Root>`, `<Dialog.Root>`, `<Drawer.Root>`, `<MessageScroller.Root>`, `<Resizable.Group>` and `<Select.Root>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = useRef<CarouselActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now (the same object until it changes), and `subscribe(listener)`, which calls `listener` with the state at each change, a person's and the page's as well as its own, and returns the stop (`Handle`): `const stop = actions.current?.subscribe((state) => …)`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
@@ -5922,3 +5929,141 @@ Attributes and CSS variables, by part:
     - `data-disabled`: Present when it is disabled.
 
 These parts write no state attribute or CSS variable of their own: `empty`, `group` and `groupLabel`.
+
+### YearPicker
+
+```
+import { YearPicker } from "@kirana-ui/react/year-picker"
+```
+
+Parts: `<YearPicker.Root>`, `<YearPicker.Heading>`, `<YearPicker.Previous>`, `<YearPicker.Next>`, `<YearPicker.Grid>`, `<YearPicker.Rows>`, `<YearPicker.Cell>`, `<YearPicker.Year>`, `<YearPicker.Input>`.
+
+Anatomy:
+
+```
+<YearPicker.Root>
+  <YearPicker.Heading>
+  <YearPicker.Previous>
+  <YearPicker.Next>
+  <YearPicker.Grid>
+    <YearPicker.Rows>
+      <YearPicker.Cell> (repeated)
+        <YearPicker.Year>
+  <YearPicker.Input>
+```
+
+Props of its root:
+
+- `value?: YearPickerValueOf<Mode>`: A year, as its first day (`"2026-01-01"`); with `mode: "range"` a first and a last year, each as its first day. `null` for none. Any day given is read as its year. In another `calendarSystem` a year's first day is that calendar's (`"2026-03-21"` for the Persian 1405), so the value is always an ISO date.
+- `defaultValue?: YearPickerValueOf<Mode>`: The value it starts with, when the caller does not hold `value`. Read once.
+- `onValueChange?: (value: YearPickerValueOf<Mode>, details: ChangeDetails) => void`: Heard as a year is about to be chosen: `details.cancel()` keeps the value as it was.
+- `mode?: Mode`: Whether one year is chosen (the default), or a first and a last (`"range"`): two presses.
+- `required?: boolean`: Needed: a year once chosen stays chosen (pressed again, it is kept), and in a `Field` none chosen is invalid. Without it, the chosen year pressed again is taken away, heard with the reason `"year-deselect"`. A range is always begun again by a press, never cleared.
+- `yearsPerPage?: number`: How many years a page holds: 12 by default (a decade and the years either side), 10 for a decade.
+- `page?: IsoDate`: The page shown, when the caller holds it: any day of its first year.
+- `defaultPage?: IsoDate`: The page it starts on, when the caller does not hold `page`: any day of its first year. Read once. Without it, the page that holds the year it opens on, begun at a decade (2020 to 2031 for 2026).
+- `onPageChange?: (page: IsoDate, details: ChangeDetails) => void`: Heard as another page is about to be shown (the keys, the buttons): its first year's first day. `details.cancel()` keeps the page as it was. Previous and Next turn a whole page; the keys turn as many as reach the year they go to.
+- `defaultFocusedValue?: IsoDate`: The year it opens on, focusable when Tab reaches the grid; any day of it.
+- `locale?: string`: The language and region its numbers follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. Default `"en-US"`.
+- `calendarSystem?: CalendarSystem`: The calendar its years are counted in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`).
+- `min?: IsoDate`: The first year that can be chosen: any day of it.
+- `max?: IsoDate`: The last year that can be chosen: any day of it.
+- `isYearUnavailable?: (year: IsoDate) => boolean`: Years that cannot be chosen, though they can be reached: given each year's first day.
+- `disabled?: boolean`: Disabled: no year can be chosen.
+- `readOnly?: boolean`: Shown as it is: the years can be moved through, and none can be chosen.
+- `columns?: number`: How many years a row holds: 3 by default (four rows of a page of twelve), 4 for three rows. The arrows up and down move by a row.
+- `name?: string`: The name its hidden input submits the value under: a year's first day; the first and the last of a range, as two entries. In a `Field`, the field's name by default.
+- `form?: string`: The id of the form it belongs to, when it is not inside it.
+
+Each part, and its own props:
+
+- `<YearPicker.Root>` draws a `<div>`. Generic: `<Mode extends YearPickerMode = "single">`. `value` and `onValueChange` are typed by `mode`: a year, or a range of years. Its props are above.
+- `<YearPicker.Heading>` draws a `<div>`. Names the years of the page shown, unless it is given something else to say.
+- `<YearPicker.Previous>` draws a `<button>`.
+- `<YearPicker.Next>` draws a `<button>`.
+- `<YearPicker.Grid>` draws a `<table>`.
+- `<YearPicker.Rows>` draws no element. The rows of the page shown, `columns` years each: each is given to draw its row of years.
+    - `children: (row: readonly YearPickerYear[]) => ReactNode`: Required. Draws one row, once for each of the page shown: its years.
+- `<YearPicker.Cell>` draws a `<td>`.
+    - `year: string`: Required. The year it holds, as the `Rows` around it gave it: `year.year`. A `Year` inside takes it too.
+- `<YearPicker.Year>` draws a `<button>`.
+    - `year?: string`: The year it is the button of, as its first day. Left out, the `YearPicker.Cell`'s it is inside.
+- `<YearPicker.Input>` draws a `<input>`. The hidden input it is submitted by, when it has a name: one more is drawn after it for the last year of a range.
+
+Attributes and CSS variables, by part:
+
+- root: A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the year that is the stop for Tab), its description and messages describe it, and the field checks it.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- heading: Names the years of the page shown (`2020 – 2031`). Read out when they change.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- previous: Shows the page before.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- next: Shows the page after.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- grid: The table of the page's years: a grid the arrows move in, from one page into the next.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- cell: A year's cell.
+    - `data-selected`: Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the year today is in.
+    - `data-disabled`: Present on a year out of reach: before `min`, after `max`, or every year while it is disabled.
+    - `data-unavailable`: Present on a year that cannot be chosen (`isYearUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first year of a range.
+    - `data-range-end`: Present on the last year of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- year: The button for a year.
+    - `data-selected`: Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the year today is in.
+    - `data-disabled`: Present on a year out of reach: before `min`, after `max`, or every year while it is disabled.
+    - `data-unavailable`: Present on a year that cannot be chosen (`isYearUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first year of a range.
+    - `data-range-end`: Present on the last year of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+
+This part writes no state attribute or CSS variable of its own: `input`.

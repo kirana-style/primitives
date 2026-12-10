@@ -31,6 +31,7 @@ export { ColorPicker } from "./color-picker.ts"
 export { Tour } from "./tour.ts"
 export { TriggerMenu } from "./trigger-menu.ts"
 export { DatePicker } from "./date-picker.ts"
+export { YearPicker } from "./year-picker.ts"
 export { Calendar } from "./calendar.ts"
 export { MonthPicker } from "./month-picker.ts"
 export { QrCode } from "./qr-code.ts"
@@ -104,6 +105,12 @@ export type {
   StateDefinition,
   StateOf,
 } from "@kirana-ui/core"
+export type {
+  YearPickerMode,
+  YearPickerValue,
+  YearPickerValueOf,
+  YearPickerYear,
+} from "@kirana-ui/core/year-picker"
 export type {
   CalendarDay,
   CalendarMode,

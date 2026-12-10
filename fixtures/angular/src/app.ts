@@ -151,6 +151,16 @@ import {
   KpTourPrevious,
   KpTourSpotlight,
   KpTourTitle,
+  KpTriggerMenu,
+  KpTriggerMenuEmpty,
+  KpTriggerMenuGroup,
+  KpTriggerMenuGroupLabel,
+  KpTriggerMenuInput,
+  KpTriggerMenuItem,
+  KpTriggerMenuPopup,
+  KpTriggerMenuPortal,
+  KpTriggerMenuPositioner,
+  KpTriggerMenuTextarea,
   KpSteps,
   KpStepsCompleted,
   KpStepsContent,
@@ -334,6 +344,7 @@ import type {
   ResizableActions,
   ResizableLayout,
   TourStep,
+  TriggerMenuChangeDetails,
 } from "@kirana-ui/angular"
 
 import {
@@ -551,6 +562,16 @@ const TOUR: PageStep[] = [
     KpTourPrevious,
     KpTourSpotlight,
     KpTourTitle,
+    KpTriggerMenu,
+    KpTriggerMenuEmpty,
+    KpTriggerMenuGroup,
+    KpTriggerMenuGroupLabel,
+    KpTriggerMenuInput,
+    KpTriggerMenuItem,
+    KpTriggerMenuPopup,
+    KpTriggerMenuPortal,
+    KpTriggerMenuPositioner,
+    KpTriggerMenuTextarea,
     KpSteps,
     KpStepsCompleted,
     KpStepsContent,
@@ -4188,6 +4209,140 @@ const TOUR: PageStep[] = [
           </ng-container>
         </ng-container>
       </section>
+      <section data-fixture="mentions">
+        <ng-container
+          kpTriggerMenu
+          [kpId]="'mt1'"
+          [triggers]="mentions"
+          (openChanged)="mentionOpen.set(openSaid($event))"
+          (itemSelected)="mentioned.set($event.details.trigger + $event.value)"
+        >
+          <textarea
+            kpTriggerMenuTextarea
+            aria-label="Message"
+            class="mention-field"
+            data-testid="mt1"
+            [value]="message()"
+            (input)="message.set($any($event.target).value)"
+          ></textarea>
+          <ng-container *kpTriggerMenuPortal>
+            <div kpTriggerMenuPositioner [sideOffset]="4" data-testid="mt1-positioner">
+              <div
+                kpTriggerMenuPopup
+                aria-label="Suggestions"
+                class="popup"
+                data-testid="mt1-popup"
+              >
+                <div *kpTriggerMenuEmpty data-testid="mt1-empty">No one found</div>
+                <div
+                  kpTriggerMenuGroup
+                  [kpId]="'mt1-people'"
+                  [trigger]="'@'"
+                  data-testid="mt1-people"
+                >
+                  <div kpTriggerMenuGroupLabel data-testid="mt1-people-label">People</div>
+                  <div
+                    kpTriggerMenuItem
+                    [value]="'hollis'"
+                    [kpId]="'mt1-hollis'"
+                    class="item"
+                    data-testid="mt1-hollis"
+                  >
+                    Hollis Grant
+                  </div>
+                  <div
+                    kpTriggerMenuItem
+                    [value]="'ines'"
+                    [kpId]="'mt1-ines'"
+                    class="item"
+                    data-testid="mt1-ines"
+                  >
+                    Inès Moreau
+                  </div>
+                  <div
+                    kpTriggerMenuItem
+                    [value]="'kofi'"
+                    [kpId]="'mt1-kofi'"
+                    class="item"
+                    data-testid="mt1-kofi"
+                  >
+                    Kofi Mensah
+                  </div>
+                  <div
+                    kpTriggerMenuItem
+                    [value]="'tomasz'"
+                    [disabled]="true"
+                    [kpId]="'mt1-tomasz'"
+                    class="item"
+                    data-testid="mt1-tomasz"
+                  >
+                    Tomasz Wójcik
+                  </div>
+                </div>
+                <div
+                  kpTriggerMenuGroup
+                  [kpId]="'mt1-commands'"
+                  [trigger]="'/'"
+                  data-testid="mt1-commands"
+                >
+                  <div kpTriggerMenuGroupLabel data-testid="mt1-commands-label">Commands</div>
+                  <div
+                    kpTriggerMenuItem
+                    [value]="'status'"
+                    [kpId]="'mt1-status'"
+                    class="item"
+                    data-testid="mt1-status"
+                  >
+                    status
+                  </div>
+                  <div
+                    kpTriggerMenuItem
+                    [value]="'clear'"
+                    [kpId]="'mt1-clear'"
+                    class="item"
+                    data-testid="mt1-clear"
+                  >
+                    clear
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+        <div class="item">
+          <output form="" data-testid="mt1-output">{{ mentioned() }}</output>
+          <output form="" data-testid="mt1-open">{{ mentionOpen() }}</output>
+          <output form="" data-testid="mt1-text">{{ message() }}</output>
+        </div>
+        <ng-container kpTriggerMenu [kpId]="'mt2'" (itemSelected)="assigned.set($event.value)">
+          <input kpTriggerMenuInput aria-label="Assignee" class="mention-field" data-testid="mt2" />
+          <ng-container *kpTriggerMenuPortal>
+            <div kpTriggerMenuPositioner [sideOffset]="4" data-testid="mt2-positioner">
+              <div kpTriggerMenuPopup aria-label="People" class="popup" data-testid="mt2-popup">
+                <div
+                  kpTriggerMenuItem
+                  [value]="'hollis'"
+                  [kpId]="'mt2-hollis'"
+                  class="item"
+                  data-testid="mt2-hollis"
+                >
+                  Hollis Grant
+                </div>
+                <div
+                  kpTriggerMenuItem
+                  [value]="'kofi'"
+                  [kpId]="'mt2-kofi'"
+                  class="item"
+                  data-testid="mt2-kofi"
+                >
+                  Kofi Mensah
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+        <output form="" data-testid="mt2-output">{{ assigned() }}</output>
+      </section>
     </main>
   `,
 })
@@ -4251,6 +4406,20 @@ export class App {
   protected readonly written = signal("hex")
   protected readonly touring = signal<boolean | undefined>(false)
   protected readonly toured = signal("0")
+  // The triggers of the trigger menu over a text area: people after `@`, commands after `/`.
+  protected readonly mentions = ["@", "/"]
+  // What the trigger menus' callers hold: the text area's text, and what each told.
+  protected readonly message = signal("")
+  protected readonly mentioned = signal("none")
+  protected readonly mentionOpen = signal("closed")
+  protected readonly assigned = signal("none")
+  protected readonly openSaid = ({
+    open,
+    details,
+  }: {
+    open: boolean
+    details: TriggerMenuChangeDetails
+  }) => `${open ? "open" : "closed"} ${details.reason}`
   protected readonly tour = TOUR
   // The tour tells the step it shows as a step; what this page draws of it is its own.
   protected readonly titleOf = ({ step }: Shown) => (step as PageStep | undefined)?.title

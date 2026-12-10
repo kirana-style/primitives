@@ -335,6 +335,8 @@ const PROPS: Record<string, PropIdiom> = {
     extra: {
       "Autosize.Textarea.modelValue": MODEL,
       "Input.Root.modelValue": MODEL,
+      "TriggerMenu.Input.modelValue": MODEL,
+      "TriggerMenu.Textarea.modelValue": MODEL,
       "Avatar.Image.src": SRC,
     },
   },
@@ -343,6 +345,8 @@ const PROPS: Record<string, PropIdiom> = {
       "Autosize.Textarea.value": BOUND,
       "Input.Root.value": BOUND,
       "Input.Root.as": TAG,
+      "TriggerMenu.Input.value": BOUND,
+      "TriggerMenu.Textarea.value": BOUND,
       "Field.Control.as": TAG,
       "Avatar.Image.src": SRC,
     },
@@ -365,6 +369,14 @@ const PROPS: Record<string, PropIdiom> = {
         "a text input's own `select` event bubbles to the root: the output is `itemSelected`",
       ],
       "Command.Item.onItemSelected": [
+        "onSelect",
+        "the root's output is `itemSelected`, and an item's says the same of itself",
+      ],
+      "TriggerMenu.Root.onItemSelected": [
+        "onSelect",
+        "a text field's own `select` event bubbles: the output is `itemSelected`, as a command's",
+      ],
+      "TriggerMenu.Item.onItemSelected": [
         "onSelect",
         "the root's output is `itemSelected`, and an item's says the same of itself",
       ],

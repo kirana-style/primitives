@@ -3146,6 +3146,132 @@
             </div>
           </kui-tour>
         </section>
+        <section data-fixture="mentions">
+          <kui-trigger-menu kui-id="mt1" triggers="@ /">
+            <textarea
+              kui-part="textarea"
+              aria-label="Message"
+              class="mention-field"
+              data-testid="mt1"
+            ></textarea>
+            <div kui-part="portal">
+              <div kui-part="positioner" kui-side-offset="4" data-testid="mt1-positioner">
+                <div
+                  kui-part="popup"
+                  aria-label="Suggestions"
+                  class="popup"
+                  data-testid="mt1-popup"
+                >
+                  <div kui-part="empty" data-testid="mt1-empty">No one found</div>
+                  <div
+                    kui-part="group"
+                    kui-id="mt1-people"
+                    kui-trigger="@"
+                    data-testid="mt1-people"
+                  >
+                    <div kui-part="group-label" data-testid="mt1-people-label">People</div>
+                    <div
+                      kui-part="item"
+                      kui-value="hollis"
+                      kui-id="mt1-hollis"
+                      class="item"
+                      data-testid="mt1-hollis"
+                    >
+                      Hollis Grant
+                    </div>
+                    <div
+                      kui-part="item"
+                      kui-value="ines"
+                      kui-id="mt1-ines"
+                      class="item"
+                      data-testid="mt1-ines"
+                    >
+                      Inès Moreau
+                    </div>
+                    <div
+                      kui-part="item"
+                      kui-value="kofi"
+                      kui-id="mt1-kofi"
+                      class="item"
+                      data-testid="mt1-kofi"
+                    >
+                      Kofi Mensah
+                    </div>
+                    <div
+                      kui-part="item"
+                      kui-value="tomasz"
+                      kui-disabled
+                      kui-id="mt1-tomasz"
+                      class="item"
+                      data-testid="mt1-tomasz"
+                    >
+                      Tomasz Wójcik
+                    </div>
+                  </div>
+                  <div
+                    kui-part="group"
+                    kui-id="mt1-commands"
+                    kui-trigger="/"
+                    data-testid="mt1-commands"
+                  >
+                    <div kui-part="group-label" data-testid="mt1-commands-label">Commands</div>
+                    <div
+                      kui-part="item"
+                      kui-value="status"
+                      kui-id="mt1-status"
+                      class="item"
+                      data-testid="mt1-status"
+                    >
+                      status
+                    </div>
+                    <div
+                      kui-part="item"
+                      kui-value="clear"
+                      kui-id="mt1-clear"
+                      class="item"
+                      data-testid="mt1-clear"
+                    >
+                      clear
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </kui-trigger-menu>
+          <div class="item">
+            <output form="" data-testid="mt1-output">none</output>
+            <output form="" data-testid="mt1-open">closed</output>
+            <output form="" data-testid="mt1-text"></output>
+          </div>
+          <kui-trigger-menu kui-id="mt2">
+            <input kui-part="input" aria-label="Assignee" class="mention-field" data-testid="mt2" />
+            <div kui-part="portal">
+              <div kui-part="positioner" kui-side-offset="4" data-testid="mt2-positioner">
+                <div kui-part="popup" aria-label="People" class="popup" data-testid="mt2-popup">
+                  <div
+                    kui-part="item"
+                    kui-value="hollis"
+                    kui-id="mt2-hollis"
+                    class="item"
+                    data-testid="mt2-hollis"
+                  >
+                    Hollis Grant
+                  </div>
+                  <div
+                    kui-part="item"
+                    kui-value="kofi"
+                    kui-id="mt2-kofi"
+                    class="item"
+                    data-testid="mt2-kofi"
+                  >
+                    Kofi Mensah
+                  </div>
+                </div>
+              </div>
+            </div>
+          </kui-trigger-menu>
+          <output form="" data-testid="mt2-output">none</output>
+        </section>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

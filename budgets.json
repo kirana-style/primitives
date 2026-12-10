@@ -71,6 +71,8 @@
   "react/color-picker": 10700,
   "core/tour": 16400,
   "react/tour": 19250,
+  "core/trigger-menu": 18550,
+  "react/trigger-menu": 21750,
   "core/date-picker": 28800,
   "react/date-picker": 32900,
   "core/calendar": 11150,

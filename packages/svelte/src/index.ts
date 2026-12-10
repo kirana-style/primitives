@@ -30,6 +30,7 @@ export * as TimeField from "./time-field/index.ts"
 export * as Tree from "./tree/index.ts"
 export * as ColorPicker from "./color-picker/index.ts"
 export * as Tour from "./tour/index.ts"
+export * as TriggerMenu from "./trigger-menu/index.ts"
 export * as DatePicker from "./date-picker/index.ts"
 export * as Calendar from "./calendar/index.ts"
 export * as QrCode from "./qr-code/index.ts"
@@ -159,6 +160,7 @@ export type {
   Hsva,
 } from "@kirana-ui/core/color-picker"
 export type { TourStep, TourTarget } from "@kirana-ui/core/tour"
+export type { TriggerMenuChangeDetails, TriggerMenuChoice } from "@kirana-ui/core/trigger-menu"
 export type { ResizableActions, ResizableLayout, ResizableSize } from "@kirana-ui/core/resizable"
 export type { SelectShown } from "@kirana-ui/core/select"
 export type {

@@ -82,6 +82,11 @@ export type { Places } from "./services/places.ts"
 export { createTypeahead, printable, textOf } from "./services/typeahead.ts"
 export type { Typeahead } from "./services/typeahead.ts"
 
+// A text field's caret: where it is drawn, for a popup placed at what was typed, and text
+// written at it the way typing writes it, so a framework that holds the value hears it.
+export { caretRect, replaceText } from "./services/caret.ts"
+export type { TextField } from "./services/caret.ts"
+
 // Arrow keys over a set of elements that is one stop for Tab: tabs, radios, a toolbar.
 export { createRoving, createTabStop, stepTo } from "./services/roving.ts"
 export type { Orientation, Roving, Step, TabStop } from "./services/roving.ts"

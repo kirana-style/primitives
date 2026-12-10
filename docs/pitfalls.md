@@ -376,6 +376,53 @@ note. Three places hold them:
   changes"; scenarios `calendar` and `calendars` hold the pressed element itself across the
   press, on calendars whose caller holds the value).
 
+## Text at the caret
+
+- **A text field says where its text is to no script.** A popup placed at what was typed (a
+  trigger menu's) is placed against the caret's place, measured on a copy of the field's text
+  laid out as the field lays it out (`caretRect`, `services/caret.ts`): fixed, hidden, taken
+  out of the page in the same call, so nothing in the page moves or scrolls for it. Held by
+  `tests/core/caret.test.ts` ("leaves nothing behind it, and moves nothing in the page").
+- **The character at the caret is measured, not an empty mark.** A mark with nothing in it (a
+  zero-width space) is a place a line may break: where the word after it wrapped to the next
+  line, the mark stayed at the end of the line before, and a list opened for "@everyone" stood
+  beside the wrong word. The mark holds the character at the offset (`caret.test.ts`, "goes
+  down with the word it stands before when that word wraps").
+- **An input's `clientWidth` leaves its padding out.** In Chromium and Firefox an `<input>`'s
+  `clientWidth` is its content box where a text area's is its content and padding: a copy made
+  `clientWidth` less the padding wide was a padding too narrow, and text that runs right to
+  left, which lines up at the far end, was measured that much off. An input's room is read
+  from its outer width (`caret.test.ts`, "stands before its character in text that runs right
+  to left").
+- **Text written for a person goes through the browser's own editing.** `execCommand
+  ("insertText")` is the one write a framework that holds the field's value hears (an `input`,
+  though no `beforeinput`) and that undo takes back; a `value` set is heard by neither. Where a
+  browser refuses it, `setRangeText` and an `input` told by hand (`replaceText`; `caret.test.ts`,
+  "is written as editing writes it"; `trigger-menu.test.ts`, "writes the chosen item in place of
+  the trigger and what followed it"; scenario `mentions`, where each framework's held text
+  hears it).
+- **What was typed is the caller's to hear first.** The menu read the field as its own `input`
+  listener heard the key, and opened: React drew the change at once, with the controlled text
+  it still held, and took back the "@" just typed, before its own `onChange` (heard on the way
+  up, at its root) could keep it; Solid did the same. The field's text is read once the event
+  has been everywhere, at the window, or a moment later if something stopped it
+  (`trigger-menu.test.ts`, "is followed after a caller who holds the text has heard what was
+  typed"; scenario `mentions` on React, in StrictMode too, and Solid, whose text areas their
+  caller holds).
+- **A trigger menu opens for what was typed, never for where the caret is.** Reading back from
+  the caret to a trigger would open a mention written long before whenever a letter was typed
+  after it. Only a trigger the change itself put in opens the list, with a word or nothing
+  between it and the caret; what follows is followed edit by edit, and a space that no item
+  answers ends it (`trigger-menu.test.ts`, "opens for a trigger typed, not for typing in what
+  followed one before", "opens for a trigger pasted with a word after it, not for one with a
+  sentence").
+- **A highlight named to a reader stops it reading back what is typed.** A screen reader that
+  follows `aria-activedescendant` stops echoing the letters typed in the field once it is set,
+  and the first item is highlighted as soon as a trigger is typed. The field names the
+  highlighted item only once an arrow key has moved it, and the next letter takes the name off
+  (`trigger-menu.test.ts`, "keeps focus in the field, and names the highlighted item once an
+  arrow key has moved it"; scenario `mentions`).
+
 ## Toolbars, toggle groups and scroll areas
 
 - **One stop for Tab, and a server cannot know which element is first.** Until focus has

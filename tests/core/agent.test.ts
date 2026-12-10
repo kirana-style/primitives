@@ -19,6 +19,8 @@ import { createTimeField } from "../../packages/core/src/time-field.ts"
 import type { TimeField } from "../../packages/core/src/time-field.ts"
 import { createTree } from "../../packages/core/src/tree.ts"
 import type { TreeProps } from "../../packages/core/src/tree.ts"
+import { createTriggerMenu } from "../../packages/core/src/trigger-menu.ts"
+import type { TriggerMenuProps } from "../../packages/core/src/trigger-menu.ts"
 import { mount } from "./page.ts"
 
 const PAGE = `
@@ -1505,6 +1507,134 @@ describe("the agent bridge, on more kinds", () => {
     expect(read["Accounts"]!.items).toBeUndefined()
     expect(JSON.stringify(read)).not.toContain("Acme")
     expect(JSON.stringify(read)).not.toContain("90")
+  })
+})
+
+describe("the agent bridge, on a trigger menu", () => {
+  /** A text area whose `@` lists people and `/` commands, its list drawn while it is mounted. */
+  function mentions(given: Partial<TriggerMenuProps> = {}, around = "") {
+    const root = mount(
+      `<div ${around}><textarea class="field" aria-label="Message"></textarea></div>`
+    )
+    const chosen = recorder<string>()
+    const made = createTriggerMenu(
+      signal<TriggerMenuProps>({
+        id: "tm",
+        triggers: ["@", "/"],
+        onSelect: chosen.listen,
+        ...given,
+      })
+    )
+    const field = root.querySelector<HTMLTextAreaElement>(".field")!
+    const stops = [bind(field, made.textarea), made.mount()]
+    let popup: HTMLElement | undefined
+    let undo: (() => void)[] = []
+    stops.push(
+      effect(() => {
+        if (made.mounted.get() && !popup) {
+          popup = document.createElement("div")
+          for (const [value, label, trigger] of [
+            ["kofi", "Kofi Mensah", "@"],
+            ["ines", "Inès Moreau", "@"],
+            ["status", "status", "/"],
+          ] as const) {
+            const element = document.createElement("div")
+            element.textContent = label
+            popup.append(element)
+            undo.push(
+              bind(
+                element,
+                made.item(value, () => ({ id: `tm-${value}`, trigger }))
+              )
+            )
+          }
+          document.body.append(popup)
+          undo.push(bind(popup, made.popup))
+        } else if (!made.mounted.get() && popup) {
+          for (const each of undo.reverse()) each()
+          undo = []
+          popup.remove()
+          popup = undefined
+        }
+      })
+    )
+    onTestFinished(() => {
+      for (const each of undo.reverse()) each()
+      for (const stop of stops.reverse()) stop()
+      popup?.remove()
+    })
+    return { root, field, made, chosen }
+  }
+
+  it("reads what opens its list, and inserts a suggestion as a person does, by the trigger", async () => {
+    const { root, field, made, chosen } = mentions()
+    const agent = createAgent({ root })
+    const read = () => agent.snapshot().find((each) => each.label === "Message")!
+    expect(read()).toMatchObject({
+      component: "trigger-menu",
+      value: "",
+      triggers: ["@", "/"],
+      open: false,
+      actions: ["setValue", "clear", "insert"],
+    })
+    await agent.act({ steps: [{ ref: "Message", action: "setValue", args: ["Thanks"] }] })
+    const done = await agent.act({
+      steps: [{ ref: "Message", action: "insert", args: ["Kofi Mensah"] }],
+    })
+    expect(done.ok).toBe(true)
+    expect(field.value).toBe("Thanks @Kofi Mensah ")
+    expect(chosen.calls.at(-1)).toMatchObject({ value: "kofi" })
+    expect(chosen.calls.at(-1)!.source).toBe("agent")
+    expect(made.open.peek()).toBe(false)
+    // By another trigger, given.
+    const again = await agent.act({
+      steps: [{ ref: "Message", action: "insert", args: ["status", "/"] }],
+    })
+    expect(again.ok).toBe(true)
+    expect(field.value).toBe("Thanks @Kofi Mensah /status ")
+    expect(agent.history().at(-1)!.text).toBe('The agent inserted "status" in Message')
+  })
+
+  it("reads its list while it is open, chooses from it, and takes back what found nothing", async () => {
+    const { root, field } = mentions()
+    const agent = createAgent({ root })
+    // Typed by a person: the list opens for the trigger, which the agent then reads.
+    field.focus()
+    document.execCommand("insertText", false, "Hi @in")
+    await new Promise((resolve) => setTimeout(resolve))
+    const open = agent.snapshot().find((each) => each.label === "Message")!
+    expect(open).toMatchObject({
+      open: true,
+      items: [{ value: "Inès Moreau", label: "Inès Moreau" }],
+      actions: ["setValue", "clear", "insert", "choose"],
+    })
+    const done = await agent.act({
+      steps: [{ ref: "Message", action: "choose", args: ["Inès Moreau"] }],
+    })
+    expect(done.ok).toBe(true)
+    expect(field.value).toBe("Hi @Inès Moreau ")
+    // A suggestion that is not there: the step fails, and the trigger it typed is taken back.
+    const failed = await agent.act({
+      steps: [{ ref: "Message", action: "insert", args: ["Nobody"] }],
+    })
+    expect(failed.ok).toBe(false)
+    expect(failed.error).toContain("Nobody")
+    expect(field.value).toBe("Hi @Inès Moreau ")
+    const refused = await agent.act({
+      steps: [{ ref: "Message", action: "insert", args: ["Kofi Mensah", "#"] }],
+    })
+    expect(refused.ok).toBe(false)
+    expect(refused.error).toContain("@ /")
+  })
+
+  it("hides what a secret mark holds of it", async () => {
+    const { root, field } = mentions({}, "data-agent-secret")
+    field.value = "salary @kofi"
+    const read = createAgent({ root })
+      .snapshot()
+      .find((each) => each.component === "trigger-menu")!
+    expect(read.value).toBe("[redacted]")
+    expect(read.items).toBeUndefined()
   })
 })
 

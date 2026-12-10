@@ -77,7 +77,13 @@ from one core. The package for a framework is all a project installs.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
    props of the parts `llms.txt` lists them for, and of no others.
-6. Three roots are also moved from outside their parts: a carousel (`goTo`, `goToNext`,
+6. A trigger menu (the `@` and `/` list of a text field) holds no text: the field is
+   `TriggerMenu.Input` on an `<input>` or `TriggerMenu.Textarea` on a `<textarea>`, and its
+   text is the framework's own (`value`, `v-model`, `bind:value`), which hears the chosen
+   item's text as it hears a key, since the core writes it through the field's own editing
+   (and undo takes it back). Give an item or a `Group` the `trigger` it answers, or every
+   trigger lists it. It opens only for a trigger typed: set no text to open it.
+7. Three roots are also moved from outside their parts: a carousel (`goTo`, `goToNext`,
    `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …) and a resizable group
    (`collapse`, `expand`, `resize` by a panel's id). Each takes `actionsRef`, an object whose
    `current` it fills with its actions while it is in the page and sets back to `null` when
@@ -204,7 +210,11 @@ are told apart by their place (`"Price, 1 of 2"`). A list of several values (a l
 select with `multiple`, a tree) says `values` and takes a list in `setValue`; a closed
 select's are known once its list has been read. A tree is one component: its shown nodes
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
-`open` and `close` take a node's name. `allow(action)` is the policy,
+`open` and `close` take a node's name. A text field with a trigger menu is a
+`trigger-menu`: it says its `triggers`, and its `items` while its list is open; `insert`
+types a trigger at the end of the text and presses the suggestion named, as a person does
+(`["Kofi Mensah"]`, or `["status", "/"]` for another trigger), and `setValue` only sets the
+text. `allow(action)` is the policy,
 asked for every step, a step that takes a change back too: `undo()`, `undoSource()`, `seek()`
 and a staged `revert()` send the step that restores the old value (`setChecked` with it after
 a `toggle`), with `action.undoes`, the change it reverses as `history()` lists it. A policy that

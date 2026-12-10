@@ -7,7 +7,8 @@ React, Vue, Svelte, Solid and Angular.
 
 - `@kirana-ui/core`: the signals, `bindable`, `details`, `flag`, `mergeProps`, `bind`.
 - `@kirana-ui/core/authoring`: the services (presence, popups, placement, lists, roving
-  focus, typeahead, forms, geometry, direction) and what a vocabulary is defined with.
+  focus, typeahead, forms, geometry, direction, a text field's caret) and what a vocabulary is
+  defined with.
 - `@kirana-ui/react/runtime` (and `vue`, `svelte`, `solid`; Angular's are in its one entry):
   what a part's component is made with.
 

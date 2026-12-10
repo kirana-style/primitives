@@ -76,6 +76,7 @@ const WEB = [
   "editing",
   "tagging",
   "exploring",
+  "mentions",
 ]
 
 /**
@@ -384,13 +385,13 @@ function serialize(): string {
       .filter(Boolean)
       .sort()
     // A form control's live state is its properties: whether a framework also wrote the
-    // attribute is its own business.
-    if (node instanceof HTMLInputElement) {
+    // attribute is its own business (Vue writes a text area's `value` as one too).
+    if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) {
       for (const name of ["checked", "value"]) {
         const index = attributes.findIndex((each) => each === name || each.startsWith(`${name}=`))
         if (index >= 0) attributes.splice(index, 1)
       }
-      if (node.checked) attributes.push("checked")
+      if (node instanceof HTMLInputElement && node.checked) attributes.push("checked")
       if (node.value !== "" && node.value !== "on") attributes.push(`value="${node.value}"`)
       attributes.sort()
     }
@@ -398,6 +399,9 @@ function serialize(): string {
     lines.push(
       `${"  ".repeat(depth)}<${node.tagName.toLowerCase()}${testid ? `#${testid}` : ""}${attributes.map((each) => ` ${each}`).join("")}>`
     )
+    // A text area's content is its default text, which React rewrites as its value changes and
+    // the others leave: what it holds is its `value`, above.
+    if (node instanceof HTMLTextAreaElement) return
     for (const child of node.childNodes) walk(child, depth + 1)
   }
   walk(document.querySelector("main")!, 0)
@@ -5790,6 +5794,152 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
     await snapshot("a tour closed")
   },
+  async mentions({ page, snapshot, id, present, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const type = async (text: string) => {
+      await page.keyboard.type(text)
+      await settled(page)
+    }
+    const text = async (testid: string) => (await id(testid).textContent())?.trim()
+    const value = (testid: string) => id(testid).inputValue()
+    const hidden = async (testid: string) => (await attribute(testid, "hidden")) !== null
+    const scrolled = () => page.evaluate(() => window.scrollY)
+    await id("mt1").evaluate((element) => element.scrollIntoView({ block: "center" }))
+
+    // At rest: a text area stays a text box, an input is a combobox; both say what opens them.
+    expect((await attribute("mt1", "role")) === null, "a text area keeps its own role")
+    expect((await attribute("mt1", "aria-expanded")) === null, "and says nothing of expanding")
+    expect((await attribute("mt1", "aria-haspopup")) === "listbox", "it says it has a list")
+    expect((await attribute("mt1", "data-triggers")) === "@ /", "and what opens it")
+    expect((await attribute("mt2", "role")) === "combobox", "an input is a combobox")
+    expect((await attribute("mt2", "aria-expanded")) === "false", "which says it is closed")
+    expect(!(await present("mt1-popup")), "and no list is in the page")
+
+    // A trigger typed opens its list at the trigger, focus staying in the field.
+    await id("mt1").click()
+    await settled(page)
+    const before = await scrolled()
+    await type("Hi @")
+    expect(await present("mt1-popup"), "a trigger typed opens the list")
+    expect((await focused()) === "mt1", "focus stays in the field")
+    expect((await attribute("mt1", "data-popup-open")) === "", "which says it is open")
+    expect((await attribute("mt1", "data-trigger")) === "@", "and by which trigger")
+    expect((await attribute("mt1", "aria-controls")) === "mt1-popup", "and names the list")
+    expect((await attribute("mt1-popup", "role")) === "listbox", "a listbox")
+    expect(!(await hidden("mt1-people")), "with the trigger's own items")
+    expect(await hidden("mt1-commands"), "and not another trigger's")
+    expect((await attribute("mt1-hollis", "data-highlighted")) === "", "the first is highlighted")
+    expect(
+      (await attribute("mt1", "aria-activedescendant")) === null,
+      "but not named while letters are typed"
+    )
+    expect((await text("mt1-open")) === "open input-change", "the caller hears it open")
+    // Placed under the trigger: its left edge where the caret stood before "@".
+    const [left, top, trigger, line] = await page.evaluate(() => {
+      const field = document.querySelector<HTMLTextAreaElement>('[data-testid="mt1"]')!
+      const probe = document.createElement("span")
+      probe.style.cssText = "font: 14px/20px monospace; white-space: pre; position: absolute"
+      probe.textContent = "Hi "
+      document.body.append(probe)
+      const width = probe.getBoundingClientRect().width
+      probe.remove()
+      const box = field.getBoundingClientRect()
+      const placed = document
+        .querySelector('[data-testid="mt1-positioner"]')!
+        .getBoundingClientRect()
+      // Inside the field's border and padding, of one pixel and four.
+      return [placed.left, placed.top, box.left + 5 + width, box.top + 5 + 20]
+    })
+    expect(Math.abs(left - trigger) < 1.5, `placed at the trigger: ${left} against ${trigger}`)
+    expect(top >= line - 1, `under its line: ${top} against ${line}`)
+    expect((await scrolled()) === before, "and the page did not move")
+    await snapshot("a trigger typed")
+
+    await type("ine")
+    expect(!(await hidden("mt1-ines")), "what is typed after it filters the list")
+    expect(await hidden("mt1-hollis"), "without regard to accents")
+    await snapshot("its list filtered")
+    await key("Backspace")
+    await key("Backspace")
+    await key("Backspace")
+    await key("ArrowDown")
+    expect(
+      (await attribute("mt1", "aria-activedescendant")) === "mt1-ines",
+      "an arrow moves the highlight, and the field names it"
+    )
+    await key("ArrowDown")
+    await key("ArrowDown")
+    expect(
+      (await attribute("mt1", "aria-activedescendant")) === "mt1-hollis",
+      "past a disabled item, and round from the last to the first"
+    )
+    await key("ArrowUp")
+    expect((await attribute("mt1-kofi", "data-highlighted")) === "", "and back")
+    expect((await scrolled()) === before, "the page still did not move")
+    await snapshot("its highlight moved")
+    await key("Enter")
+    expect((await value("mt1")) === "Hi @Kofi Mensah ", "Enter writes the item for what was typed")
+    expect(
+      (await text("mt1-text")) === "Hi @Kofi Mensah",
+      "and the caller who holds the text hears it"
+    )
+    expect((await text("mt1-output")) === "@kofi", "the caller hears what was chosen")
+    expect(!(await present("mt1-popup")), "the list closes")
+    expect((await focused()) === "mt1", "focus stays in the field")
+    expect((await text("mt1-open")) === "closed item-press", "and the caller hears why")
+    await snapshot("an item chosen")
+
+    // Another trigger, its own items; Escape leaves the text, and typing on does not reopen.
+    await type("/")
+    expect(!(await hidden("mt1-status")), "another trigger lists its own items")
+    expect(await hidden("mt1-people"), "and not the first's")
+    await key("Escape")
+    expect(!(await present("mt1-popup")), "Escape closes it")
+    expect((await value("mt1")) === "Hi @Kofi Mensah /", "and leaves what was typed")
+    expect((await text("mt1-open")) === "closed escape-key", "the caller hears why")
+    await type("st")
+    expect(!(await present("mt1-popup")), "typing on does not open it again")
+
+    // Nothing found stays open until a space; the caret leaving closes it.
+    await type(" @zz")
+    expect(await present("mt1-empty"), "nothing found is said")
+    expect((await attribute("mt1-popup", "data-empty")) === "", "and the list says it is empty")
+    await snapshot("nothing found")
+    await type(" ")
+    expect(!(await present("mt1-popup")), "a space that no item answers closes it")
+    expect((await text("mt1-open")) === "closed input-change", "the caller hears why")
+    await type("@ho")
+    await key("ArrowLeft")
+    await key("ArrowLeft")
+    await key("ArrowLeft")
+    expect(!(await present("mt1-popup")), "the caret leaving what was typed closes it")
+    expect((await text("mt1-open")) === "closed caret-move", "the caller hears why")
+    await key("End")
+    await type(" @")
+    await id("mt1-ines").click()
+    await settled(page)
+    expect((await value("mt1")).endsWith(" @Inès Moreau "), "a press chooses an item")
+    expect((await focused()) === "mt1", "and focus stays in the field")
+    await snapshot("an item pressed")
+
+    // An input, which a framework does not hold here.
+    await id("mt2").click()
+    await type("to @k")
+    expect((await attribute("mt2", "aria-expanded")) === "true", "an input says it is open")
+    expect(
+      (await attribute("mt2-kofi", "data-highlighted")) === "",
+      "with the first match highlighted"
+    )
+    await snapshot("an input's list open")
+    await key("Enter")
+    expect((await value("mt2")) === "to @Kofi Mensah ", "and Enter writes it there too")
+    expect((await text("mt2-output")) === "kofi", "told to its caller")
+    expect((await attribute("mt2", "aria-expanded")) === "false", "and it says it is closed")
+    await snapshot("an input's item chosen")
+  },
 }
 
 /** The second page's scenarios: generated ids, and a popover open when the page is first drawn. */
@@ -5926,7 +6076,7 @@ const second: Record<string, (run: Run) => Promise<void>> = {
 const DECLARED = new Set<string>(["data-testid", "data-fixture", "data-kirana-portal"])
 const VARIABLES = new Set<string>()
 // States whose value is the caller's own: a row's place, the kind a toast was added as.
-const FREE = ["data-index", "data-type"]
+const FREE = ["data-index", "data-type", "data-trigger", "data-triggers"]
 const VALUES: Record<string, string[]> = {}
 for (const component of Object.values(vocabulary)) {
   for (const part of Object.values<PartDefinition>(component)) {

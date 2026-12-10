@@ -3302,6 +3302,107 @@ export const Tour = {
   },
 } as const
 
+export const TriggerMenu = {
+  /** Holds the trigger menu: its triggers, whether it is open, and what was typed after the trigger. It draws no element. */
+  Root: {
+  },
+  /** The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines. */
+  Input: {
+    /** Present while the menu is open. */
+    popupOpen: "[data-popup-open]",
+    /** While the menu is open: the trigger that was typed (`@`, `/`). */
+    trigger: "[data-trigger]",
+    /** The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type. */
+    triggers: "[data-triggers]",
+  },
+  /** The field on a `<textarea>`: the same as `input`, but a text box, the one role a text area may take, that names the list while it is open. */
+  Textarea: {
+    /** Present while the menu is open. */
+    popupOpen: "[data-popup-open]",
+    /** While the menu is open: the trigger that was typed (`@`, `/`). */
+    trigger: "[data-trigger]",
+    /** The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type. */
+    triggers: "[data-triggers]",
+  },
+  /** Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element. */
+  Portal: {
+  },
+  /** Places the list under the trigger that was typed, where the caret stood before it: it stays there as the query grows, and goes above the line where there is no room below. It carries the geometry. */
+  Positioner: {
+    /** Present when it is open. */
+    open: "[data-open]",
+    /** Present when it is closed. */
+    closed: "[data-closed]",
+    /** The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. */
+    side: {
+      top: "[data-side=\"top\"]",
+      right: "[data-side=\"right\"]",
+      bottom: "[data-side=\"bottom\"]",
+      left: "[data-side=\"left\"]",
+      "inline-start": "[data-side=\"inline-start\"]",
+      "inline-end": "[data-side=\"inline-end\"]",
+    },
+    /** How it is aligned with the anchor. */
+    align: {
+      start: "[data-align=\"start\"]",
+      center: "[data-align=\"center\"]",
+      end: "[data-align=\"end\"]",
+    },
+    /** Present while the anchor is out of view: scrolled away, or clipped by a box around it. */
+    anchorHidden: "[data-anchor-hidden]",
+    /** Present when no item is shown for what was typed after the trigger. */
+    empty: "[data-empty]",
+    /** The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look. */
+    trigger: "[data-trigger]",
+  },
+  /** The list of items, a listbox. A press in it keeps focus and the caret in the field. */
+  Popup: {
+    /** Present when it is open. */
+    open: "[data-open]",
+    /** Present when it is closed. */
+    closed: "[data-closed]",
+    /** Present for the first style of its entrance: what it animates in from. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
+    endingStyle: "[data-ending-style]",
+    /** The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. */
+    side: {
+      top: "[data-side=\"top\"]",
+      right: "[data-side=\"right\"]",
+      bottom: "[data-side=\"bottom\"]",
+      left: "[data-side=\"left\"]",
+      "inline-start": "[data-side=\"inline-start\"]",
+      "inline-end": "[data-side=\"inline-end\"]",
+    },
+    /** How it is aligned with the anchor. */
+    align: {
+      start: "[data-align=\"start\"]",
+      center: "[data-align=\"center\"]",
+      end: "[data-align=\"end\"]",
+    },
+    /** Present when no item is shown for what was typed after the trigger. */
+    empty: "[data-empty]",
+    /** The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look. */
+    trigger: "[data-trigger]",
+  },
+  /** What is shown when no item is. While it is shown the menu stays open, until a space is typed or the line ends. */
+  Empty: {
+  },
+  /** Items that belong together, named by their label; given a `trigger`, its items answer that trigger only. Hidden while none of them is shown. */
+  Group: {
+  },
+  /** The name of a group. Outside a group it is plain text, and names nothing. */
+  GroupLabel: {
+  },
+  /** One suggestion. Hidden while it does not match what was typed, or answers another trigger than the one typed. */
+  Item: {
+    /** Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses. */
+    highlighted: "[data-highlighted]",
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+  },
+} as const
+
 export const DatePicker = {
   /** Holds the date picker: its value, the month shown and whether the calendar is open. It draws no element. */
   Root: {

@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/solid`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/solid/agent`, `@kirana-ui/solid/testing`), so nothing is imported from a package the project did not install. The one exception is a component of your own, built on `@kirana-ui/core/authoring`: its controller imports the core by name, so that project installs `@kirana-ui/core` too, at this package's exact version (they must be one copy). It runs on the project's own `@solidjs/web` ^2.0.0 and `solid-js` ^2.0.0.
 
-Its entries: an entry per component (`@kirana-ui/solid/tabs`, 59 of them, each named under its component below), the package root `@kirana-ui/solid` (every component at once, for a bundler that shakes trees), and `@kirana-ui/solid/runtime`, `@kirana-ui/solid/primitive`, `@kirana-ui/solid/agent`, `@kirana-ui/solid/testing` and `@kirana-ui/solid/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/solid/direction`, `PortalProvider` in the package root.
+Its entries: an entry per component (`@kirana-ui/solid/tabs`, 60 of them, each named under its component below), the package root `@kirana-ui/solid` (every component at once, for a bundler that shakes trees), and `@kirana-ui/solid/runtime`, `@kirana-ui/solid/primitive`, `@kirana-ui/solid/agent`, `@kirana-ui/solid/testing` and `@kirana-ui/solid/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/solid/direction`, `PortalProvider` in the package root.
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them (`import { vocabulary } from "@kirana-ui/vocabulary"`, `import { Dialog } from "@kirana-ui/vocabulary/keys"`: `Dialog.Popup.open` is `"[data-open]"`). It is its own package, and not installed with this one.
 
@@ -32,7 +32,7 @@ What every `Positioner` takes, beside its own props where a component's section 
 - `positionMethod?: "absolute" | "fixed"`: The CSS `position` the positioner is given: `"absolute"` or `"fixed"`. Default `"absolute"`.
 - `anchor?: Anchor | (() => Anchor | null | undefined) | null`: What the popup is placed against, when that is not its trigger: an element, a place in the viewport (an object with `getBoundingClientRect`), or a function that gives one (a signal's accessor, or `() => element` for a variable a `ref` fills). It may change while the popup is open: the popup follows.
 
-A component's own defaults lie over those: `Autocomplete` `{ align: "start" }`; `Combobox` `{ align: "start" }`; `ContextMenu` `{ align: "start" }`, and `{ side: "inline-end", align: "start" }` for a submenu or for a menu in a vertical menubar; `HoverCard` `{ side: "top" }`; `Menu` `{ align: "start" }`, and `{ side: "inline-end", align: "start" }` for a submenu or for a menu in a vertical menubar; `NavigationMenu` `{ align: "start" }`; `Select` `{ align: "start" }`; `Tooltip` `{ side: "top" }`; `Tour` the shared defaults, under the `side` and `align` of the step shown; a step with no target is placed in the middle of the viewport whatever they say.
+A component's own defaults lie over those: `Autocomplete` `{ align: "start" }`; `Combobox` `{ align: "start" }`; `ContextMenu` `{ align: "start" }`, and `{ side: "inline-end", align: "start" }` for a submenu or for a menu in a vertical menubar; `HoverCard` `{ side: "top" }`; `Menu` `{ align: "start" }`, and `{ side: "inline-end", align: "start" }` for a submenu or for a menu in a vertical menubar; `NavigationMenu` `{ align: "start" }`; `Select` `{ align: "start" }`; `Tooltip` `{ side: "top" }`; `Tour` the shared defaults, under the `side` and `align` of the step shown; a step with no target is placed in the middle of the viewport whatever they say; `TriggerMenu` `{ side: "bottom", align: "start" }`.
 
 ## Types
 
@@ -255,6 +255,19 @@ The named types the props below mention, each with the entry of this package it 
     - `align?: Align`: Where along that side the popup is. Default: the positioner's, else `"center"`.
 - `TourTarget` (`@kirana-ui/solid`): `Element | string | (() => Element | null | undefined)`. What a step is about: an element, a CSS selector, or a function that gives an element, asked when the step is shown, so it may be something the page draws late.
 - `TreeSelectionMode` (`@kirana-ui/solid`): `"none" | "single" | "multiple"`. Whether a tree's nodes can be chosen, and how many at once.
+- `TriggerMenuChangeDetails` (`@kirana-ui/solid`): A change of a trigger menu's: the details of any change, and the trigger and query it is for.
+    - `trigger: string`: The trigger that was typed: `"@"`, `"/"`.
+    - `query: string`: What was typed after the trigger, up to the caret.
+    - `reason: string`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …
+    - `event: Event | undefined`: The DOM event behind it, when there is one.
+    - `source: ChangeSource`: What made it: a mouse, a finger, a pen, the keyboard, something that presses without a pointer (a screen reader, `element.click()`), code with no event at all, or an agent acting through the bridge (`@kirana-ui/core/agent`).
+    - `cancel(): void`: Keeps the value as it was.
+    - `canceled: boolean`
+- `TriggerMenuChoice` (`@kirana-ui/solid`): An item that was chosen, as `insertText` is told of it.
+    - `value: string`: The item's value: what `onSelect` is told.
+    - `label: string`: Its label, or its text.
+    - `trigger: string`: The trigger that opened the menu.
+    - `query: string`: What was typed after the trigger.
 - `ValidationMode` (`@kirana-ui/solid`): `"onSubmit" | "onBlur" | "onChange"`. When a field checks its value. Once it is found invalid, it checks on every change.
 - `ValidityKey` (`@kirana-ui/solid`): `Exclude<keyof ValidityState, "valid">`. What the browser found wrong with the value, by the names of its `ValidityState`.
 
@@ -349,6 +362,7 @@ A component in a snapshot (`AgentComponent`):
 - `min?: number`
 - `max?: number`
 - `items?: readonly AgentItem[]`: Its choices, where they are in the page. `query({ within })` reads a closed list's.
+- `triggers?: readonly string[]`: A text field that suggests what to insert: the triggers that open its list (`@`, `/`).
 - `disabled?: boolean`
 - `readOnly?: boolean`: It can be read and not changed: it then has no action.
 - `confirm?: string`: The text of a `data-agent-confirm` mark on it or around it: a person must agree.
@@ -418,6 +432,7 @@ The kinds of component it reads, what each is found by, and the actions each tak
 - `tree` (`[role="tree"]`): `setValue`, `open`, `close`
 - `tabs` (`[role="tablist"]`): `setValue`
 - `listbox` (`[role="listbox"]`): `setValue`
+- `trigger-menu` (`textarea[data-triggers], input[data-triggers]`): `setValue`, `clear`, `choose`, `insert`
 - `select` (`button[role="combobox"]`): `open`, `close`, `setValue`
 - `combobox` (`input[role="combobox"]`): `setValue`, `clear`, `choose`
 - `number-field` (`input[aria-roledescription="Number field"]`): `setValue`, `clear`
@@ -514,10 +529,10 @@ Its other types:
 - A `Positioner`'s `anchor` is an element, an object with `getBoundingClientRect`, or a function that gives one of those: a signal's accessor, or `() => element` for a variable a `ref` fills.
 - Each part's props are a type of the same entry, named for the part alone, without the component's name: `Tabs.Root`'s are `RootProps`, `Tabs.Tab`'s `TabProps`, `Tabs.Panel`'s `PanelProps` (`import type { RootProps, TabProps } from "@kirana-ui/solid/tabs"`); a component of one part names them for itself (`ButtonProps`). They are the part's own props listed below, `as`, `render`, and the attributes of the element it draws.
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
-- These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
-- A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
+- These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root`, `Tour.Root` and `TriggerMenu.Root`. Every other part draws the element named for it below.
+- A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip`, `Tour` and `TriggerMenu` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange` and `onVisibleChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onCurrentItemChange`, `onFormSubmit`, `onItemsInViewChange`, `onResize`, `onSelect`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
+- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelect`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange` and `onVisibleChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onCurrentItemChange`, `onFormSubmit`, `onItemsInViewChange`, `onQueryChange`, `onResize`, `onSelect` of `Command`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
 - `<Carousel.Root>`, `<MessageScroller.Root>` and `<Resizable.Group>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`.
@@ -5195,3 +5210,96 @@ Attributes and CSS variables, by part:
     - `--tree-group-width`: The group's content width while it opens or closes, `auto` once it is open.
 
 These parts write no state attribute or CSS variable of their own: `root` and `itemText`.
+
+### TriggerMenu
+
+```
+import { TriggerMenu } from "@kirana-ui/solid/trigger-menu"
+```
+
+Parts: `<TriggerMenu.Root>`, `<TriggerMenu.Input>`, `<TriggerMenu.Textarea>`, `<TriggerMenu.Portal>`, `<TriggerMenu.Positioner>`, `<TriggerMenu.Popup>`, `<TriggerMenu.Empty>`, `<TriggerMenu.Group>`, `<TriggerMenu.GroupLabel>`, `<TriggerMenu.Item>`.
+
+Anatomy:
+
+```
+<TriggerMenu.Root>
+  <TriggerMenu.Input>
+  <TriggerMenu.Textarea>
+  <TriggerMenu.Portal>
+    <TriggerMenu.Positioner>
+      <TriggerMenu.Popup>
+        <TriggerMenu.Empty>
+        <TriggerMenu.Group> (optional, repeated)
+          <TriggerMenu.GroupLabel>
+          <TriggerMenu.Item> (repeated)
+```
+
+Props of its root:
+
+- `triggers?: readonly string[]`: The texts that open the menu as they are typed: `"@"` for people, `"/"` for commands. Default `["@"]`. A trigger opens it at the start of the text or after a space, a line's end or an opening bracket or quote, never inside a word; the full-width forms an input method types (`＠`, `／`) count as theirs. Items answer one trigger with their own `trigger`, or their group's, and every trigger without.
+- `open?: boolean`: Whether it is open, when the caller holds it. It is shown only while what was typed after a trigger is followed: the trigger opens it, and it closes when that ends.
+- `onOpenChange?: (open: boolean, details: TriggerMenuChangeDetails) => void`: Heard as it is about to open or close. `details.reason`: `"input-change"` (a trigger was typed, or what follows it ended), `"caret-move"` (the caret left what was typed), `"item-press"`, `"escape-key"`, `"outside-press"`, `"focus-out"`; `details.trigger` is the trigger. `details.cancel()` keeps it as it was: refused, an opening is not followed, and a close by Escape or a press outside keeps it open.
+- `onQueryChange?: (query: string, details: TriggerMenuChangeDetails) => void`: Heard as the text after the trigger changes, for a caller who draws the items for it (`filter: null`). The text is the field's: nothing here refuses it.
+- `onSelect?: (value: string, details: TriggerMenuChangeDetails) => void`: An item was chosen: pressed, or Enter or Tab while it was highlighted. Told the item's `value`, or when it was given none, its `label`, or its text. Heard after the item's own `onSelect`. `details.cancel()` writes nothing: the trigger and what was typed stay, and the menu closes all the same.
+- `insertText?: (choice: TriggerMenuChoice) => string`: The text a chosen item puts in place of its trigger and what was typed after it, through the field's own editing, so undo takes it back. Default: the trigger, the item's label and a space (`"@Hollis Grant "`). An empty text takes the trigger and the query away (a command that only does something).
+- `filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null`: Whether an item is shown for what was typed after the trigger. Default: its label or one of its keywords holds the text, without regard to case or accents. `null`: every item is shown, and the caller draws the ones it wants (`onQueryChange`).
+- `loop?: boolean`: Whether a step past an end of the list goes round to the other. Default `true`.
+- `autoHighlight?: boolean`: Whether the first item shown is highlighted as the menu opens and again as the text changes, so Enter or Tab chooses it with no arrow key first. Default `true`. It is said to assistive technology once an arrow key moves the highlight: until then what is typed is read back as it is typed.
+
+Each part, and its own props:
+
+- `<TriggerMenu.Root>` draws no element. Holds the trigger menu: its triggers, whether it is open, and what was typed after the trigger. Its props are above.
+- `<TriggerMenu.Input>` draws a `<input>`. The field on an `<input>`: its text is its own (`value`), as any input's.
+- `<TriggerMenu.Textarea>` draws a `<textarea>`. The field on a `<textarea>`: its text is its own (`value`), as any text area's.
+- `<TriggerMenu.Portal>` draws no element. Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names.
+- `<TriggerMenu.Positioner>` draws a `<div>`. Takes the positioner options ("Positioner options", above).
+- `<TriggerMenu.Popup>` draws a `<div>`.
+- `<TriggerMenu.Empty>` draws a `<div>`. What is shown when no item is. While it is shown the menu stays open, until a space is typed or the line ends.
+- `<TriggerMenu.Group>` draws a `<div>`. Items that belong together, named by their label; given a `trigger`, its items answer that trigger only. Hidden while none of them is shown.
+    - `trigger?: string`: The trigger its items answer: they are hidden while another was typed.
+- `<TriggerMenu.GroupLabel>` draws a `<div>`. The name of a group. Outside a group it is plain text, and names nothing.
+- `<TriggerMenu.Item>` draws a `<div>`. `label` is what is filtered and written, the item's text when left out.
+    - `value?: string`: What `onSelect` is told; its `label`, or its text, when left out.
+    - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
+    - `label?: string`: What is filtered, and what is written for it; the item's text when left out.
+    - `keywords?: readonly string[]`: Other words the item answers to.
+    - `trigger?: string`: The trigger it answers: its group's, or every trigger, when left out.
+    - `onSelect?: (value: string, details: TriggerMenuChangeDetails) => void`: This item was chosen: told what the root's `onSelect` is told, before it.
+
+Attributes and CSS variables, by part:
+
+- input: The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines.
+    - `data-popup-open`: Present while the menu is open.
+    - `data-trigger`: While the menu is open: the trigger that was typed (`@`, `/`).
+    - `data-triggers`: The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type.
+- textarea: The field on a `<textarea>`: the same as `input`, but a text box, the one role a text area may take, that names the list while it is open.
+    - `data-popup-open`: Present while the menu is open.
+    - `data-trigger`: While the menu is open: the trigger that was typed (`@`, `/`).
+    - `data-triggers`: The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type.
+- positioner: Places the list under the trigger that was typed, where the caret stood before it: it stays there as the query grows, and goes above the line where there is no room below. It carries the geometry.
+    - `data-open`: Present when it is open.
+    - `data-closed`: Present when it is closed.
+    - `data-side="top | right | bottom | left | inline-start | inline-end"`: The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor.
+    - `data-align="start | center | end"`: How it is aligned with the anchor.
+    - `data-anchor-hidden`: Present while the anchor is out of view: scrolled away, or clipped by a box around it.
+    - `data-empty`: Present when no item is shown for what was typed after the trigger.
+    - `data-trigger`: The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look.
+    - `--anchor-width`: The anchor's width.
+    - `--anchor-height`: The anchor's height.
+    - `--available-width`: The width between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
+- popup: The list of items, a listbox. A press in it keeps focus and the caret in the field.
+    - `data-open`: Present when it is open.
+    - `data-closed`: Present when it is closed.
+    - `data-starting-style`: Present for the first style of its entrance: what it animates in from.
+    - `data-ending-style`: Present through its exit: what it animates out to. It leaves the page when the motion ends.
+    - `data-side="top | right | bottom | left | inline-start | inline-end"`: The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor.
+    - `data-align="start | center | end"`: How it is aligned with the anchor.
+    - `data-empty`: Present when no item is shown for what was typed after the trigger.
+    - `data-trigger`: The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look.
+- item: One suggestion. Hidden while it does not match what was typed, or answers another trigger than the one typed.
+    - `data-highlighted`: Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses.
+    - `data-disabled`: Present when it is disabled.
+
+These parts write no state attribute or CSS variable of their own: `empty`, `group` and `groupLabel`.

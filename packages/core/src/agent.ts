@@ -10,6 +10,7 @@
  */
 import { asAgent, lastChange, sourceOf } from "./part.ts"
 import type { ChangeSource } from "./part.ts"
+import { replaceText } from "./services/caret.ts"
 
 /** One choice of a list: the value it is chosen by, and what it says. */
 export interface AgentItem {
@@ -38,6 +39,8 @@ export interface AgentComponent {
   readonly max?: number
   /** Its choices, where they are in the page. `query({ within })` reads a closed list's. */
   readonly items?: readonly AgentItem[]
+  /** A text field that suggests what to insert: the triggers that open its list (`@`, `/`). */
+  readonly triggers?: readonly string[]
   readonly disabled?: boolean
   /** It can be read and not changed: it then has no action. */
   readonly readOnly?: boolean
@@ -255,6 +258,8 @@ const KINDS: readonly (readonly [string, string])[] = [
   ["tree", '[role="tree"]'],
   ["tabs", '[role="tablist"]'],
   ["listbox", '[role="listbox"]'],
+  // Before the combobox and the input it also is: a text field whose triggers open a list.
+  ["trigger-menu", "textarea[data-triggers], input[data-triggers]"],
   ["select", 'button[role="combobox"]'],
   ["combobox", 'input[role="combobox"]'],
   ["number-field", 'input[aria-roledescription="Number field"]'],
@@ -383,6 +388,10 @@ const locked = (element: Element) =>
   (element as HTMLInputElement).readOnly === true ||
   element.getAttribute("aria-readonly") === "true" ||
   element.hasAttribute("data-readonly")
+
+/** What a text field that suggests what to insert opens its list for, as it says. */
+const triggersOf = (element: Element) =>
+  (element.getAttribute("data-triggers") ?? "").split(/\s+/).filter(Boolean)
 
 /** The options of a listbox that is in the page. */
 function choicesOf(list: Element | null): AgentItem[] {
@@ -713,6 +722,22 @@ export function createAgent(given: AgentOptions = {}): Agent {
           ...(component === "combobox" && open !== null ? { open: open === "true" } : {}),
           ...(readOnly ? { readOnly } : {}),
           actions: change("setValue", "clear", ...(component === "combobox" ? ["choose"] : [])),
+        }
+      }
+      case "trigger-menu": {
+        const control = element as HTMLInputElement | HTMLTextAreaElement
+        const open = element.hasAttribute("data-popup-open")
+        const list = open ? page.getElementById(element.getAttribute("aria-controls") ?? "") : null
+        const readOnly = control.readOnly || element.getAttribute("aria-readonly") === "true"
+        return {
+          ...base,
+          value: secret(element) && control.value !== "" ? REDACTED : control.value,
+          triggers: triggersOf(element),
+          open,
+          ...(list ? { items: choicesOf(list) } : {}),
+          ...(readOnly ? { readOnly } : {}),
+          // Its list opens for a trigger typed, never by itself: `insert` types one and chooses.
+          actions: change("setValue", "clear", "insert", ...(list ? ["choose"] : [])),
         }
       }
       case "dialog":
@@ -1104,6 +1129,40 @@ export function createAgent(given: AgentOptions = {}): Agent {
       case "number-field.clear":
       case "combobox.clear":
         return asAgent(() => type(element as HTMLInputElement, ""))
+      case "trigger-menu.setValue":
+        return asAgent(() => type(element as HTMLInputElement, String(first ?? "")))
+      case "trigger-menu.clear":
+        return asAgent(() => type(element as HTMLInputElement, ""))
+      case "trigger-menu.choose":
+        return choose(listOf(), String(first))
+      case "trigger-menu.insert": {
+        // As a person does: the trigger typed at the end of the text, then a suggestion pressed.
+        const control = element as HTMLInputElement | HTMLTextAreaElement
+        const triggers = triggersOf(element)
+        const trigger = args[1] === undefined ? triggers[0] : String(args[1])
+        if (!trigger || !triggers.includes(trigger))
+          throw new Error(`Its list opens for ${triggers.join(" ") || "no trigger"}`)
+        const end = control.value.length
+        const lead = end > 0 && !/\s$/.test(control.value) ? " " : ""
+        asAgent(() => replaceText(control, end, end, `${lead}${trigger}`))
+        const list = await until(() =>
+          element.hasAttribute("data-popup-open") && listOf()?.querySelector('[role="option"]')
+            ? listOf()
+            : null
+        )
+        try {
+          if (!list) throw new Error(`Nothing opened for ${trigger}`)
+          await choose(list, String(first))
+        } catch (error) {
+          // What was typed to look is taken back with the list it opened.
+          asAgent(() => {
+            key(control, "Escape")
+            replaceText(control, end, end + lead.length + trigger.length, "")
+          })
+          throw error
+        }
+        return
+      }
       case "combobox.choose": {
         ;(element as HTMLElement).focus()
         asAgent(() => type(element as HTMLInputElement, String(first)))
@@ -1157,7 +1216,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
     const [first] = args
     if (action === "setChecked" && typeof first !== "boolean")
       throw new Error("setChecked takes true or false")
-    if (action === "choose" && typeof first !== "string") throw new Error("choose takes a text")
+    if ((action === "choose" || action === "insert") && typeof first !== "string")
+      throw new Error(`${action} takes a text`)
     if (
       component === "tree" &&
       (action === "open" || action === "close") &&
@@ -1209,6 +1269,10 @@ export function createAgent(given: AgentOptions = {}): Agent {
       case "setValue":
       case "choose":
         return unread ? `${who} changed ${name}` : `${who} set ${name} to ${JSON.stringify(first)}`
+      case "insert":
+        return unread
+          ? `${who} changed ${name}`
+          : `${who} inserted ${JSON.stringify(first)} in ${name}`
       case "clear":
         return `${who} cleared ${name}`
       case "setChecked":

@@ -837,7 +837,8 @@ function callsOf(): Map<string, Map<string, { asked: boolean; handed: string[] }
       // A method of that name (`onClick(event) {`) is no call.
       if (/^\s*(?::[^{]*)?\{/.test(text.slice(open + given.length + 2, open + given.length + 40)))
         continue
-      const by = /(?:^|,)\s*(\w+)\s*$/.exec(given)?.[1]
+      // The details are the last argument, cast or not (`by as SliderChangeDetails`).
+      const by = /(?:^|,)\s*(\w+)(?:\s+as\s+\w+)?\s*$/.exec(given)?.[1]
       const call = calls.get(name) ?? { asked: false, handed: [] }
       calls.set(name, call)
       if (!by) continue

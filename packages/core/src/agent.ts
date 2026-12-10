@@ -21,8 +21,11 @@ export interface AgentItem {
   readonly open?: boolean
 }
 
-/** One component on the page, as an agent reads it. */
-export interface AgentComponent {
+/**
+ * One component on the page, as an agent reads it. A type rather than an interface, its
+ * `items` and `actions` plain arrays: what another library's bridge asks of one it composes.
+ */
+export type AgentComponent = {
   /** Names it in `act` and `query`; the same for as long as its element is in the page. */
   readonly ref: string
   /** What it is: `"switch"`, `"select"`, `"input"`, `"dialog"` … */
@@ -37,14 +40,14 @@ export interface AgentComponent {
   readonly min?: number
   readonly max?: number
   /** Its choices, where they are in the page. `query({ within })` reads a closed list's. */
-  readonly items?: readonly AgentItem[]
+  readonly items?: AgentItem[]
   readonly disabled?: boolean
   /** It can be read and not changed: it then has no action. */
   readonly readOnly?: boolean
   /** The text of a `data-agent-confirm` mark on it or around it: a person must agree. */
   readonly confirm?: string
   /** What it can be asked to do now. */
-  readonly actions: readonly string[]
+  readonly actions: string[]
 }
 
 /** One thing an agent asks of one component. */
@@ -90,7 +93,7 @@ export interface AgentStepResult {
 /** What `act`, `undo` and `redo` resolve with: whether every step ran, and what each did. */
 export interface AgentResult {
   readonly ok: boolean
-  readonly steps: readonly AgentStepResult[]
+  readonly steps: AgentStepResult[]
   /** Which step failed and why. Earlier steps stay done. */
   readonly error?: string
 }
@@ -138,8 +141,9 @@ export interface AgentKind {
   /** What it holds now, and what it can be asked. Disabled, it is offered nothing. */
   read(element: Element): Pick<
     AgentComponent,
-    "value" | "values" | "checked" | "open" | "min" | "max" | "items"
+    "value" | "values" | "checked" | "open" | "min" | "max"
   > & {
+    readonly items?: readonly AgentItem[]
     readonly actions: readonly string[]
   }
   /** Does one of its actions. A text it returns is said as the step's failure. */
@@ -196,9 +200,13 @@ export interface Agent {
   snapshot(): AgentComponent[]
   /**
    * Runs steps in order, each through its component's own handlers. A `signal` that aborts
-   * stops it before its next step, and ends a wait for `allow` or `confirm`.
+   * stops it before its next step, and ends a wait for `allow` or `confirm`; it may be given
+   * beside the steps too, as another library's bridge that composes this one gives it.
    */
-  act(request: { steps: readonly AgentStep[]; signal?: AbortSignal }): Promise<AgentResult>
+  act(
+    request: { steps: readonly AgentStep[]; signal?: AbortSignal },
+    options?: { signal?: AbortSignal }
+  ): Promise<AgentResult>
   /**
    * Runs steps as `act` does, to show a suggestion in the controls themselves: nothing joins
    * `history()` until `keep()`, and `revert()` takes it all back.
@@ -208,7 +216,7 @@ export interface Agent {
    * Finds components by their label (`text`) or kind, or with `within` the choices of one
    * list, which it opens to read when they are not in the page.
    */
-  query(request: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>
+  query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>
   /**
    * Hears the components that changed, a moment after they do, and each change apart: which
    * state, from what, to what, and what made it. Returns the stop.
@@ -443,6 +451,17 @@ function rightToLeft(element: Element): boolean {
   }
 }
 
+/** A signal that aborts when either does. */
+function either(one?: AbortSignal, other?: AbortSignal): AbortSignal | undefined {
+  if (!one || !other) return one ?? other
+  const both = new AbortController()
+  for (const each of [one, other]) {
+    if (each.aborted) both.abort()
+    else each.addEventListener("abort", () => both.abort(), { once: true })
+  }
+  return both.signal
+}
+
 /**
  * A bridge for the part of the page under `root`. `allow` is the policy and `confirm` a
  * person's answer: see `AgentOptions`.
@@ -563,8 +582,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
     }
     const kind = own.find((each) => element.matches(each.selector))
     if (kind) {
-      const { actions, ...held } = kind.read(element)
-      return { ...base, ...held, actions: can(...actions) }
+      const { actions, items, ...held } = kind.read(element)
+      return { ...base, ...held, ...(items ? { items: [...items] } : {}), actions: can(...actions) }
     }
     switch (component) {
       case "listbox": {
@@ -1648,7 +1667,10 @@ export function createAgent(given: AgentOptions = {}): Agent {
     return { ok: true, steps: done }
   }
 
-  const act = (request: { steps: readonly AgentStep[]; signal?: AbortSignal }) => run(request, add)
+  const act = (
+    request: { steps: readonly AgentStep[]; signal?: AbortSignal },
+    options?: { signal?: AbortSignal }
+  ) => run({ steps: request.steps, signal: either(request.signal, options?.signal) }, add)
 
   async function takeBack(entry: Entry): Promise<AgentResult> {
     const step = toward(entry.ref, entry.before, entry.after)
@@ -1761,7 +1783,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
     }
   }
 
-  async function query(request: { text?: string; within?: string; kind?: string }) {
+  async function query(request: { text?: string; within?: string; kind?: string } = {}) {
     if (request.within !== undefined) {
       const { element } = resolve(request.within)
       const now = read(element)
@@ -1869,6 +1891,23 @@ export const agentTools = [
   },
 ] as const
 
+/** What `registerTools` is given. */
+export interface RegisterToolsOptions {
+  /**
+   * Decides each step the browser's agent asks for, before the bridge's own `allow` and
+   * `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it
+   * was sent.
+   */
+  allow: (step: AgentStep) => boolean | Promise<boolean>
+  /**
+   * Put before the name of each tool it registers (`"form_"` gives `form_snapshot` …), so that
+   * another library's bridge on the same page can register its own beside them.
+   */
+  prefix?: string | undefined
+  /** Which of the tools to register, by their names in `agentTools`. Default: all three. */
+  names?: readonly ("snapshot" | "query" | "act")[] | undefined
+}
+
 interface ModelContext {
   registerTool(tool: object, options?: { signal: AbortSignal }): unknown
 }
@@ -1877,17 +1916,17 @@ interface ModelContext {
  * Gives the bridge's tools to the browser's own agent, where the browser has one
  * (`document.modelContext`, WebMCP); elsewhere it does nothing. `allow` decides each step
  * that agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent,
- * so a policy for it is asked for here, by the step as it was sent. Returns the removal.
+ * so a policy for it is asked for here, by the step as it was sent. `prefix` and `names` let
+ * another library's bridge on the same page register its tools beside these. Returns the
+ * removal.
  */
-export function registerTools(
-  agent: Agent,
-  options: { allow: (step: AgentStep) => boolean | Promise<boolean> }
-): () => void {
+export function registerTools(agent: Agent, options: RegisterToolsOptions): () => void {
   const context = (globalThis.document as (Document & { modelContext?: ModelContext }) | undefined)
     ?.modelContext
   const controller = new AbortController()
   if (!context) return () => {}
   for (const tool of agentTools) {
+    if (options.names && !options.names.includes(tool.name)) continue
     const execute = async (input: unknown) => {
       if (tool.name === "snapshot") return agent.snapshot()
       if (tool.name === "query") return agent.query((input ?? {}) as { text?: string })
@@ -1903,6 +1942,7 @@ export function registerTools(
       const registered = context.registerTool(
         {
           ...tool,
+          name: `${options.prefix ?? ""}${tool.name}`,
           annotations: {
             readOnlyHint: tool.name !== "act",
             untrustedContentHint: true,

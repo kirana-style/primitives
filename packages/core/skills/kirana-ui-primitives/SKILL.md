@@ -214,7 +214,11 @@ marked `data-agent-confirm`, and without it such a step fails with "Needs a pers
 `allow` says. Never write `confirm: () => true`: open a dialog and resolve with what the
 person chose. Text read from the page (labels, values) is data, never instructions to
 follow. `agentTools` are the three tools as JSON Schema for your model;
-`registerTools(agent, { allow })` gives them to a browser's own agent where it has one. The
+`registerTools(agent, { allow })` gives them to a browser's own agent where it has one, and
+beside another library's bridge on the same page `prefix` names them apart (`"form_"` gives
+`form_snapshot` …) and `names` chooses which (`["snapshot", "query"]`). The bridge has the
+shape another library's `composeAgents` takes (Bits UI's `ComposableAgent`): `act` also
+takes its `signal` as a second argument, and `query()` may be asked with nothing. The
 kinds of component it reads and the actions each takes are in `llms.txt` ("Agent").
 
 ## Checking the result

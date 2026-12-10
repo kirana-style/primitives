@@ -1,5 +1,6 @@
 <script lang="ts" generics="Value">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { ListboxValueChangeReason } from "@kirana-ui/core/reasons"
   import { createListbox } from "@kirana-ui/core/listbox"
 
   import Part from "../Part.svelte"
@@ -22,7 +23,7 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
-  function change(next: Value[], by: ChangeDetails) {
+  function change(next: Value[], by: ChangeDetails<ListboxValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

@@ -2,13 +2,15 @@
  * Writes `@kirana-ui/vocabulary` from the part definitions the core runs on, so the published
  * vocabulary cannot drift from what the parts write:
  *
- *   src/vocabulary.json   the data, for any tool: each part's states, variables and place
+ *   src/vocabulary.json   the data, for any tool: each part's states, variables, place and
+ *                         change callbacks with the reasons each is told, and what every
+ *                         reason means
  *   src/index.ts          the same, typed
  *   src/keys.ts           each state as a selector, by component and part (`Dialog.Popup.open`),
  *                         and the pairs that never hold together: the shape a styling system
  *                         takes its condition keys in
- *   REFERENCE.md          every component's anatomy and every part's attributes and
- *                         variables, to read
+ *   REFERENCE.md          every component's anatomy, every part's attributes, variables and
+ *                         callbacks, and the reasons, to read
  *
  *   bun scripts/vocabulary.ts            writes them
  *   bun scripts/vocabulary.ts --check    fails when one is out of date
@@ -16,7 +18,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { isDismissal } from "../packages/core/src/part.ts"
 import type { PartDefinition } from "../packages/core/src/part.ts"
+import { reasonsVocabulary } from "../packages/core/src/reasons.vocabulary.ts"
 import { vocabulary } from "../packages/core/src/vocabulary.ts"
 
 const OUT = join(import.meta.dirname, "../packages/vocabulary")
@@ -51,6 +55,22 @@ interface Part {
   optional: boolean
   /** Written once for each entry (an item, a tab), or any number of times. */
   repeated: boolean
+  /**
+   * The change callbacks it takes, by React's name (`onOpenChange`): the reasons each is told,
+   * and whether `details.cancel()` refuses the change.
+   */
+  callbacks: Record<string, Callback>
+}
+
+interface Callback {
+  reasons: string[]
+  cancelable: boolean
+}
+
+/** A reason any callback is told: what it means, and whether it is a dismissal (`isDismissal`). */
+interface Reason {
+  description: string
+  dismissal: boolean
 }
 
 export function build() {
@@ -87,6 +107,12 @@ export function build() {
               : [...part.inside],
         optional: part.optional === true,
         repeated: part.repeated === true,
+        callbacks: Object.fromEntries(
+          Object.entries(part.callbacks ?? {}).map(([callback, each]) => [
+            callback,
+            { reasons: [...each.reasons], cancelable: each.cancelable !== false },
+          ])
+        ),
       }
     }
   }
@@ -96,6 +122,13 @@ export function build() {
     // Vocabularies whose attribute names these are too: a style written for one holds for both.
     sharesNamesWith: ["base-ui"],
     components,
+    // Every reason a change callback is told: what it means, and whether it is a dismissal.
+    reasons: Object.fromEntries(
+      Object.entries(reasonsVocabulary).map(([reason, description]) => [
+        reason,
+        { description, dismissal: isDismissal(reason) } satisfies Reason,
+      ])
+    ),
   }
 }
 
@@ -177,7 +210,8 @@ function reference(data: Data): string {
     "",
     "Every part's states and CSS variables. A state is an attribute on the part's element: style",
     "it with an attribute selector (`.panel[data-open]`). A variable is a custom property on the",
-    "element: read it with `var()`. The names follow Base UI's.",
+    "element: read it with `var()`. The names follow Base UI's. A part that takes change",
+    "callbacks lists the reasons each is told (`details.reason`), which the last section says.",
     "",
     "Each component opens with its anatomy: every part under the part it is written inside.",
     "`(optional)` is a wrapper that may be left out, what it holds then written where it would",
@@ -205,7 +239,29 @@ function reference(data: Data): string {
           lines.push(`| \`${variable}\` | ${description} |`)
         }
       }
+      const callbacks = Object.entries(part.callbacks)
+      if (callbacks.length > 0) {
+        lines.push("", "| Callback | Told, with `details.reason` |", "| --- | --- |")
+        for (const [callback, each] of callbacks) {
+          const told = each.reasons.map((reason) => `\`${reason}\``).join(", ")
+          const after = each.cancelable ? "" : " (cannot be refused)"
+          lines.push(`| \`${callback}\`${after} | ${told} |`)
+        }
+      }
     }
+  }
+  lines.push(
+    "",
+    "## Reasons",
+    "",
+    "What each reason a callback is told means. A dismissal is one `isDismissal(reason)` is true",
+    "for: a person put something away rather than chose something in it.",
+    "",
+    "| Reason | Means |",
+    "| --- | --- |"
+  )
+  for (const [reason, each] of Object.entries(data.reasons)) {
+    lines.push(`| \`${reason}\`${each.dismissal ? " (a dismissal)" : ""} | ${each.description} |`)
   }
   return `${lines.join("\n")}\n`
 }

@@ -499,3 +499,7 @@ export type {
 } from "@kirana-ui/core/message-scroller"
 export type { PositionerAnchor } from "./runtime"
 export type { TourPopupContext, TourShownStep } from "./tour"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"

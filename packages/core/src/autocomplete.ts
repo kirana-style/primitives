@@ -2,6 +2,7 @@ import { createCombobox } from "./combobox.ts"
 import type { Combobox, ComboboxProps } from "./combobox.ts"
 import type { Field } from "./field.ts"
 import type { ChangeDetails } from "./part.ts"
+import type { AutocompleteOpenChangeReason, AutocompleteValueChangeReason } from "./reasons.ts"
 import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import type { ListCollection } from "./services/list.ts"
@@ -15,13 +16,17 @@ export interface AutocompleteProps {
   /**
    * Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
    */
-  onValueChange?: ((value: string, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: string, details: ChangeDetails<AutocompleteValueChangeReason>) => void)
+    | undefined
   /** Whether the list is open, when the caller holds it. */
   open?: boolean | undefined
   /** Whether the list starts open, when the caller does not hold `open`. Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as the list is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) => void)
+    | undefined
   /**
    * `"list"` (the default): the suggestions are filtered by what is typed. `"both"`: they are
    * filtered, and the rest of the first one that begins with what is typed is written after it
@@ -89,10 +94,14 @@ export function createAutocomplete(
       value: null,
       inputValue: own.value,
       defaultInputValue: own.defaultValue,
-      onInputValueChange: (text, by) => props.peek().onValueChange?.(text, by),
+      // A free combobox never writes its input from a value, and an autocomplete is never shown
+      // as a sheet: what the combobox tells it is among an autocomplete's own reasons.
+      onInputValueChange: (text, by) =>
+        props.peek().onValueChange?.(text, by as ChangeDetails<AutocompleteValueChangeReason>),
       open: own.open,
       defaultOpen: own.defaultOpen,
-      onOpenChange: (open, by) => props.peek().onOpenChange?.(open, by),
+      onOpenChange: (open, by) =>
+        props.peek().onOpenChange?.(open, by as ChangeDetails<AutocompleteOpenChangeReason>),
       // Only a mode that filters filters: the others show the suggestions as they are drawn.
       filter: own.mode === "none" || own.mode === "inline" ? null : own.filter,
       disabled: own.disabled,

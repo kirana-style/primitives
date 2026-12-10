@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { SwitchCheckedChangeReason } from "@kirana-ui/core/reasons"
 import { createSwitch } from "@kirana-ui/core/switch"
 import type { Switch as Controller } from "@kirana-ui/core/switch"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -26,7 +27,7 @@ export type RootProps = PartComponentProps<
   {
     checked?: boolean
     defaultChecked?: boolean
-    onCheckedChange?: (checked: boolean, details: ChangeDetails) => void
+    onCheckedChange?: (checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => void
     disabled?: boolean
     readOnly?: boolean
     required?: boolean
@@ -63,7 +64,7 @@ function Root(props: RootProps): JSX.Element {
     name: local.name,
     form: local.form,
     value: local.value,
-    onCheckedChange: (checked: boolean, details: ChangeDetails) =>
+    onCheckedChange: (checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) =>
       local.onCheckedChange?.(checked, details),
   }))
   return (

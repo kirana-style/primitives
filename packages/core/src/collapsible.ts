@@ -1,6 +1,7 @@
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { CollapsibleOpenChangeReason } from "./reasons.ts"
 import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createPanelPresence } from "./services/panel.ts"
@@ -13,7 +14,9 @@ export interface CollapsibleProps {
   /** Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as it is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void)
+    | undefined
   /** Disabled: its trigger does not open or close it. */
   disabled?: boolean | undefined
 }
@@ -35,7 +38,7 @@ const NOTHING = () => {}
 export function createCollapsible(props: ReadonlySignal<CollapsibleProps>): Collapsible {
   const id = props.peek().id
   const panelId = `${id}-panel`
-  const open = bindable({
+  const open = bindable<boolean, CollapsibleOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: props.peek().defaultOpen ?? false,
     onChange: (value, by) => props.peek().onOpenChange?.(value, by),
@@ -43,7 +46,7 @@ export function createCollapsible(props: ReadonlySignal<CollapsibleProps>): Coll
   const disabled = computed(() => Boolean(props.get().disabled))
   const presence = createPanelPresence(open, "--collapsible-panel")
 
-  function setOpen(next: boolean, by: ChangeDetails) {
+  function setOpen(next: boolean, by: ChangeDetails<CollapsibleOpenChangeReason>) {
     if (disabled.peek()) return
     open.set(next, by)
   }

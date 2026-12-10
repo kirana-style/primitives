@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { NavigationMenuValueChangeReason } from "@kirana-ui/core/reasons"
   import { createNavigationMenu } from "@kirana-ui/core/navigation-menu"
 
   import Part from "../Part.svelte"
@@ -21,7 +22,7 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
-  function change(next: Value | null, by: ChangeDetails) {
+  function change(next: Value | null, by: ChangeDetails<NavigationMenuValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

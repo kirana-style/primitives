@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+import type {
+  PasswordInputValueChangeReason,
+  PasswordInputVisibleChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createPasswordInput } from "@kirana-ui/core/password-input"
 import type {
   PasswordInput as Controller,
@@ -21,9 +25,13 @@ const RootElement = partComponent("PasswordInputRootElement", "div", () => scope
 export type RootProps = Omit<PasswordInputProps, "onVisibleChange" | "onValueChange"> &
   PartComponentProps
 
-export type RootEmits = Changes<"visible", boolean> & {
+export type RootEmits = Changes<
+  "visible",
+  boolean,
+  ChangeDetails<PasswordInputVisibleChangeReason>
+> & {
   /** What was typed, as text, each time it changes. */
-  valueChange: (value: string, details: ChangeDetails) => void
+  valueChange: (value: string, details: ChangeNotice<PasswordInputValueChangeReason>) => void
 }
 
 /** `v-model:visible`, or `visible` with `@visible-change="(visible, details) => …"`. */
@@ -47,11 +55,14 @@ const Root = defineComponent({
         defaultVisible: props.defaultVisible,
         disabled: props.disabled,
         toggleLabels: props.toggleLabels as PasswordInputProps["toggleLabels"],
-        onVisibleChange(visible: boolean, details: ChangeDetails) {
+        onVisibleChange(
+          visible: boolean,
+          details: ChangeDetails<PasswordInputVisibleChangeReason>
+        ) {
           emit("visibleChange", visible, details)
           if (!details.canceled) emit("update:visible", visible)
         },
-        onValueChange: (value: string, details: ChangeDetails) =>
+        onValueChange: (value: string, details: ChangeNotice<PasswordInputValueChangeReason>) =>
           emit("valueChange", value, details),
       }))
     )

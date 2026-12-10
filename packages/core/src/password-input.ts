@@ -3,18 +3,25 @@ import type { Field } from "./field.ts"
 import { createInput } from "./input.ts"
 import type { InputProps } from "./input.ts"
 import { defaultLabel, details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
+import type { PasswordInputValueChangeReason, PasswordInputVisibleChangeReason } from "./reasons.ts"
 import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { onFormReset } from "./services/form-control.ts"
 
-export interface PasswordInputProps extends InputProps {
+export interface PasswordInputProps extends Omit<InputProps, "onValueChange"> {
+  /** What was typed, as text, each time it changes. */
+  onValueChange?:
+    | ((value: string, details: ChangeNotice<PasswordInputValueChangeReason>) => void)
+    | undefined
   /** Whether the password can be read, when the caller holds it. */
   visible?: boolean | undefined
   /** Read once. Default `false`. */
   defaultVisible?: boolean | undefined
   /** Heard as it is about to be shown or hidden: `details.cancel()` keeps it as it was. */
-  onVisibleChange?: ((visible: boolean, details: ChangeDetails) => void) | undefined
+  onVisibleChange?:
+    | ((visible: boolean, details: ChangeDetails<PasswordInputVisibleChangeReason>) => void)
+    | undefined
   /**
    * What the toggle is called, for assistive technology: `show` while the password is hidden,
    * `hide` while it is shown. Default: `"Show password"` and `"Hide password"`. An `aria-label`
@@ -47,7 +54,7 @@ export function createPasswordInput(
   around: { field?: Field | undefined } = {}
 ): PasswordInput {
   const inner = createInput(props, around)
-  const visible = bindable<boolean>({
+  const visible = bindable<boolean, PasswordInputVisibleChangeReason>({
     value: () => props.get().visible,
     defaultValue: props.peek().defaultVisible ?? false,
     onChange: (next, by) => props.peek().onVisibleChange?.(next, by),
@@ -57,7 +64,7 @@ export function createPasswordInput(
   )
   let input: HTMLInputElement | undefined
 
-  function setVisible(next: boolean, by: ChangeDetails) {
+  function setVisible(next: boolean, by: ChangeDetails<PasswordInputVisibleChangeReason>) {
     if (next === visible.peek()) return
     const focused = input !== undefined && input.ownerDocument.activeElement === input
     const from = input?.selectionStart ?? null

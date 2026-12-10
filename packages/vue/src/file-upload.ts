@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { FileUploadFilesChangeReason } from "@kirana-ui/core/reasons"
 import { createFileUpload, formatBytes } from "@kirana-ui/core/file-upload"
 import type {
   FileRejection,
@@ -52,7 +53,7 @@ export type RootProps = Omit<FileUploadProps, "id" | "onFilesChange" | "onFilesR
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"files", File[]> & {
+export type RootEmits = Changes<"files", File[], ChangeDetails<FileUploadFilesChangeReason>> & {
   /** The files that were not taken, each with its reasons. */
   filesReject: (rejections: FileRejection[]) => void
 }
@@ -94,7 +95,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onFilesChange(files: File[], details: ChangeDetails) {
+        onFilesChange(files: File[], details: ChangeDetails<FileUploadFilesChangeReason>) {
           emit("filesChange", files, details)
           if (!details.canceled) emit("update:files", files)
         },

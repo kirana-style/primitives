@@ -3,6 +3,7 @@ import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { RadioGroupValueChangeReason } from "./reasons.ts"
 import { computed, effect, keyed, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -17,7 +18,9 @@ export interface RadioGroupProps<Value = unknown> {
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: Value | null | undefined
   /** `null` only when a form's reset takes the group back to "none". */
-  onValueChange?: ((value: Value | null, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value | null, details: ChangeDetails<RadioGroupValueChangeReason>) => void)
+    | undefined
   /** Disables every item of the group. */
   disabled?: boolean | undefined
   /** Shown as it is, focusable, not changeable. */
@@ -71,7 +74,7 @@ export function createRadioGroup<Value = unknown>(
 ): RadioGroup<Value> {
   const { field } = around
   let member: FieldMembership | undefined
-  const value = bindable<Value | null>({
+  const value = bindable<Value | null, RadioGroupValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? null,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -124,7 +127,7 @@ export function createRadioGroup<Value = unknown>(
     () => Boolean(props.get().disabled) || Boolean(field?.disabled.get()) || inForm.disabled.get()
   )
 
-  function setValue(next: Value, by: ChangeDetails) {
+  function setValue(next: Value, by: ChangeDetails<RadioGroupValueChangeReason>) {
     if (disabled.peek() || readOnly.peek()) return
     value.set(next, by)
     if (!by.canceled) member?.changed(String(next))

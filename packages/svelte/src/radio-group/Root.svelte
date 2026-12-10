@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { RadioGroupValueChangeReason } from "@kirana-ui/core/reasons"
   import { createRadioGroup } from "@kirana-ui/core/radio-group"
 
   import Part from "../Part.svelte"
@@ -24,7 +25,7 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
-  function change(next: Value | null, by: ChangeDetails) {
+  function change(next: Value | null, by: ChangeDetails<RadioGroupValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

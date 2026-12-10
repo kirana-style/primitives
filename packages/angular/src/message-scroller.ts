@@ -12,7 +12,13 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeNotice, StateOf } from "@kirana-ui/core"
+import type {
+  MessageScrollerAtBottomChangeReason,
+  MessageScrollerAtTopChangeReason,
+  MessageScrollerCurrentItemChangeReason,
+  MessageScrollerItemsInViewChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMessageScroller } from "@kirana-ui/core/message-scroller"
 import type {
   MessageScroller,
@@ -62,13 +68,25 @@ export class KpMessageScroller implements OnInit {
   readonly actionsRef = input<{ current: MessageScrollerActions | null }>()
   readonly kpId = input<string>()
   /** It came to the end, or left it. */
-  readonly atBottomChanged = output<{ atBottom: boolean; details: ChangeDetails }>()
+  readonly atBottomChanged = output<{
+    atBottom: boolean
+    details: ChangeNotice<MessageScrollerAtBottomChangeReason>
+  }>()
   /** It came to the first message, or left it. */
-  readonly atTopChanged = output<{ atTop: boolean; details: ChangeDetails }>()
+  readonly atTopChanged = output<{
+    atTop: boolean
+    details: ChangeNotice<MessageScrollerAtTopChangeReason>
+  }>()
   /** The reader came into another turn: its `value`, or `null` above the first. */
-  readonly currentItemChanged = output<{ value: string | null; details: ChangeDetails }>()
+  readonly currentItemChanged = output<{
+    value: string | null
+    details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
+  }>()
   /** The items in view changed: their `value`s, top to bottom. */
-  readonly itemsInViewChanged = output<{ values: readonly string[]; details: ChangeDetails }>()
+  readonly itemsInViewChanged = output<{
+    values: readonly string[]
+    details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
+  }>()
 
   controller!: MessageScroller
   private readonly generated = inject(KpIds).make()
@@ -98,14 +116,20 @@ export class KpMessageScroller implements OnInit {
     peek: this.peek(),
     keepPlace: this.keepPlace(),
     actionsRef: this.actionsRef(),
-    onAtBottomChange: (atBottom: boolean, details: ChangeDetails) =>
-      this.atBottomChanged.emit({ atBottom, details }),
-    onAtTopChange: (atTop: boolean, details: ChangeDetails) =>
+    onAtBottomChange: (
+      atBottom: boolean,
+      details: ChangeNotice<MessageScrollerAtBottomChangeReason>
+    ) => this.atBottomChanged.emit({ atBottom, details }),
+    onAtTopChange: (atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) =>
       this.atTopChanged.emit({ atTop, details }),
-    onCurrentItemChange: (value: string | null, details: ChangeDetails) =>
-      this.currentItemChanged.emit({ value, details }),
-    onItemsInViewChange: (values: readonly string[], details: ChangeDetails) =>
-      this.itemsInViewChanged.emit({ values, details }),
+    onCurrentItemChange: (
+      value: string | null,
+      details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
+    ) => this.currentItemChanged.emit({ value, details }),
+    onItemsInViewChange: (
+      values: readonly string[],
+      details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
+    ) => this.itemsInViewChanged.emit({ values, details }),
   }))
 
   ngOnChanges(changes: SimpleChanges): void {

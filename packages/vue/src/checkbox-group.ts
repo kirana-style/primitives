@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { CheckboxGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createCheckboxGroup } from "@kirana-ui/core/checkbox-group"
 import type { CheckboxGroupProps as CoreProps } from "@kirana-ui/core/checkbox-group"
 import { defineComponent, h, provide, useId } from "vue"
@@ -14,7 +15,11 @@ export type CheckboxGroupProps = Omit<CoreProps, "id" | "onValueChange"> & {
   id?: string | undefined
 } & PartComponentProps
 
-export type CheckboxGroupEmits = Changes<"value", string[]>
+export type CheckboxGroupEmits = Changes<
+  "value",
+  string[],
+  ChangeDetails<CheckboxGroupValueChangeReason>
+>
 
 /**
  * `v-model:value` (a list). Each `Checkbox.Root` with a `value` inside it is checked while the
@@ -40,7 +45,7 @@ export const CheckboxGroup = defineComponent({
       defaultValue: props.defaultValue,
       allValues: props.allValues,
       disabled: props.disabled,
-      onValueChange(value: string[], details: ChangeDetails) {
+      onValueChange(value: string[], details: ChangeDetails<CheckboxGroupValueChangeReason>) {
         emit("valueChange", value, details)
         if (!details.canceled) emit("update:value", value)
       },

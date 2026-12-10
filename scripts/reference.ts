@@ -15,6 +15,8 @@ import { createRequire } from "node:module"
 import { dirname, join, relative } from "node:path"
 
 import type * as TS from "../fixtures/angular/node_modules/typescript"
+import type { PartDefinition } from "../packages/core/src/part.ts"
+import { vocabulary } from "../packages/core/src/vocabulary.ts"
 
 export const ROOT = join(import.meta.dirname, "..")
 const readText = (path: string) => readFileSync(join(ROOT, path), "utf8")
@@ -1219,6 +1221,13 @@ export function describe(named: Named): Described | undefined {
       members.push({ text: member(written), doc: docOf(each, checker) })
     }
     return { ...base, members }
+  }
+  // A callback's reasons (`reasons.ts`): the list its part's definition gives, in that order.
+  const of = /^Of<\s*"(\w+)",\s*"(\w+)",\s*"(\w+)"\s*>$/.exec(oneLine(declaration.type.getText()))
+  if (of) {
+    const parts = vocabulary[of[1] as keyof typeof vocabulary] as Record<string, PartDefinition>
+    const reasons = parts[of[2]!]?.callbacks?.[of[3]!]?.reasons ?? []
+    return { ...base, text: reasons.map((each) => JSON.stringify(each)).join(" | ") }
   }
   mentioned(declaration.type, checker, mentions)
   return { ...base, text: oneLine(declaration.type.getText()).replace(/^\| /, "") }

@@ -1,6 +1,7 @@
 <script lang="ts" generics="As extends 'input' | 'textarea' = 'input'">
   import { within } from "@kirana-ui/core"
-  import type { ChangeDetails } from "@kirana-ui/core"
+  import type { ChangeNotice } from "@kirana-ui/core"
+  import type { InputValueChangeReason } from "@kirana-ui/core/reasons"
   import { createInput } from "@kirana-ui/core/input"
 
   import Part from "../Part.svelte"
@@ -19,7 +20,7 @@
   }: InputProps<As> = $props()
   const made = controller(within(createInput, { field: useFieldAround() }), () => ({
     disabled: disabled ?? undefined,
-    onValueChange(next: string, by: ChangeDetails) {
+    onValueChange(next: string, by: ChangeNotice<InputValueChangeReason>) {
       onValueChange?.(next, by)
       value = next
     },

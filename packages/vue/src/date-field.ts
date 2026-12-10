@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { DateFieldValueChangeReason } from "@kirana-ui/core/reasons"
 import { createDateField } from "@kirana-ui/core/date-field"
 import type {
   DateField as Controller,
@@ -36,7 +37,7 @@ export type RootProps = Omit<DateFieldProps, "id" | "onValueChange"> & {
 } & PartComponentProps
 
 /** The value is `null` while the date is not whole. */
-export type RootEmits = Changes<"value", string | null>
+export type RootEmits = Changes<"value", string | null, ChangeDetails<DateFieldValueChangeReason>>
 
 /** `v-model:value`, and `@value-change="(value, details) => …"`. */
 const Root = defineComponent({
@@ -76,7 +77,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onValueChange(value: string | null, details: ChangeDetails) {
+        onValueChange(value: string | null, details: ChangeDetails<DateFieldValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

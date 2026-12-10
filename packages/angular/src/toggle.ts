@@ -1,6 +1,7 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { TogglePressedChangeReason } from "@kirana-ui/core/reasons"
 import { createToggle } from "@kirana-ui/core/toggle"
 
 import { hostPart, inputsSignal } from "./runtime"
@@ -25,7 +26,10 @@ export class KpToggle implements OnInit {
    * The change with why it happened; `details.cancel()` keeps the value. In a toggle group it is
    * told before the group's `valueChanged`, and a refusal here keeps the group's value too.
    */
-  readonly pressedChanged = output<{ pressed: boolean; details: ChangeDetails }>()
+  readonly pressedChanged = output<{
+    pressed: boolean
+    details: ChangeDetails<TogglePressedChangeReason>
+  }>()
 
   private readonly group = inject(KP_TOGGLE_GROUP, { optional: true })
   private readonly toolbar = inject(KP_TOOLBAR, { optional: true })
@@ -34,7 +38,7 @@ export class KpToggle implements OnInit {
     defaultPressed: this.defaultPressed(),
     disabled: this.disabled(),
     value: this.value(),
-    onPressedChange: (pressed: boolean, details: ChangeDetails) => {
+    onPressedChange: (pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => {
       this.pressedChanged.emit({ pressed, details })
       if (!details.canceled) {
         this.pressed.set(pressed)

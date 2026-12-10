@@ -26,7 +26,9 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
+import { isDismissal } from "../packages/core/src/part.ts"
 import type { PartDefinition } from "../packages/core/src/part.ts"
+import { reasonsVocabulary } from "../packages/core/src/reasons.vocabulary.ts"
 import { POSITION_DEFAULTS } from "../packages/core/src/services/position.ts"
 import { vocabulary } from "../packages/core/src/vocabulary.ts"
 import { tree, unplaced as unplacedIn, webSpelling } from "./anatomy.ts"
@@ -837,7 +839,8 @@ function callsOf(): Map<string, Map<string, { asked: boolean; handed: string[] }
       // A method of that name (`onClick(event) {`) is no call.
       if (/^\s*(?::[^{]*)?\{/.test(text.slice(open + given.length + 2, open + given.length + 40)))
         continue
-      const by = /(?:^|,)\s*(\w+)\s*$/.exec(given)?.[1]
+      // The details handed on, as they are or narrowed (`by as ChangeDetails<…>`).
+      const by = /(?:^|,)\s*(\w+)(?:\s+as\s+[^,]+)?\s*$/.exec(given)?.[1]
       const call = calls.get(name) ?? { asked: false, handed: [] }
       calls.set(name, call)
       if (!by) continue
@@ -846,8 +849,11 @@ function callsOf(): Map<string, Map<string, { asked: boolean; handed: string[] }
       let back = lineStart
       for (let lines = 0; lines < 3 && back > 0; lines++) back = text.lastIndexOf("\n", back - 1)
       const before = text.slice(Math.max(0, back), match.index!)
-      const around = [...before.matchAll(/\b(on[A-Z]\w*): \(([^)]*)\)[^=]*=>/g)].at(-1)
-      if (around && new RegExp(`\\b${by}\\b`).test(around[2]!)) {
+      // An arrow (`onChange: (next, by) =>`) or a method (`onChange(next, by) {`).
+      const around = [
+        ...before.matchAll(/\b(on[A-Z]\w*)(?:: \(([^)]*)\)[^=]*=>|\(([^)]*)\)\s*\{)/g),
+      ].at(-1)
+      if (around && new RegExp(`\\b${by}\\b`).test(around[2] ?? around[3]!)) {
         if (around[1] === "onChange") call.asked = true
         else call.handed.push(around[1]!)
         continue
@@ -1088,6 +1094,9 @@ function rules(
     adapter === "angular"
       ? `Every change callback is an output whose event is \`{ value, details }\` under the value's own name (\`$event.open\`, \`$event.page\`): \`details.reason\`, \`details.event\`, \`details.source\` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and \`details.cancel()\` to keep the value as it was (${reported(held)}).${afterwards} An output that reports something that happened carries only that, and cannot be refused: ${reported(told)}.`
       : `Every change callback of a value the component holds is \`(value, details)\`: \`details.reason\`, \`details.event\`, \`details.source\` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and \`details.cancel()\` to keep the value as it was (${reported(held)}).${afterwards} A callback that reports something that happened takes only that, and cannot be refused: ${reported(told)}.`
+  )
+  out.push(
+    `\`details\` is typed with the reasons its callback is told: \`ChangeDetails<DialogOpenChangeReason>\`, each callback's union named under "Types" (\`<Component><Callback>Reason\`) and every reason said under "Reasons"; the same lists are data in \`@kirana-ui/vocabulary\` (each part's \`callbacks\`, and \`reasons\`). A callback told of a change that is made already has a \`ChangeNotice\`, whose \`cancel()\` does nothing. \`isDismissal(details.reason)\` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: \`if (!open && isDismissal(details.reason) && dirty) details.cancel()\`. A handler typed \`(value, details: ChangeDetails)\` fits every callback.`
   )
   const kept: string[] = []
   const readOnly: string[] = []
@@ -1804,7 +1813,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     "",
     `> Kirana Primitives for ${TITLES[adapter]}: headless, accessible components with no styles of their own. The same components, parts, attributes and behaviour as on the other four frameworks, from one core.`,
     "",
-    'Generated from the library\'s own source (`bun scripts/llms.ts`), and checked against it: every part and every prop here is in the package, and what is not here is not. In order: installing it and its entries; the positioner\'s options; the types the props name; what else is exported; the agent bridge; the testing kit; then "Using it" (the rules of every component) and "Components" (each one\'s parts, props, attributes and CSS variables).',
+    'Generated from the library\'s own source (`bun scripts/llms.ts`), and checked against it: every part and every prop here is in the package, and what is not here is not. In order: installing it and its entries; the positioner\'s options; the types the props name; what each reason a change is told means; what else is exported; the agent bridge; the testing kit; then "Using it" (the rules of every component) and "Components" (each one\'s parts, props, attributes and CSS variables).',
     "",
     changes(adapter),
     "",
@@ -1825,6 +1834,15 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     `The named types the props below mention, each with the entry of this package it is imported from: \`import type { ChangeDetails, Side } from "@kirana-ui/${adapter}"\`. The core's own types are re-exported there, as types only, so nothing is imported from \`@kirana-ui/core\`, which a strict installer keeps out of a project's reach. A capital alone (\`Value\`) in a part's props is that part's own type parameter, said on the part's line.`,
     "",
     "TYPES",
+    "",
+    "## Reasons",
+    "",
+    "What each reason a change callback is told means (`details.reason`). A dismissal is one `isDismissal` is true for.",
+    "",
+    ...Object.entries(reasonsVocabulary).map(
+      ([reason, description]) =>
+        `- \`${reason}\`${isDismissal(reason) ? " (a dismissal)" : ""}: ${description}`
+    ),
     "",
     "## Also exported",
     "",
@@ -1979,7 +1997,29 @@ export async function build(): Promise<{ files: Record<string, string>; problems
   for (const adapter of ADAPTERS)
     files[`packages/${adapter}/llms.txt`] = await fileFor(adapter, problems)
   files["packages/web/llms.txt"] = await web(problems)
+  refusalsAsSaid(problems)
   return { files, problems }
+}
+
+/**
+ * The rule for a callback's reasons: whether the vocabulary says its change can be refused is
+ * what the core does with the details (`asked`), so a `ChangeNotice` is never a callback whose
+ * `cancel()` works, nor the other way round.
+ */
+function refusalsAsSaid(problems: Problem[]): void {
+  for (const [component, parts] of Object.entries(vocabulary)) {
+    for (const [part, definition] of Object.entries(parts as Record<string, PartDefinition>)) {
+      for (const [callback, each] of Object.entries(definition.callbacks ?? {})) {
+        const said = asked(component[0]!.toUpperCase() + component.slice(1), callback)
+        if (said === undefined || said === (each.cancelable !== false)) continue
+        problems.push({
+          rule: "props",
+          adapter: "core",
+          said: `${component}.${part}'s ${callback} ${said ? "is refused by `details.cancel()`, and the vocabulary says it cannot be" : "cannot be refused, and the vocabulary says `details.cancel()` refuses it"}`,
+        })
+      }
+    }
+  }
 }
 
 /** How a page with no framework writes things: said by hand, from the adapter's runtime. */
@@ -1989,7 +2029,7 @@ const WEB = [
   "A part is the page's own element, reached as any element is (`querySelector('[kui-part=\"viewport\"]')`, a framework's ref on it). What it is shows in the `data-*` attributes it writes, listed below, and a change is an event on the custom element. A custom element's `controller` (`document.querySelector(\"kui-carousel\").controller`, there once the element is in the page) holds what the attributes do not say, where its section names it: a carousel's `controller.state` (`index`, `count` …).",
   'A part on a `<button>` writes `type="button"`, so that it never submits a form by accident, unless the element has a `type` of its own (`<button kui-part="root" type="submit">`); a part on an element that is not a button (`<a kui-part="trigger" href="/x">`) writes none. A button on a link that navigates stays a link: `<kui-button native-button="false"><a kui-part="root" href="/x">` is given no `role`, no `tabindex` and none of the button\'s keys (its Enter is its own, and Space does not press it); a disabled one still has `tabindex="-1"` and `aria-disabled`.',
   "A prop is an attribute in kebab case on the custom element (`default-open`), and a property in camel case (`element.defaultOpen`, `element.open = true`). A prop that is a function or an object is a property only, listed for its element.",
-  "A change is an event on the custom element, named for its callback (`open-change`, `value-change`): `event.detail` holds the value under its prop's name (`detail.open`) and, where the callback is given them, `detail.details` (`reason`, `event`, `source`, `cancel()`). `event.preventDefault()` keeps the value as it was, on the events each element below says so of. The element then holds the value: it is controlled by writing the property back.",
+  "A change is an event on the custom element, named for its callback (`open-change`, `value-change`): `event.detail` holds the value under its prop's name (`detail.open`) and, where the callback is given them, `detail.details` (`reason`, `event`, `source`, `cancel()`), typed with the reasons its callback is told (`Told<\"open\", boolean, ChangeDetails<DialogOpenChangeReason>>`; each framework package's `llms.txt` lists them, and `isDismissal`, also exported here, says whether a reason puts something away). `event.preventDefault()` keeps the value as it was, on the events each element below says so of. The element then holds the value: it is controlled by writing the property back.",
   "What a part needs of its own is a `kui-` attribute on the part's element: `kui-value`, `kui-disabled`, `kui-index`, `kui-label`, a positioner's `kui-side`, `kui-align`, `kui-side-offset`, `kui-align-offset`, `kui-collision-padding`, `kui-sticky`, `kui-arrow-padding`, `kui-position-method`, `kui-anchor` (the id of the element the popup is placed against, when that is not its trigger) and `kui-collision-boundary` (the id of the element it is held inside). What an attribute cannot say of a positioner (`sideOffset` as a function, `collisionBoundary` as an element or a rectangle, `collisionPadding` a side, `collisionAvoidance`) is the `positioning` property of its custom element, an object of the positioner's options read as the popup comes into the page (`popover.positioning = { sideOffset: ({ anchor }) => anchor.height }`); an attribute on the positioner comes before the same option there. An `id` for the component is `kui-id` on the custom element.",
   'A part that is in the page only some of the time (a closed panel, a popup) is taken out of the page while it is not, and put back where it was; `kui-keep-mounted` on the part keeps it. A portal part (`kui-part="portal"`) is moved to the end of `<body>`.',
   "A part writes its role, ARIA and state attributes on its element over the element's own: `<button kui-part=\"trigger\" aria-expanded=\"true\">` says the part's `aria-expanded`. An attribute the part has no value for is the page's (`aria-controls=\"note\"` while the panel is not in the page), and the page's own comes back when the part stops giving one. A part that writes its own text (a calendar's heading, a meter's value) writes it only while its element has no content of its own.",

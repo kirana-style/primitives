@@ -18,7 +18,30 @@ const ONE_OF = [["valid", "invalid"]] as const
 // The component's parts as data, apart from its controller: a page that uses the component does
 // not carry these descriptions.
 export const numberFieldVocabulary = defineComponent({
-  root: { description: "Groups the number field's parts.", states: STATES, exclusive: ONE_OF },
+  root: {
+    description: "Groups the number field's parts.",
+    states: STATES,
+    exclusive: ONE_OF,
+    callbacks: {
+      onValueChange: {
+        reasons: [
+          "input-change",
+          "input-clear",
+          "input-blur",
+          "keyboard",
+          "increment-press",
+          "decrement-press",
+          "wheel",
+          "scrub",
+          "form-reset",
+        ],
+      },
+      onValueCommitted: {
+        reasons: ["input-blur", "keyboard", "increment-press", "decrement-press", "wheel", "scrub"],
+        cancelable: false,
+      },
+    },
+  },
   group: {
     inside: "root",
     description: "What holds the input and its buttons, as one control.",

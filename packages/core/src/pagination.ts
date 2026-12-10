@@ -1,6 +1,7 @@
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { PaginationPageChangeReason } from "./reasons.ts"
 import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 
@@ -11,7 +12,9 @@ export interface PaginationProps {
   /** The page it starts at, when the caller does not hold `page`. Read once. */
   defaultPage?: number | undefined
   /** Heard as another page is about to be shown: `details.cancel()` keeps the page as it was. */
-  onPageChange?: ((page: number, details: ChangeDetails) => void) | undefined
+  onPageChange?:
+    | ((page: number, details: ChangeDetails<PaginationPageChangeReason>) => void)
+    | undefined
   /** How many items there are in all. */
   count: number
   /** How many items a page holds. Default 10. */
@@ -65,7 +68,7 @@ export function createPagination(props: ReadonlySignal<PaginationProps>): Pagina
     const { count, pageSize = 10 } = props.get()
     return Math.max(1, Math.ceil(Math.max(0, count) / Math.max(1, pageSize)))
   })
-  const held = bindable<number>({
+  const held = bindable<number, PaginationPageChangeReason>({
     value: () => props.get().page,
     defaultValue: props.peek().defaultPage ?? 1,
     onChange: (next, by) => props.peek().onPageChange?.(next, by),
@@ -97,7 +100,7 @@ export function createPagination(props: ReadonlySignal<PaginationProps>): Pagina
     ]
   })
 
-  function setPage(next: number, by: ChangeDetails) {
+  function setPage(next: number, by: ChangeDetails<PaginationPageChangeReason>) {
     if (disabled.peek()) return
     const to = Math.min(pages.peek(), Math.max(1, Math.round(next)))
     if (to !== page.peek()) held.set(to, by)
@@ -105,7 +108,7 @@ export function createPagination(props: ReadonlySignal<PaginationProps>): Pagina
 
   const made = new Map<number, Part>()
 
-  function step(by: 1 | -1, label: string, reason: string): Part {
+  function step(by: 1 | -1, label: string, reason: "previous-press" | "next-press"): Part {
     return {
       props: computed(() => {
         const off = disabled.get() || (by > 0 ? page.get() >= pages.get() : page.get() <= 1)

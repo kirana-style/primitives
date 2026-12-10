@@ -2,7 +2,7 @@
 
 > Kirana Primitives for Solid: headless, accessible components with no styles of their own. The same components, parts, attributes and behaviour as on the other four frameworks, from one core.
 
-Generated from the library's own source (`bun scripts/llms.ts`), and checked against it: every part and every prop here is in the package, and what is not here is not. In order: installing it and its entries; the positioner's options; the types the props name; what else is exported; the agent bridge; the testing kit; then "Using it" (the rules of every component) and "Components" (each one's parts, props, attributes and CSS variables).
+Generated from the library's own source (`bun scripts/llms.ts`), and checked against it: every part and every prop here is in the package, and what is not here is not. In order: installing it and its entries; the positioner's options; the types the props name; what each reason a change is told means; what else is exported; the agent bridge; the testing kit; then "Using it" (the rules of every component) and "Components" (each one's parts, props, attributes and CSS variables).
 
 This file describes the version it ships with. What changed in each release, the breaking changes first with what to write instead, is `CHANGELOG.md` in the package: `node_modules/@kirana-ui/solid/CHANGELOG.md`.
 
@@ -38,8 +38,12 @@ A component's own defaults lie over those: `Autocomplete` `{ align: "start" }`; 
 
 The named types the props below mention, each with the entry of this package it is imported from: `import type { ChangeDetails, Side } from "@kirana-ui/solid"`. The core's own types are re-exported there, as types only, so nothing is imported from `@kirana-ui/core`, which a strict installer keeps out of a project's reach. A capital alone (`Value`) in a part's props is that part's own type parameter, said on the part's line.
 
+- `AccordionValueChangeReason` (`@kirana-ui/solid`): `"trigger-press"`. Why an accordion's `onValueChange` is told.
+- `AlertDialogOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "close-press" | "escape-key"`. Why an alert dialog's `onOpenChange` is told.
 - `Align` (`@kirana-ui/solid`): `"start" | "center" | "end"`. Where along its side a popup is: at the anchor's start, its centre or its end.
 - `Anchor` (`@kirana-ui/solid`): `Element | VirtualElement`. What a popup is placed against: an element, or a place in the viewport that is none.
+- `AutocompleteOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press"`. Why an autocomplete's `onOpenChange` is told.
+- `AutocompleteValueChangeReason` (`@kirana-ui/solid`): `"input-change" | "item-press" | "input-submit" | "input-blur" | "clear-press" | "form-reset"`. Why an autocomplete's `onValueChange` is told.
 - `CalendarDay` (`@kirana-ui/solid`): A day in the grid of a month shown.
     - `date: IsoDate`
     - `label: string`: The day of the month as the locale writes it.
@@ -51,6 +55,8 @@ The named types the props below mention, each with the entry of this package it 
     - `title: string`: Its name as the locale writes it (`"March 2026"`).
     - `weekdays: readonly CalendarWeekday[]`
     - `weeks: readonly (readonly CalendarDay[])[]`
+- `CalendarMonthChangeReason` (`@kirana-ui/solid`): `"next" | "previous" | "keyboard" | "day-press" | "go-to"`. Why a calendar's `onMonthChange` is told.
+- `CalendarValueChangeReason` (`@kirana-ui/solid`): `"day-press" | "day-deselect" | "form-reset"`. Why a calendar's `onValueChange` is told.
 - `CalendarValueOf<Mode extends CalendarMode | undefined>` (`@kirana-ui/solid`): `Mode extends "range" ? DateRange | null : Mode extends "multiple" ? readonly IsoDate[] : IsoDate | null`. The value of one mode: a day or `null`, a range or `null`, or a list (empty for none). What `value` and `onValueChange` are typed by, from the `mode` a root is given.
 - `CalendarWeekday` (`@kirana-ui/solid`): A day of the week, as a column's heading names it.
     - `index: number`: Its place in the week as the locale orders it, from 0.
@@ -67,13 +73,22 @@ The named types the props below mention, each with the entry of this package it 
 - `CarouselAutoplay` (`@kirana-ui/solid`): How a carousel plays by itself, when more than a delay is said.
     - `delay?: number`: How long each slide stays before the next, in milliseconds. Default `4000`.
     - `stopOnInteraction?: boolean`: Whether a move of the person's own (a drag, a scroll, a key, Previous, Next or a slide's button) stops it: `playing` then becomes `false`. Default `false`: it goes on from the slide moved to.
-- `ChangeDetails` (`@kirana-ui/solid`): What a change callback is given beside the value: why it changed, what made it, and a way to refuse it.
-    - `reason: string`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …
+- `CarouselIndexChangeReason` (`@kirana-ui/solid`): `"next" | "previous" | "indicator" | "keyboard" | "drag" | "scroll" | "autoplay" | "imperative-action"`. Why a carousel's `onIndexChange` is told.
+- `CarouselPlayingChangeReason` (`@kirana-ui/solid`): `"next" | "previous" | "indicator" | "keyboard" | "drag" | "scroll" | "end" | "imperative-action"`. Why a carousel's `onPlayingChange` is told.
+- `ChangeDetails<Reason extends string = string>` (`@kirana-ui/solid`): What a change callback is given beside the value: why it changed, what made it, and a way to refuse it. `Reason` is the reasons its callback is told, each component's exported as a type (`ChangeDetails<DialogOpenChangeReason>`) and listed in the vocabulary; left out, any text.
+    - `reason: Reason`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …, one of the reasons its callback names. A change asked for through a controller's own method (`setOpen(open, details)`) says the reason it was given.
     - `event: Event | undefined`: The DOM event behind it, when there is one.
     - `source: ChangeSource`: What made it: a mouse, a finger, a pen, the keyboard, something that presses without a pointer (a screen reader, `element.click()`), code with no event at all, or an agent acting through the bridge (`@kirana-ui/core/agent`).
     - `cancel(): void`: Keeps the value as it was.
     - `canceled: boolean`
+- `ChangeNotice<Reason extends string = string>` (`@kirana-ui/solid`): What a callback is told of a change that is made already, or that nothing waits on: a value committed, where a conversation's reader has got to. It cannot be refused. `cancel()` and `canceled` are there only so a handler written for `ChangeDetails` still fits, and nothing reads them.
+    - `reason: Reason`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …, one of the reasons its callback names. A change asked for through a controller's own method (`setOpen(open, details)`) says the reason it was given.
+    - `event: Event | undefined`: The DOM event behind it, when there is one.
+    - `source: ChangeSource`: What made it: a mouse, a finger, a pen, the keyboard, something that presses without a pointer (a screen reader, `element.click()`), code with no event at all, or an agent acting through the bridge (`@kirana-ui/core/agent`).
 - `ChangeSource` (`@kirana-ui/solid`): `"mouse" | "touch" | "pen" | "keyboard" | "virtual" | "programmatic" | "agent"`. What made a change: a kind of pointer, the keyboard, a press with no pointer (`virtual`), code with no event (`programmatic`), or an agent acting through the bridge.
+- `CheckboxCheckedChangeReason` (`@kirana-ui/solid`): `"press" | "form-reset"`. Why a checkbox's `onCheckedChange` is told.
+- `CheckboxGroupValueChangeReason` (`@kirana-ui/solid`): `"press" | "form-reset"`. Why a checkbox group's `onValueChange` is told.
+- `CollapsibleOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press"`. Why a collapsible's `onOpenChange` is told.
 - `CollisionAvoidance` (`@kirana-ui/solid`): What a popup does when it does not fit where it was asked to be.
     - `side?: "flip" | "shift" | "none"`: Across from the anchor: `"flip"` goes to the opposite side, `"shift"` keeps the side and moves over the anchor to stay in view, `"none"` lets it overflow. Default `"flip"`.
     - `align?: "flip" | "shift" | "none"`: Along its side: `"flip"` swaps `start` and `end`, `"shift"` moves the popup along the side to stay in view, `"none"` lets it overflow. Default `"flip"`. With `side: "shift"` it is `"shift"` or `"none"`.
@@ -81,9 +96,12 @@ The named types the props below mention, each with the entry of this package it 
 - `CollisionBoundary` (`@kirana-ui/solid`): `"clipping-ancestors" | Element | Element[] | { x: number; y: number; width: number; height: number }`. What a popup is held inside: the ancestors that clip it (`"clipping-ancestors"`), an element, several, or a rectangle of the viewport.
 - `CollisionPadding` (`@kirana-ui/solid`): `number | Partial<Record<PhysicalSide, number>>`. The room kept between a popup and the edges it is held inside: one number, or one a side.
 - `ColorFormat` (`@kirana-ui/solid`): `"hex" | "rgb" | "hsl"`. How a colour is written: `#rrggbb`, `rgb(…)` or `hsl(…)`.
+- `ColorPickerFormatChangeReason` (`@kirana-ui/solid`): `"format-change"`. Why a color picker's `onFormatChange` is told.
 - `ColorPickerInputChannel` (`@kirana-ui/solid`): `"hex" | "red" | "green" | "blue" | "hue" | "saturation" | "lightness" | "alpha"`. A channel an input of the picker is typed in.
 - `ColorPickerSliderChannel` (`@kirana-ui/solid`): `"hue" | "alpha"`. A channel a slider of the picker moves: the hue, or the alpha.
 - `ColorPickerThumb` (`@kirana-ui/solid`): `"area" | ColorPickerSliderChannel`. What a thumb of the picker moves: the area's, or a slider's channel.
+- `ColorPickerValueChangeReason` (`@kirana-ui/solid`): `"area-press" | "track-press" | "drag" | "keyboard" | "input-change" | "input-blur" | "input-commit" | "swatch-press" | "eye-dropper" | "format-change" | "form-reset"`. Why a color picker's `onValueChange` is told.
+- `ColorPickerValueCommittedReason` (`@kirana-ui/solid`): `"commit" | "keyboard" | "input-blur" | "input-commit" | "swatch-press" | "eye-dropper"`. Why a color picker's `onValueCommitted` is told.
 - `ComboboxEntry<Value = unknown>` (`@kirana-ui/solid`): `ComboboxItemEntry<Value> | ComboboxGroupEntry<Value>`. What a `Collection` hands to be drawn: an item that is left, or a group that has items left.
 - `ComboboxGroupData<Value = unknown>` (`@kirana-ui/solid`): Items given as data that belong together: `value` is the group's name.
     - `value: string`
@@ -95,6 +113,8 @@ The named types the props below mention, each with the entry of this package it 
     - `label: string`: The same name: an entry of either kind has a `label`.
     - `disabled: false`: Never: an entry of either kind says whether it is disabled.
     - `items: readonly ComboboxItemEntry<Value>[]`: The items of the group that are left.
+- `ComboboxHighlightedValueChangeReason` (`@kirana-ui/solid`): `"list-navigation" | "item-hover" | "input-change" | "none"`. Why a combobox's `onHighlightedValueChange` is told.
+- `ComboboxInputValueChangeReason` (`@kirana-ui/solid`): `"input-change" | "input-reset" | "item-press" | "input-submit" | "input-blur" | "clear-press" | "form-reset"`. Why a combobox's `onInputValueChange` is told.
 - `ComboboxItemData<Value = unknown>` (`@kirana-ui/solid`): One item given as data: its value, and what it is called.
     - `value: Value`
     - `label: string`
@@ -106,21 +126,36 @@ The named types the props below mention, each with the entry of this package it 
     - `label: string`
     - `disabled: boolean`
     - `item: ComboboxItemData<Value>`: The item as it was given, with whatever else it carries.
+- `ComboboxOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press" | "swipe"`. Why a combobox's `onOpenChange` is told.
+- `ComboboxValueChangeReason` (`@kirana-ui/solid`): `"item-press" | "chip-remove-press" | "input-clear" | "clear-press" | "form-reset"`. Why a combobox's `onValueChange` is told.
+- `ComboboxValuesChangeReason` (`@kirana-ui/solid`): `"item-press" | "chip-remove-press" | "clear-press" | "form-reset"`. Why a combobox's `onValuesChange` is told.
+- `CommandHighlightedValueChangeReason` (`@kirana-ui/solid`): `"input-focus" | "input-change" | "list-navigation" | "item-hover"`. Why a command's `onHighlightedValueChange` is told.
+- `CommandInputValueChangeReason` (`@kirana-ui/solid`): `"input-change"`. Why a command's `onInputValueChange` is told.
+- `CommandItemSelectReason` (`@kirana-ui/solid`): `"item-press"`. Why a command item's `onSelect` is told.
 - `DateFieldSegment` (`@kirana-ui/solid`): One piece of the field, in the locale's order: a part that is typed, or what stands between.
     - `type: DateUnit | "literal"`
     - `literal: string`: What stands between two parts (`"/"`); empty for a part that is typed.
     - `index: number`: Its place among the pieces.
+- `DateFieldValueChangeReason` (`@kirana-ui/solid`): `"step" | "typed" | "cleared" | "clear" | "reset"`. Why a date field's `onValueChange` is told.
 - `DatePickerMode` (`@kirana-ui/solid`): `"single" | "range"`. Whether a date picker chooses one day or a first and a last.
+- `DatePickerMonthChangeReason` (`@kirana-ui/solid`): `"next" | "previous" | "keyboard" | "day-press" | "go-to"`. Why a date picker's `onMonthChange` is told.
+- `DatePickerOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "trigger-hover" | "close-press" | "day-press" | "escape-key" | "outside-press" | "sibling-open"`. Why a date picker's `onOpenChange` is told.
 - `DatePickerRange` (`@kirana-ui/solid`): A range a date picker holds: its first and its last day, either `null` while it is being chosen (the first picked, the second not yet; one end typed).
     - `start: IsoDate | null`
     - `end: IsoDate | null`
+- `DatePickerValueChangeReason` (`@kirana-ui/solid`): `"day-press" | "day-deselect" | "step" | "typed" | "cleared" | "clear" | "clear-press" | "preset-press" | "reset"`. Why a date picker's `onValueChange` is told.
 - `DatePickerValueOf<Mode extends DatePickerMode | undefined>` (`@kirana-ui/solid`): `Mode extends "range" ? DatePickerRange | null : IsoDate | null`. The value of one mode: a day or `null`, or a range or `null`.
 - `DateRange` (`@kirana-ui/solid`): A range of days, its first and its last, both in it.
     - `start: IsoDate`
     - `end: IsoDate`
 - `DateUnit` (`@kirana-ui/solid`): `"era" | "day" | "month" | "year"`. A part of a date that is typed on its own; the era only in a calendar that has several.
+- `DialogOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "close-press" | "escape-key" | "outside-press"`. Why a dialog's `onOpenChange` is told.
+- `DrawerOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "close-press" | "escape-key" | "outside-press" | "swipe"`. Why a drawer's `onOpenChange` is told.
 - `DrawerSide` (`@kirana-ui/solid`): `"up" | "down" | "left" | "right"`. The way a drawer is swiped to close it: towards the edge it came from.
 - `DrawerSnapPoint` (`@kirana-ui/solid`): `number | string`. How much of a drawer shows at a place it rests: a share of it, or a length.
+- `DrawerSnapPointChangeReason` (`@kirana-ui/solid`): `"swipe"`. Why a drawer's `onSnapPointChange` is told.
+- `EditableEditingChangeReason` (`@kirana-ui/solid`): `"focus" | "preview-press" | "trigger-press" | "enter-key" | "escape-key" | "blur" | "submit-press" | "cancel-press" | "form-reset"`. Why an editable's `onEditingChange` is told.
+- `EditableValueChangeReason` (`@kirana-ui/solid`): `"enter-key" | "blur" | "submit-press" | "form-reset"`. Why an editable's `onValueChange` is told.
 - `FieldValidity` (`@kirana-ui/solid`): What a field knows of its control's value once it has been checked.
     - `valid: boolean | null`: `null` until the value has been checked.
     - `errors: readonly string[]`: What is wrong, one message each.
@@ -134,37 +169,53 @@ The named types the props below mention, each with the entry of this package it 
     - `key: string`: The same for as long as the file is held: what a list keeps its element by.
     - `file: File`
     - `index: number`
+- `FileUploadFilesChangeReason` (`@kirana-ui/solid`): `"pick" | "drop" | "paste" | "item-remove-press" | "clear-press" | "form-reset"`. Why a file upload's `onFilesChange` is told.
 - `FormErrors` (`@kirana-ui/solid`): `Record<string, string | readonly string[]>`. A form's errors as a server sends them: each field's name with its message, or messages.
+- `FormSubmitReason` (`@kirana-ui/solid`): `"submit"`. Why a form's `onFormSubmit` is told.
 - `FormValues` (`@kirana-ui/solid`): `Record<string, FormDataEntryValue | FormDataEntryValue[]>`. A form's values by field name, as `FormData` holds them: a list where a name is there more than once.
 - `HourCycle` (`@kirana-ui/solid`): `12 | 24`. A clock of twelve hours and a day period, or of twenty-four.
+- `HoverCardOpenChangeReason` (`@kirana-ui/solid`): `"trigger-hover" | "trigger-focus" | "trigger-press" | "sibling-open" | "escape-key"`. Why a hover card's `onOpenChange` is told.
+- `HoverPopupOpenChangeReason` (`@kirana-ui/solid`): `TooltipOpenChangeReason | HoverCardOpenChangeReason`. Why a tooltip's or a hover card's `onOpenChange` is told: one controller, and one list of reasons, the parts drawn for either.
 - `Hsva` (`@kirana-ui/solid`): Hue from 0 to 360, saturation and brightness (value) from 0 to 100, alpha from 0 to 1: what a colour area draws, saturation across and brightness up.
     - `h: number`
     - `s: number`
     - `v: number`
     - `a: number`
 - `ImageStatus` (`@kirana-ui/solid`): `"idle" | "loading" | "loaded" | "error"`. Where an avatar's picture is in its loading: `idle` while it has no address, `loading`, then `loaded` or `error`. Base UI's `ImageLoadingStatus`.
+- `InputValueChangeReason` (`@kirana-ui/solid`): `"input-change"`. Why an input's `onValueChange` is told.
 - `IsoDate` (`@kirana-ui/solid`): `string`. A day as `YYYY-MM-DD`, in the calendar the world's data is kept in (ISO 8601).
 - `IsoTime` (`@kirana-ui/solid`): `string`. A time of day as `HH:MM` or `HH:MM:SS`, in 24 hours (ISO 8601).
+- `ListboxValueChangeReason` (`@kirana-ui/solid`): `"item-press" | "form-reset"`. Why a listbox's `onValueChange` is told.
 - `ListCollection` (`@kirana-ui/solid`): Every row of a list of which only some are in the page: a virtualizer draws the ones in view. The keys then move by place, and ask for a row that is not drawn to be brought into the page.
     - `count: number`: How many rows there are, drawn or not.
     - `label?(index: number): string`: A row's name by its place: what typing matches. Without it, typing finds nothing.
     - `disabled?(index: number): boolean`
     - `indexOf?(value: unknown): number`: The place of a value, or -1: where a list opens on what is chosen.
     - `scrollToIndex(index: number): void`: Brings a row into the page: the virtualizer's own scroll.
+- `MenuCheckboxItemCheckedChangeReason` (`@kirana-ui/solid`): `"item-press"`. Why a menu checkbox item's `onCheckedChange` is told.
+- `MenuOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "trigger-hover" | "item-press" | "list-navigation" | "focus-out" | "escape-key" | "outside-press" | "sibling-open"`. Why a menu's `onOpenChange` is told.
+- `MenuRadioGroupValueChangeReason` (`@kirana-ui/solid`): `"item-press"`. Why a menu radio group's `onValueChange` is told.
 - `MessageScrollerActions` (`@kirana-ui/solid`): What a caller can do to a conversation from outside. The caller's `actionsRef` object holds them in its `current` while the viewport is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each is told with `details.reason` `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`, `"scroll-to-top"` and `"scroll-to-bottom"`.
     - `scrollToItem(value: string, options?: MessageScrollerItemScrollOptions): boolean`: Brings the item of this `value` into view, at the top less `scrollMargin` unless `options` say otherwise, and stops following. While the conversation holds no items yet (a saved one still loading), the call is kept and made once its items are drawn, unless another jump, the reader's scroll or the viewport leaving the page comes first; it is dropped when none of them has that value. False when items are drawn and none has it.
     - `scrollToTop(options?: MessageScrollerScrollOptions): void`: Goes to the first message, and stops following.
     - `scrollToBottom(options?: MessageScrollerScrollOptions): void`: Goes to the newest message, and follows what comes after unless `follow` is off.
+- `MessageScrollerAtBottomChangeReason` (`@kirana-ui/solid`): `"initial" | "content-change" | "scroll" | "button-press" | "imperative-action" | "scroll-to-bottom" | "scroll-to-top" | "scroll-to-item"`. Why a message scroller's `onAtBottomChange` is told.
+- `MessageScrollerAtTopChangeReason` (`@kirana-ui/solid`): `"initial" | "content-change" | "scroll" | "button-press" | "imperative-action" | "scroll-to-bottom" | "scroll-to-top" | "scroll-to-item"`. Why a message scroller's `onAtTopChange` is told.
 - `MessageScrollerBehavior` (`@kirana-ui/solid`): `"auto" | "instant" | "smooth"`. How a jump goes, in the platform's words (`ScrollToOptions`' `behavior`): `auto` leaves it to the design's `scroll-behavior` and the reader's reduced motion.
 - `MessageScrollerBlock` (`@kirana-ui/solid`): `"start" | "center" | "end" | "nearest"`. Where a jump puts an item in the view, in the platform's words (`ScrollIntoViewOptions`' `block`).
+- `MessageScrollerCurrentItemChangeReason` (`@kirana-ui/solid`): `"content-change" | "scroll" | "button-press" | "imperative-action" | "scroll-to-bottom" | "scroll-to-top" | "scroll-to-item"`. Why a message scroller's `onCurrentItemChange` is told.
 - `MessageScrollerDirection` (`@kirana-ui/solid`): `"top" | "bottom"`. The way a message scroller's button goes: to the first message or to the newest.
 - `MessageScrollerInitial` (`@kirana-ui/solid`): `"bottom" | "top" | "last-anchor"`. Where a conversation begins.
 - `MessageScrollerItemScrollOptions` (`@kirana-ui/solid`): How a jump to an item goes, and where the item is put in the view.
     - `block?: MessageScrollerBlock`: Where the item is put: its top at the top of the view (`start`, the default), its middle in the middle (`center`), its bottom at the bottom (`end`), or the least move that shows it whole (`nearest`, which does not move when it is in view already), as `scrollIntoView`'s `block`.
     - `scrollMargin?: number`: The space kept between the item and the edge it is put against, in pixels: above it for `start`, below it for `end`, either for `nearest`; `center` keeps none. Left out, the root's `scrollMargin`.
     - `behavior?: MessageScrollerBehavior`: How it gets there: at once (`instant`), gliding (`smooth`), or as the design's `scroll-behavior` says (`auto`, the default), which a reader's reduced motion can make instant.
+- `MessageScrollerItemsInViewChangeReason` (`@kirana-ui/solid`): `"content-change" | "scroll" | "button-press" | "imperative-action" | "scroll-to-bottom" | "scroll-to-top" | "scroll-to-item"`. Why a message scroller's `onItemsInViewChange` is told.
 - `MessageScrollerScrollOptions` (`@kirana-ui/solid`): How a jump to an end goes.
     - `behavior?: MessageScrollerBehavior`: How it gets there: at once (`instant`), gliding (`smooth`), or as the design's `scroll-behavior` says (`auto`, the default), which a reader's reduced motion can make instant.
+- `NavigationMenuValueChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "trigger-hover" | "list-navigation" | "link-press" | "focus-out" | "escape-key" | "outside-press"`. Why a navigation menu's `onValueChange` is told.
+- `NumberFieldValueChangeReason` (`@kirana-ui/solid`): `"input-change" | "input-clear" | "input-blur" | "keyboard" | "increment-press" | "decrement-press" | "wheel" | "scrub" | "form-reset"`. Why a number field's `onValueChange` is told.
+- `NumberFieldValueCommittedReason` (`@kirana-ui/solid`): `"input-blur" | "keyboard" | "increment-press" | "decrement-press" | "wheel" | "scrub"`. Why a number field's `onValueCommitted` is told.
 - `OffsetData` (`@kirana-ui/solid`): What an offset given as a function is told: where the popup is, and the two sizes.
     - `side: Side`: The side of the anchor the popup is on, in the words it was asked for in.
     - `align: Align`: Where along that side the popup is.
@@ -173,10 +224,18 @@ The named types the props below mention, each with the entry of this package it 
 - `OffsetFunction` (`@kirana-ui/solid`): `(data: OffsetData) => number`. A gap worked out from what was measured: `({ side, align, anchor, positioner }) => number`.
 - `Orientation` (`@kirana-ui/solid`): `"horizontal" | "vertical"`. The way a row of things is laid out, and so which arrow keys move along it.
 - `OtpValidation` (`@kirana-ui/solid`): `"numeric" | "alpha" | "alphanumeric" | "none" | "alphabetic" | "text"`. Which characters a one-time code takes: Base UI's four values, and `alphabetic` and `text`, the older spellings of `alpha` and `none`.
+- `OtpValueChangeReason` (`@kirana-ui/solid`): `"input-change" | "form-reset"`. Why an otp's `onValueChange` is told.
+- `OtpValueCompleteReason` (`@kirana-ui/solid`): `"input-change"`. Why an otp's `onValueComplete` is told.
 - `PaginationEntry` (`@kirana-ui/solid`): `{ readonly type: "page"; readonly page: number; readonly key: string } | { readonly type: "ellipsis"; readonly key: "start" | "end" }`. One piece of the list of pages: a page, or the mark for pages left out.
+- `PaginationPageChangeReason` (`@kirana-ui/solid`): `"item-press" | "previous-press" | "next-press"`. Why a pagination's `onPageChange` is told.
+- `PasswordInputValueChangeReason` (`@kirana-ui/solid`): `"input-change"`. Why a password input's `onValueChange` is told.
+- `PasswordInputVisibleChangeReason` (`@kirana-ui/solid`): `"toggle-press" | "form-submit" | "form-reset"`. Why a password input's `onVisibleChange` is told.
 - `PhysicalSide` (`@kirana-ui/solid`): `"top" | "right" | "bottom" | "left"`. A side of the anchor as the page is drawn.
+- `PopoverOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "trigger-hover" | "close-press" | "escape-key" | "outside-press" | "sibling-open"`. Why a popover's `onOpenChange` is told.
 - `Presentation` (`@kirana-ui/solid`): `"popup" | "sheet" | "auto"`. How a list opens: `"popup"` placed against its trigger, `"sheet"` from the bottom edge of the viewport, `"auto"` a sheet on a narrow touch screen and a popup elsewhere.
 - `QrCorrection` (`@kirana-ui/solid`): `"L" | "M" | "Q" | "H"`. How much of the symbol may be lost and still be read: about 7, 15, 25 and 30 in a hundred.
+- `RadioGroupValueChangeReason` (`@kirana-ui/solid`): `"press" | "form-reset"`. Why a radio group's `onValueChange` is told.
+- `RatingValueChangeReason` (`@kirana-ui/solid`): `"item-press" | "keyboard" | "form-reset"`. Why a rating's `onValueChange` is told.
 - `ReadonlySignal<T>` (`@kirana-ui/solid`): A value that is read, and that tells when it changes.
     - `get(): T`: The value, tracked by the computed or effect that reads it.
     - `peek(): T`: The value, untracked.
@@ -189,30 +248,50 @@ The named types the props below mention, each with the entry of this package it 
     - `getLayout(): ResizableLayout`: Each panel's share by its id; a panel with none is left out.
     - `setLayout(layout: Readonly<Record<string, ResizableSize>>): void`: Gives the panels it names those shares, the others keeping theirs, then scales every share alike so that they sum to 100. Unlike `resize`, it holds no panel to its `minSize`, `maxSize` or `collapsedSize`.
 - `ResizableLayout` (`@kirana-ui/solid`): `Record<string, number>`. Each panel's share, in hundredths of the group, by the panel's id.
+- `ResizableLayoutChangeReason` (`@kirana-ui/solid`): `"drag" | "keyboard" | "group-resize" | "imperative-action"`. Why a resizable's `onLayoutChange` is told.
+- `ResizablePanelResizeReason` (`@kirana-ui/solid`): `"drag" | "keyboard" | "group-resize" | "imperative-action"`. Why a resizable panel's `onResize` is told.
 - `ResizableSize` (`@kirana-ui/solid`): `number | `${number}` | `${number}%` | `${number}px` | `${number}rem` | `${number}em``. A panel's size. A number is hundredths of the group (`25` is a quarter), as is a string with no unit or with `%` (`"25"`, `"25%"`). A string with `px`, `rem` or `em` is a length (`"200px"`, `"10rem"`), converted against the space the panels share, and again whenever the group is resized; `em` is the group's own font size.
+- `ResizableSizesChangeReason` (`@kirana-ui/solid`): `"drag" | "keyboard" | "group-resize" | "imperative-action"`. Why a resizable's `onSizesChange` is told.
+- `SelectOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "item-press" | "focus-out" | "escape-key" | "outside-press" | "window-resize" | "ancestor-scroll" | "swipe"`. Why a select's `onOpenChange` is told.
+- `SelectValueChangeReason` (`@kirana-ui/solid`): `"item-press" | "typeahead" | "form-reset"`. Why a select's `onValueChange` is told.
+- `SelectValuesChangeReason` (`@kirana-ui/solid`): `"item-press" | "form-reset"`. Why a select's `onValuesChange` is told.
 - `Side` (`@kirana-ui/solid`): `PhysicalSide | "inline-start" | "inline-end"`. The side of its anchor a popup is on. `inline-start` and `inline-end` turn with the reading direction: `inline-end` is the right in English and the left in Arabic.
-- `SliderChangeDetails` (`@kirana-ui/solid`): A slider's change details: the details of any change, and which thumb moved.
+- `SliderChangeDetails<Reason extends string = string>` (`@kirana-ui/solid`): A slider's change details: the details of any change, and which thumb moved.
     - `index: number`: The thumb that moved.
-    - `reason: string`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …
+    - `reason: Reason`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …, one of the reasons its callback names. A change asked for through a controller's own method (`setOpen(open, details)`) says the reason it was given.
     - `event: Event | undefined`: The DOM event behind it, when there is one.
     - `source: ChangeSource`: What made it: a mouse, a finger, a pen, the keyboard, something that presses without a pointer (a screen reader, `element.click()`), code with no event at all, or an agent acting through the bridge (`@kirana-ui/core/agent`).
     - `cancel(): void`: Keeps the value as it was.
     - `canceled: boolean`
+- `SliderChangeNotice<Reason extends string = string>` (`@kirana-ui/solid`): What a slider's `onValueCommitted` is told: the details of a commit, and which thumb moved.
+    - `index: number`: The thumb that moved.
+    - `reason: Reason`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …, one of the reasons its callback names. A change asked for through a controller's own method (`setOpen(open, details)`) says the reason it was given.
+    - `event: Event | undefined`: The DOM event behind it, when there is one.
+    - `source: ChangeSource`: What made it: a mouse, a finger, a pen, the keyboard, something that presses without a pointer (a screen reader, `element.click()`), code with no event at all, or an agent acting through the bridge (`@kirana-ui/core/agent`).
 - `SliderTold<Value extends SliderValue = SliderValue>` (`@kirana-ui/solid`): `Value extends number ? number : number[]`. What a slider tells of a value it was given as `Value`: a number for one thumb, a list for a range, and either where the caller's own type says either.
 - `SliderValue` (`@kirana-ui/solid`): `number | readonly number[]`. One number for a slider with one thumb, a list for a range: what comes back is what was given.
+- `SliderValueChangeReason` (`@kirana-ui/solid`): `"track-press" | "drag" | "keyboard" | "input" | "form-reset"`. Why a slider's `onValueChange` is told.
+- `SliderValueCommittedReason` (`@kirana-ui/solid`): `"commit"`. Why a slider's `onValueCommitted` is told.
+- `StepsStepChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "previous-press" | "next-press"`. Why a steps's `onStepChange` is told.
+- `SwitchCheckedChangeReason` (`@kirana-ui/solid`): `"press" | "form-reset"`. Why a switch's `onCheckedChange` is told.
+- `TabsValueChangeReason` (`@kirana-ui/solid`): `"press" | "focus" | "initial"`. Why a tabs's `onValueChange` is told.
 - `TagsInputEntry` (`@kirana-ui/solid`): One tag as it is drawn: its text, its place, and what tells it from the others.
     - `key: string`: The same for as long as the tag is there: what a list keeps its element by.
     - `value: string`
     - `index: number`
+- `TagsInputValueChangeReason` (`@kirana-ui/solid`): `"enter-key" | "delimiter" | "paste" | "blur" | "item-remove-press" | "item-remove-key" | "clear-press" | "form-reset"`. Why a tags input's `onValueChange` is told.
 - `TimeFieldSegment` (`@kirana-ui/solid`): One piece of the field, in the locale's order: a part that is typed, or what stands between.
     - `type: TimeUnit | "literal"`
     - `literal: string`: What stands between two parts (`":"`); empty for a part that is typed.
     - `index: number`: Its place among the pieces.
+- `TimeFieldValueChangeReason` (`@kirana-ui/solid`): `"step" | "typed" | "cleared" | "clear" | "form-reset"`. Why a time field's `onValueChange` is told.
 - `TimeGranularity` (`@kirana-ui/solid`): `"minute" | "second"`. The smallest part it is typed to.
 - `TimeUnit` (`@kirana-ui/solid`): `"hour" | "minute" | "second" | "dayPeriod"`. A part of a time that is typed on its own.
 - `ToastActionOptions<Content = string>` (`@kirana-ui/solid`): A button a toast offers: what it says, and what pressing it does.
     - `label: Content`: What the button says: `Toast.Action` draws it when it is given nothing else. Needed.
-    - `onAction(details: ChangeDetails): void`: Heard when the button is pressed, before the toast closes with the reason `"action-press"`: `details.cancel()` keeps the toast open. Needed.
+    - `onAction(details: ChangeDetails<ToastActionReason>): void`: Heard when the button is pressed, before the toast closes with the reason `"action-press"`: `details.cancel()` keeps the toast open. Needed.
+- `ToastActionReason` (`@kirana-ui/solid`): `"action-press"`. Why a toast action's `onAction` is told.
+- `ToastCloseReason` (`@kirana-ui/solid`): `"close-press" | "swipe" | "escape-key" | "timeout" | "action-press" | "dismiss"`. Why a toast's `onClose` is told.
 - `Toaster<Content = JSX.Element>` (`@kirana-ui/solid`): The toasts of a page and what changes them: what `createToaster()` gives.
     - `toasts: ReadonlySignal<readonly ToastRecord<Content>[]>`: Every toast that is in the page, the newest first. Empty to begin with.
     - `limit: number`: How many are shown at once; the rest wait behind. Default: `3`.
@@ -230,7 +309,7 @@ The named types the props below mention, each with the entry of this package it 
     - `action?: ToastActionOptions<Content>`: A button of the toast's own, which `Toast.Action` draws and presses. Default: none.
     - `placement?: string`: Where it is drawn, when the page has several viewports for one toaster: the viewport whose `placement` is the same draws it. Any string (`"top-left"`, a design's own name). With none, or one no viewport has, the toaster's fallback viewport draws it. Default: none.
     - `data?: unknown`: Anything else the caller draws it with; the toaster never reads it. Default: none.
-    - `onClose?: ((details: ChangeDetails) => void)`: Heard when it starts to leave, with why (`details.reason`). Default: none.
+    - `onClose?: ((details: ChangeNotice<ToastCloseReason>) => void)`: Heard when it starts to leave, with why (`details.reason`). Default: none.
 - `ToastRecord<Content = JSX.Element>` (`@kirana-ui/solid`): A toast as its toaster holds it: what it was added with, and where it stands.
     - `id: string`: What it is known by: the one it was added with, or one the toaster made.
     - `timeout: number`: How long it stays, in milliseconds: its own, or the toaster's when it gave none; `Infinity` until it is closed.
@@ -242,8 +321,12 @@ The named types the props below mention, each with the entry of this package it 
     - `action?: ToastActionOptions<Content>`: A button of the toast's own, which `Toast.Action` draws and presses. Default: none.
     - `placement?: string`: Where it is drawn, when the page has several viewports for one toaster: the viewport whose `placement` is the same draws it. Any string (`"top-left"`, a design's own name). With none, or one no viewport has, the toaster's fallback viewport draws it. Default: none.
     - `data?: unknown`: Anything else the caller draws it with; the toaster never reads it. Default: none.
-    - `onClose?: ((details: ChangeDetails) => void)`: Heard when it starts to leave, with why (`details.reason`). Default: none.
+    - `onClose?: ((details: ChangeNotice<ToastCloseReason>) => void)`: Heard when it starts to leave, with why (`details.reason`). Default: none.
 - `ToastState<Content = string>` (`@kirana-ui/solid`): `ToastOptions<Content> | (string extends Content ? string : never)`. What a promise's toast shows in one of its states: a toast's options, or a string, which is its title (where a title may be a string).
+- `ToggleGroupValueChangeReason` (`@kirana-ui/solid`): `"press"`. Why a toggle group's `onValueChange` is told.
+- `TogglePressedChangeReason` (`@kirana-ui/solid`): `"press"`. Why a toggle's `onPressedChange` is told.
+- `TooltipOpenChangeReason` (`@kirana-ui/solid`): `"trigger-hover" | "trigger-focus" | "trigger-press" | "sibling-open" | "escape-key"`. Why a tooltip's `onOpenChange` is told.
+- `TourOpenChangeReason` (`@kirana-ui/solid`): `"close-press" | "finish" | "escape-key" | "outside-press"`. Why a tour's `onOpenChange` is told.
 - `TourShownStep<Step extends TourStep = TourStep>` (`@kirana-ui/solid/tour`): What the popup's `children` is told of the step it shows, to draw it.
     - `step: Step | undefined`: The step shown, as the page gave it; `undefined` while none is.
     - `index: number`: Its index, from 0.
@@ -254,10 +337,106 @@ The named types the props below mention, each with the entry of this package it 
     - `target?: TourTarget | null`: The element the step is about. Left out, or not in the page once `waitForTarget` has passed, the step is shown in the middle of the viewport, as a dialog is.
     - `side?: Side`: The side of the target the popup is on. Default: the positioner's, else `"bottom"`.
     - `align?: Align`: Where along that side the popup is. Default: the positioner's, else `"center"`.
+- `TourStepChangeReason` (`@kirana-ui/solid`): `"next-press" | "previous-press" | "next-key" | "previous-key"`. Why a tour's `onStepChange` is told.
 - `TourTarget` (`@kirana-ui/solid`): `Element | string | (() => Element | null | undefined)`. What a step is about: an element, a CSS selector, or a function that gives an element, asked when the step is shown, so it may be something the page draws late.
+- `TreeExpandedChangeReason` (`@kirana-ui/solid`): `"item-press" | "indicator-press" | "keyboard"`. Why a tree's `onExpandedChange` is told.
+- `TreeSelectedChangeReason` (`@kirana-ui/solid`): `"item-press" | "keyboard"`. Why a tree's `onSelectedChange` is told.
 - `TreeSelectionMode` (`@kirana-ui/solid`): `"none" | "single" | "multiple"`. Whether a tree's nodes can be chosen, and how many at once.
 - `ValidationMode` (`@kirana-ui/solid`): `"onSubmit" | "onBlur" | "onChange"`. When a field checks its value. Once it is found invalid, it checks on every change.
 - `ValidityKey` (`@kirana-ui/solid`): `Exclude<keyof ValidityState, "valid">`. What the browser found wrong with the value, by the names of its `ValidityState`.
+
+## Reasons
+
+What each reason a change callback is told means (`details.reason`). A dismissal is one `isDismissal` is true for.
+
+- `trigger-press`: Its trigger was pressed: a click, a tap, Enter or Space, an arrow key that opens a menu, a secondary or long press that opens a context menu; or a step's trigger, a pointer pressing a hover card's or a tooltip's trigger.
+- `trigger-hover`: The pointer rested on a trigger, or left it and what it opened.
+- `trigger-focus`: Keyboard focus reached a trigger that opens on focus, or left it.
+- `close-press`: A Close part was pressed.
+- `outside-press` (a dismissal): A press outside it.
+- `escape-key` (a dismissal): Escape: a popup closes, an edit is given up.
+- `focus-out` (a dismissal): Focus left it (Tab out of a menu, a list or a navigation menu), or the highlight left a submenu's trigger.
+- `sibling-open`: Another popup took its place: the pointer reached another tooltip's trigger, or another menu of the bar opened.
+- `swipe` (a dismissal): A finger, a pen or a mouse dragged it away (a drawer, a toast, a list shown as a sheet), or to another of a drawer's snap points.
+- `window-resize`: The window changed size while a select's list lay over its trigger.
+- `ancestor-scroll`: A box around a select's trigger scrolled while its list lay over it.
+- `link-press`: A link in a navigation menu was pressed.
+- `finish`: The last step's Next was pressed.
+- `press`: A control of one element was pressed: a checkbox, a switch, a radio, a toggle, a tab.
+- `item-press`: An item was chosen: a menu's, a list's, a command's, a tree's, a page of a pagination.
+- `item-hover`: The pointer moved onto an item, which took the highlight.
+- `list-navigation`: Arrow keys moved through a list or across menus, or opened a list or a submenu from its trigger.
+- `typeahead`: Letters typed on a closed select chose the item they begin.
+- `indicator-press`: A tree item's indicator was pressed.
+- `indicator`: A carousel's indicator was pressed.
+- `focus`: Focus reached it: a tab that is chosen as focus reaches it, an editable's preview that starts the edit.
+- `initial`: Nothing was chosen, so the first enabled tab was; or a conversation was first measured.
+- `none`: The list moved its highlight by itself: it opened, it was filtered, or the item left the page.
+- `imperative-action`: An action given through `actionsRef`, or a controller's own method.
+- `form-reset`: The form it is in was reset.
+- `reset`: The form a date field is in was reset.
+- `form-submit`: The form it is in was submitted: a password shown is hidden again.
+- `submit`: The form was submitted.
+- `input-change`: Something was typed, pasted or deleted in its input.
+- `input-clear`: Its input was emptied.
+- `input-blur`: Focus left its input, which keeps what was typed.
+- `input-submit`: Enter in an autocomplete with no suggestion taken: the text is kept as typed.
+- `input-commit`: Enter in a colour picker's input.
+- `input-reset`: Its input was written again with what is chosen.
+- `input-focus`: Its input took focus, and the first item the highlight.
+- `input`: A slider thumb's own input was given a value (assistive technology, an agent).
+- `clear-press`: A Clear part was pressed.
+- `chip-remove-press`: A chip's remove button, or Backspace or Delete on a chip or in an empty input.
+- `item-remove-press`: An item's remove button was pressed: a tag's, a file's.
+- `item-remove-key`: Backspace or Delete took a tag away.
+- `enter-key`: Enter: an edit is kept, a tag is added.
+- `blur`: Focus left an edit: an editable's input, a tag being edited, a tags input that adds on blur.
+- `delimiter`: A delimiter was typed in a tags input.
+- `paste`: Text or files were pasted.
+- `drop`: Files were dropped.
+- `pick`: Files were chosen in the browser's picker.
+- `toggle-press`: A password input's toggle was pressed.
+- `preview-press`: An editable's preview was pressed.
+- `submit-press`: An editable's Submit was pressed.
+- `cancel-press`: An editable's Cancel was pressed.
+- `keyboard`: A key moved it: an arrow, Home, End, Page Up or Page Down.
+- `drag`: It was dragged: a thumb, a handle, a colour's area, the slides.
+- `track-press`: A press on a track moved its thumb there.
+- `area-press`: A press on a colour picker's area moved its thumb there.
+- `swatch-press`: A colour picker's swatch was pressed.
+- `eye-dropper`: A colour was picked from the screen.
+- `format-change`: A colour picker's format button was pressed: the colour is written another way.
+- `commit`: A drag or a press let go of the value.
+- `increment-press`: A number field's increment button was pressed, or held.
+- `decrement-press`: A number field's decrement button was pressed, or held.
+- `wheel`: The wheel stepped a focused number field.
+- `scrub`: A drag on a number field's scrub area.
+- `group-resize`: A resizable group changed size, and panels given lengths kept them.
+- `day-press`: A day was pressed.
+- `day-deselect`: The chosen day was pressed again, and is chosen no more.
+- `preset-press`: A date picker's preset was pressed.
+- `go-to`: A calendar was asked to show a day's month (`goTo`): a date picker's value, typed.
+- `step`: An arrow, Home or End stepped a part of a date or time field.
+- `typed`: Digits or a letter typed into a part of a date or time field.
+- `cleared`: Backspace or Delete emptied a part of a date or time field.
+- `clear`: A date or time field's `clear()`.
+- `next`: A Next button was pressed: a calendar's, a carousel's.
+- `previous`: A Previous button was pressed: a calendar's, a carousel's.
+- `next-press`: A Next part was pressed: a pagination's, a steps', a tour's.
+- `previous-press`: A Previous part was pressed: a pagination's, a steps', a tour's.
+- `next-key`: The arrow key that goes on, in a tour.
+- `previous-key`: The arrow key that goes back, in a tour.
+- `autoplay`: A carousel that plays went on by itself.
+- `end`: A carousel that plays came to its last slide, and stopped.
+- `scroll`: The person scrolled it some way of their own: a wheel, a trackpad, a scrollbar, a finger.
+- `content-change`: What a conversation holds changed, or its view changed size.
+- `button-press`: A message scroller's button was pressed.
+- `scroll-to-bottom`: A message scroller's `scrollToBottom()`, given no details.
+- `scroll-to-top`: A message scroller's `scrollToTop()`, given no details.
+- `scroll-to-item`: A message scroller's `scrollToItem()`, given no details.
+- `dismiss`: `toaster.dismiss()`, given no details.
+- `timeout`: A toast's time ran out.
+- `action-press`: A toast's action was pressed.
 
 ## Also exported
 
@@ -267,10 +446,14 @@ What the entries export beside the components, their parts' props types and the 
 - `Bindable`, from `@kirana-ui/solid`: A value that is the caller's while they give one and the part's own otherwise, as a signal that is asked to change.
 - `CalendarValue`, from `@kirana-ui/solid`: What a calendar holds: a day, a range of days in `mode: "range"`, a list of days in `mode: "multiple"`, or `null` for none.
 - `CarouselState`, from `@kirana-ui/solid`: What a carousel tells its caller of itself, beside its part's attributes.
+- `ChangeReason`, from `@kirana-ui/solid`: A reason any change callback of the library is told: a key of the vocabulary's list.
 - `ComboboxShown`, from `@kirana-ui/solid`: What a combobox's value part shows: what is chosen, and how it is named.
+- `CommandSelectReason`, from `@kirana-ui/solid`: Why a command's `onSelect` is told.
 - `ComponentDefinition`, from `@kirana-ui/solid`: A component in the vocabulary: its parts by name.
 - `DatePickerValue`, from `@kirana-ui/solid`: What a date picker holds: a day, or in `mode: "range"` a range; `null` for none.
 - `Direction`, from `@kirana-ui/solid`: The reading direction: left to right, or right to left.
+- `DismissalReason`, from `@kirana-ui/solid`: A reason that means a person dismissed something: Escape, a press outside, focus leaving, a swipe.
+- `isDismissal(reason: string)`, from `@kirana-ui/solid`: Whether a change's reason means a person dismissed something rather than chose something in it: Escape, a press outside, focus leaving, a swipe away. A Close button, an item chosen and a trigger pressed again are choices. For "Discard changes?": `if (!open && isDismissal(details.reason) && dirty) details.cancel()`.
 - `ItemLabels`, from `@kirana-ui/solid`: The labels of a control's values, as its caller gives them: a list of values with their labels, or, for values that are text, the labels by value (`{ apple: "Apple" }`).
 - `MessageScrollerState`, from `@kirana-ui/solid`: Where the reader is, by item, beside the root's attributes. Read from the line an anchored turn rests at: `scrollMargin` and `peek` below the top of the view.
 - `PartDefinition`, from `@kirana-ui/solid`: A part of a component in the vocabulary: its states, its CSS variables, and where it goes.
@@ -536,6 +719,7 @@ Its other types:
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
 - Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange` and `onVisibleChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onCurrentItemChange`, `onFormSubmit`, `onItemsInViewChange`, `onResize`, `onSelect`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
+- `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
 - `<Carousel.Root>`, `<MessageScroller.Root>` and `<Resizable.Group>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`.
@@ -577,7 +761,7 @@ Props of its root:
 
 - `value?: readonly Value[]`: The values of the open items.
 - `defaultValue?: readonly Value[]`: Read once.
-- `onValueChange?: (value: Value[], details: ChangeDetails) => void`: Heard as an item is about to open or close, with the values that would be open: `details.cancel()` keeps them as they were.
+- `onValueChange?: (value: Value[], details: ChangeDetails<AccordionValueChangeReason>) => void`: Heard as an item is about to open or close, with the values that would be open: `details.cancel()` keeps them as they were.
 - `multiple?: boolean`: Whether several items can be open at once. Default `false`: opening one closes the others.
 - `disabled?: boolean`: Disables every item: none can be opened or closed.
 - `orientation?: Orientation`: The way the arrows move between triggers. Default `vertical`.
@@ -648,7 +832,7 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
 
@@ -732,10 +916,10 @@ Props of its root:
 
 - `value?: string`: What the input says: the text is the value.
 - `defaultValue?: string`: The text it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: string, details: ChangeDetails) => void`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
+- `onValueChange?: (value: string, details: ChangeDetails<AutocompleteValueChangeReason>) => void`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
 - `open?: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
 - `mode?: "list" | "both" | "inline" | "none"`: `"list"` (the default): the suggestions are filtered by what is typed. `"both"`: they are filtered, and the rest of the first one that begins with what is typed is written after it in the input, selected, so typing on replaces it and Enter or Tab keeps it; the arrows write the suggestion they are on into the input. `"inline"`: written so, and not filtered. `"none"`: neither; the suggestions are as the caller draws them. A completion is not written into a word an input method is composing, nor after a deletion.
 - `filter?: ((label: string, query: string) => boolean) | null`: Whether a suggestion is shown for what was typed; `null` shows every one.
 - `openOnInputClick?: boolean`: Whether a press on the input opens the list. Default: it opens when something is typed.
@@ -954,7 +1138,7 @@ Props of its root:
 
 - `value?: CalendarValueOf<Mode>`: One day; with `mode: "range"` a first and a last day; with `mode: "multiple"` a list of days, in the order they were chosen. `null` (or an empty list) for none.
 - `defaultValue?: CalendarValueOf<Mode>`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: CalendarValueOf<Mode>, details: ChangeDetails) => void`: Heard as a day is about to be chosen: `details.cancel()` keeps the value as it was.
+- `onValueChange?: (value: CalendarValueOf<Mode>, details: ChangeDetails<CalendarValueChangeReason>) => void`: Heard as a day is about to be chosen: `details.cancel()` keeps the value as it was.
 - `mode?: Mode`: Whether one day is chosen (the default), a first and a last (`"range"`), or any number (`"multiple"`: a day pressed is added, and pressed again is taken away).
 - `required?: boolean`: Whether a day, once chosen, stays chosen. Off by default, as in react-day-picker: the chosen day pressed again is taken away and the value is `null`, heard with the reason `"day-deselect"` (cancellable). Given, the chosen day pressed again stays, and with `mode: "multiple"` the last day cannot be taken away. With `mode: "range"` a press always begins a range again, so a press never clears a range. It does not make a form ask for a value.
 - `minDays?: number`: With `mode: "multiple"`: the fewest days that can be left chosen. A press that would leave fewer does nothing.
@@ -963,7 +1147,7 @@ Props of its root:
 - `pagedNavigation?: boolean`: With several `months`: whether Previous and Next turn them all (a page) rather than one month. Off by default, as in react-day-picker.
 - `month?: IsoDate`: The month shown (the first of them, with several `months`), when the caller holds it: any day of it. A caption's month and year menus, or a "today" button, set it.
 - `defaultMonth?: IsoDate`: The month it starts on, when the caller does not hold `month`. Read once. Without it, the month of `defaultFocusedValue`, of the value, or of today.
-- `onMonthChange?: (month: IsoDate, details: ChangeDetails) => void`: Heard as another month is about to be shown (the keys, the buttons, a day of another month pressed): its first day. `details.cancel()` keeps the month as it was.
+- `onMonthChange?: (month: IsoDate, details: ChangeDetails<CalendarMonthChangeReason>) => void`: Heard as another month is about to be shown (the keys, the buttons, a day of another month pressed): its first day. `details.cancel()` keeps the month as it was.
 - `defaultFocusedValue?: IsoDate`: The day it opens on, focusable when Tab reaches the grid. It is also the month it opens on, unless `month` or `defaultMonth` says another: then the stop for Tab is a chosen day of the months shown, today, or their first day.
 - `locale?: string`: The language and region its names, numbers, first day of the week and calendar follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. The week begins on the day the region begins it on (Sunday in `"en-US"`, Monday in `"fr-FR"`), or on the day a `-u-fw-` extension names: `"en-US-u-fw-mon"` is American English with weeks from Monday (`sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat`). Default `"en-US"`.
 - `calendarSystem?: CalendarSystem`: The calendar its months are laid out in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`). Given, not found from the locale: a page then carries only the calendars it uses.
@@ -1048,14 +1232,14 @@ Props of its root:
 
 - `index?: number`: Which slide the view is at, from 0: the one resting where the design snaps it, by its `scroll-snap-align` (the slide's start at the view's, its centre at the view's, or its end at the view's).
 - `defaultIndex?: number`: The slide it starts at, when the caller does not hold `index`. Read once. Default `0`.
-- `onIndexChange?: (index: number, details: ChangeDetails) => void`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
+- `onIndexChange?: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) => void`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
 - `count?: number`: How many slides there are, for a page a server draws, which cannot count them: until the slides are counted in the page (a moment after it is there), the state's `count` says it, and `atEnd` and whether `Next` is disabled follow from it. From then on the page's count is what it says: every slide is in the page, so the page wins where the two disagree. Left out, `count` is 0 until then.
 - `orientation?: Orientation`: Whether the slides go across (the default) or down.
 - `loop?: boolean`: Whether going on from the last slide comes round to the first.
 - `autoplay?: boolean | number | CarouselAutoplay`: Whether it goes on to the next slide by itself: `true` (every 4 seconds), a delay in milliseconds, or `{ delay, stopOnInteraction }`. Off by default. It waits while the pointer is over the carousel, while focus is inside it, while the page is hidden, and always under `prefers-reduced-motion: reduce`. Without `loop` it stops at the last slide.
 - `playing?: boolean`: Whether it plays, with `autoplay`: the caller stops and restarts it by changing it.
 - `defaultPlaying?: boolean`: Whether it plays to begin with, when the caller does not hold `playing`. Default `true`.
-- `onPlayingChange?: (playing: boolean, details: ChangeDetails) => void`: Heard as it stops or starts playing: `details.cancel()` keeps it as it was.
+- `onPlayingChange?: ( playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason> ) => void`: Heard as it stops or starts playing: `details.cancel()` keeps it as it was.
 - `allowMouseDrag?: boolean`: Whether a mouse drags the slides. Default `true`.
 - `actionsRef?: { current: CarouselActions | null }`: Where the carousel puts its actions for a caller outside its parts: `current` holds them while it is in the page, and is `null` once it is gone.
 
@@ -1111,7 +1295,7 @@ Props of its root:
 
 - `checked?: boolean`: Whether it is checked, when the caller holds it.
 - `defaultChecked?: boolean`: Read once.
-- `onCheckedChange?: (checked: boolean, details: ChangeDetails) => void`: Heard as it is about to be checked or unchecked: `details.cancel()` keeps it as it was.
+- `onCheckedChange?: ( checked: boolean, details: ChangeDetails<CheckboxCheckedChangeReason> ) => void`: Heard as it is about to be checked or unchecked: `details.cancel()` keeps it as it was.
 - `indeterminate?: boolean`: Neither checked nor unchecked: a parent of boxes that disagree.
 - `parent?: boolean`: In a checkbox group with `allValues`: the box that stands for them all, written anywhere inside the group. It is checked when every one is, mixed when some are, and it is not submitted; its `aria-controls` names the boxes. A press from mixed checks them all, the next unchecks them all, and the next brings back the set they were left in (left all checked or none, a press goes between all and none); a disabled box keeps its state. Read once.
 - `disabled?: boolean`: Disabled: it cannot be changed.
@@ -1171,7 +1355,7 @@ Props:
 
 - `value?: readonly string[]`: The values of the checked checkboxes, when the caller holds them.
 - `defaultValue?: readonly string[]`: The values checked at the start, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: string[], details: ChangeDetails) => void`: Heard as a checkbox of the group is about to be checked or unchecked, with the values that would then be checked: `details.cancel()` keeps them as they were.
+- `onValueChange?: (value: string[], details: ChangeDetails<CheckboxGroupValueChangeReason>) => void`: Heard as a checkbox of the group is about to be checked or unchecked, with the values that would then be checked: `details.cancel()` keeps them as they were.
 - `allValues?: readonly string[]`: The value of every checkbox of the group, for a checkbox marked `parent`: it is checked when all of them are, mixed when some are, and a press on it goes from the set they were left in to all, then none, then back. Its order names the boxes' elements (`<id>-0` …).
 - `disabled?: boolean`: Disables every checkbox of the group.
 - `id?: string`: The group's own id, and what its boxes' elements are named from (`<id>-0`, `<id>-1` …, by their place in `allValues`), which a parent box's `aria-controls` names. Inside a `Field`, the group takes the field's id instead.
@@ -1209,7 +1393,7 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `disabled?: boolean`: Disabled: its trigger does not open or close it.
 
 Each part, and its own props:
@@ -1268,11 +1452,11 @@ Props of its root:
 
 - `value?: string`: The colour as text in `format`, when the caller holds it. Any format is read.
 - `defaultValue?: string`: Read once. Default `#000000`.
-- `onValueChange?: (value: string, details: ChangeDetails) => void`: Each step of a drag, each key, each colour typed or chosen: refusable.
-- `onValueCommitted?: (value: string, details: ChangeDetails) => void`: When the pointer lets go, after each key, when a typed channel is left: the value to save.
+- `onValueChange?: (value: string, details: ChangeDetails<ColorPickerValueChangeReason>) => void`: Each step of a drag, each key, each colour typed or chosen: refusable.
+- `onValueCommitted?: (value: string, details: ChangeNotice<ColorPickerValueCommittedReason>) => void`: When the pointer lets go, after each key, when a typed channel is left: the value to save.
 - `format?: ColorFormat`: How the value is written, when the caller holds it.
 - `defaultFormat?: ColorFormat`: Read once. Default `"hex"`.
-- `onFormatChange?: (format: ColorFormat, details: ChangeDetails) => void`: When the format trigger goes to the next format: refusable.
+- `onFormatChange?: (format: ColorFormat, details: ChangeDetails<ColorPickerFormatChangeReason>) => void`: When the format trigger goes to the next format: refusable.
 - `alpha?: boolean`: Whether the opacity can be chosen. With it, the value always carries its alpha (`#rrggbbaa`, `rgba()`, `hsla()`); without it, never. Default false.
 - `thumbAlignment?: "center" | "edge"`: Where a thumb is at the ends of its range. `"center"` (the default): its centre on the edge, so half of it lies outside. `"edge"`: its edge on the edge, so it stays inside.
 - `disabled?: boolean`: Disabled: it cannot be changed.
@@ -1521,13 +1705,13 @@ Props of its root:
 - `sheetBelow?: number`: With `presentation: "auto"`: the viewport's width, in CSS pixels, under which a coarse pointer opens a sheet. Default 640.
 - `value?: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value; `null` is "none". With `multiple`, the chosen values, in the order they were chosen.
 - `defaultValue?: (Multiple extends true ? readonly Value[] : Value | null)`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: Multiple extends true ? Value[] : Value | null, details: ChangeDetails) => void`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
+- `onValueChange?: ( value: Multiple extends true ? Value[] : Value | null, details: ChangeDetails<ComboboxValueChangeReason> ) => void`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
 - `inputValue?: string`: What the input says.
 - `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once.
-- `onInputValueChange?: (value: string, details: ChangeDetails) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
+- `onInputValueChange?: (value: string, details: ChangeDetails<ComboboxInputValueChangeReason>) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
 - `open?: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Its value can be read and not changed. The list still opens and can be gone through, by the pointer and the arrows, but no press and no Enter chooses; nothing typed is taken, and its clear and chip buttons do nothing. It keeps focus, and its value is still submitted.
 - `name?: string`: With a name, the value is submitted with the form around it.
@@ -1542,7 +1726,7 @@ Props of its root:
 - `autoHighlight?: boolean`: The first item shown for what was typed is highlighted as one types, so Enter chooses it. Off by default: typing then highlights nothing, and Enter chooses once an arrow or the pointer has gone to an item. Either way a list opened with nothing typed is on its chosen item, if it has one.
 - `highlightedValue?: Value | null`: The highlighted item's value: the one Enter chooses, what a page previews as the reader goes through the list. `null`: none is. Given, it is the caller's, shown while the list is open: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
 - `defaultHighlightedValue?: Value | null`: The item the list is on the first time it opens with nothing typed, in place of the chosen one, when the caller does not hold `highlightedValue`; `null` for none. With `inline`, the item highlighted from the start. Read once.
-- `onHighlightedValueChange?: (value: Value | null, details: ChangeDetails) => void`: Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer (`"item-hover"`), what is typed, which puts it on the first item still shown with `autoHighlight` (`"input-change"`), or anything else, such as the list opening on the chosen item, closing, or the highlighted item leaving the page (`"none"`). Told `null` when no item is highlighted, as when the list closes. `details.cancel()` keeps a move of the keys or the pointer from happening.
+- `onHighlightedValueChange?: (value: Value | null, details: ChangeDetails<ComboboxHighlightedValueChangeReason>) => void`: Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer (`"item-hover"`), what is typed, which puts it on the first item still shown with `autoHighlight` (`"input-change"`), or anything else, such as the list opening on the chosen item, closing, or the highlighted item leaving the page (`"none"`). Told `null` when no item is highlighted, as when the list closes. `details.cancel()` keeps a move of the keys or the pointer from happening.
 - `multiple?: Multiple`: Several values: `value`, `defaultValue` and `onValueChange` then hold a list. Read once.
 
 Each part, and its own props:
@@ -1699,11 +1883,11 @@ Props of its root:
 
 - `inputValue?: string`: What the input says.
 - `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once. Default `""`.
-- `onInputValueChange?: (value: string, details: ChangeDetails) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
-- `onSelect?: (value: string, details: ChangeDetails) => void`: An item was chosen. It takes the place of the element's own `select` event.
+- `onInputValueChange?: ( value: string, details: ChangeDetails<CommandInputValueChangeReason> ) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
+- `onSelect?: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void`: An item was chosen. It takes the place of the element's own `select` event.
 - `highlightedValue?: string | null`: The highlighted item's value, held by the caller; `null` for none.
 - `defaultHighlightedValue?: string | null`: The item highlighted from the start, when the caller does not hold it.
-- `onHighlightedValueChange?: (value: string | null, details: ChangeDetails) => void`: Heard as the highlight moves, told `null` when no item is highlighted.
+- `onHighlightedValueChange?: ( value: string | null, details: ChangeDetails<CommandHighlightedValueChangeReason> ) => void`: Heard as the highlight moves, told `null` when no item is highlighted.
 - `filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null`: Whether an item is shown for what was typed. Default: its label or one of its keywords holds the text, without regard to case. `null`: every item is shown, and the caller draws the ones it wants.
 - `loop?: boolean`: Whether a step past an end of the list goes round to the other.
 - `autoHighlight?: boolean`: Whether the first item shown is highlighted from the start. Default: `true`.
@@ -1724,7 +1908,7 @@ Each part, and its own props:
     - `label?: string`: What is filtered; the item's text when left out.
     - `keywords?: readonly string[]`: Other words the item answers to.
     - `alwaysRender?: boolean`: Shown whatever is typed. It is not a match: the list is still empty while it alone is.
-    - `onSelect?: (value: string, details: ChangeDetails) => void`: This item was chosen: told what the root's `onSelect` is told, before it.
+    - `onSelect?: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void`: This item was chosen: told what the root's `onSelect` is told, before it.
 - `<Command.Separator>` draws a `<div>`. A line between groups. Hidden while something is typed.
     - `alwaysRender?: boolean`: Stays while something is typed.
 
@@ -1778,7 +1962,7 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
 - `modal?: boolean`: Holds the page while the menu is open: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Not for a submenu.
@@ -1808,13 +1992,13 @@ Each part, and its own props:
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu.
     - `checked?: boolean`: Whether the item is checked, when the caller holds it.
     - `defaultChecked?: boolean`: Whether the item starts checked, when the caller does not hold `checked`. Read once.
-    - `onCheckedChange?: (checked: boolean, details: ChangeDetails) => void`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
+    - `onCheckedChange?: ( checked: boolean, details: ChangeDetails<MenuCheckboxItemCheckedChangeReason> ) => void`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
 - `<ContextMenu.CheckboxItemIndicator>` draws a `<span>`.
     - `keepMounted?: boolean`: Keeps the mark in the page while its item is not checked.
 - `<ContextMenu.RadioGroup>` draws a `<div>`. Generic: `<Value = unknown>`. `Value` is what a radio item's `value` is: the group's `value` holds the chosen one.
     - `value?: Value | null`: The chosen value; `null` is "none".
     - `defaultValue?: Value | null`: The value it starts with, when the caller does not hold `value`. Read once.
-    - `onValueChange?: (value: Value, details: ChangeDetails) => void`: Told an item's own value, never `null`: a press chooses, and nothing takes the choice back.
+    - `onValueChange?: (value: Value, details: ChangeDetails<MenuRadioGroupValueChangeReason>) => void`: Told an item's own value, never `null`: a press chooses, and nothing takes the choice back.
     - `disabled?: boolean`: Disables every item of the group.
 - `<ContextMenu.RadioItem>` draws a `<div>`.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
@@ -1826,7 +2010,7 @@ Each part, and its own props:
 - `<ContextMenu.SubmenuRoot>` draws no element. A submenu: it holds the item that opens it and a portal, positioner and popup of its own.
     - `open?: boolean`: Whether it is open, when the caller holds it.
     - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-    - `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+    - `onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
     - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
     - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
     - `modal?: boolean`: Holds the page while the menu is open: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Not for a submenu.
@@ -1922,7 +2106,7 @@ Props of its root:
 
 - `value?: IsoDate | null`: The day typed, once all of it is; `null` until then.
 - `defaultValue?: IsoDate | null`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: IsoDate | null, details: ChangeDetails) => void`: Heard as the day is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
+- `onValueChange?: (value: IsoDate | null, details: ChangeDetails<DateFieldValueChangeReason>) => void`: Heard as the day is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
 - `locale?: string`: The language and region that order the day, the month and the year and put what stands between them (`"en-US"`: month/day/year). Give it: a server does not know the reader's. Default `"en-US"`.
 - `min?: IsoDate`: The first day it takes: before it, it says it is invalid.
 - `max?: IsoDate`: The last day it takes: after it, it says it is invalid.
@@ -1996,11 +2180,11 @@ Props of its root:
 
 - `value?: DatePickerValueOf<Mode>`: The day, typed or picked; with `mode: "range"` a first and a last day, each typed in its own field or both picked in the one calendar. `null` for none.
 - `defaultValue?: DatePickerValueOf<Mode>`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: DatePickerValueOf<Mode>, details: ChangeDetails) => void`: Heard as the value is about to change, typed, picked, pressed or cleared: `details.cancel()` keeps the value as it was. A range is heard as each end comes, its other end `null` until it is there too.
+- `onValueChange?: ( value: DatePickerValueOf<Mode>, details: ChangeDetails<DatePickerValueChangeReason> ) => void`: Heard as the value is about to change, typed, picked, pressed or cleared: `details.cancel()` keeps the value as it was. A range is heard as each end comes, its other end `null` until it is there too.
 - `mode?: Mode`: One day (the default), or a first and a last (`"range"`): two fields, `DatePicker.Field` with `range="start"` and `range="end"`, and the calendar in range mode, which stays open until the range is whole. Read once.
 - `open?: boolean`: Whether the calendar is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the calendar starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as the calendar is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void`: Heard as the calendar is about to open or close: `details.cancel()` keeps it as it was.
 - `locale?: string`: The language and region of the field and the calendar. Give it: a server does not know.
 - `min?: IsoDate`: The first day that can be typed or picked.
 - `max?: IsoDate`: The last day that can be typed or picked.
@@ -2011,7 +2195,7 @@ Props of its root:
 - `pagedNavigation?: boolean`: With several `months`: whether Previous and Next turn them all rather than one month.
 - `month?: IsoDate`: The month the calendar shows (the first, with several), when the caller holds it.
 - `defaultMonth?: IsoDate`: The month the calendar starts on, when the caller does not hold `month`. Read once.
-- `onMonthChange?: (month: IsoDate, details: ChangeDetails) => void`: Heard as the calendar is about to show another month, a day typed or picked included: its first day. `details.cancel()` keeps the month as it was.
+- `onMonthChange?: (month: IsoDate, details: ChangeDetails<DatePickerMonthChangeReason>) => void`: Heard as the calendar is about to show another month, a day typed or picked included: its first day. `details.cancel()` keeps the month as it was.
 - `placeholders?: Partial<Record<DateUnit, string>>`: What an empty part of the field shows.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable.
@@ -2151,7 +2335,7 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `modal?: boolean`: Blocks the page behind it and traps focus. Default `true`.
 - `disablePointerDismissal?: boolean`: Keeps it open when the pointer presses outside it. Default `false`.
 
@@ -2224,14 +2408,14 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `modal?: boolean`: Blocks the page behind it and traps focus. Default `true`.
 - `disablePointerDismissal?: boolean`: Keeps it open when the pointer presses outside it. Default `false`.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<DrawerOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `swipeDirection?: DrawerSide`: The way it is dragged to close it: the edge it came from. Default: `"down"`.
 - `snapPoints?: readonly DrawerSnapPoint[]`: Places it rests at, each how much of itself shows: a share (`0.4`, or `"40%"`) or a length (`"148px"`, `"20rem"`). `[0.4, 1]` is a drawer that opens two fifths shown and is dragged up to the whole. Without any, it is whole.
 - `snapPoint?: DrawerSnapPoint`: Which of them it rests at, as it was given.
 - `defaultSnapPoint?: DrawerSnapPoint`: Where it opens. Default: the smallest.
-- `onSnapPointChange?: (snapPoint: DrawerSnapPoint, details: ChangeDetails) => void`: Heard as it is about to rest at another snap point: `details.cancel()` keeps it where it was.
+- `onSnapPointChange?: ( snapPoint: DrawerSnapPoint, details: ChangeDetails<DrawerSnapPointChangeReason> ) => void`: Heard as it is about to rest at another snap point: `details.cancel()` keeps it where it was.
 
 Each part, and its own props:
 
@@ -2315,10 +2499,10 @@ Props of its root:
 
 - `value?: string`: The text it holds: what the preview shows, and what editing starts from.
 - `defaultValue?: string`: The text it starts with, when the caller does not hold `value`. Read once. Default `""`.
-- `onValueChange?: (value: string, details: ChangeDetails) => void`: Heard as an edit is about to be kept: `details.cancel()` keeps the text, and the edit open.
+- `onValueChange?: (value: string, details: ChangeDetails<EditableValueChangeReason>) => void`: Heard as an edit is about to be kept: `details.cancel()` keeps the text, and the edit open.
 - `editing?: boolean`: Whether it is being edited, when the caller holds it.
 - `defaultEditing?: boolean`: Read once.
-- `onEditingChange?: (editing: boolean, details: ChangeDetails) => void`: Heard as editing is about to start or end: `details.cancel()` keeps it as it was.
+- `onEditingChange?: (editing: boolean, details: ChangeDetails<EditableEditingChangeReason>) => void`: Heard as editing is about to start or end: `details.cancel()` keeps it as it was.
 - `placeholder?: string`: What the preview shows while the text is empty. Default `""`.
 - `activation?: "focus" | "click" | "dblclick" | "none"`: What on the preview starts an edit: focus reaching it (the default), a press, two presses, or nothing, where only the edit trigger does.
 - `submitOnBlur?: boolean`: Whether focus leaving the input keeps the edit (the default) or drops it.
@@ -2552,7 +2736,7 @@ Props of its root:
 
 - `files?: readonly File[]`: The files it holds, in order.
 - `defaultFiles?: readonly File[]`: The files it starts with, when the caller does not hold `files`. Read once.
-- `onFilesChange?: (files: File[], details: ChangeDetails) => void`: Heard as the files are about to change: `details.cancel()` keeps them as they were.
+- `onFilesChange?: (files: File[], details: ChangeDetails<FileUploadFilesChangeReason>) => void`: Heard as the files are about to change: `details.cancel()` keeps them as they were.
 - `onFilesReject?: (rejections: FileRejection[]) => void`: Told the files that were not taken, each with its reasons.
 - `accept?: string | readonly string[]`: What may be taken, as a file input's `accept`: extensions (`".png"`), types (`"image/png"`) and kinds (`"image/*"`), in a list or one text with commas. Without it, anything.
 - `multiple?: boolean`: Whether several files are held. Default `false`: a file taken is the one held.
@@ -2686,7 +2870,7 @@ Props:
 
 - `errors?: FormErrors`: Errors from outside the page (a server's), by field name. A field shows its own until its value changes.
 - `onClearErrors?: (errors: FormErrors) => void`: A field's value changed while it showed an error from `errors`: what is left of them.
-- `onFormSubmit?: (values: FormValues, details: ChangeDetails) => void`: Every field is valid. Given this, the page is not left: the values come as an object. Without it, the form submits as a form does.
+- `onFormSubmit?: (values: FormValues, details: ChangeNotice<FormSubmitReason>) => void`: Every field is valid. Given this, the page is not left: the values come as an object. Without it, the form submits as a form does.
 - `validationMode?: ValidationMode`: When the form's fields check their values, unless a field says otherwise. Default `"onSubmit"`.
 
 `<Form>` draws a `<form>`. The form. A submit checks every field in it and stops, with focus on the first that is invalid.
@@ -2716,7 +2900,7 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `delay?: number`: How long the pointer rests on the trigger before the popup opens, in milliseconds. Default `600`.
 - `closeDelay?: number`: How long after the pointer leaves the popup closes, in milliseconds. Default `300`.
 - `disabled?: boolean`: Disabled: the pointer and focus do not open it.
@@ -2773,7 +2957,7 @@ import { Input } from "@kirana-ui/solid/input"
 Props:
 
 - `disabled?: boolean | ""`: Disabled: nothing can be typed in it.
-- `onValueChange?: (value: string, details: ChangeDetails) => void`: What was typed, as text, each time it changes.
+- `onValueChange?: (value: string, details: ChangeNotice<InputValueChangeReason>) => void`: What was typed, as text, each time it changes.
 
 `<Input>` draws a `<input>`. An `<input>`; `as="textarea"` for a text area. It takes what an `<input>` takes, and inside a `<Field.Root>` it is the field's control.
 
@@ -2829,7 +3013,7 @@ Props of its root:
 
 - `value?: readonly Value[]`: The chosen values: none, one, or with `multiple` several.
 - `defaultValue?: readonly Value[]`: The values it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: Value[], details: ChangeDetails) => void`: Heard as an item is about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
+- `onValueChange?: (value: Value[], details: ChangeDetails<ListboxValueChangeReason>) => void`: Heard as an item is about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
 - `multiple?: boolean`: Whether more than one can be chosen: a press then adds or takes away.
 - `disabled?: boolean`: Disabled: no item can be chosen.
 - `loop?: boolean`: Whether the arrows go round from the last item to the first. Default: they do not.
@@ -2899,7 +3083,7 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
 - `modal?: boolean`: Holds the page while the menu is open: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Not for a submenu.
@@ -2929,13 +3113,13 @@ Each part, and its own props:
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu.
     - `checked?: boolean`: Whether the item is checked, when the caller holds it.
     - `defaultChecked?: boolean`: Whether the item starts checked, when the caller does not hold `checked`. Read once.
-    - `onCheckedChange?: (checked: boolean, details: ChangeDetails) => void`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
+    - `onCheckedChange?: ( checked: boolean, details: ChangeDetails<MenuCheckboxItemCheckedChangeReason> ) => void`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
 - `<Menu.CheckboxItemIndicator>` draws a `<span>`.
     - `keepMounted?: boolean`: Keeps the mark in the page while its item is not checked.
 - `<Menu.RadioGroup>` draws a `<div>`. Generic: `<Value = unknown>`. `Value` is what a radio item's `value` is: the group's `value` holds the chosen one.
     - `value?: Value | null`: The chosen value; `null` is "none".
     - `defaultValue?: Value | null`: The value it starts with, when the caller does not hold `value`. Read once.
-    - `onValueChange?: (value: Value, details: ChangeDetails) => void`: Told an item's own value, never `null`: a press chooses, and nothing takes the choice back.
+    - `onValueChange?: (value: Value, details: ChangeDetails<MenuRadioGroupValueChangeReason>) => void`: Told an item's own value, never `null`: a press chooses, and nothing takes the choice back.
     - `disabled?: boolean`: Disables every item of the group.
 - `<Menu.RadioItem>` draws a `<div>`.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
@@ -2947,7 +3131,7 @@ Each part, and its own props:
 - `<Menu.SubmenuRoot>` draws no element. A submenu: it holds the item that opens it and a portal, positioner and popup of its own.
     - `open?: boolean`: Whether it is open, when the caller holds it.
     - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-    - `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+    - `onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
     - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
     - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
     - `modal?: boolean`: Holds the page while the menu is open: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Not for a submenu.
@@ -3072,10 +3256,10 @@ Props of its root:
 - `scrollMargin?: number`: The space kept above an item it brings to the top (a turn added as an anchor, `scrollToItem`), in pixels, as CSS's `scroll-margin-top`. Default: 0.
 - `peek?: number`: How much of the item before an anchored turn stays in view above it, in pixels, so the new turn is read with what came before it. Default: 64.
 - `keepPlace?: boolean`: Whether the reader's place is kept when items are put above what they read (the history loaded): the item they were reading stays where it was on the screen. Default: true. It reads the items (`Item` parts), so a conversation with none is left as the browser has it.
-- `onAtBottomChange?: (atBottom: boolean, details: ChangeDetails) => void`: Heard when it comes to the end or leaves it.
-- `onAtTopChange?: (atTop: boolean, details: ChangeDetails) => void`: Heard when it comes to the first message or leaves it.
-- `onCurrentItemChange?: (value: string | null, details: ChangeDetails) => void`: Heard when the reader comes into another turn: the `value` of the last anchored item whose top has reached the line `scrollMargin` and `peek` below the top of the view.
-- `onItemsInViewChange?: (values: readonly string[], details: ChangeDetails) => void`: Heard when the items in view change: their `value`s, top to bottom.
+- `onAtBottomChange?: ( atBottom: boolean, details: ChangeNotice<MessageScrollerAtBottomChangeReason> ) => void`: Heard when it comes to the end or leaves it.
+- `onAtTopChange?: ( atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason> ) => void`: Heard when it comes to the first message or leaves it.
+- `onCurrentItemChange?: ( value: string | null, details: ChangeNotice<MessageScrollerCurrentItemChangeReason> ) => void`: Heard when the reader comes into another turn: the `value` of the last anchored item whose top has reached the line `scrollMargin` and `peek` below the top of the view.
+- `onItemsInViewChange?: ( values: readonly string[], details: ChangeNotice<MessageScrollerItemsInViewChangeReason> ) => void`: Heard when the items in view change: their `value`s, top to bottom.
 - `actionsRef?: { current: MessageScrollerActions | null }`: An object of the caller's whose `current` is set to the scroller's actions while its viewport is in the page, and to `null` after.
 
 Each part, and its own props:
@@ -3188,7 +3372,7 @@ Props of its root:
 
 - `value?: Value | null`: The item whose content is shown; `null` is "none".
 - `defaultValue?: Value | null`: The item whose content it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: Value | null, details: ChangeDetails) => void`: Heard as another item's content is about to show, or none: `details.cancel()` keeps the value as it was.
+- `onValueChange?: (value: Value | null, details: ChangeDetails<NavigationMenuValueChangeReason>) => void`: Heard as another item's content is about to show, or none: `details.cancel()` keeps the value as it was.
 - `delay?: number`: How long the pointer rests on a trigger before its content shows, in milliseconds. Default `50`.
 - `closeDelay?: number`: How long after the pointer leaves the content goes, in milliseconds. A pointer on its way from the trigger to the popup has not left. Default `50`.
 - `orientation?: Orientation`: Whether the triggers are laid out across (the default) or down: the arrows that move between them follow.
@@ -3298,8 +3482,8 @@ Props of its root:
 
 - `value?: number | null`: The number; `null` is "none".
 - `defaultValue?: number | null`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: number | null, details: ChangeDetails) => void`: Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it was.
-- `onValueCommitted?: (value: number | null, details: ChangeDetails) => void`: Heard once a change is done: focus left the input after typing, or a key, a button or the wheel moved it. Letting go of a scrub is heard too, even when it moved nothing.
+- `onValueChange?: (value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) => void`: Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it was.
+- `onValueCommitted?: (value: number | null, details: ChangeNotice<NumberFieldValueCommittedReason>) => void`: Heard once a change is done: focus left the input after typing, or a key, a button or the wheel moved it. Letting go of a scrub is heard too, even when it moved nothing.
 - `min?: number`: The least the number may be.
 - `max?: number`: The most the number may be.
 - `step?: number`: What the buttons and the arrows move by. Default 1.
@@ -3433,8 +3617,8 @@ Props of its root:
 - `length?: number`: How many characters the code has. Default: 6.
 - `value?: string`: The characters typed so far, when the caller holds them.
 - `defaultValue?: string`: The characters it starts with, when the caller does not hold `value`. Read once. Default `""`.
-- `onValueChange?: (value: string, details: ChangeDetails) => void`: Heard as the characters are about to change: `details.cancel()` keeps them as they were.
-- `onValueComplete?: (value: string, details: ChangeDetails) => void`: Every character is in, with the details of the change that did it.
+- `onValueChange?: (value: string, details: ChangeDetails<OtpValueChangeReason>) => void`: Heard as the characters are about to change: `details.cancel()` keeps them as they were.
+- `onValueComplete?: (value: string, details: ChangeNotice<OtpValueCompleteReason>) => void`: Every character is in, with the details of the change that did it.
 - `validationType?: OtpValidation`: What a character may be: a digit (`numeric`), a letter (`alpha`, `a` to `z` either case), either (`alphanumeric`), or anything but white space (`none`: no rule beyond that). It also says which keyboard a phone shows: the digits' for `numeric`, letters' otherwise. Default: `numeric`, on purpose: a one-time code is digits, and its keyboard is then the one to type them on. `alphabetic` and `text` are older spellings of `alpha` and `none`, still read.
 - `pattern?: string`: What else a character may be: a regular expression, as text, that one character must match whole (`"[A-F0-9]"`), in place of `validationType`'s rule. Text, as an attribute can only be, so it is given the same way on every framework and on a custom element. With a pattern, `validationType` only says the keyboard, and defaults to `none`.
 - `disabled?: boolean`: Disabled: it cannot be changed.
@@ -3508,7 +3692,7 @@ Props of its root:
 
 - `page?: number`: The page shown, from 1.
 - `defaultPage?: number`: The page it starts at, when the caller does not hold `page`. Read once. Default `1`.
-- `onPageChange?: (page: number, details: ChangeDetails) => void`: Heard as another page is about to be shown: `details.cancel()` keeps the page as it was.
+- `onPageChange?: (page: number, details: ChangeDetails<PaginationPageChangeReason>) => void`: Heard as another page is about to be shown: `details.cancel()` keeps the page as it was.
 - `count: number`: Required. How many items there are in all.
 - `pageSize?: number`: How many items a page holds. Default 10.
 - `siblingCount?: number`: How many pages are listed each side of the one shown. Default 1.
@@ -3560,10 +3744,10 @@ Anatomy:
 Props of its root:
 
 - `disabled?: boolean`: Disabled: nothing can be typed in it.
-- `onValueChange?: (value: string, details: ChangeDetails) => void`: What was typed, as text, each time it changes.
+- `onValueChange?: (value: string, details: ChangeNotice<PasswordInputValueChangeReason>) => void`: What was typed, as text, each time it changes.
 - `visible?: boolean`: Whether the password can be read, when the caller holds it.
 - `defaultVisible?: boolean`: Read once. Default `false`.
-- `onVisibleChange?: (visible: boolean, details: ChangeDetails) => void`: Heard as it is about to be shown or hidden: `details.cancel()` keeps it as it was.
+- `onVisibleChange?: (visible: boolean, details: ChangeDetails<PasswordInputVisibleChangeReason>) => void`: Heard as it is about to be shown or hidden: `details.cancel()` keeps it as it was.
 - `toggleLabels?: { show?: string | undefined; hide?: string | undefined }`: What the toggle is called, for assistive technology: `show` while the password is hidden, `hide` while it is shown. Default: `"Show password"` and `"Hide password"`. An `aria-label` given to the toggle itself wins over both.
 
 Each part, and its own props:
@@ -3621,7 +3805,7 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `modal?: boolean | "trap-focus"`: What the page behind it may do while it is open. `false` (the default): everything. `true`: nothing, the page is inert and does not scroll, and Tab stays inside the popover. `"trap-focus"`: Tab stays inside the popover, and the page can still be pressed and scrolled. A popover the pointer opened holds nothing until it is pressed. Read as it opens.
 
 Each part, and its own props:
@@ -3796,7 +3980,7 @@ Props of its root:
 
 - `value?: Value | null`: The chosen value; `null` is "none".
 - `defaultValue?: Value | null`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: Value | null, details: ChangeDetails) => void`: `null` only when a form's reset takes the group back to "none".
+- `onValueChange?: (value: Value | null, details: ChangeDetails<RadioGroupValueChangeReason>) => void`: `null` only when a form's reset takes the group back to "none".
 - `disabled?: boolean`: Disables every item of the group.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable.
 - `required?: boolean`: Needed: in a `Field`, choosing none is then invalid.
@@ -3872,7 +4056,7 @@ Props of its root:
 
 - `value?: number`: How much is given, from 0 (none) to `count`; a half where `allowHalf` is set.
 - `defaultValue?: number`: The value it starts with, when the caller does not hold `value`. Read once. Default `0`.
-- `onValueChange?: (value: number, details: ChangeDetails) => void`: Heard as another value is about to be given: `details.cancel()` keeps it as it was.
+- `onValueChange?: (value: number, details: ChangeDetails<RatingValueChangeReason>) => void`: Heard as another value is about to be given: `details.cancel()` keeps it as it was.
 - `onHoverChange?: (value: number | null) => void`: Told the value the pointer is over, and `null` as it leaves: nothing is chosen by it.
 - `count?: number`: How many items there are. Default 5.
 - `allowHalf?: boolean`: Whether half an item can be given: by the half of it a pointer is over, and by the arrows.
@@ -3935,8 +4119,8 @@ Anatomy:
 Props of its root:
 
 - `orientation?: Orientation`: Whether the panels are side by side (the default) or one over the other.
-- `onSizesChange?: (sizes: number[], details: ChangeDetails) => void`: Heard as the panels are about to be resized: each panel's share, in the page's order, summing to 100. `details.cancel()` keeps them as they were.
-- `onLayoutChange?: (layout: ResizableLayout, details: ChangeDetails) => void`: Heard next, as the panels are about to be resized: each share by its panel's id, as `defaultLayout` takes it back; a panel with none is left out. `details.cancel()` keeps them as they were.
+- `onSizesChange?: (sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) => void`: Heard as the panels are about to be resized: each panel's share, in the page's order, summing to 100. `details.cancel()` keeps them as they were.
+- `onLayoutChange?: ( layout: ResizableLayout, details: ChangeDetails<ResizableLayoutChangeReason> ) => void`: Heard next, as the panels are about to be resized: each share by its panel's id, as `defaultLayout` takes it back; a panel with none is left out. `details.cancel()` keeps them as they were.
 - `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's id (the layout the group reported, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it names begins at its size too.
 - `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
 - `keyboardStep?: number`: How far an arrow key moves a handle, in hundredths of the group. Default: 10.
@@ -3952,7 +4136,7 @@ Each part, and its own props:
     - `maxSize?: ResizableSize`: The most it can be made: a number in hundredths of the group, or a length. Default: 100.
     - `collapsible?: boolean`: Whether it folds to its `collapsedSize`: dragged more than halfway from its `minSize` to there, by Enter on a handle beside it, or by the group's `collapse()`. Default: false.
     - `collapsedSize?: ResizableSize`: Its size while folded: a number in hundredths of the group, or a length. Default: 0.
-    - `onResize?: (size: number, details: ChangeDetails) => void`: Heard once its share has changed, in hundredths of the group.
+    - `onResize?: (size: number, details: ChangeNotice<ResizablePanelResizeReason>) => void`: Heard once its share has changed, in hundredths of the group.
 - `<Resizable.Handle>` draws a `<div>`.
     - `disabled?: boolean`: Disables this handle: it cannot be dragged or moved with the keyboard.
 
@@ -4164,10 +4348,10 @@ Props of its root:
 - `sheetBelow?: number`: With `presentation: "auto"`: the viewport's width, in CSS pixels, under which a coarse pointer opens a sheet. Default 640.
 - `value?: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value; `null` is "none". With `multiple`, the chosen values, in the order they were chosen.
 - `defaultValue?: (Multiple extends true ? readonly Value[] : Value | null)`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: Multiple extends true ? Value[] : Value | null, details: ChangeDetails) => void`: Heard as a value is about to be chosen (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
+- `onValueChange?: ( value: Multiple extends true ? Value[] : Value | null, details: ChangeDetails<SelectValueChangeReason> ) => void`: Heard as a value is about to be chosen (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
 - `open?: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable: the list still opens to be read, and no item can be chosen. Its value is still submitted with the form.
 - `required?: boolean`: In a field, "none" is then wrong.
@@ -4325,8 +4509,8 @@ Props of its root:
 
 - `value?: Value`: The value, when the caller holds it: a number, or a list of numbers for a range.
 - `defaultValue?: Value`: Read once. Default `min`.
-- `onValueChange?: (value: SliderTold<Value>, details: SliderChangeDetails) => void`: Each step of a drag and each key.
-- `onValueCommitted?: (value: SliderTold<Value>, details: SliderChangeDetails) => void`: When the pointer lets go, and after each key: the value to save.
+- `onValueChange?: (value: SliderTold<Value>, details: SliderChangeDetails<SliderValueChangeReason>) => void`: Each step of a drag and each key.
+- `onValueCommitted?: (value: SliderTold<Value>, details: SliderChangeNotice<SliderValueCommittedReason>) => void`: When the pointer lets go, and after each key: the value to save.
 - `min?: number`: Default 0.
 - `max?: number`: Default 100.
 - `step?: number`: Default 1.
@@ -4453,7 +4637,7 @@ Props of its root:
 
 - `step?: number`: The step shown, from 0. Equal to `count`, every step is done.
 - `defaultStep?: number`: The step it starts at, when the caller does not hold `step`. Read once. Default `0`.
-- `onStepChange?: (step: number, details: ChangeDetails) => void`: Heard as another step is about to be shown: `details.cancel()` keeps it as it was.
+- `onStepChange?: (step: number, details: ChangeDetails<StepsStepChangeReason>) => void`: Heard as another step is about to be shown: `details.cancel()` keeps it as it was.
 - `count?: number`: How many steps there are. Left out, the items in the page, counted once they are there: until then (and on a server) no step is the last, so none is all done. Give it where only some of the steps are drawn.
 - `linear?: boolean`: In order only: a step that is not done yet cannot be gone to by its trigger.
 - `orientation?: Orientation`: Whether the steps are laid out across (the default) or down: the arrows follow.
@@ -4532,7 +4716,7 @@ Props of its root:
 
 - `checked?: boolean`: Whether it is checked, when the caller holds it.
 - `defaultChecked?: boolean`: Read once.
-- `onCheckedChange?: (checked: boolean, details: ChangeDetails) => void`: Heard as it is about to be checked or unchecked: `details.cancel()` keeps it as it was.
+- `onCheckedChange?: (checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => void`: Heard as it is about to be turned on or off: `details.cancel()` keeps it as it was.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable.
 - `required?: boolean`: Needed: in a `Field`, leaving it unchecked is then invalid.
@@ -4595,7 +4779,7 @@ Props of its root:
 
 - `value?: Value | null`: The active tab's value; `null` is "none".
 - `defaultValue?: Value | null`: Read once. Without one, the first tab that can be chosen is, once the page is there.
-- `onValueChange?: (value: Value, details: ChangeDetails) => void`: Told a tab's own value, never `null`: tabs do not go back to none.
+- `onValueChange?: (value: Value, details: ChangeDetails<TabsValueChangeReason>) => void`: Told a tab's own value, never `null`: tabs do not go back to none.
 - `orientation?: Orientation`: Whether the tabs are laid out across (the default) or down: the arrows that move between them follow.
 
 Each part, and its own props:
@@ -4668,7 +4852,7 @@ Props of its root:
 
 - `value?: readonly string[]`: The tags, in order.
 - `defaultValue?: readonly string[]`: The tags it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: string[], details: ChangeDetails) => void`: Heard as the tags are about to change: `details.cancel()` keeps them as they were.
+- `onValueChange?: (value: string[], details: ChangeDetails<TagsInputValueChangeReason>) => void`: Heard as the tags are about to change: `details.cancel()` keeps them as they were.
 - `onValueInvalid?: (text: string, reason: "duplicate" | "max" | "invalid") => void`: Told a text that was not made a tag, and why.
 - `validate?: (text: string, value: readonly string[]) => boolean`: Whether a text may be a tag. Asked after the text is trimmed, and not for an empty one.
 - `max?: number`: How many tags it holds at most.
@@ -4803,7 +4987,7 @@ Props of its root:
 
 - `value?: IsoTime | null`: The time typed, once all of it is; `null` until then.
 - `defaultValue?: IsoTime | null`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: IsoTime | null, details: ChangeDetails) => void`: Heard as the time is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
+- `onValueChange?: (value: IsoTime | null, details: ChangeDetails<TimeFieldValueChangeReason>) => void`: Heard as the time is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
 - `granularity?: TimeGranularity`: To the minute (`HH:MM`, the default) or to the second (`HH:MM:SS`).
 - `locale?: string`: The language and region that order the parts, put what stands between them and say whether the clock has twelve hours or twenty-four (`"en-US"`: 12, with AM and PM). Give it: a server does not know the reader's. Default `"en-US"`.
 - `hourCycle?: HourCycle`: A clock of 12 or 24 hours, whatever the locale's is.
@@ -4941,7 +5125,7 @@ Props:
 
 - `pressed?: boolean`: Whether it is pressed, when the caller holds it.
 - `defaultPressed?: boolean`: Read once.
-- `onPressedChange?: (pressed: boolean, details: ChangeDetails) => void`: Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was. In a toggle group it is heard before the group's `onValueChange`, and a refusal here keeps the group's value as it was too.
+- `onPressedChange?: (pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void`: Heard as it is about to be pressed or released: `details.cancel()` keeps it as it was. In a toggle group it is heard before the group's `onValueChange`, and a refusal here keeps the group's value as it was too.
 - `disabled?: boolean | ""`: Disabled: a press does nothing.
 - `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed. A toggle with no `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a stop of the group's arrows and disabled with it.
 
@@ -4963,7 +5147,7 @@ Props:
 
 - `value?: readonly Value[]`: The values of the pressed toggles: none, one, or with `multiple` several.
 - `defaultValue?: readonly Value[]`: The values pressed at the start, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: Value[], details: ChangeDetails) => void`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were. Heard after the toggle's own `onPressedChange`, which can refuse it first.
+- `onValueChange?: (value: Value[], details: ChangeDetails<ToggleGroupValueChangeReason>) => void`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were. Heard after the toggle's own `onPressedChange`, which can refuse it first.
 - `multiple?: boolean`: Whether more than one can be pressed at a time.
 - `disabled?: boolean`: Disables every toggle of the group.
 - `orientation?: Orientation`: Whether the toggles are laid out across (the default) or down: the arrows that move between them follow.
@@ -5063,7 +5247,7 @@ Props of its root:
 
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `delay?: number`: How long the pointer rests on the trigger before the popup opens, in milliseconds. Default `600`.
 - `closeDelay?: number`: How long after the pointer leaves the popup closes, in milliseconds. Default `0`.
 - `disabled?: boolean`: Disabled: the pointer and focus do not open it.
@@ -5142,10 +5326,10 @@ Props of its root:
 - `steps: readonly Step[]`: Required. The steps, in order: each a `TourStep` (an `id`, and a `target`, `side` and `align` where it has them) with whatever else the page draws it from, such as `[{ id: "search", target: "#search", title: "Find anything" }]`.
 - `open?: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
-- `onOpenChange?: (open: boolean, details: ChangeDetails) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was. The reason is `"finish"` for the last step's `next`, `"close-press"`, `"escape-key"` or `"outside-press"`.
+- `onOpenChange?: (open: boolean, details: ChangeDetails<TourOpenChangeReason>) => void`: Heard as it is about to open or close: `details.cancel()` keeps it as it was. The reason is `"finish"` for the last step's `next`, `"close-press"`, `"escape-key"` or `"outside-press"`.
 - `step?: number`: The index of the step asked for, from 0, when the caller holds it. The step shown follows once its target is found, or once the wait for it is over.
 - `defaultStep?: number`: The step it starts at, when the caller does not hold `step`. Read once. Default 0.
-- `onStepChange?: (step: number, details: ChangeDetails) => void`: Heard as another step is about to be shown: `details.cancel()` keeps it as it was. The reason is `"next-press"`, `"previous-press"`, `"next-key"` or `"previous-key"`.
+- `onStepChange?: (step: number, details: ChangeDetails<TourStepChangeReason>) => void`: Heard as another step is about to be shown: `details.cancel()` keeps it as it was. The reason is `"next-press"`, `"previous-press"`, `"next-key"` or `"previous-key"`.
 - `waitForTarget?: number`: How long a step whose target is not in the page waits for it, in milliseconds, before it is shown in the middle of the viewport. Default 1000.
 - `spotlightPadding?: number`: The room between the target and the edge of the spotlight's hole, in pixels. Default 4.
 - `closeOnOutsidePress?: boolean`: Whether a press on the dimmed page ends the tour. Default `false`.
@@ -5237,11 +5421,11 @@ Props of its root:
 
 - `expandedValue?: readonly Value[]`: The values of the open branches.
 - `defaultExpandedValue?: readonly Value[]`: The branches open at first, when the caller does not hold `expandedValue`. Read once.
-- `onExpandedChange?: (value: Value[], details: ChangeDetails) => void`: Heard as a branch is about to open or close, with the values that would then be open: `details.cancel()` keeps them as they were. A page that loads a branch's children loads them when this says the branch opened.
+- `onExpandedChange?: (value: Value[], details: ChangeDetails<TreeExpandedChangeReason>) => void`: Heard as a branch is about to open or close, with the values that would then be open: `details.cancel()` keeps them as they were. A page that loads a branch's children loads them when this says the branch opened.
 - `selectionMode?: TreeSelectionMode`: Whether nodes can be chosen: none, one, or several. Default `single`.
 - `selectedValue?: readonly Value[]`: The values of the chosen nodes.
 - `defaultSelectedValue?: readonly Value[]`: The nodes chosen at first, when the caller does not hold `selectedValue`. Read once.
-- `onSelectedChange?: (value: Value[], details: ChangeDetails) => void`: Heard as nodes are about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
+- `onSelectedChange?: (value: Value[], details: ChangeDetails<TreeSelectedChangeReason>) => void`: Heard as nodes are about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
 - `expandOnClick?: boolean`: Whether a press on a branch (or Enter on it) also opens or closes it. Default `true`.
 
 Each part, and its own props:

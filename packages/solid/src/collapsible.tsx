@@ -1,4 +1,5 @@
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { CollapsibleOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createCollapsible } from "@kirana-ui/core/collapsible"
 import type { Collapsible as Controller } from "@kirana-ui/core/collapsible"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -24,7 +25,7 @@ export type RootProps = PartComponentProps<
   {
     open?: boolean
     defaultOpen?: boolean
-    onOpenChange?: (open: boolean, details: ChangeDetails) => void
+    onOpenChange?: (open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void
     disabled?: boolean
     id?: string
   }
@@ -38,7 +39,8 @@ function Root(props: RootProps): JSX.Element {
     open: local.open,
     defaultOpen: local.defaultOpen,
     disabled: local.disabled,
-    onOpenChange: (open: boolean, details: ChangeDetails) => local.onOpenChange?.(open, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) =>
+      local.onOpenChange?.(open, details),
   }))
   return (
     <Context value={made}>

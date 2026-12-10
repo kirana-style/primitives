@@ -21,6 +21,22 @@ export const editableVocabulary = defineComponent({
     description:
       "A text edited in place. Enter keeps the edit (in a `<textarea>`, where Enter is a new line, Ctrl or ⌘ with Enter) and Escape drops it, focus going back to the edit trigger (or the preview where there is none); focus leaving the input keeps the edit, or drops it with `submitOnBlur` `false`. Inside a `Field` its input is the field's control: the field's label names it, and a press on the label starts an edit.",
     states: STATES,
+    callbacks: {
+      onValueChange: { reasons: ["enter-key", "blur", "submit-press", "form-reset"] },
+      onEditingChange: {
+        reasons: [
+          "focus",
+          "preview-press",
+          "trigger-press",
+          "enter-key",
+          "escape-key",
+          "blur",
+          "submit-press",
+          "cancel-press",
+          "form-reset",
+        ],
+      },
+    },
   },
   preview: {
     inside: "root",

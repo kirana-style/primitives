@@ -1,5 +1,6 @@
 import { computed } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { SelectValueChangeReason, SelectValuesChangeReason } from "@kirana-ui/core/reasons"
 import { createSelect } from "@kirana-ui/core/select"
 import type { Select, SelectGroup, SelectProps, SelectScrollArrow } from "@kirana-ui/core/select"
 
@@ -79,10 +80,15 @@ export const tag = defineElement<Props, Select<string>>({
           defaultValue: many(own.defaultValue) as string | readonly string[] | null | undefined,
           values: list(own.values),
           defaultValues: list(own.defaultValues),
-          onValueChange(value: string | string[] | null, details: ChangeDetails) {
+          onValueChange(
+            value: string | string[] | null,
+            details: ChangeDetails<SelectValueChangeReason>
+          ) {
             own.onValueChange?.(value, details)
-            // The older event too: a listener cannot be told from none.
-            if (own.multiple && Array.isArray(value)) own.onValuesChange?.(value, details)
+            // The older event too: a listener cannot be told from none. With several values the
+            // details are the list's own.
+            if (own.multiple && Array.isArray(value))
+              own.onValuesChange?.(value, details as ChangeDetails<SelectValuesChangeReason>)
           },
         }
       }),

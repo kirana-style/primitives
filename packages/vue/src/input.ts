@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeNotice } from "@kirana-ui/core"
+import type { InputValueChangeReason } from "@kirana-ui/core/reasons"
 import { createInput } from "@kirana-ui/core/input"
 import { defineComponent, h } from "vue"
 
@@ -16,7 +17,7 @@ export interface InputProps extends PartComponentProps {
 
 export type InputEmits = {
   "update:modelValue": (value: string) => void
-  valueChange: (value: string, details: ChangeDetails) => void
+  valueChange: (value: string, details: ChangeNotice<InputValueChangeReason>) => void
 }
 
 /**
@@ -31,7 +32,7 @@ export const Input = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const made = controller(within(createInput, { field: useFieldAround() }), () => ({
       disabled: booleanAttribute(props.disabled),
-      onValueChange(value: string, details: ChangeDetails) {
+      onValueChange(value: string, details: ChangeNotice<InputValueChangeReason>) {
         emit("valueChange", value, details)
         emit("update:modelValue", value)
       },

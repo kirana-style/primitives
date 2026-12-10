@@ -6,5 +6,8 @@ export const formVocabulary = defineComponent({
   root: {
     description:
       "The form. A submit checks every field in it and stops, with focus on the first that is invalid.",
+    callbacks: {
+      onFormSubmit: { reasons: ["submit"], cancelable: false },
+    },
   },
 })

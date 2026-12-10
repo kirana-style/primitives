@@ -9,6 +9,7 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { CheckboxGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createCheckboxGroup } from "@kirana-ui/core/checkbox-group"
 import type { CheckboxGroup } from "@kirana-ui/core/checkbox-group"
 
@@ -39,7 +40,10 @@ export class KpCheckboxGroup implements OnInit {
   /** The group's own id, and what its boxes' elements are named from (`<id>-0`, `<id>-1` …, by their place in `allValues`), which a parent box's `aria-controls` names. Inside a `Field`, the group takes the field's id instead. */
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly valueChanged = output<{ value: string[]; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: string[]
+    details: ChangeDetails<CheckboxGroupValueChangeReason>
+  }>()
 
   controller!: CheckboxGroup
   private readonly field = inject(KP_FIELD, { optional: true })
@@ -51,7 +55,7 @@ export class KpCheckboxGroup implements OnInit {
     defaultValue: this.defaultValue(),
     allValues: this.allValues(),
     disabled: this.disabled(),
-    onValueChange: (value: string[], details: ChangeDetails) => {
+    onValueChange: (value: string[], details: ChangeDetails<CheckboxGroupValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

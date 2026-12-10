@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { ChangeDetails } from "@kirana-ui/core"
+  import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+  import type { CommandHighlightedValueChangeReason, CommandInputValueChangeReason, CommandItemSelectReason } from "@kirana-ui/core/reasons"
   import { createCommand } from "@kirana-ui/core/command"
 
   import Part from "../Part.svelte"
@@ -24,12 +25,12 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function changeInput(next: string, by: ChangeDetails) {
+  function changeInput(next: string, by: ChangeDetails<CommandInputValueChangeReason>) {
     onInputValueChange?.(next, by)
     if (!by.canceled) inputValue = next
   }
 
-  function changeHighlight(next: string | null, by: ChangeDetails) {
+  function changeHighlight(next: string | null, by: ChangeDetails<CommandHighlightedValueChangeReason>) {
     onHighlightedValueChange?.(next, by)
     if (!by.canceled) highlightedValue = next
   }
@@ -47,7 +48,7 @@
       disabled,
       onInputValueChange: changeInput,
       onHighlightedValueChange: changeHighlight,
-      onSelect: (value: string, by: ChangeDetails) => onSelect?.(value, by),
+      onSelect: (value: string, by: ChangeNotice<CommandItemSelectReason>) => onSelect?.(value, by),
     }))
   )
 </script>

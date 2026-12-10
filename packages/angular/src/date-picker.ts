@@ -9,6 +9,11 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  DatePickerMonthChangeReason,
+  DatePickerOpenChangeReason,
+  DatePickerValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createDatePicker } from "@kirana-ui/core/date-picker"
 import type {
   DatePicker,
@@ -86,10 +91,19 @@ export class KpDatePicker<Mode extends DatePickerMode = DatePickerMode> implemen
   /** The id of the form it belongs to, when it is not inside it. */
   readonly form = input<string>()
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: DatePickerValueOf<Mode>; details: ChangeDetails }>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: DatePickerValueOf<Mode>
+    details: ChangeDetails<DatePickerValueChangeReason>
+  }>()
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<DatePickerOpenChangeReason>
+  }>()
   /** The calendar is about to show another month: its first day, and `details.cancel()`. */
-  readonly monthChanged = output<{ month: string; details: ChangeDetails }>()
+  readonly monthChanged = output<{
+    month: string
+    details: ChangeDetails<DatePickerMonthChangeReason>
+  }>()
 
   controller!: DatePicker
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -119,7 +133,10 @@ export class KpDatePicker<Mode extends DatePickerMode = DatePickerMode> implemen
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (given: DatePickerValue, details: ChangeDetails) => {
+    onValueChange: (
+      given: DatePickerValue,
+      details: ChangeDetails<DatePickerValueChangeReason>
+    ) => {
       const value = given as DatePickerValueOf<Mode>
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
@@ -127,14 +144,14 @@ export class KpDatePicker<Mode extends DatePickerMode = DatePickerMode> implemen
         this.props.sync()
       }
     },
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)
         this.props.sync()
       }
     },
-    onMonthChange: (month: string, details: ChangeDetails) => {
+    onMonthChange: (month: string, details: ChangeDetails<DatePickerMonthChangeReason>) => {
       this.monthChanged.emit({ month, details })
       if (!details.canceled && this.month() !== undefined) {
         this.month.set(month)

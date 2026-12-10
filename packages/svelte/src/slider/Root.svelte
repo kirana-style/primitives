@@ -1,5 +1,6 @@
 <script lang="ts" generics="Value extends SliderValue = number">
   import { within } from "@kirana-ui/core"
+  import type { SliderValueChangeReason } from "@kirana-ui/core/reasons"
   import { createSlider } from "@kirana-ui/core/slider"
   import type { SliderChangeDetails, SliderTold, SliderValue } from "@kirana-ui/core/slider"
 
@@ -35,7 +36,7 @@
   const generated = $props.id()
 
   // Given neither `value` nor `defaultValue`, a slider has one thumb: its value is a number.
-  function change(next: SliderTold<Value>, by: SliderChangeDetails) {
+  function change(next: SliderTold<Value>, by: SliderChangeDetails<SliderValueChangeReason>) {
     onValueChange?.(next, by)
     // What is told is the kind that was given.
     if (!by.canceled) value = next as unknown as Value

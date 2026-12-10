@@ -12,6 +12,7 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { TooltipOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createTooltip } from "@kirana-ui/core/tooltip"
 import type { HoverPopup } from "@kirana-ui/core/tooltip"
 
@@ -29,7 +30,10 @@ export class KpTooltip implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<TooltipOpenChangeReason>
+  }>()
 
   controller!: HoverPopup
   private readonly generated = inject(KpIds).make()
@@ -40,7 +44,7 @@ export class KpTooltip implements OnInit {
     delay: this.delay(),
     closeDelay: this.closeDelay(),
     disabled: this.disabled(),
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)

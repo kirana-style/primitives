@@ -14,6 +14,10 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { effect, sameProps } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation, StateOf } from "@kirana-ui/core"
+import type {
+  CarouselIndexChangeReason,
+  CarouselPlayingChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createCarousel } from "@kirana-ui/core/carousel"
 import type {
   Carousel,
@@ -91,9 +95,15 @@ export class KpCarousel implements OnInit {
    */
   readonly actionsRef = input<{ current: CarouselActions | null }>()
   readonly kpId = input<string>()
-  readonly indexChanged = output<{ index: number; details: ChangeDetails }>()
+  readonly indexChanged = output<{
+    index: number
+    details: ChangeDetails<CarouselIndexChangeReason>
+  }>()
   /** About to stop or start playing; `details.cancel()` keeps it as it was. */
-  readonly playingChanged = output<{ playing: boolean; details: ChangeDetails }>()
+  readonly playingChanged = output<{
+    playing: boolean
+    details: ChangeDetails<CarouselPlayingChangeReason>
+  }>()
 
   controller!: Carousel
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -120,7 +130,7 @@ export class KpCarousel implements OnInit {
     defaultPlaying: this.defaultPlaying(),
     allowMouseDrag: this.allowMouseDrag(),
     actionsRef: this.actionsRef(),
-    onIndexChange: (index: number, details: ChangeDetails) => {
+    onIndexChange: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) => {
       this.indexChanged.emit({ index, details })
       // Written back only to a caller who holds it.
       if (!details.canceled && this.index() !== undefined) {
@@ -128,7 +138,7 @@ export class KpCarousel implements OnInit {
         this.props.sync()
       }
     },
-    onPlayingChange: (playing: boolean, details: ChangeDetails) => {
+    onPlayingChange: (playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason>) => {
       this.playingChanged.emit({ playing, details })
       if (!details.canceled && this.playing() !== undefined) {
         this.playing.set(playing)

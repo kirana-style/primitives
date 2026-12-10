@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { CollapsibleOpenChangeReason } from "@kirana-ui/core/reasons"
   import { createCollapsible } from "@kirana-ui/core/collapsible"
 
   import Part from "../Part.svelte"
@@ -10,7 +11,7 @@
   let { open = $bindable(), defaultOpen, onOpenChange, disabled, id, ...rest }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<CollapsibleOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }

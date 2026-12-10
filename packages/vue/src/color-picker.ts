@@ -1,5 +1,10 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, Orientation } from "@kirana-ui/core"
+import type {
+  ColorPickerFormatChangeReason,
+  ColorPickerValueChangeReason,
+  ColorPickerValueCommittedReason,
+} from "@kirana-ui/core/reasons"
 import { createColorPicker } from "@kirana-ui/core/color-picker"
 import type {
   ColorFormat,
@@ -51,10 +56,10 @@ export type RootProps = Omit<
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"value", string> &
-  Changes<"format", ColorFormat> & {
+export type RootEmits = Changes<"value", string, ChangeDetails<ColorPickerValueChangeReason>> &
+  Changes<"format", ColorFormat, ChangeDetails<ColorPickerFormatChangeReason>> & {
     /** The pointer let go, a key moved a thumb, a typed channel was left: the value to save. */
-    valueCommitted: (value: string, details: ChangeDetails) => void
+    valueCommitted: (value: string, details: ChangeNotice<ColorPickerValueCommittedReason>) => void
   }
 
 /** `v-model:value` and `v-model:format`, or each with its `@…-change="(value, details) => …"`. */
@@ -95,13 +100,13 @@ const Root = defineComponent({
         name: props.name,
         form: props.form,
         getAriaValueText: props.getAriaValueText,
-        onValueChange(value: string, details: ChangeDetails) {
+        onValueChange(value: string, details: ChangeDetails<ColorPickerValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },
-        onValueCommitted: (value: string, details: ChangeDetails) =>
+        onValueCommitted: (value: string, details: ChangeNotice<ColorPickerValueCommittedReason>) =>
           emit("valueCommitted", value, details),
-        onFormatChange(format: ColorFormat, details: ChangeDetails) {
+        onFormatChange(format: ColorFormat, details: ChangeDetails<ColorPickerFormatChangeReason>) {
           emit("formatChange", format, details)
           if (!details.canceled) emit("update:format", format)
         },

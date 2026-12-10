@@ -9,6 +9,9 @@ export const listboxVocabulary = defineComponent({
   root: {
     description: "The list. It is one stop for Tab.",
     states: { disabled: DISABLED },
+    callbacks: {
+      onValueChange: { reasons: ["item-press", "form-reset"] },
+    },
   },
   group: {
     inside: "root",

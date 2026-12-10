@@ -1,5 +1,6 @@
 import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
+import type { ToastActionReason, ToastCloseReason } from "./reasons.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -13,7 +14,7 @@ export interface ToastActionOptions<Content = string> {
    * Heard when the button is pressed, before the toast closes with the reason
    * `"action-press"`: `details.cancel()` keeps the toast open. Needed.
    */
-  onAction(details: ChangeDetails): void
+  onAction(details: ChangeDetails<ToastActionReason>): void
 }
 
 /**
@@ -64,7 +65,7 @@ export interface ToastOptions<Content = string> {
   /** Anything else the caller draws it with; the toaster never reads it. Default: none. */
   data?: unknown
   /** Heard when it starts to leave, with why (`details.reason`). Default: none. */
-  onClose?: ((details: ChangeDetails) => void) | undefined
+  onClose?: ((details: ChangeNotice<ToastCloseReason>) => void) | undefined
 }
 
 /** A toast as its toaster holds it: what it was added with, and where it stands. */
@@ -219,7 +220,7 @@ export function createToaster<Content = string>(options: ToasterOptions = {}): T
         }
       })
     },
-    dismiss(id, by = details("dismiss")) {
+    dismiss(id, by: ChangeDetails<ToastCloseReason> = details("dismiss")) {
       for (const toast of toasts.peek()) {
         if (toast.closing || (id !== undefined && toast.id !== id)) continue
         toast.onClose?.(by)
@@ -438,7 +439,7 @@ export function createToast<Content = string>(
           moves: { at: number; by: number }[]
         }
       | undefined
-    const close = (reason: string, event?: Event) =>
+    const close = (reason: ToastCloseReason, event?: Event) =>
       toaster.dismiss(toastId, details(reason, event))
     const titled = signal(false)
     const described = signal(false)

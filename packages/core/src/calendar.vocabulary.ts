@@ -27,6 +27,10 @@ export const calendarVocabulary = defineComponent({
       disabled: DISABLED,
       readonly: state("data-readonly", "Present when its value cannot be changed."),
     },
+    callbacks: {
+      onValueChange: { reasons: ["day-press", "day-deselect", "form-reset"] },
+      onMonthChange: { reasons: ["next", "previous", "keyboard", "day-press", "go-to"] },
+    },
   },
   months: {
     description:

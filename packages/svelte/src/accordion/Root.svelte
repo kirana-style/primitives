@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { AccordionValueChangeReason } from "@kirana-ui/core/reasons"
   import { createAccordion } from "@kirana-ui/core/accordion"
 
   import Part from "../Part.svelte"
@@ -23,7 +24,7 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
-  function change(next: Value[], by: ChangeDetails) {
+  function change(next: Value[], by: ChangeDetails<AccordionValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { TagsInputValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTagsInput } from "@kirana-ui/core/tags-input"
 import type {
   TagsInput as Controller,
@@ -82,7 +83,7 @@ function Root(props: RootProps): JSX.Element {
       required: local.required,
       name: local.name,
       form: local.form,
-      onValueChange: (value: string[], details: ChangeDetails) =>
+      onValueChange: (value: string[], details: ChangeDetails<TagsInputValueChangeReason>) =>
         local.onValueChange?.(value, details),
       onValueInvalid: (text: string, reason: "duplicate" | "max" | "invalid") =>
         local.onValueInvalid?.(text, reason),

@@ -16,5 +16,8 @@ export const inputVocabulary = defineComponent({
       invalid: state("data-invalid", "In a field: present while the value is wrong."),
     },
     exclusive: [["valid", "invalid"]],
+    callbacks: {
+      onValueChange: { reasons: ["input-change"], cancelable: false },
+    },
   },
 })

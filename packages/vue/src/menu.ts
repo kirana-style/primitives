@@ -1,5 +1,10 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  MenuCheckboxItemCheckedChangeReason,
+  MenuOpenChangeReason,
+  MenuRadioGroupValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMenu } from "@kirana-ui/core/menu"
 import type {
   Menu as Controller,
@@ -58,7 +63,7 @@ export type RootProps = Omit<MenuProps, "id" | "onOpenChange"> & { id?: string |
 export type SubmenuRootProps = RootProps
 export type ContextRootProps = RootProps
 
-export type RootEmits = Changes<"open", boolean>
+export type RootEmits = Changes<"open", boolean, ChangeDetails<MenuOpenChangeReason>>
 export type SubmenuRootEmits = RootEmits
 
 /** `v-model:open`; `@open-change` carries the details. */
@@ -94,7 +99,7 @@ function root(name: string, kind: "menu" | "submenu" | "context") {
           loop: props.loop,
           loopFocus: props.loopFocus,
           modal: props.modal,
-          onOpenChange(open: boolean, details: ChangeDetails) {
+          onOpenChange(open: boolean, details: ChangeDetails<MenuOpenChangeReason>) {
             emit("openChange", open, details)
             if (!details.canceled) emit("update:open", open)
           },
@@ -171,7 +176,11 @@ const GroupLabel = partComponent<"div", State["groupLabel"]>(
 
 export type CheckboxItemProps = Omit<MenuCheckboxItemProps, "onCheckedChange"> & PartComponentProps
 
-export type CheckboxItemEmits = Changes<"checked", boolean>
+export type CheckboxItemEmits = Changes<
+  "checked",
+  boolean,
+  ChangeDetails<MenuCheckboxItemCheckedChangeReason>
+>
 
 /** `v-model:checked`; `@checked-change` carries the details. */
 const CheckboxItem = defineComponent({
@@ -187,7 +196,10 @@ const CheckboxItem = defineComponent({
       label: props.label,
       closeOnSelect: props.closeOnSelect,
       closeOnClick: props.closeOnClick,
-      onCheckedChange(checked: boolean, details: ChangeDetails) {
+      onCheckedChange(
+        checked: boolean,
+        details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>
+      ) {
         emit("checkedChange", checked, details)
         if (!details.canceled) emit("update:checked", checked)
       },
@@ -223,7 +235,11 @@ const CheckboxItemIndicator = defineComponent({
 export type RadioGroupProps<Value = unknown> = Omit<MenuRadioGroupProps<Value>, "onValueChange"> &
   PartComponentProps
 
-export type RadioGroupEmits<Value = unknown> = Changes<"value", Value>
+export type RadioGroupEmits<Value = unknown> = Changes<
+  "value",
+  Value,
+  ChangeDetails<MenuRadioGroupValueChangeReason>
+>
 
 /** `v-model:value`; `@value-change` carries the details. */
 const RadioGroup = defineComponent({
@@ -240,7 +256,7 @@ const RadioGroup = defineComponent({
       value: props.value,
       defaultValue: props.defaultValue,
       disabled: props.disabled,
-      onValueChange(value: unknown, details: ChangeDetails) {
+      onValueChange(value: unknown, details: ChangeDetails<MenuRadioGroupValueChangeReason>) {
         emit("valueChange", value, details)
         if (!details.canceled) emit("update:value", value)
       },

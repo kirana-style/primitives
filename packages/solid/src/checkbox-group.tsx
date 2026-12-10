@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { CheckboxGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createCheckboxGroup } from "@kirana-ui/core/checkbox-group"
 import type { CheckboxGroupProps as CoreProps } from "@kirana-ui/core/checkbox-group"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -38,7 +39,7 @@ export function CheckboxGroup(props: CheckboxGroupProps): JSX.Element {
     defaultValue: local.defaultValue,
     allValues: local.allValues,
     disabled: local.disabled,
-    onValueChange: (value: string[], details: ChangeDetails) =>
+    onValueChange: (value: string[], details: ChangeDetails<CheckboxGroupValueChangeReason>) =>
       local.onValueChange?.(value, details),
   }))
   return (

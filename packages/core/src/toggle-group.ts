@@ -2,6 +2,7 @@ import { bindable } from "./bindable.ts"
 import type { DirectionAround } from "./direction.ts"
 import { flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { ToggleGroupValueChangeReason } from "./reasons.ts"
 import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createTabStop } from "./services/roving.ts"
@@ -18,7 +19,9 @@ export interface ToggleGroupProps<Value = unknown> {
    * pressed: `details.cancel()` keeps them as they were. Heard after the toggle's own
    * `onPressedChange`, which can refuse it first.
    */
-  onValueChange?: ((value: Value[], details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value[], details: ChangeDetails<ToggleGroupValueChangeReason>) => void)
+    | undefined
   /** Whether more than one can be pressed at a time. */
   multiple?: boolean | undefined
   /** Disables every toggle of the group. */
@@ -57,7 +60,7 @@ export function createToggleGroup<Value = unknown>(
     toolbar?: { readonly stop: TabStop; readonly disabled: ReadonlySignal<boolean> } | undefined
   } = {}
 ): ToggleGroup<Value> {
-  const value = bindable<readonly Value[]>({
+  const value = bindable<readonly Value[], ToggleGroupValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? NONE,
     onChange: (next, by) => props.peek().onValueChange?.([...next], by),
@@ -76,7 +79,7 @@ export function createToggleGroup<Value = unknown>(
       disabled,
       stop,
       has: (item) => value.get().some((each) => Object.is(each, item)),
-      set(item, pressed, by) {
+      set(item, pressed, by: ChangeDetails<ToggleGroupValueChangeReason>) {
         const now = value.peek()
         const without = now.filter((each) => !Object.is(each, item))
         if (!pressed) return value.set(without, by)

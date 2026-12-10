@@ -1,6 +1,10 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, StateOf } from "@kirana-ui/core"
+import type {
+  PasswordInputValueChangeReason,
+  PasswordInputVisibleChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createPasswordInput } from "@kirana-ui/core/password-input"
 import type { PasswordInput, PasswordInputProps } from "@kirana-ui/core/password-input"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -27,9 +31,15 @@ export class KpPasswordInput implements OnInit {
    */
   readonly toggleLabels = input<PasswordInputProps["toggleLabels"]>()
   /** About to be shown or hidden; `details.cancel()` keeps it as it was. */
-  readonly visibleChanged = output<{ visible: boolean; details: ChangeDetails }>()
+  readonly visibleChanged = output<{
+    visible: boolean
+    details: ChangeDetails<PasswordInputVisibleChangeReason>
+  }>()
   /** What was typed, as text, each time it changes. */
-  readonly valueChanged = output<{ value: string; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: string
+    details: ChangeNotice<PasswordInputValueChangeReason>
+  }>()
 
   controller!: PasswordInput
   private readonly field = inject(KP_FIELD, { optional: true })
@@ -38,14 +48,17 @@ export class KpPasswordInput implements OnInit {
     defaultVisible: this.defaultVisible(),
     disabled: this.disabled(),
     toggleLabels: this.toggleLabels(),
-    onVisibleChange: (visible: boolean, details: ChangeDetails) => {
+    onVisibleChange: (
+      visible: boolean,
+      details: ChangeDetails<PasswordInputVisibleChangeReason>
+    ) => {
       this.visibleChanged.emit({ visible, details })
       if (!details.canceled) {
         this.visible.set(visible)
         this.props.sync()
       }
     },
-    onValueChange: (value: string, details: ChangeDetails) =>
+    onValueChange: (value: string, details: ChangeNotice<PasswordInputValueChangeReason>) =>
       this.valueChanged.emit({ value, details }),
   }))
   private readonly part = statePart<StateOf<Parts["root"]>>()

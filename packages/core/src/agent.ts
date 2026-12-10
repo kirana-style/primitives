@@ -160,6 +160,29 @@ export interface AgentStaged extends AgentResult {
   keep(): void
 }
 
+/** One call of a tool of the bridge, as `onToolCall` hears it: as it starts, then as it ends. */
+export interface AgentToolCall {
+  /** `"start"` as the call begins; `"end"` once it has answered; `"error"` when it threw instead. */
+  readonly phase: "start" | "end" | "error"
+  /** The tool called, as `agentTools` names it. */
+  readonly tool: "snapshot" | "query" | "act"
+  /**
+   * Who called it: your agent, through the bridge (`"agent"`), or the browser's own, through
+   * the tools `registerTools` gave it (`"webmcp"`).
+   */
+  readonly source: "agent" | "webmcp"
+  /** What it was given: a query's request, an act's steps. */
+  readonly input?: unknown
+  /**
+   * Stops the call: an `act` before its next step, and at once where it waits for `allow` or
+   * `confirm`; a `query` that opens a list to read it, which is closed again. What a page's
+   * Stop button calls. A snapshot answers at once: there is nothing to stop.
+   */
+  abort(): void
+  /** What went wrong, with `phase: "error"`. */
+  readonly error?: string
+}
+
 /** What a bridge is made with. */
 export interface AgentOptions {
   /** The part of the page the agent may read and use. Default: the document. */
@@ -188,6 +211,12 @@ export interface AgentOptions {
   limit?: number | undefined
   /** Kinds of component of your own, matched before the ones the bridge knows. */
   kinds?: readonly AgentKind[] | undefined
+  /**
+   * Heard as each call of `snapshot`, `query` or `act` starts, and as it ends or fails, whether
+   * your agent made it or the browser's own (`registerTools`): what a page shows while an agent
+   * is at work, with a Stop button that calls `call.abort()`.
+   */
+  onToolCall?: ((call: AgentToolCall) => void) | undefined
 }
 
 /** The bridge: what an agent reads the page with, and asks it through. */
@@ -442,6 +471,116 @@ function rightToLeft(element: Element): boolean {
     return element.closest("[dir]")?.getAttribute("dir") === "rtl"
   }
 }
+
+/** What hears the calls of a tool. */
+type ToolHook = ((call: AgentToolCall) => void) | undefined
+
+/**
+ * One call of a tool, told to each hook as it starts and as it ends or fails. `body` is given
+ * the call's own signal, which `call.abort()` and the caller's `signal` both abort.
+ */
+function toolCall<Result>(
+  hooks: readonly ToolHook[],
+  tool: AgentToolCall["tool"],
+  source: AgentToolCall["source"],
+  input: unknown,
+  signal: AbortSignal | undefined,
+  body: (signal: AbortSignal) => Result
+): Result {
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  if (signal?.aborted) abort()
+  else signal?.addEventListener("abort", abort, { once: true })
+  const tell = (phase: AgentToolCall["phase"], error?: unknown) => {
+    if (phase !== "start") signal?.removeEventListener("abort", abort)
+    const call: AgentToolCall = {
+      phase,
+      tool,
+      source,
+      ...(input === undefined ? {} : { input }),
+      abort,
+      ...(phase === "error"
+        ? { error: (error as Error | undefined)?.message ?? String(error) }
+        : {}),
+    }
+    for (const hook of hooks) {
+      try {
+        hook?.(call)
+      } catch (thrown) {
+        // A page's hook that throws does not stop the agent's call: it is reported apart.
+        queueMicrotask(() => {
+          throw thrown
+        })
+      }
+    }
+  }
+  tell("start")
+  let result: Result
+  try {
+    result = body(controller.signal)
+  } catch (error) {
+    tell("error", error)
+    throw error
+  }
+  if (!(result instanceof Promise)) {
+    tell("end")
+    return result
+  }
+  return result.then(
+    (value: unknown) => {
+      tell("end")
+      return value
+    },
+    (error: unknown) => {
+      tell("error", error)
+      return Promise.reject(error)
+    }
+  ) as Result
+}
+
+/** What a stop gives a race: the signal was aborted first. */
+const STOPPED = Symbol("stopped")
+const whenStopped = (signal: AbortSignal) =>
+  new Promise<typeof STOPPED>((resolve) => {
+    if (signal.aborted) resolve(STOPPED)
+    else signal.addEventListener("abort", () => resolve(STOPPED), { once: true })
+  })
+
+/** The browser's agent's steps, each asked of `registerTools`' own `allow` before any runs. */
+async function guarded(
+  steps: readonly AgentStep[],
+  allow: (step: AgentStep) => boolean | Promise<boolean>,
+  signal: AbortSignal,
+  act: () => Promise<AgentResult>
+): Promise<AgentResult> {
+  for (const [at, step] of steps.entries()) {
+    const answer = await Promise.race([allow(step), whenStopped(signal)])
+    if (answer === STOPPED || !answer)
+      return {
+        ok: false,
+        steps: [],
+        error: `Step ${at + 1} (${step.ref}): ${answer === STOPPED ? "Stopped" : "Refused"}`,
+      }
+  }
+  return act()
+}
+
+/** A bridge's three tools, called by a source: what `registerTools` runs for the browser's agent. */
+interface Tools {
+  snapshot(source: AgentToolCall["source"], also?: ToolHook): AgentComponent[]
+  query(
+    request: Parameters<Agent["query"]>[0],
+    source: AgentToolCall["source"],
+    also?: ToolHook
+  ): Promise<AgentComponent[]>
+  act(
+    request: Parameters<Agent["act"]>[0],
+    source: AgentToolCall["source"],
+    also?: ToolHook,
+    allow?: (step: AgentStep) => boolean | Promise<boolean>
+  ): Promise<AgentResult>
+}
+const toolsOf = new WeakMap<Agent, Tools>()
 
 /**
  * A bridge for the part of the page under `root`. `allow` is the policy and `confirm` a
@@ -1648,7 +1787,19 @@ export function createAgent(given: AgentOptions = {}): Agent {
     return { ok: true, steps: done }
   }
 
-  const act = (request: { steps: readonly AgentStep[]; signal?: AbortSignal }) => run(request, add)
+  // Each call of a tool is told to `onToolCall`, and to what `registerTools` adds for its own.
+  const told = (also?: ToolHook) => [given.onToolCall, also]
+  const tools: Tools = {
+    snapshot: (source, also) =>
+      toolCall(told(also), "snapshot", source, undefined, undefined, snapshot),
+    query: (request, source, also) =>
+      toolCall(told(also), "query", source, request, undefined, (signal) => query(request, signal)),
+    act: ({ steps, signal }, source, also, allow) =>
+      toolCall(told(also), "act", source, { steps }, signal, (stop) => {
+        const go = () => run({ steps, signal: stop }, add)
+        return allow ? guarded(steps, allow, stop, go) : go()
+      }),
+  }
 
   async function takeBack(entry: Entry): Promise<AgentResult> {
     const step = toward(entry.ref, entry.before, entry.after)
@@ -1761,7 +1912,11 @@ export function createAgent(given: AgentOptions = {}): Agent {
     }
   }
 
-  async function query(request: { text?: string; within?: string; kind?: string }) {
+  async function query(
+    request: { text?: string; within?: string; kind?: string },
+    signal?: AbortSignal
+  ) {
+    if (signal?.aborted) throw new Error("Stopped")
     if (request.within !== undefined) {
       const { element } = resolve(request.within)
       const now = read(element)
@@ -1790,6 +1945,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
           busy--
           settle("agent")
         }
+        // Stopped while it was open: closed again, and what was read is not given.
+        if (signal?.aborted) throw new Error("Stopped")
       }
       const wanted = request.text === undefined ? undefined : plain(request.text)
       const matching = (items ?? []).filter(
@@ -1805,11 +1962,11 @@ export function createAgent(given: AgentOptions = {}): Agent {
     )
   }
 
-  return {
-    snapshot,
-    act,
+  const agent: Agent = {
+    snapshot: () => tools.snapshot("agent"),
+    act: (request) => tools.act(request, "agent"),
     stage,
-    query,
+    query: (request) => tools.query(request, "agent"),
     subscribe,
     record,
     history: () => entries.map(shown),
@@ -1818,6 +1975,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
     undoSource,
     seek,
   }
+  toolsOf.set(agent, tools)
+  return agent
 }
 
 /** The bridge as tools a model is given: a name, what it does, and its input's JSON Schema. */
@@ -1869,6 +2028,21 @@ export const agentTools = [
   },
 ] as const
 
+/** What `registerTools` is given. */
+export interface RegisterToolsOptions {
+  /**
+   * Decides each step the browser's agent asks for, before the bridge's own `allow` and
+   * `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it
+   * was sent.
+   */
+  allow: (step: AgentStep) => boolean | Promise<boolean>
+  /**
+   * Hears each call the browser's agent makes, after the bridge's own `onToolCall`, with
+   * `source: "webmcp"`.
+   */
+  onToolCall?: ((call: AgentToolCall) => void) | undefined
+}
+
 interface ModelContext {
   registerTool(tool: object, options?: { signal: AbortSignal }): unknown
 }
@@ -1879,25 +2053,30 @@ interface ModelContext {
  * that agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent,
  * so a policy for it is asked for here, by the step as it was sent. Returns the removal.
  */
-export function registerTools(
-  agent: Agent,
-  options: { allow: (step: AgentStep) => boolean | Promise<boolean> }
-): () => void {
+export function registerTools(agent: Agent, options: RegisterToolsOptions): () => void {
   const context = (globalThis.document as (Document & { modelContext?: ModelContext }) | undefined)
     ?.modelContext
   const controller = new AbortController()
   if (!context) return () => {}
+  // A bridge made otherwise (one the page wrapped): its calls are told here alone.
+  const tools: Tools = toolsOf.get(agent) ?? {
+    snapshot: (source, also) =>
+      toolCall([also], "snapshot", source, undefined, undefined, () => agent.snapshot()),
+    query: (request, source, also) =>
+      toolCall([also], "query", source, request, undefined, () => agent.query(request)),
+    act: ({ steps }, source, also, allow) =>
+      toolCall([also], "act", source, { steps }, undefined, (signal) => {
+        const go = () => agent.act({ steps, signal })
+        return allow ? guarded(steps, allow, signal, go) : go()
+      }),
+  }
   for (const tool of agentTools) {
     const execute = async (input: unknown) => {
-      if (tool.name === "snapshot") return agent.snapshot()
-      if (tool.name === "query") return agent.query((input ?? {}) as { text?: string })
+      if (tool.name === "snapshot") return tools.snapshot("webmcp", options.onToolCall)
+      if (tool.name === "query")
+        return tools.query((input ?? {}) as { text?: string }, "webmcp", options.onToolCall)
       const { steps } = input as { steps: AgentStep[] }
-      for (const [at, step] of steps.entries()) {
-        if (!(await options.allow(step))) {
-          return { ok: false, steps: [], error: `Step ${at + 1} (${step.ref}): Refused` }
-        }
-      }
-      return agent.act({ steps })
+      return tools.act({ steps }, "webmcp", options.onToolCall, options.allow)
     }
     try {
       const registered = context.registerTool(

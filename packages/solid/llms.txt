@@ -322,6 +322,7 @@ What the entries export beside the components, their parts' props types and the 
 - `timeout?: number`: How long `allow` and `confirm` may take to answer, in milliseconds: after it the step fails with "No answer". Without it a step waits for as long as a person takes.
 - `limit?: number`: How many components a snapshot lists before it says how many more there are. Default 200.
 - `kinds?: readonly AgentKind[]`: Kinds of component of your own, matched before the ones the bridge knows.
+- `onToolCall?: ((call: AgentToolCall) => void)`: Heard as each call of `snapshot`, `query` or `act` starts, and as it ends or fails, whether your agent made it or the browser's own (`registerTools`): what a page shows while an agent is at work, with a Stop button that calls `call.abort()`.
 
 and gives (`Agent`):
 
@@ -406,6 +407,15 @@ A kind of component of your own, given as `kinds` (`AgentKind`):
 - `read(element: Element): Pick< AgentComponent, "value" | "values" | "checked" | "open" | "min" | "max" | "items" > & { readonly actions: readonly string[] }`: What it holds now, and what it can be asked. Disabled, it is offered nothing.
 - `perform( element: Element, action: string, args: readonly unknown[] ): void | string | Promise<void | string>`: Does one of its actions. A text it returns is said as the step's failure.
 
+A call of `snapshot`, `query` or `act` as `onToolCall` hears it, from your agent or the browser's (`AgentToolCall`):
+
+- `phase: "start" | "end" | "error"`: `"start"` as the call begins; `"end"` once it has answered; `"error"` when it threw instead.
+- `tool: "snapshot" | "query" | "act"`: The tool called, as `agentTools` names it.
+- `source: "agent" | "webmcp"`: Who called it: your agent, through the bridge (`"agent"`), or the browser's own, through the tools `registerTools` gave it (`"webmcp"`).
+- `input?: unknown`: What it was given: a query's request, an act's steps.
+- `abort(): void`: Stops the call: an `act` before its next step, and at once where it waits for `allow` or `confirm`; a `query` that opens a list to read it, which is closed again. What a page's Stop button calls. A snapshot answers at once: there is nothing to stop.
+- `error?: string`: What went wrong, with `phase: "error"`.
+
 A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a `radio-group`, `tree` (a node that is shown) or `tabs` (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
 
 The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):
@@ -461,7 +471,12 @@ What `act`, `undo` and `redo` resolve with, and what `history` lists:
 For a model, and for a browser's own agent:
 
 - `agentTools`: The bridge as tools a model is given: a name, what it does, and its input's JSON Schema.
-- `registerTools(agent: Agent, options: { allow: (step: AgentStep) => boolean | Promise<boolean> })`: Gives the bridge's tools to the browser's own agent, where the browser has one (`document.modelContext`, WebMCP); elsewhere it does nothing. `allow` decides each step that agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it was sent. Returns the removal.
+- `registerTools(agent: Agent, options: RegisterToolsOptions)`: Gives the bridge's tools to the browser's own agent, where the browser has one (`document.modelContext`, WebMCP); elsewhere it does nothing. `allow` decides each step that agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it was sent. Returns the removal.
+
+`registerTools` takes (`RegisterToolsOptions`):
+
+- `allow: (step: AgentStep) => boolean | Promise<boolean>`: Decides each step the browser's agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it was sent.
+- `onToolCall?: ((call: AgentToolCall) => void)`: Hears each call the browser's agent makes, after the bridge's own `onToolCall`, with `source: "webmcp"`.
 
 ## Testing
 

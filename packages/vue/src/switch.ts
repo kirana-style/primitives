@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { SwitchCheckedChangeReason } from "@kirana-ui/core/reasons"
 import { createSwitch } from "@kirana-ui/core/switch"
 import type { Switch as Controller, SwitchProps } from "@kirana-ui/core/switch"
 import { defineComponent, h, useId } from "vue"
@@ -25,7 +26,7 @@ export type RootProps = Omit<SwitchProps, "id" | "onCheckedChange"> & {
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"checked", boolean>
+export type RootEmits = Changes<"checked", boolean, ChangeDetails<SwitchCheckedChangeReason>>
 
 /** `v-model:checked`, or `checked` with `@checked-change="(checked, details) => …"`. */
 const Root = defineComponent({
@@ -57,7 +58,7 @@ const Root = defineComponent({
         name: props.name,
         form: props.form,
         value: props.value,
-        onCheckedChange(checked: boolean, details: ChangeDetails) {
+        onCheckedChange(checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) {
           emit("checkedChange", checked, details)
           if (!details.canceled) emit("update:checked", checked)
         },

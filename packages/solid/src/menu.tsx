@@ -1,5 +1,10 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  MenuCheckboxItemCheckedChangeReason,
+  MenuOpenChangeReason,
+  MenuRadioGroupValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMenu } from "@kirana-ui/core/menu"
 import type {
   Menu as Controller,
@@ -43,7 +48,7 @@ function inside<T>(found: T | undefined, parent: string): T {
 export type RootProps = {
   open?: boolean
   defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails) => void
+  onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void
   disabled?: boolean
   /** Whether the arrows go round from the last item to the first. Default: they do. */
   loopFocus?: boolean
@@ -71,7 +76,8 @@ function make(props: RootProps, kind: "menu" | "submenu" | "context"): JSX.Eleme
     loop: props.loop,
     loopFocus: props.loopFocus,
     modal: props.modal,
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
   }))
   return (
     <Context value={made}>
@@ -167,7 +173,10 @@ export type CheckboxItemProps = PartComponentProps<
   ItemOptions & {
     checked?: boolean
     defaultChecked?: boolean
-    onCheckedChange?: (checked: boolean, details: ChangeDetails) => void
+    onCheckedChange?: (
+      checked: boolean,
+      details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>
+    ) => void
   }
 >
 
@@ -180,8 +189,10 @@ function CheckboxItem(props: CheckboxItemProps): JSX.Element {
     label: local.label,
     closeOnSelect: local.closeOnSelect,
     closeOnClick: local.closeOnClick,
-    onCheckedChange: (checked: boolean, details: ChangeDetails) =>
-      local.onCheckedChange?.(checked, details),
+    onCheckedChange: (
+      checked: boolean,
+      details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>
+    ) => local.onCheckedChange?.(checked, details),
   }))
   return (
     <CheckboxContext value={item}>
@@ -222,7 +233,8 @@ function RadioGroup<Value = unknown>(props: RadioGroupProps<Value>): JSX.Element
     value: local.value,
     defaultValue: local.defaultValue,
     disabled: local.disabled,
-    onValueChange: (value: Value, details: ChangeDetails) => local.onValueChange?.(value, details),
+    onValueChange: (value: Value, details: ChangeDetails<MenuRadioGroupValueChangeReason>) =>
+      local.onValueChange?.(value, details),
   }))
   return (
     <RadioGroupContext value={group}>

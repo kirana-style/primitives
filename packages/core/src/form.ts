@@ -1,5 +1,6 @@
 import { details } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import type { ChangeNotice, Part } from "./part.ts"
+import type { FormSubmitReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 
@@ -23,7 +24,7 @@ export interface FormProps {
    * Every field is valid. Given this, the page is not left: the values come as an object.
    * Without it, the form submits as a form does.
    */
-  onFormSubmit?: ((values: FormValues, details: ChangeDetails) => void) | undefined
+  onFormSubmit?: ((values: FormValues, details: ChangeNotice<FormSubmitReason>) => void) | undefined
   /** When the form's fields check their values, unless a field says otherwise. Default `"onSubmit"`. */
   validationMode?: ValidationMode | undefined
 }

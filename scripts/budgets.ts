@@ -61,6 +61,7 @@ const COMPONENTS: Record<string, string[]> = {
   popover: ["popover"],
   progress: ["progress"],
   "radio-group": ["radio-group", "radio"],
+  "segmented-control": [],
   resizable: [],
   "scroll-area": ["scroll-area"],
   select: ["select"],

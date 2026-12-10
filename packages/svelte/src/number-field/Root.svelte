@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
-  import type { ChangeDetails } from "@kirana-ui/core"
+  import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+  import type { NumberFieldValueChangeReason, NumberFieldValueCommittedReason } from "@kirana-ui/core/reasons"
   import { createNumberField } from "@kirana-ui/core/number-field"
 
   import Part from "../Part.svelte"
@@ -35,7 +36,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: number | null, by: ChangeDetails) {
+  function change(next: number | null, by: ChangeDetails<NumberFieldValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }
@@ -60,7 +61,7 @@
       name,
       form,
       onValueChange: change,
-      onValueCommitted: (next: number | null, by: ChangeDetails) => onValueCommitted?.(next, by),
+      onValueCommitted: (next: number | null, by: ChangeNotice<NumberFieldValueCommittedReason>) => onValueCommitted?.(next, by),
     }))
   )
   const named = fromSignal(made.named)

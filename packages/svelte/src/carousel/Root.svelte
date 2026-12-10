@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
   import { within } from "@kirana-ui/core"
+  import type { CarouselIndexChangeReason, CarouselPlayingChangeReason } from "@kirana-ui/core/reasons"
   import { createCarousel } from "@kirana-ui/core/carousel"
 
   import Part from "../Part.svelte"
@@ -41,12 +42,12 @@
       defaultPlaying,
       allowMouseDrag,
       actionsRef,
-      onIndexChange: (next: number, details: ChangeDetails) => {
+      onIndexChange: (next: number, details: ChangeDetails<CarouselIndexChangeReason>) => {
         onIndexChange?.(next, details)
         // Written back only to a caller who holds it: one who does not leaves it the part's.
         if (!details.canceled && index !== undefined) index = next
       },
-      onPlayingChange: (next: boolean, details: ChangeDetails) => {
+      onPlayingChange: (next: boolean, details: ChangeDetails<CarouselPlayingChangeReason>) => {
         onPlayingChange?.(next, details)
         if (!details.canceled && playing !== undefined) playing = next
       },

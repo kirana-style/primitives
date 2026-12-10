@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { TreeExpandedChangeReason, TreeSelectedChangeReason } from "@kirana-ui/core/reasons"
 import { createTree } from "@kirana-ui/core/tree"
 import type { Tree as Controller, TreeItem, TreeProps } from "@kirana-ui/core/tree"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -60,9 +61,9 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     selectedValue: local.selectedValue,
     defaultSelectedValue: local.defaultSelectedValue,
     expandOnClick: local.expandOnClick,
-    onExpandedChange: (value: Value[], details: ChangeDetails) =>
+    onExpandedChange: (value: Value[], details: ChangeDetails<TreeExpandedChangeReason>) =>
       local.onExpandedChange?.(value, details),
-    onSelectedChange: (value: Value[], details: ChangeDetails) =>
+    onSelectedChange: (value: Value[], details: ChangeDetails<TreeSelectedChangeReason>) =>
       local.onSelectedChange?.(value, details),
   }))
   return (

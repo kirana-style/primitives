@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
   import { within } from "@kirana-ui/core"
+  import type { DrawerOpenChangeReason, DrawerSnapPointChangeReason } from "@kirana-ui/core/reasons"
   import { createDrawer } from "@kirana-ui/core/drawer"
 
   import { provide } from "../dialog/context.ts"
@@ -27,12 +28,12 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<DrawerOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }
 
-  function rest(next: number | string, by: ChangeDetails) {
+  function rest(next: number | string, by: ChangeDetails<DrawerSnapPointChangeReason>) {
     onSnapPointChange?.(next, by)
     // Written back only to a caller who holds it.
     if (!by.canceled && snapPoint !== undefined) snapPoint = next

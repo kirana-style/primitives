@@ -1,6 +1,7 @@
 import { bindable } from "./bindable.ts"
 import { flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { HoverPopupOpenChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { createHover } from "./services/hover.ts"
@@ -16,7 +17,9 @@ export interface HoverPopupProps {
   /** Whether it starts open, when the caller does not hold `open`. Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as it is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) => void)
+    | undefined
   /** How long the pointer rests on the trigger before the popup opens, in milliseconds. */
   delay?: number | undefined
   /** How long after the pointer leaves the popup closes, in milliseconds. */
@@ -62,14 +65,15 @@ export function createHoverPopup(
 ): HoverPopup {
   const id = props.peek().id
   const popupId = `${id}-popup`
-  const open = bindable({
+  const open = bindable<boolean, HoverPopupOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: props.peek().defaultOpen ?? false,
     onChange: (value, by) => props.peek().onOpenChange?.(value, by),
   })
   let element: HTMLElement | undefined
 
-  const setOpen = (next: boolean, by: ChangeDetails) => open.set(next, by)
+  const setOpen = (next: boolean, by: ChangeDetails<HoverPopupOpenChangeReason>) =>
+    open.set(next, by)
   const placement = createPlacement({ side: "top" })
   const timing = signal<{ delay?: number | undefined; closeDelay?: number | undefined }>({})
   const popup = createPopup({

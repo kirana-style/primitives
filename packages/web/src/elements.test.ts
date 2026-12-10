@@ -2,6 +2,7 @@ import { describe, expectTypeOf, it } from "vite-plus/test"
 
 import type { ChangeDetails } from "@kirana-ui/core"
 import type { Combobox } from "@kirana-ui/core/combobox"
+import type { ComboboxValuesChangeReason } from "@kirana-ui/core/reasons"
 
 import type {} from "./index.ts"
 import type { Told } from "./runtime.ts"
@@ -31,9 +32,15 @@ describe("the custom elements, as TypeScript knows them", () => {
   it("types what an element tells: the value under its prop's name, and why", () => {
     const typed: Usage = (_page, combobox, slider, dialog, menu) => {
       combobox.addEventListener("values-change", (event) => {
-        expectTypeOf(event).toEqualTypeOf<Told<"values", string[]>>()
+        expectTypeOf(event).toEqualTypeOf<
+          Told<"values", string[], ChangeDetails<ComboboxValuesChangeReason>>
+        >()
         expectTypeOf(event.detail.values).toEqualTypeOf<string[]>()
-        expectTypeOf(event.detail.details).toEqualTypeOf<ChangeDetails>()
+        // With the reasons its callback names.
+        expectTypeOf(event.detail.details).toEqualTypeOf<
+          ChangeDetails<ComboboxValuesChangeReason>
+        >()
+        expectTypeOf(event.detail.details.reason).toEqualTypeOf<ComboboxValuesChangeReason>()
         // @ts-expect-error the values are under `values`, not `value`
         void event.detail.value
       })

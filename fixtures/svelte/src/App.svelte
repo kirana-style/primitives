@@ -69,6 +69,7 @@
     Popover,
     Progress,
     RadioGroup,
+    SegmentedControl,
     Select,
     Separator,
     Slider,
@@ -219,6 +220,9 @@
   let written = $state("hex")
   let touring = $state(false)
   let toured = $state("0")
+  let viewed = $state("list")
+  let alignment = $state<string | null>("top")
+  let density = $state("")
   let firstAnchor = $state<HTMLElement>()
   let secondAnchor = $state<HTMLElement>()
   let fruit = $state<string | null>("Banana")
@@ -2009,7 +2013,7 @@
                   <tr>
                     <Calendar.Weekdays>
                       {#snippet children(weekday)}
-                        <Calendar.HeadCell {weekday}>{weekday.short}</Calendar.HeadCell>
+                        <Calendar.HeadCell {weekday}>{weekday.twoLetter}</Calendar.HeadCell>
                       {/snippet}
                     </Calendar.Weekdays>
                   </tr>
@@ -3336,6 +3340,75 @@
         </Tour.Positioner>
       </Tour.Portal>
     </Tour.Root>
+  </section>
+  <section data-fixture="segmented">
+    <form class="editing" data-testid="sg1-form">
+      <div class="item">
+        <SegmentedControl.Root
+          id="sg1"
+          name="view"
+          defaultValue="list"
+          aria-label="View"
+          class="segmented"
+          data-testid="sg1"
+          onValueChange={(next: unknown) => (viewed = String(next))}
+        >
+          <SegmentedControl.Indicator class="segment-mark" data-testid="sg1-mark" />
+          <SegmentedControl.Item value="list" class="segment" data-testid="sg1-list">List</SegmentedControl.Item>
+          <SegmentedControl.Item value="grid" class="segment" data-testid="sg1-grid">Grid</SegmentedControl.Item>
+          <SegmentedControl.Item value="board" disabled class="segment" data-testid="sg1-board">Board</SegmentedControl.Item>
+          <SegmentedControl.Item value="table" class="segment" data-testid="sg1-table">Table</SegmentedControl.Item>
+        </SegmentedControl.Root>
+        <output form="" data-testid="sg1-output">{viewed}</output>
+      </div>
+      <button type="reset" data-testid="sg1-reset">Reset</button>
+    </form>
+    <div class="item">
+      <SegmentedControl.Root
+        id="sg2"
+        bind:value={alignment}
+        orientation="vertical"
+        loopFocus={false}
+        aria-label="Align"
+        class="segmented"
+        data-testid="sg2"
+      >
+        <SegmentedControl.Indicator class="segment-mark" data-testid="sg2-mark" />
+        <SegmentedControl.Item value="top" class="segment" data-testid="sg2-top">Top</SegmentedControl.Item>
+        <SegmentedControl.Item value="middle" class="segment" data-testid="sg2-middle">Middle</SegmentedControl.Item>
+        <SegmentedControl.Item value="bottom" class="segment" data-testid="sg2-bottom">Bottom</SegmentedControl.Item>
+      </SegmentedControl.Root>
+      <output form="" data-testid="sg2-output">{alignment}</output>
+      <button type="button" data-testid="sg2-set" onclick={() => (alignment = "bottom")}>To the bottom</button>
+    </div>
+    <Form onFormSubmit={(values: unknown) => (density = JSON.stringify(values))} data-testid="sg3-form">
+      <Field.Root id="sg3-field" name="density" data-testid="sg3-field">
+        <Field.Label data-testid="sg3-label">Density</Field.Label>
+        <SegmentedControl.Root required class="segmented" data-testid="sg3">
+          <SegmentedControl.Indicator class="segment-mark" data-testid="sg3-mark" />
+          <SegmentedControl.Item value="compact" class="segment" data-testid="sg3-compact">Compact</SegmentedControl.Item>
+          <SegmentedControl.Item value="roomy" class="segment" data-testid="sg3-roomy">Roomy</SegmentedControl.Item>
+        </SegmentedControl.Root>
+        <Field.Error data-testid="sg3-error" />
+      </Field.Root>
+      <button type="submit" data-testid="sg3-submit">Send</button>
+      <output form="" data-testid="sg3-sent">{density}</output>
+    </Form>
+    <div class="item">
+      <SegmentedControl.Root id="sg4" disabled defaultValue="light" aria-label="Theme" class="segmented" data-testid="sg4">
+        <SegmentedControl.Indicator class="segment-mark" data-testid="sg4-mark" />
+        <SegmentedControl.Item value="light" class="segment" data-testid="sg4-light">Light</SegmentedControl.Item>
+        <SegmentedControl.Item value="dark" class="segment" data-testid="sg4-dark">Dark</SegmentedControl.Item>
+      </SegmentedControl.Root>
+    </div>
+    <div class="item" dir="rtl">
+      <SegmentedControl.Root id="sg5" defaultValue="one" aria-label="Pages" class="segmented" data-testid="sg5">
+        <SegmentedControl.Indicator class="segment-mark" data-testid="sg5-mark" />
+        <SegmentedControl.Item value="one" class="segment" data-testid="sg5-one">One</SegmentedControl.Item>
+        <SegmentedControl.Item value="two" class="segment" data-testid="sg5-two">Two</SegmentedControl.Item>
+        <SegmentedControl.Item value="three" class="segment" data-testid="sg5-three">Three</SegmentedControl.Item>
+      </SegmentedControl.Root>
+    </div>
   </section>
 
   <section data-fixture="sorting">

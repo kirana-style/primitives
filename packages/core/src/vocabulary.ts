@@ -13,7 +13,7 @@ import { checkboxGroupVocabulary } from "./checkbox-group.vocabulary.ts"
 import { comboboxVocabulary } from "./combobox.vocabulary.ts"
 import { listboxVocabulary } from "./listbox.vocabulary.ts"
 import { collapsibleVocabulary } from "./collapsible.vocabulary.ts"
-import { dialogVocabulary } from "./dialog.vocabulary.ts"
+import { alertDialogVocabulary, dialogVocabulary } from "./dialog.vocabulary.ts"
 import { fieldVocabulary } from "./field.vocabulary.ts"
 import { fieldsetVocabulary } from "./fieldset.vocabulary.ts"
 import { formVocabulary } from "./form.vocabulary.ts"
@@ -51,6 +51,7 @@ import { toastVocabulary } from "./toast.vocabulary.ts"
 import { resizableVocabulary } from "./resizable.vocabulary.ts"
 import { popoverVocabulary } from "./popover.vocabulary.ts"
 import { radioGroupVocabulary } from "./radio-group.vocabulary.ts"
+import { segmentedControlVocabulary } from "./segmented-control.vocabulary.ts"
 import { selectVocabulary } from "./select.vocabulary.ts"
 import { sliderVocabulary } from "./slider.vocabulary.ts"
 import { sortableListVocabulary } from "./sortable-list.vocabulary.ts"
@@ -66,7 +67,7 @@ import { tooltipVocabulary } from "./tooltip.vocabulary.ts"
 export const vocabulary = {
   accordion: accordionVocabulary,
   // An alert dialog's parts are a dialog's.
-  alertDialog: dialogVocabulary,
+  alertDialog: alertDialogVocabulary,
   avatar: avatarVocabulary,
   button: buttonVocabulary,
   checkbox: checkboxVocabulary,
@@ -125,6 +126,7 @@ export const vocabulary = {
   popover: popoverVocabulary,
   progress: progressVocabulary,
   radioGroup: radioGroupVocabulary,
+  segmentedControl: segmentedControlVocabulary,
   resizable: resizableVocabulary,
   scrollArea: scrollAreaVocabulary,
   select: selectVocabulary,

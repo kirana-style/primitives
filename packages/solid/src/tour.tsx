@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { TourOpenChangeReason, TourStepChangeReason } from "@kirana-ui/core/reasons"
 import { createTour } from "@kirana-ui/core/tour"
 import type { Tour as Controller, TourProps, TourStep } from "@kirana-ui/core/tour"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -43,8 +44,10 @@ function Root<Step extends TourStep = TourStep>(props: RootProps<Step>): JSX.Ele
     closeOnOutsidePress: props.closeOnOutsidePress,
     interactive: props.interactive,
     keyboardNavigation: props.keyboardNavigation,
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
-    onStepChange: (step: number, details: ChangeDetails) => props.onStepChange?.(step, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<TourOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
+    onStepChange: (step: number, details: ChangeDetails<TourStepChangeReason>) =>
+      props.onStepChange?.(step, details),
   }))
   return <Context value={made as unknown as Controller}>{props.children}</Context>
 }

@@ -14,6 +14,10 @@ export const resizableVocabulary = defineComponent({
     description:
       "The panels and the bars between them. A design lays it out as a flex box: `display: flex`, and `flex-direction: column` when it is vertical. A group in a panel that is a flex box itself takes `min-width: 0` and `min-height: 0`, or what it holds widens the panel.",
     states: { orientation: ORIENTATION, disabled: DISABLED },
+    callbacks: {
+      onSizesChange: { reasons: ["drag", "keyboard", "group-resize", "imperative-action"] },
+      onLayoutChange: { reasons: ["drag", "keyboard", "group-resize", "imperative-action"] },
+    },
   },
   panel: {
     inside: "group",
@@ -28,6 +32,12 @@ export const resizableVocabulary = defineComponent({
       ),
     },
     variables: { "--panel-size": "The panel's share, in hundredths of the group." },
+    callbacks: {
+      onResize: {
+        reasons: ["drag", "keyboard", "group-resize", "imperative-action"],
+        cancelable: false,
+      },
+    },
   },
   handle: {
     inside: "group",

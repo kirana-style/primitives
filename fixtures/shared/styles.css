@@ -963,6 +963,38 @@ section[data-fixture="container"] {
   font-size: 16px;
 }
 
+/* A segmented control: joined buttons, and a mark behind the chosen one, placed by what the
+   library measures. The items come after the mark, so they are drawn over it. */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid #999;
+}
+.segmented[data-orientation="vertical"] {
+  flex-direction: column;
+}
+.segment {
+  position: relative;
+  padding: 2px 8px;
+  cursor: default;
+  outline: none;
+}
+.segment[data-checked] {
+  font-weight: 600;
+}
+.segment[data-disabled] {
+  opacity: 0.5;
+}
+.segment-mark {
+  position: absolute;
+  top: var(--checked-item-top);
+  left: var(--checked-item-left);
+  width: var(--checked-item-width);
+  height: var(--checked-item-height);
+  background: #ddd;
+}
+
 /* The sortable lists: rows of a fixed size, drawn where each says, the live region out of sight. */
 .sortable {
   display: flex;

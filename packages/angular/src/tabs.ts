@@ -12,6 +12,7 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { computed, defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { TabsValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTabs } from "@kirana-ui/core/tabs"
 import type { Tabs } from "@kirana-ui/core/tabs"
 
@@ -25,7 +26,7 @@ export class KpTabs<Value = unknown> implements OnInit {
   readonly orientation = input<Orientation>()
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly valueChanged = output<{ value: Value; details: ChangeDetails }>()
+  readonly valueChanged = output<{ value: Value; details: ChangeDetails<TabsValueChangeReason> }>()
 
   controller!: Tabs<Value>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -35,7 +36,7 @@ export class KpTabs<Value = unknown> implements OnInit {
     value: this.value(),
     defaultValue: this.defaultValue(),
     orientation: this.orientation(),
-    onValueChange: (value: Value, details: ChangeDetails) => {
+    onValueChange: (value: Value, details: ChangeDetails<TabsValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

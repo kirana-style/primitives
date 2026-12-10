@@ -268,6 +268,9 @@ import {
   KpRadioGroup,
   KpRadioGroupIndicator,
   KpRadioGroupItem,
+  KpSegmentedControl,
+  KpSegmentedControlIndicator,
+  KpSegmentedControlItem,
   KpSelect,
   KpSelectBackdrop,
   KpSelectInput,
@@ -683,6 +686,9 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
     KpRadioGroup,
     KpRadioGroupIndicator,
     KpRadioGroupItem,
+    KpSegmentedControl,
+    KpSegmentedControlIndicator,
+    KpSegmentedControlItem,
     KpSelect,
     KpSelectBackdrop,
     KpSelectInput,
@@ -2558,7 +2564,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
                 <thead>
                   <tr>
                     <th *kpCalendarWeekdays="let weekday" kpCalendarHeadCell [weekday]="weekday">
-                      {{ weekday.short }}
+                      {{ weekday.twoLetter }}
                     </th>
                   </tr>
                 </thead>
@@ -4209,6 +4215,131 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           </ng-container>
         </ng-container>
       </section>
+      <section data-fixture="segmented">
+        <form class="editing" data-testid="sg1-form">
+          <div class="item">
+            <div
+              kpSegmentedControl
+              [kpId]="'sg1'"
+              [name]="'view'"
+              [defaultValue]="'list'"
+              aria-label="View"
+              class="segmented"
+              data-testid="sg1"
+              (valueChanged)="viewed.set('' + $event.value)"
+            >
+              <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg1-mark"></span>
+              <span kpSegmentedControlItem [value]="'list'" class="segment" data-testid="sg1-list"
+                >List</span
+              >
+              <span kpSegmentedControlItem [value]="'grid'" class="segment" data-testid="sg1-grid"
+                >Grid</span
+              >
+              <span
+                kpSegmentedControlItem
+                [value]="'board'"
+                [disabled]="true"
+                class="segment"
+                data-testid="sg1-board"
+                >Board</span
+              >
+              <span kpSegmentedControlItem [value]="'table'" class="segment" data-testid="sg1-table"
+                >Table</span
+              >
+            </div>
+            <output form="" data-testid="sg1-output">{{ viewed() }}</output>
+          </div>
+          <button type="reset" data-testid="sg1-reset">Reset</button>
+        </form>
+        <div class="item">
+          <div
+            kpSegmentedControl
+            [kpId]="'sg2'"
+            [(value)]="alignment"
+            [orientation]="'vertical'"
+            [loopFocus]="false"
+            aria-label="Align"
+            class="segmented"
+            data-testid="sg2"
+          >
+            <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg2-mark"></span>
+            <span kpSegmentedControlItem [value]="'top'" class="segment" data-testid="sg2-top"
+              >Top</span
+            >
+            <span kpSegmentedControlItem [value]="'middle'" class="segment" data-testid="sg2-middle"
+              >Middle</span
+            >
+            <span kpSegmentedControlItem [value]="'bottom'" class="segment" data-testid="sg2-bottom"
+              >Bottom</span
+            >
+          </div>
+          <output form="" data-testid="sg2-output">{{ alignment() }}</output>
+          <button type="button" data-testid="sg2-set" (click)="alignment.set('bottom')">
+            To the bottom
+          </button>
+        </div>
+        <form kpForm (formSubmit)="density.set(json($event.values))" data-testid="sg3-form">
+          <div kpField [kpId]="'sg3-field'" [name]="'density'" data-testid="sg3-field">
+            <label kpFieldLabel data-testid="sg3-label">Density</label>
+            <div kpSegmentedControl [required]="true" class="segmented" data-testid="sg3">
+              <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg3-mark"></span>
+              <span
+                kpSegmentedControlItem
+                [value]="'compact'"
+                class="segment"
+                data-testid="sg3-compact"
+                >Compact</span
+              >
+              <span kpSegmentedControlItem [value]="'roomy'" class="segment" data-testid="sg3-roomy"
+                >Roomy</span
+              >
+            </div>
+            <div *kpFieldError data-testid="sg3-error"></div>
+          </div>
+          <button type="submit" data-testid="sg3-submit">Send</button>
+          <output form="" data-testid="sg3-sent">{{ density() }}</output>
+        </form>
+        <div class="item">
+          <div
+            kpSegmentedControl
+            [kpId]="'sg4'"
+            [disabled]="true"
+            [defaultValue]="'light'"
+            aria-label="Theme"
+            class="segmented"
+            data-testid="sg4"
+          >
+            <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg4-mark"></span>
+            <span kpSegmentedControlItem [value]="'light'" class="segment" data-testid="sg4-light"
+              >Light</span
+            >
+            <span kpSegmentedControlItem [value]="'dark'" class="segment" data-testid="sg4-dark"
+              >Dark</span
+            >
+          </div>
+        </div>
+        <div class="item" dir="rtl">
+          <div
+            kpSegmentedControl
+            [kpId]="'sg5'"
+            [defaultValue]="'one'"
+            aria-label="Pages"
+            class="segmented"
+            data-testid="sg5"
+          >
+            <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg5-mark"></span>
+            <span kpSegmentedControlItem [value]="'one'" class="segment" data-testid="sg5-one"
+              >One</span
+            >
+            <span kpSegmentedControlItem [value]="'two'" class="segment" data-testid="sg5-two"
+              >Two</span
+            >
+            <span kpSegmentedControlItem [value]="'three'" class="segment" data-testid="sg5-three"
+              >Three</span
+            >
+          </div>
+        </div>
+      </section>
 
       <section data-fixture="sorting">
         <ng-container kpSortableList (moved)="moveFruit($event.move, $event.details)">
@@ -4349,6 +4480,9 @@ export class App {
   protected readonly written = signal("hex")
   protected readonly touring = signal<boolean | undefined>(false)
   protected readonly toured = signal("0")
+  protected readonly viewed = signal("list")
+  protected readonly alignment = signal<string | null>("top")
+  protected readonly density = signal("")
   protected readonly tour = TOUR
   // The tour tells the step it shows as a step; what this page draws of it is its own.
   protected readonly titleOf = ({ step }: Shown) => (step as PageStep | undefined)?.title

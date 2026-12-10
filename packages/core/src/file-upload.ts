@@ -2,6 +2,7 @@ import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { FileUploadFilesChangeReason } from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -26,7 +27,9 @@ export interface FileUploadProps {
   /** The files it starts with, when the caller does not hold `files`. Read once. */
   defaultFiles?: readonly File[] | undefined
   /** Heard as the files are about to change: `details.cancel()` keeps them as they were. */
-  onFilesChange?: ((files: File[], details: ChangeDetails) => void) | undefined
+  onFilesChange?:
+    | ((files: File[], details: ChangeDetails<FileUploadFilesChangeReason>) => void)
+    | undefined
   /** Told the files that were not taken, each with its reasons. */
   onFilesReject?: ((rejections: FileRejection[]) => void) | undefined
   /**
@@ -147,7 +150,7 @@ export function createFileUpload(
   const { field } = around
   const id = props.peek().id
   let member: FieldMembership | undefined
-  const files = bindable<readonly File[]>({
+  const files = bindable<readonly File[], FileUploadFilesChangeReason>({
     value: () => props.get().files,
     defaultValue: props.peek().defaultFiles ?? [],
     equals: same,
@@ -176,13 +179,13 @@ export function createFileUpload(
   const made = new Map<string, Part>()
   const entryOf = (key: string) => entries.peek().find((each) => each.key === key)
 
-  function setFiles(next: readonly File[], by: ChangeDetails) {
+  function setFiles(next: readonly File[], by: ChangeDetails<FileUploadFilesChangeReason>) {
     if (disabled.peek() || same(next, files.peek())) return
     files.set(next, by)
     if (!by.canceled) member?.changed(names(next))
   }
 
-  function take(given: readonly File[], by: ChangeDetails) {
+  function take(given: readonly File[], by: ChangeDetails<FileUploadFilesChangeReason>) {
     if (disabled.peek() || given.length === 0) return
     const { accept, multiple, maxFiles, maxSize, minSize, validate } = props.peek()
     const held = multiple ? [...files.peek()] : []
@@ -205,7 +208,7 @@ export function createFileUpload(
     if (rejected.length > 0) props.peek().onFilesReject?.(rejected)
   }
 
-  function remove(index: number, by: ChangeDetails) {
+  function remove(index: number, by: ChangeDetails<FileUploadFilesChangeReason>) {
     setFiles(
       files.peek().filter((_each, at) => at !== index),
       by

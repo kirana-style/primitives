@@ -306,6 +306,11 @@ export {
   KpSelectValue,
 } from "./select"
 export { KpRadioGroup, KpRadioGroupIndicator, KpRadioGroupItem } from "./radio-group"
+export {
+  KpSegmentedControl,
+  KpSegmentedControlIndicator,
+  KpSegmentedControlItem,
+} from "./segmented-control"
 export { KpSwitch, KpSwitchThumb } from "./switch"
 export { KpTabs, KpTabsIndicator, KpTabsList, KpTabsPanel, KpTabsTab } from "./tabs"
 export {
@@ -502,3 +507,7 @@ export type {
 export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
 export type { PositionerAnchor } from "./runtime"
 export type { TourPopupContext, TourShownStep } from "./tour"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"

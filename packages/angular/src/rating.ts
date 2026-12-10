@@ -13,6 +13,7 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { RatingValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRating } from "@kirana-ui/core/rating"
 import type { Rating } from "@kirana-ui/core/rating"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -44,7 +45,10 @@ export class KpRating implements OnInit {
   readonly form = input<string>()
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly valueChanged = output<{ value: number; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: number
+    details: ChangeDetails<RatingValueChangeReason>
+  }>()
   /** The value the pointer is over, and `null` as it leaves: nothing is chosen by it. */
   readonly hoverChanged = output<number | null>()
 
@@ -63,7 +67,7 @@ export class KpRating implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (value: number, details: ChangeDetails) => {
+    onValueChange: (value: number, details: ChangeDetails<RatingValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

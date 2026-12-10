@@ -1,6 +1,7 @@
 <script lang="ts" generics="Step extends TourStep = TourStep">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { TourOpenChangeReason, TourStepChangeReason } from "@kirana-ui/core/reasons"
   import { createTour } from "@kirana-ui/core/tour"
   import type { Tour, TourStep } from "@kirana-ui/core/tour"
 
@@ -27,12 +28,12 @@
   }: RootProps<Step> = $props()
   const generated = $props.id()
 
-  function toggle(next: boolean, by: ChangeDetails) {
+  function toggle(next: boolean, by: ChangeDetails<TourOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }
 
-  function go(next: number, by: ChangeDetails) {
+  function go(next: number, by: ChangeDetails<TourStepChangeReason>) {
     onStepChange?.(next, by)
     if (!by.canceled) step = next
   }

@@ -46,6 +46,7 @@ export type {
 export { Resizable } from "./resizable.tsx"
 export { Popover } from "./popover.tsx"
 export { RadioGroup } from "./radio-group.tsx"
+export { SegmentedControl } from "./segmented-control.tsx"
 export { Select } from "./select.tsx"
 export { Switch } from "./switch.tsx"
 export { Tabs } from "./tabs.tsx"
@@ -171,3 +172,7 @@ export type {
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
 export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"

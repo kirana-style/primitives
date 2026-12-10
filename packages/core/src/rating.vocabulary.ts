@@ -18,6 +18,9 @@ export const ratingVocabulary = defineComponent({
       ...FIELD,
     },
     exclusive: EITHER_VALID,
+    callbacks: {
+      onValueChange: { reasons: ["item-press", "keyboard", "form-reset"] },
+    },
   },
   items: {
     description: "The items, from 1 to `count`: each place is given to draw. It draws no element.",

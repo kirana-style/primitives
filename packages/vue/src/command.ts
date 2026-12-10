@@ -1,4 +1,9 @@
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+import type {
+  CommandHighlightedValueChangeReason,
+  CommandInputValueChangeReason,
+  CommandItemSelectReason,
+} from "@kirana-ui/core/reasons"
 import { createCommand } from "@kirana-ui/core/command"
 import type {
   CommandGroup,
@@ -26,10 +31,14 @@ export type RootProps = Omit<
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"inputValue", string> &
-  Changes<"highlightedValue", string | null> & {
+export type RootEmits = Changes<
+  "inputValue",
+  string,
+  ChangeDetails<CommandInputValueChangeReason>
+> &
+  Changes<"highlightedValue", string | null, ChangeDetails<CommandHighlightedValueChangeReason>> & {
     /** An item was chosen: its value. Heard after the item's own `@select`. */
-    select: (value: string, details: ChangeDetails) => void
+    select: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void
   }
 
 const TEXT_OR_NULL = null as unknown as PropType<string | null>
@@ -72,15 +81,19 @@ const Root = defineComponent({
         loop: props.loop,
         autoHighlight: props.autoHighlight,
         disabled: props.disabled,
-        onInputValueChange(value: string, details: ChangeDetails) {
+        onInputValueChange(value: string, details: ChangeDetails<CommandInputValueChangeReason>) {
           emit("inputValueChange", value, details)
           if (!details.canceled) emit("update:inputValue", value)
         },
-        onHighlightedValueChange(value: string | null, details: ChangeDetails) {
+        onHighlightedValueChange(
+          value: string | null,
+          details: ChangeDetails<CommandHighlightedValueChangeReason>
+        ) {
           emit("highlightedValueChange", value, details)
           if (!details.canceled) emit("update:highlightedValue", value)
         },
-        onSelect: (value: string, details: ChangeDetails) => emit("select", value, details),
+        onSelect: (value: string, details: ChangeNotice<CommandItemSelectReason>) =>
+          emit("select", value, details),
       }))
     )
     return () => h(RootElement, attrs, slots)
@@ -142,7 +155,7 @@ export interface ItemProps extends Omit<CommandItemOptions, "id" | "onSelect">, 
 
 export type ItemEmits = {
   /** This item was chosen: told what the root's `@select` is told, before it. */
-  select: (value: string, details: ChangeDetails) => void
+  select: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void
 }
 
 /** `label` is what is filtered, the item's text when left out; `keywords` are other words for it. */
@@ -160,7 +173,8 @@ const Item = defineComponent({
   emits: ["select"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
-    const onSelect = (value: string, details: ChangeDetails) => emit("select", value, details)
+    const onSelect = (value: string, details: ChangeNotice<CommandItemSelectReason>) =>
+      emit("select", value, details)
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,

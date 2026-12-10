@@ -599,6 +599,23 @@ void customElements.whenDefined("kui-tour").then(() => {
   })
 })
 
+// What the callers of the "segmented" section heard: a view chosen, an alignment held, a form
+// sent with a density.
+one("kui-segmented-control", "sg1", "sg1-output")
+const aligned = element("kui-segmented-control", "sg2")
+one("kui-segmented-control", "sg2", "sg2-output")
+find("sg2-set").addEventListener("click", () => {
+  aligned.setAttribute("value", "bottom")
+  find("sg2-output").textContent = "bottom"
+})
+find("sg3-form")
+  .closest("kui-form")!
+  .addEventListener("form-submit", (event) => {
+    find("sg3-sent").textContent = JSON.stringify(
+      (event as CustomEvent<{ values: unknown }>).detail.values
+    )
+  })
+
 // The sortable lists: the page holds the order, and moves an item where it is told.
 for (const id of ["so1", "so2"]) {
   element("kui-sortable-list", id).addEventListener("move", (event) => {

@@ -7,12 +7,13 @@ import {
   defineComponent,
   state,
 } from "../../packages/core/src/authoring.ts"
+import type { ReasonOf } from "../../packages/core/src/authoring.ts"
 
 export interface RatingProps {
   /** How many stars are filled; 0 for none. */
   value?: number | undefined
   defaultValue?: number | undefined
-  onValueChange?: ((value: number, details: ChangeDetails) => void) | undefined
+  onValueChange?: ((value: number, details: ChangeDetails<RatingChangeReason>) => void) | undefined
   /** How many stars there are. Default 5. */
   count?: number | undefined
   disabled?: boolean | undefined
@@ -32,7 +33,12 @@ export interface Rating {
 
 // Its parts as data: what a design system styles by, and what a test holds the parts to.
 export const ratingVocabulary = defineComponent({
-  root: { description: "The stars, as one choice.", states: { disabled: DISABLED } },
+  root: {
+    description: "The stars, as one choice.",
+    states: { disabled: DISABLED },
+    // Every reason its callback is told: the callback's type is read from here.
+    callbacks: { onValueChange: { reasons: ["item-press", "keyboard", "form-reset"] } },
+  },
   item: {
     description: "One star.",
     states: {
@@ -42,12 +48,15 @@ export const ratingVocabulary = defineComponent({
   },
 })
 
+/** Why `onValueChange` is told: a star pressed, an arrow, the form reset. */
+export type RatingChangeReason = ReasonOf<(typeof ratingVocabulary)["root"], "onValueChange">
+
 const NOTHING = () => {}
 
 /** A choice of one to `count` stars: radios, moved between with the arrows. */
 export function createRating(props: ReadonlySignal<RatingProps>): Rating {
   // Held by the caller when they give `value`, by the component when they do not.
-  const value = bindable<number>({
+  const value = bindable<number, RatingChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? 0,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -61,7 +70,7 @@ export function createRating(props: ReadonlySignal<RatingProps>): Rating {
   const places = new WeakMap<HTMLElement, number>()
   const items = new Map<number, Part>()
 
-  function choose(place: number, by: ChangeDetails) {
+  function choose(place: number, by: ChangeDetails<RatingChangeReason>) {
     if (!disabled.peek() && place !== value.peek()) value.set(place, by)
   }
 

@@ -10,6 +10,12 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  AlertDialogOpenChangeReason,
+  DialogOpenChangeReason,
+  DrawerOpenChangeReason,
+  DrawerSnapPointChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createAlertDialog } from "@kirana-ui/core/alert-dialog"
 import { createDialog } from "@kirana-ui/core/dialog"
 import { createDrawer } from "@kirana-ui/core/drawer"
@@ -67,9 +73,16 @@ export class KpDialog implements OnInit {
    * With `kpDrawer`: heard as it is about to rest at another snap point; `details.cancel()` keeps
    * it where it was.
    */
-  readonly snapPointChanged = output<{ snapPoint: DrawerSnapPoint; details: ChangeDetails }>()
+  readonly snapPointChanged = output<{
+    snapPoint: DrawerSnapPoint
+    details: ChangeDetails<DrawerSnapPointChangeReason>
+  }>()
   readonly kpId = input<string>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  /** With `kpDrawer`, a drag that closes it is told too (`"swipe"`). */
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<DialogOpenChangeReason | DrawerOpenChangeReason>
+  }>()
 
   controller!: Dialog
   private readonly drawer = inject(new HostAttributeToken("kpDrawer"), { optional: true }) !== null
@@ -87,7 +100,10 @@ export class KpDialog implements OnInit {
     snapPoints: this.snapPoints(),
     snapPoint: this.snapPoint(),
     defaultSnapPoint: this.defaultSnapPoint(),
-    onSnapPointChange: (snapPoint: DrawerSnapPoint, details: ChangeDetails) => {
+    onSnapPointChange: (
+      snapPoint: DrawerSnapPoint,
+      details: ChangeDetails<DrawerSnapPointChangeReason>
+    ) => {
       this.snapPointChanged.emit({ snapPoint, details })
       // Written back only to a caller who holds it.
       if (!details.canceled && this.snapPoint() !== undefined) {
@@ -95,7 +111,10 @@ export class KpDialog implements OnInit {
         this.props.sync()
       }
     },
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (
+      open: boolean,
+      details: ChangeDetails<DialogOpenChangeReason | DrawerOpenChangeReason>
+    ) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)
@@ -133,7 +152,10 @@ export class KpAlertDialog implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<AlertDialogOpenChangeReason>
+  }>()
 
   controller!: Dialog
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -142,7 +164,7 @@ export class KpAlertDialog implements OnInit {
     id: this.kpId() ?? this.generated,
     open: this.open(),
     defaultOpen: this.defaultOpen(),
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)

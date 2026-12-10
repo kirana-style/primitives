@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { RatingValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRating } from "@kirana-ui/core/rating"
 import type { Rating as Controller, RatingProps } from "@kirana-ui/core/rating"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -60,7 +61,7 @@ function Root(props: RootProps): JSX.Element {
       required: local.required,
       name: local.name,
       form: local.form,
-      onValueChange: (value: number, details: ChangeDetails) =>
+      onValueChange: (value: number, details: ChangeDetails<RatingValueChangeReason>) =>
         local.onValueChange?.(value, details),
       onHoverChange: (value: number | null) => local.onHoverChange?.(value),
     })

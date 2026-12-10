@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { ToggleGroupValueChangeReason } from "@kirana-ui/core/reasons"
   import { createToggleGroup } from "@kirana-ui/core/toggle-group"
 
   import Part from "../Part.svelte"
@@ -22,7 +23,7 @@
     ...rest
   }: ToggleGroupProps<Value> = $props()
 
-  function change(next: Value[], by: ChangeDetails) {
+  function change(next: Value[], by: ChangeDetails<ToggleGroupValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

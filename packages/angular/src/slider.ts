@@ -11,10 +11,12 @@ import {
 } from "@angular/core"
 import type { AfterViewInit, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
+import type { SliderValueChangeReason, SliderValueCommittedReason } from "@kirana-ui/core/reasons"
 import { createSlider } from "@kirana-ui/core/slider"
 import type {
   Slider,
   SliderChangeDetails,
+  SliderChangeNotice,
   SliderProps,
   SliderTold,
   SliderValue,
@@ -50,9 +52,15 @@ export class KpSlider<Value extends SliderValue = SliderValue> implements OnInit
   readonly getAriaValueText = input<SliderProps["getAriaValueText"]>()
   readonly kpId = input<string>()
   /** Each step of a drag and each key, with why; `details.cancel()` keeps the value. */
-  readonly valueChanged = output<{ value: SliderTold<Value>; details: SliderChangeDetails }>()
+  readonly valueChanged = output<{
+    value: SliderTold<Value>
+    details: SliderChangeDetails<SliderValueChangeReason>
+  }>()
   /** When the pointer lets go, and after each key. */
-  readonly valueCommitted = output<{ value: SliderTold<Value>; details: SliderChangeDetails }>()
+  readonly valueCommitted = output<{
+    value: SliderTold<Value>
+    details: SliderChangeNotice<SliderValueCommittedReason>
+  }>()
 
   controller!: Slider
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -76,7 +84,10 @@ export class KpSlider<Value extends SliderValue = SliderValue> implements OnInit
     format: this.format(),
     locale: this.locale(),
     getAriaValueText: this.getAriaValueText(),
-    onValueChange: (value: SliderTold<Value>, details: SliderChangeDetails) => {
+    onValueChange: (
+      value: SliderTold<Value>,
+      details: SliderChangeDetails<SliderValueChangeReason>
+    ) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         // What is told is the kind that was given.
@@ -84,8 +95,10 @@ export class KpSlider<Value extends SliderValue = SliderValue> implements OnInit
         this.props.sync()
       }
     },
-    onValueCommitted: (value: SliderTold<Value>, details: SliderChangeDetails) =>
-      this.valueCommitted.emit({ value, details }),
+    onValueCommitted: (
+      value: SliderTold<Value>,
+      details: SliderChangeNotice<SliderValueCommittedReason>
+    ) => this.valueCommitted.emit({ value, details }),
   }))
   private readonly part = hostPart()
   private readonly mount = mounted()

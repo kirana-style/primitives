@@ -63,6 +63,7 @@ import {
   Popover,
   Progress,
   RadioGroup,
+  SegmentedControl,
   Select,
   Separator,
   Slider,
@@ -367,6 +368,9 @@ export function App() {
   const [written, setWritten] = useState("hex")
   const [touring, setTouring] = useState(false)
   const [toured, setToured] = useState("0")
+  const [viewed, setViewed] = useState("list")
+  const [alignment, setAlignment] = useState("top")
+  const [density, setDensity] = useState("")
   const [uploaded, setUploaded] = useState("")
   const [turnedAway, setTurnedAway] = useState("")
   const [qty, setQty] = useState("5")
@@ -2318,7 +2322,9 @@ export function App() {
                       <tr>
                         <Calendar.Weekdays>
                           {(weekday) => (
-                            <Calendar.HeadCell weekday={weekday}>{weekday.short}</Calendar.HeadCell>
+                            <Calendar.HeadCell weekday={weekday}>
+                              {weekday.twoLetter}
+                            </Calendar.HeadCell>
                           )}
                         </Calendar.Weekdays>
                       </tr>
@@ -3973,6 +3979,135 @@ export function App() {
             </Tour.Positioner>
           </Tour.Portal>
         </Tour.Root>
+      </section>
+
+      <section data-fixture="segmented">
+        <form className="editing" data-testid="sg1-form">
+          <div className="item">
+            <SegmentedControl.Root
+              id="sg1"
+              name="view"
+              defaultValue="list"
+              aria-label="View"
+              className="segmented"
+              data-testid="sg1"
+              onValueChange={(next: string | null) => setViewed(String(next))}
+            >
+              <SegmentedControl.Indicator className="segment-mark" data-testid="sg1-mark" />
+              <SegmentedControl.Item value="list" className="segment" data-testid="sg1-list">
+                List
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="grid" className="segment" data-testid="sg1-grid">
+                Grid
+              </SegmentedControl.Item>
+              <SegmentedControl.Item
+                value="board"
+                disabled
+                className="segment"
+                data-testid="sg1-board"
+              >
+                Board
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="table" className="segment" data-testid="sg1-table">
+                Table
+              </SegmentedControl.Item>
+            </SegmentedControl.Root>
+            <output form="" data-testid="sg1-output">
+              {viewed}
+            </output>
+          </div>
+          <button type="reset" data-testid="sg1-reset">
+            Reset
+          </button>
+        </form>
+        <div className="item">
+          <SegmentedControl.Root
+            id="sg2"
+            value={alignment}
+            onValueChange={(next: string | null) => setAlignment(String(next))}
+            orientation="vertical"
+            loopFocus={false}
+            aria-label="Align"
+            className="segmented"
+            data-testid="sg2"
+          >
+            <SegmentedControl.Indicator className="segment-mark" data-testid="sg2-mark" />
+            <SegmentedControl.Item value="top" className="segment" data-testid="sg2-top">
+              Top
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="middle" className="segment" data-testid="sg2-middle">
+              Middle
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="bottom" className="segment" data-testid="sg2-bottom">
+              Bottom
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+          <output form="" data-testid="sg2-output">
+            {alignment}
+          </output>
+          <button type="button" data-testid="sg2-set" onClick={() => setAlignment("bottom")}>
+            To the bottom
+          </button>
+        </div>
+        <Form onFormSubmit={(values) => setDensity(JSON.stringify(values))} data-testid="sg3-form">
+          <Field.Root id="sg3-field" name="density" data-testid="sg3-field">
+            <Field.Label data-testid="sg3-label">Density</Field.Label>
+            <SegmentedControl.Root required className="segmented" data-testid="sg3">
+              <SegmentedControl.Indicator className="segment-mark" data-testid="sg3-mark" />
+              <SegmentedControl.Item value="compact" className="segment" data-testid="sg3-compact">
+                Compact
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="roomy" className="segment" data-testid="sg3-roomy">
+                Roomy
+              </SegmentedControl.Item>
+            </SegmentedControl.Root>
+            <Field.Error data-testid="sg3-error" />
+          </Field.Root>
+          <button type="submit" data-testid="sg3-submit">
+            Send
+          </button>
+          <output form="" data-testid="sg3-sent">
+            {density}
+          </output>
+        </Form>
+        <div className="item">
+          <SegmentedControl.Root
+            id="sg4"
+            disabled
+            defaultValue="light"
+            aria-label="Theme"
+            className="segmented"
+            data-testid="sg4"
+          >
+            <SegmentedControl.Indicator className="segment-mark" data-testid="sg4-mark" />
+            <SegmentedControl.Item value="light" className="segment" data-testid="sg4-light">
+              Light
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="dark" className="segment" data-testid="sg4-dark">
+              Dark
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+        </div>
+        <div className="item" dir="rtl">
+          <SegmentedControl.Root
+            id="sg5"
+            defaultValue="one"
+            aria-label="Pages"
+            className="segmented"
+            data-testid="sg5"
+          >
+            <SegmentedControl.Indicator className="segment-mark" data-testid="sg5-mark" />
+            <SegmentedControl.Item value="one" className="segment" data-testid="sg5-one">
+              One
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="two" className="segment" data-testid="sg5-two">
+              Two
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="three" className="segment" data-testid="sg5-three">
+              Three
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+        </div>
       </section>
 
       <section data-fixture="sorting">

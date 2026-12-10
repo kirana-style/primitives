@@ -1,6 +1,7 @@
 import { Directive, ElementRef, inject, input, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeNotice } from "@kirana-ui/core"
+import type { FormSubmitReason } from "@kirana-ui/core/reasons"
 import { createForm } from "@kirana-ui/core/form"
 import type { Form, FormErrors, FormValues, ValidationMode } from "@kirana-ui/core/form"
 
@@ -18,7 +19,7 @@ export class KpForm implements OnInit {
    * Every field is valid: the values come as an object, and the page is not left. A form with an
    * `action` emits nothing here and submits as a form does.
    */
-  readonly formSubmit = output<{ values: FormValues; details: ChangeDetails }>()
+  readonly formSubmit = output<{ values: FormValues; details: ChangeNotice<FormSubmitReason> }>()
   /** A field's value changed while it showed one of `errors`: what is left of them. */
   readonly clearErrors = output<FormErrors>()
 
@@ -29,7 +30,8 @@ export class KpForm implements OnInit {
     validationMode: this.validationMode(),
     onFormSubmit: this.element.hasAttribute("action")
       ? undefined
-      : (values: FormValues, details: ChangeDetails) => this.formSubmit.emit({ values, details }),
+      : (values: FormValues, details: ChangeNotice<FormSubmitReason>) =>
+          this.formSubmit.emit({ values, details }),
     onClearErrors: (errors: FormErrors) => this.clearErrors.emit(errors),
   }))
   private readonly part = hostPart()

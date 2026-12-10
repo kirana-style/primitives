@@ -1,6 +1,7 @@
 import type { ChangeDetails, PartState, ReadonlySignal } from "@kirana-ui/core"
 import type { HoverPopup, HoverPopupProps } from "@kirana-ui/core/tooltip"
 import { defined } from "@kirana-ui/core"
+import type { HoverPopupOpenChangeReason } from "@kirana-ui/core/reasons"
 import { defineComponent, h, useId, watchEffect } from "vue"
 
 import { positionerComponent } from "./popover.ts"
@@ -13,7 +14,7 @@ export type { PortalProps } from "./runtime.ts"
 
 export type RootProps = Omit<HoverPopupProps, "id" | "onOpenChange"> & { id?: string | undefined }
 
-export type RootEmits = Changes<"open", boolean>
+export type RootEmits = Changes<"open", boolean, ChangeDetails<HoverPopupOpenChangeReason>>
 
 export interface TriggerProps extends PartComponentProps {
   /** How long the pointer rests on this trigger before the popup opens: before the root's. */
@@ -57,7 +58,7 @@ export function hoverPopup<
           delay: props.delay,
           closeDelay: props.closeDelay,
           disabled: props.disabled,
-          onOpenChange(open: boolean, details: ChangeDetails) {
+          onOpenChange(open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) {
             emit("openChange", open, details)
             if (!details.canceled) emit("update:open", open)
           },

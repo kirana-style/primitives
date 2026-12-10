@@ -39,9 +39,9 @@ export interface SwipeOptions {
   /** The share of itself it rests at now. */
   resting(): number
   /** Let go nearer another of its places: it rests there. */
-  settle(share: number, by: ChangeDetails): void
+  settle(share: number, by: ChangeDetails<"swipe">): void
   /** Let go past the smallest of them: it closes. Says whether it did. */
-  close(by: ChangeDetails): boolean
+  close(by: ChangeDetails<"swipe">): boolean
 }
 
 export interface Swipe {

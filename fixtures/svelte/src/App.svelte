@@ -15,6 +15,7 @@
     SortableListMessage,
     SortableListMove,
     DataGridSort,
+    TriggerMenuChangeDetails,
   } from "@kirana-ui/svelte"
 
   import Mark from "./Mark.svelte"
@@ -41,6 +42,7 @@
     DataGrid,
     ColorPicker,
     Tour,
+    TriggerMenu,
     PortalProvider,
     Drawer,
     MessageScroller,
@@ -245,6 +247,13 @@
   let viewed = $state("list")
   let alignment = $state<string | null>("top")
   let density = $state("")
+  // The triggers of the trigger menu over a text area: people after `@`, commands after `/`.
+  const MENTIONS = ["@", "/"]
+  // What the trigger menus' callers hold: the text area's text, and what each told.
+  let message = $state("")
+  let mentioned = $state("none")
+  let mentionOpen = $state("closed")
+  let assigned = $state("none")
   let firstAnchor = $state<HTMLElement>()
   let secondAnchor = $state<HTMLElement>()
   let fruit = $state<string | null>("Banana")
@@ -3600,5 +3609,80 @@
       <output form="" data-testid="dg1-opened">{gridOpened}</output>
       <button type="button" data-testid="dg1-after">After</button>
     </div>
+  </section>
+  <section data-fixture="mentions">
+    <TriggerMenu.Root
+      id="mt1"
+      triggers={MENTIONS}
+      onOpenChange={(next: boolean, details: TriggerMenuChangeDetails) =>
+        (mentionOpen = `${next ? "open" : "closed"} ${details.reason}`)}
+      onSelect={(value: string, details: TriggerMenuChangeDetails) =>
+        (mentioned = `${details.trigger}${value}`)}
+    >
+      <TriggerMenu.Textarea
+        bind:value={message}
+        aria-label="Message"
+        class="mention-field"
+        data-testid="mt1"
+      />
+      <TriggerMenu.Portal>
+        <TriggerMenu.Positioner sideOffset={4} data-testid="mt1-positioner">
+          <TriggerMenu.Popup aria-label="Suggestions" class="popup" data-testid="mt1-popup">
+            <TriggerMenu.Empty data-testid="mt1-empty">No one found</TriggerMenu.Empty>
+            <TriggerMenu.Group id="mt1-people" trigger="@" data-testid="mt1-people">
+              <TriggerMenu.GroupLabel data-testid="mt1-people-label">People</TriggerMenu.GroupLabel>
+              <TriggerMenu.Item value="hollis" id="mt1-hollis" class="item" data-testid="mt1-hollis">
+                Hollis Grant
+              </TriggerMenu.Item>
+              <TriggerMenu.Item value="ines" id="mt1-ines" class="item" data-testid="mt1-ines">
+                Inès Moreau
+              </TriggerMenu.Item>
+              <TriggerMenu.Item value="kofi" id="mt1-kofi" class="item" data-testid="mt1-kofi">
+                Kofi Mensah
+              </TriggerMenu.Item>
+              <TriggerMenu.Item
+                value="tomasz"
+                disabled
+                id="mt1-tomasz"
+                class="item"
+                data-testid="mt1-tomasz"
+              >
+                Tomasz Wójcik
+              </TriggerMenu.Item>
+            </TriggerMenu.Group>
+            <TriggerMenu.Group id="mt1-commands" trigger="/" data-testid="mt1-commands">
+              <TriggerMenu.GroupLabel data-testid="mt1-commands-label">Commands</TriggerMenu.GroupLabel>
+              <TriggerMenu.Item value="status" id="mt1-status" class="item" data-testid="mt1-status">
+                status
+              </TriggerMenu.Item>
+              <TriggerMenu.Item value="clear" id="mt1-clear" class="item" data-testid="mt1-clear">
+                clear
+              </TriggerMenu.Item>
+            </TriggerMenu.Group>
+          </TriggerMenu.Popup>
+        </TriggerMenu.Positioner>
+      </TriggerMenu.Portal>
+    </TriggerMenu.Root>
+    <div class="item">
+      <output form="" data-testid="mt1-output">{mentioned}</output>
+      <output form="" data-testid="mt1-open">{mentionOpen}</output>
+      <output form="" data-testid="mt1-text">{message}</output>
+    </div>
+    <TriggerMenu.Root id="mt2" onSelect={(value: string) => (assigned = value)}>
+      <TriggerMenu.Input aria-label="Assignee" class="mention-field" data-testid="mt2" />
+      <TriggerMenu.Portal>
+        <TriggerMenu.Positioner sideOffset={4} data-testid="mt2-positioner">
+          <TriggerMenu.Popup aria-label="People" class="popup" data-testid="mt2-popup">
+            <TriggerMenu.Item value="hollis" id="mt2-hollis" class="item" data-testid="mt2-hollis">
+              Hollis Grant
+            </TriggerMenu.Item>
+            <TriggerMenu.Item value="kofi" id="mt2-kofi" class="item" data-testid="mt2-kofi">
+              Kofi Mensah
+            </TriggerMenu.Item>
+          </TriggerMenu.Popup>
+        </TriggerMenu.Positioner>
+      </TriggerMenu.Portal>
+    </TriggerMenu.Root>
+    <output form="" data-testid="mt2-output">{assigned}</output>
   </section>
 </main>

@@ -96,7 +96,13 @@ from one core. The package for a framework is all a project installs.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
    props of the parts `llms.txt` lists them for, and of no others.
-6. Some roots are also moved and followed from outside their parts: a carousel (`goTo`,
+6. A trigger menu (the `@` and `/` list of a text field) holds no text: the field is
+   `TriggerMenu.Input` on an `<input>` or `TriggerMenu.Textarea` on a `<textarea>`, and its
+   text is the framework's own (`value`, `v-model`, `bind:value`), which hears the chosen
+   item's text as it hears a key, since the core writes it through the field's own editing
+   (and undo takes it back). Give an item or a `Group` the `trigger` it answers, or every
+   trigger lists it. It opens only for a trigger typed: set no text to open it.
+7. Some roots are also moved and followed from outside their parts: a carousel (`goTo`,
    `goToNext`, `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …), a resizable
    group (`collapse`, `expand`, `resize` by a panel's id), a dialog, an alert dialog and a
    drawer (`open`, `close`) and a select (`open`, `close`). Each takes `actionsRef`, an object
@@ -108,7 +114,7 @@ from one core. The package for a framework is all a project installs.
    `state()`, the component's state now, and `subscribe(listener)`, called with the state at
    each change (a person's too) and returning the stop: follow a component from outside with
    it rather than mirroring its callbacks, and call the stop when the page no longer needs it.
-7. A data grid is a table the page draws (`Root` on a `<table>`, `Header` and `Body` on
+8. A data grid is a table the page draws (`Root` on a `<table>`, `Header` and `Body` on
    `<thead>` and `<tbody>`, `Row`, `ColumnHeader` and `Cell`), its rows the caller's own
    list: each body row takes its `value`, a header's row none. It sorts nothing itself: a
    `ColumnHeader` given `column` and `sortable` asks with `onSortChange({ column, direction })`
@@ -247,7 +253,11 @@ select's are known once its list has been read. A tree is one component: its sho
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
 `open` and `close` take a node's name. So is a data grid: its rows are its `items`, each with
 its `cells`, named by its row header or its first cell that says something; `setValue` takes
-rows by name, and `sort` a column's name and then `ascending` or `descending`. A sortable list is one component too: its `values` are its
+rows by name, and `sort` a column's name and then `ascending` or `descending`. A text field with a trigger menu is a
+`trigger-menu`: it says its `triggers`, and its `items` while its list is open; `insert`
+types a trigger at the end of the text and presses the suggestion named, as a person does
+(`["Kofi Mensah"]`, or `["status", "/"]` for another trigger), and `setValue` only sets the
+text. A sortable list is one component too: its `values` are its
 items' names in the page's order, and `setValue` takes them all in a new order, each item moved
 by the keys a person moves it with. A step that would choose or take away a choice a
 person cannot press (a disabled option, radio, tab or node) fails before anything is

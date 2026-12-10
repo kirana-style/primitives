@@ -3382,6 +3382,107 @@ A button that goes on a step. On the last step it finishes the tour.
 
 A button that ends the tour.
 
+## TriggerMenu
+
+```
+Root
+  Input
+  Textarea
+  Portal
+    Positioner
+      Popup
+        Empty
+        Group (optional, repeated)
+          GroupLabel
+          Item (repeated)
+```
+
+### TriggerMenu.Root
+
+Holds the trigger menu: its triggers, whether it is open, and what was typed after the trigger. It draws no element.
+
+### TriggerMenu.Input
+
+The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines.
+
+| Attribute | When |
+| --- | --- |
+| `data-popup-open` | Present while the menu is open. |
+| `data-trigger` | While the menu is open: the trigger that was typed (`@`, `/`). |
+| `data-triggers` | The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type. |
+
+### TriggerMenu.Textarea
+
+The field on a `<textarea>`: the same as `input`, but a text box, the one role a text area may take, that names the list while it is open.
+
+| Attribute | When |
+| --- | --- |
+| `data-popup-open` | Present while the menu is open. |
+| `data-trigger` | While the menu is open: the trigger that was typed (`@`, `/`). |
+| `data-triggers` | The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type. |
+
+### TriggerMenu.Portal
+
+Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.
+
+### TriggerMenu.Positioner
+
+Places the list under the trigger that was typed, where the caret stood before it: it stays there as the query grows, and goes above the line where there is no room below. It carries the geometry.
+
+| Attribute | When |
+| --- | --- |
+| `data-open` | Present when it is open. |
+| `data-closed` | Present when it is closed. |
+| `data-side` (top, right, bottom, left, inline-start, inline-end) | The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. |
+| `data-align` (start, center, end) | How it is aligned with the anchor. |
+| `data-anchor-hidden` | Present while the anchor is out of view: scrolled away, or clipped by a box around it. |
+| `data-empty` | Present when no item is shown for what was typed after the trigger. |
+| `data-trigger` | The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look. |
+
+| Variable | Holds |
+| --- | --- |
+| `--anchor-width` | The anchor's width. |
+| `--anchor-height` | The anchor's height. |
+| `--available-width` | The width between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
+
+### TriggerMenu.Popup
+
+The list of items, a listbox. A press in it keeps focus and the caret in the field.
+
+| Attribute | When |
+| --- | --- |
+| `data-open` | Present when it is open. |
+| `data-closed` | Present when it is closed. |
+| `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
+| `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
+| `data-side` (top, right, bottom, left, inline-start, inline-end) | The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. |
+| `data-align` (start, center, end) | How it is aligned with the anchor. |
+| `data-empty` | Present when no item is shown for what was typed after the trigger. |
+| `data-trigger` | The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look. |
+
+### TriggerMenu.Empty
+
+What is shown when no item is. While it is shown the menu stays open, until a space is typed or the line ends.
+
+### TriggerMenu.Group
+
+Items that belong together, named by their label; given a `trigger`, its items answer that trigger only. Hidden while none of them is shown.
+
+### TriggerMenu.GroupLabel
+
+The name of a group. Outside a group it is plain text, and names nothing.
+
+### TriggerMenu.Item
+
+One suggestion. Hidden while it does not match what was typed, or answers another trigger than the one typed.
+
+| Attribute | When |
+| --- | --- |
+| `data-highlighted` | Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses. |
+| `data-disabled` | Present when it is disabled. |
+
 ## DatePicker
 
 ```

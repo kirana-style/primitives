@@ -62,6 +62,7 @@ import "./tooltip.ts"
 import "./tour.ts"
 import "./tree.ts"
 import "./data-grid.ts"
+import "./trigger-menu.ts"
 
 export {
   controllerAround,
@@ -157,6 +158,7 @@ export type {
   Hsva,
 } from "@kirana-ui/core/color-picker"
 export type { TourStep, TourTarget } from "@kirana-ui/core/tour"
+export type { TriggerMenuChangeDetails, TriggerMenuChoice } from "@kirana-ui/core/trigger-menu"
 export type { ResizableActions, ResizableLayout, ResizableSize } from "@kirana-ui/core/resizable"
 export type { SelectShown } from "@kirana-ui/core/select"
 export type {

@@ -55,6 +55,7 @@
     "./data-grid": "./src/data-grid.ts",
     "./color-picker": "./src/color-picker.ts",
     "./tour": "./src/tour.ts",
+    "./trigger-menu": "./src/trigger-menu.ts",
     "./date-picker": "./src/date-picker.ts",
     "./calendar": "./src/calendar.ts",
     "./drawer": "./src/drawer.ts",

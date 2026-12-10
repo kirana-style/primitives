@@ -1084,3 +1084,24 @@ section[data-fixture="container"] {
 .grid-box[data-indeterminate] {
   background: linear-gradient(#06c, #06c) center / 8px 2px no-repeat white;
 }
+
+/* The trigger menus: fields of one font and size, so a trigger is drawn at the same place on
+   every page, and room under them, so their lists open downwards. */
+section[data-fixture="mentions"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 480px;
+}
+.mention-field {
+  box-sizing: border-box;
+  width: 360px;
+  padding: 4px;
+  border: 1px solid #999;
+  font: 14px/20px monospace;
+}
+textarea.mention-field {
+  height: 64px;
+  resize: none;
+}

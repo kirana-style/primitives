@@ -185,6 +185,10 @@
       "svelte": "./src/tour.ts",
       "default": "./src/tour.ts"
     },
+    "./trigger-menu": {
+      "svelte": "./src/trigger-menu.ts",
+      "default": "./src/trigger-menu.ts"
+    },
     "./date-picker": {
       "svelte": "./src/date-picker.ts",
       "default": "./src/date-picker.ts"

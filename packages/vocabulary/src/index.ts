@@ -10157,6 +10157,290 @@ export const vocabulary = {
         }
       }
     },
+    "triggerMenu": {
+      "parts": {
+        "root": {
+          "description": "Holds the trigger menu: its triggers, whether it is open, and what was typed after the trigger. It draws no element.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "input": {
+          "description": "The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines.",
+          "states": {
+            "popupOpen": {
+              "attribute": "data-popup-open",
+              "description": "Present while the menu is open.",
+              "selector": "[data-popup-open]"
+            },
+            "trigger": {
+              "attribute": "data-trigger",
+              "description": "While the menu is open: the trigger that was typed (`@`, `/`).",
+              "selector": "[data-trigger]"
+            },
+            "triggers": {
+              "attribute": "data-triggers",
+              "description": "The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type.",
+              "selector": "[data-triggers]"
+            }
+          },
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "textarea": {
+          "description": "The field on a `<textarea>`: the same as `input`, but a text box, the one role a text area may take, that names the list while it is open.",
+          "states": {
+            "popupOpen": {
+              "attribute": "data-popup-open",
+              "description": "Present while the menu is open.",
+              "selector": "[data-popup-open]"
+            },
+            "trigger": {
+              "attribute": "data-trigger",
+              "description": "While the menu is open: the trigger that was typed (`@`, `/`).",
+              "selector": "[data-trigger]"
+            },
+            "triggers": {
+              "attribute": "data-triggers",
+              "description": "The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type.",
+              "selector": "[data-triggers]"
+            }
+          },
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "portal": {
+          "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "positioner": {
+          "description": "Places the list under the trigger that was typed, where the caret stood before it: it stays there as the query grows, and goes above the line where there is no room below. It carries the geometry.",
+          "states": {
+            "open": {
+              "attribute": "data-open",
+              "description": "Present when it is open.",
+              "selector": "[data-open]"
+            },
+            "closed": {
+              "attribute": "data-closed",
+              "description": "Present when it is closed.",
+              "selector": "[data-closed]"
+            },
+            "side": {
+              "attribute": "data-side",
+              "description": "The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor.",
+              "values": {
+                "top": "[data-side=\"top\"]",
+                "right": "[data-side=\"right\"]",
+                "bottom": "[data-side=\"bottom\"]",
+                "left": "[data-side=\"left\"]",
+                "inline-start": "[data-side=\"inline-start\"]",
+                "inline-end": "[data-side=\"inline-end\"]"
+              }
+            },
+            "align": {
+              "attribute": "data-align",
+              "description": "How it is aligned with the anchor.",
+              "values": {
+                "start": "[data-align=\"start\"]",
+                "center": "[data-align=\"center\"]",
+                "end": "[data-align=\"end\"]"
+              }
+            },
+            "anchorHidden": {
+              "attribute": "data-anchor-hidden",
+              "description": "Present while the anchor is out of view: scrolled away, or clipped by a box around it.",
+              "selector": "[data-anchor-hidden]"
+            },
+            "empty": {
+              "attribute": "data-empty",
+              "description": "Present when no item is shown for what was typed after the trigger.",
+              "selector": "[data-empty]"
+            },
+            "trigger": {
+              "attribute": "data-trigger",
+              "description": "The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look.",
+              "selector": "[data-trigger]"
+            }
+          },
+          "exclusive": [
+            [
+              "open",
+              "closed"
+            ]
+          ],
+          "variables": {
+            "--anchor-width": "The anchor's width.",
+            "--anchor-height": "The anchor's height.",
+            "--available-width": "The width between the anchor and the edge of the viewport.",
+            "--available-height": "The height between the anchor and the edge of the viewport.",
+            "--transform-origin": "The point of the popup nearest its anchor, to scale from."
+          },
+          "inside": [
+            "portal"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "popup": {
+          "description": "The list of items, a listbox. A press in it keeps focus and the caret in the field.",
+          "states": {
+            "open": {
+              "attribute": "data-open",
+              "description": "Present when it is open.",
+              "selector": "[data-open]"
+            },
+            "closed": {
+              "attribute": "data-closed",
+              "description": "Present when it is closed.",
+              "selector": "[data-closed]"
+            },
+            "startingStyle": {
+              "attribute": "data-starting-style",
+              "description": "Present for the first style of its entrance: what it animates in from.",
+              "selector": "[data-starting-style]"
+            },
+            "endingStyle": {
+              "attribute": "data-ending-style",
+              "description": "Present through its exit: what it animates out to. It leaves the page when the motion ends.",
+              "selector": "[data-ending-style]"
+            },
+            "side": {
+              "attribute": "data-side",
+              "description": "The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor.",
+              "values": {
+                "top": "[data-side=\"top\"]",
+                "right": "[data-side=\"right\"]",
+                "bottom": "[data-side=\"bottom\"]",
+                "left": "[data-side=\"left\"]",
+                "inline-start": "[data-side=\"inline-start\"]",
+                "inline-end": "[data-side=\"inline-end\"]"
+              }
+            },
+            "align": {
+              "attribute": "data-align",
+              "description": "How it is aligned with the anchor.",
+              "values": {
+                "start": "[data-align=\"start\"]",
+                "center": "[data-align=\"center\"]",
+                "end": "[data-align=\"end\"]"
+              }
+            },
+            "empty": {
+              "attribute": "data-empty",
+              "description": "Present when no item is shown for what was typed after the trigger.",
+              "selector": "[data-empty]"
+            },
+            "trigger": {
+              "attribute": "data-trigger",
+              "description": "The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look.",
+              "selector": "[data-trigger]"
+            }
+          },
+          "exclusive": [
+            [
+              "open",
+              "closed"
+            ],
+            [
+              "startingStyle",
+              "endingStyle"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "positioner"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "empty": {
+          "description": "What is shown when no item is. While it is shown the menu stays open, until a space is typed or the line ends.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "popup"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "group": {
+          "description": "Items that belong together, named by their label; given a `trigger`, its items answer that trigger only. Hidden while none of them is shown.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "popup"
+          ],
+          "optional": true,
+          "repeated": true,
+          "callbacks": {}
+        },
+        "groupLabel": {
+          "description": "The name of a group. Outside a group it is plain text, and names nothing.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "group"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "item": {
+          "description": "One suggestion. Hidden while it does not match what was typed, or answers another trigger than the one typed.",
+          "states": {
+            "highlighted": {
+              "attribute": "data-highlighted",
+              "description": "Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses.",
+              "selector": "[data-highlighted]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            }
+          },
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "group"
+          ],
+          "optional": false,
+          "repeated": true,
+          "callbacks": {}
+        }
+      }
+    },
     "datePicker": {
       "parts": {
         "root": {

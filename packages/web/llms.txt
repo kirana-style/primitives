@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/web`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/web/agent`, `@kirana-ui/web/testing`).
 
-Its entries: an entry per element (`@kirana-ui/web/tabs`, 62 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
+Its entries: an entry per element (`@kirana-ui/web/tabs`, 63 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them. It is its own package, and not installed with this one.
 
@@ -4994,3 +4994,93 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--tree-group-width`: The group's content width while it opens or closes, `auto` once it is open.
 
 These parts write no state attribute or CSS variable of their own: `root` and `item-text`.
+
+### TriggerMenu
+
+```
+import "@kirana-ui/web/trigger-menu"
+```
+
+`<kui-trigger-menu>`: `<kui-trigger-menu triggers="@ /">` around its field, a `kui-part="input"` on an `<input>` or a `kui-part="textarea"` on a `<textarea>`, and a `portal`, drawn at the end of the page while the menu is open, holding a `positioner` (`kui-side`, `kui-align`, `kui-side-offset` and the like) around the `popup` with its `item`s (`kui-value`, `kui-label` or its text when left out, `kui-disabled`, `kui-keywords` with commas between, `kui-trigger` for the trigger it answers, `kui-id`), in `group`s (`kui-trigger`) with a `group-label` if it has them, and an `empty` part drawn while nothing matches. `triggers` (with spaces between; `@` when left out), `open`, `loop` (on unless `="false"`), `auto-highlight` (on unless `="false"`); `filter` and `insertText` as properties. It tells `open-change`, `query-change` (`detail.query`) and `select` (`detail.value`); a chosen item tells `select` on its own element first, which does not bubble. The field's own `select`, as text is selected in it, comes up through the element too: a listener asks `event.target` which it heard.
+
+Attributes of the element (each also a property, in camel case):
+
+- `triggers` (string): The texts that open the menu as they are typed: `"@"` for people, `"/"` for commands. Default `["@"]`. A trigger opens it at the start of the text or after a space, a line's end or an opening bracket or quote, never inside a word; the full-width forms an input method types (`＠`, `／`) count as theirs. Items answer one trigger with their own `trigger`, or their group's, and every trigger without.
+- `open` (boolean): Whether it is open, when the caller holds it. It is shown only while what was typed after a trigger is followed: the trigger opens it, and it closes when that ends.
+- `loop` (boolean): Whether a step past an end of the list goes round to the other. Default `true`.
+- `auto-highlight` (boolean): Whether the first item shown is highlighted as the menu opens and again as the text changes, so Enter or Tab chooses it with no arrow key first. Default `true`. It is said to assistive technology once an arrow key moves the highlight: until then what is typed is read back as it is typed.
+
+Properties only:
+
+- `filter`: Whether an item is shown for what was typed after the trigger. Default: its label or one of its keywords holds the text, without regard to case or accents. `null`: every item is shown, and the caller draws the ones it wants (`onQueryChange`).
+- `insertText`: The text a chosen item puts in place of its trigger and what was typed after it, through the field's own editing, so undo takes it back. Default: the trigger, the item's label and a space (`"@Hollis Grant "`). An empty text takes the trigger and the query away (a command that only does something).
+
+Events:
+
+- `open-change`: `event.detail.open`, with `event.detail.details`. `preventDefault()` keeps `open` as it was.
+- `query-change`: `event.detail.query`, with `event.detail.details`. It is told, not asked: `preventDefault()` changes nothing.
+- `select`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
+
+Parts (`kui-part`), each with the `kui-` attributes its element is read for:
+
+- `input`
+- `textarea`
+- `positioner`: `kui-align`, `kui-align-offset`, `kui-anchor`, `kui-arrow-padding`, `kui-collision-boundary`, `kui-collision-padding`, `kui-keep-mounted`, `kui-position-method`, `kui-side`, `kui-side-offset`, `kui-sticky`
+- `popup`
+- `empty`: `kui-keep-mounted`
+- `group`: `kui-id`, `kui-trigger`
+- `group-label`
+- `item`: `kui-disabled`, `kui-id`, `kui-keywords`, `kui-label`, `kui-trigger`, `kui-value`
+
+Anatomy:
+
+```
+<kui-trigger-menu>
+  input
+  textarea
+  portal
+    positioner
+      popup
+        empty
+        group (optional, repeated)
+          group-label
+          item (repeated)
+```
+
+Attributes and CSS variables, by part (`kui-part`):
+
+- input: The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines.
+    - `data-popup-open`: Present while the menu is open.
+    - `data-trigger`: While the menu is open: the trigger that was typed (`@`, `/`).
+    - `data-triggers`: The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type.
+- textarea: The field on a `<textarea>`: the same as `input`, but a text box, the one role a text area may take, that names the list while it is open.
+    - `data-popup-open`: Present while the menu is open.
+    - `data-trigger`: While the menu is open: the trigger that was typed (`@`, `/`).
+    - `data-triggers`: The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type.
+- positioner: Places the list under the trigger that was typed, where the caret stood before it: it stays there as the query grows, and goes above the line where there is no room below. It carries the geometry.
+    - `data-open`: Present when it is open.
+    - `data-closed`: Present when it is closed.
+    - `data-side="top | right | bottom | left | inline-start | inline-end"`: The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor.
+    - `data-align="start | center | end"`: How it is aligned with the anchor.
+    - `data-anchor-hidden`: Present while the anchor is out of view: scrolled away, or clipped by a box around it.
+    - `data-empty`: Present when no item is shown for what was typed after the trigger.
+    - `data-trigger`: The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look.
+    - `--anchor-width`: The anchor's width.
+    - `--anchor-height`: The anchor's height.
+    - `--available-width`: The width between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
+- popup: The list of items, a listbox. A press in it keeps focus and the caret in the field.
+    - `data-open`: Present when it is open.
+    - `data-closed`: Present when it is closed.
+    - `data-starting-style`: Present for the first style of its entrance: what it animates in from.
+    - `data-ending-style`: Present through its exit: what it animates out to. It leaves the page when the motion ends.
+    - `data-side="top | right | bottom | left | inline-start | inline-end"`: The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor.
+    - `data-align="start | center | end"`: How it is aligned with the anchor.
+    - `data-empty`: Present when no item is shown for what was typed after the trigger.
+    - `data-trigger`: The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look.
+- item: One suggestion. Hidden while it does not match what was typed, or answers another trigger than the one typed.
+    - `data-highlighted`: Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses.
+    - `data-disabled`: Present when it is disabled.
+
+These parts write no state attribute or CSS variable of their own: `empty`, `group` and `group-label`.

@@ -41,6 +41,7 @@ import { treeVocabulary } from "./tree.vocabulary.ts"
 import { dataGridVocabulary } from "./data-grid.vocabulary.ts"
 import { colorPickerVocabulary } from "./color-picker.vocabulary.ts"
 import { tourVocabulary } from "./tour.vocabulary.ts"
+import { triggerMenuVocabulary } from "./trigger-menu.vocabulary.ts"
 import { datePickerVocabulary } from "./date-picker.vocabulary.ts"
 import { calendarVocabulary } from "./calendar.vocabulary.ts"
 import { drawerVocabulary } from "./drawer.vocabulary.ts"
@@ -117,6 +118,7 @@ export const vocabulary = {
   dataGrid: dataGridVocabulary,
   colorPicker: colorPickerVocabulary,
   tour: tourVocabulary,
+  triggerMenu: triggerMenuVocabulary,
   datePicker: datePickerVocabulary,
   calendar: calendarVocabulary,
   drawer: drawerVocabulary,

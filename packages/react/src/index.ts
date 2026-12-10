@@ -29,6 +29,7 @@ export { Tree } from "./tree.tsx"
 export { DataGrid } from "./data-grid.tsx"
 export { ColorPicker } from "./color-picker.tsx"
 export { Tour } from "./tour.tsx"
+export { TriggerMenu } from "./trigger-menu.tsx"
 export { DatePicker } from "./date-picker.tsx"
 export { Calendar } from "./calendar.tsx"
 export { QrCode } from "./qr-code.tsx"
@@ -154,6 +155,7 @@ export type {
   Hsva,
 } from "@kirana-ui/core/color-picker"
 export type { TourStep, TourTarget } from "@kirana-ui/core/tour"
+export type { TriggerMenuChangeDetails, TriggerMenuChoice } from "@kirana-ui/core/trigger-menu"
 export type { ResizableActions, ResizableLayout, ResizableSize } from "@kirana-ui/core/resizable"
 export type { SelectShown } from "@kirana-ui/core/select"
 export type {

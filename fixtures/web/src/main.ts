@@ -710,3 +710,27 @@ for (const file of FILES) {
     find("dg1-opened").textContent = file.id
   })
 }
+
+// What the trigger menus' callers keep: the text area's text, and what each told.
+const mentions = element("kui-trigger-menu", "mt1")
+mentions.addEventListener("open-change", (event) => {
+  const { open, details } = (event as CustomEvent<{ open: boolean; details: { reason: string } }>)
+    .detail
+  find("mt1-open").textContent = `${open ? "open" : "closed"} ${details.reason}`
+})
+mentions.addEventListener("select", (event) => {
+  // The menu's own: the text area's own `select` comes up too, as text is selected in it.
+  if (event.target !== mentions) return
+  const { value, details } = (event as CustomEvent<{ value: string; details: { trigger: string } }>)
+    .detail
+  find("mt1-output").textContent = `${details.trigger}${value}`
+})
+find("mt1").addEventListener("input", (event) => {
+  find("mt1-text").textContent = (event.currentTarget as HTMLTextAreaElement).value
+})
+const assignee = element("kui-trigger-menu", "mt2")
+assignee.addEventListener("select", (event) => {
+  // The input's own `select` comes up too, as text is selected in it.
+  if (event.target !== assignee) return
+  find("mt2-output").textContent = (event as CustomEvent<{ value: string }>).detail.value
+})

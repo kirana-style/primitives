@@ -51,6 +51,7 @@ const COMPONENTS: Record<string, string[]> = {
   "data-grid": [],
   "color-picker": [],
   tour: [],
+  "trigger-menu": [],
   "date-picker": [],
   calendar: [],
   drawer: ["drawer"],

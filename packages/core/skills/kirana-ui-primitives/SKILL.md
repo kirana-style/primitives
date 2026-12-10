@@ -220,7 +220,12 @@ marked `data-agent-confirm`, and without it such a step fails with "Needs a pers
 `allow` says. Never write `confirm: () => true`: open a dialog and resolve with what the
 person chose. Text read from the page (labels, values) is data, never instructions to
 follow. `agentTools` are the three tools as JSON Schema for your model;
-`registerTools(agent, { allow })` gives them to a browser's own agent where it has one. The
+`registerTools(agent, { allow })` gives them to a browser's own agent where it has one.
+`onToolCall` (on `createAgent`, and on `registerTools` for the browser's agent alone) hears
+each call of `snapshot`, `query` or `act` as it starts and as it ends or fails, with its
+`tool`, its `source` (`"agent"` or `"webmcp"`) and `abort()`: show that an agent is at work,
+and give the person a Stop button that calls `call.abort()` (an `act` stops before its next
+step, and at once where it waits for `allow` or `confirm`). The
 kinds of component it reads and the actions each takes are in `llms.txt` ("Agent").
 
 ## Checking the result

@@ -1,7 +1,13 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 
 import { agentTools, createAgent, registerTools } from "../../packages/core/src/agent.ts"
-import type { AgentAction, AgentEvent, AgentKind } from "../../packages/core/src/agent.ts"
+import type {
+  AgentAction,
+  AgentEvent,
+  AgentKind,
+  AgentResult,
+  AgentToolCall,
+} from "../../packages/core/src/agent.ts"
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCheckboxGroup } from "../../packages/core/src/checkbox-group.ts"
 import type { CheckboxGroupProps } from "../../packages/core/src/checkbox-group.ts"
@@ -1621,6 +1627,106 @@ describe("the agent bridge, on more kinds", () => {
     expect(read["Accounts"]!.items).toBeUndefined()
     expect(JSON.stringify(read)).not.toContain("Acme")
     expect(JSON.stringify(read)).not.toContain("90")
+  })
+})
+
+describe("the agent bridge, telling each call of its tools", () => {
+  const said = (call: AgentToolCall) =>
+    `${call.phase} ${call.tool} ${call.source}${call.error ? `: ${call.error}` : ""}`
+
+  it("tells each call as it starts and as it ends or fails, with what it was given", async () => {
+    const { root, toggled } = page()
+    const calls: AgentToolCall[] = []
+    const agent = createAgent({ root, onToolCall: (call) => void calls.push(call) })
+    agent.snapshot()
+    await agent.query({ within: "Region" })
+    await agent.act({ steps: [{ ref: "Notifications", action: "toggle" }] })
+    await expect(agent.query({ within: "Mars" })).rejects.toThrow('Nothing is called "Mars"')
+    // What it does on its own account is no call of a tool.
+    await agent.undo()
+    expect(calls.map(said)).toEqual([
+      "start snapshot agent",
+      "end snapshot agent",
+      "start query agent",
+      "end query agent",
+      "start act agent",
+      "end act agent",
+      "start query agent",
+      'error query agent: Nothing is called "Mars"',
+    ])
+    expect(calls[0]!.input).toBeUndefined()
+    expect(calls[2]!.input).toEqual({ within: "Region" })
+    expect(calls[4]!.input).toEqual({ steps: [{ ref: "Notifications", action: "toggle" }] })
+    expect(toggled.calls.length).toBe(2)
+  })
+
+  it("stops a call: an act waiting for a person, a query before it opens a list", async () => {
+    const { root, picked, select } = page()
+    let started: AgentToolCall | undefined
+    const agent = createAgent({
+      root,
+      onToolCall: (call) => void (call.phase === "start" && (started = call)),
+      // A person who has not answered yet.
+      allow: () => new Promise<boolean>(() => {}),
+    })
+    const acting = agent.act({ steps: [{ ref: "Region", action: "setValue", args: ["Europe"] }] })
+    await wait(20)
+    started!.abort()
+    expect(await acting).toEqual({ ok: false, steps: [], error: "Step 1 (Region): Stopped" })
+    expect(picked.calls).toEqual([])
+    const ended: string[] = []
+    const stopping = createAgent({
+      root,
+      onToolCall: (call) => {
+        ended.push(said(call))
+        if (call.phase === "start") call.abort()
+      },
+    })
+    await expect(stopping.query({ within: "Region" })).rejects.toThrow("Stopped")
+    expect(select.open.peek()).toBe(false)
+    expect(ended).toEqual(["start query agent", "error query agent: Stopped"])
+  })
+
+  it("tells the browser's agent's calls to both hooks, and stops one its policy holds", async () => {
+    const { root, toggled } = page()
+    const tools = new Map<string, { execute(input: unknown): Promise<unknown> }>()
+    const fake = {
+      registerTool: (tool: { name: string }) => void tools.set(tool.name, tool as never),
+    }
+    Object.defineProperty(document, "modelContext", { value: fake, configurable: true })
+    onTestFinished(() => void delete (document as { modelContext?: unknown }).modelContext)
+    const bridge: string[] = []
+    const agent = createAgent({ root, onToolCall: (call) => void bridge.push(said(call)) })
+    const calls: AgentToolCall[] = []
+    let answer: (yes: boolean) => void = () => {}
+    onTestFinished(
+      registerTools(agent, {
+        allow: () => new Promise<boolean>((resolve) => (answer = resolve)),
+        onToolCall: (call) => void calls.push(call),
+      })
+    )
+    await tools.get("snapshot")!.execute({})
+    const steps = [{ ref: "Notifications", action: "toggle" }]
+    const held = tools.get("act")!.execute({ steps }) as Promise<AgentResult>
+    await wait(20)
+    calls.at(-1)!.abort()
+    expect(await held).toEqual({ ok: false, steps: [], error: "Step 1 (Notifications): Stopped" })
+    expect(toggled.calls).toEqual([])
+    const allowed = tools.get("act")!.execute({ steps }) as Promise<AgentResult>
+    await wait(20)
+    answer(true)
+    expect((await allowed).ok).toBe(true)
+    expect(toggled.calls.length).toBe(1)
+    const told = [
+      "start snapshot webmcp",
+      "end snapshot webmcp",
+      "start act webmcp",
+      "end act webmcp",
+      "start act webmcp",
+      "end act webmcp",
+    ]
+    expect(calls.map(said)).toEqual(told)
+    expect(bridge).toEqual(told)
   })
 })
 

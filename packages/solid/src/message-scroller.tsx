@@ -1,4 +1,10 @@
-import type { ChangeDetails, PartProps, StateOf } from "@kirana-ui/core"
+import type { ChangeNotice, PartProps, StateOf } from "@kirana-ui/core"
+import type {
+  MessageScrollerAtBottomChangeReason,
+  MessageScrollerAtTopChangeReason,
+  MessageScrollerCurrentItemChangeReason,
+  MessageScrollerItemsInViewChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMessageScroller } from "@kirana-ui/core/message-scroller"
 import type {
   MessageScroller as Controller,
@@ -42,15 +48,27 @@ export type RootProps = PartComponentProps<
     scrollMargin?: number
     peek?: number
     keepPlace?: boolean
-    onAtBottomChange?: (atBottom: boolean, details: ChangeDetails) => void
-    onAtTopChange?: (atTop: boolean, details: ChangeDetails) => void
+    onAtBottomChange?: (
+      atBottom: boolean,
+      details: ChangeNotice<MessageScrollerAtBottomChangeReason>
+    ) => void
+    onAtTopChange?: (
+      atTop: boolean,
+      details: ChangeNotice<MessageScrollerAtTopChangeReason>
+    ) => void
     /**
      * Heard when the reader comes into another turn: the `value` of the last anchored item
      * whose top has reached the line `scrollMargin` and `peek` below the top of the view.
      */
-    onCurrentItemChange?: (value: string | null, details: ChangeDetails) => void
+    onCurrentItemChange?: (
+      value: string | null,
+      details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
+    ) => void
     /** Heard when the items in view change: their `value`s, top to bottom. */
-    onItemsInViewChange?: (values: readonly string[], details: ChangeDetails) => void
+    onItemsInViewChange?: (
+      values: readonly string[],
+      details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
+    ) => void
     /**
      * An object of the caller's whose `current` is set to the scroller's actions while its
      * viewport is in the page, and to `null` after.
@@ -86,14 +104,20 @@ function Root(props: RootProps): JSX.Element {
     peek: local.peek,
     keepPlace: local.keepPlace,
     actionsRef: local.actionsRef,
-    onAtBottomChange: (atBottom: boolean, details: ChangeDetails) =>
-      local.onAtBottomChange?.(atBottom, details),
-    onAtTopChange: (atTop: boolean, details: ChangeDetails) =>
+    onAtBottomChange: (
+      atBottom: boolean,
+      details: ChangeNotice<MessageScrollerAtBottomChangeReason>
+    ) => local.onAtBottomChange?.(atBottom, details),
+    onAtTopChange: (atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) =>
       local.onAtTopChange?.(atTop, details),
-    onCurrentItemChange: (value: string | null, details: ChangeDetails) =>
-      local.onCurrentItemChange?.(value, details),
-    onItemsInViewChange: (values: readonly string[], details: ChangeDetails) =>
-      local.onItemsInViewChange?.(values, details),
+    onCurrentItemChange: (
+      value: string | null,
+      details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
+    ) => local.onCurrentItemChange?.(value, details),
+    onItemsInViewChange: (
+      values: readonly string[],
+      details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
+    ) => local.onItemsInViewChange?.(values, details),
   }))
   const state = fromSignal(made.state)
   // The caller's `render` reads where the reader is beside what its attributes say.

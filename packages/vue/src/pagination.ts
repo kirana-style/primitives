@@ -1,4 +1,5 @@
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { PaginationPageChangeReason } from "@kirana-ui/core/reasons"
 import { createPagination } from "@kirana-ui/core/pagination"
 import type {
   Pagination as Controller,
@@ -26,7 +27,7 @@ export type RootProps = Omit<PaginationProps, "id" | "onPageChange"> & {
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"page", number>
+export type RootEmits = Changes<"page", number, ChangeDetails<PaginationPageChangeReason>>
 
 /** `v-model:page`, and `@page-change="(page, details) => …"`. */
 const Root = defineComponent({
@@ -55,7 +56,7 @@ const Root = defineComponent({
         siblingCount: props.siblingCount,
         boundaryCount: props.boundaryCount,
         disabled: props.disabled,
-        onPageChange(page: number, details: ChangeDetails) {
+        onPageChange(page: number, details: ChangeDetails<PaginationPageChangeReason>) {
           emit("pageChange", page, details)
           if (!details.canceled) emit("update:page", page)
         },

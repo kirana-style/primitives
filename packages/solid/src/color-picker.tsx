@@ -1,5 +1,10 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails, Orientation, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, Orientation, StateOf } from "@kirana-ui/core"
+import type {
+  ColorPickerFormatChangeReason,
+  ColorPickerValueChangeReason,
+  ColorPickerValueCommittedReason,
+} from "@kirana-ui/core/reasons"
 import { createColorPicker } from "@kirana-ui/core/color-picker"
 import type {
   ColorFormat,
@@ -87,12 +92,14 @@ function Root(props: RootProps): JSX.Element {
       name: local.name,
       form: local.form,
       getAriaValueText: local.getAriaValueText,
-      onValueChange: (value: string, details: ChangeDetails) =>
+      onValueChange: (value: string, details: ChangeDetails<ColorPickerValueChangeReason>) =>
         local.onValueChange?.(value, details),
-      onValueCommitted: (value: string, details: ChangeDetails) =>
+      onValueCommitted: (value: string, details: ChangeNotice<ColorPickerValueCommittedReason>) =>
         local.onValueCommitted?.(value, details),
-      onFormatChange: (format: ColorFormat, details: ChangeDetails) =>
-        local.onFormatChange?.(format, details),
+      onFormatChange: (
+        format: ColorFormat,
+        details: ChangeDetails<ColorPickerFormatChangeReason>
+      ) => local.onFormatChange?.(format, details),
     })
   )
   return (

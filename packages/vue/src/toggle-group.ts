@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { ToggleGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createToggleGroup } from "@kirana-ui/core/toggle-group"
 import type { ToggleGroupProps as CoreProps } from "@kirana-ui/core/toggle-group"
 import { defineComponent, h, inject, provide } from "vue"
@@ -13,7 +14,11 @@ import { TOGGLE_GROUP, TOOLBAR } from "./toolbar-context.ts"
 export type ToggleGroupProps<Value = unknown> = Omit<CoreProps<Value>, "onValueChange"> &
   PartComponentProps
 
-export type ToggleGroupEmits<Value = unknown> = Changes<"value", Value[]>
+export type ToggleGroupEmits<Value = unknown> = Changes<
+  "value",
+  Value[],
+  ChangeDetails<ToggleGroupValueChangeReason>
+>
 
 /** `v-model:value` (a list). Each `Toggle` with a `value` inside it is one of its toggles. */
 export const ToggleGroup = defineComponent({
@@ -44,7 +49,7 @@ export const ToggleGroup = defineComponent({
       orientation: props.orientation,
       loop: props.loop,
       loopFocus: props.loopFocus,
-      onValueChange(value: unknown[], details: ChangeDetails) {
+      onValueChange(value: unknown[], details: ChangeDetails<ToggleGroupValueChangeReason>) {
         emit("valueChange", value, details)
         if (!details.canceled) emit("update:value", value)
       },

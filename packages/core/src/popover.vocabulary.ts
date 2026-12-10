@@ -15,7 +15,21 @@ import {
 // The component's parts as data, apart from its controller: a page that uses the component does
 // not carry these descriptions.
 export const popoverVocabulary = defineComponent({
-  root: { description: "Holds the popover: whether it is open. It draws no element." },
+  root: {
+    description: "Holds the popover: whether it is open. It draws no element.",
+    callbacks: {
+      onOpenChange: {
+        reasons: [
+          "trigger-press",
+          "trigger-hover",
+          "close-press",
+          "escape-key",
+          "outside-press",
+          "sibling-open",
+        ],
+      },
+    },
+  },
   trigger: {
     inside: "root",
     description: "The button that opens the popover, and what it is placed against.",

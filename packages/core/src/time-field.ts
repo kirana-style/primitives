@@ -4,6 +4,7 @@ import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { TimeFieldValueChangeReason } from "./reasons.ts"
 import { batch, computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -27,7 +28,9 @@ export interface TimeFieldProps {
    * Heard as the time is about to change, once all of it is typed or as it is cleared:
    * `details.cancel()` keeps the value as it was.
    */
-  onValueChange?: ((value: IsoTime | null, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: IsoTime | null, details: ChangeDetails<TimeFieldValueChangeReason>) => void)
+    | undefined
   /** To the minute (`HH:MM`, the default) or to the second (`HH:MM:SS`). */
   granularity?: TimeGranularity | undefined
   /**
@@ -132,7 +135,7 @@ export function createTimeField(
     const read = new Intl.DateTimeFormat(locale.get(), { hour: "numeric" }).resolvedOptions()
     return read.hourCycle === "h11" || read.hourCycle === "h12" ? 12 : 24
   })
-  const value = bindable<IsoTime | null>({
+  const value = bindable<IsoTime | null, TimeFieldValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? null,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -229,7 +232,7 @@ export function createTimeField(
   load(initial)
 
   /** Says what the parts now make, and takes them back if a caller refuses. */
-  function settle(by: ChangeDetails) {
+  function settle(by: ChangeDetails<TimeFieldValueChangeReason>) {
     const next = whole()
     if (next === value.peek()) return
     value.set(next, by)
@@ -258,7 +261,7 @@ export function createTimeField(
     return next !== undefined
   }
 
-  function put(unit: TimeUnit, next: number, by: ChangeDetails) {
+  function put(unit: TimeUnit, next: number, by: ChangeDetails<TimeFieldValueChangeReason>) {
     batch(() => {
       typed.set("")
       parts[unit].set(next)
@@ -425,7 +428,7 @@ export function createTimeField(
   return {
     value,
     segments,
-    clear(by = details("clear")) {
+    clear(by: ChangeDetails<TimeFieldValueChangeReason> = details("clear")) {
       load(null)
       settle(by)
     },

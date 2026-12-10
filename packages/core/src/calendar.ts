@@ -19,6 +19,7 @@ import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { CalendarMonthChangeReason, CalendarValueChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { onFormReset } from "./services/form-control.ts"
@@ -58,7 +59,9 @@ export interface CalendarProps<Mode extends CalendarMode = CalendarMode> {
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: CalendarValueOf<Mode> | undefined
   /** Heard as a day is about to be chosen: `details.cancel()` keeps the value as it was. */
-  onValueChange?: ((value: CalendarValueOf<Mode>, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: CalendarValueOf<Mode>, details: ChangeDetails<CalendarValueChangeReason>) => void)
+    | undefined
   /**
    * Whether one day is chosen (the default), a first and a last (`"range"`), or any number
    * (`"multiple"`: a day pressed is added, and pressed again is taken away).
@@ -104,7 +107,9 @@ export interface CalendarProps<Mode extends CalendarMode = CalendarMode> {
    * Heard as another month is about to be shown (the keys, the buttons, a day of another month
    * pressed): its first day. `details.cancel()` keeps the month as it was.
    */
-  onMonthChange?: ((month: IsoDate, details: ChangeDetails) => void) | undefined
+  onMonthChange?:
+    | ((month: IsoDate, details: ChangeDetails<CalendarMonthChangeReason>) => void)
+    | undefined
   /**
    * The day it opens on, focusable when Tab reaches the grid. It is also the month it opens on,
    * unless `month` or `defaultMonth` says another: then the stop for Tab is a chosen day of the
@@ -150,9 +155,18 @@ export interface CalendarProps<Mode extends CalendarMode = CalendarMode> {
 export interface CalendarWeekday {
   /** Its place in the week as the locale orders it, from 0. */
   readonly index: number
-  /** Its name as a column's heading (`"M"`, `"Mo"`), and in full (`"Monday"`). */
+  /** Its name in the fewest letters the locale writes (`"M"`): two days may share it. */
   readonly narrow: string
+  /**
+   * Its name in two letters (`"Mo"`), as shadcn/ui's calendar heads its columns: the first two
+   * letters of its short name, a closing full stop left out (`"lu"` for French `"lun."`). In a
+   * locale where two letters would name two days alike (Arabic, every name beginning with the
+   * article `"ال"`), its short name, so no two columns read the same.
+   */
+  readonly twoLetter: string
+  /** Its short name (`"Mon"`). */
   readonly short: string
+  /** Its name in full (`"Monday"`): each head cell's `abbr`. */
   readonly long: string
 }
 
@@ -166,7 +180,7 @@ export interface CalendarAround extends DirectionAround {
         /** The day a range being chosen began on: the one end there is, when only one is. */
         readonly anchor: ReadonlySignal<IsoDate | undefined>
         /** Told as a press begins a range: the component holds it from then. */
-        begin(date: IsoDate, details: ChangeDetails): void
+        begin(date: IsoDate, details: ChangeDetails<"day-press">): void
       }
     | undefined
 }
@@ -259,6 +273,21 @@ function read(iso: IsoDate | undefined | null): CalendarDate | undefined {
 
 const iso = (date: CalendarDate): IsoDate => toCalendar(date, GREGORIAN).toString()
 
+/**
+ * The first two letters of each name, a closing full stop left out: the letters a person reads
+ * (graphemes), so an accent or a script's joined letters stay whole. The names as they were
+ * where two of them would come out alike.
+ */
+function twoLetters(names: readonly string[], locale: string): readonly string[] {
+  const letters = new Intl.Segmenter(locale, { granularity: "grapheme" })
+  const cut = names.map((name) =>
+    Array.from(letters.segment(name.replace(/\.$/, "")), (each) => each.segment)
+      .slice(0, 2)
+      .join("")
+  )
+  return new Set(cut).size === names.length ? cut : names
+}
+
 /** The days a value holds, in its order. */
 function daysOf(of: CalendarValue | undefined): readonly IsoDate[] {
   if (!of) return NO_DAYS
@@ -317,7 +346,7 @@ export function createCalendar(
   // Read once: what it starts with, and what a form's reset puts back.
   const initial: CalendarValue =
     props.peek().defaultValue ?? (props.peek().mode === "multiple" ? NO_DAYS : null)
-  const value = bindable<CalendarValue>({
+  const value = bindable<CalendarValue, CalendarValueChangeReason>({
     value: () => props.get().value,
     defaultValue: initial,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -336,7 +365,7 @@ export function createCalendar(
   )
   // The day asked for last, by the keys, a press or a focus: the stop for Tab while it is shown.
   const asked = signal<IsoDate>(opening)
-  const month = bindable<IsoDate>({
+  const month = bindable<IsoDate, CalendarMonthChangeReason>({
     value: () => {
       const given = props.get().month
       return given === undefined ? undefined : monthOf(given)
@@ -395,17 +424,22 @@ export function createCalendar(
   const weekdays = computed(() => {
     // Any week names them: not the month's, so they are the same seven as the months turn.
     const begin = startOfWeek(now, locale.get())
-    const name = (width: "narrow" | "short" | "long") =>
-      new DateFormatter(locale.get(), { weekday: width, timeZone: "UTC" })
-    return Array.from({ length: 7 }, (_, index): CalendarWeekday => {
-      const date = begin.add({ days: index }).toDate("UTC")
-      return {
-        index,
-        narrow: name("narrow").format(date),
-        short: name("short").format(date),
-        long: name("long").format(date),
-      }
-    })
+    const days = Array.from({ length: 7 }, (_, index) => begin.add({ days: index }).toDate("UTC"))
+    const names = (width: "narrow" | "short" | "long") => {
+      const format = new DateFormatter(locale.get(), { weekday: width, timeZone: "UTC" })
+      return days.map((date) => format.format(date))
+    }
+    const narrow = names("narrow")
+    const short = names("short")
+    const long = names("long")
+    const two = twoLetters(short, locale.get())
+    return days.map((_, index): CalendarWeekday => ({
+      index,
+      narrow: narrow[index]!,
+      twoLetter: two[index]!,
+      short: short[index]!,
+      long: long[index]!,
+    }))
   })
 
   const fixed = computed(() => Boolean(props.get().fixedWeeks))
@@ -517,7 +551,7 @@ export function createCalendar(
     return undefined
   }
 
-  function show(date: IsoDate, focus: boolean, reason: string, event?: Event) {
+  function show(date: IsoDate, focus: boolean, reason: CalendarMonthChangeReason, event?: Event) {
     asked.set(date)
     const first = firstFor(date)
     if (iso(first) !== month.peek()) month.set(iso(first), details(reason, event))

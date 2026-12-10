@@ -7,6 +7,13 @@ export const commandVocabulary = defineComponent({
   root: {
     description: "A list of commands with the input that filters it.",
     states: { disabled: DISABLED },
+    callbacks: {
+      onInputValueChange: { reasons: ["input-change"] },
+      onHighlightedValueChange: {
+        reasons: ["input-focus", "input-change", "list-navigation", "item-hover"],
+      },
+      onSelect: { reasons: ["item-press"], cancelable: false },
+    },
   },
   input: {
     inside: "root",
@@ -38,6 +45,9 @@ export const commandVocabulary = defineComponent({
         "Present on the item the pointer or the keyboard is on."
       ),
       disabled: DISABLED,
+    },
+    callbacks: {
+      onSelect: { reasons: ["item-press"], cancelable: false },
     },
   },
   separator: {

@@ -13,6 +13,7 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { DateFieldValueChangeReason } from "@kirana-ui/core/reasons"
 import { createDateField } from "@kirana-ui/core/date-field"
 import type { DateField, DateFieldProps, DateFieldSegment } from "@kirana-ui/core/date-field"
 
@@ -41,7 +42,10 @@ export class KpDateField implements OnInit {
   /** The id of the form it belongs to, when it is not inside it. */
   readonly form = input<string>()
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: string | null; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: string | null
+    details: ChangeDetails<DateFieldValueChangeReason>
+  }>()
 
   controller!: DateField
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -62,7 +66,7 @@ export class KpDateField implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (value: string | null, details: ChangeDetails) => {
+    onValueChange: (value: string | null, details: ChangeDetails<DateFieldValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       // Written back only to a caller who holds it.
       if (!details.canceled && this.value() !== undefined) {

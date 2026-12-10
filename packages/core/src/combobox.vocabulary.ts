@@ -40,6 +40,39 @@ export const comboboxVocabulary = defineComponent({
   root: {
     description:
       "Holds the combobox: its value, what is typed and whether the list is open. It draws no element.",
+    callbacks: {
+      onValueChange: {
+        reasons: ["item-press", "chip-remove-press", "input-clear", "clear-press", "form-reset"],
+      },
+      onValuesChange: { reasons: ["item-press", "chip-remove-press", "clear-press", "form-reset"] },
+      onInputValueChange: {
+        reasons: [
+          "input-change",
+          "input-reset",
+          "item-press",
+          "input-submit",
+          "input-blur",
+          "clear-press",
+          "form-reset",
+        ],
+      },
+      onOpenChange: {
+        reasons: [
+          "trigger-press",
+          "input-change",
+          "list-navigation",
+          "item-press",
+          "input-submit",
+          "focus-out",
+          "escape-key",
+          "outside-press",
+          "swipe",
+        ],
+      },
+      onHighlightedValueChange: {
+        reasons: ["list-navigation", "item-hover", "input-change", "none"],
+      },
+    },
   },
   input: {
     inside: ["root", "chips", "popup"],

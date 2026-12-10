@@ -64,7 +64,7 @@ export interface Sheet {
 export function createSheet(
   open: ReadonlySignal<boolean>,
   given: () => SheetProps,
-  close: (by: ChangeDetails) => void
+  close: (by: ChangeDetails<"swipe">) => void
 ): Sheet {
   // Each time it opens: a viewport that changes while it is open does not change what it is.
   let was = false

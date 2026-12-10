@@ -4,7 +4,14 @@ import { effect } from "@kirana-ui/core"
 import type { Field } from "@kirana-ui/core/field"
 import type { Tour } from "@kirana-ui/core/tour"
 import "@kirana-ui/web"
-import type { CarouselActions, MessageScrollerActions, Placed } from "@kirana-ui/web"
+import type {
+  CarouselActions,
+  ChangeDetails,
+  MessageScrollerActions,
+  Placed,
+  SortableListMessage,
+  SortableListMove,
+} from "@kirana-ui/web"
 import { toasterOf } from "@kirana-ui/web/toast"
 
 // What the other fixtures keep in their framework's state: here, a few listeners.
@@ -591,6 +598,49 @@ void customElements.whenDefined("kui-tour").then(() => {
     })
   })
 })
+
+// What the callers of the "segmented" section heard: a view chosen, an alignment held, a form
+// sent with a density.
+one("kui-segmented-control", "sg1", "sg1-output")
+const aligned = element("kui-segmented-control", "sg2")
+one("kui-segmented-control", "sg2", "sg2-output")
+find("sg2-set").addEventListener("click", () => {
+  aligned.setAttribute("value", "bottom")
+  find("sg2-output").textContent = "bottom"
+})
+find("sg3-form")
+  .closest("kui-form")!
+  .addEventListener("form-submit", (event) => {
+    find("sg3-sent").textContent = JSON.stringify(
+      (event as CustomEvent<{ values: unknown }>).detail.values
+    )
+  })
+
+// The sortable lists: the page holds the order, and moves an item where it is told.
+for (const id of ["so1", "so2"]) {
+  element("kui-sortable-list", id).addEventListener("move", (event) => {
+    const { move, details } = (
+      event as CustomEvent<{ move: SortableListMove; details: ChangeDetails }>
+    ).detail
+    const list = find(id)
+    const items = () => [...list.querySelectorAll<HTMLElement>(':scope > [kui-part="item"]')]
+    const moved = items()[move.from]!
+    const rest = items().filter((each) => each !== moved)
+    list.insertBefore(moved, rest[move.to] ?? null)
+    find(`${id}-order`).textContent = items()
+      .map((each) => each.getAttribute("kui-value"))
+      .join(",")
+    if (id === "so1")
+      find("so1-moved").textContent =
+        `${String(move.value)}:${move.from}>${move.to}:${details.source}`
+  })
+}
+// The second list's words for a drop; the other steps keep the default.
+element<{ message: (step: SortableListMessage) => string | undefined }>(
+  "kui-sortable-list",
+  "so2"
+).message = (step) =>
+  step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
 
 // What the caller of the "grid" section heard, and the rows it draws in the order asked for.
 const grid = element("kui-data-grid", "dg1")

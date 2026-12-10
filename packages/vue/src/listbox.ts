@@ -1,5 +1,6 @@
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { ListboxValueChangeReason } from "@kirana-ui/core/reasons"
 import { createListbox } from "@kirana-ui/core/listbox"
 import type {
   Listbox as Controller,
@@ -33,7 +34,11 @@ export type RootProps<Value = unknown> = Omit<ListboxProps<Value>, "id" | "onVal
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits<Value = unknown> = Changes<"value", Value[]>
+export type RootEmits<Value = unknown> = Changes<
+  "value",
+  Value[],
+  ChangeDetails<ListboxValueChangeReason>
+>
 
 /** `v-model:value` (a list); `@value-change` carries the details. */
 const Root = defineComponent({
@@ -64,7 +69,7 @@ const Root = defineComponent({
         name: props.name,
         form: props.form,
         virtualized: props.virtualized,
-        onValueChange(value: unknown[], details: ChangeDetails) {
+        onValueChange(value: unknown[], details: ChangeDetails<ListboxValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

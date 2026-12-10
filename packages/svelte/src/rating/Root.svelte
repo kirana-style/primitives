@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { RatingValueChangeReason } from "@kirana-ui/core/reasons"
   import { createRating } from "@kirana-ui/core/rating"
 
   import Part from "../Part.svelte"
@@ -29,7 +30,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: number, by: ChangeDetails) {
+  function change(next: number, by: ChangeDetails<RatingValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

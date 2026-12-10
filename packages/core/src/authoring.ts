@@ -7,9 +7,16 @@
  * root entry (`@kirana-ui/core`).
  */
 
-// A part's states and variables as data: what a design system and a test read.
+// A part's states and variables as data: what a design system and a test read; its callbacks'
+// reasons too, which the callbacks are typed from (`ReasonOf`).
 export { defineComponent } from "./part.ts"
-export type { ComponentDefinition, PartDefinition, StateDefinition } from "./part.ts"
+export type {
+  CallbackDefinition,
+  ComponentDefinition,
+  PartDefinition,
+  ReasonOf,
+  StateDefinition,
+} from "./part.ts"
 export {
   ANCHORED,
   CHECKED,

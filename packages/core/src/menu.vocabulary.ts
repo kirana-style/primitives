@@ -33,7 +33,23 @@ const HIGHLIGHTED = state(
 // The component's parts as data, apart from its controller: a page that uses the component does
 // not carry these descriptions.
 export const menuVocabulary = defineComponent({
-  root: { description: "Holds the menu: whether it is open. It draws no element." },
+  root: {
+    description: "Holds the menu: whether it is open. It draws no element.",
+    callbacks: {
+      onOpenChange: {
+        reasons: [
+          "trigger-press",
+          "trigger-hover",
+          "item-press",
+          "list-navigation",
+          "focus-out",
+          "escape-key",
+          "outside-press",
+          "sibling-open",
+        ],
+      },
+    },
+  },
   trigger: {
     inside: "root",
     description: "The button that opens the menu, and what it is placed against.",
@@ -111,6 +127,9 @@ export const menuVocabulary = defineComponent({
     description: "An item that is checked or not. Choosing it leaves the menu open.",
     states: { ...CHECKED, highlighted: HIGHLIGHTED, disabled: DISABLED },
     exclusive: EITHER_CHECKED,
+    callbacks: {
+      onCheckedChange: { reasons: ["item-press"] },
+    },
   },
   checkboxItemIndicator: {
     inside: "checkboxItem",
@@ -123,6 +142,9 @@ export const menuVocabulary = defineComponent({
     repeated: true,
     description: "Radio items of which one is chosen.",
     states: { disabled: DISABLED },
+    callbacks: {
+      onValueChange: { reasons: ["item-press"] },
+    },
   },
   radioItem: {
     inside: "radioGroup",

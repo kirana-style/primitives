@@ -21,6 +21,10 @@ export const otpVocabulary = defineComponent({
       filled: state("data-filled", "Present when the code has a character in it."),
     },
     exclusive: EITHER_VALID,
+    callbacks: {
+      onValueChange: { reasons: ["input-change", "form-reset"] },
+      onValueComplete: { reasons: ["input-change"], cancelable: false },
+    },
   },
   input: {
     inside: "root",

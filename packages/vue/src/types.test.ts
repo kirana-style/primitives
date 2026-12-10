@@ -1,4 +1,9 @@
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  CalendarValueChangeReason,
+  CollapsibleOpenChangeReason,
+  TabsValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { describe, expectTypeOf, it } from "vite-plus/test"
 import { h } from "vue"
 import type { Component } from "vue"
@@ -51,10 +56,10 @@ describe("a part's type", () => {
   it("names its events with their payloads", () => {
     const check = () => {
       expectTypeOf<RootEmits["openChange"]>().toEqualTypeOf<
-        (value: boolean, details: ChangeDetails) => void
+        (value: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void
       >()
       expectTypeOf<Props<typeof Collapsible.Root>["onOpenChange"]>().toEqualTypeOf<
-        ((value: boolean, details: ChangeDetails) => void) | undefined
+        ((value: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void) | undefined
       >()
       expectTypeOf<Props<typeof Collapsible.Root>["onUpdate:open"]>().toEqualTypeOf<
         ((value: boolean) => void) | undefined
@@ -80,7 +85,7 @@ describe("a part's type", () => {
       expectTypeOf<TabsRootProps<number>["value"]>().toEqualTypeOf<number | null | undefined>()
       const tabs = new Tabs.Root({ value: "one" })
       expectTypeOf(tabs.$props.onValueChange).toEqualTypeOf<
-        ((value: string, details: ChangeDetails) => void) | undefined
+        ((value: string, details: ChangeDetails<TabsValueChangeReason>) => void) | undefined
       >()
       // A group that can be put back to none tells `null`.
       const group = new RadioGroup.Root({ defaultValue: 1 })
@@ -105,7 +110,8 @@ describe("a part's type", () => {
       >()
       const stay = new Calendar.Root({ mode: "range" })
       expectTypeOf(stay.$props.onValueChange).toEqualTypeOf<
-        ((value: DateRange | null, details: ChangeDetails) => void) | undefined
+        | ((value: DateRange | null, details: ChangeDetails<CalendarValueChangeReason>) => void)
+        | undefined
       >()
       // @ts-expect-error a day where the mode chooses several
       new Calendar.Root({ mode: "multiple", value: "2026-03-02" })

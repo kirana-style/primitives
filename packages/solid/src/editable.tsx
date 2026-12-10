@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  EditableEditingChangeReason,
+  EditableValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createEditable } from "@kirana-ui/core/editable"
 import type { Editable as Controller, EditableProps } from "@kirana-ui/core/editable"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -62,8 +66,9 @@ function Root(props: RootProps): JSX.Element {
     required: local.required,
     name: local.name,
     form: local.form,
-    onValueChange: (value: string, details: ChangeDetails) => local.onValueChange?.(value, details),
-    onEditingChange: (editing: boolean, details: ChangeDetails) =>
+    onValueChange: (value: string, details: ChangeDetails<EditableValueChangeReason>) =>
+      local.onValueChange?.(value, details),
+    onEditingChange: (editing: boolean, details: ChangeDetails<EditableEditingChangeReason>) =>
       local.onEditingChange?.(editing, details),
   }))
   return (

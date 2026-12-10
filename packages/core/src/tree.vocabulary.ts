@@ -25,6 +25,10 @@ const BRANCH = {
 export const treeVocabulary = defineComponent({
   root: {
     description: "The tree. Its nodes are one stop for Tab.",
+    callbacks: {
+      onExpandedChange: { reasons: ["item-press", "indicator-press", "keyboard"] },
+      onSelectedChange: { reasons: ["item-press", "keyboard"] },
+    },
   },
   item: {
     inside: ["root", "group"],

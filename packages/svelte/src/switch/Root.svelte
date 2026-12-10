@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { SwitchCheckedChangeReason } from "@kirana-ui/core/reasons"
   import { createSwitch } from "@kirana-ui/core/switch"
 
   import Part from "../Part.svelte"
@@ -25,7 +26,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<SwitchCheckedChangeReason>) {
     onCheckedChange?.(next, by)
     if (!by.canceled) checked = next
   }

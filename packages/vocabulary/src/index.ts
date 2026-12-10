@@ -29,7 +29,15 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "trigger-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "item": {
           "description": "One section: a header with its trigger, and a panel. Its `value` tells it from the others; an item that is given none makes its own.",
@@ -56,7 +64,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "header": {
           "description": "The heading that holds the trigger.",
@@ -83,7 +92,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "trigger": {
           "description": "The button that opens and closes the item's panel.",
@@ -110,7 +120,8 @@ export const vocabulary = {
             "header"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "panel": {
           "description": "The item's content. In the page while open, and through its exit's motion.",
@@ -172,7 +183,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -185,7 +197,17 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "close-press",
+                "escape-key"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The button that opens the dialog.",
@@ -207,7 +229,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -218,7 +241,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "backdrop": {
           "description": "The layer over the page behind the dialog.",
@@ -259,7 +283,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "viewport": {
           "description": "What a long dialog scrolls in: it lies over the page, between the backdrop and the popup. A press on it beside the popup is a press outside the dialog; a press on its scrollbar is not.",
@@ -310,7 +335,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The dialog itself.",
@@ -363,7 +389,8 @@ export const vocabulary = {
             "viewport"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "title": {
           "description": "The heading that names the dialog.",
@@ -374,7 +401,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "description": {
           "description": "The text that describes the dialog.",
@@ -385,7 +413,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "close": {
           "description": "A button that closes the dialog.",
@@ -402,7 +431,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -426,7 +456,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "image": {
           "description": "The picture. In the page once it has loaded; with `keepMounted` (on Angular, the attribute form) in the page all along, `aria-hidden` until it has loaded.",
@@ -463,7 +494,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "fallback": {
           "description": "What shows until the picture has loaded, or when it cannot; after its `delay`, when it has one.",
@@ -474,7 +506,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -493,7 +526,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -581,7 +615,16 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onCheckedChange": {
+              "reasons": [
+                "press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "indicator": {
           "description": "The mark. In the page while the box is checked or indeterminate. `data-indeterminate` and `data-checked` say which mark to draw, a dash or a tick: in CSS (`[data-indeterminate]`), or from the part's state. Through its exit the box is already unchecked, and both are absent.",
@@ -681,7 +724,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -735,7 +779,16 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         }
       }
     },
@@ -783,7 +836,15 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The button that opens and closes the panel.",
@@ -805,7 +866,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "panel": {
           "description": "The content. In the page while open, and through its exit's motion.",
@@ -849,7 +911,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -862,7 +925,63 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "item-press",
+                "chip-remove-press",
+                "input-clear",
+                "clear-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onValuesChange": {
+              "reasons": [
+                "item-press",
+                "chip-remove-press",
+                "clear-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onInputValueChange": {
+              "reasons": [
+                "input-change",
+                "input-reset",
+                "item-press",
+                "input-submit",
+                "input-blur",
+                "clear-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "input-change",
+                "list-navigation",
+                "item-press",
+                "input-submit",
+                "focus-out",
+                "escape-key",
+                "outside-press",
+                "swipe"
+              ],
+              "cancelable": true
+            },
+            "onHighlightedValueChange": {
+              "reasons": [
+                "list-navigation",
+                "item-hover",
+                "input-change",
+                "none"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "input": {
           "description": "The text input. What is typed filters the list, which is placed against it, or against the chips' box when it is in one. Inside the popup, it takes focus while the popup is open.",
@@ -954,7 +1073,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "trigger": {
           "description": "A button that opens and closes the list. With the input inside the popup it is the combobox: a stop for Tab, and what the popup is placed against.",
@@ -1044,7 +1164,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "value": {
           "description": "The chosen value's label, or a placeholder while nothing is chosen, for a button that is the combobox (its input inside the popup). With several values, their labels with commas between. It draws no element.",
@@ -1055,7 +1176,8 @@ export const vocabulary = {
             "trigger"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -1066,7 +1188,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "backdrop": {
           "description": "The layer over the page behind the list: a press on it closes the list.",
@@ -1129,7 +1252,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the list against the input: against the chips' box when the input is in one, the button when the input is inside the popup, or its own `anchor`. It carries the geometry. As a sheet it is not placed, and carries none.",
@@ -1211,7 +1335,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The list of items. With a `list` inside, what holds it: a dialog around an input and the list. As a sheet, a design moves it by what it says of the drag, and gives it `touch-action: none` where a finger drags it.",
@@ -1307,7 +1432,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "list": {
           "description": "The items' own box inside the popup, when the popup holds more than items (an input): it is then the listbox.",
@@ -1324,7 +1450,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "collection": {
           "description": "Draws the list from the root's `items`: its content once for each item left for what was typed, or for each group that has items left; given a group, for each of that group's items left. The root then filters, and no item hides itself. It draws no element.",
@@ -1337,7 +1464,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One choice in the list.",
@@ -1365,7 +1493,8 @@ export const vocabulary = {
             "collection"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "group": {
           "description": "Items that belong together, named by their label. Hidden while none is shown.",
@@ -1377,7 +1506,8 @@ export const vocabulary = {
             "collection"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "groupLabel": {
           "description": "The name of a group. Outside a group it is plain text, and names nothing.",
@@ -1388,7 +1518,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "separator": {
           "description": "A line between groups.",
@@ -1399,7 +1530,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "itemIndicator": {
           "description": "A mark an item shows while it is the chosen one: in the page then, and through its exit.",
@@ -1426,7 +1558,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "empty": {
           "description": "What is shown when no item is.",
@@ -1437,7 +1570,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "status": {
           "description": "Says how the list stands (\"3 results\", \"Loading\") to software that reads the page, as its text changes. It stays in the page while its text changes: inside the popup, or beside the input.",
@@ -1449,7 +1583,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "clear": {
           "description": "A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit.",
@@ -1491,7 +1626,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "chips": {
           "description": "With several values: what holds the chips and the input, and what the list is placed against.",
@@ -1502,7 +1638,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "chip": {
           "description": "One chosen value. The arrows reach it from the start of the input, and Backspace or Delete on it takes it away.",
@@ -1519,7 +1656,8 @@ export const vocabulary = {
             "chips"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "chipRemove": {
           "description": "A chip's button that takes its value away.",
@@ -1536,7 +1674,8 @@ export const vocabulary = {
             "chip"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -1549,7 +1688,22 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "trigger-hover",
+                "item-press",
+                "list-navigation",
+                "focus-out",
+                "escape-key",
+                "outside-press",
+                "sibling-open"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The area a secondary press, or a long press on a touch screen, opens the menu in.",
@@ -1571,7 +1725,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -1583,7 +1738,8 @@ export const vocabulary = {
             "submenuRoot"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the menu against its trigger. It carries the geometry.",
@@ -1644,7 +1800,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The menu itself: the list of items.",
@@ -1715,7 +1872,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "arrow": {
           "description": "An element that points at the trigger.",
@@ -1768,7 +1926,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "An action. Choosing it closes the menu.",
@@ -1790,7 +1949,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "linkItem": {
           "description": "An item that is a link. Choosing it follows the link and closes the menu.",
@@ -1812,7 +1972,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "group": {
           "description": "Items that belong together, named by their label.",
@@ -1823,7 +1984,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "groupLabel": {
           "description": "The name of a group. Outside a group it is plain text, and names nothing.",
@@ -1834,7 +1996,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "separator": {
           "description": "A line between items.",
@@ -1845,7 +2008,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "checkboxItem": {
           "description": "An item that is checked or not. Choosing it leaves the menu open.",
@@ -1882,7 +2046,15 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {
+            "onCheckedChange": {
+              "reasons": [
+                "item-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "checkboxItemIndicator": {
           "description": "A mark a checkbox item shows while it is checked.",
@@ -1928,7 +2100,8 @@ export const vocabulary = {
             "checkboxItem"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "radioGroup": {
           "description": "Radio items of which one is chosen.",
@@ -1945,7 +2118,15 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "item-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "radioItem": {
           "description": "One choice of a radio group. Choosing it leaves the menu open.",
@@ -1982,7 +2163,8 @@ export const vocabulary = {
             "radioGroup"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "radioItemIndicator": {
           "description": "A mark a radio item shows while it is the chosen one.",
@@ -2028,7 +2210,8 @@ export const vocabulary = {
             "radioItem"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "submenuRoot": {
           "description": "A submenu: it holds the item that opens it and a portal, positioner and popup of its own. It draws no element.",
@@ -2039,7 +2222,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "submenuTrigger": {
           "description": "An item that opens a menu beside it.",
@@ -2066,7 +2250,8 @@ export const vocabulary = {
             "submenuRoot"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -2079,7 +2264,18 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "close-press",
+                "escape-key",
+                "outside-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The button that opens the dialog.",
@@ -2101,7 +2297,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -2112,7 +2309,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "backdrop": {
           "description": "The layer over the page behind the dialog.",
@@ -2153,7 +2351,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "viewport": {
           "description": "What a long dialog scrolls in: it lies over the page, between the backdrop and the popup. A press on it beside the popup is a press outside the dialog; a press on its scrollbar is not.",
@@ -2204,7 +2403,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The dialog itself.",
@@ -2257,7 +2457,8 @@ export const vocabulary = {
             "viewport"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "title": {
           "description": "The heading that names the dialog.",
@@ -2268,7 +2469,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "description": {
           "description": "The text that describes the dialog.",
@@ -2279,7 +2481,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "close": {
           "description": "A button that closes the dialog.",
@@ -2296,7 +2499,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -2350,7 +2554,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "label": {
           "description": "The control's name: a press on it reaches the control.",
@@ -2402,7 +2607,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "control": {
           "description": "The control: an input, a textarea or a select.",
@@ -2454,7 +2660,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "description": {
           "description": "More about the control, said after its name.",
@@ -2506,7 +2713,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "error": {
           "description": "What is wrong with the value. In the page while it applies. Several, each with its own `match`, can be shown at once: each has an id of its own, and the control names them all.",
@@ -2572,7 +2780,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "validity": {
           "description": "Gives the control's validity to what it holds, to draw from. It draws no element.",
@@ -2583,7 +2792,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -2602,7 +2812,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "legend": {
           "description": "The group's name.",
@@ -2619,7 +2830,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -2632,7 +2844,15 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onFormSubmit": {
+              "reasons": [
+                "submit"
+              ],
+              "cancelable": false
+            }
+          }
         }
       }
     },
@@ -2645,7 +2865,19 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-hover",
+                "trigger-focus",
+                "trigger-press",
+                "sibling-open",
+                "escape-key"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The link the card previews.",
@@ -2662,7 +2894,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -2673,7 +2906,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the popup against the trigger. It carries the geometry.",
@@ -2734,7 +2968,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The card itself.",
@@ -2805,7 +3040,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "arrow": {
           "description": "An element that points at the trigger, placed along the popup's edge.",
@@ -2858,7 +3094,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -2877,7 +3114,16 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "item-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "group": {
           "description": "Items that belong together, named by their label.",
@@ -2888,7 +3134,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "groupLabel": {
           "description": "The name of a group, before its items.",
@@ -2899,7 +3146,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One choice in the list: in a group, or straight in the root.",
@@ -2926,7 +3174,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "itemIndicator": {
           "description": "A mark an item shows while it is chosen.",
@@ -2943,7 +3192,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -2956,7 +3206,22 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "trigger-hover",
+                "item-press",
+                "list-navigation",
+                "focus-out",
+                "escape-key",
+                "outside-press",
+                "sibling-open"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The button that opens the menu, and what it is placed against.",
@@ -2983,7 +3248,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -2995,7 +3261,8 @@ export const vocabulary = {
             "submenuRoot"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the menu against its trigger. It carries the geometry.",
@@ -3056,7 +3323,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The menu itself: the list of items.",
@@ -3127,7 +3395,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "arrow": {
           "description": "An element that points at the trigger.",
@@ -3180,7 +3449,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "An action. Choosing it closes the menu.",
@@ -3202,7 +3472,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "linkItem": {
           "description": "An item that is a link. Choosing it follows the link and closes the menu.",
@@ -3224,7 +3495,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "group": {
           "description": "Items that belong together, named by their label.",
@@ -3235,7 +3507,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "groupLabel": {
           "description": "The name of a group. Outside a group it is plain text, and names nothing.",
@@ -3246,7 +3519,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "separator": {
           "description": "A line between items.",
@@ -3257,7 +3531,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "checkboxItem": {
           "description": "An item that is checked or not. Choosing it leaves the menu open.",
@@ -3294,7 +3569,15 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {
+            "onCheckedChange": {
+              "reasons": [
+                "item-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "checkboxItemIndicator": {
           "description": "A mark a checkbox item shows while it is checked.",
@@ -3340,7 +3623,8 @@ export const vocabulary = {
             "checkboxItem"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "radioGroup": {
           "description": "Radio items of which one is chosen.",
@@ -3357,7 +3641,15 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "item-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "radioItem": {
           "description": "One choice of a radio group. Choosing it leaves the menu open.",
@@ -3394,7 +3686,8 @@ export const vocabulary = {
             "radioGroup"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "radioItemIndicator": {
           "description": "A mark a radio item shows while it is the chosen one.",
@@ -3440,7 +3733,8 @@ export const vocabulary = {
             "radioItem"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "submenuRoot": {
           "description": "A submenu: it holds the item that opens it and a portal, positioner and popup of its own. It draws no element.",
@@ -3451,7 +3745,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "submenuTrigger": {
           "description": "An item that opens a menu beside it.",
@@ -3478,7 +3773,8 @@ export const vocabulary = {
             "submenuRoot"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -3515,7 +3811,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -3530,7 +3827,8 @@ export const vocabulary = {
           },
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "track": {
           "description": "The whole range.",
@@ -3541,7 +3839,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "indicator": {
           "description": "The filled part: its width is the value's share of the range.",
@@ -3552,7 +3851,8 @@ export const vocabulary = {
             "track"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "value": {
           "description": "The value, written.",
@@ -3563,7 +3863,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "label": {
           "description": "The meter's name.",
@@ -3574,7 +3875,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -3606,7 +3908,21 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "trigger-press",
+                "trigger-hover",
+                "list-navigation",
+                "link-press",
+                "focus-out",
+                "escape-key",
+                "outside-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "list": {
           "description": "The row of items.",
@@ -3631,7 +3947,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One item of the list: a link, or a trigger with its content. Its `value` tells it from the others; an item that is given none makes its own.",
@@ -3642,7 +3959,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "trigger": {
           "description": "The button that shows an item's content.",
@@ -3669,7 +3987,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "icon": {
           "description": "A mark on a trigger that shows whether its content is open.",
@@ -3686,7 +4005,8 @@ export const vocabulary = {
             "trigger"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "content": {
           "description": "What an item shows. It is drawn in the viewport every item shares.",
@@ -3737,7 +4057,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "link": {
           "description": "A link, in the list or in an item's content.",
@@ -3756,7 +4077,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -3767,7 +4089,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the popup against the open item's trigger. It carries the geometry.",
@@ -3833,7 +4156,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The panel every item's content is shown in.",
@@ -3903,7 +4227,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "viewport": {
           "description": "Where the contents are drawn, inside the popup. For the moment a content is measured, it is laid out as a column at its widest, each content at its own size, and put back before anything is drawn.",
@@ -3914,7 +4239,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "arrow": {
           "description": "An element that points at the open item's trigger.",
@@ -3967,7 +4293,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "backdrop": {
           "description": "An element behind the popup, for a design that dims the page.",
@@ -4008,7 +4335,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -4077,7 +4405,22 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "input-change",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onValueComplete": {
+              "reasons": [
+                "input-change"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "input": {
           "description": "The one input the code is typed in. A design lays it over the cells, unseen. It is named by the root's `id`; an `id` given to it is kept, so a `<label for>` names it.",
@@ -4094,7 +4437,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "group": {
           "description": "Cells that are drawn together.",
@@ -4105,7 +4449,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "slot": {
           "description": "One cell of the code.",
@@ -4182,7 +4527,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "separator": {
           "description": "A mark between groups of cells.",
@@ -4193,7 +4539,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "caret": {
           "description": "A caret drawn in the active cell while it is empty.",
@@ -4204,7 +4551,8 @@ export const vocabulary = {
             "slot"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -4233,7 +4581,19 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "step",
+                "typed",
+                "cleared",
+                "clear",
+                "reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "segments": {
           "description": "The date's segments, in the locale's order: each is given to draw. It draws no element.",
@@ -4244,7 +4604,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "segment": {
           "description": "One piece of the date: a part that is typed, or what stands between two.",
@@ -4282,7 +4643,8 @@ export const vocabulary = {
             "segments"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "input": {
           "description": "The hidden input it is submitted by.",
@@ -4293,7 +4655,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -4347,7 +4710,15 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "input-change"
+              ],
+              "cancelable": false
+            }
+          }
         }
       }
     },
@@ -4401,7 +4772,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -4420,7 +4792,30 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onInputValueChange": {
+              "reasons": [
+                "input-change"
+              ],
+              "cancelable": true
+            },
+            "onHighlightedValueChange": {
+              "reasons": [
+                "input-focus",
+                "input-change",
+                "list-navigation",
+                "item-hover"
+              ],
+              "cancelable": true
+            },
+            "onSelect": {
+              "reasons": [
+                "item-press"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "input": {
           "description": "The text input. What is typed filters the list; focus stays in it.",
@@ -4437,7 +4832,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "list": {
           "description": "The commands.",
@@ -4454,7 +4850,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "empty": {
           "description": "What is shown when no item is.",
@@ -4465,7 +4862,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "group": {
           "description": "Items under a heading. Hidden while none of them is shown, unless it always renders.",
@@ -4476,7 +4874,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "groupHeading": {
           "description": "A group's name.",
@@ -4487,7 +4886,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One command. Hidden while it does not match what is typed, unless it always renders.",
@@ -4509,7 +4909,15 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {
+            "onSelect": {
+              "reasons": [
+                "item-press"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "separator": {
           "description": "A line between groups. Hidden while something is typed.",
@@ -4520,7 +4928,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -4589,7 +4998,34 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "input-change",
+                "input-clear",
+                "input-blur",
+                "keyboard",
+                "increment-press",
+                "decrement-press",
+                "wheel",
+                "scrub",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onValueCommitted": {
+              "reasons": [
+                "input-blur",
+                "keyboard",
+                "increment-press",
+                "decrement-press",
+                "wheel",
+                "scrub"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "group": {
           "description": "What holds the input and its buttons, as one control.",
@@ -4656,7 +5092,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "input": {
           "description": "The text input: it takes what its locale writes a number with. It is named `<root id>-input`, or in a `Field` by the field's id; an `id` given to it is kept, so a `<label for>` and the buttons' `aria-controls` name it.",
@@ -4723,7 +5160,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "increment": {
           "description": "A button that steps the number up. Held, it goes on.",
@@ -4790,7 +5228,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "decrement": {
           "description": "A button that steps the number down. Held, it goes on.",
@@ -4857,7 +5296,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "scrubArea": {
           "description": "An area that is pressed and dragged to change the number: the field's label, as a rule. It takes `direction`, `pixelSensitivity` and `teleportDistance`. A mouse's pointer is locked for the drag where the browser has that (not in Safari); a finger drags as it is.",
@@ -4924,7 +5364,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "scrubAreaCursor": {
           "description": "What is drawn in place of the pointer while it is locked for a drag: in the page only then, at the end of `<body>`, placed by the component.",
@@ -4991,7 +5432,8 @@ export const vocabulary = {
             "scrubArea"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -5004,7 +5446,33 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "input-change",
+                "item-press",
+                "input-submit",
+                "input-blur",
+                "clear-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "input-change",
+                "list-navigation",
+                "item-press",
+                "input-submit",
+                "focus-out",
+                "escape-key",
+                "outside-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "input": {
           "description": "The text input: its text is the value, and what is typed asks for suggestions.",
@@ -5094,7 +5562,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "trigger": {
           "description": "A button that opens and closes the list. With the input inside the popup it is the combobox: a stop for Tab, and what the popup is placed against.",
@@ -5184,7 +5653,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -5195,7 +5665,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the list against the input: against the chips' box when the input is in one, the button when the input is inside the popup, or its own `anchor`. It carries the geometry. As a sheet it is not placed, and carries none.",
@@ -5277,7 +5748,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The list of items. With a `list` inside, what holds it: a dialog around an input and the list. As a sheet, a design moves it by what it says of the drag, and gives it `touch-action: none` where a finger drags it.",
@@ -5373,7 +5845,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "list": {
           "description": "The items' own box inside the popup, when the popup holds more than items (an input): it is then the listbox.",
@@ -5390,7 +5863,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "collection": {
           "description": "Draws the suggestions from the root's `items`: its content once for each one left for what was typed, or for each group that has some left; given a group, for each of that group's. The root then filters. It draws no element.",
@@ -5403,7 +5877,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One suggestion: chosen, its text is written into the input.",
@@ -5426,7 +5901,8 @@ export const vocabulary = {
             "collection"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "group": {
           "description": "Items that belong together, named by their label. Hidden while none is shown.",
@@ -5438,7 +5914,8 @@ export const vocabulary = {
             "collection"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "groupLabel": {
           "description": "The name of a group. Outside a group it is plain text, and names nothing.",
@@ -5449,7 +5926,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "separator": {
           "description": "A line between groups.",
@@ -5460,7 +5938,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "empty": {
           "description": "What is shown when no item is.",
@@ -5471,7 +5950,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "status": {
           "description": "Says how the list stands (\"3 results\", \"Loading\") to software that reads the page, as its text changes. It stays in the page while its text changes: inside the popup, or beside the input.",
@@ -5483,7 +5963,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "clear": {
           "description": "A button that empties the input and the value. It is in the page while there is something to clear (the text, for an autocomplete; else what is chosen), and through its exit.",
@@ -5525,7 +6006,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -5544,7 +6026,17 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onPageChange": {
+              "reasons": [
+                "item-press",
+                "previous-press",
+                "next-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "items": {
           "description": "The row's entries, pages and the gaps between them: each is given to draw. It draws no element.",
@@ -5555,7 +6047,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "A page: pressed, it is the one shown.",
@@ -5577,7 +6070,8 @@ export const vocabulary = {
             "items"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "ellipsis": {
           "description": "The mark for pages that are left out of the row.",
@@ -5588,7 +6082,8 @@ export const vocabulary = {
             "items"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "previous": {
           "description": "Goes to the page before.",
@@ -5605,7 +6100,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "next": {
           "description": "Goes to the page after.",
@@ -5622,7 +6118,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -5691,7 +6188,17 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "item-press",
+                "keyboard",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "items": {
           "description": "The items, from 1 to `count`: each place is given to draw. It draws no element.",
@@ -5702,7 +6209,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One item (a star): pressed, the value is its place, or half of it.",
@@ -5774,7 +6282,8 @@ export const vocabulary = {
             "items"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -5801,7 +6310,17 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onStepChange": {
+              "reasons": [
+                "trigger-press",
+                "previous-press",
+                "next-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "list": {
           "description": "The row of steps: the arrows move between their triggers.",
@@ -5821,7 +6340,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One step of the row, around its trigger and its separator.",
@@ -5856,7 +6376,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "trigger": {
           "description": "Names a step, and goes to it when pressed.",
@@ -5896,7 +6417,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "indicator": {
           "description": "An element hidden from assistive technology (`aria-hidden`) that holds the step's mark as the design draws it (its number, a tick once it is done) by its `data-current`, `data-complete` and `data-incomplete`. It has no content of its own.",
@@ -5931,7 +6453,8 @@ export const vocabulary = {
             "trigger"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "separator": {
           "description": "The line from a step to the next.",
@@ -5966,7 +6489,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "content": {
           "description": "What a step shows: hidden unless its step is the one shown.",
@@ -6001,7 +6525,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "completed": {
           "description": "What is shown once every step is done: hidden until then.",
@@ -6021,7 +6546,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "previous": {
           "description": "Goes to the step before.",
@@ -6038,7 +6564,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "next": {
           "description": "Goes to the step after; from the last, to all of them done.",
@@ -6055,7 +6582,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -6119,7 +6647,32 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "enter-key",
+                "blur",
+                "submit-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onEditingChange": {
+              "reasons": [
+                "focus",
+                "preview-press",
+                "trigger-press",
+                "enter-key",
+                "escape-key",
+                "blur",
+                "submit-press",
+                "cancel-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "preview": {
           "description": "The text as it reads, or the placeholder while there is none: hidden while editing.",
@@ -6181,7 +6734,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "input": {
           "description": "Where the text is typed, an `<input>` or a `<textarea>`: hidden unless editing. It is named by the root's `id`, or in a `Field` by the field's; an `id` given to it is kept, so a `<label for>` names it.",
@@ -6243,7 +6797,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "editTrigger": {
           "description": "Starts an edit: hidden while editing.",
@@ -6305,7 +6860,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "submitTrigger": {
           "description": "Keeps what was typed: hidden unless editing.",
@@ -6367,7 +6923,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "cancelTrigger": {
           "description": "Drops what was typed: hidden unless editing.",
@@ -6429,7 +6986,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -6453,7 +7011,23 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onVisibleChange": {
+              "reasons": [
+                "toggle-press",
+                "form-submit",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onValueChange": {
+              "reasons": [
+                "input-change"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "input": {
           "description": "The `<input>`: a password, or text while it is shown. In a `Field` it is the field's control.",
@@ -6510,7 +7084,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "toggle": {
           "description": "Shows the password, and hides it again. Focus and the caret stay in the input. It is named \"Show password\" while the password is hidden and \"Hide password\" while it is shown, and that name is how its state is told: it is a plain button, with no `aria-pressed`. The root's `toggleLabels` (`{ show, hide }`) words them in the page's language, and an `aria-label` given to the toggle wins over both.",
@@ -6532,7 +7107,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "indicator": {
           "description": "An element hidden from assistive technology (`aria-hidden`) that holds what the design draws to say which of the two it is, an eye open or struck, by its `data-visible`. It has no content of its own.",
@@ -6554,7 +7130,8 @@ export const vocabulary = {
             "toggle"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -6623,7 +7200,22 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "enter-key",
+                "delimiter",
+                "paste",
+                "blur",
+                "item-remove-press",
+                "item-remove-key",
+                "clear-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "list": {
           "description": "What holds the tags: a list.",
@@ -6685,7 +7277,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "items": {
           "description": "The tags, in order: each entry is given to draw. It draws no element.",
@@ -6696,7 +7289,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "A tag: reached with the arrows, taken away with Backspace or Delete.",
@@ -6763,7 +7357,8 @@ export const vocabulary = {
             "items"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "itemText": {
           "description": "A tag's text: hidden while the tag is edited.",
@@ -6825,7 +7420,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "itemInput": {
           "description": "Where a tag is edited in place: hidden unless it is being edited.",
@@ -6887,7 +7483,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "itemRemove": {
           "description": "A tag's button that takes it away.",
@@ -6949,7 +7546,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "input": {
           "description": "Where a new tag is typed. In a `Field` it is what the field's label names; an `id` given to it is kept, so a `<label for>` names it outside one.",
@@ -7011,7 +7609,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "clear": {
           "description": "Takes every tag away: hidden while there is none.",
@@ -7073,7 +7672,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -7142,7 +7742,20 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onFilesChange": {
+              "reasons": [
+                "pick",
+                "drop",
+                "paste",
+                "item-remove-press",
+                "clear-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "dropzone": {
           "description": "Where files are dropped; a pointer's press on it opens the file picker. A group (`role=\"group\"`), not a control: the trigger is the keyboard's way in, in it or beside it.",
@@ -7204,7 +7817,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "trigger": {
           "description": "The button that opens the file picker: the control, which works with no dropzone in the page.",
@@ -7267,7 +7881,8 @@ export const vocabulary = {
             "dropzone"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "list": {
           "description": "What holds the files: a list.",
@@ -7329,7 +7944,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "items": {
           "description": "The files, in order: each entry is given to draw. It draws no element.",
@@ -7340,7 +7956,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "A file.",
@@ -7402,7 +8019,8 @@ export const vocabulary = {
             "items"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "itemName": {
           "description": "A file's name.",
@@ -7464,7 +8082,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "itemSize": {
           "description": "A file's size, as people read one.",
@@ -7526,7 +8145,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "itemRemove": {
           "description": "A file's button that takes it away.",
@@ -7588,7 +8208,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "clear": {
           "description": "Takes every file away: hidden while there is none.",
@@ -7650,7 +8271,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -7704,7 +8326,19 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "step",
+                "typed",
+                "cleared",
+                "clear",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "segments": {
           "description": "The time's segments, in the locale's order: each is given to draw. It draws no element.",
@@ -7715,7 +8349,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "segment": {
           "description": "One piece of the time: a part that is typed, or what stands between two.",
@@ -7778,7 +8413,8 @@ export const vocabulary = {
             "segments"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "input": {
           "description": "The hidden input it is submitted by.",
@@ -7789,7 +8425,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -7802,7 +8439,24 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onExpandedChange": {
+              "reasons": [
+                "item-press",
+                "indicator-press",
+                "keyboard"
+              ],
+              "cancelable": true
+            },
+            "onSelectedChange": {
+              "reasons": [
+                "item-press",
+                "keyboard"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "item": {
           "description": "One node, a `treeitem`: a leaf, or a branch that holds its row and its group. Its `value` tells it from the others. Its depth is known from how the parts are nested (the custom elements read it from the page), and its place among its siblings is read from the page.",
@@ -7850,7 +8504,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "itemRow": {
           "description": "The line a node draws, apart from the children its group holds: what a design gives a background.",
@@ -7897,7 +8552,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "itemIndicator": {
           "description": "The mark that says whether a branch is open. A press on it opens or closes the branch and chooses nothing.",
@@ -7929,7 +8585,8 @@ export const vocabulary = {
             "itemRow"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "itemText": {
           "description": "The node's name: what names it to assistive technology, and what typing matches.",
@@ -7940,7 +8597,8 @@ export const vocabulary = {
             "itemRow"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "group": {
           "description": "A branch's children. In the page while the branch is open, and through its exit's motion.",
@@ -7984,7 +8642,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -7997,7 +8656,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "header": {
           "description": "The rows of column headers: a `thead`.",
@@ -8008,7 +8668,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "body": {
           "description": "The rows of data: a `tbody`.",
@@ -8019,7 +8680,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "row": {
           "description": "One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed.",
@@ -8042,7 +8704,8 @@ export const vocabulary = {
             "body"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "columnHeader": {
           "description": "A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it.",
@@ -8072,7 +8735,8 @@ export const vocabulary = {
             "row"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "cell": {
           "description": "One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.",
@@ -8089,7 +8753,8 @@ export const vocabulary = {
             "row"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "selectAll": {
           "description": "A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.",
@@ -8127,7 +8792,8 @@ export const vocabulary = {
             "columnHeader"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "selectRow": {
           "description": "A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.",
@@ -8159,7 +8825,8 @@ export const vocabulary = {
             "cell"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -8239,7 +8906,42 @@ export const vocabulary = {
           },
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "area-press",
+                "track-press",
+                "drag",
+                "keyboard",
+                "input-change",
+                "input-blur",
+                "input-commit",
+                "swatch-press",
+                "eye-dropper",
+                "format-change",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onValueCommitted": {
+              "reasons": [
+                "commit",
+                "keyboard",
+                "input-blur",
+                "input-commit",
+                "swatch-press",
+                "eye-dropper"
+              ],
+              "cancelable": false
+            },
+            "onFormatChange": {
+              "reasons": [
+                "format-change"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "area": {
           "description": "The two-dimensional field a pointer presses and drags on: saturation across, the way the text runs, and brightness up. A design paints it from its hue: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--hue-color))` (`to left` for the second where the text runs right to left). It writes `touch-action: none` inline, so a finger drags the thumb, not the page.",
@@ -8308,7 +9010,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "areaThumb": {
           "description": "What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both. Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: \"edge\"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`.",
@@ -8379,7 +9082,8 @@ export const vocabulary = {
             "area"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "channelSlider": {
           "description": "What a pointer presses and drags on to move the hue or the alpha. It holds the track and the thumb. It takes `channel` and `orientation`. It writes `touch-action: none` inline, so a finger drags the thumb, not the page.",
@@ -8462,7 +9166,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "channelSliderTrack": {
           "description": "The channel's whole range: what a design paints the hues or the alpha on. Both run from the inline start (the bottom of a vertical track): the hue from 0 to 360, `linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)`, and the alpha from none to whole, `linear-gradient(to right, transparent, var(--color))` over a checkerboard of the design's own (`to left` where the text runs right to left, `to top` on a vertical track).",
@@ -8548,7 +9253,8 @@ export const vocabulary = {
             "channelSlider"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "channelSliderThumb": {
           "description": "What is dragged, and what the keyboard moves: a slider to assistive technology, its range 0 to 360 for the hue and 0 to 100 for the alpha. Its place on the track is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` at its share of the range and `top: 50%` (on a vertical track, `bottom` and `left: 50%`), and a `translate` that centres it there (with `thumbAlignment: \"edge\"`, one that keeps it inside the track). The element it is in (the track, or the slider) needs `position: relative`.",
@@ -8634,7 +9340,8 @@ export const vocabulary = {
             "channelSlider"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "channelInput": {
           "description": "A text input for one channel (`hex`, `red`, `green`, `blue`, `hue`, `saturation`, `lightness`, `alpha`). What is typed is taken when it is a colour or a number in range, and put back when focus leaves while it is not.",
@@ -8715,7 +9422,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "swatch": {
           "description": "Shows the current colour.",
@@ -8784,7 +9492,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "swatchTrigger": {
           "description": "A preset colour, given as `value`: pressed, the colour is this one.",
@@ -8858,7 +9567,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "eyeDropperTrigger": {
           "description": "Picks a colour from the screen with the browser's eye dropper. Hidden where the browser has none, and on a server.",
@@ -8925,7 +9635,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "valueText": {
           "description": "The colour, written in its format.",
@@ -9001,7 +9712,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "formatTrigger": {
           "description": "Goes to the next format: hex, then rgb, then hsl.",
@@ -9077,7 +9789,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -9090,7 +9803,27 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "close-press",
+                "finish",
+                "escape-key",
+                "outside-press"
+              ],
+              "cancelable": true
+            },
+            "onStepChange": {
+              "reasons": [
+                "next-press",
+                "previous-press",
+                "next-key",
+                "previous-key"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -9101,7 +9834,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "spotlight": {
           "description": "A layer over the page with a hole over the step's target, which the design draws from its variables (a clip path, or a box with a large shadow). A press on it is a press outside the tour. While the target can be used (`interactive`), presses go through it.",
@@ -9152,7 +9886,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the popup against the step's target, or in the middle of the viewport for a step with none. It carries the geometry.",
@@ -9216,7 +9951,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The step itself: a dialog that stays in the page from the first step to the last, and moves.",
@@ -9283,7 +10019,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "arrow": {
           "description": "An element that points at the target, placed along the popup's edge.",
@@ -9341,7 +10078,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "title": {
           "description": "The heading that names the step.",
@@ -9352,7 +10090,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "description": {
           "description": "The text that describes the step.",
@@ -9363,7 +10102,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "previous": {
           "description": "A button that goes back a step. On the first step it does nothing.",
@@ -9380,7 +10120,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "next": {
           "description": "A button that goes on a step. On the last step it finishes the tour.",
@@ -9397,7 +10138,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "close": {
           "description": "A button that ends the tour.",
@@ -9408,7 +10150,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -9421,7 +10164,45 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "day-press",
+                "day-deselect",
+                "step",
+                "typed",
+                "cleared",
+                "clear",
+                "clear-press",
+                "preset-press",
+                "reset"
+              ],
+              "cancelable": true
+            },
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "trigger-hover",
+                "close-press",
+                "day-press",
+                "escape-key",
+                "outside-press",
+                "sibling-open"
+              ],
+              "cancelable": true
+            },
+            "onMonthChange": {
+              "reasons": [
+                "next",
+                "previous",
+                "keyboard",
+                "day-press",
+                "go-to"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "field": {
           "description": "The field a day is typed in: with `mode: \"range\"`, one for the first day (`range=\"start\"`) and one for the last (`range=\"end\"`).",
@@ -9448,7 +10229,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "segments": {
           "description": "The date's segments, in the locale's order: each is given to draw. It draws no element.",
@@ -9459,7 +10241,8 @@ export const vocabulary = {
             "field"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "segment": {
           "description": "One piece of the date: a part that is typed, or what stands between two.",
@@ -9497,7 +10280,8 @@ export const vocabulary = {
             "segments"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "input": {
           "description": "The hidden input it is submitted by.",
@@ -9508,7 +10292,8 @@ export const vocabulary = {
             "field"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "trigger": {
           "description": "The button that opens the popover, and what it is placed against.",
@@ -9530,7 +10315,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -9541,7 +10327,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the popup against the trigger. It carries the geometry.",
@@ -9602,7 +10389,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The popover itself.",
@@ -9675,7 +10463,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "calendar": {
           "description": "The calendar.",
@@ -9697,7 +10486,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "months": {
           "description": "The months shown, with several: each is given to draw its heading and its grid. It draws no element, and is left out for one month.",
@@ -9708,7 +10498,8 @@ export const vocabulary = {
             "calendar"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "heading": {
           "description": "Names the month shown. Read out when it changes.",
@@ -9719,7 +10510,8 @@ export const vocabulary = {
             "months"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "previous": {
           "description": "Shows the month before.",
@@ -9736,7 +10528,8 @@ export const vocabulary = {
             "calendar"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "next": {
           "description": "Shows the month after.",
@@ -9753,7 +10546,8 @@ export const vocabulary = {
             "calendar"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "grid": {
           "description": "The table of a month's days: a grid the arrows move in, from one month shown into the next.",
@@ -9764,7 +10558,8 @@ export const vocabulary = {
             "months"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "weekdays": {
           "description": "The days of the week: each is given to draw its head cell. It draws no element.",
@@ -9775,7 +10570,8 @@ export const vocabulary = {
             "grid"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "headCell": {
           "description": "A column's heading: a day of the week.",
@@ -9786,7 +10582,8 @@ export const vocabulary = {
             "weekdays"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "weeks": {
           "description": "The weeks of the month shown: each is given to draw its row of days. It draws no element.",
@@ -9797,7 +10594,8 @@ export const vocabulary = {
             "grid"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "cell": {
           "description": "A day's cell.",
@@ -9844,7 +10642,8 @@ export const vocabulary = {
             "weeks"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "day": {
           "description": "The button for a day.",
@@ -9891,7 +10690,8 @@ export const vocabulary = {
             "cell"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "clear": {
           "description": "Empties the value, and gives focus to the field. Disabled while there is none, and while the picker is disabled or read only.",
@@ -9908,7 +10708,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "preset": {
           "description": "Makes the value the day, or the range, it is given. Pressed while the value is that.",
@@ -9930,7 +10731,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -9954,7 +10756,27 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "day-press",
+                "day-deselect",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onMonthChange": {
+              "reasons": [
+                "next",
+                "previous",
+                "keyboard",
+                "day-press",
+                "go-to"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "months": {
           "description": "The months shown, with several: each is given to draw its heading and its grid. It draws no element, and is left out for one month.",
@@ -9965,7 +10787,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "heading": {
           "description": "Names the month shown. Read out when it changes.",
@@ -9976,7 +10799,8 @@ export const vocabulary = {
             "months"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "previous": {
           "description": "Shows the month before.",
@@ -9993,7 +10817,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "next": {
           "description": "Shows the month after.",
@@ -10010,7 +10835,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "grid": {
           "description": "The table of a month's days: a grid the arrows move in, from one month shown into the next.",
@@ -10021,7 +10847,8 @@ export const vocabulary = {
             "months"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "weekdays": {
           "description": "The days of the week: each is given to draw its head cell. It draws no element.",
@@ -10032,7 +10859,8 @@ export const vocabulary = {
             "grid"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "headCell": {
           "description": "A column's heading: a day of the week.",
@@ -10043,7 +10871,8 @@ export const vocabulary = {
             "weekdays"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "weeks": {
           "description": "The weeks of the month shown: each is given to draw its row of days. It draws no element.",
@@ -10054,7 +10883,8 @@ export const vocabulary = {
             "grid"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "cell": {
           "description": "A day's cell.",
@@ -10101,7 +10931,8 @@ export const vocabulary = {
             "weeks"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "day": {
           "description": "The button for a day.",
@@ -10148,7 +10979,8 @@ export const vocabulary = {
             "cell"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "input": {
           "description": "The hidden input it is submitted by, when it has a name: one more is drawn after it for each other day.",
@@ -10159,7 +10991,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -10172,7 +11005,25 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "close-press",
+                "escape-key",
+                "outside-press",
+                "swipe"
+              ],
+              "cancelable": true
+            },
+            "onSnapPointChange": {
+              "reasons": [
+                "swipe"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The button that opens the dialog.",
@@ -10194,7 +11045,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -10205,7 +11057,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "backdrop": {
           "description": "The layer over the page behind the dialog.",
@@ -10263,7 +11116,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The drawer. A design moves it by what it says of the drag, and gives it `touch-action: none` where a finger drags it.",
@@ -10360,7 +11214,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "title": {
           "description": "The heading that names the dialog.",
@@ -10371,7 +11226,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "description": {
           "description": "The text that describes the dialog.",
@@ -10382,7 +11238,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "close": {
           "description": "A button that closes the dialog.",
@@ -10399,7 +11256,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -10428,7 +11286,59 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onAtBottomChange": {
+              "reasons": [
+                "initial",
+                "content-change",
+                "scroll",
+                "button-press",
+                "imperative-action",
+                "scroll-to-bottom",
+                "scroll-to-top",
+                "scroll-to-item"
+              ],
+              "cancelable": false
+            },
+            "onAtTopChange": {
+              "reasons": [
+                "initial",
+                "content-change",
+                "scroll",
+                "button-press",
+                "imperative-action",
+                "scroll-to-bottom",
+                "scroll-to-top",
+                "scroll-to-item"
+              ],
+              "cancelable": false
+            },
+            "onCurrentItemChange": {
+              "reasons": [
+                "content-change",
+                "scroll",
+                "button-press",
+                "imperative-action",
+                "scroll-to-bottom",
+                "scroll-to-top",
+                "scroll-to-item"
+              ],
+              "cancelable": false
+            },
+            "onItemsInViewChange": {
+              "reasons": [
+                "content-change",
+                "scroll",
+                "button-press",
+                "imperative-action",
+                "scroll-to-bottom",
+                "scroll-to-top",
+                "scroll-to-item"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "viewport": {
           "description": "What scrolls: a log, reached by the keyboard.",
@@ -10455,7 +11365,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "content": {
           "description": "The messages: what grows as one is written.",
@@ -10466,7 +11377,8 @@ export const vocabulary = {
             "viewport"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn.",
@@ -10488,7 +11400,8 @@ export const vocabulary = {
             "content"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "button": {
           "description": "Goes to the newest message, or to the first with `direction` `top`. Inert while that end is in view.",
@@ -10523,7 +11436,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -10542,7 +11456,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "frame": {
           "description": "The drawing: an `<svg>` a module to the unit.",
@@ -10553,7 +11468,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "pattern": {
           "description": "The dark modules: one `<path>`, filled by the design.",
@@ -10564,7 +11480,8 @@ export const vocabulary = {
             "frame"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -10577,7 +11494,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -10604,7 +11522,35 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onIndexChange": {
+              "reasons": [
+                "next",
+                "previous",
+                "indicator",
+                "keyboard",
+                "drag",
+                "scroll",
+                "autoplay",
+                "imperative-action"
+              ],
+              "cancelable": true
+            },
+            "onPlayingChange": {
+              "reasons": [
+                "next",
+                "previous",
+                "indicator",
+                "keyboard",
+                "drag",
+                "scroll",
+                "end",
+                "imperative-action"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "viewport": {
           "description": "What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`. It is a tab stop (`tabindex=\"0\"`), so the keyboard reaches it: the arrows, Home and End go a slide (the carousel takes them, with `preventDefault`), and Page Up, Page Down and Space scroll it as the browser does. Previous, Next and each indicator name it with `aria-controls`. Give it a `:focus-visible` style: the library draws none.",
@@ -10629,7 +11575,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.",
@@ -10654,7 +11601,8 @@ export const vocabulary = {
             "viewport"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "previous": {
           "description": "Goes back a slide.",
@@ -10671,7 +11619,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "next": {
           "description": "Goes on a slide.",
@@ -10688,7 +11637,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "indicator": {
           "description": "A button for one slide.",
@@ -10705,7 +11655,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -10726,7 +11677,8 @@ export const vocabulary = {
           },
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "list": {
           "description": "The toasts its viewport draws: every one while it is the toaster's only viewport; else those placed in it, and in the one that takes the rest, those no viewport claims. Each is given to draw its root. It draws no element.",
@@ -10737,7 +11689,8 @@ export const vocabulary = {
             "viewport"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "root": {
           "description": "One toast.",
@@ -10795,7 +11748,20 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {
+            "onClose": {
+              "reasons": [
+                "close-press",
+                "swipe",
+                "escape-key",
+                "timeout",
+                "action-press",
+                "dismiss"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "content": {
           "description": "What holds a toast's contents, when the design sizes the toast itself.",
@@ -10817,7 +11783,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "title": {
           "description": "What the toast is called: the title it was added with, when nothing else is written in it.",
@@ -10834,7 +11801,8 @@ export const vocabulary = {
             "content"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "description": {
           "description": "What the toast says: the description it was added with, when nothing else is written in it.",
@@ -10851,7 +11819,8 @@ export const vocabulary = {
             "content"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "close": {
           "description": "Closes the toast.",
@@ -10868,7 +11837,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "action": {
           "description": "A button of the toast's own: the action it was added with, when nothing else is written in it. Pressing it closes the toast too, unless the action refuses.",
@@ -10885,7 +11855,15 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onAction": {
+              "reasons": [
+                "action-press"
+              ],
+              "cancelable": true
+            }
+          }
         }
       }
     },
@@ -10898,7 +11876,20 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "trigger-hover",
+                "close-press",
+                "escape-key",
+                "outside-press",
+                "sibling-open"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The button that opens the popover, and what it is placed against.",
@@ -10920,7 +11911,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -10931,7 +11923,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "backdrop": {
           "description": "A layer over the page behind the popover.",
@@ -10972,7 +11965,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the popup against the trigger. It carries the geometry.",
@@ -11033,7 +12027,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The popover itself.",
@@ -11106,7 +12101,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "title": {
           "description": "The heading that names the popover.",
@@ -11117,7 +12113,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "description": {
           "description": "The text that describes the popover.",
@@ -11128,7 +12125,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "close": {
           "description": "A button that closes the popover.",
@@ -11139,7 +12137,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "arrow": {
           "description": "An element that points at the trigger, placed along the popup's edge.",
@@ -11192,7 +12191,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -11229,7 +12229,8 @@ export const vocabulary = {
           },
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "track": {
           "description": "The whole range.",
@@ -11262,7 +12263,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "indicator": {
           "description": "The filled part: its width is the value's share of the range.",
@@ -11295,7 +12297,8 @@ export const vocabulary = {
             "track"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "value": {
           "description": "The value, written.",
@@ -11328,7 +12331,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "label": {
           "description": "The bar's name.",
@@ -11361,7 +12365,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -11425,7 +12430,16 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "item": {
           "description": "One choice. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.",
@@ -11501,7 +12515,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "indicator": {
           "description": "The mark. In the page while its item is the chosen one.",
@@ -11591,7 +12606,216 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
+        }
+      }
+    },
+    "segmentedControl": {
+      "parts": {
+        "root": {
+          "description": "The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`.",
+          "states": {
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when it can be read but not changed.",
+              "selector": "[data-readonly]"
+            },
+            "required": {
+              "attribute": "data-required",
+              "description": "Present when the form needs it.",
+              "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether its items are in a row or a column.",
+              "values": {
+                "horizontal": "[data-orientation=\"horizontal\"]",
+                "vertical": "[data-orientation=\"vertical\"]"
+              }
+            },
+            "activationDirection": {
+              "attribute": "data-activation-direction",
+              "description": "Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.",
+              "values": {
+                "left": "[data-activation-direction=\"left\"]",
+                "right": "[data-activation-direction=\"right\"]",
+                "up": "[data-activation-direction=\"up\"]",
+                "down": "[data-activation-direction=\"down\"]",
+                "none": "[data-activation-direction=\"none\"]"
+              }
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "indicator": {
+          "description": "The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.",
+          "states": {
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether its items are in a row or a column.",
+              "values": {
+                "horizontal": "[data-orientation=\"horizontal\"]",
+                "vertical": "[data-orientation=\"vertical\"]"
+              }
+            },
+            "activationDirection": {
+              "attribute": "data-activation-direction",
+              "description": "Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.",
+              "values": {
+                "left": "[data-activation-direction=\"left\"]",
+                "right": "[data-activation-direction=\"right\"]",
+                "up": "[data-activation-direction=\"up\"]",
+                "down": "[data-activation-direction=\"down\"]",
+                "none": "[data-activation-direction=\"none\"]"
+              }
+            }
+          },
+          "exclusive": [],
+          "variables": {
+            "--checked-item-left": "The chosen item's distance from the root's left edge.",
+            "--checked-item-right": "The chosen item's distance from the root's right edge.",
+            "--checked-item-top": "The chosen item's distance from the root's top edge.",
+            "--checked-item-bottom": "The chosen item's distance from the root's bottom edge.",
+            "--checked-item-width": "The chosen item's width.",
+            "--checked-item-height": "The chosen item's height."
+          },
+          "inside": [
+            "root"
+          ],
+          "optional": true,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "item": {
+          "description": "One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.",
+          "states": {
+            "checked": {
+              "attribute": "data-checked",
+              "description": "Present when it is checked.",
+              "selector": "[data-checked]"
+            },
+            "unchecked": {
+              "attribute": "data-unchecked",
+              "description": "Present when it is not checked.",
+              "selector": "[data-unchecked]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when it can be read but not changed.",
+              "selector": "[data-readonly]"
+            },
+            "required": {
+              "attribute": "data-required",
+              "description": "Present when the form needs it.",
+              "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether its items are in a row or a column.",
+              "values": {
+                "horizontal": "[data-orientation=\"horizontal\"]",
+                "vertical": "[data-orientation=\"vertical\"]"
+              }
+            }
+          },
+          "exclusive": [
+            [
+              "checked",
+              "unchecked"
+            ],
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -11618,7 +12842,27 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onSizesChange": {
+              "reasons": [
+                "drag",
+                "keyboard",
+                "group-resize",
+                "imperative-action"
+              ],
+              "cancelable": true
+            },
+            "onLayoutChange": {
+              "reasons": [
+                "drag",
+                "keyboard",
+                "group-resize",
+                "imperative-action"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "panel": {
           "description": "One panel. It carries its share of the group, written as its `flex` with `min-width: 0` and `min-height: 0`, so what it holds cannot keep it past its share (a length not yet measured against the group, as a server draws it, is written as `flex: 0 0 <length>`). Its `overflow` is the design's, and so is how its content is laid out: the panel is a flex item of the group and draws no box of its own around what it holds, so a child that should fill it takes `flex: 1` (or the panel is given `display: grid`), and one that scrolls takes `overflow: auto`.",
@@ -11645,7 +12889,18 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {
+            "onResize": {
+              "reasons": [
+                "drag",
+                "keyboard",
+                "group-resize",
+                "imperative-action"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "handle": {
           "description": "The bar between two panels: dragged, or moved with the arrows, Home and End; Enter folds the collapsible panel beside it, or opens it again. A design gives it its thickness and `flex-shrink: 0`, so the panels do not squeeze it.",
@@ -11675,7 +12930,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -11732,7 +12988,8 @@ export const vocabulary = {
           },
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "viewport": {
           "description": "The element that scrolls.",
@@ -11784,7 +13041,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "content": {
           "description": "A box around what is scrolled, as wide as what it holds. Not needed to measure: the viewport's children are watched as they are. For content whose own box does not grow with what is in it (a block holding a wider table, or bare text).",
@@ -11831,7 +13089,8 @@ export const vocabulary = {
             "viewport"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "scrollbar": {
           "description": "A scrollbar's track, placed along its edge of the area. In the page while there is something to scroll its way.",
@@ -11895,7 +13154,8 @@ export const vocabulary = {
             "viewport"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "thumb": {
           "description": "The part of a scrollbar that shows where the view is, and can be dragged. As long as its scrollbar's variable says.",
@@ -11920,7 +13180,8 @@ export const vocabulary = {
             "scrollbar"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "corner": {
           "description": "The square where the two scrollbars meet, placed there.",
@@ -11931,7 +13192,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -11944,7 +13206,37 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "item-press",
+                "typeahead",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onValuesChange": {
+              "reasons": [
+                "item-press",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onOpenChange": {
+              "reasons": [
+                "trigger-press",
+                "item-press",
+                "focus-out",
+                "escape-key",
+                "outside-press",
+                "window-resize",
+                "ancestor-scroll",
+                "swipe"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The button that shows the value and opens the list.",
@@ -12034,7 +13326,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "value": {
           "description": "The chosen value's label, or the placeholder. With several values, their labels with commas between.",
@@ -12051,7 +13344,8 @@ export const vocabulary = {
             "trigger"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -12062,7 +13356,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "backdrop": {
           "description": "The layer over the page behind the list: a press on it closes the list.",
@@ -12125,7 +13420,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the list against the trigger. It carries the geometry. As a sheet it is not placed, and carries none.",
@@ -12203,7 +13499,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "scrollUpArrow": {
           "description": "In the page while there is more of the list above: it scrolls the list while the pointer moves over it.",
@@ -12256,7 +13553,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "group": {
           "description": "Items that belong together, named by their label.",
@@ -12267,7 +13565,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "groupLabel": {
           "description": "The name of a group. Outside a group it is plain text, and names nothing.",
@@ -12278,7 +13577,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "separator": {
           "description": "A line between groups.",
@@ -12289,7 +13589,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "list": {
           "description": "The items' own box inside the popup, when the popup holds more than its items: the listbox, and what scrolls.",
@@ -12300,7 +13601,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "scrollDownArrow": {
           "description": "In the page while there is more of the list below: it scrolls the list while the pointer moves over it.",
@@ -12353,7 +13655,8 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The list of items. As a sheet, a design moves it by what it says of the drag, and gives it `touch-action: none` where a finger drags it.",
@@ -12439,7 +13742,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "item": {
           "description": "One choice in the list.",
@@ -12466,7 +13770,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "itemText": {
           "description": "The item's name: what the trigger shows once it is chosen.",
@@ -12477,7 +13782,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "itemIndicator": {
           "description": "A mark an item shows while it is chosen: in the page then, and through its exit.",
@@ -12504,7 +13810,8 @@ export const vocabulary = {
             "item"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -12526,7 +13833,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -12598,7 +13906,25 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "track-press",
+                "drag",
+                "keyboard",
+                "input",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onValueCommitted": {
+              "reasons": [
+                "commit"
+              ],
+              "cancelable": false
+            }
+          }
         },
         "value": {
           "description": "The value, written.",
@@ -12668,7 +13994,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "control": {
           "description": "What a pointer presses and drags on. It holds the track and the thumbs.",
@@ -12738,7 +14065,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "track": {
           "description": "The whole range.",
@@ -12808,7 +14136,8 @@ export const vocabulary = {
             "control"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "indicator": {
           "description": "The filled part: up to the thumb, or from the first thumb to the last. Its place and length are written on it inline, and a design does not set these: `position: relative`, `inset-inline-start` and `width`, with `height: inherit` (on a vertical slider, `position: absolute`, `bottom` and `height`, with `width: inherit`).",
@@ -12881,7 +14210,8 @@ export const vocabulary = {
             "track"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "thumb": {
           "description": "What is dragged, and what the keyboard moves: a slider to assistive technology. Its place on the track is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` at its value's place and `top: 50%` (on a vertical slider, `bottom` and `left: 50%`), and a `translate` that centres it there (with `thumbAlignment: \"edge\"`, one that keeps it inside). The track needs `position: relative`. It holds a hidden input, which a form reads. A thumb that is given no `index` is the value at its place among the slider's thumbs, in the order they are written.",
@@ -12958,7 +14288,140 @@ export const vocabulary = {
             "track"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
+        }
+      }
+    },
+    "sortableList": {
+      "parts": {
+        "root": {
+          "description": "Holds the list: its order is the caller's, told through `onMove`. It draws no element.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "list": {
+          "description": "What holds the items: a list. Nothing in it is moved while an item is dragged; the items say where to draw themselves.",
+          "states": {
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether the items lie one under the other or side by side.",
+              "values": {
+                "vertical": "[data-orientation=\"vertical\"]",
+                "horizontal": "[data-orientation=\"horizontal\"]"
+              }
+            },
+            "dragging": {
+              "attribute": "data-dragging",
+              "description": "Present while one of its items is picked up.",
+              "selector": "[data-dragging]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            }
+          },
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "item": {
+          "description": "An item. Without `handle` on the root it is what is dragged: a stop for Tab, picked up by Space or Enter, moved by the arrows, dropped by Space or Enter and put back by Escape.",
+          "states": {
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether the items lie one under the other or side by side.",
+              "values": {
+                "vertical": "[data-orientation=\"vertical\"]",
+                "horizontal": "[data-orientation=\"horizontal\"]"
+              }
+            },
+            "dragging": {
+              "attribute": "data-dragging",
+              "description": "Present while it is picked up, by a pointer or a key, and until the page holds the order it was dropped in.",
+              "selector": "[data-dragging]"
+            },
+            "dropTarget": {
+              "attribute": "data-drop-target",
+              "description": "Present on the item whose place the dragged one would take if let go now.",
+              "selector": "[data-drop-target]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it cannot be picked up: it, or the list, is disabled.",
+              "selector": "[data-disabled]"
+            }
+          },
+          "exclusive": [
+            [
+              "dragging",
+              "dropTarget"
+            ]
+          ],
+          "variables": {
+            "--sortable-list-item-offset-x": "How far across to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.",
+            "--sortable-list-item-offset-y": "How far down to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`."
+          },
+          "inside": [
+            "list"
+          ],
+          "optional": false,
+          "repeated": true,
+          "callbacks": {}
+        },
+        "handle": {
+          "description": "The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place.",
+          "states": {
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether the items lie one under the other or side by side.",
+              "values": {
+                "vertical": "[data-orientation=\"vertical\"]",
+                "horizontal": "[data-orientation=\"horizontal\"]"
+              }
+            },
+            "dragging": {
+              "attribute": "data-dragging",
+              "description": "Present while its item is picked up.",
+              "selector": "[data-dragging]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when its item cannot be picked up.",
+              "selector": "[data-disabled]"
+            }
+          },
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "item"
+          ],
+          "optional": true,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "status": {
+          "description": "The live region each step is said in, politely: picked up, moved to a place, dropped, put back. Its text is the core's (`message` on the root words it); the design hides it from sight and leaves it in the page.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -13036,7 +14499,16 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onCheckedChange": {
+              "reasons": [
+                "press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "thumb": {
           "description": "The knob that moves along the track.",
@@ -13112,7 +14584,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
     },
@@ -13145,7 +14618,17 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "press",
+                "focus",
+                "initial"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "list": {
           "description": "The row of tabs. The arrows move between them.",
@@ -13176,7 +14659,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "tab": {
           "description": "A button that shows its panel.",
@@ -13217,7 +14701,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "indicator": {
           "description": "A mark for the active tab: it carries that tab's position and size.",
@@ -13255,7 +14740,8 @@ export const vocabulary = {
             "list"
           ],
           "optional": true,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "panel": {
           "description": "A tab's content. In the page while its tab is active, and through its exit.",
@@ -13311,7 +14797,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -13335,7 +14822,15 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onPressedChange": {
+              "reasons": [
+                "press"
+              ],
+              "cancelable": true
+            }
+          }
         }
       }
     },
@@ -13367,7 +14862,15 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "press"
+              ],
+              "cancelable": true
+            }
+          }
         }
       }
     },
@@ -13394,7 +14897,8 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "button": {
           "description": "A button of the toolbar.",
@@ -13424,7 +14928,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "link": {
           "description": "A link of the toolbar. A link cannot be disabled the element's way: while the toolbar or its group is disabled, it says `aria-disabled`, a press on it does nothing, and the arrows still reach it.",
@@ -13454,7 +14959,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "input": {
           "description": "A text input of the toolbar. The arrows are its own until the caret is at an end.",
@@ -13484,7 +14990,8 @@ export const vocabulary = {
             "group"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "group": {
           "description": "Items that belong together. Disabled, it disables every control inside it, as the toolbar's `disabled` does.",
@@ -13509,7 +15016,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": true,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         },
         "separator": {
           "description": "A line between items, across the toolbar.",
@@ -13529,7 +15037,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": true
+          "repeated": true,
+          "callbacks": {}
         }
       }
     },
@@ -13542,7 +15051,19 @@ export const vocabulary = {
           "variables": {},
           "inside": [],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "trigger-hover",
+                "trigger-focus",
+                "trigger-press",
+                "sibling-open",
+                "escape-key"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "trigger": {
           "description": "The element the tooltip describes.",
@@ -13564,7 +15085,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "portal": {
           "description": "Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element.",
@@ -13575,7 +15097,8 @@ export const vocabulary = {
             "root"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "positioner": {
           "description": "Places the popup against the trigger. It carries the geometry.",
@@ -13636,7 +15159,8 @@ export const vocabulary = {
             "portal"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "popup": {
           "description": "The tooltip itself.",
@@ -13707,7 +15231,8 @@ export const vocabulary = {
             "positioner"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         },
         "arrow": {
           "description": "An element that points at the trigger, placed along the popup's edge.",
@@ -13769,9 +15294,364 @@ export const vocabulary = {
             "popup"
           ],
           "optional": false,
-          "repeated": false
+          "repeated": false,
+          "callbacks": {}
         }
       }
+    }
+  },
+  "reasons": {
+    "trigger-press": {
+      "description": "Its trigger was pressed: a click, a tap, Enter or Space, an arrow key that opens a menu, a secondary or long press that opens a context menu; or a step's trigger, a pointer pressing a hover card's or a tooltip's trigger.",
+      "dismissal": false
+    },
+    "trigger-hover": {
+      "description": "The pointer rested on a trigger, or left it and what it opened.",
+      "dismissal": false
+    },
+    "trigger-focus": {
+      "description": "Keyboard focus reached a trigger that opens on focus, or left it.",
+      "dismissal": false
+    },
+    "close-press": {
+      "description": "A Close part was pressed.",
+      "dismissal": false
+    },
+    "outside-press": {
+      "description": "A press outside it.",
+      "dismissal": true
+    },
+    "escape-key": {
+      "description": "Escape: a popup closes, an edit is given up.",
+      "dismissal": true
+    },
+    "focus-out": {
+      "description": "Focus left it (Tab out of a menu, a list or a navigation menu), or the highlight left a submenu's trigger.",
+      "dismissal": true
+    },
+    "sibling-open": {
+      "description": "Another popup took its place: the pointer reached another tooltip's trigger, or another menu of the bar opened.",
+      "dismissal": false
+    },
+    "swipe": {
+      "description": "A finger, a pen or a mouse dragged it away (a drawer, a toast, a list shown as a sheet), or to another of a drawer's snap points.",
+      "dismissal": true
+    },
+    "window-resize": {
+      "description": "The window changed size while a select's list lay over its trigger.",
+      "dismissal": false
+    },
+    "ancestor-scroll": {
+      "description": "A box around a select's trigger scrolled while its list lay over it.",
+      "dismissal": false
+    },
+    "link-press": {
+      "description": "A link in a navigation menu was pressed.",
+      "dismissal": false
+    },
+    "finish": {
+      "description": "The last step's Next was pressed.",
+      "dismissal": false
+    },
+    "press": {
+      "description": "A control of one element was pressed: a checkbox, a switch, a radio, a toggle, a tab.",
+      "dismissal": false
+    },
+    "item-press": {
+      "description": "An item was chosen: a menu's, a list's, a command's, a tree's, a page of a pagination.",
+      "dismissal": false
+    },
+    "item-hover": {
+      "description": "The pointer moved onto an item, which took the highlight.",
+      "dismissal": false
+    },
+    "list-navigation": {
+      "description": "Arrow keys moved through a list or across menus, or opened a list or a submenu from its trigger.",
+      "dismissal": false
+    },
+    "typeahead": {
+      "description": "Letters typed on a closed select chose the item they begin.",
+      "dismissal": false
+    },
+    "indicator-press": {
+      "description": "A tree item's indicator was pressed.",
+      "dismissal": false
+    },
+    "indicator": {
+      "description": "A carousel's indicator was pressed.",
+      "dismissal": false
+    },
+    "focus": {
+      "description": "Focus reached it: a tab that is chosen as focus reaches it, an editable's preview that starts the edit.",
+      "dismissal": false
+    },
+    "initial": {
+      "description": "Nothing was chosen, so the first enabled tab was; or a conversation was first measured.",
+      "dismissal": false
+    },
+    "none": {
+      "description": "The list moved its highlight by itself: it opened, it was filtered, or the item left the page.",
+      "dismissal": false
+    },
+    "imperative-action": {
+      "description": "An action given through `actionsRef`, or a controller's own method.",
+      "dismissal": false
+    },
+    "form-reset": {
+      "description": "The form it is in was reset.",
+      "dismissal": false
+    },
+    "reset": {
+      "description": "The form a date field is in was reset.",
+      "dismissal": false
+    },
+    "form-submit": {
+      "description": "The form it is in was submitted: a password shown is hidden again.",
+      "dismissal": false
+    },
+    "submit": {
+      "description": "The form was submitted.",
+      "dismissal": false
+    },
+    "input-change": {
+      "description": "Something was typed, pasted or deleted in its input.",
+      "dismissal": false
+    },
+    "input-clear": {
+      "description": "Its input was emptied.",
+      "dismissal": false
+    },
+    "input-blur": {
+      "description": "Focus left its input, which keeps what was typed.",
+      "dismissal": false
+    },
+    "input-submit": {
+      "description": "Enter in an autocomplete with no suggestion taken: the text is kept as typed.",
+      "dismissal": false
+    },
+    "input-commit": {
+      "description": "Enter in a colour picker's input.",
+      "dismissal": false
+    },
+    "input-reset": {
+      "description": "Its input was written again with what is chosen.",
+      "dismissal": false
+    },
+    "input-focus": {
+      "description": "Its input took focus, and the first item the highlight.",
+      "dismissal": false
+    },
+    "input": {
+      "description": "A slider thumb's own input was given a value (assistive technology, an agent).",
+      "dismissal": false
+    },
+    "clear-press": {
+      "description": "A Clear part was pressed.",
+      "dismissal": false
+    },
+    "chip-remove-press": {
+      "description": "A chip's remove button, or Backspace or Delete on a chip or in an empty input.",
+      "dismissal": false
+    },
+    "item-remove-press": {
+      "description": "An item's remove button was pressed: a tag's, a file's.",
+      "dismissal": false
+    },
+    "item-remove-key": {
+      "description": "Backspace or Delete took a tag away.",
+      "dismissal": false
+    },
+    "enter-key": {
+      "description": "Enter: an edit is kept, a tag is added.",
+      "dismissal": false
+    },
+    "blur": {
+      "description": "Focus left an edit: an editable's input, a tag being edited, a tags input that adds on blur.",
+      "dismissal": false
+    },
+    "delimiter": {
+      "description": "A delimiter was typed in a tags input.",
+      "dismissal": false
+    },
+    "paste": {
+      "description": "Text or files were pasted.",
+      "dismissal": false
+    },
+    "drop": {
+      "description": "Files were dropped.",
+      "dismissal": false
+    },
+    "pick": {
+      "description": "Files were chosen in the browser's picker.",
+      "dismissal": false
+    },
+    "toggle-press": {
+      "description": "A password input's toggle was pressed.",
+      "dismissal": false
+    },
+    "preview-press": {
+      "description": "An editable's preview was pressed.",
+      "dismissal": false
+    },
+    "submit-press": {
+      "description": "An editable's Submit was pressed.",
+      "dismissal": false
+    },
+    "cancel-press": {
+      "description": "An editable's Cancel was pressed.",
+      "dismissal": false
+    },
+    "keyboard": {
+      "description": "A key moved it: an arrow, Home, End, Page Up or Page Down.",
+      "dismissal": false
+    },
+    "drag": {
+      "description": "It was dragged: a thumb, a handle, a colour's area, the slides.",
+      "dismissal": false
+    },
+    "track-press": {
+      "description": "A press on a track moved its thumb there.",
+      "dismissal": false
+    },
+    "area-press": {
+      "description": "A press on a colour picker's area moved its thumb there.",
+      "dismissal": false
+    },
+    "swatch-press": {
+      "description": "A colour picker's swatch was pressed.",
+      "dismissal": false
+    },
+    "eye-dropper": {
+      "description": "A colour was picked from the screen.",
+      "dismissal": false
+    },
+    "format-change": {
+      "description": "A colour picker's format button was pressed: the colour is written another way.",
+      "dismissal": false
+    },
+    "commit": {
+      "description": "A drag or a press let go of the value.",
+      "dismissal": false
+    },
+    "increment-press": {
+      "description": "A number field's increment button was pressed, or held.",
+      "dismissal": false
+    },
+    "decrement-press": {
+      "description": "A number field's decrement button was pressed, or held.",
+      "dismissal": false
+    },
+    "wheel": {
+      "description": "The wheel stepped a focused number field.",
+      "dismissal": false
+    },
+    "scrub": {
+      "description": "A drag on a number field's scrub area.",
+      "dismissal": false
+    },
+    "group-resize": {
+      "description": "A resizable group changed size, and panels given lengths kept them.",
+      "dismissal": false
+    },
+    "day-press": {
+      "description": "A day was pressed.",
+      "dismissal": false
+    },
+    "day-deselect": {
+      "description": "The chosen day was pressed again, and is chosen no more.",
+      "dismissal": false
+    },
+    "preset-press": {
+      "description": "A date picker's preset was pressed.",
+      "dismissal": false
+    },
+    "go-to": {
+      "description": "A calendar was asked to show a day's month (`goTo`): a date picker's value, typed.",
+      "dismissal": false
+    },
+    "step": {
+      "description": "An arrow, Home or End stepped a part of a date or time field.",
+      "dismissal": false
+    },
+    "typed": {
+      "description": "Digits or a letter typed into a part of a date or time field.",
+      "dismissal": false
+    },
+    "cleared": {
+      "description": "Backspace or Delete emptied a part of a date or time field.",
+      "dismissal": false
+    },
+    "clear": {
+      "description": "A date or time field's `clear()`.",
+      "dismissal": false
+    },
+    "next": {
+      "description": "A Next button was pressed: a calendar's, a carousel's.",
+      "dismissal": false
+    },
+    "previous": {
+      "description": "A Previous button was pressed: a calendar's, a carousel's.",
+      "dismissal": false
+    },
+    "next-press": {
+      "description": "A Next part was pressed: a pagination's, a steps', a tour's.",
+      "dismissal": false
+    },
+    "previous-press": {
+      "description": "A Previous part was pressed: a pagination's, a steps', a tour's.",
+      "dismissal": false
+    },
+    "next-key": {
+      "description": "The arrow key that goes on, in a tour.",
+      "dismissal": false
+    },
+    "previous-key": {
+      "description": "The arrow key that goes back, in a tour.",
+      "dismissal": false
+    },
+    "autoplay": {
+      "description": "A carousel that plays went on by itself.",
+      "dismissal": false
+    },
+    "end": {
+      "description": "A carousel that plays came to its last slide, and stopped.",
+      "dismissal": false
+    },
+    "scroll": {
+      "description": "The person scrolled it some way of their own: a wheel, a trackpad, a scrollbar, a finger.",
+      "dismissal": false
+    },
+    "content-change": {
+      "description": "What a conversation holds changed, or its view changed size.",
+      "dismissal": false
+    },
+    "button-press": {
+      "description": "A message scroller's button was pressed.",
+      "dismissal": false
+    },
+    "scroll-to-bottom": {
+      "description": "A message scroller's `scrollToBottom()`, given no details.",
+      "dismissal": false
+    },
+    "scroll-to-top": {
+      "description": "A message scroller's `scrollToTop()`, given no details.",
+      "dismissal": false
+    },
+    "scroll-to-item": {
+      "description": "A message scroller's `scrollToItem()`, given no details.",
+      "dismissal": false
+    },
+    "dismiss": {
+      "description": "`toaster.dismiss()`, given no details.",
+      "dismissal": false
+    },
+    "timeout": {
+      "description": "A toast's time ran out.",
+      "dismissal": false
+    },
+    "action-press": {
+      "description": "A toast's action was pressed.",
+      "dismissal": false
     }
   }
 } as const

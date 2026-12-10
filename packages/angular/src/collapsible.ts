@@ -2,6 +2,7 @@ import { Directive, booleanAttribute, inject, input, model, output } from "@angu
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { computed } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { CollapsibleOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createCollapsible } from "@kirana-ui/core/collapsible"
 import type { Collapsible } from "@kirana-ui/core/collapsible"
 
@@ -14,7 +15,10 @@ export class KpCollapsible implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<CollapsibleOpenChangeReason>
+  }>()
 
   controller!: Collapsible
   private readonly generated = inject(KpIds).make()
@@ -23,7 +27,7 @@ export class KpCollapsible implements OnInit {
     open: this.open(),
     defaultOpen: this.defaultOpen(),
     disabled: this.disabled(),
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)

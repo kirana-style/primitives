@@ -13,6 +13,7 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { TourOpenChangeReason, TourStepChangeReason } from "@kirana-ui/core/reasons"
 import { createTour } from "@kirana-ui/core/tour"
 import type { Tour, TourStep } from "@kirana-ui/core/tour"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -63,9 +64,9 @@ export class KpTour<Step extends TourStep = TourStep> implements OnInit {
   })
   readonly kpId = input<string>()
   /** As it is about to open or close; `details.cancel()` keeps it as it was. */
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly openChanged = output<{ open: boolean; details: ChangeDetails<TourOpenChangeReason> }>()
   /** As another step is about to be shown; `details.cancel()` keeps it as it was. */
-  readonly stepChanged = output<{ step: number; details: ChangeDetails }>()
+  readonly stepChanged = output<{ step: number; details: ChangeDetails<TourStepChangeReason> }>()
 
   controller!: Tour<Step>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -82,14 +83,14 @@ export class KpTour<Step extends TourStep = TourStep> implements OnInit {
     closeOnOutsidePress: this.closeOnOutsidePress(),
     interactive: this.interactive(),
     keyboardNavigation: this.keyboardNavigation(),
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<TourOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)
         this.props.sync()
       }
     },
-    onStepChange: (step: number, details: ChangeDetails) => {
+    onStepChange: (step: number, details: ChangeDetails<TourStepChangeReason>) => {
       this.stepChanged.emit({ step, details })
       if (!details.canceled) {
         this.step.set(step)

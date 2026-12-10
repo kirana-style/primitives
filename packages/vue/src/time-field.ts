@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { TimeFieldValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTimeField } from "@kirana-ui/core/time-field"
 import type {
   HourCycle,
@@ -33,7 +34,7 @@ export type RootProps = Omit<TimeFieldProps, "id" | "onValueChange"> & {
 } & PartComponentProps
 
 /** The value is `null` while the time is not whole. */
-export type RootEmits = Changes<"value", string | null>
+export type RootEmits = Changes<"value", string | null, ChangeDetails<TimeFieldValueChangeReason>>
 
 /** `v-model:value`, and `@value-change="(value, details) => …"`. */
 const Root = defineComponent({
@@ -75,7 +76,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onValueChange(value: string | null, details: ChangeDetails) {
+        onValueChange(value: string | null, details: ChangeDetails<TimeFieldValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

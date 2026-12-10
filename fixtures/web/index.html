@@ -1521,7 +1521,7 @@
                       <thead>
                         <tr>
                           <template kui-each="weekdays"
-                            ><th kui-part="head-cell">{short}</th></template
+                            ><th kui-part="head-cell">{twoLetter}</th></template
                           >
                         </tr>
                       </thead>
@@ -3145,6 +3145,205 @@
               </div>
             </div>
           </kui-tour>
+        </section>
+        <section data-fixture="segmented">
+          <form class="editing" data-testid="sg1-form">
+            <div class="item">
+              <kui-segmented-control kui-id="sg1" name="view" default-value="list">
+                <div kui-part="root" aria-label="View" class="segmented" data-testid="sg1">
+                  <span kui-part="indicator" class="segment-mark" data-testid="sg1-mark"></span>
+                  <span kui-part="item" kui-value="list" class="segment" data-testid="sg1-list"
+                    >List</span
+                  >
+                  <span kui-part="item" kui-value="grid" class="segment" data-testid="sg1-grid"
+                    >Grid</span
+                  >
+                  <span
+                    kui-part="item"
+                    kui-value="board"
+                    kui-disabled
+                    class="segment"
+                    data-testid="sg1-board"
+                    >Board</span
+                  >
+                  <span kui-part="item" kui-value="table" class="segment" data-testid="sg1-table"
+                    >Table</span
+                  >
+                </div>
+              </kui-segmented-control>
+              <output form="" data-testid="sg1-output">list</output>
+            </div>
+            <button type="reset" data-testid="sg1-reset">Reset</button>
+          </form>
+          <div class="item">
+            <kui-segmented-control
+              kui-id="sg2"
+              value="top"
+              orientation="vertical"
+              loop-focus="false"
+            >
+              <div kui-part="root" aria-label="Align" class="segmented" data-testid="sg2">
+                <span kui-part="indicator" class="segment-mark" data-testid="sg2-mark"></span>
+                <span kui-part="item" kui-value="top" class="segment" data-testid="sg2-top"
+                  >Top</span
+                >
+                <span kui-part="item" kui-value="middle" class="segment" data-testid="sg2-middle"
+                  >Middle</span
+                >
+                <span kui-part="item" kui-value="bottom" class="segment" data-testid="sg2-bottom"
+                  >Bottom</span
+                >
+              </div>
+            </kui-segmented-control>
+            <output form="" data-testid="sg2-output">top</output>
+            <button type="button" data-testid="sg2-set">To the bottom</button>
+          </div>
+          <kui-form>
+            <form kui-part="root" data-testid="sg3-form">
+              <kui-field kui-id="sg3-field" name="density">
+                <div kui-part="root" data-testid="sg3-field">
+                  <label kui-part="label" data-testid="sg3-label">Density</label>
+                  <kui-segmented-control required>
+                    <div kui-part="root" class="segmented" data-testid="sg3">
+                      <span kui-part="indicator" class="segment-mark" data-testid="sg3-mark"></span>
+                      <span
+                        kui-part="item"
+                        kui-value="compact"
+                        class="segment"
+                        data-testid="sg3-compact"
+                        >Compact</span
+                      >
+                      <span
+                        kui-part="item"
+                        kui-value="roomy"
+                        class="segment"
+                        data-testid="sg3-roomy"
+                        >Roomy</span
+                      >
+                    </div>
+                  </kui-segmented-control>
+                  <div kui-part="error" data-testid="sg3-error"></div>
+                </div>
+              </kui-field>
+              <button type="submit" data-testid="sg3-submit">Send</button>
+              <output form="" data-testid="sg3-sent"></output>
+            </form>
+          </kui-form>
+          <div class="item">
+            <kui-segmented-control kui-id="sg4" disabled default-value="light">
+              <div kui-part="root" aria-label="Theme" class="segmented" data-testid="sg4">
+                <span kui-part="indicator" class="segment-mark" data-testid="sg4-mark"></span>
+                <span kui-part="item" kui-value="light" class="segment" data-testid="sg4-light"
+                  >Light</span
+                >
+                <span kui-part="item" kui-value="dark" class="segment" data-testid="sg4-dark"
+                  >Dark</span
+                >
+              </div>
+            </kui-segmented-control>
+          </div>
+          <div class="item" dir="rtl">
+            <kui-segmented-control kui-id="sg5" default-value="one">
+              <div kui-part="root" aria-label="Pages" class="segmented" data-testid="sg5">
+                <span kui-part="indicator" class="segment-mark" data-testid="sg5-mark"></span>
+                <span kui-part="item" kui-value="one" class="segment" data-testid="sg5-one"
+                  >One</span
+                >
+                <span kui-part="item" kui-value="two" class="segment" data-testid="sg5-two"
+                  >Two</span
+                >
+                <span kui-part="item" kui-value="three" class="segment" data-testid="sg5-three"
+                  >Three</span
+                >
+              </div>
+            </kui-segmented-control>
+          </div>
+        </section>
+
+        <section data-fixture="sorting">
+          <kui-sortable-list kui-id="so1">
+            <div kui-part="list" class="sortable" aria-label="Fruit" data-testid="so1">
+              <div kui-part="item" kui-value="apple" class="sortable-item" data-testid="so1-apple">
+                Apple
+              </div>
+              <div
+                kui-part="item"
+                kui-value="banana"
+                class="sortable-item"
+                data-testid="so1-banana"
+              >
+                Banana
+              </div>
+              <div
+                kui-part="item"
+                kui-value="cherry"
+                kui-disabled
+                class="sortable-item"
+                data-testid="so1-cherry"
+              >
+                Cherry
+              </div>
+              <div
+                kui-part="item"
+                kui-value="damson"
+                class="sortable-item"
+                data-testid="so1-damson"
+              >
+                Damson
+              </div>
+            </div>
+            <div kui-part="status" class="sortable-status" data-testid="so1-status"></div>
+          </kui-sortable-list>
+          <div class="item">
+            <output form="" data-testid="so1-order">apple,banana,cherry,damson</output>
+            <output form="" data-testid="so1-moved">none</output>
+          </div>
+          <div dir="rtl" class="item">
+            <kui-sortable-list kui-id="so2" orientation="horizontal" handle>
+              <div kui-part="list" class="sortable" aria-label="Stages" data-testid="so2">
+                <div kui-part="item" kui-value="one" class="sortable-item" data-testid="so2-one">
+                  <button
+                    kui-part="handle"
+                    aria-label="Move one"
+                    class="sortable-handle"
+                    data-testid="so2-one-handle"
+                  >
+                    ⠿
+                  </button>
+                  <span>one</span>
+                </div>
+                <div kui-part="item" kui-value="two" class="sortable-item" data-testid="so2-two">
+                  <button
+                    kui-part="handle"
+                    aria-label="Move two"
+                    class="sortable-handle"
+                    data-testid="so2-two-handle"
+                  >
+                    ⠿
+                  </button>
+                  <span>two</span>
+                </div>
+                <div
+                  kui-part="item"
+                  kui-value="three"
+                  class="sortable-item"
+                  data-testid="so2-three"
+                >
+                  <button
+                    kui-part="handle"
+                    aria-label="Move three"
+                    class="sortable-handle"
+                    data-testid="so2-three-handle"
+                  >
+                    ⠿
+                  </button>
+                  <span>three</span>
+                </div>
+              </div>
+              <div kui-part="status" class="sortable-status" data-testid="so2-status"></div>
+            </kui-sortable-list>
+            <output form="" data-testid="so2-order">one,two,three</output>
+          </div>
         </section>
 
         <section data-fixture="grid">

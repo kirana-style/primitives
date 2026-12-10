@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { MenuCheckboxItemCheckedChangeReason } from "@kirana-ui/core/reasons"
 
   import Part from "../Part.svelte"
   import { controller } from "../runtime.svelte.ts"
@@ -17,7 +18,7 @@
     ...rest
   }: CheckboxItemProps = $props()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<MenuCheckboxItemCheckedChangeReason>) {
     onCheckedChange?.(next, by)
     if (!by.canceled) checked = next
   }

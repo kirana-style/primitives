@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { CheckboxGroupValueChangeReason } from "@kirana-ui/core/reasons"
   import { createCheckboxGroup } from "@kirana-ui/core/checkbox-group"
 
   import Part from "../Part.svelte"
@@ -22,7 +23,7 @@
   }: CheckboxGroupProps = $props()
   const generated = $props.id()
 
-  function change(next: string[], by: ChangeDetails) {
+  function change(next: string[], by: ChangeDetails<CheckboxGroupValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

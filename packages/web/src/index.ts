@@ -44,9 +44,11 @@ import "./radio-group.ts"
 import "./rating.ts"
 import "./resizable.ts"
 import "./scroll-area.ts"
+import "./segmented-control.ts"
 import "./select.ts"
 import "./separator.ts"
 import "./slider.ts"
+import "./sortable-list.ts"
 import "./steps.ts"
 import "./switch.ts"
 import "./tabs.ts"
@@ -178,3 +180,8 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"

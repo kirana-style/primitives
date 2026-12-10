@@ -8,7 +8,7 @@
  * element (roles, states, names), which is the same on every framework: one bridge serves
  * React, Vue, Svelte, Solid, Angular and plain custom elements alike.
  */
-import { asAgent, lastChange, sourceOf } from "./part.ts"
+import { agentRefusals, asAgent, lastChange, sourceOf } from "./part.ts"
 import type { ChangeSource } from "./part.ts"
 
 /** One choice of a list: the value it is chosen by, and what it says. */
@@ -77,7 +77,7 @@ export type AgentBrief = Pick<AgentComponent, "ref" | "component" | "label">
 export interface AgentStepResult {
   readonly ref: string
   readonly action: string
-  /** The component after the step: a callback may have refused the change. */
+  /** The component after the step. */
   readonly now?: AgentComponent
   /** What the step opened: a dialog, a menu, a list. */
   readonly opened?: readonly AgentBrief[]
@@ -984,6 +984,77 @@ export function createAgent(given: AgentOptions = {}): Agent {
   }
 
   /** Does the step. What it returns is said as the step's failure, once what it did is kept. */
+  /**
+   * What a step asks the component to hold, where that is plain: a check or an open state,
+   * or a value, said by its value or its label. A step whose result is not plain has none.
+   */
+  function goalOf(
+    component: AgentComponent,
+    action: string,
+    args: readonly unknown[]
+  ):
+    | { key: "checked" | "open" | "value" | "values"; met: (now: AgentComponent) => boolean }
+    | undefined {
+    const [first] = args
+    if (action === "setChecked" && component.checked !== undefined)
+      return { key: "checked", met: (now) => now.checked === Boolean(first) }
+    if (action === "toggle" && typeof component.checked === "boolean") {
+      const was = component.checked
+      return { key: "checked", met: (now) => now.checked !== was }
+    }
+    if (
+      (action === "open" || action === "close") &&
+      args.length === 0 &&
+      component.open !== undefined
+    )
+      return { key: "open", met: (now) => now.open === (action === "open") }
+    if (action !== "setValue") return undefined
+    // A value the component holds is the one asked for when it is, or when its label is.
+    const same = (now: AgentComponent, held: string | number, asked: unknown) => {
+      if (typeof asked !== "string" && typeof asked !== "number") return false
+      if (typeof held === "number" || typeof asked === "number")
+        return Number(held) === Number(asked)
+      if (plain(held) === plain(asked)) return true
+      return (now.items ?? []).some(
+        (item) => item.value === held && plain(item.label) === plain(asked)
+      )
+    }
+    if (component.values !== undefined) {
+      const asked = Array.isArray(first) ? first : [first]
+      return {
+        key: "values",
+        met: (now) =>
+          now.values !== undefined &&
+          now.values.length === asked.length &&
+          asked.every((each) => now.values!.some((held) => same(now, held, each))),
+      }
+    }
+    // A select's value is the text its trigger shows, which is the page's own drawing of it.
+    if (component.value !== undefined && component.component !== "select")
+      return {
+        key: "value",
+        met: (now) => now.value !== undefined && same(now, now.value, first),
+      }
+    return undefined
+  }
+
+  /** What a control holds after a step the page kept from taking effect, as a clause. */
+  function heldBy(
+    now: AgentComponent | undefined,
+    goal: { key: keyof AgentComponent } | undefined,
+    when: "still" | "now"
+  ): string {
+    if (!now) return ""
+    const shown =
+      goal?.key ??
+      (["values", "value", "checked", "open"] as const).find((each) => now[each] !== undefined)
+    if (!shown || now[shown] === undefined) return ""
+    const verb = shown === "values" ? "are" : "is"
+    return when === "still"
+      ? `: ${shown} ${verb} still ${JSON.stringify(now[shown])}`
+      : `: ${shown} ${verb} ${JSON.stringify(now[shown])} now`
+  }
+
   async function perform(
     element: Element,
     component: string,
@@ -1595,9 +1666,11 @@ export function createAgent(given: AgentOptions = {}): Agent {
         }
         const before = new Map(everything().map((each) => [each.ref, each]))
         prior.delete(element)
+        const refusedBefore = agentRefusals()
         // From here to its own end the step's changes are its own (see `busy`).
         busy++
         let short: string | void
+        let turnedDown: string | undefined
         try {
           short = await perform(element, now.component, name, args)
           // A framework has its turn, and a popup its first frame.
@@ -1605,7 +1678,24 @@ export function createAgent(given: AgentOptions = {}): Agent {
           // What a closed select of several values held, read as the step opened it.
           const had = prior.get(element)
           if (had && now.values === undefined && !marked(element)) now = withValues(now, had)
-          const after = element.isConnected ? read(element) : undefined
+          const { ref: _ref, ...was } = now
+          const same = (each: AgentComponent) => {
+            const { ref: _same, ...is } = each
+            return JSON.stringify(was) === JSON.stringify(is)
+          }
+          const readNow = () => (element.isConnected ? read(element) : undefined)
+          let after = readNow()
+          const goal = goalOf(now, name, args)
+          const refused = agentRefusals() > refusedBefore
+          // A framework may draw what the step changed a little later: what was asked is
+          // waited for before the step is said not to have taken.
+          if (!refused && !short && goal && after && same(after) && !goal.met(after)) {
+            await until(() => {
+              const later = readNow()
+              return !later || !same(later) || goal.met(later)
+            }, 300)
+            after = readNow()
+          }
           const then = everything()
           const still = new Set(then.map((each) => each.ref))
           const opened = then.filter(
@@ -1616,18 +1706,28 @@ export function createAgent(given: AgentOptions = {}): Agent {
           const gone = [...before.values()].filter(
             (each) => each.ref !== now.ref && !still.has(each.ref)
           )
-          done.push({
-            ref: now.ref,
-            action: name,
-            ...(after ? { now: after } : {}),
-            ...(opened.length > 0 ? { opened: opened.map(brief) } : {}),
-            ...(appeared.length > 0 ? { appeared: appeared.slice(0, 20).map(brief) } : {}),
-            ...(gone.length > 0 ? { gone: gone.slice(0, 20).map(brief) } : {}),
-          })
-          // Only what took effect is a change: a callback may have refused it.
-          const { ref: _ref, ...was } = now
-          const { ref: _same, ...is } = after ?? now
-          if (keep && (!after || JSON.stringify(was) !== JSON.stringify(is))) {
+          const changed = !after || !same(after)
+          // A step the page kept from taking effect fails, saying what the control holds: a
+          // callback refused the agent's change, or a caller who holds the value left it as it
+          // was. Either way the agent did not do what it asked. What the step said itself (a
+          // slider's range) is said first.
+          if (refused)
+            turnedDown = changed
+              ? `The page refused some of it${heldBy(after, goal, "now")}`
+              : `The page refused it${heldBy(after, goal, "still")}`
+          else if (!short && after && !changed && goal && !goal.met(after))
+            turnedDown = `It did not take${heldBy(after, goal, "still")}`
+          if (!turnedDown)
+            done.push({
+              ref: now.ref,
+              action: name,
+              ...(after ? { now: after } : {}),
+              ...(opened.length > 0 ? { opened: opened.map(brief) } : {}),
+              ...(appeared.length > 0 ? { appeared: appeared.slice(0, 20).map(brief) } : {}),
+              ...(gone.length > 0 ? { gone: gone.slice(0, 20).map(brief) } : {}),
+            })
+          // Only what took effect is a change: what the page refused is not kept.
+          if (keep && changed) {
             keep({
               ref: now.ref,
               action: name,
@@ -1649,6 +1749,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
         } finally {
           busy--
         }
+        if (turnedDown) throw new Error(turnedDown)
         if (short) throw new Error(short)
       } catch (error) {
         return {
@@ -1844,7 +1945,7 @@ export const agentTools = [
   {
     name: "act",
     description:
-      'Run actions on components, in order. Each step names a component by its ref or its label, an action from that component\'s `actions`, and the action\'s arguments, for example { "ref": "Project name", "action": "setValue", "args": ["Atlas"] }. A component that holds several `values` is set with a list of them. A step may be refused by the page; check `now` in the result for what took effect.',
+      'Run actions on components, in order. Each step names a component by its ref or its label, an action from that component\'s `actions`, and the action\'s arguments, for example { "ref": "Project name", "action": "setValue", "args": ["Atlas"] }. A component that holds several `values` is set with a list of them. A step the page refuses, or that does not take, fails and says what the component holds; the steps before it stay done.',
     inputSchema: {
       type: "object",
       properties: {

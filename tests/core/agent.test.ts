@@ -10,6 +10,8 @@ import { createCollapsible } from "../../packages/core/src/collapsible.ts"
 import { createDateField } from "../../packages/core/src/date-field.ts"
 import type { DateField } from "../../packages/core/src/date-field.ts"
 import { createInput } from "../../packages/core/src/input.ts"
+import { createListbox } from "../../packages/core/src/listbox.ts"
+import type { ListboxProps } from "../../packages/core/src/listbox.ts"
 import { createPasswordInput } from "../../packages/core/src/password-input.ts"
 import { createRadioGroup } from "../../packages/core/src/radio-group.ts"
 import { effect, signal } from "../../packages/core/src/reactivity.ts"
@@ -144,12 +146,72 @@ describe("the agent bridge", () => {
     expect(toggled.calls.length).toBe(1)
   })
 
-  it("is refused by a callback like anyone else, and says what took effect", async () => {
-    const { agent, toggled } = page()
+  it("is refused by a callback like anyone else, and fails saying what the control holds", async () => {
+    const { agent, toggled, typed } = page()
     toggled.refuse()
-    const result = await agent.act({ steps: [{ ref: "Notifications", action: "toggle" }] })
-    expect(result.ok).toBe(true)
-    expect(result.steps[0]!.now?.checked).toBe(false)
+    const result = await agent.act({
+      steps: [
+        { ref: "Project name", action: "setValue", args: ["Atlas"] },
+        { ref: "Notifications", action: "toggle" },
+        { ref: "Project name", action: "setValue", args: ["Hermes"] },
+      ],
+    })
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe("Step 2 (Notifications): The page refused it: checked is still false")
+    // The step before stays done, and the one after is never tried.
+    expect(result.steps.map((each) => each.now?.value)).toEqual(["Atlas"])
+    expect(typed.calls.map((each) => each.value)).toEqual(["Atlas"])
+    expect(toggled.calls.map((each) => `${each.value} ${each.source}`)).toEqual(["true agent"])
+  })
+
+  it("fails a step that a caller who holds the value leaves as it was", async () => {
+    const root = mount(
+      `<button class="switch" aria-label="Alerts"><input class="switch-input" /></button>`
+    )
+    const heard = recorder<boolean>()
+    // Held by its caller, who hears the change and does not take it.
+    const made = createSwitch(signal({ id: "held", checked: false, onCheckedChange: heard.listen }))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".switch")!, made.root))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".switch-input")!, made.input))
+    onTestFinished(made.mount())
+    const agent = createAgent({ root })
+    const result = await agent.act({
+      steps: [{ ref: "Alerts", action: "setChecked", args: [true] }],
+    })
+    expect(heard.calls.map((each) => each.value)).toEqual([true])
+    expect(result.error).toBe("Step 1 (Alerts): It did not take: checked is still false")
+    expect(agent.history()).toEqual([])
+    // Already as asked: nothing to take, and no failure.
+    const same = await agent.act({
+      steps: [{ ref: "Alerts", action: "setChecked", args: [false] }],
+    })
+    expect(same.ok).toBe(true)
+  })
+
+  it("fails a step the page refused part of, and keeps the part that took", async () => {
+    const root = mount(`
+      <div class="list" aria-label="Regions">
+        <div class="option" data-v="Asia">Asia</div><div class="option" data-v="Africa">Africa</div>
+      </div>`)
+    const made = createListbox(
+      signal<ListboxProps<string>>({
+        id: "regions",
+        multiple: true,
+        onValueChange: (next, by) => void (next.includes("Africa") && by.cancel()),
+      })
+    )
+    for (const each of root.querySelectorAll<HTMLElement>(".option"))
+      onTestFinished(bind(each, made.item(each.dataset.v!)))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".list")!, made.root))
+    const agent = createAgent({ root })
+    const result = await agent.act({
+      steps: [{ ref: "Regions", action: "setValue", args: [["Asia", "Africa"]] }],
+    })
+    expect(result.error).toBe(
+      'Step 1 (Regions): The page refused some of it: values are ["Asia"] now'
+    )
+    expect(made.value.peek()).toEqual(["Asia"])
+    expect(agent.history().map((each) => each.after?.values)).toEqual([["Asia"]])
   })
 
   it("chooses from a list by its label, and reads a closed list's choices", async () => {
@@ -1615,7 +1677,7 @@ describe("the agent bridge, held to what a person can do", () => {
     ).toBe(true)
   })
 
-  it("leaves a group that cannot be emptied as it is, and says what it holds", async () => {
+  it("fails a step a group's callback keeps from emptying it, and says what it holds", async () => {
     const root = mount(`
       <div class="toggles"><button class="toggle" data-v="left">Left</button><button class="toggle" data-v="right">Right</button></div>
       <div class="boxes"><span class="box" data-v="email" aria-label="Email"><input /></span><span class="box" data-v="post" aria-label="Post"><input /></span></div>`)
@@ -1650,10 +1712,10 @@ describe("the agent bridge, held to what a person can do", () => {
     const toggle = await agent.act({
       steps: [{ ref: "Left", action: "setChecked", args: [false] }],
     })
-    expect(toggle.steps[0]!.now?.checked).toBe(true)
+    expect(toggle.error).toBe("Step 1 (Left): The page refused it: checked is still true")
     expect(toggles.value.peek()).toEqual(["left"])
     const box = await agent.act({ steps: [{ ref: "Email", action: "toggle" }] })
-    expect(box.steps[0]!.now?.checked).toBe(true)
+    expect(box.error).toBe("Step 1 (Email): The page refused it: checked is still true")
     expect(boxes.value.peek()).toEqual(["email"])
     // Nothing that did not take is kept to be taken back.
     expect(agent.history()).toEqual([])

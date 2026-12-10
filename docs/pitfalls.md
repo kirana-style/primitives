@@ -1445,7 +1445,14 @@ note. Three places hold them:
   cannot press is now refused before anything is pressed, whichever way it would have to
   move, and one asked to stay as it is is no reason to refuse
   (`tests/core/agent.test.ts`, "refuses a choice of several that a person cannot make or
-  take away", "refuses a radio or a tab that a person cannot choose").
+  take away", "refuses a radio or a tab that a person cannot choose"). A step the page keeps
+  from taking effect fails the same way: a callback's `cancel()` on the agent's change is
+  counted where it is called, and a caller who holds the value and leaves it as it was is
+  found by what the step asked for (a check, an open state, a value by its value or label;
+  not a select's one value, which is the text its trigger shows, the page's own drawing)
+  ("is refused by a callback like anyone else, and fails saying what the control holds",
+  "fails a step that a caller who holds the value leaves as it was", "fails a step the page
+  refused part of, and keeps the part that took").
 - **Focus cannot go to what is still hidden.** An editable's input is in the page always,
   hidden until it is edited, and a framework takes the `hidden` off in its own time: focus
   sent to the input as the edit starts went nowhere. The core shows the element itself, at
@@ -1507,8 +1514,8 @@ note. Three places hold them:
   switch and a radio are `<span>`s that take focus and keys themselves; the comparison with
   React's page said so in its first run.
 - **Undo is a step like any other.** The bridge takes a change back by asking the component
-  for what it held before, so the callback hears it and may refuse; a change a callback
-  refused was never kept, and a press is not a state to return to.
+  for what it held before, so the callback hears it and may refuse, which fails the undo; a
+  change a callback refused was never kept, and a press is not a state to return to.
 - **A check that fails now and then is replayed with every processor busy**, not waited for:
   a dozen `(while :; do :; done) &` beside the scenario, stopped by their pids after. The
   virtual list's check failed four runs in six that way and never alone; it had read a row's

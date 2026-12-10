@@ -206,8 +206,9 @@ select's are known once its list has been read. A tree is one component: its sho
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
 `open` and `close` take a node's name. A step that would choose or take away a choice a
 person cannot press (a disabled option, radio, tab or node) fails before anything is
-pressed; a change the page refuses (a group its callback keeps from being emptied) is no
-failure, and the step's `now` says what the control still holds. `allow(action)` is the policy,
+pressed. A step the page keeps from taking effect fails too, saying what the control still
+holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"),
+or a caller who holds the value and leaves it as it was ("It did not take"). `allow(action)` is the policy,
 asked for every step, a step that takes a change back too: `undo()`, `undoSource()`, `seek()`
 and a staged `revert()` send the step that restores the old value (`setChecked` with it after
 a `toggle`), with `action.undoes`, the change it reverses as `history()` lists it. A policy that

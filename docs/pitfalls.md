@@ -1438,6 +1438,14 @@ note. Three places hold them:
   `ok`. Each value is now matched alone before anything is pressed
   (`tests/core/agent.test.ts`, "reads a list of several choices", "reads a select of several
   values once its list is read").
+- **A step that passes over what it cannot press has not done what it was asked.** Setting
+  several choices pressed each one that differed from what was asked and skipped a disabled
+  one: a disabled choice the list held stayed chosen, and the step said `ok`. A disabled
+  radio or tab was pressed, did nothing, and the step said `ok` too. A choice a person
+  cannot press is now refused before anything is pressed, whichever way it would have to
+  move, and one asked to stay as it is is no reason to refuse
+  (`tests/core/agent.test.ts`, "refuses a choice of several that a person cannot make or
+  take away", "refuses a radio or a tab that a person cannot choose").
 - **Focus cannot go to what is still hidden.** An editable's input is in the page always,
   hidden until it is edited, and a framework takes the `hidden` off in its own time: focus
   sent to the input as the edit starts went nowhere. The core shows the element itself, at

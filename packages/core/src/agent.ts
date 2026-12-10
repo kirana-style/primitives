@@ -863,8 +863,14 @@ export function createAgent(given: AgentOptions = {}): Agent {
     const named = (each: Element) => wanted.some((value) => is(each, value))
     // Each value by itself: a list that has one of them does not have the others.
     for (const value of wanted) {
-      if (!options.some((each) => is(each, value) && !off(each)))
-        throw new Error(`It has no choice "${value}"`)
+      if (!options.some((each) => is(each, value))) throw new Error(`It has no choice "${value}"`)
+    }
+    // A choice a person cannot press stays as it is: a step that needs it otherwise is refused
+    // before anything is pressed, never passed over and said done.
+    for (const each of options) {
+      const on = each.getAttribute("aria-selected") === "true"
+      if (off(each) && on !== named(each))
+        throw new Error(`"${textOf(each)}" cannot be ${on ? "taken away" : "chosen"}`)
     }
     for (const each of options) {
       if (off(each)) continue
@@ -1019,6 +1025,9 @@ export function createAgent(given: AgentOptions = {}): Agent {
           (each) => plain(role === "tab" ? textOf(each) : choiceOf(each)) === plain(String(first))
         )
         if (!target) throw new Error(`It has no choice "${String(first)}"`)
+        // Pressed, a disabled choice does nothing, and the step would say it was done.
+        const held = target.getAttribute(role === "tab" ? "aria-selected" : "aria-checked")
+        if (off(target) && held !== "true") throw new Error(`"${String(first)}" cannot be chosen`)
         return asAgent(() => (target as HTMLElement).click())
       }
       case "slider.setValue": {
@@ -1067,14 +1076,18 @@ export function createAgent(given: AgentOptions = {}): Agent {
         const several = element.getAttribute("aria-multiselectable") === "true"
         if (!several && wanted.length !== 1) throw new Error("It holds one choice")
         const targets = wanted.map((name) => nodeNamed(element, name))
-        for (const node of targets)
-          if (off(node)) throw new Error(`"${nameOf(node)}" cannot be chosen`)
-        // One: the node asked for. Several: each shown node that is not as asked.
-        for (const node of several ? shownNodes(element) : targets) {
-          const on = targets.includes(node)
-          if (off(node) || (node.getAttribute("aria-selected") === "true") === on) continue
-          await pick(node)
-        }
+        // One: the node asked for. Several: each shown node that is not as asked. One a person
+        // cannot press is refused before anything is pressed, as a list's choice is.
+        const astray = (node: Element) =>
+          (node.getAttribute("aria-selected") === "true") !== targets.includes(node)
+        const moved = (several ? shownNodes(element) : targets).filter(astray)
+        const stuck = moved.find(off)
+        if (stuck)
+          throw new Error(
+            `"${nameOf(stuck)}" cannot be ${targets.includes(stuck) ? "chosen" : "taken away"}`
+          )
+        // Read again before each: a tree may move one node with another.
+        for (const node of moved) if (astray(node)) await pick(node)
         return
       }
       case "tree.open":

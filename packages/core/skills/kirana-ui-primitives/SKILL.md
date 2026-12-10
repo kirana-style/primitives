@@ -204,7 +204,10 @@ are told apart by their place (`"Price, 1 of 2"`). A list of several values (a l
 select with `multiple`, a tree) says `values` and takes a list in `setValue`; a closed
 select's are known once its list has been read. A tree is one component: its shown nodes
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
-`open` and `close` take a node's name. `allow(action)` is the policy,
+`open` and `close` take a node's name. A step that would choose or take away a choice a
+person cannot press (a disabled option, radio, tab or node) fails before anything is
+pressed; a change the page refuses (a group its callback keeps from being emptied) is no
+failure, and the step's `now` says what the control still holds. `allow(action)` is the policy,
 asked for every step, a step that takes a change back too: `undo()`, `undoSource()`, `seek()`
 and a staged `revert()` send the step that restores the old value (`setChecked` with it after
 a `toggle`), with `action.undoes`, the change it reverses as `history()` lists it. A policy that

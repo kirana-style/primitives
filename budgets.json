@@ -67,6 +67,8 @@
   "react/time-field": 7350,
   "core/tree": 6450,
   "react/tree": 9250,
+  "core/data-grid": 5200,
+  "react/data-grid": 8050,
   "core/color-picker": 7700,
   "react/color-picker": 10700,
   "core/tour": 16400,

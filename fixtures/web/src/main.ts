@@ -641,3 +641,36 @@ element<{ message: (step: SortableListMessage) => string | undefined }>(
   "so2"
 ).message = (step) =>
   step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
+
+// What the caller of the "grid" section heard, and the rows it draws in the order asked for.
+const grid = element("kui-data-grid", "dg1")
+grid.addEventListener("selected-change", (event) => {
+  find("dg1-selected").textContent = (
+    event as CustomEvent<{ selectedValue: string[] }>
+  ).detail.selectedValue.join(",")
+})
+const FILES = [
+  { id: "notes", name: "Notes", size: 4 },
+  { id: "budget", name: "Budget", size: 12 },
+  { id: "archive", name: "Archive", size: 30 },
+  { id: "photo", name: "Photo", size: 8 },
+]
+grid.addEventListener("sort-change", (event) => {
+  const { sort } = (event as CustomEvent<{ sort: { column: string; direction: string } }>).detail
+  find("dg1-sort").textContent = `${sort.column} ${sort.direction}`
+  const way = sort.direction === "ascending" ? 1 : -1
+  const order = [...FILES].sort((a, b) =>
+    sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+  )
+  // Each row is moved to its place; a row already there is left where it is.
+  const body = find("dg1-body")
+  order.forEach((file, at) => {
+    const row = find(`dg1-${file.id}`)
+    if (body.children[at] !== row) body.insertBefore(row, body.children[at] ?? null)
+  })
+})
+for (const file of FILES) {
+  find(`dg1-${file.id}-button`).addEventListener("click", () => {
+    find("dg1-opened").textContent = file.id
+  })
+}

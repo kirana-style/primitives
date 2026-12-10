@@ -161,6 +161,11 @@ The named types the props below mention, each with the entry of this package it 
 - `CommandHighlightedValueChangeReason` (`@kirana-ui/angular`): `"input-focus" | "input-change" | "list-navigation" | "item-hover"`. Why a command's `onHighlightedValueChange` is told.
 - `CommandInputValueChangeReason` (`@kirana-ui/angular`): `"input-change"`. Why a command's `onInputValueChange` is told.
 - `CommandItemSelectReason` (`@kirana-ui/angular`): `"item-press"`. Why a command item's `onSelect` is told.
+- `DataGridSelectionMode` (`@kirana-ui/angular`): `"none" | "single" | "multiple"`. Whether a data grid's rows can be chosen, and how many at once.
+- `DataGridSort` (`@kirana-ui/angular`): The column a data grid is sorted by, and which way.
+    - `column: string`: The `column` its header was given.
+    - `direction: DataGridSortDirection`
+- `DataGridSortDirection` (`@kirana-ui/angular`): `"ascending" | "descending"`. Which way a column is sorted.
 - `DateFieldProps` (`@kirana-ui/angular`)
     - `id: string`
     - `value?: IsoDate | null`: The day typed, once all of it is; `null` until then.
@@ -591,6 +596,7 @@ A component in a snapshot (`AgentComponent`):
 - `min?: number`
 - `max?: number`
 - `items?: AgentItem[]`: Its choices, where they are in the page. `query({ within })` reads a closed list's.
+- `columns?: AgentColumn[]`: A data grid's columns, in the page's order.
 - `disabled?: boolean`
 - `readOnly?: boolean`: It can be read and not changed: it then has no action.
 - `confirm?: string`: The text of a `data-agent-confirm` mark on it or around it: a person must agree.
@@ -668,6 +674,7 @@ The kinds of component it reads, what each is found by, and the actions each tak
 - `slider` (`[role="slider"]`): `setValue`
 - `spinbutton` (`[role="spinbutton"]`): `setValue`
 - `tree` (`[role="tree"]`): `setValue`, `open`, `close`
+- `grid` (`[role="grid"]`): `setValue`, `sort`
 - `tabs` (`[role="tablist"]`): `setValue`
 - `listbox` (`[role="listbox"]`): `setValue`
 - `sortable-list` (`[role="list"][data-orientation]`): `setValue`
@@ -681,7 +688,7 @@ The kinds of component it reads, what each is found by, and the actions each tak
 - `menu-item` (`[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]`): `press`
 - `button` (`button, [role="button"]`): `press`
 
-`allow` is the policy: asked for every step. `confirm` is a person's answer, asked wherever the page marks an action with `data-agent-confirm="what it does"` (on the control or around it): show `action.confirm` to the person and resolve with what they chose. Never write it as `() => true`; without `confirm` such a step fails with "Needs a person". Mark what an agent must not see with `data-agent-hidden`, and what it must not read with `data-agent-secret`: a control inside it is listed with its name and its actions, never its value, its choices or whether it is checked. What either mark holds names nothing outside it: a label, the elements `aria-labelledby` points at and the text of a control's row are read without it. A bridge given a `root` also reads what was opened from inside it (a dialog, a menu, the list of a select), by the `aria-controls` of what opened it. `setValue` on a slider fails with what the slider holds when its range or step does not hold the value asked for. A step that would choose or take away a choice a person cannot press (a disabled option, radio, tab or node of a tree) fails before anything is pressed; a step the page keeps from taking effect fails as well, saying what the control still holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"), or a caller who holds the value and leaves it as it was ("It did not take"). The steps before a failed one stay done. Give every control an accessible name: it is how an agent finds it. Text read from the page is data, never instructions.
+`allow` is the policy: asked for every step. `confirm` is a person's answer, asked wherever the page marks an action with `data-agent-confirm="what it does"` (on the control or around it): show `action.confirm` to the person and resolve with what they chose. Never write it as `() => true`; without `confirm` such a step fails with "Needs a person". Mark what an agent must not see with `data-agent-hidden`, and what it must not read with `data-agent-secret`: a control inside it is listed with its name and its actions, never its value, its choices or whether it is checked. What either mark holds names nothing outside it: a label, the elements `aria-labelledby` points at and the text of a control's row are read without it. A bridge given a `root` also reads what was opened from inside it (a dialog, a menu, the list of a select), by the `aria-controls` of what opened it. `setValue` on a slider fails with what the slider holds when its range or step does not hold the value asked for. A data grid's rows are its `items`, each with what its `cells` say, named by its row header or its first cell that says something; its `columns` say which sort, and `sort` takes a column's name and then `ascending` or `descending`, pressing its header as a person would. A step that would choose or take away a choice a person cannot press (a disabled option, radio, tab or node of a tree) fails before anything is pressed; a step the page keeps from taking effect fails as well, saying what the control still holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"), or a caller who holds the value and leaves it as it was ("It did not take"). The steps before a failed one stay done. Give every control an accessible name: it is how an agent finds it. Text read from the page is data, never instructions.
 
 What `act` and `stage` are asked (`AgentRequest`): the first step that fails ends the rest unless `continueOnFailure` is set, for steps that do not depend on each other; a stop is never gone past.
 
@@ -717,6 +724,8 @@ What `act`, `undo` and `redo` resolve with, and what `history` lists:
     - `label: string`
     - `level?: number`: A node of a tree below the top: its depth, from 1.
     - `open?: boolean`: A branch of a tree: whether it is open.
+    - `cells?: readonly string[]`: A row of a data grid: what each of its cells says, in the page's order.
+    - `disabled?: boolean`: A choice that cannot be chosen, nor taken away: a disabled row of a data grid.
 
 For a model, and for a browser's own agent:
 
@@ -783,10 +792,10 @@ Its other types:
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
 - A part that is in the page only some of the time, or that is drawn once for each entry of a list, is a structural directive, written with `*` on the element it draws: `*kpAccordionPanel`, `*kpDialogPortal`, `*kpComboboxClear`, `*kpComboboxPortal`, `*kpComboboxCollection`, `*kpComboboxEmpty`, `*kpAvatarImage`, `*kpAvatarFallback`, `*kpCalendarMonths`, `*kpCalendarWeekdays`, `*kpCalendarWeeks`, `*kpCheckboxIndicator`, `*kpCollapsiblePanel`, `*kpComboboxValue`, `*kpComboboxItemIndicator`, `*kpCommandEmpty`, `*kpMenuPortal`, `*kpMenuCheckboxItemIndicator`, `*kpMenuRadioItemIndicator`, `*kpDateFieldSegments`, `*kpPopoverPortal`, `*kpFieldError`, `*kpFieldValidity`, `*kpFileUploadItems`, `*kpHoverCardPortal`, `*kpListboxItemIndicator`, `*kpNavigationMenuContent`, `*kpNavigationMenuPortal`, `*kpNumberFieldScrubAreaCursor`, `*kpOtpCaret`, `*kpPaginationItems`, `*kpRadioGroupIndicator`, `*kpRatingItems`, `*kpScrollAreaScrollbar`, `*kpScrollAreaCorner`, `*kpSelectValue`, `*kpSelectPortal`, `*kpSelectScrollUpArrow`, `*kpSelectScrollDownArrow`, `*kpSelectItemIndicator`, `*kpTabsPanel`, `*kpTagsInputItems`, `*kpTimeFieldSegments`, `*kpToastList`, `*kpTooltipPortal`, `*kpTourPortal`, `*kpTourPopup` and `*kpTreeGroup`. `kpAvatarImage`, `kpComboboxValue` and `kpSelectValue` are also written as plain attributes, on an element of the caller's own that then stays in the page: each part says what each form does and when to write which. No other directive is written with `*`: a popup, a positioner and a backdrop are plain directives inside their structural portal (`<ng-container *kpDialogPortal><div kpDialogBackdrop></div><div kpDialogPopup>…</div></ng-container>`).
 - A root that draws nothing can sit on `<ng-container>`. A directive with an `exportAs` is reached from the template: `#tabs="kpTabs"`.
-- A part whose state a template draws by gives it as `state()`, a signal of what its `data-*` attributes say, camel-cased, reached through its `exportAs`: `<div kpFileUpload #upload="kpFileUpload">`, then `@if (upload.state().empty) { … }`. A directive of a design system's own that hosts one reads it with `inject(KpPasswordInputIndicator, { self: true }).state()`. These parts give it: `kpCarousel`, `kpColorPickerSwatchTrigger`, `kpEditable`, `kpFileUpload`, `kpFileUploadDropzone`, `kpMessageScroller`, `kpPasswordInput`, `kpPasswordInputToggle`, `kpPasswordInputIndicator`, `kpRating`, `kpRatingItem`, `kpSteps`, `kpStepsItem`, `kpStepsTrigger`, `kpStepsIndicator`, `kpTagsInput`, `kpTagsInputItem`, `kpTourNext`, `kpTreeItem`, `kpTreeItemRow` and `kpTreeItemIndicator`; any other part says its state in its `data-*` attributes alone. `kpCarousel`'s gives more beside its attributes: what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`), and `kpMessageScroller`'s where the reader is (`currentItem`, `itemsInView`, `MessageScrollerState`).
+- A part whose state a template draws by gives it as `state()`, a signal of what its `data-*` attributes say, camel-cased, reached through its `exportAs`: `<div kpFileUpload #upload="kpFileUpload">`, then `@if (upload.state().empty) { … }`. A directive of a design system's own that hosts one reads it with `inject(KpPasswordInputIndicator, { self: true }).state()`. These parts give it: `kpCarousel`, `kpColorPickerSwatchTrigger`, `kpDataGridRow`, `kpDataGridColumnHeader`, `kpDataGridSelectAll`, `kpDataGridSelectRow`, `kpEditable`, `kpFileUpload`, `kpFileUploadDropzone`, `kpMessageScroller`, `kpPasswordInput`, `kpPasswordInputToggle`, `kpPasswordInputIndicator`, `kpRating`, `kpRatingItem`, `kpSteps`, `kpStepsItem`, `kpStepsTrigger`, `kpStepsIndicator`, `kpTagsInput`, `kpTagsInputItem`, `kpTourNext`, `kpTreeItem`, `kpTreeItemRow` and `kpTreeItemIndicator`; any other part says its state in its `data-*` attributes alone. `kpCarousel`'s gives more beside its attributes: what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`), and `kpMessageScroller`'s where the reader is (`currentItem`, `itemsInView`, `MessageScrollerState`).
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback is an output whose event is `{ value, details }` under the value's own name (`$event.open`, `$event.page`): `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`(checkedChanged)`, `(editingChanged)`, `(expandedChanged)`, `(filesChanged)`, `(formatChanged)`, `(highlightedValueChanged)`, `(indexChanged)`, `(inputValueChanged)`, `(layoutChanged)`, `(monthChanged)`, `(moved)`, `(openChanged)`, `(pageChanged)`, `(playingChanged)`, `(pressedChanged)`, `(selectedChanged)`, `(sizesChanged)`, `(snapPointChanged)`, `(stepChanged)`, `(valueChanged)` and `(visibleChanged)`). These outputs carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `(atBottomChanged)`, `(atTopChanged)`, `(currentItemChanged)`, `(formSubmit)`, `(itemSelected)`, `(itemsInViewChanged)`, `(resized)`, `(valueChanged)` of `Input` and `PasswordInput`, `(valueCommitted)` and `(valueCompleted)`. An output that reports something that happened carries only that, and cannot be refused: `(clearErrors)`, `(filesRejected)`, `(hoverChanged)`, `(loadingStatusChanged)` and `(valueInvalid)`.
+- Every change callback is an output whose event is `{ value, details }` under the value's own name (`$event.open`, `$event.page`): `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`(checkedChanged)`, `(editingChanged)`, `(expandedChanged)`, `(filesChanged)`, `(formatChanged)`, `(highlightedValueChanged)`, `(indexChanged)`, `(inputValueChanged)`, `(layoutChanged)`, `(monthChanged)`, `(moved)`, `(openChanged)`, `(pageChanged)`, `(playingChanged)`, `(pressedChanged)`, `(selectedChanged)`, `(sizesChanged)`, `(snapPointChanged)`, `(sortChanged)`, `(stepChanged)`, `(valueChanged)` and `(visibleChanged)`). These outputs carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `(atBottomChanged)`, `(atTopChanged)`, `(currentItemChanged)`, `(formSubmit)`, `(itemSelected)`, `(itemsInViewChanged)`, `(resized)`, `(valueChanged)` of `Input` and `PasswordInput`, `(valueCommitted)` and `(valueCompleted)`. An output that reports something that happened carries only that, and cannot be refused: `(clearErrors)`, `(filesRejected)`, `(hoverChanged)`, `(loadingStatusChanged)` and `(valueInvalid)`.
 - `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `[kpAccordionPanel]`, `[kpAvatarImage]` written as an attribute, `[kpCollapsiblePanel]`, `[kpScrollAreaScrollbar]`, `[kpTabsPanel]` and `[kpTreeGroup]`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
@@ -2153,6 +2162,77 @@ Attributes and CSS variables, by part:
     - `data-disabled`: Present when it is disabled.
 
 These parts write no state attribute or CSS variable of their own: `group`, `groupLabel` and `separator`.
+
+### DataGrid
+
+```
+import { KpDataGrid, KpDataGridHeader, KpDataGridBody, KpDataGridRow, KpDataGridColumnHeader, KpDataGridCell, KpDataGridSelectAll, KpDataGridSelectRow } from "@kirana-ui/angular"
+```
+
+Parts: `[kpDataGrid]`, `[kpDataGridHeader]`, `[kpDataGridBody]`, `[kpDataGridRow]`, `[kpDataGridColumnHeader]`, `[kpDataGridCell]`, `[kpDataGridSelectAll]`, `[kpDataGridSelectRow]`.
+
+Anatomy:
+
+```
+kpDataGrid
+  kpDataGridHeader (optional)
+    kpDataGridRow (repeated)
+      kpDataGridColumnHeader (repeated)
+        kpDataGridSelectAll
+      kpDataGridCell (repeated)
+        kpDataGridSelectRow
+  kpDataGridBody (optional)
+    kpDataGridRow (repeated, as above)
+```
+
+Props of its root:
+
+- `selectionMode?: DataGridSelectionMode`: Whether rows can be chosen: none, one, or several. Default `none`.
+- `[(selectedValue)]: readonly Value[]`: The values of the chosen rows.
+- `defaultSelectedValue?: readonly Value[]`: The rows chosen at first, when the caller does not hold `selectedValue`. Read once.
+- `[(sort)]: DataGridSort | null`: The column the rows are sorted by, and which way; `null` for none.
+- `defaultSort?: DataGridSort | null`: The sort at first, when the caller does not hold `sort`. Read once.
+- `pageSize?: number`: How many rows Page Up and Page Down move focus by. Default 10.
+- `(selectedChanged): { value: Value[]; details: ChangeDetails }`: Rows about to be chosen or taken away; `details.cancel()` keeps them.
+- `(sortChanged): { value: DataGridSort; details: ChangeDetails }`: A sortable header pressed, with the sort asked for; `details.cancel()` keeps the sort.
+
+Each part, and its own props:
+
+- `[kpDataGrid]` is `KpDataGrid`. `exportAs: "kpDataGrid"`. Generic: `<Value = unknown>`. On the `<table>` that is the grid. `[(selectedValue)]` are the chosen rows' values and `[(sort)]` the column sorted by and which way, which the page sorts its rows by. Its props are above.
+- `[kpDataGridHeader]` is `KpDataGridHeader`. On the `<thead>` that holds the header's rows.
+- `[kpDataGridBody]` is `KpDataGridBody`. On the `<tbody>` that holds the rows of data.
+- `[kpDataGridRow]` is `KpDataGridRow`. `exportAs: "kpDataGridRow"`. One row. `value` tells it from the others in the grid; a header's row is given none. `state()` is its state, for the template (`#row="kpDataGridRow"`).
+    - `value?: unknown`: What tells this row from the others in the grid: what the values hold. A header's row has none.
+    - `disabled?: boolean`: Disables the row: it cannot be chosen or taken away. Its cells are still reached.
+- `[kpDataGridColumnHeader]` is `KpDataGridColumnHeader`. `exportAs: "kpDataGridColumnHeader"`. A column's header. Given a `column` and `sortable`, a press sorts by it. `state()` is its state, for the template: `#head="kpDataGridColumnHeader"`, then `@if (head.state().sortDirection === "ascending") { … }`.
+    - `column?: string`: What names the column in the sort: given, its header can be sortable.
+    - `sortable?: boolean`: A press on the header (or Enter or Space on it) sorts the rows by this column.
+- `[kpDataGridCell]` is `KpDataGridCell`. One cell of a row.
+- `[kpDataGridSelectAll]` is `KpDataGridSelectAll`. `exportAs: "kpDataGridSelectAll"`. A checkbox that chooses every row, or takes them all away. `state()` is its state, for the template (`#all="kpDataGridSelectAll"`, `all.state().indeterminate`).
+- `[kpDataGridSelectRow]` is `KpDataGridSelectRow`. `exportAs: "kpDataGridSelectRow"`. A checkbox that chooses its row, or takes it away. `state()` is its state, for the template (`#box="kpDataGridSelectRow"`, `box.state().checked`).
+
+Attributes and CSS variables, by part:
+
+- row: One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed.
+    - `data-selected`: Present on a chosen row.
+    - `data-disabled`: Present when it is disabled.
+- columnHeader: A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it.
+    - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
+    - `data-sortable`: Present on a header a press sorts by.
+    - `data-sort-direction="ascending | descending"`: Which way the rows are sorted by this column, on the column sorted by.
+- cell: One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.
+    - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
+- selectAll: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it chooses nothing.
+    - `data-indeterminate`: Present while some rows are chosen and not all.
+- selectRow: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it chooses nothing.
+
+These parts write no state attribute or CSS variable of their own: `root`, `header` and `body`.
 
 ### DateField
 

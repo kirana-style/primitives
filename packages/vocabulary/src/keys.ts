@@ -20,6 +20,8 @@ export const exclusive: string[][] = [
   ["[data-activation-direction=\"left\"]","[data-activation-direction=\"right\"]","[data-activation-direction=\"up\"]","[data-activation-direction=\"down\"]"],
   ["[data-segment=\"era\"]","[data-segment=\"day\"]","[data-segment=\"month\"]","[data-segment=\"year\"]","[data-segment=\"literal\"]"],
   ["[data-segment=\"hour\"]","[data-segment=\"minute\"]","[data-segment=\"second\"]","[data-segment=\"dayPeriod\"]","[data-segment=\"literal\"]"],
+  ["[data-sort-direction=\"ascending\"]","[data-sort-direction=\"descending\"]"],
+  ["[data-checked]","[data-unchecked]","[data-indeterminate]"],
   ["[data-format=\"hex\"]","[data-format=\"rgb\"]","[data-format=\"hsl\"]"],
   ["[data-channel=\"hue\"]","[data-channel=\"alpha\"]"],
   ["[data-channel=\"hex\"]","[data-channel=\"red\"]","[data-channel=\"green\"]","[data-channel=\"blue\"]","[data-channel=\"hue\"]","[data-channel=\"saturation\"]","[data-channel=\"lightness\"]","[data-channel=\"alpha\"]"],
@@ -2840,6 +2842,62 @@ export const Tree = {
     startingStyle: "[data-starting-style]",
     /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
     endingStyle: "[data-ending-style]",
+  },
+} as const
+
+export const DataGrid = {
+  /** The grid: a table the page draws, its rows given by the caller's own list. It is one stop for Tab: itself until a cell has had focus, that cell after; Tab leaves it past the controls its cells hold. The arrows move one cell at a time (left and right with the reading direction), Home and End to a row's ends and with Ctrl or ⌘ to the grid's, Page Up and Page Down by `pageSize` rows. Space chooses the row focus is in or takes it away, Shift with Space or an arrow up or down chooses a range, Ctrl or ⌘ with A every row. */
+  Root: {
+  },
+  /** The rows of column headers: a `thead`. */
+  Header: {
+  },
+  /** The rows of data: a `tbody`. */
+  Body: {
+  },
+  /** One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed. */
+  Row: {
+    /** Present on a chosen row. */
+    selected: "[data-selected]",
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+  },
+  /** A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it. */
+  ColumnHeader: {
+    /** Present on the cell focus is on, or in, while it is in the grid. */
+    highlighted: "[data-highlighted]",
+    /** Present on a header a press sorts by. */
+    sortable: "[data-sortable]",
+    /** Which way the rows are sorted by this column, on the column sorted by. */
+    sortDirection: {
+      ascending: "[data-sort-direction=\"ascending\"]",
+      descending: "[data-sort-direction=\"descending\"]",
+    },
+  },
+  /** One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back. */
+  Cell: {
+    /** Present on the cell focus is on, or in, while it is in the grid. */
+    highlighted: "[data-highlighted]",
+  },
+  /** A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. */
+  SelectAll: {
+    /** Present when it is checked. */
+    checked: "[data-checked]",
+    /** Present when it is not checked. */
+    unchecked: "[data-unchecked]",
+    /** Present when it chooses nothing. */
+    disabled: "[data-disabled]",
+    /** Present while some rows are chosen and not all. */
+    indeterminate: "[data-indeterminate]",
+  },
+  /** A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. */
+  SelectRow: {
+    /** Present when it is checked. */
+    checked: "[data-checked]",
+    /** Present when it is not checked. */
+    unchecked: "[data-unchecked]",
+    /** Present when it chooses nothing. */
+    disabled: "[data-disabled]",
   },
 } as const
 

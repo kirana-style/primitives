@@ -10,6 +10,7 @@ import type {
   SortableListMessage,
   SortableListMove,
   ChangeDetails,
+  DataGridSort,
 } from "@kirana-ui/react"
 import {
   Calendar,
@@ -29,6 +30,7 @@ import {
   FileUpload,
   TimeField,
   Tree,
+  DataGrid,
   ColorPicker,
   Tour,
   PortalProvider,
@@ -297,6 +299,20 @@ const cityCode = (city: City) => city.code
  * the DOM of each state across adapters. Change it in all three fixtures at once.
  */
 const STEPS = ["Account", "Profile", "Review"]
+// The data grid's rows: the page draws them in the order its grid's sort asks for.
+const FILES = [
+  { id: "notes", name: "Notes", size: 4, locked: false },
+  { id: "budget", name: "Budget", size: 12, locked: false },
+  { id: "archive", name: "Archive", size: 30, locked: true },
+  { id: "photo", name: "Photo", size: 8, locked: false },
+]
+function sortFiles(sort: DataGridSort | null) {
+  if (!sort) return FILES
+  const way = sort.direction === "ascending" ? 1 : -1
+  return [...FILES].sort((a, b) =>
+    sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+  )
+}
 // A tour's steps: what each says is the page's own, kept beside the step. One is about an element
 // of its own section, one about another section's, and the last about none.
 interface PageStep {
@@ -435,6 +451,12 @@ export function App() {
   const [fruits, setFruits] = useState(Object.keys(ORCHARD))
   const [sorted, setSorted] = useState("none")
   const [stages, setStages] = useState(STAGES)
+  const [gridSort, setGridSort] = useState<DataGridSort | null>({
+    column: "name",
+    direction: "ascending",
+  })
+  const [gridPicks, setGridPicks] = useState("notes")
+  const [gridOpened, setGridOpened] = useState("")
   const firstAnchor = useRef<HTMLSpanElement>(null)
   const secondAnchor = useRef<HTMLSpanElement>(null)
   return (
@@ -4173,6 +4195,76 @@ export function App() {
           <output form="" data-testid="so2-order">
             {stages.join(",")}
           </output>
+        </div>
+      </section>
+
+      <section data-fixture="grid">
+        <div className="item">
+          <DataGrid.Root
+            id="dg1"
+            aria-label="Files"
+            selectionMode="multiple"
+            defaultSelectedValue={["notes"]}
+            sort={gridSort}
+            onSortChange={(next: DataGridSort) => setGridSort(next)}
+            onSelectedChange={(next: unknown[]) => setGridPicks(next.join(","))}
+            className="data-grid"
+            data-testid="dg1"
+          >
+            <DataGrid.Header data-testid="dg1-head">
+              <DataGrid.Row data-testid="dg1-head-row">
+                <DataGrid.ColumnHeader data-testid="dg1-h-pick">
+                  <DataGrid.SelectAll className="grid-box" data-testid="dg1-all" />
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader column="name" sortable data-testid="dg1-h-name">
+                  Name
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader column="size" sortable data-testid="dg1-h-size">
+                  Size
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader data-testid="dg1-h-open">Open</DataGrid.ColumnHeader>
+              </DataGrid.Row>
+            </DataGrid.Header>
+            <DataGrid.Body data-testid="dg1-body">
+              {sortFiles(gridSort).map((file) => (
+                <DataGrid.Row
+                  key={file.id}
+                  value={file.id}
+                  disabled={file.locked}
+                  data-testid={`dg1-${file.id}`}
+                >
+                  <DataGrid.Cell data-testid={`dg1-${file.id}-pick`}>
+                    <DataGrid.SelectRow className="grid-box" data-testid={`dg1-${file.id}-box`} />
+                  </DataGrid.Cell>
+                  <DataGrid.Cell data-testid={`dg1-${file.id}-name`}>{file.name}</DataGrid.Cell>
+                  <DataGrid.Cell data-testid={`dg1-${file.id}-size`}>{file.size} KB</DataGrid.Cell>
+                  <DataGrid.Cell data-testid={`dg1-${file.id}-open`}>
+                    <button
+                      type="button"
+                      data-testid={`dg1-${file.id}-button`}
+                      onClick={() => setGridOpened(file.id)}
+                    >
+                      Open
+                    </button>
+                  </DataGrid.Cell>
+                </DataGrid.Row>
+              ))}
+            </DataGrid.Body>
+          </DataGrid.Root>
+        </div>
+        <div className="item">
+          <output form="" data-testid="dg1-selected">
+            {gridPicks}
+          </output>
+          <output form="" data-testid="dg1-sort">
+            {gridSort ? `${gridSort.column} ${gridSort.direction}` : ""}
+          </output>
+          <output form="" data-testid="dg1-opened">
+            {gridOpened}
+          </output>
+          <button type="button" data-testid="dg1-after">
+            After
+          </button>
         </div>
       </section>
     </main>

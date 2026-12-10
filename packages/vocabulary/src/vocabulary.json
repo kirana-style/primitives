@@ -8645,6 +8645,189 @@
         }
       }
     },
+    "dataGrid": {
+      "parts": {
+        "root": {
+          "description": "The grid: a table the page draws, its rows given by the caller's own list. It is one stop for Tab: itself until a cell has had focus, that cell after; Tab leaves it past the controls its cells hold. The arrows move one cell at a time (left and right with the reading direction), Home and End to a row's ends and with Ctrl or ⌘ to the grid's, Page Up and Page Down by `pageSize` rows. Space chooses the row focus is in or takes it away, Shift with Space or an arrow up or down chooses a range, Ctrl or ⌘ with A every row.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "header": {
+          "description": "The rows of column headers: a `thead`.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": true,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "body": {
+          "description": "The rows of data: a `tbody`.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": true,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "row": {
+          "description": "One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed.",
+          "states": {
+            "selected": {
+              "attribute": "data-selected",
+              "description": "Present on a chosen row.",
+              "selector": "[data-selected]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            }
+          },
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "header",
+            "body"
+          ],
+          "optional": false,
+          "repeated": true,
+          "callbacks": {}
+        },
+        "columnHeader": {
+          "description": "A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it.",
+          "states": {
+            "highlighted": {
+              "attribute": "data-highlighted",
+              "description": "Present on the cell focus is on, or in, while it is in the grid.",
+              "selector": "[data-highlighted]"
+            },
+            "sortable": {
+              "attribute": "data-sortable",
+              "description": "Present on a header a press sorts by.",
+              "selector": "[data-sortable]"
+            },
+            "sortDirection": {
+              "attribute": "data-sort-direction",
+              "description": "Which way the rows are sorted by this column, on the column sorted by.",
+              "values": {
+                "ascending": "[data-sort-direction=\"ascending\"]",
+                "descending": "[data-sort-direction=\"descending\"]"
+              }
+            }
+          },
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "row"
+          ],
+          "optional": false,
+          "repeated": true,
+          "callbacks": {}
+        },
+        "cell": {
+          "description": "One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.",
+          "states": {
+            "highlighted": {
+              "attribute": "data-highlighted",
+              "description": "Present on the cell focus is on, or in, while it is in the grid.",
+              "selector": "[data-highlighted]"
+            }
+          },
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "row"
+          ],
+          "optional": false,
+          "repeated": true,
+          "callbacks": {}
+        },
+        "selectAll": {
+          "description": "A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.",
+          "states": {
+            "checked": {
+              "attribute": "data-checked",
+              "description": "Present when it is checked.",
+              "selector": "[data-checked]"
+            },
+            "unchecked": {
+              "attribute": "data-unchecked",
+              "description": "Present when it is not checked.",
+              "selector": "[data-unchecked]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it chooses nothing.",
+              "selector": "[data-disabled]"
+            },
+            "indeterminate": {
+              "attribute": "data-indeterminate",
+              "description": "Present while some rows are chosen and not all.",
+              "selector": "[data-indeterminate]"
+            }
+          },
+          "exclusive": [
+            [
+              "checked",
+              "unchecked",
+              "indeterminate"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "columnHeader"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "selectRow": {
+          "description": "A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.",
+          "states": {
+            "checked": {
+              "attribute": "data-checked",
+              "description": "Present when it is checked.",
+              "selector": "[data-checked]"
+            },
+            "unchecked": {
+              "attribute": "data-unchecked",
+              "description": "Present when it is not checked.",
+              "selector": "[data-unchecked]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it chooses nothing.",
+              "selector": "[data-disabled]"
+            }
+          },
+          "exclusive": [
+            [
+              "checked",
+              "unchecked"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "cell"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        }
+      }
+    },
     "colorPicker": {
       "parts": {
         "root": {

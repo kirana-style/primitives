@@ -92,6 +92,9 @@ export type { Typeahead } from "./services/typeahead.ts"
 // Arrow keys over a set of elements that is one stop for Tab: tabs, radios, a toolbar.
 export { createRoving, createTabStop, stepTo } from "./services/roving.ts"
 export type { Orientation, Roving, Step, TabStop } from "./services/roving.ts"
+// Arrow keys over the cells of a grid, by row and by column.
+export { createGridFocus } from "./services/grid-focus.ts"
+export type { GridFocus, GridFocusOptions } from "./services/grid-focus.ts"
 
 // What a control that is not a native one owes the form around it.
 export {

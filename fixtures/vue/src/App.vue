@@ -13,6 +13,7 @@ import type {
   ChangeDetails,
   SortableListMessage,
   SortableListMove,
+  DataGridSort,
 } from "@kirana-ui/vue"
 import {
   Calendar,
@@ -33,6 +34,7 @@ import {
   TagsInput,
   TimeField,
   Tree,
+  DataGrid,
   ColorPicker,
   Tour,
   Drawer,
@@ -369,6 +371,24 @@ const uploaded = ref("")
 const turnedAway = ref("")
 const opened = ref("docs")
 const picks = ref("letter")
+// The data grid's rows: the page draws them in the order its grid's sort asks for.
+const FILES = [
+  { id: "notes", name: "Notes", size: 4, locked: false },
+  { id: "budget", name: "Budget", size: 12, locked: false },
+  { id: "archive", name: "Archive", size: 30, locked: true },
+  { id: "photo", name: "Photo", size: 8, locked: false },
+]
+const gridSort = ref<DataGridSort | null>({ column: "name", direction: "ascending" })
+const gridPicks = ref("notes")
+const gridOpened = ref("")
+const sortedFiles = computed(() => {
+  const sort = gridSort.value
+  if (!sort) return FILES
+  const way = sort.direction === "ascending" ? 1 : -1
+  return [...FILES].sort((a, b) =>
+    sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+  )
+})
 const hue = ref("#ff0000ff")
 const kept = ref("")
 const written = ref("hex")
@@ -3617,6 +3637,68 @@ const stageWords = (step: SortableListMessage) =>
           <SortableList.Status class="sortable-status" data-testid="so2-status" />
         </SortableList.Root>
         <output form="" data-testid="so2-order">{{ stages.join(",") }}</output>
+      </div>
+    </section>
+
+    <section data-fixture="grid">
+      <div class="item">
+        <DataGrid.Root
+          id="dg1"
+          v-model:sort="gridSort"
+          aria-label="Files"
+          selection-mode="multiple"
+          :default-selected-value="['notes']"
+          class="data-grid"
+          data-testid="dg1"
+          @selected-change="(next: unknown[]) => (gridPicks = next.join(','))"
+        >
+          <DataGrid.Header data-testid="dg1-head">
+            <DataGrid.Row data-testid="dg1-head-row">
+              <DataGrid.ColumnHeader data-testid="dg1-h-pick">
+                <DataGrid.SelectAll class="grid-box" data-testid="dg1-all" />
+              </DataGrid.ColumnHeader>
+              <DataGrid.ColumnHeader column="name" sortable data-testid="dg1-h-name"
+                >Name</DataGrid.ColumnHeader
+              >
+              <DataGrid.ColumnHeader column="size" sortable data-testid="dg1-h-size"
+                >Size</DataGrid.ColumnHeader
+              >
+              <DataGrid.ColumnHeader data-testid="dg1-h-open">Open</DataGrid.ColumnHeader>
+            </DataGrid.Row>
+          </DataGrid.Header>
+          <DataGrid.Body data-testid="dg1-body">
+            <DataGrid.Row
+              v-for="file in sortedFiles"
+              :key="file.id"
+              :value="file.id"
+              :disabled="file.locked"
+              :data-testid="`dg1-${file.id}`"
+            >
+              <DataGrid.Cell :data-testid="`dg1-${file.id}-pick`">
+                <DataGrid.SelectRow class="grid-box" :data-testid="`dg1-${file.id}-box`" />
+              </DataGrid.Cell>
+              <DataGrid.Cell :data-testid="`dg1-${file.id}-name`">{{ file.name }}</DataGrid.Cell>
+              <DataGrid.Cell :data-testid="`dg1-${file.id}-size`">{{ file.size }} KB</DataGrid.Cell>
+              <DataGrid.Cell :data-testid="`dg1-${file.id}-open`">
+                <button
+                  type="button"
+                  :data-testid="`dg1-${file.id}-button`"
+                  @click="gridOpened = file.id"
+                >
+                  Open
+                </button>
+              </DataGrid.Cell>
+            </DataGrid.Row>
+          </DataGrid.Body>
+        </DataGrid.Root>
+      </div>
+      <div class="item">
+        <output form="" data-testid="dg1-selected">{{ gridPicks }}</output>
+        <output form="" data-testid="dg1-sort">{{
+          gridSort ? `${gridSort.column} ${gridSort.direction}` : ""
+        }}</output>
+        <output form="" data-testid="dg1-opened">{{ gridOpened }}</output>
+        <button type="button" data-testid="dg1-after">After</button>
       </div>
     </section>
   </main>

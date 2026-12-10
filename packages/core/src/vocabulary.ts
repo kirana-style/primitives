@@ -38,6 +38,7 @@ import { tagsInputVocabulary } from "./tags-input.vocabulary.ts"
 import { fileUploadVocabulary } from "./file-upload.vocabulary.ts"
 import { timeFieldVocabulary } from "./time-field.vocabulary.ts"
 import { treeVocabulary } from "./tree.vocabulary.ts"
+import { dataGridVocabulary } from "./data-grid.vocabulary.ts"
 import { colorPickerVocabulary } from "./color-picker.vocabulary.ts"
 import { tourVocabulary } from "./tour.vocabulary.ts"
 import { datePickerVocabulary } from "./date-picker.vocabulary.ts"
@@ -113,6 +114,7 @@ export const vocabulary = {
   fileUpload: fileUploadVocabulary,
   timeField: timeFieldVocabulary,
   tree: treeVocabulary,
+  dataGrid: dataGridVocabulary,
   colorPicker: colorPickerVocabulary,
   tour: tourVocabulary,
   datePicker: datePickerVocabulary,

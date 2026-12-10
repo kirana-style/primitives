@@ -7,7 +7,8 @@ React, Vue, Svelte, Solid and Angular.
 
 - `@kirana-ui/core`: the signals, `bindable`, `details`, `flag`, `mergeProps`, `bind`.
 - `@kirana-ui/core/authoring`: the services (presence, popups, placement, lists, roving
-  focus, typeahead, forms, geometry, direction) and what a vocabulary is defined with.
+  focus, the cells of a grid by row and by column, typeahead, forms, geometry, direction) and
+  what a vocabulary is defined with.
 - `@kirana-ui/react/runtime` (and `vue`, `svelte`, `solid`; Angular's are in its one entry):
   what a part's component is made with.
 
@@ -224,7 +225,8 @@ const stops = [
 
 ### The reading direction
 
-`createRoving` and the placement services follow the reading direction. A controller takes it
+`createRoving`, `createGridFocus` (the cells of a grid, by row and by column) and the
+placement services follow the reading direction. A controller takes it
 as `around.direction`, the signal a `DirectionProvider` states, and reads the direction its
 element is laid out in when there is none (`directionOf(element, around.direction)`), so the
 page's own `dir` is followed with no provider. Each adapter's runtime gives that signal, the

@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/web`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/web/agent`, `@kirana-ui/web/testing`).
 
-Its entries: an entry per element (`@kirana-ui/web/tabs`, 61 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
+Its entries: an entry per element (`@kirana-ui/web/tabs`, 62 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them. It is its own package, and not installed with this one.
 
@@ -1377,6 +1377,77 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-disabled`: Present when it is disabled.
 
 These parts write no state attribute or CSS variable of their own: `group`, `group-label` and `separator`.
+
+### DataGrid
+
+```
+import "@kirana-ui/web/data-grid"
+```
+
+`<kui-data-grid>` around a `<table kui-part="root">`: a `header` (`<thead>`) and a `body` (`<tbody>`) of `row`s (`<tr>`, each body row with its `kui-value`, and `kui-disabled` as it needs; a header's row has none), each holding `column-header`s (`<th>`, with `kui-column` and `kui-sortable` for a sortable one) or `cell`s (`<td>`). A column's header may hold a `select-all` box, a row's cell a `select-row` box. `selection-mode`, `selected-value` and `default-selected-value` (with commas between), `sort` and `default-sort` (`name ascending`), `page-size`; it tells `selected-change` and `sort-change`, and the page draws its rows in the order asked for.
+
+Attributes of the element (each also a property, in camel case):
+
+- `selection-mode` (string): Whether rows can be chosen: none, one, or several. Default `none`.
+- `selected-value` (string): The values of the chosen rows.
+- `default-selected-value` (string): The rows chosen at first, when the caller does not hold `selectedValue`. Read once.
+- `sort` (string): The column the rows are sorted by, and which way; `null` for none.
+- `default-sort` (string): The sort at first, when the caller does not hold `sort`. Read once.
+- `page-size` (number): How many rows Page Up and Page Down move focus by. Default 10.
+
+Events:
+
+- `selected-change`: `event.detail.selectedValue`, with `event.detail.details`. `preventDefault()` keeps `selectedValue` as it was.
+- `sort-change`: `event.detail.sort`, with `event.detail.details`. `preventDefault()` keeps `sort` as it was.
+
+Parts (`kui-part`), each with the `kui-` attributes its element is read for:
+
+- `root`
+- `header`
+- `body`
+- `row`: `kui-value`
+- `column-header`
+- `cell`
+- `select-all`
+- `select-row`: `kui-value`
+
+Anatomy:
+
+```
+<kui-data-grid>
+  root
+    header (optional)
+      row (repeated)
+        column-header (repeated)
+          select-all
+        cell (repeated)
+          select-row
+    body (optional)
+      row (repeated, as above)
+```
+
+Attributes and CSS variables, by part (`kui-part`):
+
+- row: One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed.
+    - `data-selected`: Present on a chosen row.
+    - `data-disabled`: Present when it is disabled.
+- column-header: A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it.
+    - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
+    - `data-sortable`: Present on a header a press sorts by.
+    - `data-sort-direction="ascending | descending"`: Which way the rows are sorted by this column, on the column sorted by.
+- cell: One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.
+    - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
+- select-all: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it chooses nothing.
+    - `data-indeterminate`: Present while some rows are chosen and not all.
+- select-row: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it chooses nothing.
+
+These parts write no state attribute or CSS variable of their own: `root`, `header` and `body`.
 
 ### DateField
 

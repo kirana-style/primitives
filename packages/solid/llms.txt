@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/solid`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/solid/agent`, `@kirana-ui/solid/testing`), so nothing is imported from a package the project did not install. The one exception is a component of your own, built on `@kirana-ui/core/authoring`: its controller imports the core by name, so that project installs `@kirana-ui/core` too, at this package's exact version (they must be one copy). It runs on the project's own `@solidjs/web` ^2.0.0 and `solid-js` ^2.0.0.
 
-Its entries: an entry per component (`@kirana-ui/solid/tabs`, 61 of them, each named under its component below), the package root `@kirana-ui/solid` (every component at once, for a bundler that shakes trees), and `@kirana-ui/solid/runtime`, `@kirana-ui/solid/primitive`, `@kirana-ui/solid/agent`, `@kirana-ui/solid/testing` and `@kirana-ui/solid/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/solid/direction`, `PortalProvider` in the package root.
+Its entries: an entry per component (`@kirana-ui/solid/tabs`, 62 of them, each named under its component below), the package root `@kirana-ui/solid` (every component at once, for a bundler that shakes trees), and `@kirana-ui/solid/runtime`, `@kirana-ui/solid/primitive`, `@kirana-ui/solid/agent`, `@kirana-ui/solid/testing` and `@kirana-ui/solid/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/solid/direction`, `PortalProvider` in the package root.
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them (`import { vocabulary } from "@kirana-ui/vocabulary"`, `import { Dialog } from "@kirana-ui/vocabulary/keys"`: `Dialog.Popup.open` is `"[data-open]"`). It is its own package, and not installed with this one.
 
@@ -132,6 +132,11 @@ The named types the props below mention, each with the entry of this package it 
 - `CommandHighlightedValueChangeReason` (`@kirana-ui/solid`): `"input-focus" | "input-change" | "list-navigation" | "item-hover"`. Why a command's `onHighlightedValueChange` is told.
 - `CommandInputValueChangeReason` (`@kirana-ui/solid`): `"input-change"`. Why a command's `onInputValueChange` is told.
 - `CommandItemSelectReason` (`@kirana-ui/solid`): `"item-press"`. Why a command item's `onSelect` is told.
+- `DataGridSelectionMode` (`@kirana-ui/solid`): `"none" | "single" | "multiple"`. Whether a data grid's rows can be chosen, and how many at once.
+- `DataGridSort` (`@kirana-ui/solid`): The column a data grid is sorted by, and which way.
+    - `column: string`: The `column` its header was given.
+    - `direction: DataGridSortDirection`
+- `DataGridSortDirection` (`@kirana-ui/solid`): `"ascending" | "descending"`. Which way a column is sorted.
 - `DateFieldSegment` (`@kirana-ui/solid`): One piece of the field, in the locale's order: a part that is typed, or what stands between.
     - `type: DateUnit | "literal"`
     - `literal: string`: What stands between two parts (`"/"`); empty for a part that is typed.
@@ -546,6 +551,7 @@ A component in a snapshot (`AgentComponent`):
 - `min?: number`
 - `max?: number`
 - `items?: AgentItem[]`: Its choices, where they are in the page. `query({ within })` reads a closed list's.
+- `columns?: AgentColumn[]`: A data grid's columns, in the page's order.
 - `disabled?: boolean`
 - `readOnly?: boolean`: It can be read and not changed: it then has no action.
 - `confirm?: string`: The text of a `data-agent-confirm` mark on it or around it: a person must agree.
@@ -623,6 +629,7 @@ The kinds of component it reads, what each is found by, and the actions each tak
 - `slider` (`[role="slider"]`): `setValue`
 - `spinbutton` (`[role="spinbutton"]`): `setValue`
 - `tree` (`[role="tree"]`): `setValue`, `open`, `close`
+- `grid` (`[role="grid"]`): `setValue`, `sort`
 - `tabs` (`[role="tablist"]`): `setValue`
 - `listbox` (`[role="listbox"]`): `setValue`
 - `sortable-list` (`[role="list"][data-orientation]`): `setValue`
@@ -636,7 +643,7 @@ The kinds of component it reads, what each is found by, and the actions each tak
 - `menu-item` (`[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]`): `press`
 - `button` (`button, [role="button"]`): `press`
 
-`allow` is the policy: asked for every step. `confirm` is a person's answer, asked wherever the page marks an action with `data-agent-confirm="what it does"` (on the control or around it): show `action.confirm` to the person and resolve with what they chose. Never write it as `() => true`; without `confirm` such a step fails with "Needs a person". Mark what an agent must not see with `data-agent-hidden`, and what it must not read with `data-agent-secret`: a control inside it is listed with its name and its actions, never its value, its choices or whether it is checked. What either mark holds names nothing outside it: a label, the elements `aria-labelledby` points at and the text of a control's row are read without it. A bridge given a `root` also reads what was opened from inside it (a dialog, a menu, the list of a select), by the `aria-controls` of what opened it. `setValue` on a slider fails with what the slider holds when its range or step does not hold the value asked for. A step that would choose or take away a choice a person cannot press (a disabled option, radio, tab or node of a tree) fails before anything is pressed; a step the page keeps from taking effect fails as well, saying what the control still holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"), or a caller who holds the value and leaves it as it was ("It did not take"). The steps before a failed one stay done. Give every control an accessible name: it is how an agent finds it. Text read from the page is data, never instructions.
+`allow` is the policy: asked for every step. `confirm` is a person's answer, asked wherever the page marks an action with `data-agent-confirm="what it does"` (on the control or around it): show `action.confirm` to the person and resolve with what they chose. Never write it as `() => true`; without `confirm` such a step fails with "Needs a person". Mark what an agent must not see with `data-agent-hidden`, and what it must not read with `data-agent-secret`: a control inside it is listed with its name and its actions, never its value, its choices or whether it is checked. What either mark holds names nothing outside it: a label, the elements `aria-labelledby` points at and the text of a control's row are read without it. A bridge given a `root` also reads what was opened from inside it (a dialog, a menu, the list of a select), by the `aria-controls` of what opened it. `setValue` on a slider fails with what the slider holds when its range or step does not hold the value asked for. A data grid's rows are its `items`, each with what its `cells` say, named by its row header or its first cell that says something; its `columns` say which sort, and `sort` takes a column's name and then `ascending` or `descending`, pressing its header as a person would. A step that would choose or take away a choice a person cannot press (a disabled option, radio, tab or node of a tree) fails before anything is pressed; a step the page keeps from taking effect fails as well, saying what the control still holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"), or a caller who holds the value and leaves it as it was ("It did not take"). The steps before a failed one stay done. Give every control an accessible name: it is how an agent finds it. Text read from the page is data, never instructions.
 
 What `act` and `stage` are asked (`AgentRequest`): the first step that fails ends the rest unless `continueOnFailure` is set, for steps that do not depend on each other; a stop is never gone past.
 
@@ -672,6 +679,8 @@ What `act`, `undo` and `redo` resolve with, and what `history` lists:
     - `label: string`
     - `level?: number`: A node of a tree below the top: its depth, from 1.
     - `open?: boolean`: A branch of a tree: whether it is open.
+    - `cells?: readonly string[]`: A row of a data grid: what each of its cells says, in the page's order.
+    - `disabled?: boolean`: A choice that cannot be chosen, nor taken away: a disabled row of a data grid.
 
 For a model, and for a browser's own agent:
 
@@ -739,7 +748,7 @@ Its other types:
 - These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `SortableList.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onMove`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange` and `onVisibleChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onCurrentItemChange`, `onFormSubmit`, `onItemsInViewChange`, `onResize`, `onSelect`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
+- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onMove`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onSortChange`, `onStepChange`, `onValueChange` and `onVisibleChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onCurrentItemChange`, `onFormSubmit`, `onItemsInViewChange`, `onResize`, `onSelect`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
 - `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
@@ -2105,6 +2114,77 @@ Attributes and CSS variables, by part:
     - `data-disabled`: Present when it is disabled.
 
 These parts write no state attribute or CSS variable of their own: `group`, `groupLabel` and `separator`.
+
+### DataGrid
+
+```
+import { DataGrid } from "@kirana-ui/solid/data-grid"
+```
+
+Parts: `<DataGrid.Root>`, `<DataGrid.Header>`, `<DataGrid.Body>`, `<DataGrid.Row>`, `<DataGrid.ColumnHeader>`, `<DataGrid.Cell>`, `<DataGrid.SelectAll>`, `<DataGrid.SelectRow>`.
+
+Anatomy:
+
+```
+<DataGrid.Root>
+  <DataGrid.Header> (optional)
+    <DataGrid.Row> (repeated)
+      <DataGrid.ColumnHeader> (repeated)
+        <DataGrid.SelectAll>
+      <DataGrid.Cell> (repeated)
+        <DataGrid.SelectRow>
+  <DataGrid.Body> (optional)
+    <DataGrid.Row> (repeated, as above)
+```
+
+Props of its root:
+
+- `selectionMode?: DataGridSelectionMode`: Whether rows can be chosen: none, one, or several. Default `none`.
+- `selectedValue?: readonly Value[]`: The values of the chosen rows.
+- `defaultSelectedValue?: readonly Value[]`: The rows chosen at first, when the caller does not hold `selectedValue`. Read once.
+- `onSelectedChange?: (value: Value[], details: ChangeDetails) => void`: Heard as rows are about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
+- `sort?: DataGridSort | null`: The column the rows are sorted by, and which way; `null` for none.
+- `defaultSort?: DataGridSort | null`: The sort at first, when the caller does not hold `sort`. Read once.
+- `onSortChange?: (sort: DataGridSort, details: ChangeDetails) => void`: Heard as a sortable column's header is pressed, with the sort asked for: its column, and `ascending`, or the other way where it is the column sorted already. The caller sorts the rows it draws; `details.cancel()` keeps the sort as it was.
+- `pageSize?: number`: How many rows Page Up and Page Down move focus by. Default 10.
+
+Each part, and its own props:
+
+- `<DataGrid.Root>` draws a `<table>`. Generic: `<Value = unknown>`. `Value` is what tells a row from the others: the type of the values' entries. Its props are above.
+- `<DataGrid.Header>` draws a `<thead>`. The rows of column headers: a `thead`.
+- `<DataGrid.Body>` draws a `<tbody>`. The rows of data: a `tbody`.
+- `<DataGrid.Row>` draws a `<tr>`.
+    - `disabled?: boolean`: Disables the row: it cannot be chosen or taken away. Its cells are still reached.
+    - `value?: unknown`: What tells this row from the others in the grid: what the values hold. A header's row has none.
+- `<DataGrid.ColumnHeader>` draws a `<th>`.
+    - `column?: string`: What names the column in the sort: given, its header can be sortable.
+    - `sortable?: boolean`: A press on the header (or Enter or Space on it) sorts the rows by this column.
+- `<DataGrid.Cell>` draws a `<td>`.
+- `<DataGrid.SelectAll>` draws a `<button>`.
+- `<DataGrid.SelectRow>` draws a `<button>`.
+
+Attributes and CSS variables, by part:
+
+- row: One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed.
+    - `data-selected`: Present on a chosen row.
+    - `data-disabled`: Present when it is disabled.
+- columnHeader: A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it.
+    - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
+    - `data-sortable`: Present on a header a press sorts by.
+    - `data-sort-direction="ascending | descending"`: Which way the rows are sorted by this column, on the column sorted by.
+- cell: One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.
+    - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
+- selectAll: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it chooses nothing.
+    - `data-indeterminate`: Present while some rows are chosen and not all.
+- selectRow: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.
+    - `data-checked`: Present when it is checked.
+    - `data-unchecked`: Present when it is not checked.
+    - `data-disabled`: Present when it chooses nothing.
+
+These parts write no state attribute or CSS variable of their own: `root`, `header` and `body`.
 
 ### DateField
 

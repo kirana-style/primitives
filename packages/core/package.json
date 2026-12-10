@@ -52,6 +52,7 @@
     "./file-upload": "./src/file-upload.ts",
     "./time-field": "./src/time-field.ts",
     "./tree": "./src/tree.ts",
+    "./data-grid": "./src/data-grid.ts",
     "./color-picker": "./src/color-picker.ts",
     "./tour": "./src/tour.ts",
     "./date-picker": "./src/date-picker.ts",

@@ -104,6 +104,14 @@ from one core. The package for a framework is all a project installs.
    Angular, the `actionsRef` property of the custom element). Read `current` in a handler or
    an effect, never while drawing. A change an action makes reaches the same callbacks, with
    `details.reason === "imperative-action"`.
+7. A data grid is a table the page draws (`Root` on a `<table>`, `Header` and `Body` on
+   `<thead>` and `<tbody>`, `Row`, `ColumnHeader` and `Cell`), its rows the caller's own
+   list: each body row takes its `value`, a header's row none. It sorts nothing itself: a
+   `ColumnHeader` given `column` and `sortable` asks with `onSortChange({ column, direction })`
+   and the caller draws its rows in that order (`sort` holds it). One cell has focus at a
+   time; a control a cell holds is reached with Enter or F2 and left with Escape, and Tab
+   leaves the grid past such controls, whatever their `tabindex`. Rows are chosen with
+   `selectionMode`; `SelectAll` and `SelectRow` are the checkboxes for it.
 
 Per framework: React takes `render` for another element; Vue takes `as` / `as-child`, binds
 with `v-model:value` and names props in kebab case; Svelte takes a `child` snippet and
@@ -173,6 +181,8 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
   it holds; the list says where (`onMove`) and leaves the order to the caller. On a touch screen
   a finger scrolls the page instead of dragging until what is dragged has `touch-action: none`
   (give it to the `Handle`).
+- **A data grid's rows stay where they were when a header is pressed**: the grid asks for a
+  sort (`onSortChange`) and the caller draws its rows in that order.
 - **Nothing happens on a server**: nothing should. A controller touches no DOM until its
   element exists; popups appear once the page has hydrated.
 - **A counter reads "1 of 0" on a server**: a carousel counts its slides in the page. On a
@@ -184,8 +194,8 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
 ## Building a component of your own
 
 Use the library's own services rather than writing focus, dismissal or form handling again:
-`@kirana-ui/core/authoring` (presence, popups, placement, lists, roving focus, typeahead,
-form controls, direction, `defineComponent`) and the adapter's runtime: the `runtime` entry
+`@kirana-ui/core/authoring` (presence, popups, placement, lists, roving focus, a grid's
+cells by row and by column, typeahead, form controls, direction, `defineComponent`) and the adapter's runtime: the `runtime` entry
 of every package but Angular's (`@kirana-ui/react/runtime`, `@kirana-ui/web/runtime` …), and
 Angular's one entry, `@kirana-ui/angular`. A component of your own
 is built on the core itself: add `@kirana-ui/core` to the project's dependencies for it, at
@@ -231,7 +241,9 @@ are told apart by their place (`"Price, 1 of 2"`). A list of several values (a l
 select with `multiple`, a tree) says `values` and takes a list in `setValue`; a closed
 select's are known once its list has been read. A tree is one component: its shown nodes
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
-`open` and `close` take a node's name. A sortable list is one component too: its `values` are its
+`open` and `close` take a node's name. So is a data grid: its rows are its `items`, each with
+its `cells`, named by its row header or its first cell that says something; `setValue` takes
+rows by name, and `sort` a column's name and then `ascending` or `descending`. A sortable list is one component too: its `values` are its
 items' names in the page's order, and `setValue` takes them all in a new order, each item moved
 by the keys a person moves it with. A step that would choose or take away a choice a
 person cannot press (a disabled option, radio, tab or node) fails before anything is

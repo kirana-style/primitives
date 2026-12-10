@@ -13,6 +13,8 @@ import { createCheckboxGroup } from "../../packages/core/src/checkbox-group.ts"
 import type { CheckboxGroupProps } from "../../packages/core/src/checkbox-group.ts"
 import { createCheckbox } from "../../packages/core/src/checkbox.ts"
 import { createCollapsible } from "../../packages/core/src/collapsible.ts"
+import { createDataGrid } from "../../packages/core/src/data-grid.ts"
+import type { DataGridProps, DataGridSort } from "../../packages/core/src/data-grid.ts"
 import { createDateField } from "../../packages/core/src/date-field.ts"
 import type { DateField } from "../../packages/core/src/date-field.ts"
 import { createInput } from "../../packages/core/src/input.ts"
@@ -1375,6 +1377,55 @@ function toppings() {
   return { root, made, heard }
 }
 
+/**
+ * A data grid of wood: a header's row (Name and Price, both sortable unless told), and Ash, Elm
+ * (disabled) and Oak, each with a button in a cell of its own.
+ */
+function shelf(given: Partial<DataGridProps<string>> = {}, sorting = true) {
+  const root = mount(`
+    <table class="grid" aria-label="Wood">
+      <thead class="head"><tr class="head-row"><th class="h-name">Name</th><th class="h-price">Price</th><th class="h-buy"></th></tr></thead>
+      <tbody class="body">
+        <tr data-v="ash"><td>Ash</td><td>3</td><td><button aria-label="Order ash">Buy</button></td></tr>
+        <tr data-v="elm"><td>Elm</td><td>5</td><td><button aria-label="Order elm">Buy</button></td></tr>
+        <tr data-v="oak"><td>Oak</td><td>8</td><td><button aria-label="Order oak">Buy</button></td></tr>
+      </tbody>
+    </table>`)
+  const find = (name: string) => root.querySelector<HTMLElement>(name)!
+  const selected = recorder<string[]>()
+  const sorted = recorder<DataGridSort>()
+  const made = createDataGrid(
+    signal<DataGridProps<string>>({
+      id: "wood",
+      onSelectedChange: selected.listen,
+      onSortChange: sorted.listen,
+      ...given,
+    })
+  )
+  const stops = [
+    bind(find(".grid"), made.root),
+    bind(find(".head"), made.header),
+    bind(find(".body"), made.body),
+    bind(find(".head-row"), made.row().root),
+    bind(
+      find(".h-name"),
+      made.columnHeader(() => ({ column: "name", sortable: sorting }))
+    ),
+    bind(
+      find(".h-price"),
+      made.columnHeader(() => ({ column: "price", sortable: sorting }))
+    ),
+    bind(find(".h-buy"), made.columnHeader()),
+  ]
+  for (const row of root.querySelectorAll<HTMLElement>("[data-v]")) {
+    const value = row.dataset.v!
+    stops.push(bind(row, made.row(value, () => ({ disabled: value === "elm" })).root))
+    for (const cell of row.querySelectorAll<HTMLElement>("td")) stops.push(bind(cell, made.cell()))
+  }
+  onTestFinished(() => stops.forEach((stop) => stop()))
+  return { root, made, selected, sorted }
+}
+
 /** A tree of files: Documents holds Work (which holds Report) and Letter; Notes is a leaf. */
 function files(given: Partial<TreeProps<string>> = {}) {
   const root = mount(`
@@ -1811,6 +1862,101 @@ describe("the agent bridge, on more kinds", () => {
     await agent.act({ steps: [{ ref: "Files", action: "setValue", args: [["Documents"]] }] })
     expect(made.selectedValue.peek()).toEqual(["docs"])
     expect((await agent.undo()).steps[0]!.now?.values).toEqual(["Letter", "Notes"])
+  })
+
+  it("reads a data grid as one component: its rows, their cells, its columns and its choice", async () => {
+    const { root, made, selected, sorted } = shelf({
+      selectionMode: "multiple",
+      defaultSelectedValue: ["oak"],
+      defaultSort: { column: "name", direction: "ascending" },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const agent = createAgent({ root })
+    const read = agent.snapshot().find((each) => each.component === "grid")!
+    expect({ ...read, ref: undefined }).toEqual({
+      ref: undefined,
+      component: "grid",
+      label: "Wood",
+      values: ["Oak"],
+      items: [
+        { value: "Ash", label: "Ash", cells: ["Ash", "3", "Buy"] },
+        { value: "Elm", label: "Elm", cells: ["Elm", "5", "Buy"], disabled: true },
+        { value: "Oak", label: "Oak", cells: ["Oak", "8", "Buy"] },
+      ],
+      columns: [
+        { label: "Name", sortable: true, sort: "ascending" },
+        { label: "Price", sortable: true },
+        { label: "" },
+      ],
+      actions: ["setValue", "sort"],
+    })
+    // A control a cell holds is a component of its own, named by the page.
+    expect(agent.snapshot().map((each) => each.label)).toContain("Order oak")
+    const done = await agent.act({
+      steps: [
+        { ref: "Wood", action: "setValue", args: [["Ash", "Oak"]] },
+        { ref: "Wood", action: "sort", args: ["Price", "descending"] },
+      ],
+    })
+    expect(done.error).toBe(undefined)
+    expect(made.selectedValue.peek()).toEqual(["oak", "ash"])
+    expect(made.sort.peek()).toEqual({ column: "price", direction: "descending" })
+    expect([...selected.calls, ...sorted.calls].every((each) => each.source === "agent")).toBe(true)
+    expect(done.steps[1]!.now?.columns).toEqual([
+      { label: "Name", sortable: true },
+      { label: "Price", sortable: true, sort: "descending" },
+      { label: "" },
+    ])
+    expect(agent.history().map((each) => each.text)).toEqual([
+      'The agent set Wood to ["Ash","Oak"]',
+      "The agent sorted Wood by Price, descending",
+    ])
+    // The sort is taken back by sorting as it was.
+    expect((await agent.undo()).ok).toBe(true)
+    expect(made.sort.peek()).toEqual({ column: "name", direction: "ascending" })
+    const refused = await agent.act({
+      steps: [{ ref: "Wood", action: "setValue", args: [["Elm"]] }],
+    })
+    expect(refused.error).toBe('Step 1 (Wood): "Elm" cannot be chosen')
+    const unknown = await agent.act({ steps: [{ ref: "Wood", action: "sort", args: ["Kind"] }] })
+    expect(unknown.error).toBe('Step 1 (Wood): It has no column "Kind"')
+    expect(
+      (await agent.act({ steps: [{ ref: "Wood", action: "sort", args: ["Price", "up"] }] })).error
+    ).toContain('sort takes "ascending" or "descending"')
+  })
+
+  it("chooses one row of a data grid at a time, and says a sort its caller keeps", async () => {
+    const { root, made, sorted } = shelf({
+      selectionMode: "single",
+      sort: { column: "price", direction: "ascending" },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const agent = createAgent({ root })
+    expect(agent.snapshot()[0]).toMatchObject({ component: "grid" })
+    expect(agent.snapshot()[0]!.value).toBeUndefined()
+    await agent.act({ steps: [{ ref: "Wood", action: "setValue", args: ["Oak"] }] })
+    expect(made.selectedValue.peek()).toEqual(["oak"])
+    await agent.act({ steps: [{ ref: "Wood", action: "setValue", args: ["Ash"] }] })
+    expect(made.selectedValue.peek()).toEqual(["ash"])
+    expect(agent.snapshot()[0]!.value).toBe("Ash")
+    expect(
+      (await agent.act({ steps: [{ ref: "Wood", action: "setValue", args: [["Ash", "Oak"]] }] }))
+        .error
+    ).toBe("Step 1 (Wood): It holds one choice")
+    // Its caller holds the sort and keeps it: the step says what it is sorted by.
+    const kept = await agent.act({
+      steps: [{ ref: "Wood", action: "sort", args: ["Price", "descending"] }],
+    })
+    expect(kept.error).toBe("Step 1 (Wood): It is sorted by Price, ascending, not descending")
+    expect(sorted.calls.length).toBeGreaterThan(0)
+  })
+
+  it("offers nothing a data grid whose rows are not chosen and whose columns do not sort", () => {
+    const { root } = shelf({}, false)
+    const read = createAgent({ root }).snapshot()[0]!
+    expect(read).toMatchObject({ component: "grid", actions: [] })
+    expect(read.values).toBeUndefined()
+    expect(read.value).toBeUndefined()
   })
 
   it("reads a password's toggle as a button its name tells the state of", async () => {

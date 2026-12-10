@@ -137,6 +137,16 @@ export {
   KpTreeItemText,
 } from "./tree"
 export {
+  KpDataGrid,
+  KpDataGridBody,
+  KpDataGridCell,
+  KpDataGridColumnHeader,
+  KpDataGridHeader,
+  KpDataGridRow,
+  KpDataGridSelectAll,
+  KpDataGridSelectRow,
+} from "./data-grid"
+export {
   KpColorPicker,
   KpColorPickerArea,
   KpColorPickerAreaThumb,
@@ -473,6 +483,11 @@ export type {
 export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"
+export type {
+  DataGridSelectionMode,
+  DataGridSort,
+  DataGridSortDirection,
+} from "@kirana-ui/core/data-grid"
 export type {
   ColorFormat,
   ColorPickerInputChannel,

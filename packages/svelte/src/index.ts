@@ -28,6 +28,7 @@ export * as TagsInput from "./tags-input/index.ts"
 export * as FileUpload from "./file-upload/index.ts"
 export * as TimeField from "./time-field/index.ts"
 export * as Tree from "./tree/index.ts"
+export * as DataGrid from "./data-grid/index.ts"
 export * as ColorPicker from "./color-picker/index.ts"
 export * as Tour from "./tour/index.ts"
 export * as DatePicker from "./date-picker/index.ts"
@@ -153,6 +154,11 @@ export type {
 export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"
+export type {
+  DataGridSelectionMode,
+  DataGridSort,
+  DataGridSortDirection,
+} from "@kirana-ui/core/data-grid"
 export type {
   ColorFormat,
   ColorPickerInputChannel,

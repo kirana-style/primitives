@@ -16,6 +16,14 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { computed, effect as coreEffect } from "@kirana-ui/core"
 import type { ChangeDetails, ListCollection, Presentation, ReadonlySignal } from "@kirana-ui/core"
+import type {
+  AutocompleteValueChangeReason,
+  ComboboxHighlightedValueChangeReason,
+  ComboboxInputValueChangeReason,
+  ComboboxOpenChangeReason,
+  ComboboxValueChangeReason,
+  ComboboxValuesChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createAutocomplete } from "@kirana-ui/core/autocomplete"
 import type { AutocompleteProps } from "@kirana-ui/core/autocomplete"
 import { createCombobox } from "@kirana-ui/core/combobox"
@@ -105,7 +113,10 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
    * With `multiple`: heard as a value is about to be added or taken away.
    * @deprecated Use `(valueChanged)`, told the list with `multiple`. Both are emitted.
    */
-  readonly valuesChanged = output<{ values: Value[]; details: ChangeDetails }>()
+  readonly valuesChanged = output<{
+    values: Value[]
+    details: ChangeDetails<ComboboxValuesChangeReason>
+  }>()
   /** The list is always in the page, with no popup: a command palette. */
   readonly inline = input(false, { transform: booleanAttribute })
   /** Every row, when only some are in the page: each item is then given its `index`. */
@@ -146,13 +157,23 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   readonly kpId = input<string>()
   readonly valueChanged = output<{
     value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null
-    details: ChangeDetails
+    // An autocomplete's value is its text, told for its own reasons.
+    details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason>
   }>()
   /** Heard as the input's text is about to change; `details.cancel()` keeps it as it was. */
-  readonly inputValueChanged = output<{ value: string; details: ChangeDetails }>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly inputValueChanged = output<{
+    value: string
+    details: ChangeDetails<ComboboxInputValueChangeReason>
+  }>()
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<ComboboxOpenChangeReason>
+  }>()
   /** The highlight moved: told `null` when no item is highlighted, as when the list closes. */
-  readonly highlightedValueChanged = output<{ value: Value | null; details: ChangeDetails }>()
+  readonly highlightedValueChanged = output<{
+    value: Value | null
+    details: ChangeDetails<ComboboxHighlightedValueChangeReason>
+  }>()
 
   controller!: Combobox<Value>
   private readonly autocomplete =
@@ -189,7 +210,10 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
     defaultHighlightedValue: this.defaultHighlightedValue(),
     itemToStringLabel: this.itemToStringLabel(),
     itemToStringValue: this.itemToStringValue(),
-    onValueChange: (value: Value | Value[] | null, details: ChangeDetails) => {
+    onValueChange: (
+      value: Value | Value[] | null,
+      details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason>
+    ) => {
       this.valueChanged.emit({
         value: value as true extends Multiple
           ? false extends Multiple
@@ -201,28 +225,36 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
       // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it;
       // the older output too, as an output cannot tell whether it is bound.
       const list = this.multiple() && Array.isArray(value) ? value : undefined
-      if (list) this.valuesChanged.emit({ values: list, details })
+      // With several values the details are the list's own.
+      if (list)
+        this.valuesChanged.emit({
+          values: list,
+          details: details as ChangeDetails<ComboboxValuesChangeReason>,
+        })
       if (details.canceled) return
       // Written back to what the caller holds: the older `values` only when it holds that alone.
       if (list && this.values() !== undefined && this.value() === undefined) this.values.set(list)
       else this.value.set(value as Multiple extends true ? readonly Value[] : Value | null)
       this.props.sync()
     },
-    onInputValueChange: (value: string, details: ChangeDetails) => {
+    onInputValueChange: (value: string, details: ChangeDetails<ComboboxInputValueChangeReason>) => {
       this.inputValueChanged.emit({ value, details })
       if (!details.canceled) {
         this.inputValue.set(value)
         this.props.sync()
       }
     },
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)
         this.props.sync()
       }
     },
-    onHighlightedValueChange: (value: Value | null, details: ChangeDetails) => {
+    onHighlightedValueChange: (
+      value: Value | null,
+      details: ChangeDetails<ComboboxHighlightedValueChangeReason>
+    ) => {
       this.highlightedValueChanged.emit({ value, details })
       // Written back only to a caller who binds it: held by the directive, the highlight would
       // stop following what the list keeps by itself.

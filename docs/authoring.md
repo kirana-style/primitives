@@ -47,7 +47,11 @@ createX(props: ReadonlySignal<XProps>, around?) => { ...signals, ...parts, mount
   may `details.cancel()`: decide from `details.canceled`, never by reading the value back,
   which a caller who holds it gives back in their framework's own time.
 - **A change says why.** `details(reason, event)` carries the reason, the event and what
-  made it (`source`: mouse, touch, pen, keyboard, virtual, programmatic).
+  made it (`source`: mouse, touch, pen, keyboard, virtual, programmatic). The reasons a
+  callback is told are data on the part that takes it (`callbacks` in its definition), and the
+  callback is typed from them (`ChangeDetails<ReasonOf<…>>`), so its type, the vocabulary and
+  the docs read one list. A reason of your own is any text; where one of the library's fits
+  (`"item-press"`, `"keyboard"`, `"form-reset"`), take its name.
 
 ## A rating, end to end
 
@@ -64,12 +68,13 @@ import {
   defineComponent,
   state,
 } from "@kirana-ui/core/authoring"
+import type { ReasonOf } from "@kirana-ui/core/authoring"
 
 export interface RatingProps {
   /** How many stars are filled; 0 for none. */
   value?: number | undefined
   defaultValue?: number | undefined
-  onValueChange?: ((value: number, details: ChangeDetails) => void) | undefined
+  onValueChange?: ((value: number, details: ChangeDetails<RatingChangeReason>) => void) | undefined
   /** How many stars there are. Default 5. */
   count?: number | undefined
   disabled?: boolean | undefined
@@ -89,7 +94,12 @@ export interface Rating {
 
 // Its parts as data: what a design system styles by, and what a test holds the parts to.
 export const ratingVocabulary = defineComponent({
-  root: { description: "The stars, as one choice.", states: { disabled: DISABLED } },
+  root: {
+    description: "The stars, as one choice.",
+    states: { disabled: DISABLED },
+    // Every reason its callback is told: the callback's type is read from here.
+    callbacks: { onValueChange: { reasons: ["item-press", "keyboard", "form-reset"] } },
+  },
   item: {
     description: "One star.",
     states: {
@@ -99,12 +109,15 @@ export const ratingVocabulary = defineComponent({
   },
 })
 
+/** Why `onValueChange` is told: a star pressed, an arrow, the form reset. */
+export type RatingChangeReason = ReasonOf<(typeof ratingVocabulary)["root"], "onValueChange">
+
 const NOTHING = () => {}
 
 /** A choice of one to `count` stars: radios, moved between with the arrows. */
 export function createRating(props: ReadonlySignal<RatingProps>): Rating {
   // Held by the caller when they give `value`, by the component when they do not.
-  const value = bindable<number>({
+  const value = bindable<number, RatingChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? 0,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -118,7 +131,7 @@ export function createRating(props: ReadonlySignal<RatingProps>): Rating {
   const places = new WeakMap<HTMLElement, number>()
   const items = new Map<number, Part>()
 
-  function choose(place: number, by: ChangeDetails) {
+  function choose(place: number, by: ChangeDetails<RatingChangeReason>) {
     if (!disabled.peek() && place !== value.peek()) value.set(place, by)
   }
 

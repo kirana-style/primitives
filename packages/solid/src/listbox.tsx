@@ -1,5 +1,6 @@
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ListboxValueChangeReason } from "@kirana-ui/core/reasons"
 import { createListbox } from "@kirana-ui/core/listbox"
 import type { Listbox as Controller, ListboxGroup, ListboxProps } from "@kirana-ui/core/listbox"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -52,7 +53,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     name: local.name,
     form: local.form,
     virtualized: local.virtualized,
-    onValueChange: (value: Value[], details: ChangeDetails) =>
+    onValueChange: (value: Value[], details: ChangeDetails<ListboxValueChangeReason>) =>
       local.onValueChange?.(value, details),
   }))
   return (

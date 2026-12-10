@@ -1,6 +1,7 @@
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { TogglePressedChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import type { TabStop } from "./services/roving.ts"
@@ -15,7 +16,9 @@ export interface ToggleProps {
    * toggle group it is heard before the group's `onValueChange`, and a refusal here keeps the
    * group's value as it was too.
    */
-  onPressedChange?: ((pressed: boolean, details: ChangeDetails) => void) | undefined
+  onPressedChange?:
+    | ((pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void)
+    | undefined
   /** Disabled: a press does nothing. */
   disabled?: boolean | undefined
   /**
@@ -57,7 +60,7 @@ export function createToggle(
 ): Toggle {
   const group = around.group?.link
   const stop = group?.stop ?? around.toolbar?.stop
-  const own = bindable({
+  const own = bindable<boolean, TogglePressedChangeReason>({
     value: () => props.get().pressed,
     defaultValue: props.peek().defaultPressed ?? false,
     onChange: (value, by) => props.peek().onPressedChange?.(value, by),
@@ -76,7 +79,7 @@ export function createToggle(
       Boolean(around.toolbar?.disabled.get())
   )
   const element = signal<HTMLElement | undefined>(undefined)
-  const setPressed = (next: boolean, by: ChangeDetails) => {
+  const setPressed = (next: boolean, by: ChangeDetails<TogglePressedChangeReason>) => {
     if (disabled.peek()) return
     if (group && props.peek().value !== undefined) {
       // The toggle's own caller is asked first, as Base UI's is: a refusal there stops the

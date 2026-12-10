@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { FileUploadFilesChangeReason } from "@kirana-ui/core/reasons"
 import { createFileUpload, formatBytes } from "@kirana-ui/core/file-upload"
 import type {
   FileRejection,
@@ -81,7 +82,7 @@ function Root(props: RootProps): JSX.Element {
       required: local.required,
       name: local.name,
       form: local.form,
-      onFilesChange: (files: File[], details: ChangeDetails) =>
+      onFilesChange: (files: File[], details: ChangeDetails<FileUploadFilesChangeReason>) =>
         local.onFilesChange?.(files, details),
       onFilesReject: (rejections: FileRejection[]) => local.onFilesReject?.(rejections),
     })

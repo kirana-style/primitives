@@ -1,7 +1,8 @@
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
+import type { OtpValueChangeReason, OtpValueCompleteReason } from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -15,12 +16,16 @@ export interface OtpProps {
   /** The characters it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: string | undefined
   /** Heard as the characters are about to change: `details.cancel()` keeps them as they were. */
-  onValueChange?: ((value: string, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: string, details: ChangeDetails<OtpValueChangeReason>) => void)
+    | undefined
   /**
    * Every character is in: the moment to send the code. `details` are those of the change that
    * filled it (`reason`, `event`, `source`).
    */
-  onValueComplete?: ((value: string, details: ChangeDetails) => void) | undefined
+  onValueComplete?:
+    | ((value: string, details: ChangeNotice<OtpValueCompleteReason>) => void)
+    | undefined
   /**
    * Every character is in.
    * @deprecated Use `onValueComplete`, which is told the change's details too
@@ -130,7 +135,7 @@ export function createOtp(
   // The pattern given, or the validation's: read each time, as a caller may change either.
   const rule = () => props.peek().pattern ?? ALLOWED[validation(props.peek())]
   const clean = (text: string) => keep(text, rule()).slice(0, length())
-  const value = bindable<string>({
+  const value = bindable<string, OtpValueChangeReason>({
     value: () => props.get().value,
     defaultValue: clean(props.peek().defaultValue ?? ""),
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -156,7 +161,7 @@ export function createOtp(
   let input: HTMLInputElement | undefined
   const slots = new Map<number, OtpSlot>()
 
-  function setValue(next: string, by: ChangeDetails) {
+  function setValue(next: string, by: ChangeDetails<OtpValueCompleteReason>) {
     const text = clean(next)
     const before = value.peek()
     value.set(text, by)

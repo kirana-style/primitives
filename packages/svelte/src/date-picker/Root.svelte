@@ -1,6 +1,7 @@
 <script lang="ts" generics="Mode extends DatePickerMode = 'single'">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { DatePickerMonthChangeReason, DatePickerOpenChangeReason, DatePickerValueChangeReason } from "@kirana-ui/core/reasons"
   import { createDatePicker } from "@kirana-ui/core/date-picker"
   import type {
     DatePickerMode,
@@ -50,17 +51,17 @@
   const generated = $props.id()
 
   // The core holds either mode's value; the caller's is its mode's.
-  function changeValue(next: DatePickerValue, by: ChangeDetails) {
+  function changeValue(next: DatePickerValue, by: ChangeDetails<DatePickerValueChangeReason>) {
     onValueChange?.(next as DatePickerValueOf<Mode>, by)
     if (!by.canceled) value = next as DatePickerValueOf<Mode>
   }
 
-  function changeOpen(next: boolean, by: ChangeDetails) {
+  function changeOpen(next: boolean, by: ChangeDetails<DatePickerOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }
 
-  function changeMonth(next: string, by: ChangeDetails) {
+  function changeMonth(next: string, by: ChangeDetails<DatePickerMonthChangeReason>) {
     onMonthChange?.(next, by)
     if (!by.canceled && month !== undefined) month = next
   }

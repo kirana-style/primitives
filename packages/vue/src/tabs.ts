@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { TabsValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTabs } from "@kirana-ui/core/tabs"
 import type {
   Tabs as Controller,
@@ -41,7 +42,11 @@ export type RootProps<Value = unknown> = Omit<TabsProps<Value>, "id" | "onValueC
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits<Value = unknown> = Changes<"value", Value>
+export type RootEmits<Value = unknown> = Changes<
+  "value",
+  Value,
+  ChangeDetails<TabsValueChangeReason>
+>
 
 /** `v-model:value`, or `value` with `@value-change="(value, details) => …"`. */
 const Root = defineComponent({
@@ -63,7 +68,7 @@ const Root = defineComponent({
         value: props.value,
         defaultValue: props.defaultValue,
         orientation: props.orientation,
-        onValueChange(value: unknown, details: ChangeDetails) {
+        onValueChange(value: unknown, details: ChangeDetails<TabsValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

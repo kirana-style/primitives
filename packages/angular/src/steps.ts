@@ -9,6 +9,7 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails, Orientation, StateOf } from "@kirana-ui/core"
+import type { StepsStepChangeReason } from "@kirana-ui/core/reasons"
 import { createSteps } from "@kirana-ui/core/steps"
 import type { Steps, StepsItem } from "@kirana-ui/core/steps"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -38,7 +39,7 @@ export class KpSteps implements OnInit {
   readonly orientation = input<Orientation>()
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the step. */
-  readonly stepChanged = output<{ step: number; details: ChangeDetails }>()
+  readonly stepChanged = output<{ step: number; details: ChangeDetails<StepsStepChangeReason> }>()
 
   controller!: Steps
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -50,7 +51,7 @@ export class KpSteps implements OnInit {
     count: this.count(),
     linear: this.linear(),
     orientation: this.orientation(),
-    onStepChange: (step: number, details: ChangeDetails) => {
+    onStepChange: (step: number, details: ChangeDetails<StepsStepChangeReason>) => {
       this.stepChanged.emit({ step, details })
       if (!details.canceled) {
         this.step.set(step)

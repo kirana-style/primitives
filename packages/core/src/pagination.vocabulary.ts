@@ -4,7 +4,13 @@ import { DISABLED, state } from "./states.ts"
 // The component's parts as data, apart from its controller: a page that uses the component does
 // not carry these descriptions.
 export const paginationVocabulary = defineComponent({
-  root: { description: "The pages of a list, as a navigation.", states: { disabled: DISABLED } },
+  root: {
+    description: "The pages of a list, as a navigation.",
+    states: { disabled: DISABLED },
+    callbacks: {
+      onPageChange: { reasons: ["item-press", "previous-press", "next-press"] },
+    },
+  },
   items: {
     description:
       "The row's entries, pages and the gaps between them: each is given to draw. It draws no element.",

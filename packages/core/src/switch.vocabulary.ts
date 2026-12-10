@@ -8,6 +8,9 @@ export const switchVocabulary = defineComponent({
     description: "The track. It holds a hidden native checkbox, which a form and a label reach.",
     states: { ...CHECKED, ...CONTROL, ...FIELD },
     exclusive: [...EITHER_CHECKED, ...EITHER_VALID],
+    callbacks: {
+      onCheckedChange: { reasons: ["press", "form-reset"] },
+    },
   },
   thumb: {
     inside: "root",

@@ -3,6 +3,7 @@ import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { DateFieldValueChangeReason } from "./reasons.ts"
 import { batch, computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 
@@ -25,7 +26,9 @@ export interface DateFieldProps {
    * Heard as the day is about to change, once all of it is typed or as it is cleared:
    * `details.cancel()` keeps the value as it was.
    */
-  onValueChange?: ((value: IsoDate | null, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: IsoDate | null, details: ChangeDetails<DateFieldValueChangeReason>) => void)
+    | undefined
   /**
    * The language and region that order the day, the month and the year and put what stands
    * between them (`"en-US"`: month/day/year). Give it: a server does not know the reader's.
@@ -130,7 +133,7 @@ export function createDateField(
 ): DateField {
   const id = props.peek().id
   const locale = computed(() => props.get().locale ?? "en-US")
-  const value = bindable<IsoDate | null>({
+  const value = bindable<IsoDate | null, DateFieldValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? null,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -261,7 +264,7 @@ export function createDateField(
   }
 
   /** Says what the parts now make, and takes them back if a caller refuses. */
-  function settle(by: ChangeDetails) {
+  function settle(by: ChangeDetails<DateFieldValueChangeReason>) {
     const next = whole()
     // A day the month does not have is that month's last; in a calendar given, any part the
     // calendar keeps inside what it has (an era's last year) is what it kept.
@@ -456,7 +459,7 @@ export function createDateField(
   return {
     value,
     segments,
-    clear(by = details("clear")) {
+    clear(by: ChangeDetails<DateFieldValueChangeReason> = details("clear")) {
       load(null)
       settle(by)
     },

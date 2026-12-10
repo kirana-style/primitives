@@ -1,6 +1,7 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { SwitchCheckedChangeReason } from "@kirana-ui/core/reasons"
 import { createSwitch } from "@kirana-ui/core/switch"
 import type { Switch } from "@kirana-ui/core/switch"
 
@@ -22,7 +23,10 @@ export class KpSwitch implements OnInit {
   /** The id of the switch's hidden native checkbox, not of the switch: a `<label for>` names it. Inside a `Field`, that input takes the field's id instead. */
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly checkedChanged = output<{ checked: boolean; details: ChangeDetails }>()
+  readonly checkedChanged = output<{
+    checked: boolean
+    details: ChangeDetails<SwitchCheckedChangeReason>
+  }>()
 
   controller!: Switch
   private readonly field = inject(KP_FIELD, { optional: true })
@@ -37,7 +41,7 @@ export class KpSwitch implements OnInit {
     name: this.name(),
     form: this.form(),
     value: this.value(),
-    onCheckedChange: (checked: boolean, details: ChangeDetails) => {
+    onCheckedChange: (checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => {
       this.checkedChanged.emit({ checked, details })
       if (!details.canceled) {
         this.checked.set(checked)

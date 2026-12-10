@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { NavigationMenuValueChangeReason } from "@kirana-ui/core/reasons"
 import { createNavigationMenu } from "@kirana-ui/core/navigation-menu"
 import type {
   NavigationMenu as Controller,
@@ -72,7 +73,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     delay: local.delay,
     closeDelay: local.closeDelay,
     orientation: local.orientation,
-    onValueChange: (value: Value | null, details: ChangeDetails) =>
+    onValueChange: (value: Value | null, details: ChangeDetails<NavigationMenuValueChangeReason>) =>
       local.onValueChange?.(value, details),
   }))
   return (

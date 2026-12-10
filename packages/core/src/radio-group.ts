@@ -3,6 +3,7 @@ import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { RadioGroupValueChangeReason } from "./reasons.ts"
 import { computed, effect, keyed, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -17,7 +18,9 @@ export interface RadioGroupProps<Value = unknown> {
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: Value | null | undefined
   /** `null` only when a form's reset takes the group back to "none". */
-  onValueChange?: ((value: Value | null, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value | null, details: ChangeDetails<RadioGroupValueChangeReason>) => void)
+    | undefined
   /** Disables every item of the group. */
   disabled?: boolean | undefined
   /** Shown as it is, focusable, not changeable. */
@@ -60,11 +63,18 @@ const NONE = Symbol("none")
 
 export function createRadioGroup<Value = unknown>(
   props: ReadonlySignal<RadioGroupProps<Value>>,
-  around: { field?: Field | undefined } & DirectionAround = {}
+  around: {
+    field?: Field | undefined
+    /**
+     * Whether the arrows go round from the last item to the first, asked at each key: a
+     * component made on the group (a segmented control) says. Native radios do.
+     */
+    loop?: (() => boolean) | undefined
+  } & DirectionAround = {}
 ): RadioGroup<Value> {
   const { field } = around
   let member: FieldMembership | undefined
-  const value = bindable<Value | null>({
+  const value = bindable<Value | null, RadioGroupValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? null,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -117,7 +127,7 @@ export function createRadioGroup<Value = unknown>(
     () => Boolean(props.get().disabled) || Boolean(field?.disabled.get()) || inForm.disabled.get()
   )
 
-  function setValue(next: Value, by: ChangeDetails) {
+  function setValue(next: Value, by: ChangeDetails<RadioGroupValueChangeReason>) {
     if (disabled.peek() || readOnly.peek()) return
     value.set(next, by)
     if (!by.canceled) member?.changed(String(next))
@@ -160,7 +170,11 @@ export function createRadioGroup<Value = unknown>(
         ...field?.aria(),
         ...state(),
         onKeyDown(event: KeyboardEvent) {
-          const next = roving.move(event, { orientation: "both", direction: around.direction })
+          const next = roving.move(event, {
+            orientation: "both",
+            loop: around.loop?.() ?? true,
+            direction: around.direction,
+          })
           // Arrows choose as they move, as native radios do.
           if (next) press(values.get(next)!, false, event)
         },

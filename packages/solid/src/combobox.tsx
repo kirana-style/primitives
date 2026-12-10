@@ -1,5 +1,14 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  AutocompleteOpenChangeReason,
+  AutocompleteValueChangeReason,
+  ComboboxHighlightedValueChangeReason,
+  ComboboxInputValueChangeReason,
+  ComboboxOpenChangeReason,
+  ComboboxValueChangeReason,
+  ComboboxValuesChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createAutocomplete } from "@kirana-ui/core/autocomplete"
 import type { AutocompleteProps } from "@kirana-ui/core/autocomplete"
 import { createCombobox } from "@kirana-ui/core/combobox"
@@ -71,7 +80,8 @@ function Root<Value = unknown, Multiple extends boolean | undefined = false>(
     // Each only when given: with `multiple`, Base UI's `onValueChange` is told the list and is
     // the one called when both are.
     onValuesChange: props.onValuesChange
-      ? (values: Value[], details: ChangeDetails) => props.onValuesChange?.(values, details)
+      ? (values: Value[], details: ChangeDetails<ComboboxValuesChangeReason>) =>
+          props.onValuesChange?.(values, details)
       : undefined,
     inline: props.inline,
     virtualized: props.virtualized,
@@ -87,14 +97,19 @@ function Root<Value = unknown, Multiple extends boolean | undefined = false>(
     itemToStringLabel: props.itemToStringLabel,
     itemToStringValue: props.itemToStringValue,
     onValueChange: props.onValueChange
-      ? (value: Parameters<NonNullable<typeof props.onValueChange>>[0], details: ChangeDetails) =>
-          props.onValueChange?.(value, details)
+      ? (
+          value: Parameters<NonNullable<typeof props.onValueChange>>[0],
+          details: ChangeDetails<ComboboxValueChangeReason>
+        ) => props.onValueChange?.(value, details)
       : undefined,
-    onInputValueChange: (value: string, details: ChangeDetails) =>
+    onInputValueChange: (value: string, details: ChangeDetails<ComboboxInputValueChangeReason>) =>
       props.onInputValueChange?.(value, details),
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
-    onHighlightedValueChange: (value: Value | null, details: ChangeDetails) =>
-      props.onHighlightedValueChange?.(value, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
+    onHighlightedValueChange: (
+      value: Value | null,
+      details: ChangeDetails<ComboboxHighlightedValueChangeReason>
+    ) => props.onHighlightedValueChange?.(value, details),
   }))
   const named = fromSignal(made.named)
   return (
@@ -371,8 +386,10 @@ function AutocompleteRoot(props: AutocompleteRootProps): JSX.Element {
     form: props.form,
     virtualized: props.virtualized,
     autoHighlight: props.autoHighlight,
-    onValueChange: (value: string, details: ChangeDetails) => props.onValueChange?.(value, details),
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+    onValueChange: (value: string, details: ChangeDetails<AutocompleteValueChangeReason>) =>
+      props.onValueChange?.(value, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
   }))
   return <Context value={made}>{props.children}</Context>
 }

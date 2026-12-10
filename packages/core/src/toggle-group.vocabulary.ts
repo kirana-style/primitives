@@ -14,5 +14,8 @@ export const toggleGroupVocabulary = defineComponent({
       multiple: state("data-multiple", "Present when several can be pressed at a time."),
       disabled: DISABLED,
     },
+    callbacks: {
+      onValueChange: { reasons: ["press"] },
+    },
   },
 })

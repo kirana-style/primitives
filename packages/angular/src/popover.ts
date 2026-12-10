@@ -12,6 +12,7 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createPopover } from "@kirana-ui/core/popover"
 import type { Popover } from "@kirana-ui/core/popover"
 
@@ -33,7 +34,10 @@ export class KpPopover implements OnInit {
    */
   readonly modal = input<boolean | "trap-focus", unknown>(false, { transform: modalAttribute })
   readonly kpId = input<string>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<PopoverOpenChangeReason>
+  }>()
 
   controller!: Popover
   private readonly generated = inject(KpIds).make()
@@ -42,7 +46,7 @@ export class KpPopover implements OnInit {
     open: this.open(),
     defaultOpen: this.defaultOpen(),
     modal: this.modal(),
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)

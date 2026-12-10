@@ -523,6 +523,38 @@ note. Three places hold them:
   on every adapter, and the second page's accordion, whose items have none (their ids must
   be the same before and after hydration).
 
+## Sortable lists
+
+- **Nothing in the page moves while an item is dragged.** A list that put its elements in the
+  new order as the pointer went (a draft order drawn by the framework) fought every framework
+  that keys its own list: Svelte's keyed `{#each}` does not expect its nodes moved under it, and
+  a caller who holds the order would draw two orders at once. The caller holds the order and
+  is told once, at the drop (`onMove`); meanwhile each item only says how far to draw itself
+  (`--sortable-list-item-offset-x/y`), the dragged one following the pointer and the others
+  making room, and the design draws it there. Held by `tests/core/sortable-list.test.ts` ("is
+  picked up by Space, moved by the arrows and dropped by Space, and tells the move": the order
+  is untouched until the drop) and the `sorting` scenario on six adapters.
+- **A framework that moves a focused element takes focus away.** Putting a dropped item at its
+  new place is an `insertBefore` of an element in every framework (React moves the items its
+  reconciler chooses, Vue the fewest, Angular takes the view out and puts it back), and the
+  element that had focus loses it to the page whenever it is one of those moved: whether focus
+  survived a keyboard drop depended on the framework and on which way the item went. The list
+  keeps what had focus in the item and puts it back once the page holds the new order, unless a
+  person has moved focus since. Held by `tests/core/sortable-list.test.ts` (three tests that
+  fail without it: a caller who moves the element at once, and one who moves it a microtask
+  later) and the `sorting` scenario, which holds the item's element and its focus across each
+  drop (`keepsItself`).
+- **A drop is drawn where it lands until the page holds the new order.** Taking the offsets
+  off as the item was let go drew the old order for the frame before the caller's framework
+  drew the new one, and keeping them past the new order drew both. They stay until the page's
+  items are in another order (a mutation observer on the list), or a task at most for a caller
+  who refused without saying so; one who moves the elements inside the callback has them
+  taken off at once. A design's transition of the items that make room is written for the list
+  while it is dragged, so the frame in which the offsets go and the order comes does not
+  glide. Held by `tests/core/sortable-list.test.ts` ("keeps each item where it is drawn while
+  its caller answers, a task at most", "takes a move its caller makes at once, inside the
+  callback").
+
 ## Forms
 
 - **`reset` is told before it happens.** The event is fired, then the browser puts the native
@@ -899,6 +931,21 @@ note. Three places hold them:
   `--disable-gpu --disable-software-rasterizer`.
 - **A page that draws no frames must behave the same.** Nothing waits for an animation frame
   that can be decided at render or by reading a style.
+- **A length measured to be drawn again is written to the browser's own grain.** A segmented
+  control's indicator is placed by the chosen item's box, which the core writes as variables.
+  Written to a thousandth of a pixel, an edge that lay on a sixty-fourth (Chromium and WebKit
+  lay boxes out in sixty-fourths and drop what is left over) fell short of it, and the mark was
+  drawn a sixty-fourth before its item; and a size read from the computed style comes to six
+  figures (`40.4844px` for a box of 40.484375), which moved it again. A length is read from the
+  box drawn wherever it agrees with the style to what the style leaves out (the style's is
+  kept only where a transform scales the box), and written to a 960th of a pixel, the grain
+  both kinds of engine lay out on (64 and 60 divide 960). Written to a millionth instead, the
+  noise of Firefox's arithmetic stayed and differed with the page around the control
+  (80.633347 and 80.633331 for 80 and 38 sixtieths). Held by
+  `tests/core/segmented-control.test.ts` ("is drawn on the chosen item exactly, where an item
+  before it ends between pixels", "writes the same measure wherever the page puts it") and the
+  `segmented` scenario, which reads the indicator's box against its item's on six adapters, in
+  every engine.
 - **A popup is live only while it is open.** As it starts to close it leaves the stack, gives
   focus back and lets the page go, and is inert through its exit. Before, a popup stayed in
   the stack and kept focus until its exit animation ended: Escape meant for the popup under
@@ -1383,6 +1430,12 @@ note. Three places hold them:
   after a control is read, whatever its kind, and a change over a value that was not read is
   not offered to `undo`, which would have typed the word "redacted" ("hides whatever is
   inside a secret mark").
+- **A name is read through the marks too.** A control outside `data-agent-secret` whose
+  `aria-labelledby` pointed into it, or whose label held a marked span, was listed by the
+  secret text as its name, and a step could find a control by guessing what a mark beside it
+  held. A label, what `aria-labelledby` points at and a row's text are read without what a
+  mark holds, unless the mark holds the control too; a select inside a secret mark is not
+  named by the value it shows ("reads no name from what a secret or hidden mark holds").
 - **An empty name is nobody's.** A step whose `ref` was empty matched the one control with
   no label, since both normalised to nothing, and pressed it ("refuses a step that names
   nothing").
@@ -1438,6 +1491,21 @@ note. Three places hold them:
   `ok`. Each value is now matched alone before anything is pressed
   (`tests/core/agent.test.ts`, "reads a list of several choices", "reads a select of several
   values once its list is read").
+- **A step that passes over what it cannot press has not done what it was asked.** Setting
+  several choices pressed each one that differed from what was asked and skipped a disabled
+  one: a disabled choice the list held stayed chosen, and the step said `ok`. A disabled
+  radio or tab was pressed, did nothing, and the step said `ok` too. A choice a person
+  cannot press is now refused before anything is pressed, whichever way it would have to
+  move, and one asked to stay as it is is no reason to refuse
+  (`tests/core/agent.test.ts`, "refuses a choice of several that a person cannot make or
+  take away", "refuses a radio or a tab that a person cannot choose"). A step the page keeps
+  from taking effect fails the same way: a callback's `cancel()` on the agent's change is
+  counted where it is called, and a caller who holds the value and leaves it as it was is
+  found by what the step asked for (a check, an open state, a value by its value or label;
+  not a select's one value, which is the text its trigger shows, the page's own drawing)
+  ("is refused by a callback like anyone else, and fails saying what the control holds",
+  "fails a step that a caller who holds the value leaves as it was", "fails a step the page
+  refused part of, and keeps the part that took").
 - **Focus cannot go to what is still hidden.** An editable's input is in the page always,
   hidden until it is edited, and a framework takes the `hidden` off in its own time: focus
   sent to the input as the edit starts went nowhere. The core shows the element itself, at
@@ -1499,8 +1567,8 @@ note. Three places hold them:
   switch and a radio are `<span>`s that take focus and keys themselves; the comparison with
   React's page said so in its first run.
 - **Undo is a step like any other.** The bridge takes a change back by asking the component
-  for what it held before, so the callback hears it and may refuse; a change a callback
-  refused was never kept, and a press is not a state to return to.
+  for what it held before, so the callback hears it and may refuse, which fails the undo; a
+  change a callback refused was never kept, and a press is not a state to return to.
 - **A check that fails now and then is replayed with every processor busy**, not waited for:
   a dozen `(while :; do :; done) &` beside the scenario, stopped by their pids after. The
   virtual list's check failed four runs in six that way and never alone; it had read a row's
@@ -1657,6 +1725,15 @@ note. Three places hold them:
   it in, one pixel, before anything had opened. A scenario that asserts the page stays still
   leaves room over what it presses (`placing`). It showed once the section stopped being the
   page's last, where the page could not scroll that far.
+- **Whether a change can be refused is said once, and held to the code.** The reasons a
+  callback is told, and whether `details.cancel()` refuses it, are data on the part that takes
+  it (`callbacks` in its definition), which its type (`ChangeDetails<DialogOpenChangeReason>`),
+  `@kirana-ui/vocabulary` and `llms.txt` read. `llms.txt` also decides from the core's source
+  which callbacks are asked and which told, and a cast on the details a component hands on
+  (`by as ChangeDetails<…>`) made an autocomplete's two callbacks read as told, with no error
+  anywhere. `bun scripts/llms.ts --check` now holds the data to what the core does (`props`),
+  and `packages/core/src/reasons.test.ts` holds every reason listed to one the component's own
+  files give, and every reason of the shared list to a callback that is told it.
 - **A test's document may have no Web Animations.** `whenSettled` called `getAnimations()` on
   the element, which jsdom does not have: a dialog or a select closed in a jsdom test threw, and
   stayed in the page. With no such method nothing animates, and the element is settled at once

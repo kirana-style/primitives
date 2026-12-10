@@ -225,6 +225,10 @@
       "svelte": "./src/radio-group.ts",
       "default": "./src/radio-group.ts"
     },
+    "./segmented-control": {
+      "svelte": "./src/segmented-control.ts",
+      "default": "./src/segmented-control.ts"
+    },
     "./resizable": {
       "svelte": "./src/resizable.ts",
       "default": "./src/resizable.ts"
@@ -244,6 +248,10 @@
     "./slider": {
       "svelte": "./src/slider.ts",
       "default": "./src/slider.ts"
+    },
+    "./sortable-list": {
+      "svelte": "./src/sortable-list.ts",
+      "default": "./src/sortable-list.ts"
     },
     "./switch": {
       "svelte": "./src/switch.ts",

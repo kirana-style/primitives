@@ -6,6 +6,11 @@ import type { DateField, DateFieldProps, IsoDate } from "./date-field.ts"
 import type { DirectionAround } from "./direction.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type {
+  DatePickerMonthChangeReason,
+  DatePickerOpenChangeReason,
+  DatePickerValueChangeReason,
+} from "./reasons.ts"
 import { createPopover } from "./popover.ts"
 import type { Popover } from "./popover.ts"
 import { computed, effect, untracked } from "./reactivity.ts"
@@ -42,7 +47,12 @@ export interface DatePickerProps<Mode extends DatePickerMode = DatePickerMode> {
    * keeps the value as it was. A range is heard as each end comes, its other end `null` until
    * it is there too.
    */
-  onValueChange?: ((value: DatePickerValueOf<Mode>, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((
+        value: DatePickerValueOf<Mode>,
+        details: ChangeDetails<DatePickerValueChangeReason>
+      ) => void)
+    | undefined
   /**
    * One day (the default), or a first and a last (`"range"`): two fields, `DatePicker.Field`
    * with `range="start"` and `range="end"`, and the calendar in range mode, which stays open
@@ -54,7 +64,9 @@ export interface DatePickerProps<Mode extends DatePickerMode = DatePickerMode> {
   /** Whether the calendar starts open, when the caller does not hold `open`. Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as the calendar is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void)
+    | undefined
   /** The language and region of the field and the calendar. Give it: a server does not know. */
   locale?: string | undefined
   /** The first day that can be typed or picked. */
@@ -82,7 +94,9 @@ export interface DatePickerProps<Mode extends DatePickerMode = DatePickerMode> {
    * Heard as the calendar is about to show another month, a day typed or picked included: its
    * first day. `details.cancel()` keeps the month as it was.
    */
-  onMonthChange?: CalendarProps["onMonthChange"]
+  onMonthChange?:
+    | ((month: IsoDate, details: ChangeDetails<DatePickerMonthChangeReason>) => void)
+    | undefined
   /** What an empty part of the field shows. */
   placeholders?: DateFieldProps["placeholders"]
   /** Disabled: it cannot be changed. */
@@ -145,7 +159,7 @@ export function createDatePicker(
   const id = props.peek().id
   const mode: DatePickerMode = props.peek().mode === "range" ? "range" : "single"
   const range = mode === "range"
-  const value = bindable<DatePickerValue>({
+  const value = bindable<DatePickerValue, DatePickerValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? null,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -158,14 +172,18 @@ export function createDatePicker(
     return { start: now.start ?? null, end: now.end ?? null }
   }, sameRange)
   /** A range from its ends: none when both are empty. */
-  const setEnds = (start: IsoDate | null, end: IsoDate | null, by: ChangeDetails) =>
-    value.set(start === null && end === null ? null : { start, end }, by)
+  const setEnds = (
+    start: IsoDate | null,
+    end: IsoDate | null,
+    by: ChangeDetails<DatePickerValueChangeReason>
+  ) => value.set(start === null && end === null ? null : { start, end }, by)
   const popover = createPopover(
     computed(() => ({
       id,
       open: props.get().open,
       defaultOpen: props.peek().defaultOpen,
-      onOpenChange: (next: boolean, by: ChangeDetails) => {
+      // Its own reasons, and the day pressed that closes it.
+      onOpenChange: (next: boolean, by: ChangeDetails<DatePickerOpenChangeReason>) => {
         // Nothing to pick while it cannot be changed.
         if (next && (props.peek().disabled || props.peek().readOnly)) return by.cancel()
         props.peek().onOpenChange?.(next, by)
@@ -220,7 +238,10 @@ export function createDatePicker(
             ? { start, end }
             : null
           : start,
-        onValueChange(next, by) {
+        onValueChange(next, given) {
+          // The picker draws no input of its calendar's, so no form's reset reaches it: the
+          // form is its field's.
+          const by = given as ChangeDetails<DatePickerValueChangeReason>
           if (range) {
             const chosen = next as DateRange | null
             setEnds(chosen?.start ?? null, chosen?.end ?? null, by)

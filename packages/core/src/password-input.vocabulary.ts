@@ -21,6 +21,10 @@ export const passwordInputVocabulary = defineComponent({
     description:
       "A password that can be shown while it is typed. It is hidden again as its form is submitted or reset (`details.reason` `form-submit` or `form-reset`).",
     states: STATES,
+    callbacks: {
+      onVisibleChange: { reasons: ["toggle-press", "form-submit", "form-reset"] },
+      onValueChange: { reasons: ["input-change"], cancelable: false },
+    },
   },
   input: {
     inside: "root",

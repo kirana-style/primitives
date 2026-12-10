@@ -8,6 +8,9 @@ export const radioGroupVocabulary = defineComponent({
     description: "Groups the items: one of them is chosen at most.",
     states: { ...CONTROL, ...FIELD },
     exclusive: EITHER_VALID,
+    callbacks: {
+      onValueChange: { reasons: ["press", "form-reset"] },
+    },
   },
   item: {
     inside: "root",

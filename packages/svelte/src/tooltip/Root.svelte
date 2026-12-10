@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { TooltipOpenChangeReason } from "@kirana-ui/core/reasons"
   import { createTooltip } from "@kirana-ui/core/tooltip"
 
   import { controller } from "../runtime.svelte.ts"
@@ -18,7 +19,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<TooltipOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }

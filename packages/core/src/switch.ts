@@ -2,10 +2,17 @@ import { createChecked } from "./checked.ts"
 import type { CheckedProps } from "./checked.ts"
 import type { Field } from "./field.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { SwitchCheckedChangeReason } from "./reasons.ts"
 import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 
-export type SwitchProps = CheckedProps
+/** A switch's props are a checkbox's, its callback named for it. */
+export type SwitchProps = Omit<CheckedProps, "onCheckedChange"> & {
+  /** Heard as it is about to be turned on or off: `details.cancel()` keeps it as it was. */
+  onCheckedChange?:
+    | ((checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => void)
+    | undefined
+}
 
 export interface Switch {
   readonly checked: ReadonlySignal<boolean>

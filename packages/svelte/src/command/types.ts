@@ -1,4 +1,5 @@
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeNotice } from "@kirana-ui/core"
+import type { CommandItemSelectReason } from "@kirana-ui/core/reasons"
 import type { CommandProps } from "@kirana-ui/core/command"
 
 import type { Controlled, PartAttributes, StateFor } from "../types.ts"
@@ -39,7 +40,7 @@ export type ItemProps = PartAttributes<
     /** Shown whatever is typed. It is not a match: the list is still empty while it alone is. */
     alwaysRender?: boolean | undefined
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
-    onSelect?: ((value: string, details: ChangeDetails) => void) | undefined
+    onSelect?: ((value: string, details: ChangeNotice<CommandItemSelectReason>) => void) | undefined
     /** The item's id: the input names the highlighted item by it. One is made when left out. */
     id?: string | undefined
   }

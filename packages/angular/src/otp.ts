@@ -11,7 +11,8 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+import type { OtpValueChangeReason, OtpValueCompleteReason } from "@kirana-ui/core/reasons"
 import { createOtp } from "@kirana-ui/core/otp"
 import type { Otp, OtpProps, OtpSlot } from "@kirana-ui/core/otp"
 
@@ -40,9 +41,12 @@ export class KpOtp implements OnInit {
   readonly form = input<string>()
   /** The id of its input, not of the root, unless the input is given its own: a `<label for>` names it. */
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: string; details: ChangeDetails }>()
+  readonly valueChanged = output<{ value: string; details: ChangeDetails<OtpValueChangeReason> }>()
   /** Every character is in: the moment to send the code, with the change's details. */
-  readonly valueCompleted = output<{ value: string; details: ChangeDetails }>()
+  readonly valueCompleted = output<{
+    value: string
+    details: ChangeNotice<OtpValueCompleteReason>
+  }>()
   /**
    * Every character is in.
    * @deprecated Use `valueCompleted`, which carries the details too. Both are
@@ -67,14 +71,14 @@ export class KpOtp implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (value: string, details: ChangeDetails) => {
+    onValueChange: (value: string, details: ChangeDetails<OtpValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)
         this.props.sync()
       }
     },
-    onValueComplete: (value: string, details: ChangeDetails) => {
+    onValueComplete: (value: string, details: ChangeNotice<OtpValueCompleteReason>) => {
       this.valueCompleted.emit({ value, details })
       this.completed.emit(value)
     },

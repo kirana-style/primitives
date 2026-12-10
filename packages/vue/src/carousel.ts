@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type {
+  CarouselIndexChangeReason,
+  CarouselPlayingChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createCarousel } from "@kirana-ui/core/carousel"
 import type {
   CarouselActions,
@@ -24,7 +28,8 @@ export type RootProps = Omit<CarouselProps, "id" | "onIndexChange" | "onPlayingC
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"index", number> & Changes<"playing", boolean>
+export type RootEmits = Changes<"index", number, ChangeDetails<CarouselIndexChangeReason>> &
+  Changes<"playing", boolean, ChangeDetails<CarouselPlayingChangeReason>>
 
 /**
  * `v-model:index`, `v-model:playing`, `@index-change="(index, details) => …"` and
@@ -73,11 +78,11 @@ const Root = defineComponent({
       defaultPlaying: props.defaultPlaying,
       allowMouseDrag: props.allowMouseDrag,
       actionsRef: props.actionsRef as CarouselProps["actionsRef"],
-      onIndexChange: (index: number, details: ChangeDetails) => {
+      onIndexChange: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) => {
         emit("indexChange", index, details)
         if (!details.canceled) emit("update:index", index)
       },
-      onPlayingChange: (playing: boolean, details: ChangeDetails) => {
+      onPlayingChange: (playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason>) => {
         emit("playingChange", playing, details)
         if (!details.canceled) emit("update:playing", playing)
       },

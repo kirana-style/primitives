@@ -1,5 +1,10 @@
 import { defined, within } from "@kirana-ui/core"
-import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, Orientation } from "@kirana-ui/core"
+import type {
+  ResizableLayoutChangeReason,
+  ResizablePanelResizeReason,
+  ResizableSizesChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createResizable } from "@kirana-ui/core/resizable"
 import type {
   Resizable as Controller,
@@ -31,12 +36,15 @@ export type GroupEmits = {
    * The panels are about to be resized: each one's share, in order. `details.cancel()` keeps
    * them as they were.
    */
-  sizesChange: (sizes: number[], details: ChangeDetails) => void
+  sizesChange: (sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) => void
   /**
    * Next, the panels are about to be resized: each share by its panel's `id`. `details.cancel()`
    * keeps them as they were.
    */
-  layoutChange: (layout: ResizableLayout, details: ChangeDetails) => void
+  layoutChange: (
+    layout: ResizableLayout,
+    details: ChangeDetails<ResizableLayoutChangeReason>
+  ) => void
 }
 
 /**
@@ -72,10 +80,12 @@ const Group = defineComponent({
         actionsRef: props.actionsRef as ResizableProps["actionsRef"],
         keyboardStep: props.keyboardStep,
         disabled: props.disabled,
-        onSizesChange: (sizes: number[], details: ChangeDetails) =>
+        onSizesChange: (sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) =>
           emit("sizesChange", sizes, details),
-        onLayoutChange: (layout: ResizableLayout, details: ChangeDetails) =>
-          emit("layoutChange", layout, details),
+        onLayoutChange: (
+          layout: ResizableLayout,
+          details: ChangeDetails<ResizableLayoutChangeReason>
+        ) => emit("layoutChange", layout, details),
       }))
     )
     return () => h(GroupElement, attrs, slots)
@@ -86,7 +96,7 @@ export interface PanelProps extends Omit<ResizablePanelOptions, "onResize">, Par
 
 export type PanelEmits = {
   /** Its share changed, in hundredths of the group. */
-  resize: (size: number, details: ChangeDetails) => void
+  resize: (size: number, details: ChangeNotice<ResizablePanelResizeReason>) => void
 }
 
 const SIZE = [Number, String] as PropType<ResizableSize>
@@ -107,7 +117,8 @@ const Panel = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const options = toSignal(() => ({
       ...props,
-      onResize: (size: number, details: ChangeDetails) => emit("resize", size, details),
+      onResize: (size: number, details: ChangeNotice<ResizablePanelResizeReason>) =>
+        emit("resize", size, details),
     }))
     const part = scope.use().panel(() => defined(options.get()))
     const Element = partComponent("ResizablePanelElement", "div", () => part)

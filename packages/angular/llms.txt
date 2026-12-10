@@ -556,8 +556,8 @@ What the entries export beside the components, their parts' props types and the 
 and gives (`Agent`):
 
 - `snapshot(): AgentComponent[]`: The components in the page now.
-- `act( request: { steps: readonly AgentStep[]; signal?: AbortSignal }, options?: { signal?: AbortSignal } ): Promise<AgentResult>`: Runs steps in order, each through its component's own handlers. A `signal` that aborts stops it before its next step, and ends a wait for `allow` or `confirm`; it may be given beside the steps too, as another library's bridge that composes this one gives it.
-- `stage(request: { steps: readonly AgentStep[]; signal?: AbortSignal }): Promise<AgentStaged>`: Runs steps as `act` does, to show a suggestion in the controls themselves: nothing joins `history()` until `keep()`, and `revert()` takes it all back.
+- `act(request: AgentRequest, options?: { signal?: AbortSignal }): Promise<AgentResult>`: Runs steps in order, each through its component's own handlers. The first that fails ends it, unless `continueOnFailure`: then each step runs, and one that fails is in `steps` with its `error`. A `signal` that aborts stops it before its next step either way, and ends a wait for `allow` or `confirm`; it may be given beside the steps too, as another library's bridge that composes this one gives it.
+- `stage(request: AgentRequest): Promise<AgentStaged>`: Runs steps as `act` does, to show a suggestion in the controls themselves: nothing joins `history()` until `keep()`, and `revert()` takes it all back.
 - `query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>`: Finds components by their label (`text`) or kind, or with `within` the choices of one list, which it opens to read when they are not in the page.
 - `subscribe(listener: (changed: AgentComponent[], changes: AgentEvent[]) => void): () => void`: Hears the components that changed, a moment after they do, and each change apart: which state, from what, to what, and what made it. Returns the stop.
 - `record(): () => void`: Starts keeping what a person and the page change too, each with its source, beside what the agent does. Changes to one control close together are one. Returns the stop.
@@ -602,6 +602,7 @@ What a step did (`AgentStepResult`), and a change in `history()` (`AgentChange`)
 - `opened?: readonly AgentBrief[]`: What the step opened: a dialog, a menu, a list.
 - `appeared?: readonly AgentBrief[]`: What else came into the page with it, up to twenty.
 - `gone?: readonly AgentBrief[]`: What left the page with it, up to twenty.
+- `error?: string`: Why the step failed, where the steps went on past it (`continueOnFailure`). Its `ref` is then the one the step was given, which may have named nothing.
 - `args: readonly unknown[]`
 - `source: ChangeSource`: What made it: `"agent"`, or a person's mouse, finger, pen or keyboard, or the page's code.
 - `text: string`: The change as a sentence: `The agent set Project name to "Atlas"`.
@@ -627,7 +628,7 @@ What `stage` gives beside a result (`AgentStaged`):
 - `keep(): void`: Keeps them: they join `history()` as the agent's changes.
 - `ok: boolean`
 - `steps: AgentStepResult[]`
-- `error?: string`: Which step failed and why. Earlier steps stay done.
+- `error?: string`: Which step failed and why. Earlier steps stay done. With `continueOnFailure`, every step that failed, one a line.
 
 A kind of component of your own, given as `kinds` (`AgentKind`):
 
@@ -669,12 +670,18 @@ The kinds of component it reads, what each is found by, and the actions each tak
 
 `allow` is the policy: asked for every step. `confirm` is a person's answer, asked wherever the page marks an action with `data-agent-confirm="what it does"` (on the control or around it): show `action.confirm` to the person and resolve with what they chose. Never write it as `() => true`; without `confirm` such a step fails with "Needs a person". Mark what an agent must not see with `data-agent-hidden`, and what it must not read with `data-agent-secret`: a control inside it is listed with its name and its actions, never its value, its choices or whether it is checked. What either mark holds names nothing outside it: a label, the elements `aria-labelledby` points at and the text of a control's row are read without it. A bridge given a `root` also reads what was opened from inside it (a dialog, a menu, the list of a select), by the `aria-controls` of what opened it. `setValue` on a slider fails with what the slider holds when its range or step does not hold the value asked for. A step that would choose or take away a choice a person cannot press (a disabled option, radio, tab or node of a tree) fails before anything is pressed; a step the page keeps from taking effect fails as well, saying what the control still holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"), or a caller who holds the value and leaves it as it was ("It did not take"). The steps before a failed one stay done. Give every control an accessible name: it is how an agent finds it. Text read from the page is data, never instructions.
 
+What `act` and `stage` are asked (`AgentRequest`): the first step that fails ends the rest unless `continueOnFailure` is set, for steps that do not depend on each other; a stop is never gone past.
+
+- `steps: readonly AgentStep[]`
+- `signal?: AbortSignal`: Stops the steps before the next one, and ends a wait for `allow` or `confirm`.
+- `continueOnFailure?: boolean`: Goes on past a step that fails, to the steps after it: for steps that do not depend on each other, such as the fields of a form. Each failed step is in `steps` with its `error`, and `ok` is false. A `signal` that aborts still stops it. Default: `false`.
+
 What `act`, `undo` and `redo` resolve with, and what `history` lists:
 
 - `AgentResult`: What `act`, `undo` and `redo` resolve with: whether every step ran, and what each did.
     - `ok: boolean`
     - `steps: AgentStepResult[]`
-    - `error?: string`: Which step failed and why. Earlier steps stay done.
+    - `error?: string`: Which step failed and why. Earlier steps stay done. With `continueOnFailure`, every step that failed, one a line.
 - `AgentStepResult`: What one step did.
     - `ref: string`
     - `action: string`
@@ -682,6 +689,7 @@ What `act`, `undo` and `redo` resolve with, and what `history` lists:
     - `opened?: readonly AgentBrief[]`: What the step opened: a dialog, a menu, a list.
     - `appeared?: readonly AgentBrief[]`: What else came into the page with it, up to twenty.
     - `gone?: readonly AgentBrief[]`: What left the page with it, up to twenty.
+    - `error?: string`: Why the step failed, where the steps went on past it (`continueOnFailure`). Its `ref` is then the one the step was given, which may have named nothing.
 - `AgentChange`: One change that was made: what was asked, by what, and the component before and after.
     - `ref: string`
     - `action: string`: The action that makes it: what the agent asked, or what would do what a person did.

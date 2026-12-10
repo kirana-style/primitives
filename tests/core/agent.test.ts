@@ -572,6 +572,52 @@ describe("the agent bridge, on what a page really writes", () => {
     expect(select.open.peek()).toBe(false)
   })
 
+  it("reads no name from what a secret or hidden mark holds", async () => {
+    const root = mount(`
+      <span id="who" data-agent-secret>Jane Doe</span>
+      <div data-agent-hidden><span id="code">Internal code 7</span></div>
+      <span id="for">Salary of</span>
+      <span id="account">Account <span data-agent-secret>4242</span></span>
+      <button role="switch" aria-checked="false" aria-labelledby="who"></button>
+      <input class="internal" aria-labelledby="code" />
+      <div role="slider" aria-labelledby="for who" aria-valuenow="5" aria-valuemin="0" aria-valuemax="9"></div>
+      <button role="checkbox" aria-checked="false" aria-labelledby="account"></button>
+      <div role="listbox" aria-labelledby="who"><div role="option">One</div></div>
+      <label for="iban">IBAN of <span data-agent-secret>Jane Doe</span></label><input id="iban" />
+      <label>Card <span data-agent-secret>4242 4242</span><input class="card" /></label>
+      <button>Pay <span data-agent-secret>4,200 euros</span></button>
+      <div class="row"><span data-agent-secret>Jane Doe</span><button aria-label="Approve"></button></div>
+      <div data-agent-secret>
+        <span id="tier">Tier</span>
+        <div role="radiogroup" aria-labelledby="tier"><button role="radio" aria-checked="true">Gold</button></div>
+        <button role="combobox" aria-expanded="false">Acme Ltd</button>
+      </div>`)
+    const agent = createAgent({ root })
+    expect(agent.snapshot().map((each) => each.label)).toEqual([
+      undefined,
+      undefined,
+      "Salary of",
+      "Account",
+      undefined,
+      "IBAN of",
+      "Card",
+      "Pay",
+      "Approve",
+      // A control inside the mark keeps the name it is given there; what it shows is its value.
+      "Tier",
+      undefined,
+    ])
+    const text = JSON.stringify(agent.snapshot())
+    for (const word of ["Jane", "Internal", "4242", "4,200", "Acme"])
+      expect(text).not.toContain(word)
+    // Nor is a control found by what a mark beside it or naming it says.
+    for (const ref of ["Jane Doe", "4242", "Internal code 7"]) {
+      const done = await agent.act({ steps: [{ ref, action: "press" }] })
+      expect(done.ok).toBe(false)
+      expect(done.error).toContain("Nothing is called")
+    }
+  })
+
   it("refuses a step that names nothing", async () => {
     const root = mount(`<button class="bare"></button><button>Save</button>`)
     let pressed = 0

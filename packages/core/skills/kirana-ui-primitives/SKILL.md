@@ -187,7 +187,9 @@ through the component's own handlers: its callback runs with `details.source ===
 and may cancel. Give every control an accessible name (a `<label>`, `aria-label`): it is how
 an agent finds it. Mark a destructive control `data-agent-confirm="what it does"`, private
 regions `data-agent-hidden`, secrets `data-agent-secret` (whatever is inside is listed with its
-name and its actions, never its value, its choices or whether it is checked). A bridge given a
+name and its actions, never its value, its choices or whether it is checked; and what either
+mark holds names nothing outside it: a label, or what `aria-labelledby` points at, is read
+without the marked text). A bridge given a
 `root` also reads what was opened from inside it (a dialog, a menu, a select's list), by the
 `aria-controls` of what opened it. A step names its control by ref, by its label, by words of
 the label, by the text of its row or by one of its choices; a name two controls answer to

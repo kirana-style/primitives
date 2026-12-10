@@ -1610,7 +1610,7 @@ describe("the agent bridge, beside another library's bridge", () => {
     Object.defineProperty(document, "modelContext", { value: fake, configurable: true })
     onTestFinished(() => void delete (document as { modelContext?: unknown }).modelContext)
     onTestFinished(
-      registerTools(agent, { allow: () => true, prefix: "form_", names: ["snapshot", "act"] })
+      registerTools(agent, { allow: () => true, prefix: "form_", tools: ["snapshot", "act"] })
     )
     // A second bridge on the same page, for a part of it, beside the first.
     const other = createAgent({ root: root.querySelector(".positioner")! })

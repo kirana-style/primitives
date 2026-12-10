@@ -474,13 +474,13 @@ What `act`, `undo` and `redo` resolve with, and what `history` lists:
 For a model, and for a browser's own agent:
 
 - `agentTools`: The bridge as tools a model is given: a name, what it does, and its input's JSON Schema.
-- `registerTools(agent: Agent, options: RegisterToolsOptions)`: Gives the bridge's tools to the browser's own agent, where the browser has one (`document.modelContext`, WebMCP); elsewhere it does nothing. `allow` decides each step that agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it was sent. `prefix` and `names` let another library's bridge on the same page register its tools beside these. Returns the removal.
+- `registerTools(agent: Agent, options: RegisterToolsOptions)`: Gives the bridge's tools to the browser's own agent, where the browser has one (`document.modelContext`, WebMCP); elsewhere it does nothing. `allow` decides each step that agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it was sent. `prefix` and `tools` let another library's bridge on the same page register its tools beside these. Returns the removal.
 
 `registerTools` takes (`RegisterToolsOptions`):
 
 - `allow: (step: AgentStep) => boolean | Promise<boolean>`: Decides each step the browser's agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it was sent.
 - `prefix?: string`: Put before the name of each tool it registers (`"form_"` gives `form_snapshot` …), so that another library's bridge on the same page can register its own beside them.
-- `names?: readonly ("snapshot" | "query" | "act")[]`: Which of the tools to register, by their names in `agentTools`. Default: all three.
+- `tools?: readonly ("snapshot" | "query" | "act")[]`: Which of the tools to register, by their names in `agentTools` (Bits UI's option of the same name). Default: all three.
 
 ## Testing
 

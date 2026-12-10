@@ -1904,8 +1904,11 @@ export interface RegisterToolsOptions {
    * another library's bridge on the same page can register its own beside them.
    */
   prefix?: string | undefined
-  /** Which of the tools to register, by their names in `agentTools`. Default: all three. */
-  names?: readonly ("snapshot" | "query" | "act")[] | undefined
+  /**
+   * Which of the tools to register, by their names in `agentTools` (Bits UI's option of the
+   * same name). Default: all three.
+   */
+  tools?: readonly ("snapshot" | "query" | "act")[] | undefined
 }
 
 interface ModelContext {
@@ -1916,7 +1919,7 @@ interface ModelContext {
  * Gives the bridge's tools to the browser's own agent, where the browser has one
  * (`document.modelContext`, WebMCP); elsewhere it does nothing. `allow` decides each step
  * that agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent,
- * so a policy for it is asked for here, by the step as it was sent. `prefix` and `names` let
+ * so a policy for it is asked for here, by the step as it was sent. `prefix` and `tools` let
  * another library's bridge on the same page register its tools beside these. Returns the
  * removal.
  */
@@ -1926,7 +1929,7 @@ export function registerTools(agent: Agent, options: RegisterToolsOptions): () =
   const controller = new AbortController()
   if (!context) return () => {}
   for (const tool of agentTools) {
-    if (options.names && !options.names.includes(tool.name)) continue
+    if (options.tools && !options.tools.includes(tool.name)) continue
     const execute = async (input: unknown) => {
       if (tool.name === "snapshot") return agent.snapshot()
       if (tool.name === "query") return agent.query((input ?? {}) as { text?: string })

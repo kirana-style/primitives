@@ -969,6 +969,13 @@ note. Three places hold them:
   adapter's page than on another's. An edge is compared with half a pixel to spare. Held by
   `tests/core/message-scroller.test.ts` ("reads the same items in view wherever on the page
   it is drawn").
+- **Two engines write one date range with different spaces.** A year picker's heading is the
+  page's years as the locale writes a range (`2020 – 2031`): Node's data puts thin spaces
+  (U+2009) around the dash, Bun's and the browsers' plain ones, so a page a server drew would
+  say other text than the page that hydrated it. The core writes a range's thin and narrow
+  spaces as plain ones. Held by `tests/core/year-picker.test.ts` ("lays a page of years out in
+  rows") and the conformance run's `years` scenario, which compares each server's page with the
+  page at rest.
 
 ## Tests and tooling
 

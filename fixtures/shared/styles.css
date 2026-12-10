@@ -695,6 +695,23 @@ section[data-fixture="container"] {
   gap: 16px;
 }
 
+.year-picker {
+  width: 280px;
+}
+.year-picker table {
+  border-collapse: collapse;
+}
+.year-picker td button {
+  min-width: 64px;
+  height: 28px;
+}
+.year-picker [data-selected] {
+  background: #cde;
+}
+.year-picker [data-unavailable] {
+  text-decoration: line-through;
+}
+
 .date-field {
   display: inline-flex;
   padding: 4px;

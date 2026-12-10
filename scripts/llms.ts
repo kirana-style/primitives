@@ -2070,6 +2070,7 @@ const LISTS_INSIDE: Record<string, Record<string, { part: string; around?: true 
   select: { values: { part: "value" } },
   calendar: { days: { part: "cell", around: true } },
   "date-picker": { days: { part: "cell", around: true } },
+  "year-picker": { years: { part: "cell", around: true } },
 }
 
 /**

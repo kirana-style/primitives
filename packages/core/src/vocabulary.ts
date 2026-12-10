@@ -41,6 +41,7 @@ import { treeVocabulary } from "./tree.vocabulary.ts"
 import { colorPickerVocabulary } from "./color-picker.vocabulary.ts"
 import { tourVocabulary } from "./tour.vocabulary.ts"
 import { datePickerVocabulary } from "./date-picker.vocabulary.ts"
+import { yearPickerVocabulary } from "./year-picker.vocabulary.ts"
 import { calendarVocabulary } from "./calendar.vocabulary.ts"
 import { drawerVocabulary } from "./drawer.vocabulary.ts"
 import { messageScrollerVocabulary } from "./message-scroller.vocabulary.ts"
@@ -114,6 +115,7 @@ export const vocabulary = {
   colorPicker: colorPickerVocabulary,
   tour: tourVocabulary,
   datePicker: datePickerVocabulary,
+  yearPicker: yearPickerVocabulary,
   calendar: calendarVocabulary,
   drawer: drawerVocabulary,
   messageScroller: messageScrollerVocabulary,

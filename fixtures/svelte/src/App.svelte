@@ -16,6 +16,7 @@
   import Tag from "./Tag.svelte"
   import {
     Calendar,
+    YearPicker,
     Autocomplete,
     Command,
     DateField,
@@ -244,6 +245,11 @@
   let reign = $state("none")
   // A date field typed in a calendar of eras: the one calendar this page carries.
   const JAPANESE = new JapaneseCalendar()
+  // The year a year picker reaches but cannot choose.
+  const no2023 = (year: string) => year === "2023-01-01"
+  let bornYear = $state("2026-01-01")
+  // The range of years, held by its caller: what it gives back must keep the years.
+  let years = $state<DateRange | null>(null)
   let paged = $state("1")
   let qty = $state("5")
   let place = $state("")
@@ -3311,5 +3317,81 @@
         </Tour.Positioner>
       </Tour.Portal>
     </Tour.Root>
+  </section>
+  <section data-fixture="years">
+    <form class="item" data-testid="yp1-form">
+      <Field.Root id="yp1f" name="born" data-testid="yp1-field">
+        <Field.Label data-testid="yp1-label">Year</Field.Label>
+        <YearPicker.Root
+          id="yp1"
+          locale="en-US"
+          required
+          defaultValue="2026-01-01"
+          min="2018-06-01"
+          max="2040-01-01"
+          isYearUnavailable={no2023}
+          class="year-picker"
+          data-testid="yp1"
+          onValueChange={(next: unknown) => (bornYear = String(next))}
+        >
+          <YearPicker.Previous aria-label="Previous years" data-testid="yp1-previous">
+            Previous
+          </YearPicker.Previous>
+          <YearPicker.Heading data-testid="yp1-heading" />
+          <YearPicker.Next aria-label="Next years" data-testid="yp1-next">Next</YearPicker.Next>
+          <YearPicker.Grid data-testid="yp1-grid">
+            <tbody>
+              <YearPicker.Rows>
+                {#snippet children(row)}
+                  <tr>
+                    {#each row as year (year.year)}
+                      <YearPicker.Cell year={year.year}>
+                        <YearPicker.Year data-testid={`yp1-${year.year}`}>{year.label}</YearPicker.Year>
+                      </YearPicker.Cell>
+                    {/each}
+                  </tr>
+                {/snippet}
+              </YearPicker.Rows>
+            </tbody>
+          </YearPicker.Grid>
+          <YearPicker.Input data-testid="yp1-input" />
+        </YearPicker.Root>
+      </Field.Root>
+      <button type="reset" data-testid="yp1-reset">Reset</button>
+    </form>
+    <output data-testid="yp1-output">{bornYear}</output>
+    <YearPicker.Root
+      id="yp2"
+      locale="en-US"
+      mode="range"
+      yearsPerPage={10}
+      columns={4}
+      defaultPage="2020-01-01"
+      class="year-picker"
+      data-testid="yp2"
+      bind:value={years}
+    >
+      <YearPicker.Previous aria-label="Previous years" data-testid="yp2-previous">
+        Previous
+      </YearPicker.Previous>
+      <YearPicker.Heading data-testid="yp2-heading" />
+      <YearPicker.Next aria-label="Next years" data-testid="yp2-next">Next</YearPicker.Next>
+      <YearPicker.Grid data-testid="yp2-grid">
+        <tbody>
+          <YearPicker.Rows>
+            {#snippet children(row)}
+              <tr>
+                {#each row as year (year.year)}
+                  <YearPicker.Cell year={year.year}>
+                    <YearPicker.Year data-testid={`yp2-${year.year}`}>{year.label}</YearPicker.Year>
+                  </YearPicker.Cell>
+                {/each}
+              </tr>
+            {/snippet}
+          </YearPicker.Rows>
+        </tbody>
+      </YearPicker.Grid>
+    </YearPicker.Root>
+    <output data-testid="yp2-output">{JSON.stringify(years)}</output>
   </section>
 </main>

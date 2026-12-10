@@ -70,7 +70,8 @@
     "./toolbar": "./src/toolbar.ts",
     "./tooltip": "./src/tooltip.ts",
     "./tour": "./src/tour.ts",
-    "./tree": "./src/tree.ts"
+    "./tree": "./src/tree.ts",
+    "./year-picker": "./src/year-picker.ts"
   },
   "dependencies": {
     "@kirana-ui/core": "workspace:*"

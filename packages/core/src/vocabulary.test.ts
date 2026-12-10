@@ -16,6 +16,7 @@ import type { ReadonlySignal } from "./reactivity.ts"
 import { createSelect } from "./select.ts"
 import { createTagsInput } from "./tags-input.ts"
 import { vocabulary } from "./vocabulary.ts"
+import { createYearPicker } from "./year-picker.ts"
 
 type Component = keyof typeof vocabulary
 
@@ -49,6 +50,9 @@ describe("each part's vocabulary", () => {
     const color = createColorPicker(props({ defaultValue: "#336699" }), { field: field() })
     const group = createCheckboxGroup(props(), { field: field() })
     const label = createLabel({ field: field() })
+    const years = createYearPicker(props({ id: "yp", defaultValue: "2026-01-01" }), {
+      field: field(),
+    })
     const parts: [Component, string, Part][] = [
       ["rating", "root", rating.root],
       ["rating", "item", rating.item(1)],
@@ -82,6 +86,14 @@ describe("each part's vocabulary", () => {
       ["colorPicker", "valueText", color.valueText],
       ["colorPicker", "formatTrigger", color.formatTrigger],
       ["checkboxGroup", "root", group.root],
+      ["yearPicker", "root", years.root],
+      ["yearPicker", "heading", years.heading],
+      ["yearPicker", "previous", years.previous],
+      ["yearPicker", "next", years.next],
+      ["yearPicker", "grid", years.grid],
+      ["yearPicker", "cell", years.cell("2026-01-01")],
+      ["yearPicker", "year", years.year("2026-01-01")],
+      ["yearPicker", "input", years.input],
       ["label", "label", label.label],
     ]
     expect(parts.flatMap((each) => unnamed(...each))).toEqual([])

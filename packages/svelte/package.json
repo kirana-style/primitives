@@ -185,6 +185,10 @@
       "svelte": "./src/date-picker.ts",
       "default": "./src/date-picker.ts"
     },
+    "./year-picker": {
+      "svelte": "./src/year-picker.ts",
+      "default": "./src/year-picker.ts"
+    },
     "./calendar": {
       "svelte": "./src/calendar.ts",
       "default": "./src/calendar.ts"

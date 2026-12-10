@@ -59,6 +59,7 @@ import "./toolbar.ts"
 import "./tooltip.ts"
 import "./tour.ts"
 import "./tree.ts"
+import "./year-picker.ts"
 
 export {
   controllerAround,
@@ -104,6 +105,12 @@ export type {
   StateDefinition,
   StateOf,
 } from "@kirana-ui/core"
+export type {
+  YearPickerMode,
+  YearPickerValue,
+  YearPickerValueOf,
+  YearPickerYear,
+} from "@kirana-ui/core/year-picker"
 export type {
   CalendarDay,
   CalendarMode,

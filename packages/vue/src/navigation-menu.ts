@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { NavigationMenuValueChangeReason } from "@kirana-ui/core/reasons"
 import { createNavigationMenu } from "@kirana-ui/core/navigation-menu"
 import type {
   NavigationMenu as Controller,
@@ -68,7 +69,11 @@ export type RootProps<Value = unknown> = Omit<
 } & PartComponentProps
 
 /** The value is `null` when the menu closes. */
-export type RootEmits<Value = unknown> = Changes<"value", Value | null>
+export type RootEmits<Value = unknown> = Changes<
+  "value",
+  Value | null,
+  ChangeDetails<NavigationMenuValueChangeReason>
+>
 
 /** `v-model:value`; `@value-change` carries the details. */
 const Root = defineComponent({
@@ -95,7 +100,7 @@ const Root = defineComponent({
         delay: props.delay,
         closeDelay: props.closeDelay,
         orientation: props.orientation,
-        onValueChange(value: unknown, details: ChangeDetails) {
+        onValueChange(value: unknown, details: ChangeDetails<NavigationMenuValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

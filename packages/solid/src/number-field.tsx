@@ -1,5 +1,9 @@
 import { defined, within } from "@kirana-ui/core"
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, StateOf } from "@kirana-ui/core"
+import type {
+  NumberFieldValueChangeReason,
+  NumberFieldValueCommittedReason,
+} from "@kirana-ui/core/reasons"
 import { createNumberField } from "@kirana-ui/core/number-field"
 import type {
   NumberField as Controller,
@@ -74,10 +78,12 @@ function Root(props: RootProps): JSX.Element {
       required: local.required,
       name: local.name,
       form: local.form,
-      onValueChange: (value: number | null, details: ChangeDetails) =>
+      onValueChange: (value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) =>
         local.onValueChange?.(value, details),
-      onValueCommitted: (value: number | null, details: ChangeDetails) =>
-        local.onValueCommitted?.(value, details),
+      onValueCommitted: (
+        value: number | null,
+        details: ChangeNotice<NumberFieldValueCommittedReason>
+      ) => local.onValueCommitted?.(value, details),
     })
   )
   const named = fromSignal(made.named)

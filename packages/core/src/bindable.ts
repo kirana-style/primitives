@@ -6,22 +6,23 @@ import type { ChangeDetails } from "./part.ts"
  * A value that is the caller's while they give one and the part's own otherwise, as a signal
  * that is asked to change.
  */
-export interface Bindable<T> extends ReadonlySignal<T> {
+export interface Bindable<T, Reason extends string = string> extends ReadonlySignal<T> {
   /** Asks for a new value: the caller's `onChange` hears it, and may cancel it. */
-  set(value: T, details: ChangeDetails): void
+  set(value: T, details: ChangeDetails<Reason>): void
 }
 
 /**
  * A value that is the caller's while they give one, and the part's own otherwise. The default is
  * read once, when the bindable is made: a default that changes later never moves the value.
  */
-export function bindable<T>(options: {
+export function bindable<T, Reason extends string = string>(options: {
   /** The caller's value; `undefined` means "not controlled". */
   value: () => T | undefined
   defaultValue: T
-  onChange?: (value: T, details: ChangeDetails) => void
+  /** The caller's callback. `Reason` is the reasons it is told: any text when left out. */
+  onChange?: (value: T, details: ChangeDetails<Reason>) => void
   equals?: (a: T, b: T) => boolean
-}): Bindable<T> {
+}): Bindable<T, Reason> {
   const equals = options.equals ?? Object.is
   const own = signal(options.defaultValue, equals)
   const current = computed(() => {

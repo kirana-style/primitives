@@ -1,6 +1,7 @@
 import type { Field } from "./field.ts"
 import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import type { ChangeNotice, Part } from "./part.ts"
+import type { InputValueChangeReason } from "./reasons.ts"
 import { batch, computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { onFormReset } from "./services/form-control.ts"
@@ -9,7 +10,9 @@ export interface InputProps {
   /** Disabled: nothing can be typed in it. */
   disabled?: boolean | undefined
   /** What was typed, as text, each time it changes. */
-  onValueChange?: ((value: string, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: string, details: ChangeNotice<InputValueChangeReason>) => void)
+    | undefined
 }
 
 export interface Input {

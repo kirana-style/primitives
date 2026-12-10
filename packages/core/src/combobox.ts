@@ -4,6 +4,13 @@ import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type {
+  ComboboxHighlightedValueChangeReason,
+  ComboboxInputValueChangeReason,
+  ComboboxOpenChangeReason,
+  ComboboxValueChangeReason,
+  ComboboxValuesChangeReason,
+} from "./reasons.ts"
 import { batch, computed, effect, keyed, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { byPlace } from "./services/list-places.ts"
@@ -117,20 +124,27 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
    * with the values there would then be): `details.cancel()` keeps it as it was.
    */
   onValueChange?:
-    | ((value: Multiple extends true ? Value[] : Value | null, details: ChangeDetails) => void)
+    | ((
+        value: Multiple extends true ? Value[] : Value | null,
+        details: ChangeDetails<ComboboxValueChangeReason>
+      ) => void)
     | undefined
   /** What the input says. */
   inputValue?: string | undefined
   /** The text the input starts with, when the caller does not hold `inputValue`. Read once. */
   defaultInputValue?: string | undefined
   /** Heard as the input's text is about to change: `details.cancel()` keeps it as it was. */
-  onInputValueChange?: ((value: string, details: ChangeDetails) => void) | undefined
+  onInputValueChange?:
+    | ((value: string, details: ChangeDetails<ComboboxInputValueChangeReason>) => void)
+    | undefined
   /** Whether the list is open, when the caller holds it. */
   open?: boolean | undefined
   /** Whether the list starts open, when the caller does not hold `open`. Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as the list is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void)
+    | undefined
   /** Disabled: it cannot be changed. */
   disabled?: boolean | undefined
   /**
@@ -196,7 +210,9 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
    * @deprecated Use `onValueChange`, told the list with `multiple`, the one called when both are
    * given.
    */
-  onValuesChange?: ((values: Value[], details: ChangeDetails) => void) | undefined
+  onValuesChange?:
+    | ((values: Value[], details: ChangeDetails<ComboboxValuesChangeReason>) => void)
+    | undefined
   /** In a field, "none" is then wrong. */
   required?: boolean | undefined
   /**
@@ -237,7 +253,9 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
    * no item is highlighted, as when the list closes. `details.cancel()` keeps a move of the
    * keys or the pointer from happening.
    */
-  onHighlightedValueChange?: ((value: Value | null, details: ChangeDetails) => void) | undefined
+  onHighlightedValueChange?:
+    | ((value: Value | null, details: ChangeDetails<ComboboxHighlightedValueChangeReason>) => void)
+    | undefined
 }
 
 export interface ComboboxItemOptions {
@@ -502,19 +520,19 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   /** What the form is sent for a value. */
   const sent = (item: Value) => formValue(item, props.peek().itemToStringValue)
 
-  const open = bindable({
+  const open = bindable<boolean, ComboboxOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: props.peek().defaultOpen ?? false,
     onChange: (next, by) => props.peek().onOpenChange?.(next, by),
   })
   const multiple = Boolean(props.peek().multiple)
   // `undefined` means "not controlled", so "none" is `null` on the way in and out.
-  const value = bindable<Value | null>({
+  const value = bindable<Value | null, ComboboxValueChangeReason>({
     value: () => (multiple ? undefined : (props.get().value as Value | null | undefined)),
     defaultValue: multiple ? null : ((props.peek().defaultValue as Value | null) ?? null),
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
   })
-  const inputValue = bindable<string>({
+  const inputValue = bindable<string, ComboboxInputValueChangeReason>({
     value: () => props.get().inputValue,
     defaultValue: props.peek().defaultInputValue ?? labelOf(value.peek()),
     onChange: (next, by) => props.peek().onInputValueChange?.(next, by),
@@ -523,7 +541,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   // With `multiple`, Base UI's `value` holding the list first, then the older `values`.
   const asList = (held: unknown) =>
     multiple && Array.isArray(held) ? (held as readonly Value[]) : undefined
-  const values = bindable<readonly Value[]>({
+  const values = bindable<readonly Value[], ComboboxValuesChangeReason>({
     value: () => asList(props.get().value) ?? props.get().values,
     defaultValue: asList(props.peek().defaultValue) ?? props.peek().defaultValues ?? NONE,
     onChange(next, by) {
@@ -581,7 +599,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     return found
   }
 
-  function setValues(next: readonly Value[], by: ChangeDetails) {
+  function setValues(next: readonly Value[], by: ChangeDetails<ComboboxValuesChangeReason>) {
     values.set(next, by)
     if (!by.canceled) member?.changed(held(next))
   }
@@ -773,7 +791,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   // Moves that tell the caller themselves, or are not told: the list follows the caller.
   let quiet = 0
   // A key's move to a row a virtualizer has yet to draw: told as that row arrives.
-  let late: ChangeDetails | undefined
+  let late: ChangeDetails<ComboboxHighlightedValueChangeReason> | undefined
   const highlightedValue = computed(() => {
     const want = props.get().highlightedValue
     return want !== undefined ? want : valueOf(list.highlighted.get())
@@ -803,7 +821,9 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   }
 
   /** Tells the caller where the list's own highlight is, if it moved since it was told. */
-  function tellLit(by: ChangeDetails | string) {
+  function tellLit(
+    by: ChangeDetails<ComboboxHighlightedValueChangeReason> | ComboboxHighlightedValueChangeReason
+  ) {
     const next = valueOf(list.highlighted.peek())
     if (Object.is(next, lit)) return
     lit = next
@@ -816,7 +836,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   }
 
   /** A move the list makes by itself (what is typed, the list opening), told once it is made. */
-  function onItsOwn(reason: string, move: () => void) {
+  function onItsOwn(reason: "input-change" | "none", move: () => void) {
     quiet++
     try {
       move()
@@ -827,7 +847,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   }
 
   /** A move a person makes, a key or the pointer: told first, and refused there. */
-  function askMove(by: ChangeDetails, move: () => void) {
+  function askMove(by: ChangeDetails<ComboboxHighlightedValueChangeReason>, move: () => void) {
     opening = undefined
     const before = list.highlighted.peek()
     quiet++
@@ -917,7 +937,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   }
 
   /** Makes the completion the input shows the text: it is the caller's now. */
-  function keepCompletion(by: ChangeDetails) {
+  function keepCompletion(by: ChangeDetails<ComboboxInputValueChangeReason>) {
     const done = completed
     pending = undefined
     if (!done || input?.value !== done.text) return void (completed = undefined)
@@ -942,7 +962,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
    * Closes, and puts the input back to what is chosen: `text` when that was only just asked
    * for. With `keep`, what was typed stays: focus went to one of the chips.
    */
-  function shut(by: ChangeDetails, text?: string, keep = false) {
+  function shut(by: ChangeDetails<ComboboxOpenChangeReason>, text?: string, keep = false) {
     if (inline) return
     // Focus that left by itself is where the person put it.
     back = by.reason !== "focus-out"
@@ -966,14 +986,14 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     inputValue.set(next, details("input-reset", by.event))
   }
 
-  function setOpen(next: boolean, by: ChangeDetails) {
+  function setOpen(next: boolean, by: ChangeDetails<ComboboxOpenChangeReason>) {
     if (inline) return
     if (next) {
       if (!disabled.peek()) open.set(true, by)
     } else shut(by)
   }
 
-  function setValue(next: Value | null, by: ChangeDetails) {
+  function setValue(next: Value | null, by: ChangeDetails<ComboboxValueChangeReason>) {
     value.set(next, by)
     if (!by.canceled) member?.changed(next === null ? "" : sent(next))
   }

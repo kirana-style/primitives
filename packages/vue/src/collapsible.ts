@@ -1,4 +1,5 @@
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { CollapsibleOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createCollapsible } from "@kirana-ui/core/collapsible"
 import type { Collapsible as Controller, CollapsibleProps } from "@kirana-ui/core/collapsible"
 import { defineComponent, h, useId } from "vue"
@@ -16,7 +17,7 @@ export type RootProps = Omit<CollapsibleProps, "id" | "onOpenChange"> & {
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"open", boolean>
+export type RootEmits = Changes<"open", boolean, ChangeDetails<CollapsibleOpenChangeReason>>
 
 /** `v-model:open`, or `open` with `@open-change="(open, details) => …"`. */
 const Root = defineComponent({
@@ -37,7 +38,7 @@ const Root = defineComponent({
         open: props.open,
         defaultOpen: props.defaultOpen,
         disabled: props.disabled,
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },

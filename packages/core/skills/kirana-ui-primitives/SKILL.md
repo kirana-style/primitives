@@ -64,7 +64,12 @@ from one core. The package for a framework is all a project installs.
    otherwise (`defaultValue`). A callback beside a value the component holds is
    `(value, details)`, and `details.cancel()` keeps the value as it was. Some carry `details`
    but are told once the change is made (`onValueCommitted`, `onAtBottomChange`, a panel's
-   `onResize`): there `cancel()` does nothing, and "Using it" in `llms.txt` lists them. A
+   `onResize`): there `cancel()` does nothing, their details are a `ChangeNotice`, and "Using
+   it" in `llms.txt` lists them. `details.reason` is typed with the reasons that callback is
+   told (`ChangeDetails<DialogOpenChangeReason>`, each listed under "Types" in `llms.txt` and in
+   `@kirana-ui/vocabulary`): compare it with those, never with a reason guessed, and use
+   `isDismissal(details.reason)` for Escape, a press outside, focus leaving or a swipe ("Discard
+   changes?"). A handler typed `(value, details: ChangeDetails)` fits every callback. A
    callback that reports something that happened (`onClearErrors`, `onFilesReject`) takes only
    that. The
    names are Base UI's: `loopFocus`, `disablePointerDismissal`, a multiple Select's or

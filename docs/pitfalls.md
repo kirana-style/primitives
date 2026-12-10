@@ -1657,6 +1657,15 @@ note. Three places hold them:
   it in, one pixel, before anything had opened. A scenario that asserts the page stays still
   leaves room over what it presses (`placing`). It showed once the section stopped being the
   page's last, where the page could not scroll that far.
+- **Whether a change can be refused is said once, and held to the code.** The reasons a
+  callback is told, and whether `details.cancel()` refuses it, are data on the part that takes
+  it (`callbacks` in its definition), which its type (`ChangeDetails<DialogOpenChangeReason>`),
+  `@kirana-ui/vocabulary` and `llms.txt` read. `llms.txt` also decides from the core's source
+  which callbacks are asked and which told, and a cast on the details a component hands on
+  (`by as ChangeDetails<…>`) made an autocomplete's two callbacks read as told, with no error
+  anywhere. `bun scripts/llms.ts --check` now holds the data to what the core does (`props`),
+  and `packages/core/src/reasons.test.ts` holds every reason listed to one the component's own
+  files give, and every reason of the shared list to a callback that is told it.
 - **A test's document may have no Web Animations.** `whenSettled` called `getAnimations()` on
   the element, which jsdom does not have: a dialog or a select closed in a jsdom test threw, and
   stayed in the page. With no such method nothing animates, and the element is settled at once

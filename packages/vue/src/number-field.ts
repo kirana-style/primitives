@@ -1,5 +1,9 @@
 import { defined, within } from "@kirana-ui/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+import type {
+  NumberFieldValueChangeReason,
+  NumberFieldValueCommittedReason,
+} from "@kirana-ui/core/reasons"
 import { createNumberField } from "@kirana-ui/core/number-field"
 import type {
   NumberField as Controller,
@@ -30,8 +34,11 @@ export type RootProps = Omit<
 
 export type RootEmits = {
   "update:modelValue": (value: number | null) => void
-  valueChange: (value: number | null, details: ChangeDetails) => void
-  valueCommitted: (value: number | null, details: ChangeDetails) => void
+  valueChange: (value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) => void
+  valueCommitted: (
+    value: number | null,
+    details: ChangeNotice<NumberFieldValueCommittedReason>
+  ) => void
 }
 
 /** `v-model` is the number, `null` for none; `@value-committed` hears a change that is done. */
@@ -79,12 +86,14 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onValueChange(value: number | null, details: ChangeDetails) {
+        onValueChange(value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:modelValue", value)
         },
-        onValueCommitted: (value: number | null, details: ChangeDetails) =>
-          emit("valueCommitted", value, details),
+        onValueCommitted: (
+          value: number | null,
+          details: ChangeNotice<NumberFieldValueCommittedReason>
+        ) => emit("valueCommitted", value, details),
       }))
     )
     const named = fromSignal(made.named)

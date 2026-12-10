@@ -4,6 +4,7 @@ import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { RatingValueChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -15,7 +16,9 @@ export interface RatingProps {
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: number | undefined
   /** Heard as another value is about to be given: `details.cancel()` keeps it as it was. */
-  onValueChange?: ((value: number, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: number, details: ChangeDetails<RatingValueChangeReason>) => void)
+    | undefined
   /** Told the value the pointer is over, and `null` as it leaves: nothing is chosen by it. */
   onHoverChange?: ((value: number | null) => void) | undefined
   /** How many items there are. Default 5. */
@@ -61,7 +64,7 @@ export function createRating(
 ): Rating {
   const { field } = around
   let member: FieldMembership | undefined
-  const value = bindable<number>({
+  const value = bindable<number, RatingValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? 0,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -94,7 +97,7 @@ export function createRating(
   const held = (raw: number) =>
     Math.min(count.peek(), Math.max(0, Math.round(raw / step.peek()) * step.peek()))
 
-  function setValue(raw: number, by: ChangeDetails) {
+  function setValue(raw: number, by: ChangeDetails<RatingValueChangeReason>) {
     if (disabled.peek() || readOnly.peek()) return
     const next = held(raw)
     if (next === value.peek()) return

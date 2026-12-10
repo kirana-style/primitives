@@ -2,6 +2,7 @@ import { Directive, booleanAttribute, inject, input, model, output } from "@angu
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { NavigationMenuValueChangeReason } from "@kirana-ui/core/reasons"
 import { createNavigationMenu } from "@kirana-ui/core/navigation-menu"
 import type { NavigationMenu, NavigationMenuItem } from "@kirana-ui/core/navigation-menu"
 
@@ -16,7 +17,10 @@ export class KpNavigationMenu<Value = unknown> implements OnInit {
   readonly closeDelay = input<number>()
   readonly orientation = input<Orientation>()
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: Value | null; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: Value | null
+    details: ChangeDetails<NavigationMenuValueChangeReason>
+  }>()
 
   controller!: NavigationMenu<Value>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -32,7 +36,10 @@ export class KpNavigationMenu<Value = unknown> implements OnInit {
     delay: this.delay(),
     closeDelay: this.closeDelay(),
     orientation: this.orientation(),
-    onValueChange: (value: Value | null, details: ChangeDetails) => {
+    onValueChange: (
+      value: Value | null,
+      details: ChangeDetails<NavigationMenuValueChangeReason>
+    ) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

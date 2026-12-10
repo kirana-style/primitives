@@ -126,12 +126,20 @@ export type Tag<Props = unknown, Controller = unknown> = string & {
 
 /**
  * What a component tells: an event whose `detail` holds the value under its prop's name
- * (`detail.open`, `detail.values`) and why it changed (`detail.details.reason`).
- * `preventDefault()` keeps the value as it was.
+ * (`detail.open`, `detail.values`) and why it changed (`detail.details.reason`, one of the
+ * reasons its callback names). `preventDefault()` keeps the value as it was.
  */
-export type Told<Prop extends string, Value> = CustomEvent<
-  { readonly [Name in Prop]: Value } & { readonly details: ChangeDetails }
+export type Told<Prop extends string, Value, Details = ChangeDetails> = CustomEvent<
+  { readonly [Name in Prop]: Value } & { readonly details: Details }
 >
+
+/** The details a callback is given, with the reasons it names: `ChangeDetails` where it names none. */
+type DetailsOf<Given> = Given extends (
+  value: never,
+  details: infer Details extends ChangeDetails
+) => void
+  ? Details
+  : ChangeDetails
 
 /** A tag with its props said, where `defineElement` was left to work them out. */
 export type As<Defined, Props> =
@@ -169,7 +177,7 @@ export type ElementOf<Defined, Changes = {}, More = {}> =
             infer Name,
             infer Prop extends string,
           ]
-            ? Told<Prop, Parameters<Callback<Props, Name>>[0]>
+            ? Told<Prop, Parameters<Callback<Props, Name>>[0], DetailsOf<Callback<Props, Name>>>
             : never
         } & More
       > & {

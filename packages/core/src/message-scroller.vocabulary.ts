@@ -16,6 +16,58 @@ export const messageScrollerVocabulary = defineComponent({
   root: {
     description: "What holds the conversation and its buttons.",
     states: ENDS,
+    callbacks: {
+      onAtBottomChange: {
+        reasons: [
+          "initial",
+          "content-change",
+          "scroll",
+          "button-press",
+          "imperative-action",
+          "scroll-to-bottom",
+          "scroll-to-top",
+          "scroll-to-item",
+        ],
+        cancelable: false,
+      },
+      onAtTopChange: {
+        reasons: [
+          "initial",
+          "content-change",
+          "scroll",
+          "button-press",
+          "imperative-action",
+          "scroll-to-bottom",
+          "scroll-to-top",
+          "scroll-to-item",
+        ],
+        cancelable: false,
+      },
+      onCurrentItemChange: {
+        reasons: [
+          "content-change",
+          "scroll",
+          "button-press",
+          "imperative-action",
+          "scroll-to-bottom",
+          "scroll-to-top",
+          "scroll-to-item",
+        ],
+        cancelable: false,
+      },
+      onItemsInViewChange: {
+        reasons: [
+          "content-change",
+          "scroll",
+          "button-press",
+          "imperative-action",
+          "scroll-to-bottom",
+          "scroll-to-top",
+          "scroll-to-item",
+        ],
+        cancelable: false,
+      },
+    },
   },
   viewport: {
     inside: "root",

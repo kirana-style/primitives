@@ -6,7 +6,12 @@ const NESTED = state("data-nested", "Present when the dialog opened over another
 // The component's parts as data, apart from its controller: a page that uses the component does
 // not carry these descriptions.
 export const dialogVocabulary = defineComponent({
-  root: { description: "Holds the dialog: whether it is open. It draws no element." },
+  root: {
+    description: "Holds the dialog: whether it is open. It draws no element.",
+    callbacks: {
+      onOpenChange: { reasons: ["trigger-press", "close-press", "escape-key", "outside-press"] },
+    },
+  },
   trigger: {
     inside: "root",
     description: "The button that opens the dialog.",
@@ -61,5 +66,14 @@ export const dialogVocabulary = defineComponent({
     inside: "popup",
     description: "A button that closes the dialog.",
     states: { disabled: DISABLED },
+  },
+})
+
+// An alert dialog's parts are a dialog's; a press outside it closes nothing.
+export const alertDialogVocabulary = defineComponent({
+  ...dialogVocabulary,
+  root: {
+    ...dialogVocabulary.root,
+    callbacks: { onOpenChange: { reasons: ["trigger-press", "close-press", "escape-key"] } },
   },
 })

@@ -1,6 +1,11 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+import type {
+  CommandHighlightedValueChangeReason,
+  CommandInputValueChangeReason,
+  CommandItemSelectReason,
+} from "@kirana-ui/core/reasons"
 import { createCommand } from "@kirana-ui/core/command"
 import type { Command, CommandGroup, CommandProps } from "@kirana-ui/core/command"
 
@@ -23,11 +28,20 @@ export class KpCommand implements OnInit {
   })
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
-  readonly inputValueChanged = output<{ value: string; details: ChangeDetails }>()
+  readonly inputValueChanged = output<{
+    value: string
+    details: ChangeDetails<CommandInputValueChangeReason>
+  }>()
   /** The highlight moved: told `null` when no item is highlighted. */
-  readonly highlightedValueChanged = output<{ value: string | null; details: ChangeDetails }>()
+  readonly highlightedValueChanged = output<{
+    value: string | null
+    details: ChangeDetails<CommandHighlightedValueChangeReason>
+  }>()
   /** An item was chosen: heard after the item's own `itemSelected`. */
-  readonly itemSelected = output<{ value: string; details: ChangeDetails }>()
+  readonly itemSelected = output<{
+    value: string
+    details: ChangeNotice<CommandItemSelectReason>
+  }>()
 
   controller!: Command
   private readonly generated = inject(KpIds).make()
@@ -41,13 +55,16 @@ export class KpCommand implements OnInit {
     loop: this.loop(),
     autoHighlight: this.autoHighlight(),
     disabled: this.disabled(),
-    onInputValueChange: (value: string, details: ChangeDetails) => {
+    onInputValueChange: (value: string, details: ChangeDetails<CommandInputValueChangeReason>) => {
       this.inputValueChanged.emit({ value, details })
       if (details.canceled) return
       this.inputValue.set(value)
       this.props.sync()
     },
-    onHighlightedValueChange: (value: string | null, details: ChangeDetails) => {
+    onHighlightedValueChange: (
+      value: string | null,
+      details: ChangeDetails<CommandHighlightedValueChangeReason>
+    ) => {
       this.highlightedValueChanged.emit({ value, details })
       // Written back only to a caller who binds it: held by the directive, the highlight would
       // stop following what the list keeps by itself.
@@ -55,7 +72,8 @@ export class KpCommand implements OnInit {
       this.highlightedValue.set(value)
       this.props.sync()
     },
-    onSelect: (value: string, details: ChangeDetails) => this.itemSelected.emit({ value, details }),
+    onSelect: (value: string, details: ChangeNotice<CommandItemSelectReason>) =>
+      this.itemSelected.emit({ value, details }),
   }))
   private readonly part = hostPart()
   private readonly mount = mounted()
@@ -159,7 +177,10 @@ export class KpCommandItem implements OnInit {
   readonly alwaysRender = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
   /** This item was chosen: told what the root's `itemSelected` is told, before it. */
-  readonly itemSelected = output<{ value: string; details: ChangeDetails }>()
+  readonly itemSelected = output<{
+    value: string
+    details: ChangeNotice<CommandItemSelectReason>
+  }>()
   private readonly root = inject(KpCommand)
   private readonly within = inject(KpCommandGroup, { optional: true })
   private readonly generated = inject(KpIds).make()
@@ -170,7 +191,8 @@ export class KpCommandItem implements OnInit {
     label: this.label(),
     keywords: this.keywords(),
     alwaysRender: this.alwaysRender(),
-    onSelect: (value: string, details: ChangeDetails) => this.itemSelected.emit({ value, details }),
+    onSelect: (value: string, details: ChangeNotice<CommandItemSelectReason>) =>
+      this.itemSelected.emit({ value, details }),
     id: this.kpId() ?? this.generated,
   }))
 

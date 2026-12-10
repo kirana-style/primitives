@@ -43,6 +43,12 @@ export const toastVocabulary = defineComponent({
       "--toast-swipe-movement-x": "How far it has been dragged across.",
       "--toast-swipe-movement-y": "How far it has been dragged up or down.",
     },
+    callbacks: {
+      onClose: {
+        reasons: ["close-press", "swipe", "escape-key", "timeout", "action-press", "dismiss"],
+        cancelable: false,
+      },
+    },
   },
   content: {
     inside: "root",
@@ -71,5 +77,8 @@ export const toastVocabulary = defineComponent({
     description:
       "A button of the toast's own: the action it was added with, when nothing else is written in it. Pressing it closes the toast too, unless the action refuses.",
     states: { type: TYPE },
+    callbacks: {
+      onAction: { reasons: ["action-press"] },
+    },
   },
 })

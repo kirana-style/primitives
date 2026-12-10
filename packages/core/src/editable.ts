@@ -2,6 +2,7 @@ import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { EditableEditingChangeReason, EditableValueChangeReason } from "./reasons.ts"
 import { computed, effect } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { onFormReset } from "./services/form-control.ts"
@@ -13,13 +14,17 @@ export interface EditableProps {
   /** The text it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: string | undefined
   /** Heard as an edit is about to be kept: `details.cancel()` keeps the text, and the edit open. */
-  onValueChange?: ((value: string, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: string, details: ChangeDetails<EditableValueChangeReason>) => void)
+    | undefined
   /** Whether it is being edited, when the caller holds it. */
   editing?: boolean | undefined
   /** Read once. */
   defaultEditing?: boolean | undefined
   /** Heard as editing is about to start or end: `details.cancel()` keeps it as it was. */
-  onEditingChange?: ((editing: boolean, details: ChangeDetails) => void) | undefined
+  onEditingChange?:
+    | ((editing: boolean, details: ChangeDetails<EditableEditingChangeReason>) => void)
+    | undefined
   /** What the preview shows while the text is empty. */
   placeholder?: string | undefined
   /**
@@ -79,12 +84,12 @@ export function createEditable(
   const { field } = around
   let member: FieldMembership | undefined
   const id = props.peek().id
-  const value = bindable<string>({
+  const value = bindable<string, EditableValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? "",
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
   })
-  const editing = bindable<boolean>({
+  const editing = bindable<boolean, EditableEditingChangeReason>({
     value: () => props.get().editing,
     defaultValue: props.peek().defaultEditing ?? false,
     onChange: (next, by) => props.peek().onEditingChange?.(next, by),
@@ -99,7 +104,7 @@ export function createEditable(
   // Focus put back on the preview by the component itself starts no edit.
   let returning = false
 
-  function edit(by: ChangeDetails) {
+  function edit(by: ChangeDetails<EditableEditingChangeReason>) {
     if (disabled.peek() || readOnly.peek() || editing.peek()) return
     editing.set(true, by)
     if (by.canceled || !input) return
@@ -112,7 +117,7 @@ export function createEditable(
   }
 
   /** Ends the edit, and takes focus back to where it began unless it has gone elsewhere. */
-  function end(by: ChangeDetails, back: boolean) {
+  function end(by: ChangeDetails<EditableEditingChangeReason>, back: boolean) {
     editing.set(false, by)
     if (by.canceled) return
     if (input) input.value = value.peek()
@@ -128,7 +133,7 @@ export function createEditable(
     }
   }
 
-  function submit(by: ChangeDetails, back = true) {
+  function submit(by: ChangeDetails<EditableValueChangeReason>, back = true) {
     if (!editing.peek()) return
     const typed = input?.value ?? value.peek()
     if (typed !== value.peek()) {
@@ -140,7 +145,7 @@ export function createEditable(
     end(by, back)
   }
 
-  function cancel(by: ChangeDetails, back = true) {
+  function cancel(by: ChangeDetails<EditableEditingChangeReason>, back = true) {
     if (editing.peek()) end(by, back)
   }
 
@@ -170,8 +175,8 @@ export function createEditable(
     editing,
     text,
     edit,
-    submit: (by) => submit(by),
-    cancel: (by) => cancel(by),
+    submit: (by: ChangeDetails<EditableValueChangeReason>) => submit(by),
+    cancel: (by: ChangeDetails<EditableEditingChangeReason>) => cancel(by),
     mount: () => NOTHING,
     root: {
       props: computed(() => ({

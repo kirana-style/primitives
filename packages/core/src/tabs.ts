@@ -2,6 +2,7 @@ import type { DirectionAround } from "./direction.ts"
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { TabsValueChangeReason } from "./reasons.ts"
 import { computed, effect, keyed, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { setGeometry } from "./services/geometry.ts"
@@ -17,7 +18,9 @@ export interface TabsProps<Value = unknown> {
   /** Read once. Without one, the first tab that can be chosen is, once the page is there. */
   defaultValue?: Value | null | undefined
   /** Told a tab's own value, never `null`: tabs do not go back to none. */
-  onValueChange?: ((value: Value, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value, details: ChangeDetails<TabsValueChangeReason>) => void)
+    | undefined
   /**
    * Whether the tabs are laid out across (the default) or down: the arrows that move between them
    * follow.
@@ -77,7 +80,7 @@ export function createTabs<Value = unknown>(
   around: DirectionAround = {}
 ): Tabs<Value> {
   const id = props.peek().id
-  const value = bindable<Value | null>({
+  const value = bindable<Value | null, TabsValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? null,
     // Only a tab's own value is ever set (`setValue`): `null` is the "none" the tabs may
@@ -98,7 +101,7 @@ export function createTabs<Value = unknown>(
   const elements = new Map<Value, HTMLElement>()
   let list: HTMLElement | undefined
 
-  function setValue(next: Value, by: ChangeDetails) {
+  function setValue(next: Value, by: ChangeDetails<TabsValueChangeReason>) {
     const from = value.peek()
     const before = from === null ? undefined : elements.get(from)
     const after = elements.get(next)

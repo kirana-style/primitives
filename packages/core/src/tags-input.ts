@@ -4,6 +4,7 @@ import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { TagsInputValueChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -16,7 +17,9 @@ export interface TagsInputProps {
   /** The tags it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: readonly string[] | undefined
   /** Heard as the tags are about to change: `details.cancel()` keeps them as they were. */
-  onValueChange?: ((value: string[], details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: string[], details: ChangeDetails<TagsInputValueChangeReason>) => void)
+    | undefined
   /** Told a text that was not made a tag, and why. */
   onValueInvalid?: ((text: string, reason: "duplicate" | "max" | "invalid") => void) | undefined
   /** Whether a text may be a tag. Asked after the text is trimmed, and not for an empty one. */
@@ -102,7 +105,7 @@ export function createTagsInput(
   const { field } = around
   const id = props.peek().id
   let member: FieldMembership | undefined
-  const value = bindable<readonly string[]>({
+  const value = bindable<readonly string[], TagsInputValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? [],
     equals: same,
@@ -143,7 +146,7 @@ export function createTagsInput(
 
   const entryOf = (key: string) => entries.peek().find((each) => each.key === key)
 
-  function setValue(next: readonly string[], by: ChangeDetails) {
+  function setValue(next: readonly string[], by: ChangeDetails<TagsInputValueChangeReason>) {
     if (fixed() || same(next, value.peek())) return
     value.set(next, by)
     if (!by.canceled) member?.changed(next.join(","))
@@ -158,7 +161,7 @@ export function createTagsInput(
     return undefined
   }
 
-  function add(raw: string, by: ChangeDetails): boolean {
+  function add(raw: string, by: ChangeDetails<TagsInputValueChangeReason>): boolean {
     const text = raw.trim()
     if (fixed() || text === "") return false
     const why = refusal(text, value.peek())
@@ -171,7 +174,10 @@ export function createTagsInput(
   }
 
   /** Several at once: each that may be a tag is, in one change. Gives the texts that were not. */
-  function addAll(texts: readonly string[], by: ChangeDetails): string[] {
+  function addAll(
+    texts: readonly string[],
+    by: ChangeDetails<TagsInputValueChangeReason>
+  ): string[] {
     const next = [...value.peek()]
     const left: string[] = []
     for (const raw of texts) {
@@ -187,7 +193,7 @@ export function createTagsInput(
     return by.canceled ? texts.map((each) => each.trim()).filter(Boolean) : left
   }
 
-  function remove(index: number, by: ChangeDetails) {
+  function remove(index: number, by: ChangeDetails<TagsInputValueChangeReason>) {
     setValue(
       value.peek().filter((_each, at) => at !== index),
       by
@@ -225,11 +231,18 @@ export function createTagsInput(
   }
 
   /** Ends an edit in place: keeps what was typed, or with `keep` false, drops it. */
-  function settle(key: string, keep: boolean, by: ChangeDetails, back: boolean) {
+  function settle(
+    key: string,
+    keep: boolean,
+    told: ChangeDetails<"enter-key" | "escape-key" | "blur">,
+    back: boolean
+  ) {
     if (editing.peek() !== key) return
     const entry = entryOf(key)
     const text = inputs.get(key)?.value.trim() ?? ""
     editing.set(null)
+    // Enter or leaving keeps an edit; Escape, which drops it, changes nothing.
+    const by = told as ChangeDetails<"enter-key" | "blur">
     if (keep && entry && text !== entry.value) {
       const rest = value.peek().filter((_each, at) => at !== entry.index)
       // Emptied, the tag is taken away; a text that may not be a tag leaves it as it was.

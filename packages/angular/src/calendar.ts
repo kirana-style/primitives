@@ -15,6 +15,7 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails, ReadonlySignal } from "@kirana-ui/core"
+import type { CalendarMonthChangeReason, CalendarValueChangeReason } from "@kirana-ui/core/reasons"
 import { createCalendar } from "@kirana-ui/core/calendar"
 import type {
   Calendar,
@@ -80,9 +81,15 @@ export class KpCalendar<Mode extends CalendarMode = CalendarMode> implements OnI
   /** The id of the form it belongs to, when it is not inside it. */
   readonly form = input<string>()
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: CalendarValueOf<Mode>; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: CalendarValueOf<Mode>
+    details: ChangeDetails<CalendarValueChangeReason>
+  }>()
   /** Another month is about to be shown: its first day, and `details.cancel()`. */
-  readonly monthChanged = output<{ month: string; details: ChangeDetails }>()
+  readonly monthChanged = output<{
+    month: string
+    details: ChangeDetails<CalendarMonthChangeReason>
+  }>()
 
   controller!: Calendar
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -112,7 +119,7 @@ export class KpCalendar<Mode extends CalendarMode = CalendarMode> implements OnI
     fixedWeeks: this.fixedWeeks(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (given: CalendarValue, details: ChangeDetails) => {
+    onValueChange: (given: CalendarValue, details: ChangeDetails<CalendarValueChangeReason>) => {
       const value = given as CalendarValueOf<Mode>
       this.valueChanged.emit({ value, details })
       // Written back only to a caller who holds it.
@@ -121,7 +128,7 @@ export class KpCalendar<Mode extends CalendarMode = CalendarMode> implements OnI
         this.props.sync()
       }
     },
-    onMonthChange: (month: string, details: ChangeDetails) => {
+    onMonthChange: (month: string, details: ChangeDetails<CalendarMonthChangeReason>) => {
       this.monthChanged.emit({ month, details })
       if (!details.canceled && this.month() !== undefined) {
         this.month.set(month)

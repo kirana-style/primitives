@@ -12,7 +12,15 @@ const STATES = {
 // The component's parts as data, apart from its controller: a page that uses the component does
 // not carry these descriptions.
 export const sliderVocabulary = defineComponent({
-  root: { description: "Groups the slider's parts.", states: STATES, exclusive: EITHER_VALID },
+  root: {
+    description: "Groups the slider's parts.",
+    states: STATES,
+    exclusive: EITHER_VALID,
+    callbacks: {
+      onValueChange: { reasons: ["track-press", "drag", "keyboard", "input", "form-reset"] },
+      onValueCommitted: { reasons: ["commit"], cancelable: false },
+    },
+  },
   value: {
     inside: "root",
     description: "The value, written.",

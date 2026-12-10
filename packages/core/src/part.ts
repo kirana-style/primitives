@@ -1,4 +1,5 @@
 import type { ReadonlySignal } from "./reactivity.ts"
+import type { ChangeReason } from "./reasons.vocabulary.ts"
 
 /**
  * What a part puts on its element, in one neutral shape every adapter maps to its framework:
@@ -28,11 +29,17 @@ export function flag(on: unknown): "" | undefined {
 
 /**
  * What a change callback is given beside the value: why it changed, what made it, and a way
- * to refuse it.
+ * to refuse it. `Reason` is the reasons its callback is told, each component's exported as a
+ * type (`ChangeDetails<DialogOpenChangeReason>`) and listed in the vocabulary; left out, any
+ * text.
  */
-export interface ChangeDetails {
-  /** Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` … */
-  readonly reason: string
+export interface ChangeDetails<Reason extends string = string> {
+  /**
+   * Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …,
+   * one of the reasons its callback names. A change asked for through a controller's own method
+   * (`setOpen(open, details)`) says the reason it was given.
+   */
+  readonly reason: Reason
   /** The DOM event behind it, when there is one. */
   readonly event: Event | undefined
   /**
@@ -44,6 +51,35 @@ export interface ChangeDetails {
   /** Keeps the value as it was. */
   cancel(): void
   readonly canceled: boolean
+}
+
+/**
+ * What a callback is told of a change that is made already, or that nothing waits on: a value
+ * committed, where a conversation's reader has got to. It cannot be refused. `cancel()` and
+ * `canceled` are there only so a handler written for `ChangeDetails` still fits, and nothing
+ * reads them.
+ */
+export interface ChangeNotice<Reason extends string = string> extends ChangeDetails<Reason> {
+  /** @deprecated This change cannot be refused: `cancel()` does nothing. */
+  cancel(): void
+  /** @deprecated This change cannot be refused: nothing reads it. */
+  readonly canceled: boolean
+}
+
+// The reasons that mean a person put something away, rather than chose something in it.
+const DISMISSALS = ["escape-key", "outside-press", "focus-out", "swipe"] as const
+
+/** A reason that means a person dismissed something: Escape, a press outside, focus leaving, a swipe. */
+export type DismissalReason = (typeof DISMISSALS)[number]
+
+/**
+ * Whether a change's reason means a person dismissed something rather than chose something in
+ * it: Escape, a press outside, focus leaving, a swipe away. A Close button, an item chosen and a
+ * trigger pressed again are choices. For "Discard changes?":
+ * `if (!open && isDismissal(details.reason) && dirty) details.cancel()`.
+ */
+export function isDismissal(reason: string): reason is DismissalReason {
+  return (DISMISSALS as readonly string[]).includes(reason)
 }
 
 /**
@@ -96,7 +132,10 @@ let last: { reason: string; source: ChangeSource; at: number } | undefined
 /** The last change a part of this library began: why, what made it, and when it did. */
 export const lastChange = (): typeof last => last
 
-export function details(reason: string, event?: Event): ChangeDetails {
+export function details<Reason extends string>(
+  reason: Reason,
+  event?: Event
+): ChangeDetails<Reason> {
   let canceled = false
   // Known when the change is made: it may be read long after the agent's turn is over.
   const agent = acting > 0
@@ -411,9 +450,38 @@ export type StateOf<Definition extends PartDefinition> = Definition extends {
     }
   : Record<never, never>
 
+/**
+ * A change callback a part takes, in the vocabulary: the reasons it is told, and whether the
+ * caller can refuse the change. The library's own components take their reasons from one shared
+ * list (`ChangeReason`, said in `@kirana-ui/vocabulary`); a component of one's own may give any.
+ */
+export interface CallbackDefinition {
+  /** Every reason the part gives it, in the order a reader meets them. */
+  reasons: readonly (ChangeReason | (string & {}))[]
+  /**
+   * `false` where it is told, not asked: the change is made already, or nothing waits on the
+   * answer, so its details are a `ChangeNotice`. Default `true`: `details.cancel()` keeps the
+   * value as it was.
+   */
+  cancelable?: boolean
+}
+
+/**
+ * The reasons a part's callback is told, from its definition in the vocabulary:
+ * `ReasonOf<(typeof dialogVocabulary)["root"], "onOpenChange">`.
+ */
+export type ReasonOf<
+  Definition extends PartDefinition,
+  Callback extends string,
+> = Definition extends { callbacks: { [Name in Callback]: { reasons: readonly (infer Each)[] } } }
+  ? Each & string
+  : never
+
 /** A part of a component in the vocabulary: its states, its CSS variables, and where it goes. */
 export interface PartDefinition {
   description: string
+  /** The change callbacks it takes (`onOpenChange`, by React's name), each with its reasons. */
+  callbacks?: Record<string, CallbackDefinition>
   states?: Record<string, StateDefinition>
   /** Groups of states that never hold together on the element. */
   exclusive?: readonly (readonly string[])[]

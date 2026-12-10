@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ToggleGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createToggleGroup } from "@kirana-ui/core/toggle-group"
 import type { ToggleGroupProps as CoreProps } from "@kirana-ui/core/toggle-group"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -40,7 +41,7 @@ export function ToggleGroup<Value = unknown>(props: ToggleGroupProps<Value>): JS
     orientation: local.orientation,
     loop: local.loop,
     loopFocus: local.loopFocus,
-    onValueChange: (value: Value[], details: ChangeDetails) =>
+    onValueChange: (value: Value[], details: ChangeDetails<ToggleGroupValueChangeReason>) =>
       local.onValueChange?.(value, details),
   }))
   return (

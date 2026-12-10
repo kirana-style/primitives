@@ -10,6 +10,7 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { computed, defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { AccordionValueChangeReason } from "@kirana-ui/core/reasons"
 import { createAccordion } from "@kirana-ui/core/accordion"
 import type { Accordion, AccordionItem } from "@kirana-ui/core/accordion"
 
@@ -33,7 +34,10 @@ export class KpAccordion<Value = unknown> implements OnInit {
   readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly valueChanged = output<{ value: Value[]; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: Value[]
+    details: ChangeDetails<AccordionValueChangeReason>
+  }>()
 
   controller!: Accordion<Value>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -47,7 +51,7 @@ export class KpAccordion<Value = unknown> implements OnInit {
     orientation: this.orientation(),
     loop: this.loop(),
     loopFocus: this.loopFocus(),
-    onValueChange: (value: Value[], details: ChangeDetails) => {
+    onValueChange: (value: Value[], details: ChangeDetails<AccordionValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

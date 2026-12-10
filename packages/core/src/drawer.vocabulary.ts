@@ -18,6 +18,15 @@ const { viewport: _viewport, ...shared } = dialogVocabulary
 // A drawer's parts are a dialog's; two of them also say how far it has been dragged.
 export const drawerVocabulary = defineComponent({
   ...shared,
+  root: {
+    ...dialogVocabulary.root,
+    callbacks: {
+      onOpenChange: {
+        reasons: ["trigger-press", "close-press", "escape-key", "outside-press", "swipe"],
+      },
+      onSnapPointChange: { reasons: ["swipe"] },
+    },
+  },
   backdrop: {
     ...dialogVocabulary.backdrop,
     states: {

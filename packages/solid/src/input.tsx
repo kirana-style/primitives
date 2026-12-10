@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeNotice, StateOf } from "@kirana-ui/core"
+import type { InputValueChangeReason } from "@kirana-ui/core/reasons"
 import { createInput } from "@kirana-ui/core/input"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { useContext } from "solid-js"
@@ -14,7 +15,7 @@ export type InputProps = PartComponentProps<
   StateOf<Vocabulary["input"]["input"]>,
   {
     disabled?: boolean | ""
-    onValueChange?: (value: string, details: ChangeDetails) => void
+    onValueChange?: (value: string, details: ChangeNotice<InputValueChangeReason>) => void
   }
 >
 
@@ -28,7 +29,7 @@ export function Input(props: InputProps): JSX.Element {
     within(createInput, { field: useContext(FieldContext) ?? undefined }),
     () => ({
       disabled: booleanAttribute(local.disabled),
-      onValueChange: (value: string, details: ChangeDetails) =>
+      onValueChange: (value: string, details: ChangeNotice<InputValueChangeReason>) =>
         local.onValueChange?.(value, details),
     })
   )

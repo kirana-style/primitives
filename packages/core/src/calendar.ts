@@ -19,6 +19,7 @@ import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { CalendarMonthChangeReason, CalendarValueChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { onFormReset } from "./services/form-control.ts"
@@ -58,7 +59,9 @@ export interface CalendarProps<Mode extends CalendarMode = CalendarMode> {
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: CalendarValueOf<Mode> | undefined
   /** Heard as a day is about to be chosen: `details.cancel()` keeps the value as it was. */
-  onValueChange?: ((value: CalendarValueOf<Mode>, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: CalendarValueOf<Mode>, details: ChangeDetails<CalendarValueChangeReason>) => void)
+    | undefined
   /**
    * Whether one day is chosen (the default), a first and a last (`"range"`), or any number
    * (`"multiple"`: a day pressed is added, and pressed again is taken away).
@@ -104,7 +107,9 @@ export interface CalendarProps<Mode extends CalendarMode = CalendarMode> {
    * Heard as another month is about to be shown (the keys, the buttons, a day of another month
    * pressed): its first day. `details.cancel()` keeps the month as it was.
    */
-  onMonthChange?: ((month: IsoDate, details: ChangeDetails) => void) | undefined
+  onMonthChange?:
+    | ((month: IsoDate, details: ChangeDetails<CalendarMonthChangeReason>) => void)
+    | undefined
   /**
    * The day it opens on, focusable when Tab reaches the grid. It is also the month it opens on,
    * unless `month` or `defaultMonth` says another: then the stop for Tab is a chosen day of the
@@ -166,7 +171,7 @@ export interface CalendarAround extends DirectionAround {
         /** The day a range being chosen began on: the one end there is, when only one is. */
         readonly anchor: ReadonlySignal<IsoDate | undefined>
         /** Told as a press begins a range: the component holds it from then. */
-        begin(date: IsoDate, details: ChangeDetails): void
+        begin(date: IsoDate, details: ChangeDetails<"day-press">): void
       }
     | undefined
 }
@@ -317,7 +322,7 @@ export function createCalendar(
   // Read once: what it starts with, and what a form's reset puts back.
   const initial: CalendarValue =
     props.peek().defaultValue ?? (props.peek().mode === "multiple" ? NO_DAYS : null)
-  const value = bindable<CalendarValue>({
+  const value = bindable<CalendarValue, CalendarValueChangeReason>({
     value: () => props.get().value,
     defaultValue: initial,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -336,7 +341,7 @@ export function createCalendar(
   )
   // The day asked for last, by the keys, a press or a focus: the stop for Tab while it is shown.
   const asked = signal<IsoDate>(opening)
-  const month = bindable<IsoDate>({
+  const month = bindable<IsoDate, CalendarMonthChangeReason>({
     value: () => {
       const given = props.get().month
       return given === undefined ? undefined : monthOf(given)
@@ -517,7 +522,7 @@ export function createCalendar(
     return undefined
   }
 
-  function show(date: IsoDate, focus: boolean, reason: string, event?: Event) {
+  function show(date: IsoDate, focus: boolean, reason: CalendarMonthChangeReason, event?: Event) {
     asked.set(date)
     const first = firstFor(date)
     if (iso(first) !== month.peek()) month.set(iso(first), details(reason, event))

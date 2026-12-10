@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, StateOf } from "@kirana-ui/core"
+import type { OtpValueChangeReason, OtpValueCompleteReason } from "@kirana-ui/core/reasons"
 import { createOtp } from "@kirana-ui/core/otp"
 import type { Otp as Controller, OtpProps, OtpSlot } from "@kirana-ui/core/otp"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -28,9 +29,9 @@ export type RootProps = PartComponentProps<
     length?: number
     value?: string
     defaultValue?: string
-    onValueChange?: (value: string, details: ChangeDetails) => void
+    onValueChange?: (value: string, details: ChangeDetails<OtpValueChangeReason>) => void
     /** Every character is in, with the details of the change that did it. */
-    onValueComplete?: (value: string, details: ChangeDetails) => void
+    onValueComplete?: (value: string, details: ChangeNotice<OtpValueCompleteReason>) => void
     /**
      * Every character is in.
      * @deprecated Use `onValueComplete`, the one called when both are given.
@@ -85,10 +86,12 @@ function Root(props: RootProps): JSX.Element {
     required: local.required,
     name: local.name,
     form: local.form,
-    onValueChange: (value: string, details: ChangeDetails) => local.onValueChange?.(value, details),
+    onValueChange: (value: string, details: ChangeDetails<OtpValueChangeReason>) =>
+      local.onValueChange?.(value, details),
     // Each only when given: Base UI's is the one called when both are.
     onValueComplete: local.onValueComplete
-      ? (value: string, details: ChangeDetails) => local.onValueComplete?.(value, details)
+      ? (value: string, details: ChangeNotice<OtpValueCompleteReason>) =>
+          local.onValueComplete?.(value, details)
       : undefined,
     onComplete: local.onComplete ? (value: string) => local.onComplete?.(value) : undefined,
   }))

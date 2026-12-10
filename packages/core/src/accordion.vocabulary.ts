@@ -17,6 +17,9 @@ export const accordionVocabulary = defineComponent({
   root: {
     description: "Groups the items.",
     states: { orientation: ORIENTATION, disabled: DISABLED },
+    callbacks: {
+      onValueChange: { reasons: ["trigger-press"] },
+    },
   },
   item: {
     inside: "root",

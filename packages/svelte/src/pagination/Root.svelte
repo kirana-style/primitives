@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { PaginationPageChangeReason } from "@kirana-ui/core/reasons"
   import { createPagination } from "@kirana-ui/core/pagination"
 
   import Part from "../Part.svelte"
@@ -22,7 +23,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: number, by: ChangeDetails) {
+  function change(next: number, by: ChangeDetails<PaginationPageChangeReason>) {
     onPageChange?.(next, by)
     if (!by.canceled) page = next
   }

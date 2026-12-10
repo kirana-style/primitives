@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { MenuOpenChangeReason } from "@kirana-ui/core/reasons"
   import { createMenu } from "@kirana-ui/core/menu"
 
   import { useDirectionAround } from "../direction/context.ts"
@@ -12,7 +13,7 @@
   let { open = $bindable(), defaultOpen, onOpenChange, disabled, loop, loopFocus, modal, id, children }: SubmenuRootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<MenuOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }

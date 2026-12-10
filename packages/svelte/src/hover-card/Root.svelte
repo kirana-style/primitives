@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { HoverCardOpenChangeReason } from "@kirana-ui/core/reasons"
   import { createHoverCard } from "@kirana-ui/core/hover-card"
 
   import { controller } from "../runtime.svelte.ts"
@@ -18,7 +19,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<HoverCardOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }

@@ -1,5 +1,10 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  SelectOpenChangeReason,
+  SelectValueChangeReason,
+  SelectValuesChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createSelect } from "@kirana-ui/core/select"
 import type { Select as Controller, SelectGroup, SelectProps } from "@kirana-ui/core/select"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -74,15 +79,19 @@ function Root<Value = unknown, Multiple extends boolean | undefined = false>(
     itemToStringLabel: props.itemToStringLabel,
     itemToStringValue: props.itemToStringValue,
     onValueChange: props.onValueChange
-      ? (value: Parameters<NonNullable<typeof props.onValueChange>>[0], details: ChangeDetails) =>
-          props.onValueChange?.(value, details)
+      ? (
+          value: Parameters<NonNullable<typeof props.onValueChange>>[0],
+          details: ChangeDetails<SelectValueChangeReason>
+        ) => props.onValueChange?.(value, details)
       : undefined,
     // Each only when given: with `multiple`, Base UI's `onValueChange` is told the list and is
     // the one called when both are.
     onValuesChange: props.onValuesChange
-      ? (values: Value[], details: ChangeDetails) => props.onValuesChange?.(values, details)
+      ? (values: Value[], details: ChangeDetails<SelectValuesChangeReason>) =>
+          props.onValuesChange?.(values, details)
       : undefined,
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<SelectOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
   }))
   const named = fromSignal(made.named)
   return (

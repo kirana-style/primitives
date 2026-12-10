@@ -3,6 +3,7 @@ import type { DirectionAround } from "./direction.ts"
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { TreeExpandedChangeReason, TreeSelectedChangeReason } from "./reasons.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createList } from "./services/list.ts"
@@ -25,7 +26,9 @@ export interface TreeProps<Value = unknown> {
    * `details.cancel()` keeps them as they were. A page that loads a branch's children loads
    * them when this says the branch opened.
    */
-  onExpandedChange?: ((value: Value[], details: ChangeDetails) => void) | undefined
+  onExpandedChange?:
+    | ((value: Value[], details: ChangeDetails<TreeExpandedChangeReason>) => void)
+    | undefined
   /** Whether nodes can be chosen: none, one, or several. Default `single`. */
   selectionMode?: TreeSelectionMode | undefined
   /** The values of the chosen nodes. */
@@ -36,7 +39,9 @@ export interface TreeProps<Value = unknown> {
    * Heard as nodes are about to be chosen or taken away, with the values there would then be:
    * `details.cancel()` keeps them as they were.
    */
-  onSelectedChange?: ((value: Value[], details: ChangeDetails) => void) | undefined
+  onSelectedChange?:
+    | ((value: Value[], details: ChangeDetails<TreeSelectedChangeReason>) => void)
+    | undefined
   /** Whether a press on a branch (or Enter on it) also opens or closes it. Default `true`. */
   expandOnClick?: boolean | undefined
 }
@@ -141,13 +146,13 @@ export function createTree<Value = unknown>(
   around: DirectionAround = {}
 ): Tree<Value> {
   const id = props.peek().id
-  const expanded = bindable<readonly Value[]>({
+  const expanded = bindable<readonly Value[], TreeExpandedChangeReason>({
     value: () => props.get().expandedValue,
     defaultValue: props.peek().defaultExpandedValue ?? NONE,
     onChange: (next, by) => props.peek().onExpandedChange?.([...next], by),
     equals: same,
   })
-  const selected = bindable<readonly Value[]>({
+  const selected = bindable<readonly Value[], TreeSelectedChangeReason>({
     value: () => props.get().selectedValue,
     defaultValue: props.peek().defaultSelectedValue ?? NONE,
     onChange: (next, by) => props.peek().onSelectedChange?.([...next], by),
@@ -248,10 +253,12 @@ export function createTree<Value = unknown>(
     return row ? byRow.get(row) : undefined
   }
 
-  const setExpanded = (next: Value[], by: ChangeDetails) => expanded.set(next, by)
-  const setSelected = (next: Value[], by: ChangeDetails) => selected.set(next, by)
+  const setExpanded = (next: Value[], by: ChangeDetails<TreeExpandedChangeReason>) =>
+    expanded.set(next, by)
+  const setSelected = (next: Value[], by: ChangeDetails<TreeSelectedChangeReason>) =>
+    selected.set(next, by)
 
-  function toggle(value: Value, by: ChangeDetails) {
+  function toggle(value: Value, by: ChangeDetails<TreeExpandedChangeReason>) {
     const now = expanded.peek()
     setExpanded(
       open.peek().has(value) ? now.filter((each) => !Object.is(each, value)) : [...now, value],
@@ -259,12 +266,12 @@ export function createTree<Value = unknown>(
     )
   }
 
-  function only(value: Value, by: ChangeDetails) {
+  function only(value: Value, by: ChangeDetails<TreeSelectedChangeReason>) {
     anchor = { value }
     setSelected([value], by)
   }
 
-  function flip(value: Value, by: ChangeDetails) {
+  function flip(value: Value, by: ChangeDetails<TreeSelectedChangeReason>) {
     anchor = { value }
     const now = selected.peek()
     setSelected(
@@ -274,7 +281,7 @@ export function createTree<Value = unknown>(
   }
 
   /** Chooses the shown nodes from the anchor to `value`, in the page's order. */
-  function range(value: Value, by: ChangeDetails) {
+  function range(value: Value, by: ChangeDetails<TreeSelectedChangeReason>) {
     const values = list.rows().map((row) => byRow.get(row)!.value)
     const to = values.findIndex((each) => Object.is(each, value))
     const from = anchor ? values.findIndex((each) => Object.is(each, anchor!.value)) : -1

@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { CalendarMonthChangeReason, CalendarValueChangeReason } from "@kirana-ui/core/reasons"
 import { createCalendar } from "@kirana-ui/core/calendar"
 import type {
   Calendar as Controller,
@@ -54,9 +55,10 @@ export type RootProps<Mode extends CalendarMode = "single"> = Omit<
 
 export type RootEmits<Mode extends CalendarMode = "single"> = Changes<
   "value",
-  CalendarValueOf<Mode>
+  CalendarValueOf<Mode>,
+  ChangeDetails<CalendarValueChangeReason>
 > &
-  Changes<"month", string>
+  Changes<"month", string, ChangeDetails<CalendarMonthChangeReason>>
 
 /**
  * `v-model:value`, `@value-change="(value, details) => …"`; `v-model:month` (the first day of
@@ -117,11 +119,11 @@ const Root = defineComponent({
         fixedWeeks: props.fixedWeeks,
         name: props.name,
         form: props.form,
-        onValueChange(value: CalendarValue, details: ChangeDetails) {
+        onValueChange(value: CalendarValue, details: ChangeDetails<CalendarValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },
-        onMonthChange(month: string, details: ChangeDetails) {
+        onMonthChange(month: string, details: ChangeDetails<CalendarMonthChangeReason>) {
           emit("monthChange", month, details)
           if (!details.canceled) emit("update:month", month)
         },

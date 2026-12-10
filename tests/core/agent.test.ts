@@ -1630,6 +1630,143 @@ describe("the agent bridge, on more kinds", () => {
   })
 })
 
+/**
+ * What another library's bridge asks of a bridge it composes with its own: `ComposableAgent`
+ * and the types it names, copied from bits-ui 2.24.0 (`bits-ui/experimental/agent`), whose
+ * `composeAgents` takes it. Copied rather than imported, so the test needs no such library.
+ */
+interface ComposableItem {
+  value: string
+  label: string
+  disabled?: boolean
+}
+interface ComposableComponent {
+  ref: string
+  component: string
+  label?: string
+  row?: string
+  section?: string
+  items?: ComposableItem[]
+  more?: number
+  text?: string[]
+  buttons?: string[]
+  confirm?: string
+  disabled?: boolean
+  reveals?: boolean
+  secret?: boolean
+  actions: string[]
+  [state: string]: unknown
+}
+interface ComposableStep {
+  ref: string
+  action: string
+  args?: unknown[]
+}
+interface ComposableStepResult {
+  ref: string
+  component: string
+  label?: string
+  action: string
+  ok: boolean
+  value?: unknown
+  note?: string
+  error?: string
+}
+interface ComposableActResult {
+  ok: boolean
+  results: ComposableStepResult[]
+  error?: string
+  state: Record<string, unknown>
+}
+interface ComposableQueryInput {
+  text?: string
+  within?: string
+  kind?: string
+  closed?: boolean
+  from?: number
+}
+interface ComposableQueryResult {
+  components?: ComposableComponent[]
+  within?: {
+    ref: string
+    component: string
+    label?: string
+    items: ComposableItem[]
+    total: number
+    from: number
+    more: number
+    note?: string
+  }
+  error?: string
+}
+type ComposableOtherResult = {
+  ok: boolean
+  steps?: unknown[]
+  results?: ComposableStepResult[]
+  error?: string | { step?: number; message?: string }
+}
+interface ComposableAgent {
+  snapshot: () => ComposableComponent[]
+  query?: (
+    input?: ComposableQueryInput
+  ) =>
+    | Promise<ComposableQueryResult | ComposableComponent[]>
+    | ComposableQueryResult
+    | ComposableComponent[]
+  act: (
+    input: { steps: ComposableStep[] },
+    options?: { signal?: AbortSignal }
+  ) =>
+    | Promise<ComposableActResult | ComposableOtherResult>
+    | ComposableActResult
+    | ComposableOtherResult
+}
+
+describe("the agent bridge, beside another library's bridge", () => {
+  it("gives the browser the tools asked for, under a prefix", async () => {
+    const { root, agent, toggled } = page()
+    const tools = new Map<string, { execute(input: unknown): Promise<unknown> }>()
+    const fake = {
+      registerTool: (tool: { name: string }) => void tools.set(tool.name, tool as never),
+    }
+    Object.defineProperty(document, "modelContext", { value: fake, configurable: true })
+    onTestFinished(() => void delete (document as { modelContext?: unknown }).modelContext)
+    onTestFinished(
+      registerTools(agent, { allow: () => true, prefix: "form_", tools: ["snapshot", "act"] })
+    )
+    // A second bridge on the same page, for a part of it, beside the first.
+    const other = createAgent({ root: root.querySelector(".positioner")! })
+    onTestFinished(registerTools(other, { allow: () => false, prefix: "list_" }))
+    expect([...tools.keys()]).toEqual([
+      "form_snapshot",
+      "form_act",
+      "list_snapshot",
+      "list_act",
+      "list_query",
+    ])
+    expect(await tools.get("form_snapshot")!.execute({})).toEqual(agent.snapshot())
+    await tools.get("form_act")!.execute({ steps: [{ ref: "Notifications", action: "toggle" }] })
+    expect(toggled.calls.length).toBe(1)
+  })
+
+  it("fits the shape another library composes bridges by", async () => {
+    const { root, toggled } = page()
+    const composed: ComposableAgent = createAgent({ root })
+    expect(composed.snapshot().map((each) => each.label)).toContain("Notifications")
+    // Asked with no input, it lists everything.
+    expect(await composed.query!()).toEqual(composed.snapshot())
+    // The signal it is given beside the steps stops it.
+    const stop = new AbortController()
+    stop.abort()
+    const steps = [{ ref: "Notifications", action: "toggle" }]
+    const stopped = await composed.act({ steps }, { signal: stop.signal })
+    expect(stopped).toEqual({ ok: false, steps: [], error: "Step 1 (Notifications): Stopped" })
+    expect(toggled.calls).toEqual([])
+    expect((await composed.act({ steps })).ok).toBe(true)
+    expect(toggled.calls.length).toBe(1)
+  })
+})
+
 describe("the agent bridge, telling each call of its tools", () => {
   const said = (call: AgentToolCall) =>
     `${call.phase} ${call.tool} ${call.source}${call.error ? `: ${call.error}` : ""}`

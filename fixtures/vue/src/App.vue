@@ -1966,7 +1966,9 @@ function press(event: PartEvent<MouseEvent>) {
                 <thead>
                   <tr>
                     <Calendar.Weekdays v-slot="{ weekday }">
-                      <Calendar.HeadCell :weekday="weekday">{{ weekday.short }}</Calendar.HeadCell>
+                      <Calendar.HeadCell :weekday="weekday">{{
+                        weekday.twoLetter
+                      }}</Calendar.HeadCell>
                     </Calendar.Weekdays>
                   </tr>
                 </thead>

@@ -245,6 +245,10 @@
       "svelte": "./src/slider.ts",
       "default": "./src/slider.ts"
     },
+    "./sortable-list": {
+      "svelte": "./src/sortable-list.ts",
+      "default": "./src/sortable-list.ts"
+    },
     "./switch": {
       "svelte": "./src/switch.ts",
       "default": "./src/switch.ts"

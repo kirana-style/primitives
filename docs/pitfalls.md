@@ -523,6 +523,38 @@ note. Three places hold them:
   on every adapter, and the second page's accordion, whose items have none (their ids must
   be the same before and after hydration).
 
+## Sortable lists
+
+- **Nothing in the page moves while an item is dragged.** A list that put its elements in the
+  new order as the pointer went (a draft order drawn by the framework) fought every framework
+  that keys its own list: Svelte's keyed `{#each}` does not expect its nodes moved under it, and
+  a caller who holds the order would draw two orders at once. The caller holds the order and
+  is told once, at the drop (`onMove`); meanwhile each item only says how far to draw itself
+  (`--sortable-list-item-offset-x/y`), the dragged one following the pointer and the others
+  making room, and the design draws it there. Held by `tests/core/sortable-list.test.ts` ("is
+  picked up by Space, moved by the arrows and dropped by Space, and tells the move": the order
+  is untouched until the drop) and the `sorting` scenario on six adapters.
+- **A framework that moves a focused element takes focus away.** Putting a dropped item at its
+  new place is an `insertBefore` of an element in every framework (React moves the items its
+  reconciler chooses, Vue the fewest, Angular takes the view out and puts it back), and the
+  element that had focus loses it to the page whenever it is one of those moved: whether focus
+  survived a keyboard drop depended on the framework and on which way the item went. The list
+  keeps what had focus in the item and puts it back once the page holds the new order, unless a
+  person has moved focus since. Held by `tests/core/sortable-list.test.ts` (three tests that
+  fail without it: a caller who moves the element at once, and one who moves it a microtask
+  later) and the `sorting` scenario, which holds the item's element and its focus across each
+  drop (`keepsItself`).
+- **A drop is drawn where it lands until the page holds the new order.** Taking the offsets
+  off as the item was let go drew the old order for the frame before the caller's framework
+  drew the new one, and keeping them past the new order drew both. They stay until the page's
+  items are in another order (a mutation observer on the list), or a task at most for a caller
+  who refused without saying so; one who moves the elements inside the callback has them
+  taken off at once. A design's transition of the items that make room is written for the list
+  while it is dragged, so the frame in which the offsets go and the order comes does not
+  glide. Held by `tests/core/sortable-list.test.ts` ("keeps each item where it is drawn while
+  its caller answers, a task at most", "takes a move its caller makes at once, inside the
+  callback").
+
 ## Forms
 
 - **`reset` is told before it happens.** The event is fired, then the browser puts the native

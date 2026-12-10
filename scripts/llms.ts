@@ -1565,6 +1565,21 @@ function componentSection(
       ""
     )
   }
+  if (name === "SortableList") {
+    const told: Record<Adapter, string> = {
+      react: "`onMove`",
+      vue: "`@move`",
+      svelte: "`onMove`",
+      solid: "`onMove`",
+      angular: "`(moved)`, whose `$event` is `{ move, details }`",
+    }
+    out.push(
+      `The caller holds the order: it draws the items from it, keyed by what each is, and moves an item where the root's ${told[adapter]} says (\`move.from\` and \`move.to\` are places from 0: \`const [item] = next.splice(move.from, 1); next.splice(move.to, 0, item)\`). A drop where the item began is not told. While an item is dragged nothing in the page moves: each item says how far to draw itself from where it lies (\`--sortable-list-item-offset-x\` and \`-y\`), the dragged one following the pointer and the others making room, and the design draws it there: \`translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)\`. A transition of the items that make room is written for the list while it is dragged and not for the dragged item (\`[data-dragging] > .item:not([data-dragging]) { transition: translate 150ms }\`), so a drop, whose items are drawn where they then lie as the page takes the new order, does not glide. A dropped item keeps where it is drawn until the page holds the new order, a task at most, so no frame shows the old one; focus that moving its element took away is put back on it.`,
+      "",
+      `The whole item is dragged and is a stop for Tab (\`tabindex="0"\`); with \`handle\` on the root each item's \`Handle\` is, and only a press on it drags. Space or Enter picks the item up, the arrows move it (Up and Down, or Left and Right where the items lie side by side, as the text reads), Home and End take it to an end, Space or Enter drops it, and Escape, Tab or focus leaving puts it back. A mouse, a finger or a pen drags it once it has moved 4px; a press on a control in the item (a button, a link, a field) is that control's, and the click that ends a drag presses nothing. On a touch screen the design gives what is dragged \`touch-action: none\`, or the finger scrolls the page: a \`Handle\` leaves the rest of the item to scroll. \`Status\` says each step politely; draw it out of sight but in the page (not \`display: none\`), and give the root \`message\` for another language. A disabled item cannot be picked up, and the others still move past it. Not built: moving an item to another list, a tree, a drag preview, files dropped from the desktop, and scrolling a long list as an item is dragged to its edge.`,
+      ""
+    )
+  }
   if (described.length > 0) {
     out.push("Attributes and CSS variables, by part:", "")
     for (const [part, each] of described)

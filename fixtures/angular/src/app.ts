@@ -323,6 +323,11 @@ import {
   KpTooltipPortal,
   KpTooltipPositioner,
   KpTooltipTrigger,
+  KpSortableList,
+  KpSortableListHandle,
+  KpSortableListItem,
+  KpSortableListList,
+  KpSortableListStatus,
 } from "@kirana-ui/angular"
 import type {
   MessageScrollerActions,
@@ -334,6 +339,9 @@ import type {
   ResizableActions,
   ResizableLayout,
   TourStep,
+  ChangeDetails,
+  SortableListMessage,
+  SortableListMove,
 } from "@kirana-ui/angular"
 
 import {
@@ -387,6 +395,14 @@ const TOUR: PageStep[] = [
  * An input is bound (`[kpId]="'c1'"`), not written as an attribute: Angular leaves a static
  * attribute on the element beside the input that reads it.
  */
+/** A list with one item moved, as a caller who holds the order moves it. */
+function reordered<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item!)
+  return next
+}
+
 @Component({
   selector: "app-root",
   imports: [
@@ -722,6 +738,11 @@ const TOUR: PageStep[] = [
     KpTooltipPortal,
     KpTooltipPositioner,
     KpTooltipTrigger,
+    KpSortableList,
+    KpSortableListHandle,
+    KpSortableListItem,
+    KpSortableListList,
+    KpSortableListStatus,
   ],
   template: `
     <main>
@@ -4188,12 +4209,89 @@ const TOUR: PageStep[] = [
           </ng-container>
         </ng-container>
       </section>
+
+      <section data-fixture="sorting">
+        <ng-container kpSortableList (moved)="moveFruit($event.move, $event.details)">
+          <div kpSortableListList class="sortable" aria-label="Fruit" data-testid="so1">
+            @for (each of orchardOrder(); track each) {
+              <div
+                kpSortableListItem
+                [value]="each"
+                [disabled]="each === 'cherry'"
+                class="sortable-item"
+                [attr.data-testid]="'so1-' + each"
+              >
+                {{ orchard[each] }}
+              </div>
+            }
+          </div>
+          <div kpSortableListStatus class="sortable-status" data-testid="so1-status"></div>
+        </ng-container>
+        <div class="item">
+          <output form="" data-testid="so1-order">{{ orchardOrder().join(",") }}</output>
+          <output form="" data-testid="so1-moved">{{ sorted() }}</output>
+        </div>
+        <div dir="rtl" class="item">
+          <ng-container
+            kpSortableList
+            [orientation]="'horizontal'"
+            [handle]="true"
+            [message]="stageWords"
+            (moved)="moveStage($event.move)"
+          >
+            <div kpSortableListList class="sortable" aria-label="Stages" data-testid="so2">
+              @for (stage of stages(); track stage) {
+                <div
+                  kpSortableListItem
+                  [value]="stage"
+                  class="sortable-item"
+                  [attr.data-testid]="'so2-' + stage"
+                >
+                  <button
+                    kpSortableListHandle
+                    [attr.aria-label]="'Move ' + stage"
+                    class="sortable-handle"
+                    [attr.data-testid]="'so2-' + stage + '-handle'"
+                  >
+                    ⠿
+                  </button>
+                  <span>{{ stage }}</span>
+                </div>
+              }
+            </div>
+            <div kpSortableListStatus class="sortable-status" data-testid="so2-status"></div>
+          </ng-container>
+          <output form="" data-testid="so2-order">{{ stages().join(",") }}</output>
+        </div>
+      </section>
     </main>
   `,
 })
 export class App {
   protected readonly reached = inject(Reached)
   protected readonly showHandles = signal(false)
+  // The sortable lists' items, by value, and what each is called.
+  protected readonly orchard: Record<string, string> = {
+    apple: "Apple",
+    banana: "Banana",
+    cherry: "Cherry",
+    damson: "Damson",
+  }
+  protected readonly orchardOrder = signal(Object.keys(this.orchard))
+  protected readonly sorted = signal("none")
+  protected readonly stages = signal(["one", "two", "three"])
+  /** The second list's words for a drop; the other steps keep the default. */
+  protected readonly stageWords = (step: SortableListMessage) =>
+    step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
+
+  protected moveFruit(move: SortableListMove, details: ChangeDetails): void {
+    this.orchardOrder.update((now) => reordered(now, move.from, move.to))
+    this.sorted.set(`${String(move.value)}:${move.from}>${move.to}:${details.source}`)
+  }
+
+  protected moveStage(move: SortableListMove): void {
+    this.stages.update((now) => reordered(now, move.from, move.to))
+  }
   protected readonly fruits = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape"]
   protected readonly controlled = signal<boolean | undefined>(false)
   protected readonly fruit = signal<string | null>("Banana")

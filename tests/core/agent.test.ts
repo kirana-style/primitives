@@ -13,6 +13,8 @@ import { effect, signal } from "../../packages/core/src/reactivity.ts"
 import { createSelect } from "../../packages/core/src/select.ts"
 import type { SelectProps } from "../../packages/core/src/select.ts"
 import { createSlider } from "../../packages/core/src/slider.ts"
+import { createSortableList } from "../../packages/core/src/sortable-list.ts"
+import type { SortableListMove } from "../../packages/core/src/sortable-list.ts"
 import { createSwitch } from "../../packages/core/src/switch.ts"
 import { faults, recorder } from "../../packages/core/src/testing.ts"
 import { createTimeField } from "../../packages/core/src/time-field.ts"
@@ -1153,6 +1155,47 @@ function files(given: Partial<TreeProps<string>> = {}) {
   return { root, made, expanded, selected }
 }
 
+/**
+ * A sortable list of fruit, each item dragged by its handle, and its caller: it holds the order,
+ * and moves an element where it is told a moment later, as a framework does.
+ */
+function orchard({ across = false, rtl = false }: { across?: boolean; rtl?: boolean } = {}) {
+  const root = mount(`
+    <div${rtl ? ' dir="rtl"' : ""}>
+      <ul class="sortable" aria-label="Fruit">
+        <li data-v="apple"><button aria-label="Move apple">=</button> Apple <button>Remove</button></li>
+        <li data-v="banana"><button aria-label="Move banana">=</button> Banana <button>Remove</button></li>
+        <li data-v="cherry"><button aria-label="Move cherry">=</button> Cherry <button>Remove</button></li>
+      </ul>
+      <div class="status"></div>
+    </div>`)
+  const list = root.querySelector<HTMLElement>(".sortable")!
+  const moves: { move: SortableListMove; source: string }[] = []
+  const made = createSortableList(
+    signal({
+      handle: true,
+      orientation: across ? ("horizontal" as const) : ("vertical" as const),
+      onMove(move: SortableListMove, details: { source: string }) {
+        moves.push({ move, source: details.source })
+        queueMicrotask(() => {
+          const element = list.querySelector<HTMLElement>(`[data-v="${String(move.value)}"]`)!
+          const rest = [...list.children].filter((each) => each !== element)
+          list.insertBefore(element, rest[move.to] ?? null)
+        })
+      },
+    })
+  )
+  onTestFinished(bind(list, made.list))
+  onTestFinished(bind(root.querySelector<HTMLElement>(".status")!, made.status))
+  for (const each of list.querySelectorAll<HTMLElement>("[data-v]")) {
+    const item = made.item(() => ({ value: each.dataset.v }))
+    onTestFinished(bind(each, item))
+    onTestFinished(bind(each.querySelector<HTMLElement>("button")!, item.handle))
+  }
+  const order = () => [...list.children].map((each) => (each as HTMLElement).dataset.v)
+  return { root, made, moves, order }
+}
+
 /** A date or a time field drawn in plain DOM: a span for each piece, its text as it changes. */
 function pieces(made: DateField | TimeField, label: string) {
   const root = mount(
@@ -1382,6 +1425,52 @@ describe("the agent bridge, on more kinds", () => {
     expect(typed).toEqual(["5"])
     const many = await agent.act({ steps: [{ ref: "Guests", action: "setValue", args: [9] }] })
     expect(many.error).toBe("Step 1 (Guests): It holds 5, not 9")
+  })
+
+  it("reads a sortable list as one component, and puts its items in another order", async () => {
+    const { root, moves, order } = orchard()
+    const agent = createAgent({ root })
+    // Its handles are its own; the items' other buttons are components of their own.
+    expect(agent.snapshot().map(({ ref: _ref, ...rest }) => rest)).toEqual([
+      {
+        component: "sortable-list",
+        label: "Fruit",
+        values: ["Apple", "Banana", "Cherry"],
+        actions: ["setValue"],
+      },
+      { component: "button", label: "Remove", actions: ["press"] },
+      { component: "button", label: "Remove", actions: ["press"] },
+      { component: "button", label: "Remove", actions: ["press"] },
+    ])
+    const done = await agent.act({
+      steps: [{ ref: "Fruit", action: "setValue", args: [["Cherry", "Apple", "Banana"]] }],
+    })
+    expect(done.error).toBe(undefined)
+    expect(order()).toEqual(["cherry", "apple", "banana"])
+    // By the keys a person moves an item with, told as the agent's.
+    expect(moves).toEqual([{ move: { value: "cherry", from: 2, to: 0 }, source: "agent" }])
+    expect(done.steps[0]!.now?.values).toEqual(["Cherry", "Apple", "Banana"])
+    expect(agent.history().map((each) => each.text)).toEqual([
+      'The agent set Fruit to ["Cherry","Apple","Banana"]',
+    ])
+    // Its undo puts the order back the same way.
+    expect((await agent.undo()).ok).toBe(true)
+    expect(order()).toEqual(["apple", "banana", "cherry"])
+    const wrong = await agent.act({
+      steps: [{ ref: "Fruit", action: "setValue", args: [["Apple", "Banana"]] }],
+    })
+    expect(wrong.error).toContain("give each of them once, in a new order")
+    expect(order()).toEqual(["apple", "banana", "cherry"])
+  })
+
+  it("moves the items of a sortable list side by side, right to left, by the arrow the text reads", async () => {
+    const { root, order } = orchard({ across: true, rtl: true })
+    const agent = createAgent({ root })
+    const done = await agent.act({
+      steps: [{ ref: "Fruit", action: "setValue", args: [["Banana", "Cherry", "Apple"]] }],
+    })
+    expect(done.error).toBe(undefined)
+    expect(order()).toEqual(["banana", "cherry", "apple"])
   })
 
   it("reads a tree as one component, and chooses, opens and closes its nodes", async () => {

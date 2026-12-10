@@ -61,6 +61,7 @@ export { ToggleGroup } from "./toggle-group.tsx"
 export { Toolbar } from "./toolbar.tsx"
 export { ScrollArea } from "./scroll-area.tsx"
 export { Slider } from "./slider.tsx"
+export { SortableList } from "./sortable-list.tsx"
 export { Field } from "./field.tsx"
 export { Fieldset } from "./fieldset.tsx"
 export { Form } from "./form.tsx"
@@ -169,3 +170,4 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"

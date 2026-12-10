@@ -103,6 +103,8 @@
   "react/separator": 3400,
   "core/slider": 5550,
   "react/slider": 8300,
+  "core/sortable-list": 5250,
+  "react/sortable-list": 8000,
   "core/switch": 3000,
   "react/switch": 5700,
   "core/tabs": 4150,
@@ -116,5 +118,5 @@
   "core/tooltip": 14600,
   "react/tooltip": 17400,
   "react/use-render": 1200,
-  "react": 136050
+  "react": 140550
 }

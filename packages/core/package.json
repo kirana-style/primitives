@@ -69,6 +69,7 @@
     "./select": "./src/select.ts",
     "./separator": "./src/separator.ts",
     "./slider": "./src/slider.ts",
+    "./sortable-list": "./src/sortable-list.ts",
     "./switch": "./src/switch.ts",
     "./tabs": "./src/tabs.ts",
     "./toggle": "./src/toggle.ts",

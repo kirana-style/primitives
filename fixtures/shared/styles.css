@@ -962,3 +962,46 @@ section[data-fixture="container"] {
   margin: 0;
   font-size: 16px;
 }
+
+/* The sortable lists: rows of a fixed size, drawn where each says, the live region out of sight. */
+.sortable {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 200px;
+  margin: 0;
+  padding: 0;
+}
+.sortable[data-orientation="horizontal"] {
+  flex-direction: row;
+  width: auto;
+}
+.sortable-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding-inline: 6px;
+  border: 1px solid #ccc;
+  background: white;
+  translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0);
+}
+.sortable[data-orientation="horizontal"] > .sortable-item {
+  width: 80px;
+}
+.sortable-item[data-dragging] {
+  position: relative;
+  z-index: 1;
+}
+.sortable-handle {
+  touch-action: none;
+}
+.sortable-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -72,6 +72,7 @@ export type { CheckboxGroupProps } from "./checkbox-group/types.ts"
 export * as Toolbar from "./toolbar/index.ts"
 export * as ScrollArea from "./scroll-area/index.ts"
 export * as Slider from "./slider/index.ts"
+export * as SortableList from "./sortable-list/index.ts"
 export * as Field from "./field/index.ts"
 export * as Fieldset from "./fieldset/index.ts"
 export { default as Form } from "./form/Form.svelte"
@@ -182,3 +183,4 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"

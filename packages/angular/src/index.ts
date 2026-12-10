@@ -362,6 +362,13 @@ export {
   KpSliderValue,
 } from "./slider"
 export {
+  KpSortableList,
+  KpSortableListHandle,
+  KpSortableListItem,
+  KpSortableListList,
+  KpSortableListStatus,
+} from "./sortable-list"
+export {
   KpField,
   KpFieldControl,
   KpFieldDescription,
@@ -492,5 +499,6 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
 export type { PositionerAnchor } from "./runtime"
 export type { TourPopupContext, TourShownStep } from "./tour"

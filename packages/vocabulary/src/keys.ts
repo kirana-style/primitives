@@ -30,6 +30,8 @@ export const exclusive: string[][] = [
   ["[data-progressing]","[data-complete]","[data-indeterminate]"],
   ["[data-side=\"top\"]","[data-side=\"right\"]","[data-side=\"bottom\"]","[data-side=\"left\"]","[data-side=\"inline-start\"]","[data-side=\"inline-end\"]","[data-side=\"none\"]"],
   ["[data-direction=\"up\"]","[data-direction=\"down\"]"],
+  ["[data-orientation=\"vertical\"]","[data-orientation=\"horizontal\"]"],
+  ["[data-dragging]","[data-drop-target]"],
   ["[data-activation-direction=\"left\"]","[data-activation-direction=\"right\"]","[data-activation-direction=\"up\"]","[data-activation-direction=\"down\"]","[data-activation-direction=\"none\"]"],
 ]
 
@@ -4566,6 +4568,53 @@ export const Slider = {
     invalid: "[data-invalid]",
     /** Which thumb it is, from 0. */
     index: "[data-index]",
+  },
+} as const
+
+export const SortableList = {
+  /** Holds the list: its order is the caller's, told through `onMove`. It draws no element. */
+  Root: {
+  },
+  /** What holds the items: a list. Nothing in it is moved while an item is dragged; the items say where to draw themselves. */
+  List: {
+    /** Whether the items lie one under the other or side by side. */
+    orientation: {
+      vertical: "[data-orientation=\"vertical\"]",
+      horizontal: "[data-orientation=\"horizontal\"]",
+    },
+    /** Present while one of its items is picked up. */
+    dragging: "[data-dragging]",
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+  },
+  /** An item. Without `handle` on the root it is what is dragged: a stop for Tab, picked up by Space or Enter, moved by the arrows, dropped by Space or Enter and put back by Escape. */
+  Item: {
+    /** Whether the items lie one under the other or side by side. */
+    orientation: {
+      vertical: "[data-orientation=\"vertical\"]",
+      horizontal: "[data-orientation=\"horizontal\"]",
+    },
+    /** Present while it is picked up, by a pointer or a key, and until the page holds the order it was dropped in. */
+    dragging: "[data-dragging]",
+    /** Present on the item whose place the dragged one would take if let go now. */
+    dropTarget: "[data-drop-target]",
+    /** Present when it cannot be picked up: it, or the list, is disabled. */
+    disabled: "[data-disabled]",
+  },
+  /** The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. */
+  Handle: {
+    /** Whether the items lie one under the other or side by side. */
+    orientation: {
+      vertical: "[data-orientation=\"vertical\"]",
+      horizontal: "[data-orientation=\"horizontal\"]",
+    },
+    /** Present while its item is picked up. */
+    dragging: "[data-dragging]",
+    /** Present when its item cannot be picked up. */
+    disabled: "[data-disabled]",
+  },
+  /** The live region each step is said in, politely: picked up, moved to a place, dropped, put back. Its text is the core's (`message` on the root words it); the design hides it from sight and leaves it in the page. */
+  Status: {
   },
 } as const
 

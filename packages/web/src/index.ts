@@ -47,6 +47,7 @@ import "./scroll-area.ts"
 import "./select.ts"
 import "./separator.ts"
 import "./slider.ts"
+import "./sortable-list.ts"
 import "./steps.ts"
 import "./switch.ts"
 import "./tabs.ts"
@@ -172,3 +173,4 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"

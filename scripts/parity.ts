@@ -385,6 +385,10 @@ const PROPS: Record<string, PropIdiom> = {
         "onResize",
         "an output is named for what happened, and a `(resize)` would read as the element's own event: `resized`",
       ],
+      "SortableList.Root.onMoved": [
+        "onMove",
+        "an output is named for what happened, and a `(move)` would read as the element's own event: `moved`",
+      ],
       "Avatar.Fallback.kpAvatarFallback": [
         "delay",
         'the directive\'s own value is its options: `*kpAvatarFallback="{ delay: 600 }"`',

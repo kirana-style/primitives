@@ -1,6 +1,12 @@
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
+import type {
+  CommandHighlightedValueChangeReason,
+  CommandInputValueChangeReason,
+  CommandItemSelectReason,
+  CommandSelectReason,
+} from "./reasons.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createList, pointerMoved } from "./services/list.ts"
@@ -15,12 +21,14 @@ export interface CommandProps {
   /** The text the input starts with, when the caller does not hold `inputValue`. Read once. */
   defaultInputValue?: string | undefined
   /** Heard as the input's text is about to change: `details.cancel()` keeps it as it was. */
-  onInputValueChange?: ((value: string, details: ChangeDetails) => void) | undefined
+  onInputValueChange?:
+    | ((value: string, details: ChangeDetails<CommandInputValueChangeReason>) => void)
+    | undefined
   /**
    * An item was chosen: pressed, or Enter while it was highlighted. Told the item's `value`, or
    * when it was given none, its `label`, or its text. Heard after the item's own `onSelect`.
    */
-  onSelect?: ((value: string, details: ChangeDetails) => void) | undefined
+  onSelect?: ((value: string, details: ChangeNotice<CommandSelectReason>) => void) | undefined
   /**
    * The highlighted item's value (its `label`, or its text, when it was given none): the one
    * Enter chooses. `null`: none is. Given, it is the caller's: the keys, the pointer and what
@@ -39,7 +47,9 @@ export interface CommandProps {
    * when no item is highlighted. `details.cancel()` keeps a move of the keys or the pointer
    * from happening.
    */
-  onHighlightedValueChange?: ((value: string | null, details: ChangeDetails) => void) | undefined
+  onHighlightedValueChange?:
+    | ((value: string | null, details: ChangeDetails<CommandHighlightedValueChangeReason>) => void)
+    | undefined
   /**
    * Whether an item is shown for what was typed. Default: its label or one of its keywords
    * holds the text, without regard to case. `null`: every item is shown, and the caller draws
@@ -77,7 +87,7 @@ export interface CommandItemOptions {
    * This item was chosen: pressed, or Enter while it was highlighted. Told what the root's
    * `onSelect` is told, and heard before it.
    */
-  onSelect?: ((value: string, details: ChangeDetails) => void) | undefined
+  onSelect?: ((value: string, details: ChangeNotice<CommandItemSelectReason>) => void) | undefined
 }
 
 /** Items under a heading: in the page while one of them is shown. */
@@ -145,7 +155,7 @@ interface Members extends CommandGroup {
 export function createCommand(props: ReadonlySignal<CommandProps>): Command {
   const id = props.peek().id
   const listId = `${id}-list`
-  const inputValue = bindable<string>({
+  const inputValue = bindable<string, CommandInputValueChangeReason>({
     value: () => props.get().inputValue,
     defaultValue: props.peek().defaultInputValue ?? "",
     onChange: (next, by) => props.peek().onInputValueChange?.(next, by),
@@ -255,7 +265,11 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
     told = named(kept.peek())
   }
   // Moves the highlight to a row, or to none, as a person asked: told first, and refused there.
-  const moveTo = (row: ListRow | undefined, by: ChangeDetails, focus = false) => {
+  const moveTo = (
+    row: ListRow | undefined,
+    by: ChangeDetails<CommandHighlightedValueChangeReason>,
+    focus = false
+  ) => {
     const next = named(row ? byRow.get(row) : undefined)
     if (next !== highlightedValue.peek()) {
       props.peek().onHighlightedValueChange?.(next, by)

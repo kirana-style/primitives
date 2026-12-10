@@ -3,6 +3,7 @@ import { carryDirection } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import { details, flag, handleOf, holdHandle } from "./part.ts"
 import type { ChangeDetails, Handle, Part } from "./part.ts"
+import type { DialogOpenChangeReason } from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { setGeometry } from "./services/geometry.ts"
@@ -17,7 +18,9 @@ export interface DialogProps {
   /** Whether it starts open, when the caller does not hold `open`. Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as it is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void)
+    | undefined
   /** Blocks the page behind it and traps focus. Default `true`. */
   modal?: boolean | undefined
   /**
@@ -116,7 +119,7 @@ export function createDialog(
 ): Dialog {
   const id = props.peek().id
   const popupId = `${id}-popup`
-  const open = bindable({
+  const open = bindable<boolean, DialogOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: props.peek().defaultOpen ?? false,
     onChange: (value, by) => props.peek().onOpenChange?.(value, by),
@@ -129,7 +132,7 @@ export function createDialog(
   const over = signal(false)
   const viewport = signal<HTMLElement | undefined>(undefined)
 
-  const setOpen = (next: boolean, by: ChangeDetails) => open.set(next, by)
+  const setOpen = (next: boolean, by: ChangeDetails<DialogOpenChangeReason>) => open.set(next, by)
   const state = computed<DialogState>(
     () => ({ open: open.get() }),
     (a, b) => a.open === b.open

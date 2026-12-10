@@ -173,6 +173,10 @@
       "svelte": "./src/tree.ts",
       "default": "./src/tree.ts"
     },
+    "./data-grid": {
+      "svelte": "./src/data-grid.ts",
+      "default": "./src/data-grid.ts"
+    },
     "./color-picker": {
       "svelte": "./src/color-picker.ts",
       "default": "./src/color-picker.ts"
@@ -225,6 +229,10 @@
       "svelte": "./src/radio-group.ts",
       "default": "./src/radio-group.ts"
     },
+    "./segmented-control": {
+      "svelte": "./src/segmented-control.ts",
+      "default": "./src/segmented-control.ts"
+    },
     "./resizable": {
       "svelte": "./src/resizable.ts",
       "default": "./src/resizable.ts"
@@ -244,6 +252,10 @@
     "./slider": {
       "svelte": "./src/slider.ts",
       "default": "./src/slider.ts"
+    },
+    "./sortable-list": {
+      "svelte": "./src/sortable-list.ts",
+      "default": "./src/sortable-list.ts"
     },
     "./switch": {
       "svelte": "./src/switch.ts",

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
   import { within } from "@kirana-ui/core"
+  import type { DialogOpenChangeReason } from "@kirana-ui/core/reasons"
   import { createDialog } from "@kirana-ui/core/dialog"
 
   import { useDirectionAround } from "../direction/context.ts"
@@ -11,7 +12,7 @@
   let { open = $bindable(), defaultOpen, modal, disablePointerDismissal, closeOnOutsidePress, dismissible, onOpenChange, actionsRef, id, children }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<DialogOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }

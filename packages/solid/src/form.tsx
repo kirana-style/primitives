@@ -1,4 +1,5 @@
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeNotice, StateOf } from "@kirana-ui/core"
+import type { FormSubmitReason } from "@kirana-ui/core/reasons"
 import { createForm } from "@kirana-ui/core/form"
 import type {
   Form as Controller,
@@ -26,7 +27,8 @@ export function Form(props: FormProps): JSX.Element {
     validationMode: local.validationMode,
     // Only when the caller takes the values: without it the form submits as a form does.
     onFormSubmit: local.onFormSubmit
-      ? (values: FormValues, details: ChangeDetails) => local.onFormSubmit?.(values, details)
+      ? (values: FormValues, details: ChangeNotice<FormSubmitReason>) =>
+          local.onFormSubmit?.(values, details)
       : undefined,
     onClearErrors: (errors: FormErrors) => local.onClearErrors?.(errors),
   }))

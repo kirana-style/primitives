@@ -1,0 +1,166 @@
+import { defined, within } from "@kirana-ui/core"
+import type { ChangeDetails } from "@kirana-ui/core"
+import { createDataGrid } from "@kirana-ui/core/data-grid"
+import type {
+  DataGrid as Controller,
+  DataGridProps,
+  DataGridRow,
+  DataGridSort,
+} from "@kirana-ui/core/data-grid"
+import { defineComponent, h, inject, provide, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps } from "vue"
+
+import { useDirectionAround } from "./direction-context.ts"
+import { context, controller, optional, partComponent, toSignal } from "./runtime.ts"
+import type {
+  PartComponent,
+  PartComponentProps,
+  PartGiven,
+  PartInstance,
+  StatesOf,
+} from "./runtime.ts"
+
+type State = StatesOf<"dataGrid">
+
+const scope = context<Controller>("DataGrid")
+// The row a part is inside, for its cells' box.
+const ROW: InjectionKey<DataGridRow> = Symbol("DataGridRow")
+const ANY = null as unknown as PropType<unknown>
+
+const RootElement = partComponent("DataGridRootElement", "table", () => scope.use().root)
+
+/** `Value` is what tells a row from the others: the type of the values' entries. */
+export type RootProps<Value = unknown> = Omit<
+  DataGridProps<Value>,
+  "id" | "onSelectedChange" | "onSortChange"
+> & { id?: string | undefined } & PartComponentProps
+
+export type RootEmits<Value = unknown> = {
+  "update:selectedValue": (value: Value[]) => void
+  selectedChange: (value: Value[], details: ChangeDetails) => void
+  "update:sort": (sort: DataGridSort) => void
+  sortChange: (sort: DataGridSort, details: ChangeDetails) => void
+}
+
+/**
+ * `v-model:selected-value` and `v-model:sort`, or each with its
+ * `@selected-change` / `@sort-change="(value, details) => …"`.
+ */
+const Root = defineComponent({
+  name: "DataGridRoot",
+  inheritAttrs: false,
+  props: {
+    selectionMode: String as PropType<DataGridProps["selectionMode"]>,
+    selectedValue: optional(Array as PropType<readonly unknown[]>),
+    defaultSelectedValue: Array as PropType<readonly unknown[]>,
+    sort: optional(Object as PropType<DataGridSort | null>),
+    defaultSort: optional(Object as PropType<DataGridSort | null>),
+    pageSize: Number,
+    id: String,
+  },
+  emits: ["update:selectedValue", "selectedChange", "update:sort", "sortChange"],
+  setup(props, { attrs, slots, emit }) {
+    const generated = useId()
+    scope.provide(
+      controller(within(createDataGrid, { direction: useDirectionAround() }), () => ({
+        id: props.id ?? generated,
+        selectionMode: props.selectionMode,
+        selectedValue: props.selectedValue,
+        defaultSelectedValue: props.defaultSelectedValue,
+        sort: props.sort,
+        defaultSort: props.defaultSort,
+        pageSize: props.pageSize,
+        onSelectedChange(value: unknown[], details: ChangeDetails) {
+          emit("selectedChange", value, details)
+          if (!details.canceled) emit("update:selectedValue", value)
+        },
+        onSortChange(sort: DataGridSort, details: ChangeDetails) {
+          emit("sortChange", sort, details)
+          if (!details.canceled) emit("update:sort", sort)
+        },
+      }))
+    )
+    return () => h(RootElement, attrs, slots)
+  },
+}) as unknown as new <Value = unknown, As extends string = "table">(
+  props: PartGiven<As, RootProps<Value>, RootEmits<Value>> & PublicProps
+) => PartInstance<As, RootProps<Value>, RootEmits<Value>, { state: State["root"] }>
+
+export interface RowProps extends PartComponentProps {
+  /** What tells this row from the others in the grid: what the values hold. A header's row has none. */
+  value?: unknown
+  /** Disables the row: it cannot be chosen or taken away. Its cells are still reached. */
+  disabled?: boolean | undefined
+}
+
+/** `value` tells this row from the others; a header's row is given none. */
+const Row = defineComponent({
+  name: "DataGridRow",
+  inheritAttrs: false,
+  props: {
+    value: { type: ANY, default: undefined as unknown },
+    disabled: Boolean,
+  },
+  setup(props, { attrs, slots }) {
+    const options = toSignal(() => ({ disabled: props.disabled }))
+    // A row is its value for as long as it is in the page.
+    const row = scope.use().row(props.value, () => defined(options.get()))
+    provide(ROW, row)
+    const Element = partComponent("DataGridRowElement", "tr", () => row.root)
+    return () => h(Element, attrs, slots)
+  },
+}) as unknown as PartComponent<"tr", State["row"], RowProps>
+
+export interface ColumnHeaderProps extends PartComponentProps {
+  /** What names the column in the sort: given, its header can be sortable. */
+  column?: string | undefined
+  /** A press on the header (or Enter or Space on it) sorts the rows by this column. */
+  sortable?: boolean | undefined
+}
+
+/** A column's header; `column` and `sortable` let a press sort by it. */
+const ColumnHeader = defineComponent({
+  name: "DataGridColumnHeader",
+  inheritAttrs: false,
+  props: { column: String, sortable: optional(Boolean) },
+  setup(props, { attrs, slots }) {
+    const options = toSignal(() => ({ column: props.column, sortable: props.sortable }))
+    const part = scope.use().columnHeader(() => defined(options.get()))
+    const Element = partComponent("DataGridColumnHeaderElement", "th", () => part)
+    return () => h(Element, attrs, slots)
+  },
+}) as unknown as PartComponent<"th", State["columnHeader"], ColumnHeaderProps>
+
+function useRow(): DataGridRow {
+  const row = inject(ROW, undefined)
+  if (!row) throw new Error("<DataGrid.SelectRow> must be inside <DataGrid.Row>")
+  return row
+}
+
+export type HeaderProps = PartComponentProps
+export type BodyProps = PartComponentProps
+export type CellProps = PartComponentProps
+export type SelectAllProps = PartComponentProps
+export type SelectRowProps = PartComponentProps
+export const DataGrid = {
+  Root,
+  Header: partComponent<"thead", State["header"]>(
+    "DataGridHeader",
+    "thead",
+    () => scope.use().header
+  ),
+  Body: partComponent<"tbody", State["body"]>("DataGridBody", "tbody", () => scope.use().body),
+  Row,
+  ColumnHeader,
+  Cell: partComponent<"td", State["cell"]>("DataGridCell", "td", () => scope.use().cell()),
+  SelectAll: partComponent<"button", State["selectAll"]>(
+    "DataGridSelectAll",
+    "button",
+    () => scope.use().selectAll
+  ),
+  SelectRow: partComponent<"button", State["selectRow"]>(
+    "DataGridSelectRow",
+    "button",
+    () => useRow().checkbox
+  ),
+}

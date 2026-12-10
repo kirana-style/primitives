@@ -1,4 +1,10 @@
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeNotice } from "@kirana-ui/core"
+import type {
+  MessageScrollerAtBottomChangeReason,
+  MessageScrollerAtTopChangeReason,
+  MessageScrollerCurrentItemChangeReason,
+  MessageScrollerItemsInViewChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMessageScroller } from "@kirana-ui/core/message-scroller"
 import type {
   MessageScroller as Controller,
@@ -30,13 +36,22 @@ export type RootProps = Omit<
 
 export type RootEmits = {
   /** It came to the end, or left it. */
-  atBottomChange: (atBottom: boolean, details: ChangeDetails) => void
+  atBottomChange: (
+    atBottom: boolean,
+    details: ChangeNotice<MessageScrollerAtBottomChangeReason>
+  ) => void
   /** It came to the first message, or left it. */
-  atTopChange: (atTop: boolean, details: ChangeDetails) => void
+  atTopChange: (atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) => void
   /** The reader came into another turn: its `value`, or `null` above the first. */
-  currentItemChange: (value: string | null, details: ChangeDetails) => void
+  currentItemChange: (
+    value: string | null,
+    details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
+  ) => void
   /** The items in view changed: their `value`s, top to bottom. */
-  itemsInViewChange: (values: readonly string[], details: ChangeDetails) => void
+  itemsInViewChange: (
+    values: readonly string[],
+    details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
+  ) => void
 }
 
 /**
@@ -75,14 +90,20 @@ const Root = defineComponent({
         peek: props.peek,
         keepPlace: props.keepPlace,
         actionsRef: props.actionsRef as MessageScrollerProps["actionsRef"],
-        onAtBottomChange: (atBottom: boolean, details: ChangeDetails) =>
-          emit("atBottomChange", atBottom, details),
-        onAtTopChange: (atTop: boolean, details: ChangeDetails) =>
+        onAtBottomChange: (
+          atBottom: boolean,
+          details: ChangeNotice<MessageScrollerAtBottomChangeReason>
+        ) => emit("atBottomChange", atBottom, details),
+        onAtTopChange: (atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) =>
           emit("atTopChange", atTop, details),
-        onCurrentItemChange: (value: string | null, details: ChangeDetails) =>
-          emit("currentItemChange", value, details),
-        onItemsInViewChange: (values: readonly string[], details: ChangeDetails) =>
-          emit("itemsInViewChange", values, details),
+        onCurrentItemChange: (
+          value: string | null,
+          details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
+        ) => emit("currentItemChange", value, details),
+        onItemsInViewChange: (
+          values: readonly string[],
+          details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
+        ) => emit("itemsInViewChange", values, details),
       }))
     )
     const state = fromSignal(made.state)

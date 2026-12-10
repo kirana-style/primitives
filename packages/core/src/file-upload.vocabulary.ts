@@ -16,6 +16,11 @@ export const fileUploadVocabulary = defineComponent({
       "Files chosen to be sent. It holds the hidden file input, as its last child, and takes files pasted while focus is in it.",
     states: { ...SHARED, empty: state("data-empty", "Present while it holds no file.") },
     exclusive: EITHER_VALID,
+    callbacks: {
+      onFilesChange: {
+        reasons: ["pick", "drop", "paste", "item-remove-press", "clear-press", "form-reset"],
+      },
+    },
   },
   dropzone: {
     inside: "root",

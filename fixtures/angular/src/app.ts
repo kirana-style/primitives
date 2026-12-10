@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core"
+import { Component, computed, inject, signal } from "@angular/core"
 import { JapaneseCalendar } from "@internationalized/date"
 import {
   KpAccordion,
@@ -129,6 +129,14 @@ import {
   KpTreeItemIndicator,
   KpTreeItemRow,
   KpTreeItemText,
+  KpDataGrid,
+  KpDataGridBody,
+  KpDataGridCell,
+  KpDataGridColumnHeader,
+  KpDataGridHeader,
+  KpDataGridRow,
+  KpDataGridSelectAll,
+  KpDataGridSelectRow,
   KpColorPicker,
   KpColorPickerArea,
   KpColorPickerAreaThumb,
@@ -268,6 +276,9 @@ import {
   KpRadioGroup,
   KpRadioGroupIndicator,
   KpRadioGroupItem,
+  KpSegmentedControl,
+  KpSegmentedControlIndicator,
+  KpSegmentedControlItem,
   KpSelect,
   KpSelectBackdrop,
   KpSelectInput,
@@ -323,6 +334,11 @@ import {
   KpTooltipPortal,
   KpTooltipPositioner,
   KpTooltipTrigger,
+  KpSortableList,
+  KpSortableListHandle,
+  KpSortableListItem,
+  KpSortableListList,
+  KpSortableListStatus,
 } from "@kirana-ui/angular"
 import type {
   MessageScrollerActions,
@@ -336,6 +352,10 @@ import type {
   ResizableActions,
   ResizableLayout,
   TourStep,
+  ChangeDetails,
+  SortableListMessage,
+  SortableListMove,
+  DataGridSort,
 } from "@kirana-ui/angular"
 
 import {
@@ -370,6 +390,13 @@ interface City {
   code: string
   name: string
 }
+// The data grid's rows: the page draws them in the order its grid's sort asks for.
+const FILES = [
+  { id: "notes", name: "Notes", size: 4, locked: false },
+  { id: "budget", name: "Budget", size: 12, locked: false },
+  { id: "archive", name: "Archive", size: 30, locked: true },
+  { id: "photo", name: "Photo", size: 8, locked: false },
+]
 // What the tour's popup tells its template of the step it shows.
 interface Shown {
   step: TourStep | undefined
@@ -389,6 +416,14 @@ const TOUR: PageStep[] = [
  * An input is bound (`[kpId]="'c1'"`), not written as an attribute: Angular leaves a static
  * attribute on the element beside the input that reads it.
  */
+/** A list with one item moved, as a caller who holds the order moves it. */
+function reordered<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item!)
+  return next
+}
+
 @Component({
   selector: "app-root",
   imports: [
@@ -531,6 +566,14 @@ const TOUR: PageStep[] = [
     KpTreeItemIndicator,
     KpTreeItemRow,
     KpTreeItemText,
+    KpDataGrid,
+    KpDataGridBody,
+    KpDataGridCell,
+    KpDataGridColumnHeader,
+    KpDataGridHeader,
+    KpDataGridRow,
+    KpDataGridSelectAll,
+    KpDataGridSelectRow,
     KpColorPicker,
     KpColorPickerArea,
     KpColorPickerAreaThumb,
@@ -669,6 +712,9 @@ const TOUR: PageStep[] = [
     KpRadioGroup,
     KpRadioGroupIndicator,
     KpRadioGroupItem,
+    KpSegmentedControl,
+    KpSegmentedControlIndicator,
+    KpSegmentedControlItem,
     KpSelect,
     KpSelectBackdrop,
     KpSelectInput,
@@ -724,6 +770,11 @@ const TOUR: PageStep[] = [
     KpTooltipPortal,
     KpTooltipPositioner,
     KpTooltipTrigger,
+    KpSortableList,
+    KpSortableListHandle,
+    KpSortableListItem,
+    KpSortableListList,
+    KpSortableListStatus,
   ],
   template: `
     <main>
@@ -2240,6 +2291,7 @@ const TOUR: PageStep[] = [
             <div kpCarouselItem [index]="2" class="carousel-item" data-testid="cr2-2">Three</div>
           </div>
           <output data-testid="cr2-state">{{ turned(cr2.state()) }}</output>
+          <output data-testid="cr2-ways">{{ ways(cr2.state()) }}</output>
         </div>
       </section>
       <section data-fixture="toast">
@@ -2578,7 +2630,7 @@ const TOUR: PageStep[] = [
                 <thead>
                   <tr>
                     <th *kpCalendarWeekdays="let weekday" kpCalendarHeadCell [weekday]="weekday">
-                      {{ weekday.short }}
+                      {{ weekday.twoLetter }}
                     </th>
                   </tr>
                 </thead>
@@ -4229,12 +4281,294 @@ const TOUR: PageStep[] = [
           </ng-container>
         </ng-container>
       </section>
+      <section data-fixture="segmented">
+        <form class="editing" data-testid="sg1-form">
+          <div class="item">
+            <div
+              kpSegmentedControl
+              [kpId]="'sg1'"
+              [name]="'view'"
+              [defaultValue]="'list'"
+              aria-label="View"
+              class="segmented"
+              data-testid="sg1"
+              (valueChanged)="viewed.set('' + $event.value)"
+            >
+              <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg1-mark"></span>
+              <span kpSegmentedControlItem [value]="'list'" class="segment" data-testid="sg1-list"
+                >List</span
+              >
+              <span kpSegmentedControlItem [value]="'grid'" class="segment" data-testid="sg1-grid"
+                >Grid</span
+              >
+              <span
+                kpSegmentedControlItem
+                [value]="'board'"
+                [disabled]="true"
+                class="segment"
+                data-testid="sg1-board"
+                >Board</span
+              >
+              <span kpSegmentedControlItem [value]="'table'" class="segment" data-testid="sg1-table"
+                >Table</span
+              >
+            </div>
+            <output form="" data-testid="sg1-output">{{ viewed() }}</output>
+          </div>
+          <button type="reset" data-testid="sg1-reset">Reset</button>
+        </form>
+        <div class="item">
+          <div
+            kpSegmentedControl
+            [kpId]="'sg2'"
+            [(value)]="alignment"
+            [orientation]="'vertical'"
+            [loopFocus]="false"
+            aria-label="Align"
+            class="segmented"
+            data-testid="sg2"
+          >
+            <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg2-mark"></span>
+            <span kpSegmentedControlItem [value]="'top'" class="segment" data-testid="sg2-top"
+              >Top</span
+            >
+            <span kpSegmentedControlItem [value]="'middle'" class="segment" data-testid="sg2-middle"
+              >Middle</span
+            >
+            <span kpSegmentedControlItem [value]="'bottom'" class="segment" data-testid="sg2-bottom"
+              >Bottom</span
+            >
+          </div>
+          <output form="" data-testid="sg2-output">{{ alignment() }}</output>
+          <button type="button" data-testid="sg2-set" (click)="alignment.set('bottom')">
+            To the bottom
+          </button>
+        </div>
+        <form kpForm (formSubmit)="density.set(json($event.values))" data-testid="sg3-form">
+          <div kpField [kpId]="'sg3-field'" [name]="'density'" data-testid="sg3-field">
+            <label kpFieldLabel data-testid="sg3-label">Density</label>
+            <div kpSegmentedControl [required]="true" class="segmented" data-testid="sg3">
+              <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg3-mark"></span>
+              <span
+                kpSegmentedControlItem
+                [value]="'compact'"
+                class="segment"
+                data-testid="sg3-compact"
+                >Compact</span
+              >
+              <span kpSegmentedControlItem [value]="'roomy'" class="segment" data-testid="sg3-roomy"
+                >Roomy</span
+              >
+            </div>
+            <div *kpFieldError data-testid="sg3-error"></div>
+          </div>
+          <button type="submit" data-testid="sg3-submit">Send</button>
+          <output form="" data-testid="sg3-sent">{{ density() }}</output>
+        </form>
+        <div class="item">
+          <div
+            kpSegmentedControl
+            [kpId]="'sg4'"
+            [disabled]="true"
+            [defaultValue]="'light'"
+            aria-label="Theme"
+            class="segmented"
+            data-testid="sg4"
+          >
+            <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg4-mark"></span>
+            <span kpSegmentedControlItem [value]="'light'" class="segment" data-testid="sg4-light"
+              >Light</span
+            >
+            <span kpSegmentedControlItem [value]="'dark'" class="segment" data-testid="sg4-dark"
+              >Dark</span
+            >
+          </div>
+        </div>
+        <div class="item" dir="rtl">
+          <div
+            kpSegmentedControl
+            [kpId]="'sg5'"
+            [defaultValue]="'one'"
+            aria-label="Pages"
+            class="segmented"
+            data-testid="sg5"
+          >
+            <span kpSegmentedControlIndicator class="segment-mark" data-testid="sg5-mark"></span>
+            <span kpSegmentedControlItem [value]="'one'" class="segment" data-testid="sg5-one"
+              >One</span
+            >
+            <span kpSegmentedControlItem [value]="'two'" class="segment" data-testid="sg5-two"
+              >Two</span
+            >
+            <span kpSegmentedControlItem [value]="'three'" class="segment" data-testid="sg5-three"
+              >Three</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section data-fixture="sorting">
+        <ng-container kpSortableList (moved)="moveFruit($event.move, $event.details)">
+          <div kpSortableListList class="sortable" aria-label="Fruit" data-testid="so1">
+            @for (each of orchardOrder(); track each) {
+              <div
+                kpSortableListItem
+                [value]="each"
+                [disabled]="each === 'cherry'"
+                class="sortable-item"
+                [attr.data-testid]="'so1-' + each"
+              >
+                {{ orchard[each] }}
+              </div>
+            }
+          </div>
+          <div kpSortableListStatus class="sortable-status" data-testid="so1-status"></div>
+        </ng-container>
+        <div class="item">
+          <output form="" data-testid="so1-order">{{ orchardOrder().join(",") }}</output>
+          <output form="" data-testid="so1-moved">{{ sorted() }}</output>
+        </div>
+        <div dir="rtl" class="item">
+          <ng-container
+            kpSortableList
+            [orientation]="'horizontal'"
+            [handle]="true"
+            [message]="stageWords"
+            (moved)="moveStage($event.move)"
+          >
+            <div kpSortableListList class="sortable" aria-label="Stages" data-testid="so2">
+              @for (stage of stages(); track stage) {
+                <div
+                  kpSortableListItem
+                  [value]="stage"
+                  class="sortable-item"
+                  [attr.data-testid]="'so2-' + stage"
+                >
+                  <button
+                    kpSortableListHandle
+                    [attr.aria-label]="'Move ' + stage"
+                    class="sortable-handle"
+                    [attr.data-testid]="'so2-' + stage + '-handle'"
+                  >
+                    ⠿
+                  </button>
+                  <span>{{ stage }}</span>
+                </div>
+              }
+            </div>
+            <div kpSortableListStatus class="sortable-status" data-testid="so2-status"></div>
+          </ng-container>
+          <output form="" data-testid="so2-order">{{ stages().join(",") }}</output>
+        </div>
+      </section>
+
+      <section data-fixture="grid">
+        <div class="item">
+          <table
+            kpDataGrid
+            [kpId]="'dg1'"
+            aria-label="Files"
+            [selectionMode]="'multiple'"
+            [defaultSelectedValue]="gridChosen"
+            [(sort)]="gridSort"
+            (selectedChanged)="gridPicks.set($event.value.join(','))"
+            class="data-grid"
+            data-testid="dg1"
+          >
+            <thead kpDataGridHeader data-testid="dg1-head">
+              <tr kpDataGridRow data-testid="dg1-head-row">
+                <th kpDataGridColumnHeader data-testid="dg1-h-pick">
+                  <button kpDataGridSelectAll class="grid-box" data-testid="dg1-all"></button>
+                </th>
+                <th
+                  kpDataGridColumnHeader
+                  [column]="'name'"
+                  [sortable]="true"
+                  data-testid="dg1-h-name"
+                >
+                  Name
+                </th>
+                <th
+                  kpDataGridColumnHeader
+                  [column]="'size'"
+                  [sortable]="true"
+                  data-testid="dg1-h-size"
+                >
+                  Size
+                </th>
+                <th kpDataGridColumnHeader data-testid="dg1-h-open">Open</th>
+              </tr>
+            </thead>
+            <tbody kpDataGridBody data-testid="dg1-body">
+              @for (file of sortedFiles(); track file.id) {
+                <tr
+                  kpDataGridRow
+                  [value]="file.id"
+                  [disabled]="file.locked"
+                  [attr.data-testid]="'dg1-' + file.id"
+                >
+                  <td kpDataGridCell [attr.data-testid]="'dg1-' + file.id + '-pick'">
+                    <button
+                      kpDataGridSelectRow
+                      class="grid-box"
+                      [attr.data-testid]="'dg1-' + file.id + '-box'"
+                    ></button>
+                  </td>
+                  <td kpDataGridCell [attr.data-testid]="'dg1-' + file.id + '-name'">
+                    {{ file.name }}
+                  </td>
+                  <td kpDataGridCell [attr.data-testid]="'dg1-' + file.id + '-size'">
+                    {{ file.size }} KB
+                  </td>
+                  <td kpDataGridCell [attr.data-testid]="'dg1-' + file.id + '-open'">
+                    <button
+                      type="button"
+                      [attr.data-testid]="'dg1-' + file.id + '-button'"
+                      (click)="gridOpened.set(file.id)"
+                    >
+                      Open
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="item">
+          <output form="" data-testid="dg1-selected">{{ gridPicks() }}</output>
+          <output form="" data-testid="dg1-sort">{{ sortText() }}</output>
+          <output form="" data-testid="dg1-opened">{{ gridOpened() }}</output>
+          <button type="button" data-testid="dg1-after">After</button>
+        </div>
+      </section>
     </main>
   `,
 })
 export class App {
   protected readonly reached = inject(Reached)
   protected readonly showHandles = signal(false)
+  // The sortable lists' items, by value, and what each is called.
+  protected readonly orchard: Record<string, string> = {
+    apple: "Apple",
+    banana: "Banana",
+    cherry: "Cherry",
+    damson: "Damson",
+  }
+  protected readonly orchardOrder = signal(Object.keys(this.orchard))
+  protected readonly sorted = signal("none")
+  protected readonly stages = signal(["one", "two", "three"])
+  /** The second list's words for a drop; the other steps keep the default. */
+  protected readonly stageWords = (step: SortableListMessage) =>
+    step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
+
+  protected moveFruit(move: SortableListMove, details: ChangeDetails): void {
+    this.orchardOrder.update((now) => reordered(now, move.from, move.to))
+    this.sorted.set(`${String(move.value)}:${move.from}>${move.to}:${details.source}`)
+  }
+
+  protected moveStage(move: SortableListMove): void {
+    this.stages.update((now) => reordered(now, move.from, move.to))
+  }
   protected readonly fruits = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry", "Grape"]
   protected readonly controlled = signal<boolean | undefined>(false)
   protected readonly fruit = signal<string | null>("Banana")
@@ -4287,6 +4621,11 @@ export class App {
     const last = state.atEnd ? ", the last" : ""
     return `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
   }
+  /** Which ways its Previous and Next go. */
+  protected ways(state: CarouselState): string {
+    const both = state.canPrevious && state.canNext ? " and " : ""
+    return `${state.canPrevious ? "back" : ""}${both}${state.canNext ? "on" : ""}`
+  }
   protected readonly toastAction = signal("")
   protected readonly drawn = signal("closed")
   protected readonly born = signal("none")
@@ -4312,11 +4651,33 @@ export class App {
   protected readonly treeChosen = ["letter"]
   protected readonly opened = signal("docs")
   protected readonly picks = signal("letter")
+  protected readonly gridChosen = ["notes"]
+  protected readonly gridSort = signal<DataGridSort | null | undefined>({
+    column: "name",
+    direction: "ascending",
+  })
+  protected readonly gridPicks = signal("notes")
+  protected readonly gridOpened = signal("")
+  protected readonly sortedFiles = computed(() => {
+    const sort = this.gridSort()
+    if (!sort) return FILES
+    const way = sort.direction === "ascending" ? 1 : -1
+    return [...FILES].sort((a, b) =>
+      sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+    )
+  })
+  protected readonly sortText = () => {
+    const sort = this.gridSort()
+    return sort ? `${sort.column} ${sort.direction}` : ""
+  }
   protected readonly hue = signal("#ff0000ff")
   protected readonly kept = signal("")
   protected readonly written = signal("hex")
   protected readonly touring = signal<boolean | undefined>(false)
   protected readonly toured = signal("0")
+  protected readonly viewed = signal("list")
+  protected readonly alignment = signal<string | null>("top")
+  protected readonly density = signal("")
   protected readonly tour = TOUR
   // The tour tells the step it shows as a step; what this page draws of it is its own.
   protected readonly titleOf = ({ step }: Shown) => (step as PageStep | undefined)?.title

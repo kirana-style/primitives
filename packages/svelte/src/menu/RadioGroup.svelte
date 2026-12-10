@@ -1,5 +1,6 @@
 <script lang="ts" generics="Value">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { MenuRadioGroupValueChangeReason } from "@kirana-ui/core/reasons"
 
   import Part from "../Part.svelte"
   import { controller } from "../runtime.svelte.ts"
@@ -14,7 +15,7 @@
     ...rest
   }: RadioGroupProps<Value> = $props()
 
-  function change(next: Value, by: ChangeDetails) {
+  function change(next: Value, by: ChangeDetails<MenuRadioGroupValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

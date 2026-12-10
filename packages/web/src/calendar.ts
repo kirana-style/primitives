@@ -11,9 +11,10 @@ const { parts, lists } = calendarParts<Calendar>((controller) => controller)
 /**
  * `<kui-calendar>` around `kui-part="root"`, with `previous` and `next` buttons, a `heading`
  * (it says the month) and a `grid` table. The table's head row holds a
- * `<template kui-each="weekdays">` with a `head-cell` (`{short}`, `{narrow}`, `{long}`); its
- * body a `<template kui-each="weeks">` with a row, which holds a `<template kui-each="days">`
- * with a `cell` and its `day` button (`{date}`, `{label}`). With several `months`, a
+ * `<template kui-each="weekdays">` with a `head-cell` (`{short}`, `{twoLetter}`, `{narrow}`,
+ * `{long}`); its body a `<template kui-each="weeks">` with a row, which holds a
+ * `<template kui-each="days">` with a `cell` and its `day` button (`{date}`, `{label}`). With
+ * several `months`, a
  * `<template kui-each="months">` (`{index}`, `{month}`, `{title}`) holds each month's
  * `heading` and `grid`. An `<input kui-part="input">` submits the value under `name`.
  * `value` and `default-value` (a day as `2026-03-14`; a range's first and last, or a list's

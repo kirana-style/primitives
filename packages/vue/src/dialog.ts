@@ -1,5 +1,11 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  AlertDialogOpenChangeReason,
+  DialogOpenChangeReason,
+  DrawerOpenChangeReason,
+  DrawerSnapPointChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createAlertDialog } from "@kirana-ui/core/alert-dialog"
 import type { AlertDialogProps } from "@kirana-ui/core/alert-dialog"
 import { createDialog } from "@kirana-ui/core/dialog"
@@ -36,7 +42,7 @@ const scope = context<Controller>("Dialog")
 
 export type RootProps = Omit<DialogProps, "id" | "onOpenChange"> & { id?: string | undefined }
 
-export type RootEmits = Changes<"open", boolean>
+export type RootEmits = Changes<"open", boolean, ChangeDetails<DialogOpenChangeReason>>
 
 const Root = defineComponent({
   name: "DialogRoot",
@@ -70,7 +76,7 @@ const Root = defineComponent({
         disablePointerDismissal: props.disablePointerDismissal,
         closeOnOutsidePress: props.closeOnOutsidePress,
         dismissible: props.dismissible,
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },
@@ -104,7 +110,7 @@ const AlertRoot = defineComponent({
         actionsRef: props.actionsRef as DialogProps["actionsRef"],
         open: props.open,
         defaultOpen: props.defaultOpen,
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },
@@ -173,7 +179,8 @@ export type DrawerRootProps = Omit<DrawerProps, "id" | "onOpenChange" | "onSnapP
   id?: string | undefined
 }
 
-export type DrawerRootEmits = Changes<"open", boolean> & Changes<"snapPoint", DrawerSnapPoint>
+export type DrawerRootEmits = Changes<"open", boolean, ChangeDetails<DrawerOpenChangeReason>> &
+  Changes<"snapPoint", DrawerSnapPoint, ChangeDetails<DrawerSnapPointChangeReason>>
 
 const DrawerRoot = defineComponent({
   name: "DrawerRoot",
@@ -215,11 +222,14 @@ const DrawerRoot = defineComponent({
         snapPoints: props.snapPoints,
         snapPoint: props.snapPoint,
         defaultSnapPoint: props.defaultSnapPoint,
-        onSnapPointChange(snapPoint: DrawerSnapPoint, details: ChangeDetails) {
+        onSnapPointChange(
+          snapPoint: DrawerSnapPoint,
+          details: ChangeDetails<DrawerSnapPointChangeReason>
+        ) {
           emit("snapPointChange", snapPoint, details)
           if (!details.canceled) emit("update:snapPoint", snapPoint)
         },
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<DrawerOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },

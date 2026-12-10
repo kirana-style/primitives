@@ -17,6 +17,7 @@ import {
   FileUpload,
   TimeField,
   Tree,
+  DataGrid,
   ColorPicker,
   Tour,
   PortalProvider,
@@ -51,9 +52,11 @@ import {
   Popover,
   Progress,
   RadioGroup,
+  SegmentedControl,
   Select,
   Separator,
   Slider,
+  SortableList,
   Switch,
   Tabs,
   Resizable,
@@ -73,6 +76,10 @@ import type {
   OffsetFunction,
   ResizableActions,
   ResizableLayout,
+  ChangeDetails,
+  SortableListMessage,
+  SortableListMove,
+  DataGridSort,
 } from "@kirana-ui/solid"
 import { Primitive, mergeProps } from "@kirana-ui/solid/primitive"
 import type { PrimitiveProps } from "@kirana-ui/solid/primitive"
@@ -230,6 +237,20 @@ type City = (typeof CITIES)[number]
 const cityName = (city: City) => city.name
 const cityCode = (city: City) => city.code
 const STEPS = ["Account", "Profile", "Review"]
+// The data grid's rows: the page draws them in the order its grid's sort asks for.
+const FILES = [
+  { id: "notes", name: "Notes", size: 4, locked: false },
+  { id: "budget", name: "Budget", size: 12, locked: false },
+  { id: "archive", name: "Archive", size: 30, locked: true },
+  { id: "photo", name: "Photo", size: 8, locked: false },
+]
+function sortFiles(sort: DataGridSort | null) {
+  if (!sort) return FILES
+  const way = sort.direction === "ascending" ? 1 : -1
+  return [...FILES].sort((a, b) =>
+    sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+  )
+}
 // A tour's steps: what each says is the page's own, kept beside the step. One is about an element
 // of its own section, one about another section's, and the last about none.
 interface PageStep {
@@ -279,8 +300,29 @@ function reached() {
   return [holding, reach] as const
 }
 
+// The sortable lists' items, by value, and what each is called.
+const ORCHARD: Record<string, string> = {
+  apple: "Apple",
+  banana: "Banana",
+  cherry: "Cherry",
+  damson: "Damson",
+}
+/** A list with one item moved, as a caller who holds the order moves it. */
+function reordered<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item!)
+  return next
+}
+/** The second list's words for a drop; the other steps keep the default. */
+const stageWords = (step: SortableListMessage) =>
+  step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
+
 export function App() {
   const [controlled, setControlled] = createSignal(false)
+  const [fruits, setFruits] = createSignal(Object.keys(ORCHARD))
+  const [sorted, setSorted] = createSignal("none")
+  const [stages, setStages] = createSignal(["one", "two", "three"])
   const [holding, reach] = reached()
   const [showHandles, setShowHandles] = createSignal(false)
   const [fruit, setFruit] = createSignal<string | null>("Banana")
@@ -340,11 +382,20 @@ export function App() {
   const [turnedAway, setTurnedAway] = createSignal("")
   const [opened, setOpened] = createSignal("docs")
   const [picks, setPicks] = createSignal("letter")
+  const [gridSort, setGridSort] = createSignal<DataGridSort | null>({
+    column: "name",
+    direction: "ascending",
+  })
+  const [gridPicks, setGridPicks] = createSignal("notes")
+  const [gridOpened, setGridOpened] = createSignal("")
   const [hue, setHue] = createSignal("#ff0000ff")
   const [kept, setKept] = createSignal("")
   const [written, setWritten] = createSignal("hex")
   const [touring, setTouring] = createSignal(false)
   const [toured, setToured] = createSignal("0")
+  const [viewed, setViewed] = createSignal("list")
+  const [alignment, setAlignment] = createSignal("top")
+  const [density, setDensity] = createSignal("")
   const [qty, setQty] = createSignal("5")
   const [place, setPlace] = createSignal("")
   const [named, setNamed] = createSignal("")
@@ -2014,6 +2065,9 @@ export function App() {
               <output data-testid="cr2-state">
                 {`${state().index + 1} of ${state().count}${state().atEnd ? ", the last" : ""}${state().playing ? ", playing" : ""}`}
               </output>
+              <output data-testid="cr2-ways">
+                {`${state().canPrevious ? "back" : ""}${state().canPrevious && state().canNext ? " and " : ""}${state().canNext ? "on" : ""}`}
+              </output>
             </div>
           )}
         >
@@ -2363,7 +2417,9 @@ export function App() {
                       <tr>
                         <Calendar.Weekdays>
                           {(weekday) => (
-                            <Calendar.HeadCell weekday={weekday}>{weekday.short}</Calendar.HeadCell>
+                            <Calendar.HeadCell weekday={weekday}>
+                              {weekday.twoLetter}
+                            </Calendar.HeadCell>
                           )}
                         </Calendar.Weekdays>
                       </tr>
@@ -4022,6 +4078,271 @@ export function App() {
             </Tour.Positioner>
           </Tour.Portal>
         </Tour.Root>
+      </section>
+
+      <section data-fixture="segmented">
+        <form class="editing" data-testid="sg1-form">
+          <div class="item">
+            <SegmentedControl.Root
+              id="sg1"
+              name="view"
+              defaultValue="list"
+              aria-label="View"
+              class="segmented"
+              data-testid="sg1"
+              onValueChange={(next: string | null) => setViewed(String(next))}
+            >
+              <SegmentedControl.Indicator class="segment-mark" data-testid="sg1-mark" />
+              <SegmentedControl.Item value="list" class="segment" data-testid="sg1-list">
+                List
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="grid" class="segment" data-testid="sg1-grid">
+                Grid
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="board" disabled class="segment" data-testid="sg1-board">
+                Board
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="table" class="segment" data-testid="sg1-table">
+                Table
+              </SegmentedControl.Item>
+            </SegmentedControl.Root>
+            <output form="" data-testid="sg1-output">
+              {viewed()}
+            </output>
+          </div>
+          <button type="reset" data-testid="sg1-reset">
+            Reset
+          </button>
+        </form>
+        <div class="item">
+          <SegmentedControl.Root
+            id="sg2"
+            value={alignment()}
+            onValueChange={(next: string | null) => setAlignment(String(next))}
+            orientation="vertical"
+            loopFocus={false}
+            aria-label="Align"
+            class="segmented"
+            data-testid="sg2"
+          >
+            <SegmentedControl.Indicator class="segment-mark" data-testid="sg2-mark" />
+            <SegmentedControl.Item value="top" class="segment" data-testid="sg2-top">
+              Top
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="middle" class="segment" data-testid="sg2-middle">
+              Middle
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="bottom" class="segment" data-testid="sg2-bottom">
+              Bottom
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+          <output form="" data-testid="sg2-output">
+            {alignment()}
+          </output>
+          <button type="button" data-testid="sg2-set" onClick={() => setAlignment("bottom")}>
+            To the bottom
+          </button>
+        </div>
+        <Form onFormSubmit={(values) => setDensity(JSON.stringify(values))} data-testid="sg3-form">
+          <Field.Root id="sg3-field" name="density" data-testid="sg3-field">
+            <Field.Label data-testid="sg3-label">Density</Field.Label>
+            <SegmentedControl.Root required class="segmented" data-testid="sg3">
+              <SegmentedControl.Indicator class="segment-mark" data-testid="sg3-mark" />
+              <SegmentedControl.Item value="compact" class="segment" data-testid="sg3-compact">
+                Compact
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="roomy" class="segment" data-testid="sg3-roomy">
+                Roomy
+              </SegmentedControl.Item>
+            </SegmentedControl.Root>
+            <Field.Error data-testid="sg3-error" />
+          </Field.Root>
+          <button type="submit" data-testid="sg3-submit">
+            Send
+          </button>
+          <output form="" data-testid="sg3-sent">
+            {density()}
+          </output>
+        </Form>
+        <div class="item">
+          <SegmentedControl.Root
+            id="sg4"
+            disabled
+            defaultValue="light"
+            aria-label="Theme"
+            class="segmented"
+            data-testid="sg4"
+          >
+            <SegmentedControl.Indicator class="segment-mark" data-testid="sg4-mark" />
+            <SegmentedControl.Item value="light" class="segment" data-testid="sg4-light">
+              Light
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="dark" class="segment" data-testid="sg4-dark">
+              Dark
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+        </div>
+        <div class="item" dir="rtl">
+          <SegmentedControl.Root
+            id="sg5"
+            defaultValue="one"
+            aria-label="Pages"
+            class="segmented"
+            data-testid="sg5"
+          >
+            <SegmentedControl.Indicator class="segment-mark" data-testid="sg5-mark" />
+            <SegmentedControl.Item value="one" class="segment" data-testid="sg5-one">
+              One
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="two" class="segment" data-testid="sg5-two">
+              Two
+            </SegmentedControl.Item>
+            <SegmentedControl.Item value="three" class="segment" data-testid="sg5-three">
+              Three
+            </SegmentedControl.Item>
+          </SegmentedControl.Root>
+        </div>
+      </section>
+
+      <section data-fixture="sorting">
+        <SortableList.Root
+          onMove={(move: SortableListMove, details: ChangeDetails) => {
+            setFruits((now) => reordered(now, move.from, move.to))
+            setSorted(`${String(move.value)}:${move.from}>${move.to}:${details.source}`)
+          }}
+        >
+          <SortableList.List class="sortable" aria-label="Fruit" data-testid="so1">
+            <For each={fruits()}>
+              {(each) => (
+                <SortableList.Item
+                  value={each}
+                  disabled={each === "cherry"}
+                  class="sortable-item"
+                  data-testid={`so1-${each}`}
+                >
+                  {ORCHARD[each]}
+                </SortableList.Item>
+              )}
+            </For>
+          </SortableList.List>
+          <SortableList.Status class="sortable-status" data-testid="so1-status" />
+        </SortableList.Root>
+        <div class="item">
+          <output form="" data-testid="so1-order">
+            {fruits().join(",")}
+          </output>
+          <output form="" data-testid="so1-moved">
+            {sorted()}
+          </output>
+        </div>
+        <div dir="rtl" class="item">
+          <SortableList.Root
+            orientation="horizontal"
+            handle
+            message={stageWords}
+            onMove={(move: SortableListMove) =>
+              setStages((now) => reordered(now, move.from, move.to))
+            }
+          >
+            <SortableList.List class="sortable" aria-label="Stages" data-testid="so2">
+              <For each={stages()}>
+                {(stage) => (
+                  <SortableList.Item
+                    value={stage}
+                    class="sortable-item"
+                    data-testid={`so2-${stage}`}
+                  >
+                    <SortableList.Handle
+                      aria-label={`Move ${stage}`}
+                      class="sortable-handle"
+                      data-testid={`so2-${stage}-handle`}
+                    >
+                      ⠿
+                    </SortableList.Handle>
+                    <span>{stage}</span>
+                  </SortableList.Item>
+                )}
+              </For>
+            </SortableList.List>
+            <SortableList.Status class="sortable-status" data-testid="so2-status" />
+          </SortableList.Root>
+          <output form="" data-testid="so2-order">
+            {stages().join(",")}
+          </output>
+        </div>
+      </section>
+
+      <section data-fixture="grid">
+        <div class="item">
+          <DataGrid.Root
+            id="dg1"
+            aria-label="Files"
+            selectionMode="multiple"
+            defaultSelectedValue={["notes"]}
+            sort={gridSort()}
+            onSortChange={(next: DataGridSort) => setGridSort(next)}
+            onSelectedChange={(next: unknown[]) => setGridPicks(next.join(","))}
+            class="data-grid"
+            data-testid="dg1"
+          >
+            <DataGrid.Header data-testid="dg1-head">
+              <DataGrid.Row data-testid="dg1-head-row">
+                <DataGrid.ColumnHeader data-testid="dg1-h-pick">
+                  <DataGrid.SelectAll class="grid-box" data-testid="dg1-all" />
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader column="name" sortable data-testid="dg1-h-name">
+                  Name
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader column="size" sortable data-testid="dg1-h-size">
+                  Size
+                </DataGrid.ColumnHeader>
+                <DataGrid.ColumnHeader data-testid="dg1-h-open">Open</DataGrid.ColumnHeader>
+              </DataGrid.Row>
+            </DataGrid.Header>
+            <DataGrid.Body data-testid="dg1-body">
+              <For each={sortFiles(gridSort())}>
+                {(file) => (
+                  <DataGrid.Row
+                    value={file.id}
+                    disabled={file.locked}
+                    data-testid={`dg1-${file.id}`}
+                  >
+                    <DataGrid.Cell data-testid={`dg1-${file.id}-pick`}>
+                      <DataGrid.SelectRow class="grid-box" data-testid={`dg1-${file.id}-box`} />
+                    </DataGrid.Cell>
+                    <DataGrid.Cell data-testid={`dg1-${file.id}-name`}>{file.name}</DataGrid.Cell>
+                    <DataGrid.Cell data-testid={`dg1-${file.id}-size`}>
+                      {file.size} KB
+                    </DataGrid.Cell>
+                    <DataGrid.Cell data-testid={`dg1-${file.id}-open`}>
+                      <button
+                        type="button"
+                        data-testid={`dg1-${file.id}-button`}
+                        onClick={() => setGridOpened(file.id)}
+                      >
+                        Open
+                      </button>
+                    </DataGrid.Cell>
+                  </DataGrid.Row>
+                )}
+              </For>
+            </DataGrid.Body>
+          </DataGrid.Root>
+        </div>
+        <div class="item">
+          <output form="" data-testid="dg1-selected">
+            {gridPicks()}
+          </output>
+          <output form="" data-testid="dg1-sort">
+            {gridSort() ? `${gridSort()!.column} ${gridSort()!.direction}` : ""}
+          </output>
+          <output form="" data-testid="dg1-opened">
+            {gridOpened()}
+          </output>
+          <button type="button" data-testid="dg1-after">
+            After
+          </button>
+        </div>
       </section>
     </main>
   )

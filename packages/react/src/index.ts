@@ -26,6 +26,7 @@ export { TagsInput } from "./tags-input.tsx"
 export { FileUpload } from "./file-upload.tsx"
 export { TimeField } from "./time-field.tsx"
 export { Tree } from "./tree.tsx"
+export { DataGrid } from "./data-grid.tsx"
 export { ColorPicker } from "./color-picker.tsx"
 export { Tour } from "./tour.tsx"
 export { DatePicker } from "./date-picker.tsx"
@@ -46,6 +47,7 @@ export type {
 export { Resizable } from "./resizable.tsx"
 export { Popover } from "./popover.tsx"
 export { RadioGroup } from "./radio-group.tsx"
+export { SegmentedControl } from "./segmented-control.tsx"
 export { Select } from "./select.tsx"
 export { Switch } from "./switch.tsx"
 export { Tabs } from "./tabs.tsx"
@@ -61,6 +63,7 @@ export { ToggleGroup } from "./toggle-group.tsx"
 export { Toolbar } from "./toolbar.tsx"
 export { ScrollArea } from "./scroll-area.tsx"
 export { Slider } from "./slider.tsx"
+export { SortableList } from "./sortable-list.tsx"
 export { Field } from "./field.tsx"
 export { Fieldset } from "./fieldset.tsx"
 export { Form } from "./form.tsx"
@@ -139,6 +142,11 @@ export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"
 export type {
+  DataGridSelectionMode,
+  DataGridSort,
+  DataGridSortDirection,
+} from "@kirana-ui/core/data-grid"
+export type {
   ColorFormat,
   ColorPickerInputChannel,
   ColorPickerSliderChannel,
@@ -169,6 +177,11 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"
 // A component's handle, given through `actionsRef`: its actions, its state now (`state()`) and
 // a way to follow it (`subscribe`).
 export type { Handle } from "@kirana-ui/core"

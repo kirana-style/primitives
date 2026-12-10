@@ -1,4 +1,5 @@
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeNotice } from "@kirana-ui/core"
+import type { CommandItemSelectReason } from "@kirana-ui/core/reasons"
 import { createCommand } from "@kirana-ui/core/command"
 import type { Command, CommandGroup, CommandProps } from "@kirana-ui/core/command"
 
@@ -67,7 +68,7 @@ export const tag = defineElement<CommandProps, Command>({
             ? { keywords: list(element.getAttribute("kui-keywords"))! }
             : {}),
           alwaysRender: element.hasAttribute("kui-always-render"),
-          onSelect(value: string, details: ChangeDetails) {
+          onSelect(value: string, details: ChangeNotice<CommandItemSelectReason>) {
             // On the item alone: the command's own `select` is told next, from its element.
             element.dispatchEvent(new CustomEvent("select", { detail: { value, details } }))
           },

@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { DateFieldValueChangeReason } from "@kirana-ui/core/reasons"
 import { createDateField } from "@kirana-ui/core/date-field"
 import type {
   DateField as Controller,
@@ -69,7 +70,7 @@ function Root(props: RootProps): JSX.Element {
     required: local.required,
     name: local.name,
     form: local.form,
-    onValueChange: (value: string | null, details: ChangeDetails) =>
+    onValueChange: (value: string | null, details: ChangeDetails<DateFieldValueChangeReason>) =>
       local.onValueChange?.(value, details),
   }))
   return (

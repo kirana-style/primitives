@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, ReadonlySignal, StateOf } from "@kirana-ui/core"
+import type { StepsStepChangeReason } from "@kirana-ui/core/reasons"
 import { createSteps } from "@kirana-ui/core/steps"
 import type { Steps as Controller, StepsProps } from "@kirana-ui/core/steps"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -54,7 +55,8 @@ function Root(props: RootProps): JSX.Element {
       count: local.count,
       linear: local.linear,
       orientation: local.orientation,
-      onStepChange: (step: number, details: ChangeDetails) => local.onStepChange?.(step, details),
+      onStepChange: (step: number, details: ChangeDetails<StepsStepChangeReason>) =>
+        local.onStepChange?.(step, details),
     })
   )
   return (

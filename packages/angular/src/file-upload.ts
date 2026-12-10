@@ -14,6 +14,7 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import { effect } from "@kirana-ui/core"
+import type { FileUploadFilesChangeReason } from "@kirana-ui/core/reasons"
 import { createFileUpload, formatBytes } from "@kirana-ui/core/file-upload"
 import type { FileRejection, FileUpload, FileUploadEntry } from "@kirana-ui/core/file-upload"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -71,7 +72,10 @@ export class KpFileUpload implements OnInit {
    */
   readonly kpId = input<string>()
   /** The files about to change; `details.cancel()` keeps them as they were. */
-  readonly filesChanged = output<{ files: File[]; details: ChangeDetails }>()
+  readonly filesChanged = output<{
+    files: File[]
+    details: ChangeDetails<FileUploadFilesChangeReason>
+  }>()
   /** The files that were not taken, each with its reasons. */
   readonly filesRejected = output<FileRejection[]>()
 
@@ -92,7 +96,7 @@ export class KpFileUpload implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onFilesChange: (files: File[], details: ChangeDetails) => {
+    onFilesChange: (files: File[], details: ChangeDetails<FileUploadFilesChangeReason>) => {
       this.filesChanged.emit({ files, details })
       // Written back only to a caller who holds it.
       if (!details.canceled && this.files() !== undefined) {

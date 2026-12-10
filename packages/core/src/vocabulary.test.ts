@@ -12,8 +12,10 @@ import { createMenu } from "./menu.ts"
 import type { Part, PartDefinition } from "./part.ts"
 import { createRating } from "./rating.ts"
 import { signal } from "./reactivity.ts"
+import { createSegmentedControl } from "./segmented-control.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createSelect } from "./select.ts"
+import { createSortableList } from "./sortable-list.ts"
 import { createTagsInput } from "./tags-input.ts"
 import { vocabulary } from "./vocabulary.ts"
 
@@ -49,6 +51,7 @@ describe("each part's vocabulary", () => {
     const color = createColorPicker(props({ defaultValue: "#336699" }), { field: field() })
     const group = createCheckboxGroup(props(), { field: field() })
     const label = createLabel({ field: field() })
+    const segmented = createSegmentedControl(props({ defaultValue: "a" }), { field: field() })
     const parts: [Component, string, Part][] = [
       ["rating", "root", rating.root],
       ["rating", "item", rating.item(1)],
@@ -83,6 +86,9 @@ describe("each part's vocabulary", () => {
       ["colorPicker", "formatTrigger", color.formatTrigger],
       ["checkboxGroup", "root", group.root],
       ["label", "label", label.label],
+      ["segmentedControl", "root", segmented.root],
+      ["segmentedControl", "item", segmented.item("a")],
+      ["segmentedControl", "indicator", segmented.indicator],
     ]
     expect(parts.flatMap((each) => unnamed(...each))).toEqual([])
   })
@@ -115,6 +121,18 @@ describe("each part's vocabulary", () => {
     const parts: [Component, string, Part][] = [
       ["select", "positioner", createSelect(props()).positioner],
       ["combobox", "positioner", createCombobox(props()).positioner],
+    ]
+    expect(parts.flatMap((each) => unnamed(...each))).toEqual([])
+  })
+
+  it("names what a sortable list writes on its list, its items and their handles", () => {
+    const sortable = createSortableList(props())
+    const item = sortable.item(() => ({ value: "a" }))
+    const parts: [Component, string, Part][] = [
+      ["sortableList", "list", sortable.list],
+      ["sortableList", "item", item],
+      ["sortableList", "handle", item.handle],
+      ["sortableList", "status", sortable.status],
     ]
     expect(parts.flatMap((each) => unnamed(...each))).toEqual([])
   })

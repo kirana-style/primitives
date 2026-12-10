@@ -34,6 +34,19 @@ export const navigationMenuVocabulary = defineComponent({
         "Present on a navigation menu inside another's content: a submenu of it."
       ),
     },
+    callbacks: {
+      onValueChange: {
+        reasons: [
+          "trigger-press",
+          "trigger-hover",
+          "list-navigation",
+          "link-press",
+          "focus-out",
+          "escape-key",
+          "outside-press",
+        ],
+      },
+    },
   },
   list: {
     inside: "root",

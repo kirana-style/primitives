@@ -1,22 +1,43 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 
 import { agentTools, createAgent, registerTools } from "../../packages/core/src/agent.ts"
-import type { AgentAction, AgentEvent, AgentKind } from "../../packages/core/src/agent.ts"
+import type {
+  AgentAction,
+  AgentEvent,
+  AgentKind,
+  AgentResult,
+  AgentToolCall,
+} from "../../packages/core/src/agent.ts"
 import { bind } from "../../packages/core/src/bind.ts"
+import { createCheckboxGroup } from "../../packages/core/src/checkbox-group.ts"
+import type { CheckboxGroupProps } from "../../packages/core/src/checkbox-group.ts"
+import { createCheckbox } from "../../packages/core/src/checkbox.ts"
 import { createCollapsible } from "../../packages/core/src/collapsible.ts"
+import { createDataGrid } from "../../packages/core/src/data-grid.ts"
+import type { DataGridProps, DataGridSort } from "../../packages/core/src/data-grid.ts"
 import { createDateField } from "../../packages/core/src/date-field.ts"
 import type { DateField } from "../../packages/core/src/date-field.ts"
 import { createInput } from "../../packages/core/src/input.ts"
+import { createListbox } from "../../packages/core/src/listbox.ts"
+import type { ListboxProps } from "../../packages/core/src/listbox.ts"
 import { createPasswordInput } from "../../packages/core/src/password-input.ts"
 import { createRadioGroup } from "../../packages/core/src/radio-group.ts"
 import { effect, signal } from "../../packages/core/src/reactivity.ts"
+import { createResizable } from "../../packages/core/src/resizable.ts"
+import type { ResizableProps } from "../../packages/core/src/resizable.ts"
+import { createSegmentedControl } from "../../packages/core/src/segmented-control.ts"
 import { createSelect } from "../../packages/core/src/select.ts"
 import type { SelectProps } from "../../packages/core/src/select.ts"
 import { createSlider } from "../../packages/core/src/slider.ts"
+import { createSortableList } from "../../packages/core/src/sortable-list.ts"
+import type { SortableListMove } from "../../packages/core/src/sortable-list.ts"
 import { createSwitch } from "../../packages/core/src/switch.ts"
 import { faults, recorder } from "../../packages/core/src/testing.ts"
 import { createTimeField } from "../../packages/core/src/time-field.ts"
 import type { TimeField } from "../../packages/core/src/time-field.ts"
+import { createToggleGroup } from "../../packages/core/src/toggle-group.ts"
+import type { ToggleGroupProps } from "../../packages/core/src/toggle-group.ts"
+import { createToggle } from "../../packages/core/src/toggle.ts"
 import { createTree } from "../../packages/core/src/tree.ts"
 import type { TreeProps } from "../../packages/core/src/tree.ts"
 import { mount } from "./page.ts"
@@ -136,12 +157,72 @@ describe("the agent bridge", () => {
     expect(toggled.calls.length).toBe(1)
   })
 
-  it("is refused by a callback like anyone else, and says what took effect", async () => {
-    const { agent, toggled } = page()
+  it("is refused by a callback like anyone else, and fails saying what the control holds", async () => {
+    const { agent, toggled, typed } = page()
     toggled.refuse()
-    const result = await agent.act({ steps: [{ ref: "Notifications", action: "toggle" }] })
-    expect(result.ok).toBe(true)
-    expect(result.steps[0]!.now?.checked).toBe(false)
+    const result = await agent.act({
+      steps: [
+        { ref: "Project name", action: "setValue", args: ["Atlas"] },
+        { ref: "Notifications", action: "toggle" },
+        { ref: "Project name", action: "setValue", args: ["Hermes"] },
+      ],
+    })
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe("Step 2 (Notifications): The page refused it: checked is still false")
+    // The step before stays done, and the one after is never tried.
+    expect(result.steps.map((each) => each.now?.value)).toEqual(["Atlas"])
+    expect(typed.calls.map((each) => each.value)).toEqual(["Atlas"])
+    expect(toggled.calls.map((each) => `${each.value} ${each.source}`)).toEqual(["true agent"])
+  })
+
+  it("fails a step that a caller who holds the value leaves as it was", async () => {
+    const root = mount(
+      `<button class="switch" aria-label="Alerts"><input class="switch-input" /></button>`
+    )
+    const heard = recorder<boolean>()
+    // Held by its caller, who hears the change and does not take it.
+    const made = createSwitch(signal({ id: "held", checked: false, onCheckedChange: heard.listen }))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".switch")!, made.root))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".switch-input")!, made.input))
+    onTestFinished(made.mount())
+    const agent = createAgent({ root })
+    const result = await agent.act({
+      steps: [{ ref: "Alerts", action: "setChecked", args: [true] }],
+    })
+    expect(heard.calls.map((each) => each.value)).toEqual([true])
+    expect(result.error).toBe("Step 1 (Alerts): It did not take: checked is still false")
+    expect(agent.history()).toEqual([])
+    // Already as asked: nothing to take, and no failure.
+    const same = await agent.act({
+      steps: [{ ref: "Alerts", action: "setChecked", args: [false] }],
+    })
+    expect(same.ok).toBe(true)
+  })
+
+  it("fails a step the page refused part of, and keeps the part that took", async () => {
+    const root = mount(`
+      <div class="list" aria-label="Regions">
+        <div class="option" data-v="Asia">Asia</div><div class="option" data-v="Africa">Africa</div>
+      </div>`)
+    const made = createListbox(
+      signal<ListboxProps<string>>({
+        id: "regions",
+        multiple: true,
+        onValueChange: (next, by) => void (next.includes("Africa") && by.cancel()),
+      })
+    )
+    for (const each of root.querySelectorAll<HTMLElement>(".option"))
+      onTestFinished(bind(each, made.item(each.dataset.v!)))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".list")!, made.root))
+    const agent = createAgent({ root })
+    const result = await agent.act({
+      steps: [{ ref: "Regions", action: "setValue", args: [["Asia", "Africa"]] }],
+    })
+    expect(result.error).toBe(
+      'Step 1 (Regions): The page refused some of it: values are ["Asia"] now'
+    )
+    expect(made.value.peek()).toEqual(["Asia"])
+    expect(agent.history().map((each) => each.after?.values)).toEqual([["Asia"]])
   })
 
   it("chooses from a list by its label, and reads a closed list's choices", async () => {
@@ -372,7 +453,101 @@ describe("the agent bridge", () => {
     })) as { error: string }
     expect(refused.error).toBe("Step 1 (Delete): Refused")
     expect(asked).toEqual(["toggle", "press"])
+    // Its steps go on past one that fails when it asks them to.
+    const past = (await tools.get("act")!.execute({
+      steps: [
+        { ref: "Region", action: "setValue", args: ["Mars"] },
+        { ref: "Notifications", action: "toggle" },
+      ],
+      continueOnFailure: true,
+    })) as { ok: boolean; error: string }
+    expect(past).toMatchObject({ ok: false, error: 'Step 1 (Region): It has no choice "Mars"' })
+    expect(toggled.calls.length).toBe(2)
     remove()
+  })
+})
+
+describe("the agent bridge, past a step that fails", () => {
+  const STEPS = [
+    { ref: "Project name", action: "setValue", args: ["Atlas"] },
+    { ref: "Region", action: "setValue", args: ["Mars"] },
+    { ref: "Notifications", action: "setChecked", args: [true] },
+    { ref: "Nowhere", action: "press" },
+  ]
+
+  it("stops at the first step that fails, unless asked to go on", async () => {
+    const { agent, toggled } = page()
+    const stopped = await agent.act({ steps: STEPS })
+    expect(stopped.ok).toBe(false)
+    expect(stopped.error).toBe('Step 2 (Region): It has no choice "Mars"')
+    expect(stopped.steps.map((each) => each.now?.label)).toEqual(["Project name"])
+    expect(toggled.calls).toEqual([])
+  })
+
+  it("goes on past each step that fails when asked, and says each that did", async () => {
+    const { agent, toggled, typed } = page()
+    const result = await agent.act({ steps: STEPS, continueOnFailure: true })
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe(
+      'Step 2 (Region): It has no choice "Mars"\nStep 4 (Nowhere): Nothing is called "Nowhere"'
+    )
+    // Every step is in the result, in order: what each did, or why it failed (by the name the
+    // step gave, which may have found nothing).
+    expect(
+      result.steps.map((each) => [each.error ? each.ref : each.now?.label, each.error ?? "done"])
+    ).toEqual([
+      ["Project name", "done"],
+      ["Region", 'It has no choice "Mars"'],
+      ["Notifications", "done"],
+      ["Nowhere", 'Nothing is called "Nowhere"'],
+    ])
+    expect(typed.calls.map((each) => each.value)).toEqual(["Atlas"])
+    expect(toggled.calls.map((each) => each.value)).toEqual([true])
+    // What took effect is kept, and only that.
+    expect(agent.history().map((each) => each.ref)).toHaveLength(2)
+    // Nothing failed: it is ok, as without the option.
+    const fine = await agent.act({
+      steps: [{ ref: "Notifications", action: "setChecked", args: [false] }],
+      continueOnFailure: true,
+    })
+    expect(fine).toMatchObject({ ok: true })
+    expect(fine.error).toBe(undefined)
+  })
+
+  it("goes on past a step its policy refuses, and never past a stop", async () => {
+    const root = mount(PAGE)
+    const stop = new AbortController()
+    const asked: string[] = []
+    const made = createSwitch(signal({ id: "sw" }))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".switch")!, made.root))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".switch-input")!, made.input))
+    onTestFinished(made.mount())
+    const input = createInput(signal({}))
+    onTestFinished(bind(root.querySelector<HTMLElement>("#name")!, input.input))
+    const agent = createAgent({
+      root,
+      allow: (action) => {
+        asked.push(`${action.label} ${action.action}`)
+        if (action.action === "clear") stop.abort()
+        return action.action !== "toggle"
+      },
+    })
+    const result = await agent.act({
+      steps: [
+        { ref: "Notifications", action: "toggle" },
+        { ref: "Project name", action: "setValue", args: ["Atlas"] },
+        { ref: "Project name", action: "clear" },
+        { ref: "Notifications", action: "setChecked", args: [true] },
+      ],
+      signal: stop.signal,
+      continueOnFailure: true,
+    })
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe("Step 1 (Notifications): Refused\nStep 3 (Project name): Stopped")
+    expect(result.steps.map((each) => each.error ?? "done")).toEqual(["Refused", "done"])
+    // The step after the stop is never asked for.
+    expect(asked).toEqual(["Notifications toggle", "Project name setValue", "Project name clear"])
+    expect(made.checked.peek()).toBe(false)
   })
 })
 
@@ -447,6 +622,49 @@ describe("the agent bridge, on what a page really writes", () => {
     const done = await agent.act({ steps: [{ ref: "Plan", action: "setValue", args: ["Pro"] }] })
     expect(done.steps[0]!.now?.value).toBe("Pro")
     expect(chosen.calls.at(-1)).toMatchObject({ value: "pro", source: "agent" })
+  })
+
+  it("reads a segmented control as the radio group it is, and chooses by an item's text", async () => {
+    const root = mount(`
+      <div class="control" aria-label="View">
+        <span class="mark"></span>
+        <span class="item" data-v="list">List<input /></span>
+        <span class="item" data-v="grid">Grid<input /></span>
+        <span class="item" data-v="board">Board<input /></span>
+      </div>`)
+    const chosen = recorder<string | null>()
+    const control = createSegmentedControl<string>(
+      signal({ id: "view", defaultValue: "list", onValueChange: chosen.listen })
+    )
+    onTestFinished(bind(root.querySelector<HTMLElement>(".control")!, control.root))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".mark")!, control.indicator))
+    for (const each of root.querySelectorAll<HTMLElement>(".item")) {
+      const value = each.dataset.v!
+      const options = () => ({ disabled: value === "board" })
+      onTestFinished(bind(each, control.item(value, options)))
+      onTestFinished(bind(each.querySelector("input")!, control.itemInput(value, options)))
+    }
+    const agent = createAgent({ root })
+    const [read] = agent.snapshot()
+    expect(agent.snapshot()).toHaveLength(1)
+    expect(read).toMatchObject({
+      component: "radio-group",
+      label: "View",
+      value: "List",
+      items: [
+        { value: "List", label: "List" },
+        { value: "Grid", label: "Grid" },
+        { value: "Board", label: "Board" },
+      ],
+      actions: ["setValue"],
+    })
+    const done = await agent.act({ steps: [{ ref: "View", action: "setValue", args: ["Grid"] }] })
+    expect(done.steps[0]!.now?.value).toBe("Grid")
+    expect(chosen.calls.at(-1)).toMatchObject({ value: "grid", source: "agent" })
+    // A disabled item is not chosen for an agent, as it is not for a person.
+    await agent.act({ steps: [{ ref: "View", action: "setValue", args: ["Board"] }] })
+    expect(control.value.peek()).toBe("grid")
+    expect(chosen.calls.map((each) => each.value)).toEqual(["grid"])
   })
 
   it("sets a slider at once through its thumb's input, and names the thumb as its slider", async () => {
@@ -570,6 +788,52 @@ describe("the agent bridge, on what a page really writes", () => {
     }
     expect(opened).toEqual([])
     expect(select.open.peek()).toBe(false)
+  })
+
+  it("reads no name from what a secret or hidden mark holds", async () => {
+    const root = mount(`
+      <span id="who" data-agent-secret>Jane Doe</span>
+      <div data-agent-hidden><span id="code">Internal code 7</span></div>
+      <span id="for">Salary of</span>
+      <span id="account">Account <span data-agent-secret>4242</span></span>
+      <button role="switch" aria-checked="false" aria-labelledby="who"></button>
+      <input class="internal" aria-labelledby="code" />
+      <div role="slider" aria-labelledby="for who" aria-valuenow="5" aria-valuemin="0" aria-valuemax="9"></div>
+      <button role="checkbox" aria-checked="false" aria-labelledby="account"></button>
+      <div role="listbox" aria-labelledby="who"><div role="option">One</div></div>
+      <label for="iban">IBAN of <span data-agent-secret>Jane Doe</span></label><input id="iban" />
+      <label>Card <span data-agent-secret>4242 4242</span><input class="card" /></label>
+      <button>Pay <span data-agent-secret>4,200 euros</span></button>
+      <div class="row"><span data-agent-secret>Jane Doe</span><button aria-label="Approve"></button></div>
+      <div data-agent-secret>
+        <span id="tier">Tier</span>
+        <div role="radiogroup" aria-labelledby="tier"><button role="radio" aria-checked="true">Gold</button></div>
+        <button role="combobox" aria-expanded="false">Acme Ltd</button>
+      </div>`)
+    const agent = createAgent({ root })
+    expect(agent.snapshot().map((each) => each.label)).toEqual([
+      undefined,
+      undefined,
+      "Salary of",
+      "Account",
+      undefined,
+      "IBAN of",
+      "Card",
+      "Pay",
+      "Approve",
+      // A control inside the mark keeps the name it is given there; what it shows is its value.
+      "Tier",
+      undefined,
+    ])
+    const text = JSON.stringify(agent.snapshot())
+    for (const word of ["Jane", "Internal", "4242", "4,200", "Acme"])
+      expect(text).not.toContain(word)
+    // Nor is a control found by what a mark beside it or naming it says.
+    for (const ref of ["Jane Doe", "4242", "Internal code 7"]) {
+      const done = await agent.act({ steps: [{ ref, action: "press" }] })
+      expect(done.ok).toBe(false)
+      expect(done.error).toContain("Nothing is called")
+    }
   })
 
   it("refuses a step that names nothing", async () => {
@@ -1113,6 +1377,55 @@ function toppings() {
   return { root, made, heard }
 }
 
+/**
+ * A data grid of wood: a header's row (Name and Price, both sortable unless told), and Ash, Elm
+ * (disabled) and Oak, each with a button in a cell of its own.
+ */
+function shelf(given: Partial<DataGridProps<string>> = {}, sorting = true) {
+  const root = mount(`
+    <table class="grid" aria-label="Wood">
+      <thead class="head"><tr class="head-row"><th class="h-name">Name</th><th class="h-price">Price</th><th class="h-buy"></th></tr></thead>
+      <tbody class="body">
+        <tr data-v="ash"><td>Ash</td><td>3</td><td><button aria-label="Order ash">Buy</button></td></tr>
+        <tr data-v="elm"><td>Elm</td><td>5</td><td><button aria-label="Order elm">Buy</button></td></tr>
+        <tr data-v="oak"><td>Oak</td><td>8</td><td><button aria-label="Order oak">Buy</button></td></tr>
+      </tbody>
+    </table>`)
+  const find = (name: string) => root.querySelector<HTMLElement>(name)!
+  const selected = recorder<string[]>()
+  const sorted = recorder<DataGridSort>()
+  const made = createDataGrid(
+    signal<DataGridProps<string>>({
+      id: "wood",
+      onSelectedChange: selected.listen,
+      onSortChange: sorted.listen,
+      ...given,
+    })
+  )
+  const stops = [
+    bind(find(".grid"), made.root),
+    bind(find(".head"), made.header),
+    bind(find(".body"), made.body),
+    bind(find(".head-row"), made.row().root),
+    bind(
+      find(".h-name"),
+      made.columnHeader(() => ({ column: "name", sortable: sorting }))
+    ),
+    bind(
+      find(".h-price"),
+      made.columnHeader(() => ({ column: "price", sortable: sorting }))
+    ),
+    bind(find(".h-buy"), made.columnHeader()),
+  ]
+  for (const row of root.querySelectorAll<HTMLElement>("[data-v]")) {
+    const value = row.dataset.v!
+    stops.push(bind(row, made.row(value, () => ({ disabled: value === "elm" })).root))
+    for (const cell of row.querySelectorAll<HTMLElement>("td")) stops.push(bind(cell, made.cell()))
+  }
+  onTestFinished(() => stops.forEach((stop) => stop()))
+  return { root, made, selected, sorted }
+}
+
 /** A tree of files: Documents holds Work (which holds Report) and Letter; Notes is a leaf. */
 function files(given: Partial<TreeProps<string>> = {}) {
   const root = mount(`
@@ -1151,6 +1464,47 @@ function files(given: Partial<TreeProps<string>> = {}) {
   }
   onTestFinished(made.mount())
   return { root, made, expanded, selected }
+}
+
+/**
+ * A sortable list of fruit, each item dragged by its handle, and its caller: it holds the order,
+ * and moves an element where it is told a moment later, as a framework does.
+ */
+function orchard({ across = false, rtl = false }: { across?: boolean; rtl?: boolean } = {}) {
+  const root = mount(`
+    <div${rtl ? ' dir="rtl"' : ""}>
+      <ul class="sortable" aria-label="Fruit">
+        <li data-v="apple"><button aria-label="Move apple">=</button> Apple <button>Remove</button></li>
+        <li data-v="banana"><button aria-label="Move banana">=</button> Banana <button>Remove</button></li>
+        <li data-v="cherry"><button aria-label="Move cherry">=</button> Cherry <button>Remove</button></li>
+      </ul>
+      <div class="status"></div>
+    </div>`)
+  const list = root.querySelector<HTMLElement>(".sortable")!
+  const moves: { move: SortableListMove; source: string }[] = []
+  const made = createSortableList(
+    signal({
+      handle: true,
+      orientation: across ? ("horizontal" as const) : ("vertical" as const),
+      onMove(move: SortableListMove, details: { source: string }) {
+        moves.push({ move, source: details.source })
+        queueMicrotask(() => {
+          const element = list.querySelector<HTMLElement>(`[data-v="${String(move.value)}"]`)!
+          const rest = [...list.children].filter((each) => each !== element)
+          list.insertBefore(element, rest[move.to] ?? null)
+        })
+      },
+    })
+  )
+  onTestFinished(bind(list, made.list))
+  onTestFinished(bind(root.querySelector<HTMLElement>(".status")!, made.status))
+  for (const each of list.querySelectorAll<HTMLElement>("[data-v]")) {
+    const item = made.item(() => ({ value: each.dataset.v }))
+    onTestFinished(bind(each, item))
+    onTestFinished(bind(each.querySelector<HTMLElement>("button")!, item.handle))
+  }
+  const order = () => [...list.children].map((each) => (each as HTMLElement).dataset.v)
+  return { root, made, moves, order }
 }
 
 /** A date or a time field drawn in plain DOM: a span for each piece, its text as it changes. */
@@ -1384,6 +1738,52 @@ describe("the agent bridge, on more kinds", () => {
     expect(many.error).toBe("Step 1 (Guests): It holds 5, not 9")
   })
 
+  it("reads a sortable list as one component, and puts its items in another order", async () => {
+    const { root, moves, order } = orchard()
+    const agent = createAgent({ root })
+    // Its handles are its own; the items' other buttons are components of their own.
+    expect(agent.snapshot().map(({ ref: _ref, ...rest }) => rest)).toEqual([
+      {
+        component: "sortable-list",
+        label: "Fruit",
+        values: ["Apple", "Banana", "Cherry"],
+        actions: ["setValue"],
+      },
+      { component: "button", label: "Remove", actions: ["press"] },
+      { component: "button", label: "Remove", actions: ["press"] },
+      { component: "button", label: "Remove", actions: ["press"] },
+    ])
+    const done = await agent.act({
+      steps: [{ ref: "Fruit", action: "setValue", args: [["Cherry", "Apple", "Banana"]] }],
+    })
+    expect(done.error).toBe(undefined)
+    expect(order()).toEqual(["cherry", "apple", "banana"])
+    // By the keys a person moves an item with, told as the agent's.
+    expect(moves).toEqual([{ move: { value: "cherry", from: 2, to: 0 }, source: "agent" }])
+    expect(done.steps[0]!.now?.values).toEqual(["Cherry", "Apple", "Banana"])
+    expect(agent.history().map((each) => each.text)).toEqual([
+      'The agent set Fruit to ["Cherry","Apple","Banana"]',
+    ])
+    // Its undo puts the order back the same way.
+    expect((await agent.undo()).ok).toBe(true)
+    expect(order()).toEqual(["apple", "banana", "cherry"])
+    const wrong = await agent.act({
+      steps: [{ ref: "Fruit", action: "setValue", args: [["Apple", "Banana"]] }],
+    })
+    expect(wrong.error).toContain("give each of them once, in a new order")
+    expect(order()).toEqual(["apple", "banana", "cherry"])
+  })
+
+  it("moves the items of a sortable list side by side, right to left, by the arrow the text reads", async () => {
+    const { root, order } = orchard({ across: true, rtl: true })
+    const agent = createAgent({ root })
+    const done = await agent.act({
+      steps: [{ ref: "Fruit", action: "setValue", args: [["Banana", "Cherry", "Apple"]] }],
+    })
+    expect(done.error).toBe(undefined)
+    expect(order()).toEqual(["banana", "cherry", "apple"])
+  })
+
   it("reads a tree as one component, and chooses, opens and closes its nodes", async () => {
     const { root, made, expanded, selected } = files({ defaultExpandedValue: ["docs"] })
     await new Promise((resolve) => setTimeout(resolve, 0))
@@ -1464,6 +1864,101 @@ describe("the agent bridge, on more kinds", () => {
     expect((await agent.undo()).steps[0]!.now?.values).toEqual(["Letter", "Notes"])
   })
 
+  it("reads a data grid as one component: its rows, their cells, its columns and its choice", async () => {
+    const { root, made, selected, sorted } = shelf({
+      selectionMode: "multiple",
+      defaultSelectedValue: ["oak"],
+      defaultSort: { column: "name", direction: "ascending" },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const agent = createAgent({ root })
+    const read = agent.snapshot().find((each) => each.component === "grid")!
+    expect({ ...read, ref: undefined }).toEqual({
+      ref: undefined,
+      component: "grid",
+      label: "Wood",
+      values: ["Oak"],
+      items: [
+        { value: "Ash", label: "Ash", cells: ["Ash", "3", "Buy"] },
+        { value: "Elm", label: "Elm", cells: ["Elm", "5", "Buy"], disabled: true },
+        { value: "Oak", label: "Oak", cells: ["Oak", "8", "Buy"] },
+      ],
+      columns: [
+        { label: "Name", sortable: true, sort: "ascending" },
+        { label: "Price", sortable: true },
+        { label: "" },
+      ],
+      actions: ["setValue", "sort"],
+    })
+    // A control a cell holds is a component of its own, named by the page.
+    expect(agent.snapshot().map((each) => each.label)).toContain("Order oak")
+    const done = await agent.act({
+      steps: [
+        { ref: "Wood", action: "setValue", args: [["Ash", "Oak"]] },
+        { ref: "Wood", action: "sort", args: ["Price", "descending"] },
+      ],
+    })
+    expect(done.error).toBe(undefined)
+    expect(made.selectedValue.peek()).toEqual(["oak", "ash"])
+    expect(made.sort.peek()).toEqual({ column: "price", direction: "descending" })
+    expect([...selected.calls, ...sorted.calls].every((each) => each.source === "agent")).toBe(true)
+    expect(done.steps[1]!.now?.columns).toEqual([
+      { label: "Name", sortable: true },
+      { label: "Price", sortable: true, sort: "descending" },
+      { label: "" },
+    ])
+    expect(agent.history().map((each) => each.text)).toEqual([
+      'The agent set Wood to ["Ash","Oak"]',
+      "The agent sorted Wood by Price, descending",
+    ])
+    // The sort is taken back by sorting as it was.
+    expect((await agent.undo()).ok).toBe(true)
+    expect(made.sort.peek()).toEqual({ column: "name", direction: "ascending" })
+    const refused = await agent.act({
+      steps: [{ ref: "Wood", action: "setValue", args: [["Elm"]] }],
+    })
+    expect(refused.error).toBe('Step 1 (Wood): "Elm" cannot be chosen')
+    const unknown = await agent.act({ steps: [{ ref: "Wood", action: "sort", args: ["Kind"] }] })
+    expect(unknown.error).toBe('Step 1 (Wood): It has no column "Kind"')
+    expect(
+      (await agent.act({ steps: [{ ref: "Wood", action: "sort", args: ["Price", "up"] }] })).error
+    ).toContain('sort takes "ascending" or "descending"')
+  })
+
+  it("chooses one row of a data grid at a time, and says a sort its caller keeps", async () => {
+    const { root, made, sorted } = shelf({
+      selectionMode: "single",
+      sort: { column: "price", direction: "ascending" },
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const agent = createAgent({ root })
+    expect(agent.snapshot()[0]).toMatchObject({ component: "grid" })
+    expect(agent.snapshot()[0]!.value).toBeUndefined()
+    await agent.act({ steps: [{ ref: "Wood", action: "setValue", args: ["Oak"] }] })
+    expect(made.selectedValue.peek()).toEqual(["oak"])
+    await agent.act({ steps: [{ ref: "Wood", action: "setValue", args: ["Ash"] }] })
+    expect(made.selectedValue.peek()).toEqual(["ash"])
+    expect(agent.snapshot()[0]!.value).toBe("Ash")
+    expect(
+      (await agent.act({ steps: [{ ref: "Wood", action: "setValue", args: [["Ash", "Oak"]] }] }))
+        .error
+    ).toBe("Step 1 (Wood): It holds one choice")
+    // Its caller holds the sort and keeps it: the step says what it is sorted by.
+    const kept = await agent.act({
+      steps: [{ ref: "Wood", action: "sort", args: ["Price", "descending"] }],
+    })
+    expect(kept.error).toBe("Step 1 (Wood): It is sorted by Price, ascending, not descending")
+    expect(sorted.calls.length).toBeGreaterThan(0)
+  })
+
+  it("offers nothing a data grid whose rows are not chosen and whose columns do not sort", () => {
+    const { root } = shelf({}, false)
+    const read = createAgent({ root }).snapshot()[0]!
+    expect(read).toMatchObject({ component: "grid", actions: [] })
+    expect(read.values).toBeUndefined()
+    expect(read.value).toBeUndefined()
+  })
+
   it("reads a password's toggle as a button its name tells the state of", async () => {
     const root = mount(
       `<div class="root"><input class="input" value="hunter2" /><button class="toggle"></button></div>`
@@ -1505,6 +2000,461 @@ describe("the agent bridge, on more kinds", () => {
     expect(read["Accounts"]!.items).toBeUndefined()
     expect(JSON.stringify(read)).not.toContain("Acme")
     expect(JSON.stringify(read)).not.toContain("90")
+  })
+})
+
+/**
+ * What another library's bridge asks of a bridge it composes with its own: `ComposableAgent`
+ * and the types it names, copied from bits-ui 2.24.0 (`bits-ui/experimental/agent`), whose
+ * `composeAgents` takes it. Copied rather than imported, so the test needs no such library.
+ */
+interface ComposableItem {
+  value: string
+  label: string
+  disabled?: boolean
+}
+interface ComposableComponent {
+  ref: string
+  component: string
+  label?: string
+  row?: string
+  section?: string
+  items?: ComposableItem[]
+  more?: number
+  text?: string[]
+  buttons?: string[]
+  confirm?: string
+  disabled?: boolean
+  reveals?: boolean
+  secret?: boolean
+  actions: string[]
+  [state: string]: unknown
+}
+interface ComposableStep {
+  ref: string
+  action: string
+  args?: unknown[]
+}
+interface ComposableStepResult {
+  ref: string
+  component: string
+  label?: string
+  action: string
+  ok: boolean
+  value?: unknown
+  note?: string
+  error?: string
+}
+interface ComposableActResult {
+  ok: boolean
+  results: ComposableStepResult[]
+  error?: string
+  state: Record<string, unknown>
+}
+interface ComposableQueryInput {
+  text?: string
+  within?: string
+  kind?: string
+  closed?: boolean
+  from?: number
+}
+interface ComposableQueryResult {
+  components?: ComposableComponent[]
+  within?: {
+    ref: string
+    component: string
+    label?: string
+    items: ComposableItem[]
+    total: number
+    from: number
+    more: number
+    note?: string
+  }
+  error?: string
+}
+type ComposableOtherResult = {
+  ok: boolean
+  steps?: unknown[]
+  results?: ComposableStepResult[]
+  error?: string | { step?: number; message?: string }
+}
+interface ComposableAgent {
+  snapshot: () => ComposableComponent[]
+  query?: (
+    input?: ComposableQueryInput
+  ) =>
+    | Promise<ComposableQueryResult | ComposableComponent[]>
+    | ComposableQueryResult
+    | ComposableComponent[]
+  act: (
+    input: { steps: ComposableStep[] },
+    options?: { signal?: AbortSignal }
+  ) =>
+    | Promise<ComposableActResult | ComposableOtherResult>
+    | ComposableActResult
+    | ComposableOtherResult
+}
+
+describe("the agent bridge, beside another library's bridge", () => {
+  it("gives the browser the tools asked for, under a prefix", async () => {
+    const { root, agent, toggled } = page()
+    const tools = new Map<string, { execute(input: unknown): Promise<unknown> }>()
+    const fake = {
+      registerTool: (tool: { name: string }) => void tools.set(tool.name, tool as never),
+    }
+    Object.defineProperty(document, "modelContext", { value: fake, configurable: true })
+    onTestFinished(() => void delete (document as { modelContext?: unknown }).modelContext)
+    onTestFinished(
+      registerTools(agent, { allow: () => true, prefix: "form_", tools: ["snapshot", "act"] })
+    )
+    // A second bridge on the same page, for a part of it, beside the first.
+    const other = createAgent({ root: root.querySelector(".positioner")! })
+    onTestFinished(registerTools(other, { allow: () => false, prefix: "list_" }))
+    expect([...tools.keys()]).toEqual([
+      "form_snapshot",
+      "form_act",
+      "list_snapshot",
+      "list_act",
+      "list_query",
+    ])
+    expect(await tools.get("form_snapshot")!.execute({})).toEqual(agent.snapshot())
+    await tools.get("form_act")!.execute({ steps: [{ ref: "Notifications", action: "toggle" }] })
+    expect(toggled.calls.length).toBe(1)
+  })
+
+  it("fits the shape another library composes bridges by", async () => {
+    const { root, toggled } = page()
+    const composed: ComposableAgent = createAgent({ root })
+    expect(composed.snapshot().map((each) => each.label)).toContain("Notifications")
+    // Asked with no input, it lists everything.
+    expect(await composed.query!()).toEqual(composed.snapshot())
+    // The signal it is given beside the steps stops it.
+    const stop = new AbortController()
+    stop.abort()
+    const steps = [{ ref: "Notifications", action: "toggle" }]
+    const stopped = await composed.act({ steps }, { signal: stop.signal })
+    expect(stopped).toEqual({ ok: false, steps: [], error: "Step 1 (Notifications): Stopped" })
+    expect(toggled.calls).toEqual([])
+    expect((await composed.act({ steps })).ok).toBe(true)
+    expect(toggled.calls.length).toBe(1)
+  })
+})
+
+describe("the agent bridge, telling each call of its tools", () => {
+  const said = (call: AgentToolCall) =>
+    `${call.phase} ${call.tool} ${call.source}${call.error ? `: ${call.error}` : ""}`
+
+  it("tells each call as it starts and as it ends or fails, with what it was given", async () => {
+    const { root, toggled } = page()
+    const calls: AgentToolCall[] = []
+    const agent = createAgent({ root, onToolCall: (call) => void calls.push(call) })
+    agent.snapshot()
+    await agent.query({ within: "Region" })
+    await agent.act({ steps: [{ ref: "Notifications", action: "toggle" }] })
+    await expect(agent.query({ within: "Mars" })).rejects.toThrow('Nothing is called "Mars"')
+    // What it does on its own account is no call of a tool.
+    await agent.undo()
+    expect(calls.map(said)).toEqual([
+      "start snapshot agent",
+      "end snapshot agent",
+      "start query agent",
+      "end query agent",
+      "start act agent",
+      "end act agent",
+      "start query agent",
+      'error query agent: Nothing is called "Mars"',
+    ])
+    expect(calls[0]!.input).toBeUndefined()
+    expect(calls[2]!.input).toEqual({ within: "Region" })
+    expect(calls[4]!.input).toEqual({ steps: [{ ref: "Notifications", action: "toggle" }] })
+    expect(toggled.calls.length).toBe(2)
+  })
+
+  it("stops a call: an act waiting for a person, a query before it opens a list", async () => {
+    const { root, picked, select } = page()
+    let started: AgentToolCall | undefined
+    const agent = createAgent({
+      root,
+      onToolCall: (call) => void (call.phase === "start" && (started = call)),
+      // A person who has not answered yet.
+      allow: () => new Promise<boolean>(() => {}),
+    })
+    const acting = agent.act({ steps: [{ ref: "Region", action: "setValue", args: ["Europe"] }] })
+    await wait(20)
+    started!.abort()
+    expect(await acting).toEqual({ ok: false, steps: [], error: "Step 1 (Region): Stopped" })
+    expect(picked.calls).toEqual([])
+    const ended: string[] = []
+    const stopping = createAgent({
+      root,
+      onToolCall: (call) => {
+        ended.push(said(call))
+        if (call.phase === "start") call.abort()
+      },
+    })
+    await expect(stopping.query({ within: "Region" })).rejects.toThrow("Stopped")
+    expect(select.open.peek()).toBe(false)
+    expect(ended).toEqual(["start query agent", "error query agent: Stopped"])
+  })
+
+  it("tells the browser's agent's calls to both hooks, and stops one its policy holds", async () => {
+    const { root, toggled } = page()
+    const tools = new Map<string, { execute(input: unknown): Promise<unknown> }>()
+    const fake = {
+      registerTool: (tool: { name: string }) => void tools.set(tool.name, tool as never),
+    }
+    Object.defineProperty(document, "modelContext", { value: fake, configurable: true })
+    onTestFinished(() => void delete (document as { modelContext?: unknown }).modelContext)
+    const bridge: string[] = []
+    const agent = createAgent({ root, onToolCall: (call) => void bridge.push(said(call)) })
+    const calls: AgentToolCall[] = []
+    let answer: (yes: boolean) => void = () => {}
+    onTestFinished(
+      registerTools(agent, {
+        allow: () => new Promise<boolean>((resolve) => (answer = resolve)),
+        onToolCall: (call) => void calls.push(call),
+      })
+    )
+    await tools.get("snapshot")!.execute({})
+    const steps = [{ ref: "Notifications", action: "toggle" }]
+    const held = tools.get("act")!.execute({ steps }) as Promise<AgentResult>
+    await wait(20)
+    calls.at(-1)!.abort()
+    expect(await held).toEqual({ ok: false, steps: [], error: "Step 1 (Notifications): Stopped" })
+    expect(toggled.calls).toEqual([])
+    const allowed = tools.get("act")!.execute({ steps }) as Promise<AgentResult>
+    await wait(20)
+    answer(true)
+    expect((await allowed).ok).toBe(true)
+    expect(toggled.calls.length).toBe(1)
+    const told = [
+      "start snapshot webmcp",
+      "end snapshot webmcp",
+      "start act webmcp",
+      "end act webmcp",
+      "start act webmcp",
+      "end act webmcp",
+    ]
+    expect(calls.map(said)).toEqual(told)
+    expect(bridge).toEqual(told)
+  })
+})
+
+describe("the agent bridge, held to what a person can do", () => {
+  /** Choices that a press chooses or takes away, unless they are disabled. */
+  function pressable(root: HTMLElement, selector: string) {
+    for (const each of root.querySelectorAll(selector)) {
+      each.addEventListener("click", () => {
+        if (each.getAttribute("aria-disabled") === "true") return
+        each.setAttribute("aria-selected", String(each.getAttribute("aria-selected") !== "true"))
+      })
+    }
+  }
+
+  it("refuses a choice of several that a person cannot make or take away", async () => {
+    const root = mount(`
+      <div role="listbox" aria-label="Toppings" aria-multiselectable="true">
+        <div role="option" aria-selected="true" aria-disabled="true">Basil</div>
+        <div role="option" aria-selected="false">Olives</div>
+        <div role="option" aria-selected="false" aria-disabled="true">Capers</div>
+      </div>
+      <div role="tree" aria-label="Files" aria-multiselectable="true">
+        <div role="treeitem" aria-selected="true" aria-disabled="true">Archive</div>
+        <div role="treeitem" aria-selected="false">Notes</div>
+      </div>`)
+    pressable(root, '[role="option"], [role="treeitem"]')
+    const agent = createAgent({ root })
+    const values = (label: string) => agent.snapshot().find((each) => each.label === label)!.values
+    // A disabled choice it holds stays: the step is refused, and nothing is pressed.
+    const kept = await agent.act({
+      steps: [{ ref: "Toppings", action: "setValue", args: [["Olives"]] }],
+    })
+    expect(kept.error).toBe('Step 1 (Toppings): "Basil" cannot be taken away')
+    expect(values("Toppings")).toEqual(["Basil"])
+    const chosen = await agent.act({
+      steps: [{ ref: "Toppings", action: "setValue", args: [["Basil", "Capers"]] }],
+    })
+    expect(chosen.error).toBe('Step 1 (Toppings): "Capers" cannot be chosen')
+    expect(values("Toppings")).toEqual(["Basil"])
+    // Asked to stay as it is, a disabled choice is no reason to refuse.
+    const both = await agent.act({
+      steps: [{ ref: "Toppings", action: "setValue", args: [["Basil", "Olives"]] }],
+    })
+    expect(both.error).toBe(undefined)
+    expect(values("Toppings")).toEqual(["Basil", "Olives"])
+    // A tree's nodes alike.
+    const node = await agent.act({
+      steps: [{ ref: "Files", action: "setValue", args: [["Notes"]] }],
+    })
+    expect(node.error).toBe('Step 1 (Files): "Archive" cannot be taken away')
+    expect(values("Files")).toEqual(["Archive"])
+    const nodes = await agent.act({
+      steps: [{ ref: "Files", action: "setValue", args: [["Archive", "Notes"]] }],
+    })
+    expect(nodes.error).toBe(undefined)
+    expect(values("Files")).toEqual(["Archive", "Notes"])
+  })
+
+  it("refuses a radio or a tab that a person cannot choose", async () => {
+    const root = mount(`
+      <div class="group" aria-label="Tier">
+        <span class="radio" data-v="gold" aria-label="Gold"><input /></span>
+        <span class="radio" data-v="lead" aria-label="Lead"><input /></span>
+      </div>
+      <div role="tablist" aria-label="Ledger">
+        <button role="tab" aria-selected="true">Payroll</button>
+        <button role="tab" aria-selected="false" aria-disabled="true">Bonuses</button>
+      </div>`)
+    const chosen = recorder<string | null>()
+    const group = createRadioGroup<string>(
+      signal({ id: "tier", defaultValue: "gold", onValueChange: chosen.listen })
+    )
+    onTestFinished(bind(root.querySelector<HTMLElement>(".group")!, group.root))
+    for (const each of root.querySelectorAll<HTMLElement>(".radio")) {
+      const value = each.dataset.v!
+      onTestFinished(
+        bind(
+          each,
+          group.item(value, () => ({ disabled: value === "lead" }))
+        )
+      )
+      onTestFinished(bind(each.querySelector("input")!, group.itemInput(value)))
+    }
+    pressable(root, '[role="tab"]')
+    const agent = createAgent({ root })
+    const radio = await agent.act({ steps: [{ ref: "Tier", action: "setValue", args: ["Lead"] }] })
+    expect(radio.error).toBe('Step 1 (Tier): "Lead" cannot be chosen')
+    // Named by the choice alone, the same.
+    expect((await agent.act({ steps: [{ ref: "Lead", action: "press" }] })).error).toBe(
+      'Step 1 (Lead): "Lead" cannot be chosen'
+    )
+    expect(chosen.calls).toEqual([])
+    const tab = await agent.act({
+      steps: [{ ref: "Ledger", action: "setValue", args: ["Bonuses"] }],
+    })
+    expect(tab.error).toBe('Step 1 (Ledger): "Bonuses" cannot be chosen')
+    // The one it holds is no reason to refuse.
+    expect(
+      (await agent.act({ steps: [{ ref: "Tier", action: "setValue", args: ["Gold"] }] })).ok
+    ).toBe(true)
+  })
+
+  it("fails a step a group's callback keeps from emptying it, and says what it holds", async () => {
+    const root = mount(`
+      <div class="toggles"><button class="toggle" data-v="left">Left</button><button class="toggle" data-v="right">Right</button></div>
+      <div class="boxes"><span class="box" data-v="email" aria-label="Email"><input /></span><span class="box" data-v="post" aria-label="Post"><input /></span></div>`)
+    const toggles = createToggleGroup(
+      signal<ToggleGroupProps<string>>({
+        defaultValue: ["left"],
+        onValueChange: (next, by) => void (next.length === 0 && by.cancel()),
+      })
+    )
+    onTestFinished(bind(root.querySelector<HTMLElement>(".toggles")!, toggles.root))
+    for (const each of root.querySelectorAll<HTMLElement>(".toggle"))
+      onTestFinished(
+        bind(each, createToggle(signal({ value: each.dataset.v }), { group: toggles }).root)
+      )
+    const boxes = createCheckboxGroup(
+      signal<CheckboxGroupProps>({
+        id: "contact",
+        defaultValue: ["email"],
+        onValueChange: (next, by) => void (next.length === 0 && by.cancel()),
+      })
+    )
+    onTestFinished(bind(root.querySelector<HTMLElement>(".boxes")!, boxes.root))
+    for (const each of root.querySelectorAll<HTMLElement>(".box")) {
+      const box = createCheckbox(signal({ id: `box-${each.dataset.v}`, value: each.dataset.v }), {
+        group: boxes,
+      })
+      onTestFinished(box.mount())
+      onTestFinished(bind(each, box.root))
+      onTestFinished(bind(each.querySelector("input")!, box.input))
+    }
+    const agent = createAgent({ root })
+    const toggle = await agent.act({
+      steps: [{ ref: "Left", action: "setChecked", args: [false] }],
+    })
+    expect(toggle.error).toBe("Step 1 (Left): The page refused it: checked is still true")
+    expect(toggles.value.peek()).toEqual(["left"])
+    const box = await agent.act({ steps: [{ ref: "Email", action: "toggle" }] })
+    expect(box.error).toBe("Step 1 (Email): The page refused it: checked is still true")
+    expect(boxes.value.peek()).toEqual(["email"])
+    // Nothing that did not take is kept to be taken back.
+    expect(agent.history()).toEqual([])
+  })
+
+  it("moves no resizable handle that is disabled", async () => {
+    const root = mount(`
+      <div class="group" style="display: flex; width: 400px; height: 40px">
+        <div class="panel"></div><div class="handle" aria-label="Resize the sidebar" style="flex: 0 0 4px"></div><div class="panel"></div>
+      </div>`)
+    const made = createResizable(signal<ResizableProps>({ id: "split" }))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".group")!, made.group))
+    for (const each of root.querySelectorAll<HTMLElement>(".panel"))
+      onTestFinished(
+        bind(
+          each,
+          made.panel(() => ({ defaultSize: 50 }))
+        )
+      )
+    onTestFinished(
+      bind(
+        root.querySelector<HTMLElement>(".handle")!,
+        made.handle(() => ({ disabled: true }))
+      )
+    )
+    const agent = createAgent({ root })
+    expect(agent.snapshot()).toEqual([])
+    const sizes = [...made.sizes.peek()]
+    const moved = await agent.act({
+      steps: [{ ref: "Resize the sidebar", action: "setValue", args: [30] }],
+    })
+    expect(moved.ok).toBe(false)
+    expect(made.sizes.peek()).toEqual(sizes)
+  })
+
+  it("opens no closed popup whose triggers are all disabled", async () => {
+    const root = mount(`
+      <button aria-haspopup="menu" aria-expanded="false" aria-controls="actions" aria-disabled="true">Actions</button>
+      <button aria-haspopup="menu" aria-expanded="false" aria-controls="actions" disabled>More</button>
+      <div id="actions" role="menu" hidden><div role="menuitem">Archive</div></div>
+      <button class="region" aria-label="Region"><span class="shown">Asia</span></button>
+      <div class="positioner"><div class="popup"><div class="option">Europe</div></div></div>`)
+    let opened = 0
+    for (const each of root.querySelectorAll("[aria-haspopup]")) {
+      each.addEventListener("click", () => {
+        opened++
+        each.setAttribute("aria-expanded", "true")
+        root.querySelector("#actions")!.removeAttribute("hidden")
+      })
+    }
+    const openings = recorder<boolean>()
+    const select = createSelect(
+      signal<SelectProps<string>>({
+        id: "region",
+        defaultValue: "Asia",
+        disabled: true,
+        onOpenChange: openings.listen,
+      })
+    )
+    onTestFinished(select.mount())
+    onTestFinished(bind(root.querySelector<HTMLElement>(".region")!, select.trigger))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".option")!, select.item("Europe")))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".positioner")!, select.positioner))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".popup")!, select.popup))
+    const agent = createAgent({ root })
+    const archive = await agent.act({ steps: [{ ref: "Archive", action: "press" }] })
+    expect(archive.error).toBe('Step 1 (Archive): Nothing is called "Archive"')
+    for (const ref of ["Actions", "More", "Region"]) {
+      const done = await agent.act({ steps: [{ ref, action: "open" }] })
+      expect(done.error).toBe(`Step 1 (${ref}): ${ref} is disabled`)
+    }
+    // Its list is not opened to be read.
+    const [region] = await agent.query({ within: "Region" })
+    expect(region!.disabled).toBe(true)
+    expect(opened).toBe(0)
+    expect(openings.calls).toEqual([])
+    expect(select.open.peek()).toBe(false)
   })
 })
 

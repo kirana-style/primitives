@@ -1,4 +1,5 @@
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { PaginationPageChangeReason } from "@kirana-ui/core/reasons"
 import { createPagination } from "@kirana-ui/core/pagination"
 import type {
   Pagination as Controller,
@@ -50,7 +51,8 @@ function Root(props: RootProps): JSX.Element {
     siblingCount: local.siblingCount,
     boundaryCount: local.boundaryCount,
     disabled: local.disabled,
-    onPageChange: (page: number, details: ChangeDetails) => local.onPageChange?.(page, details),
+    onPageChange: (page: number, details: ChangeDetails<PaginationPageChangeReason>) =>
+      local.onPageChange?.(page, details),
   }))
   return (
     <Context value={made}>

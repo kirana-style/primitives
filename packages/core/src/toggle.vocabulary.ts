@@ -7,5 +7,8 @@ export const toggleVocabulary = defineComponent({
   root: {
     description: "The button. It stays pressed until it is pressed again.",
     states: { pressed: state("data-pressed", "Present while it is pressed."), disabled: DISABLED },
+    callbacks: {
+      onPressedChange: { reasons: ["press"] },
+    },
   },
 })

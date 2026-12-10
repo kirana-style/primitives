@@ -73,6 +73,23 @@ export const SHEET_VARIABLES = {
 export const selectVocabulary = defineComponent({
   root: {
     description: "Holds the select: its value and whether the list is open. It draws no element.",
+    callbacks: {
+      onValueChange: { reasons: ["item-press", "typeahead", "form-reset"] },
+      onValuesChange: { reasons: ["item-press", "form-reset"] },
+      onOpenChange: {
+        reasons: [
+          "trigger-press",
+          "item-press",
+          "focus-out",
+          "escape-key",
+          "outside-press",
+          "window-resize",
+          "ancestor-scroll",
+          "swipe",
+          "imperative-action",
+        ],
+      },
+    },
   },
   trigger: {
     inside: "root",

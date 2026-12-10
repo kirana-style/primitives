@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation, ReadonlySignal } from "@kirana-ui/core"
+import type { StepsStepChangeReason } from "@kirana-ui/core/reasons"
 import { createSteps } from "@kirana-ui/core/steps"
 import type { Steps as Controller, StepsProps } from "@kirana-ui/core/steps"
 import { defineComponent, h, inject, provide, useId } from "vue"
@@ -27,7 +28,7 @@ export type RootProps = Omit<StepsProps, "id" | "onStepChange"> & {
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"step", number>
+export type RootEmits = Changes<"step", number, ChangeDetails<StepsStepChangeReason>>
 
 /** `v-model:step`, or `step` with `@step-change="(step, details) => …"`. */
 const Root = defineComponent({
@@ -53,7 +54,7 @@ const Root = defineComponent({
         count: props.count,
         linear: props.linear,
         orientation: props.orientation,
-        onStepChange(step: number, details: ChangeDetails) {
+        onStepChange(step: number, details: ChangeDetails<StepsStepChangeReason>) {
           emit("stepChange", step, details)
           if (!details.canceled) emit("update:step", step)
         },

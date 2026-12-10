@@ -26,6 +26,7 @@ export { TagsInput } from "./tags-input.ts"
 export { FileUpload } from "./file-upload.ts"
 export { TimeField } from "./time-field.ts"
 export { Tree } from "./tree.ts"
+export { DataGrid } from "./data-grid.ts"
 export { ColorPicker } from "./color-picker.ts"
 export { Tour } from "./tour.ts"
 export { DatePicker } from "./date-picker.ts"
@@ -46,6 +47,7 @@ export type {
 export { Resizable } from "./resizable.ts"
 export { Popover } from "./popover.ts"
 export { RadioGroup } from "./radio-group.ts"
+export { SegmentedControl } from "./segmented-control.ts"
 export { Select } from "./select.ts"
 export { Switch } from "./switch.ts"
 export { Tabs } from "./tabs.ts"
@@ -60,6 +62,7 @@ export { ToggleGroup } from "./toggle-group.ts"
 export { Toolbar } from "./toolbar.ts"
 export { ScrollArea } from "./scroll-area.ts"
 export { Slider } from "./slider.ts"
+export { SortableList } from "./sortable-list.ts"
 export { Field } from "./field.ts"
 export { Fieldset } from "./fieldset.ts"
 export { Form } from "./form.ts"
@@ -135,6 +138,11 @@ export type {
 } from "@kirana-ui/core/file-upload"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"
 export type {
+  DataGridSelectionMode,
+  DataGridSort,
+  DataGridSortDirection,
+} from "@kirana-ui/core/data-grid"
+export type {
   ColorFormat,
   ColorPickerInputChannel,
   ColorPickerSliderChannel,
@@ -167,6 +175,11 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"
 // A component's handle, given through `actionsRef`: its actions, its state now (`state()`) and
 // a way to follow it (`subscribe`).
 export type { Handle } from "@kirana-ui/core"

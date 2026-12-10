@@ -1,5 +1,10 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  DatePickerMonthChangeReason,
+  DatePickerOpenChangeReason,
+  DatePickerValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createDatePicker } from "@kirana-ui/core/date-picker"
 import type {
   DatePicker as Controller,
@@ -81,10 +86,13 @@ function Root<Mode extends DatePickerMode = "single">(props: RootProps<Mode>): J
       required: props.required,
       name: props.name,
       form: props.form,
-      onValueChange: (value: DatePickerValue, details: ChangeDetails) =>
-        props.onValueChange?.(value as DatePickerValueOf<Mode>, details),
-      onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
-      onMonthChange: (month: string, details: ChangeDetails) =>
+      onValueChange: (
+        value: DatePickerValue,
+        details: ChangeDetails<DatePickerValueChangeReason>
+      ) => props.onValueChange?.(value as DatePickerValueOf<Mode>, details),
+      onOpenChange: (open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) =>
+        props.onOpenChange?.(open, details),
+      onMonthChange: (month: string, details: ChangeDetails<DatePickerMonthChangeReason>) =>
         props.onMonthChange?.(month, details),
     })
   )

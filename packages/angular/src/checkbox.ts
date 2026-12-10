@@ -1,6 +1,7 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { CheckboxCheckedChangeReason } from "@kirana-ui/core/reasons"
 import { createCheckbox } from "@kirana-ui/core/checkbox"
 import type { Checkbox } from "@kirana-ui/core/checkbox"
 
@@ -32,7 +33,10 @@ export class KpCheckbox implements OnInit {
   /** The id of the box's hidden native checkbox, not of the box: a `<label for>` names it. Inside a `Field`, that input takes the field's id instead. */
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly checkedChanged = output<{ checked: boolean; details: ChangeDetails }>()
+  readonly checkedChanged = output<{
+    checked: boolean
+    details: ChangeDetails<CheckboxCheckedChangeReason>
+  }>()
 
   controller!: Checkbox
   private readonly field = inject(KP_FIELD, { optional: true })
@@ -50,7 +54,7 @@ export class KpCheckbox implements OnInit {
     name: this.name(),
     form: this.form(),
     value: this.value(),
-    onCheckedChange: (checked: boolean, details: ChangeDetails) => {
+    onCheckedChange: (checked: boolean, details: ChangeDetails<CheckboxCheckedChangeReason>) => {
       this.checkedChanged.emit({ checked, details })
       if (!details.canceled) {
         this.checked.set(checked)

@@ -77,6 +77,9 @@ const WEB = [
   "editing",
   "tagging",
   "exploring",
+  "segmented",
+  "sorting",
+  "grid",
 ]
 
 /**
@@ -3608,6 +3611,8 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("cr2").scrollIntoViewIfNeeded()
     // Given its count, it reads it as a server drew it, before anything has moved it.
     expect((await said()) === "1 of 3", `its caller reads its place and count (${await said()})`)
+    const ways = () => id("cr2-ways").textContent()
+    expect((await ways()) === "on", `and that it can go on, not back (${await ways()})`)
     expect((await attribute("cr2", "data-playing")) === null, "not playing, it does not say so")
     expect(
       (await attribute("cr2-view", "aria-live")) === "polite",
@@ -3621,6 +3626,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
     expect((await said()) === "1 of 3, playing", "its caller reads its place and count")
     await until(said, "2 of 3, playing", "it goes on by itself")
+    expect((await ways()) === "back and on", "and can go either way from there")
     await id("cr2-view").hover()
     await page.waitForTimeout(900)
     expect((await said()) === "2 of 3, playing", "it waits while the pointer is over it")
@@ -3630,6 +3636,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await said()) === "2 of 3, playing", "and while focus is inside it")
     await id("cr2-play").focus()
     await until(said, "3 of 3, the last", "then goes on, and stops at the last slide")
+    expect((await ways()) === "back", "where it can go back, and not on")
     expect((await attribute("cr2", "data-playing")) === null, "where it says it no longer plays")
     expect((await id("cr2-play").textContent())?.trim() === "Play", "its caller hears it stop")
     await snapshot("a carousel that played to its end")
@@ -3640,6 +3647,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     // Its actions, held by its caller, move it from a button outside it.
     await id("cr2-first").click()
     await until(said, "1 of 3", "its caller's own button takes it to the first slide")
+    expect((await ways()) === "on", "from where it can go on again")
     await until(following, "1", "which its handle follows")
     expect((await attribute("cr2-0", "data-current")) === "", "which is the current one")
   },
@@ -4118,6 +4126,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect(
       (await attribute("cal2-grid-1", "aria-labelledby")) === "cal2-heading-1",
       "each grid is named by its month"
+    )
+    const columns = await id("cal2-grid-0").locator("th").allTextContents()
+    expect(
+      columns.map((each) => each.trim()).join(" ") === "Su Mo Tu We Th Fr Sa",
+      `its columns are headed in two letters (${columns.join(" ")})`
     )
     expect((await stops("cal2")) === 1, "one stop for Tab across both")
     expect(
@@ -5830,6 +5843,395 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
     await snapshot("a tour closed")
   },
+  async segmented({ page, snapshot, id, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const press = async (testid: string) => {
+      await id(testid).click()
+      await settled(page)
+    }
+    const text = async (testid: string) => (await id(testid).textContent())?.trim()
+    const sent = () =>
+      page.evaluate(() =>
+        new FormData(document.querySelector('[data-testid="sg1-form"]') as HTMLFormElement)
+          .getAll("view")
+          .join()
+      )
+    // Where the indicator is drawn by its variables, against the item, as the browser lays both
+    // out: the design reads the variables, and the two must lie one over the other.
+    const covers = (mark: string, item: string) =>
+      page.evaluate(
+        ([one, other]) => {
+          const a = document.querySelector(`[data-testid="${one}"]`)!.getBoundingClientRect()
+          const b = document.querySelector(`[data-testid="${other}"]`)!.getBoundingClientRect()
+          return [a.left - b.left, a.top - b.top, a.width - b.width, a.height - b.height].every(
+            (each) => Math.abs(each) < 0.01
+          )
+        },
+        [mark, item]
+      )
+    const boxed = (mark: string) =>
+      id(mark).evaluate((element) =>
+        (element as HTMLElement).style.getPropertyValue("--checked-item-width")
+      )
+    await id("sg1").evaluate((element) => element.scrollIntoView({ block: "center" }))
+
+    // A segmented control: a radio group, one stop for Tab, a mark that lies behind the choice.
+    expect((await attribute("sg1", "role")) === "radiogroup", "a segmented control is radios")
+    expect((await attribute("sg1", "aria-orientation")) === "horizontal", "laid out across")
+    expect((await attribute("sg1-list", "role")) === "radio", "each item a radio")
+    expect((await attribute("sg1-list", "aria-checked")) === "true", "its default is chosen")
+    expect((await attribute("sg1-list", "tabindex")) === "0", "and is where Tab stops")
+    expect((await attribute("sg1-grid", "tabindex")) === "-1", "and no other item is")
+    expect((await attribute("sg1-mark", "role")) === "presentation", "its indicator is not read")
+    expect(
+      (await attribute("sg1-mark", "data-activation-direction")) === "none",
+      "and has not moved yet"
+    )
+    expect(await covers("sg1-mark", "sg1-list"), "the indicator lies behind the chosen item")
+    expect((await sent()) === "list", "a form reads its value")
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('[data-fixture="segmented"] input')].every(
+          (each) => !(each as HTMLInputElement).required
+        )
+      ),
+      "its hidden radios are never required"
+    )
+    await snapshot("at rest")
+
+    await press("sg1-grid")
+    expect((await text("sg1-output")) === "grid", "a press chooses, and its caller hears")
+    expect((await attribute("sg1-grid", "aria-checked")) === "true", "the item says so")
+    expect((await focused()) === "sg1-grid", "with focus on it")
+    expect(
+      (await attribute("sg1-mark", "data-activation-direction")) === "right",
+      "the indicator says it moved right"
+    )
+    expect(
+      await covers("sg1-mark", "sg1-grid"),
+      "and lies behind the chosen item, made wider by its heavier text"
+    )
+    await snapshot("chosen by a press")
+    await key("ArrowRight")
+    expect((await focused()) === "sg1-table", "an arrow passes a disabled item")
+    expect((await text("sg1-output")) === "table", "and chooses as it moves")
+    await key("ArrowRight")
+    expect((await focused()) === "sg1-list", "and goes round from the last to the first")
+    await key("ArrowUp")
+    expect((await focused()) === "sg1-table", "the arrows of the other axis move too")
+    expect(await covers("sg1-mark", "sg1-table"), "the indicator follows the keys")
+    // Pressed all the same: the runner would wait for an item that says it is disabled.
+    await id("sg1-board").click({ force: true })
+    await settled(page)
+    expect((await text("sg1-output")) === "table", "a press on a disabled item chooses nothing")
+    await snapshot("chosen by the keys")
+    await press("sg1-reset")
+    expect((await text("sg1-output")) === "list", "a reset goes back to the value it began with")
+    expect((await sent()) === "list", "and the form reads it")
+    expect(
+      (await attribute("sg1-mark", "data-activation-direction")) === "left",
+      "the indicator went back left"
+    )
+    expect(await covers("sg1-mark", "sg1-list"), "behind the item it began on")
+    await snapshot("after the form is reset")
+
+    // Down, held by its caller, not going round.
+    expect((await attribute("sg2", "aria-orientation")) === "vertical", "laid out down")
+    expect((await attribute("sg2-top", "data-orientation")) === "vertical", "every part says it")
+    expect(await covers("sg2-mark", "sg2-top"), "the indicator lies behind the held item")
+    await press("sg2-middle")
+    expect((await text("sg2-output")) === "middle", "its caller holds what was chosen")
+    expect((await attribute("sg2-middle", "aria-checked")) === "true", "and gives it back")
+    expect(
+      (await attribute("sg2-mark", "data-activation-direction")) === "down",
+      "the indicator moved down"
+    )
+    expect(await covers("sg2-mark", "sg2-middle"), "behind the item chosen")
+    await key("ArrowDown")
+    expect((await focused()) === "sg2-bottom", "an arrow goes on")
+    await key("ArrowDown")
+    expect((await focused()) === "sg2-bottom", "and not round, when told not to")
+    await key("ArrowLeft")
+    expect((await focused()) === "sg2-middle", "the arrows across move it too")
+    expect(
+      (await attribute("sg2-mark", "data-activation-direction")) === "up",
+      "the indicator moved up"
+    )
+    await press("sg2-set")
+    expect(
+      (await attribute("sg2-bottom", "aria-checked")) === "true",
+      "a value its caller sets is shown"
+    )
+    expect(await covers("sg2-mark", "sg2-bottom"), "and the indicator follows it")
+    expect(
+      (await attribute("sg2-mark", "data-activation-direction")) === "down",
+      "and says which way it moved, whoever moved it"
+    )
+    await snapshot("held by its caller")
+
+    // In a field, needed, with nothing chosen.
+    expect(
+      (await attribute("sg3", "aria-labelledby")) === "sg3-field-label",
+      "named by its field's label"
+    )
+    expect((await boxed("sg3-mark")) === "", "with nothing chosen its indicator has no box")
+    expect(
+      (await attribute("sg3-compact", "tabindex")) === "0" &&
+        (await attribute("sg3-roomy", "tabindex")) === "0",
+      "and every item takes Tab until one is reached"
+    )
+    await id("sg3-submit").click()
+    await id("sg3-error").waitFor({ state: "attached", timeout: 3000 })
+    await settled(page)
+    expect((await attribute("sg3", "data-invalid")) === "", "needed and sent empty, it is invalid")
+    expect(((await text("sg3-error")) ?? "") !== "", "and says so in the browser's words")
+    expect((await focused()) === "sg3-compact", "focus goes to its first item")
+    expect((await text("sg3-sent")) === "", "and nothing is sent")
+    await snapshot("in a field, sent empty")
+    await press("sg3-roomy")
+    await id("sg3-error").waitFor({ state: "detached", timeout: 3000 })
+    expect(
+      (await attribute("sg3-mark", "data-activation-direction")) === "none",
+      "from nothing chosen, the indicator does not slide in"
+    )
+    expect(await covers("sg3-mark", "sg3-roomy"), "it is drawn behind the first choice")
+    await press("sg3-submit")
+    expect((await text("sg3-sent")) === '{"density":"roomy"}', "and the form sends it")
+    await snapshot("in a field, sent")
+
+    // Disabled whole.
+    expect((await attribute("sg4", "aria-disabled")) === "true", "a disabled control says so")
+    expect((await attribute("sg4-light", "tabindex")) === "-1", "and takes no focus")
+    await id("sg4-dark").click({ force: true })
+    await settled(page)
+    expect((await attribute("sg4-light", "aria-checked")) === "true", "and no press changes it")
+
+    // Where the text runs right to left.
+    await id("sg5-one").focus()
+    await key("ArrowLeft")
+    expect((await focused()) === "sg5-two", "the left arrow goes on to the next item")
+    expect((await attribute("sg5-two", "aria-checked")) === "true", "and chooses it")
+    expect(
+      (await attribute("sg5-mark", "data-activation-direction")) === "left",
+      "the indicator moved left on the screen"
+    )
+    expect(await covers("sg5-mark", "sg5-two"), "behind the item chosen")
+    await snapshot("right to left")
+  },
+  async sorting({ page, snapshot, id, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const text = async (testid: string) => (await id(testid).textContent())?.trim()
+    const offset = (testid: string) =>
+      id(testid).evaluate((element: HTMLElement) =>
+        ["x", "y"]
+          .map((axis) => element.style.getPropertyValue(`--sortable-list-item-offset-${axis}`))
+          .join(" ")
+          .trim()
+      )
+    await id("so1").evaluate((element) => element.scrollIntoView({ block: "center" }))
+
+    // A list whose whole items are dragged, and one dragged by its handles, side by side, right
+    // to left, in its caller's words.
+    expect((await attribute("so1", "role")) === "list", "a sortable list is a list")
+    expect((await attribute("so1-apple", "role")) === "listitem", "of items")
+    expect((await attribute("so1-apple", "tabindex")) === "0", "each a stop for Tab")
+    expect((await attribute("so1-cherry", "tabindex")) === null, "but a disabled one")
+    expect((await attribute("so1-cherry", "data-disabled")) === "", "which says so")
+    expect((await attribute("so2-one", "tabindex")) === null, "an item its handle drags is none")
+    expect((await attribute("so2-one-handle", "type")) === "button", "its handle is a button")
+    expect((await attribute("so1-status", "role")) === "status", "each step is said")
+    expect((await attribute("so1-status", "aria-live")) === "polite", "politely")
+    await snapshot("sortable lists at rest")
+
+    // The keys pick an item up, move it and drop it; nothing in the page moves meanwhile.
+    await id("so1-apple").focus()
+    await key(" ")
+    expect((await attribute("so1-apple", "data-dragging")) === "", "Space picks it up")
+    expect((await attribute("so1", "data-dragging")) === "", "and the list says so")
+    expect(
+      (await text("so1-status"))?.startsWith("Picked up Apple, position 1 of 4.") === true,
+      `which is said (${await text("so1-status")})`
+    )
+    await key("ArrowDown")
+    await key("ArrowDown")
+    expect(
+      (await attribute("so1-cherry", "data-drop-target")) === "",
+      "two places on, past a disabled item, it would take the third's"
+    )
+    expect((await offset("so1-apple")) === "0px 64px", "drawn there")
+    expect((await offset("so1-banana")) === "0px -32px", "the items it passed making room")
+    expect((await offset("so1-damson")) === "", "and the rest where they lie")
+    expect((await text("so1-status")) === "Apple, position 3 of 4.", "each move is said")
+    expect((await text("so1-order")) === "apple,banana,cherry,damson", "the order is untouched")
+    await snapshot("an item moved two places by the keys")
+    await keepsItself(id("so1-apple"), () => key(" "))
+    expect((await text("so1-order")) === "banana,cherry,apple,damson", "dropped, it is moved")
+    expect((await text("so1-moved")) === "apple:0>2:keyboard", "by its caller, told the move")
+    expect((await text("so1-status")) === "Dropped Apple at position 3 of 4.", "which is said")
+    expect((await attribute("so1-apple", "data-dragging")) === null, "and it is let go")
+    expect((await offset("so1-apple")) === "", "drawn where it lies")
+    expect((await offset("so1-banana")) === "", "as is every other")
+    await snapshot("an item dropped by the keys")
+    await key(" ")
+    await key("ArrowUp")
+    await key("Escape")
+    expect((await text("so1-order")) === "banana,cherry,apple,damson", "Escape puts it back")
+    expect((await text("so1-status")) === "Apple put back at position 3 of 4.", "which is said")
+    expect((await offset("so1-cherry")) === "", "and nothing is drawn moved")
+
+    // By a handle, side by side, right to left: the next place is to the left.
+    await id("so2-one-handle").focus()
+    await key("Enter")
+    await key("ArrowLeft")
+    expect((await attribute("so2-one-handle", "data-dragging")) === "", "its handle picks it up")
+    expect((await attribute("so2-two", "data-drop-target")) === "", "ArrowLeft goes on")
+    expect((await offset("so2-one")) === "-84px 0px", "leftwards")
+    await snapshot("an item moved by its handle's keys, right to left")
+    await keepsItself(id("so2-one-handle"), () => key("Enter"))
+    expect((await text("so2-order")) === "two,one,three", "Enter drops it")
+    expect((await text("so2-status")) === "one: 2 / 3", "said in its caller's words")
+
+    // A mouse drags an item from anywhere on it, past the items it goes by.
+    const box = (await id("so1-banana").boundingBox())!
+    const x = box.x + 40
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + 2)
+    expect((await attribute("so1-banana", "data-dragging")) === null, "a press is not a drag")
+    for (const by of [10, 30, 50, 70]) await page.mouse.move(x, y + by)
+    expect((await attribute("so1-banana", "data-dragging")) === "", "past a few pixels it is")
+    expect((await offset("so1-banana")) === "0px 70px", "under the pointer")
+    expect((await attribute("so1-apple", "data-drop-target")) === "", "past two items' middles")
+    await snapshot("an item dragged by a mouse")
+    await page.mouse.up()
+    await settled(page)
+    expect((await text("so1-order")) === "cherry,apple,banana,damson", "let go, it is moved")
+    expect((await text("so1-moved")) === "banana:0>2:mouse", "and its caller told the mouse")
+    expect((await focused()) === "so1-banana", "the item pressed keeps focus")
+    expect((await offset("so1-banana")) === "", "drawn where it lies")
+    const selected = await page.evaluate(() => getSelection()?.toString() ?? "")
+    expect(selected === "", `a drag selects no text ("${selected}")`)
+    await snapshot("an item let go by a mouse")
+  },
+  async grid({ page, snapshot, id, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const press = async (testid: string, modifiers?: "ControlOrMeta"[]) => {
+      await id(testid).click(modifiers ? { modifiers } : {})
+      await settled(page)
+    }
+    const text = async (testid: string) => (await id(testid).textContent())?.trim()
+    // The rows in the order the page draws them.
+    const order = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="dg1-body"] > [role="row"]')]
+          .map((each) => each.getAttribute("data-testid")!.slice(4))
+          .join(",")
+      )
+    await id("dg1").evaluate((element) => element.scrollIntoView({ block: "center" }))
+
+    // A data grid: the stop for Tab until a cell has been, its rows chosen, its sort said.
+    expect((await attribute("dg1", "role")) === "grid", "a data grid is a grid")
+    expect((await attribute("dg1", "tabindex")) === "0", "the stop for Tab until a cell has been")
+    expect(
+      (await attribute("dg1", "aria-multiselectable")) === "true",
+      "rows chosen several at a time"
+    )
+    expect((await attribute("dg1-h-name", "role")) === "columnheader", "a header a column header")
+    expect((await attribute("dg1-notes-name", "role")) === "gridcell", "a cell a grid cell")
+    expect((await attribute("dg1-notes-name", "tabindex")) === "-1", "no cell is a stop yet")
+    expect((await attribute("dg1-notes", "aria-selected")) === "true", "a chosen row says so")
+    expect((await attribute("dg1-budget", "aria-selected")) === "false", "and one that is not")
+    expect((await attribute("dg1-head-row", "aria-selected")) === null, "a header's row neither")
+    expect((await attribute("dg1-archive", "aria-disabled")) === "true", "a disabled row says it")
+    expect((await attribute("dg1-h-name", "aria-sort")) === "ascending", "the sort is said")
+    expect((await attribute("dg1-h-size", "aria-sort")) === null, "by one header")
+    expect((await attribute("dg1-all", "aria-checked")) === "mixed", "select-all says some are")
+    expect((await order()) === "archive,budget,notes,photo", "the page draws its rows sorted")
+    await snapshot("a data grid at rest")
+
+    // The keys move one cell at a time; Enter sorts by a header, or reaches a cell's control.
+    await id("dg1").focus()
+    expect((await focused()) === "dg1-h-pick", "focus on the grid goes on to its first cell")
+    expect((await attribute("dg1", "tabindex")) === "-1", "which is the stop from then on")
+    await key("ArrowRight")
+    expect((await focused()) === "dg1-h-name", "ArrowRight goes a cell along")
+    expect((await attribute("dg1-h-name", "data-highlighted")) === "", "which says it has focus")
+    await key("Enter")
+    expect((await text("dg1-sort")) === "name descending", "Enter on a header sorts the other way")
+    expect((await order()) === "photo,notes,budget,archive", "and the page draws it")
+    expect((await attribute("dg1-h-name", "aria-sort")) === "descending", "the header says it")
+    expect((await focused()) === "dg1-h-name", "and keeps focus")
+    await snapshot("a data grid sorted by the keys")
+    await key("ArrowDown")
+    expect((await focused()) === "dg1-photo-name", "ArrowDown goes a row down")
+    await key("ArrowDown")
+    expect((await focused()) === "dg1-notes-name", "in the same column")
+    await key(" ")
+    expect((await text("dg1-selected")) === "", "Space takes a chosen row away")
+    await key(" ")
+    expect((await text("dg1-selected")) === "notes", "and chooses it again")
+    await key("Shift+ArrowDown")
+    expect((await focused()) === "dg1-budget-name", "Shift+ArrowDown moves")
+    expect((await text("dg1-selected")) === "notes,budget", "and chooses the rows it crosses")
+    await key("ArrowDown")
+    expect((await focused()) === "dg1-archive-name", "a disabled row's cells are reached")
+    await key(" ")
+    expect((await text("dg1-selected")) === "notes,budget", "but it is not chosen")
+    expect((await attribute("dg1-all", "aria-checked")) === "mixed", "some rows are chosen")
+    await snapshot("a data grid's rows chosen by the keys")
+    await key("ArrowUp")
+    await key("End")
+    expect((await focused()) === "dg1-budget-open", "End goes to the row's last cell")
+    await key("Enter")
+    expect((await focused()) === "dg1-budget-button", "Enter gives the control it holds focus")
+    await key("Enter")
+    expect((await text("dg1-opened")) === "budget", "which hears its own keys")
+    await key("Escape")
+    expect((await focused()) === "dg1-budget-open", "Escape gives the cell its focus back")
+    await key("Control+Home")
+    expect((await focused()) === "dg1-h-pick", "Ctrl+Home goes to the first cell")
+    await key("Control+End")
+    expect((await focused()) === "dg1-archive-open", "Ctrl+End to the last")
+    await key("Tab")
+    expect((await focused()) === "dg1-after", "Tab leaves the grid, past its cells' controls")
+    await key("Shift+Tab")
+    expect((await focused()) === "dg1-archive-open", "and Shift+Tab comes back to its stop")
+    await snapshot("a data grid after its keys")
+
+    // The pointer chooses rows, by a press, its box and select-all, and sorts by a header.
+    await press("dg1-photo-size")
+    expect((await text("dg1-selected")) === "photo", "a press chooses a row alone")
+    expect((await focused()) === "dg1-photo-size", "and gives its cell focus")
+    await press("dg1-budget-name", ["ControlOrMeta"])
+    expect((await text("dg1-selected")) === "photo,budget", "with Ctrl or ⌘ one is added")
+    await press("dg1-notes-button")
+    expect((await text("dg1-opened")) === "notes", "a press on a cell's control is the control's")
+    expect((await text("dg1-selected")) === "photo,budget", "and chooses no row")
+    await press("dg1-all")
+    expect((await text("dg1-selected")) === "photo,budget,notes", "select-all chooses every row")
+    expect((await attribute("dg1-all", "aria-checked")) === "true", "and says so")
+    await snapshot("a data grid with every row chosen")
+    await press("dg1-all")
+    expect((await text("dg1-selected")) === "", "pressed again, it takes them away")
+    await press("dg1-notes-box")
+    expect((await text("dg1-selected")) === "notes", "a row's own box chooses it")
+    expect((await attribute("dg1-notes-box", "aria-checked")) === "true", "and says so")
+    await press("dg1-h-size")
+    expect((await text("dg1-sort")) === "size ascending", "a press on a header sorts by it")
+    expect((await order()) === "notes,photo,budget,archive", "and the page draws it")
+    expect((await attribute("dg1-h-name", "aria-sort")) === null, "the other says nothing now")
+    await snapshot("a data grid sorted by the pointer")
+  },
 }
 
 /** The second page's scenarios: generated ids, and a popover open when the page is first drawn. */
@@ -6007,6 +6409,12 @@ const PARTS: Record<string, readonly [keyof typeof vocabulary, string]> = {
   "fc11-swatch": ["colorPicker", "swatch"],
   "fc11-text": ["colorPicker", "valueText"],
   "cg2-group": ["checkboxGroup", "root"],
+  sg3: ["segmentedControl", "root"],
+  "sg3-compact": ["segmentedControl", "item"],
+  "sg3-mark": ["segmentedControl", "indicator"],
+  sg1: ["segmentedControl", "root"],
+  "sg1-board": ["segmentedControl", "item"],
+  "sg2-mark": ["segmentedControl", "indicator"],
 }
 const PART_STATES = Object.fromEntries(
   Object.entries(PARTS).map(([testid, [component, part]]) => {

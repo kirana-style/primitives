@@ -1,5 +1,6 @@
 import { defined } from "@kirana-ui/core"
 import type { Anchor, ChangeDetails, PartState, PositionOptions } from "@kirana-ui/core"
+import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createPopover } from "@kirana-ui/core/popover"
 import type { Popover as Controller, PopoverProps } from "@kirana-ui/core/popover"
 import { defineComponent, h, unref, useId, watchEffect } from "vue"
@@ -35,7 +36,7 @@ export { scope as popoverScope }
 
 export type RootProps = Omit<PopoverProps, "id" | "onOpenChange"> & { id?: string | undefined }
 
-export type RootEmits = Changes<"open", boolean>
+export type RootEmits = Changes<"open", boolean, ChangeDetails<PopoverOpenChangeReason>>
 
 const Root = defineComponent({
   name: "PopoverRoot",
@@ -54,7 +55,7 @@ const Root = defineComponent({
         open: props.open,
         defaultOpen: props.defaultOpen,
         modal: props.modal,
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },

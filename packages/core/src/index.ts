@@ -7,6 +7,7 @@ export {
   details,
   flag,
   forElement,
+  isDismissal,
   handleOf,
   holdHandle,
   mergeProps,
@@ -19,9 +20,12 @@ export {
   within,
 } from "./part.ts"
 export type {
+  CallbackDefinition,
   ChangeDetails,
+  ChangeNotice,
   ChangeSource,
   ComponentDefinition,
+  DismissalReason,
   Handle,
   Part,
   PartDefinition,
@@ -29,6 +33,7 @@ export type {
   PartProps,
   PartState,
   PartStyle,
+  ReasonOf,
   StateDefinition,
   StateOf,
 } from "./part.ts"

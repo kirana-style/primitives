@@ -3,6 +3,7 @@ import type { Bindable } from "./bindable.ts"
 import type { DirectionAround } from "./direction.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { NavigationMenuValueChangeReason } from "./reasons.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { tabbables } from "./services/focus.ts"
@@ -26,7 +27,9 @@ export interface NavigationMenuProps<Value = unknown> {
    * Heard as another item's content is about to show, or none: `details.cancel()` keeps the value
    * as it was.
    */
-  onValueChange?: ((value: Value | null, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value | null, details: ChangeDetails<NavigationMenuValueChangeReason>) => void)
+    | undefined
   /** How long the pointer rests on a trigger before its content shows, in milliseconds. */
   delay?: number | undefined
   /**
@@ -131,7 +134,7 @@ export function createNavigationMenu<Value = unknown>(
 ): NavigationMenu<Value> {
   const id = props.peek().id
   // `undefined` means "not controlled", so "none" is `null`.
-  const value = bindable<Value | null>({
+  const value = bindable<Value | null, NavigationMenuValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? null,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -179,7 +182,7 @@ export function createNavigationMenu<Value = unknown>(
     leaveWay()
   }
 
-  function setValue(next: Value | null, by: ChangeDetails) {
+  function setValue(next: Value | null, by: ChangeDetails<NavigationMenuValueChangeReason>) {
     clear()
     const before = value.peek()
     if (next !== null && before !== null) {
@@ -193,7 +196,7 @@ export function createNavigationMenu<Value = unknown>(
     value.set(next, by)
   }
 
-  const open: Bindable<boolean> = {
+  const open: Bindable<boolean, NavigationMenuValueChangeReason> = {
     get: () => isOpen.get(),
     peek: () => isOpen.peek(),
     subscribe: (listener) => isOpen.subscribe(listener),
@@ -204,7 +207,7 @@ export function createNavigationMenu<Value = unknown>(
 
   const layer = createPopup({
     open,
-    setOpen: (next, by) => open.set(next, by),
+    setOpen: (next, by: ChangeDetails<NavigationMenuValueChangeReason>) => open.set(next, by),
     kind: "navigation-menu",
     placement,
     // Focus goes in with Tab or the arrow, never by itself; it comes back to the trigger.

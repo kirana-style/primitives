@@ -3,6 +3,7 @@ import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import { details, flag, handleOf, sameProps } from "./part.ts"
 import type { ChangeDetails, Handle, Part } from "./part.ts"
+import type { CarouselIndexChangeReason, CarouselPlayingChangeReason } from "./reasons.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -34,7 +35,9 @@ export interface CarouselProps {
    * Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it
    * was.
    */
-  onIndexChange?: ((index: number, details: ChangeDetails) => void) | undefined
+  onIndexChange?:
+    | ((index: number, details: ChangeDetails<CarouselIndexChangeReason>) => void)
+    | undefined
   /**
    * How many slides there are, for a page a server draws, which cannot count them: until the
    * slides are counted in the page (a moment after it is there), the state's `count` says it,
@@ -64,7 +67,9 @@ export interface CarouselProps {
    * Heard as it stops or starts playing: at its last slide (`details.reason` `"end"`), or at a
    * move of the person's own with `stopOnInteraction`. `details.cancel()` keeps it as it was.
    */
-  onPlayingChange?: ((playing: boolean, details: ChangeDetails) => void) | undefined
+  onPlayingChange?:
+    | ((playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason>) => void)
+    | undefined
   /**
    * Where the carousel puts its actions for a caller outside its parts (`CarouselActions`):
    * `current` holds them while the carousel is in the page, and is `null` once it is gone.
@@ -101,6 +106,10 @@ export interface CarouselActions extends Handle<CarouselState> {
   play(): void
   /** Stops it playing, as `play` starts it. */
   stop(): void
+  /** Whether `goToPrevious` has somewhere to go: always with `loop`, else while not at the start. */
+  canPrevious(): boolean
+  /** Whether `goToNext` has somewhere to go: always with `loop`, else while it is not at the end. */
+  canNext(): boolean
 }
 
 /** What a carousel tells its caller of itself, beside its part's attributes. */
@@ -124,6 +133,16 @@ export interface CarouselState {
   atEnd: boolean
   /** Whether it plays by itself: `autoplay` is on and `playing`. A pause does not end it. */
   playing: boolean
+  /**
+   * Whether Previous has somewhere to go: always with `loop`, which goes round from the first
+   * slide to the last; else while it is not `atStart`. Previous is disabled while it does not.
+   */
+  canPrevious: boolean
+  /**
+   * Whether Next has somewhere to go: always with `loop`, which goes round from the end to the
+   * first slide; else while it is not `atEnd`. Next is disabled while it does not.
+   */
+  canNext: boolean
 }
 
 export interface Carousel {
@@ -134,6 +153,10 @@ export interface Carousel {
   readonly atStart: ReadonlySignal<boolean>
   /** Whether the view is at the end of its run. */
   readonly atEnd: ReadonlySignal<boolean>
+  /** Whether Previous has somewhere to go: always with `loop`, else while not at the start. */
+  readonly canPrevious: ReadonlySignal<boolean>
+  /** Whether Next has somewhere to go: always with `loop`, else while not at the end. */
+  readonly canNext: ReadonlySignal<boolean>
   /** Whether it plays by itself: `autoplay` is on and `playing`. */
   readonly playing: ReadonlySignal<boolean>
   /** Whether a mouse is dragging the slides. */
@@ -190,6 +213,9 @@ const CONTROLS = "input, textarea, select, [contenteditable]"
 const SNAP = "scroll-snap-type"
 // A move of the person's own: what `stopOnInteraction` stops at.
 const OWN = new Set(["next", "previous", "indicator", "keyboard", "scroll", "drag"])
+const isOwn = (
+  reason: string
+): reason is "next" | "previous" | "indicator" | "keyboard" | "scroll" | "drag" => OWN.has(reason)
 
 /**
  * Slides in a box that scrolls. The scrolling is the browser's: a finger, a wheel, a trackpad
@@ -205,7 +231,7 @@ export function createCarousel(
 ): Carousel {
   const id = props.peek().id
   const orientation = computed(() => props.get().orientation ?? "horizontal")
-  const index = bindable<number>({
+  const index = bindable<number, CarouselIndexChangeReason>({
     value: () => props.get().index,
     defaultValue: props.peek().defaultIndex ?? 0,
     onChange: (value, by) => props.peek().onIndexChange?.(value, by),
@@ -238,7 +264,7 @@ export function createCarousel(
     },
     (a, b) => a?.delay === b?.delay && a?.stop === b?.stop
   )
-  const wanted = bindable<boolean>({
+  const wanted = bindable<boolean, CarouselPlayingChangeReason>({
     value: () => props.get().playing,
     defaultValue: props.peek().defaultPlaying ?? true,
     onChange: (value, by) => props.peek().onPlayingChange?.(value, by),
@@ -262,6 +288,9 @@ export function createCarousel(
   const atEnd = computed(() =>
     measured.get() ? measuredEnd.get() : count.get() > 0 && index.get() >= count.get() - 1
   )
+  // Whether Previous and Next go anywhere: with `loop` they go round from either end.
+  const canPrevious = computed(() => Boolean(props.get().loop) || !atStart.get())
+  const canNext = computed(() => Boolean(props.get().loop) || !atEnd.get())
   const horizontal = () => orientation.peek() === "horizontal"
 
   /** How far a slide's start is from the view's, along the way the slides go. */
@@ -337,12 +366,16 @@ export function createCarousel(
   }
 
   /** A move of the person's own: with `stopOnInteraction`, it stops playing. */
-  function interacted(by: ChangeDetails) {
-    if (!OWN.has(by.reason) || !playing.peek() || !autoplay.peek()?.stop) return
-    wanted.set(false, details(by.reason, by.event))
+  function interacted(by: ChangeDetails<CarouselIndexChangeReason>) {
+    const { reason } = by
+    if (!isOwn(reason) || !playing.peek() || !autoplay.peek()?.stop) return
+    wanted.set(false, details(reason, by.event))
   }
 
-  function goTo(to: number, by: ChangeDetails = details("imperative-action")) {
+  function goTo(
+    to: number,
+    by: ChangeDetails<CarouselIndexChangeReason> = details("imperative-action")
+  ) {
     const all = count.peek()
     if (all === 0) return
     interacted(by)
@@ -389,7 +422,7 @@ export function createCarousel(
     if (!by.canceled) interacted(by)
   }
 
-  const step = (delta: 1 | -1, by: ChangeDetails) => {
+  const step = (delta: 1 | -1, by: ChangeDetails<CarouselIndexChangeReason>) => {
     const all = count.peek()
     const loop = Boolean(props.peek().loop)
     // From the end of the run, on is round to the first, whatever slide the view is named for.
@@ -492,7 +525,7 @@ export function createCarousel(
   const button = (delta: 1 | -1): Part => ({
     props: computed(() => {
       count.get()
-      const off = !props.get().loop && (delta === 1 ? atEnd.get() : atStart.get())
+      const off = !(delta === 1 ? canNext.get() : canPrevious.get())
       return {
         type: "button",
         "aria-controls": `${id}-viewport`,
@@ -522,6 +555,8 @@ export function createCarousel(
       atStart: atStart.get(),
       atEnd: atEnd.get(),
       playing: playing.get(),
+      canPrevious: canPrevious.get(),
+      canNext: canNext.get(),
     }),
     sameProps as unknown as (a: CarouselState, b: CarouselState) => boolean
   )
@@ -537,6 +572,8 @@ export function createCarousel(
     goToPrevious: () => goToPrevious(),
     play: () => play(),
     stop: () => stop(),
+    canPrevious: () => canPrevious.peek(),
+    canNext: () => canNext.peek(),
     ...handleOf(state),
   }
 
@@ -545,6 +582,8 @@ export function createCarousel(
     count,
     atStart,
     atEnd,
+    canPrevious,
+    canNext,
     playing,
     dragging,
     state,

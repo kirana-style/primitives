@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { AccordionValueChangeReason } from "@kirana-ui/core/reasons"
 import { createAccordion } from "@kirana-ui/core/accordion"
 import type {
   AccordionItem,
@@ -39,7 +40,11 @@ export type RootProps<Value = unknown> = Omit<AccordionProps<Value>, "id" | "onV
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits<Value = unknown> = Changes<"value", Value[]>
+export type RootEmits<Value = unknown> = Changes<
+  "value",
+  Value[],
+  ChangeDetails<AccordionValueChangeReason>
+>
 
 /** `v-model:value` (a list), or `value` with `@value-change="(value, details) => …"`. */
 const Root = defineComponent({
@@ -73,7 +78,7 @@ const Root = defineComponent({
         orientation: props.orientation,
         loop: props.loop,
         loopFocus: props.loopFocus,
-        onValueChange(value: unknown[], details: ChangeDetails) {
+        onValueChange(value: unknown[], details: ChangeDetails<AccordionValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

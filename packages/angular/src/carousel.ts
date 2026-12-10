@@ -14,6 +14,10 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { effect, sameProps } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation, StateOf } from "@kirana-ui/core"
+import type {
+  CarouselIndexChangeReason,
+  CarouselPlayingChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createCarousel } from "@kirana-ui/core/carousel"
 import type {
   Carousel,
@@ -39,12 +43,12 @@ const optionalNumber = (value: unknown) => (value == null ? undefined : numberAt
 const optionalBoolean = (value: unknown) => (value == null ? undefined : booleanAttribute(value))
 
 /**
- * `<div kpCarousel #carousel="kpCarousel">`: `[(index)]`, `[(playing)]`. `state()` is its
- * state for the template, its attributes' with the carousel's own beside them
- * (`carousel.state().index`, `count`, `atStart`, `atEnd`, `playing`); on a page a server
- * draws, give it `[count]`, or `count` is 0 until the slides are counted. Its actions are a caller's
- * through `[actionsRef]` (`{ current: null }`, then `actions.current?.goTo(2)`), or the
- * `controller` itself: `carousel.controller.goTo(2)`.
+ * `<div kpCarousel #carousel="kpCarousel">`: `[(index)]`, `[(playing)]`. `state()` is its state for
+ * the template, its attributes' with the carousel's own beside them (`carousel.state().index`,
+ * `count`, `atStart`, `atEnd`, `canPrevious`, `canNext`, `playing`); on a page a server draws, give
+ * it `[count]`, or `count` is 0 until the slides are counted. Its actions are a caller's through
+ * `[actionsRef]` (`{ current: null }`, then `actions.current?.goTo(2)`), or the `controller`
+ * itself: `carousel.controller.goTo(2)`.
  */
 @Directive({ selector: "[kpCarousel]", exportAs: "kpCarousel" })
 export class KpCarousel implements OnInit {
@@ -91,9 +95,15 @@ export class KpCarousel implements OnInit {
    */
   readonly actionsRef = input<{ current: CarouselActions | null }>()
   readonly kpId = input<string>()
-  readonly indexChanged = output<{ index: number; details: ChangeDetails }>()
+  readonly indexChanged = output<{
+    index: number
+    details: ChangeDetails<CarouselIndexChangeReason>
+  }>()
   /** About to stop or start playing; `details.cancel()` keeps it as it was. */
-  readonly playingChanged = output<{ playing: boolean; details: ChangeDetails }>()
+  readonly playingChanged = output<{
+    playing: boolean
+    details: ChangeDetails<CarouselPlayingChangeReason>
+  }>()
 
   controller!: Carousel
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -102,7 +112,15 @@ export class KpCarousel implements OnInit {
   private readonly server = onServer()
   private readonly part = statePart<StateOf<Parts["root"]>>()
   private readonly own = angularSignal<CarouselState>(
-    { index: 0, count: 0, atStart: true, atEnd: false, playing: false },
+    {
+      index: 0,
+      count: 0,
+      atStart: true,
+      atEnd: false,
+      playing: false,
+      canPrevious: false,
+      canNext: true,
+    },
     { equal: sameProps as unknown as (a: CarouselState, b: CarouselState) => boolean }
   )
   /** The root's state: its `data-*` attributes' and the carousel's own. */
@@ -120,7 +138,7 @@ export class KpCarousel implements OnInit {
     defaultPlaying: this.defaultPlaying(),
     allowMouseDrag: this.allowMouseDrag(),
     actionsRef: this.actionsRef(),
-    onIndexChange: (index: number, details: ChangeDetails) => {
+    onIndexChange: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) => {
       this.indexChanged.emit({ index, details })
       // Written back only to a caller who holds it.
       if (!details.canceled && this.index() !== undefined) {
@@ -128,7 +146,7 @@ export class KpCarousel implements OnInit {
         this.props.sync()
       }
     },
-    onPlayingChange: (playing: boolean, details: ChangeDetails) => {
+    onPlayingChange: (playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason>) => {
       this.playingChanged.emit({ playing, details })
       if (!details.canceled && this.playing() !== undefined) {
         this.playing.set(playing)

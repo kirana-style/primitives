@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value, Multiple extends boolean | undefined = false">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { SelectOpenChangeReason, SelectValueChangeReason, SelectValuesChangeReason } from "@kirana-ui/core/reasons"
   import { createSelect } from "@kirana-ui/core/select"
 
   import Part from "../Part.svelte"
@@ -39,14 +40,15 @@
 
   type Given = RootProps<Value, Multiple>
 
-  function changeValue(next: Value | Value[] | null, by: ChangeDetails) {
-    // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it.
-    if (multiple && Array.isArray(next)) return changeValues(next, by)
+  function changeValue(next: Value | Value[] | null, by: ChangeDetails<SelectValueChangeReason>) {
+    // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it,
+    // with the list's own details.
+    if (multiple && Array.isArray(next)) return changeValues(next, by as ChangeDetails<SelectValuesChangeReason>)
     onValueChange?.(next as Parameters<NonNullable<Given["onValueChange"]>>[0], by)
     if (!by.canceled) value = next as Given["value"]
   }
 
-  function changeValues(next: Value[], by: ChangeDetails) {
+  function changeValues(next: Value[], by: ChangeDetails<SelectValuesChangeReason>) {
     // Base UI's callback first, the one called when both are given; then the older one.
     if (onValueChange) onValueChange(next as Parameters<NonNullable<Given["onValueChange"]>>[0], by)
     else onValuesChange?.(next, by)
@@ -56,7 +58,7 @@
     else value = next as Given["value"]
   }
 
-  function changeOpen(next: boolean, by: ChangeDetails) {
+  function changeOpen(next: boolean, by: ChangeDetails<SelectOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }

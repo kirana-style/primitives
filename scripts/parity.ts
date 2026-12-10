@@ -224,9 +224,18 @@ const entries = (adapter: string) =>
   Object.keys((JSON.parse(read(`packages/${adapter}/package.json`)) as { exports: object }).exports)
     .filter((each) => each !== ".")
     .sort()
+// `./reasons` is types alone, which each adapter's root re-exports.
 const components = entries("core").filter(
   (each) =>
-    !["./reactivity", "./dom", "./vocabulary", "./authoring", "./testing", "./agent"].includes(each)
+    ![
+      "./reactivity",
+      "./dom",
+      "./vocabulary",
+      "./authoring",
+      "./testing",
+      "./agent",
+      "./reasons",
+    ].includes(each)
 )
 // Each adapter's own: what its parts are made with, for a component of one's own, and the
 // core's agent bridge and testing kit, so that the one package a project installs is enough.
@@ -384,6 +393,10 @@ const PROPS: Record<string, PropIdiom> = {
       "Resizable.Panel.onResized": [
         "onResize",
         "an output is named for what happened, and a `(resize)` would read as the element's own event: `resized`",
+      ],
+      "SortableList.Root.onMoved": [
+        "onMove",
+        "an output is named for what happened, and a `(move)` would read as the element's own event: `moved`",
       ],
       "Avatar.Fallback.kpAvatarFallback": [
         "delay",

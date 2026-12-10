@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { TreeExpandedChangeReason, TreeSelectedChangeReason } from "@kirana-ui/core/reasons"
 import { createTree } from "@kirana-ui/core/tree"
 import type { Tree as Controller, TreeItem, TreeProps } from "@kirana-ui/core/tree"
 import { defineComponent, h, inject, onBeforeUnmount, onMounted, provide, useId } from "vue"
@@ -41,9 +42,9 @@ export type RootProps<Value = unknown> = Omit<
 
 export type RootEmits<Value = unknown> = {
   "update:expandedValue": (value: Value[]) => void
-  expandedChange: (value: Value[], details: ChangeDetails) => void
+  expandedChange: (value: Value[], details: ChangeDetails<TreeExpandedChangeReason>) => void
   "update:selectedValue": (value: Value[]) => void
-  selectedChange: (value: Value[], details: ChangeDetails) => void
+  selectedChange: (value: Value[], details: ChangeDetails<TreeSelectedChangeReason>) => void
 }
 
 /**
@@ -74,11 +75,11 @@ const Root = defineComponent({
         selectedValue: props.selectedValue,
         defaultSelectedValue: props.defaultSelectedValue,
         expandOnClick: props.expandOnClick,
-        onExpandedChange(value: unknown[], details: ChangeDetails) {
+        onExpandedChange(value: unknown[], details: ChangeDetails<TreeExpandedChangeReason>) {
           emit("expandedChange", value, details)
           if (!details.canceled) emit("update:expandedValue", value)
         },
-        onSelectedChange(value: unknown[], details: ChangeDetails) {
+        onSelectedChange(value: unknown[], details: ChangeDetails<TreeSelectedChangeReason>) {
           emit("selectedChange", value, details)
           if (!details.canceled) emit("update:selectedValue", value)
         },

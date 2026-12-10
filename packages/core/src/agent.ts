@@ -8,7 +8,7 @@
  * element (roles, states, names), which is the same on every framework: one bridge serves
  * React, Vue, Svelte, Solid, Angular and plain custom elements alike.
  */
-import { asAgent, lastChange, sourceOf } from "./part.ts"
+import { agentRefusals, asAgent, lastChange, sourceOf } from "./part.ts"
 import type { ChangeSource } from "./part.ts"
 
 /** One choice of a list: the value it is chosen by, and what it says. */
@@ -77,7 +77,7 @@ export type AgentBrief = Pick<AgentComponent, "ref" | "component" | "label">
 export interface AgentStepResult {
   readonly ref: string
   readonly action: string
-  /** The component after the step: a callback may have refused the change. */
+  /** The component after the step. */
   readonly now?: AgentComponent
   /** What the step opened: a dialog, a menu, a list. */
   readonly opened?: readonly AgentBrief[]
@@ -307,10 +307,39 @@ const wordsOf = (text: string) =>
     .filter(Boolean)
 const turn = (ms = 0) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
+// What the page marked as not to be read back, or not to be seen.
+const MARKS = "[data-agent-secret], [data-agent-hidden]"
+
+/**
+ * What an element says, less what a mark inside it holds: a label holding a secret is read
+ * without it.
+ */
+function readable(element: Element | null | undefined): string {
+  if (!element?.querySelector(MARKS)) return textOf(element)
+  let text = ""
+  const walk = (node: Node) => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === 3) text += child.nodeValue ?? ""
+      else if (child instanceof Element && !child.matches(MARKS)) walk(child)
+    }
+  }
+  walk(element)
+  return text.replace(/\s+/g, " ").trim()
+}
+
+/**
+ * What another element (a label, what `aria-labelledby` points at) says of `control`: nothing
+ * when a mark holds it and not the control, or the name would read what the mark keeps back.
+ */
+function namedBy(source: Element | null | undefined, control: Element): string {
+  const mark = source?.closest(MARKS)
+  return mark && !mark.contains(control) ? "" : readable(source)
+}
+
 /** What the `<label>`s of a native control say: the ones `for` it, and the one around it. */
 const labelled = (control: Element | null | undefined) =>
   [...((control as HTMLInputElement | null | undefined)?.labels ?? [])]
-    .map(textOf)
+    .map((label) => namedBy(label, control!))
     .filter(Boolean)
     .join(" ") || undefined
 
@@ -324,7 +353,7 @@ function ownText(element: Element): string {
     if (node.nodeType === 3) text += node.nodeValue ?? ""
     else if (
       node instanceof Element &&
-      !node.matches(`${HIDDEN}, [role="group"], [role="treeitem"]`)
+      !node.matches(`${HIDDEN}, [data-agent-secret], [role="group"], [role="treeitem"]`)
     )
       text += ownText(node)
   }
@@ -354,7 +383,7 @@ function givenName(element: Element): string | undefined {
     const ids = element.getAttribute("aria-labelledby")?.split(/\s+/) ?? []
     return (
       ids
-        .map((id) => textOf(element.ownerDocument.getElementById(id)))
+        .map((id) => namedBy(element.ownerDocument.getElementById(id), element))
         .filter(Boolean)
         .join(" ") || undefined
     )
@@ -366,17 +395,17 @@ function givenName(element: Element): string | undefined {
   if (by) {
     const text = by
       .split(/\s+/)
-      .map((id) => textOf(page.getElementById(id)))
+      .map((id) => namedBy(page.getElementById(id), element))
       .filter(Boolean)
       .join(" ")
     if (text) return text
   }
   if (element.id) {
     const label = page.querySelector(`label[for="${CSS.escape(element.id)}"]`)
-    if (label) return textOf(label)
+    if (label) return namedBy(label, element)
   }
   const around = element.closest("label")
-  if (around) return textOf(around)
+  if (around) return namedBy(around, element)
   // A label `for` the hidden input inside it is how a page names such a control.
   if (element.matches(HOLDS_INPUT)) {
     const inner = labelled(element.querySelector("input"))
@@ -386,7 +415,9 @@ function givenName(element: Element): string | undefined {
     return element.placeholder || undefined
   // A branch is not named by the nodes it holds.
   if (element.matches('[role="treeitem"]')) return ownText(element) || undefined
-  return textOf(element) || undefined
+  // What a select shows is its value: inside a secret mark it is no name.
+  if (marked(element) && element.matches('[role="combobox"]')) return undefined
+  return readable(element) || undefined
 }
 
 /** Marked by the page as not to be read back: whatever kind of control it is. */
@@ -890,10 +921,12 @@ export function createAgent(given: AgentOptions = {}): Agent {
     for (let up = 0; around && up < 3; up++, around = around.parentElement) {
       const row = around
       if (all.some((each) => each !== element && row.contains(each))) break
-      text = textOf(row)
+      // A row a mark holds says nothing, or a step could find a control by guessing a secret.
+      if (row.closest(MARKS)) break
+      text = readable(row)
     }
     // Beside it, not in it: a tree's nodes or a group's choices are not its row's text.
-    const self = textOf(element)
+    const self = readable(element)
     return self ? text.replace(self, " ").replace(/\s+/g, " ").trim() : text
   }
 
@@ -1002,8 +1035,14 @@ export function createAgent(given: AgentOptions = {}): Agent {
     const named = (each: Element) => wanted.some((value) => is(each, value))
     // Each value by itself: a list that has one of them does not have the others.
     for (const value of wanted) {
-      if (!options.some((each) => is(each, value) && !off(each)))
-        throw new Error(`It has no choice "${value}"`)
+      if (!options.some((each) => is(each, value))) throw new Error(`It has no choice "${value}"`)
+    }
+    // A choice a person cannot press stays as it is: a step that needs it otherwise is refused
+    // before anything is pressed, never passed over and said done.
+    for (const each of options) {
+      const on = each.getAttribute("aria-selected") === "true"
+      if (off(each) && on !== named(each))
+        throw new Error(`"${textOf(each)}" cannot be ${on ? "taken away" : "chosen"}`)
     }
     for (const each of options) {
       if (off(each)) continue
@@ -1117,6 +1156,77 @@ export function createAgent(given: AgentOptions = {}): Agent {
   }
 
   /** Does the step. What it returns is said as the step's failure, once what it did is kept. */
+  /**
+   * What a step asks the component to hold, where that is plain: a check or an open state,
+   * or a value, said by its value or its label. A step whose result is not plain has none.
+   */
+  function goalOf(
+    component: AgentComponent,
+    action: string,
+    args: readonly unknown[]
+  ):
+    | { key: "checked" | "open" | "value" | "values"; met: (now: AgentComponent) => boolean }
+    | undefined {
+    const [first] = args
+    if (action === "setChecked" && component.checked !== undefined)
+      return { key: "checked", met: (now) => now.checked === Boolean(first) }
+    if (action === "toggle" && typeof component.checked === "boolean") {
+      const was = component.checked
+      return { key: "checked", met: (now) => now.checked !== was }
+    }
+    if (
+      (action === "open" || action === "close") &&
+      args.length === 0 &&
+      component.open !== undefined
+    )
+      return { key: "open", met: (now) => now.open === (action === "open") }
+    if (action !== "setValue") return undefined
+    // A value the component holds is the one asked for when it is, or when its label is.
+    const same = (now: AgentComponent, held: string | number, asked: unknown) => {
+      if (typeof asked !== "string" && typeof asked !== "number") return false
+      if (typeof held === "number" || typeof asked === "number")
+        return Number(held) === Number(asked)
+      if (plain(held) === plain(asked)) return true
+      return (now.items ?? []).some(
+        (item) => item.value === held && plain(item.label) === plain(asked)
+      )
+    }
+    if (component.values !== undefined) {
+      const asked = Array.isArray(first) ? first : [first]
+      return {
+        key: "values",
+        met: (now) =>
+          now.values !== undefined &&
+          now.values.length === asked.length &&
+          asked.every((each) => now.values!.some((held) => same(now, held, each))),
+      }
+    }
+    // A select's value is the text its trigger shows, which is the page's own drawing of it.
+    if (component.value !== undefined && component.component !== "select")
+      return {
+        key: "value",
+        met: (now) => now.value !== undefined && same(now, now.value, first),
+      }
+    return undefined
+  }
+
+  /** What a control holds after a step the page kept from taking effect, as a clause. */
+  function heldBy(
+    now: AgentComponent | undefined,
+    goal: { key: keyof AgentComponent } | undefined,
+    when: "still" | "now"
+  ): string {
+    if (!now) return ""
+    const shown =
+      goal?.key ??
+      (["values", "value", "checked", "open"] as const).find((each) => now[each] !== undefined)
+    if (!shown || now[shown] === undefined) return ""
+    const verb = shown === "values" ? "are" : "is"
+    return when === "still"
+      ? `: ${shown} ${verb} still ${JSON.stringify(now[shown])}`
+      : `: ${shown} ${verb} ${JSON.stringify(now[shown])} now`
+  }
+
   async function perform(
     element: Element,
     component: string,
@@ -1158,6 +1268,9 @@ export function createAgent(given: AgentOptions = {}): Agent {
           (each) => plain(role === "tab" ? textOf(each) : choiceOf(each)) === plain(String(first))
         )
         if (!target) throw new Error(`It has no choice "${String(first)}"`)
+        // Pressed, a disabled choice does nothing, and the step would say it was done.
+        const held = target.getAttribute(role === "tab" ? "aria-selected" : "aria-checked")
+        if (off(target) && held !== "true") throw new Error(`"${String(first)}" cannot be chosen`)
         return asAgent(() => (target as HTMLElement).click())
       }
       case "slider.setValue": {
@@ -1206,14 +1319,18 @@ export function createAgent(given: AgentOptions = {}): Agent {
         const several = element.getAttribute("aria-multiselectable") === "true"
         if (!several && wanted.length !== 1) throw new Error("It holds one choice")
         const targets = wanted.map((name) => nodeNamed(element, name))
-        for (const node of targets)
-          if (off(node)) throw new Error(`"${nameOf(node)}" cannot be chosen`)
-        // One: the node asked for. Several: each shown node that is not as asked.
-        for (const node of several ? shownNodes(element) : targets) {
-          const on = targets.includes(node)
-          if (off(node) || (node.getAttribute("aria-selected") === "true") === on) continue
-          await pick(node)
-        }
+        // One: the node asked for. Several: each shown node that is not as asked. One a person
+        // cannot press is refused before anything is pressed, as a list's choice is.
+        const astray = (node: Element) =>
+          (node.getAttribute("aria-selected") === "true") !== targets.includes(node)
+        const moved = (several ? shownNodes(element) : targets).filter(astray)
+        const stuck = moved.find(off)
+        if (stuck)
+          throw new Error(
+            `"${nameOf(stuck)}" cannot be ${targets.includes(stuck) ? "chosen" : "taken away"}`
+          )
+        // Read again before each: a tree may move one node with another.
+        for (const node of moved) if (astray(node)) await pick(node)
         return
       }
       case "tree.open":
@@ -1721,9 +1838,11 @@ export function createAgent(given: AgentOptions = {}): Agent {
         }
         const before = new Map(everything().map((each) => [each.ref, each]))
         prior.delete(element)
+        const refusedBefore = agentRefusals()
         // From here to its own end the step's changes are its own (see `busy`).
         busy++
         let short: string | void
+        let turnedDown: string | undefined
         try {
           short = await perform(element, now.component, name, args)
           // A framework has its turn, and a popup its first frame.
@@ -1731,7 +1850,24 @@ export function createAgent(given: AgentOptions = {}): Agent {
           // What a closed select of several values held, read as the step opened it.
           const had = prior.get(element)
           if (had && now.values === undefined && !marked(element)) now = withValues(now, had)
-          const after = element.isConnected ? read(element) : undefined
+          const { ref: _ref, ...was } = now
+          const same = (each: AgentComponent) => {
+            const { ref: _same, ...is } = each
+            return JSON.stringify(was) === JSON.stringify(is)
+          }
+          const readNow = () => (element.isConnected ? read(element) : undefined)
+          let after = readNow()
+          const goal = goalOf(now, name, args)
+          const refused = agentRefusals() > refusedBefore
+          // A framework may draw what the step changed a little later: what was asked is
+          // waited for before the step is said not to have taken.
+          if (!refused && !short && goal && after && same(after) && !goal.met(after)) {
+            await until(() => {
+              const later = readNow()
+              return !later || !same(later) || goal.met(later)
+            }, 300)
+            after = readNow()
+          }
           const then = everything()
           const still = new Set(then.map((each) => each.ref))
           const opened = then.filter(
@@ -1742,18 +1878,28 @@ export function createAgent(given: AgentOptions = {}): Agent {
           const gone = [...before.values()].filter(
             (each) => each.ref !== now.ref && !still.has(each.ref)
           )
-          done.push({
-            ref: now.ref,
-            action: name,
-            ...(after ? { now: after } : {}),
-            ...(opened.length > 0 ? { opened: opened.map(brief) } : {}),
-            ...(appeared.length > 0 ? { appeared: appeared.slice(0, 20).map(brief) } : {}),
-            ...(gone.length > 0 ? { gone: gone.slice(0, 20).map(brief) } : {}),
-          })
-          // Only what took effect is a change: a callback may have refused it.
-          const { ref: _ref, ...was } = now
-          const { ref: _same, ...is } = after ?? now
-          if (keep && (!after || JSON.stringify(was) !== JSON.stringify(is))) {
+          const changed = !after || !same(after)
+          // A step the page kept from taking effect fails, saying what the control holds: a
+          // callback refused the agent's change, or a caller who holds the value left it as it
+          // was. Either way the agent did not do what it asked. What the step said itself (a
+          // slider's range) is said first.
+          if (refused)
+            turnedDown = changed
+              ? `The page refused some of it${heldBy(after, goal, "now")}`
+              : `The page refused it${heldBy(after, goal, "still")}`
+          else if (!short && after && !changed && goal && !goal.met(after))
+            turnedDown = `It did not take${heldBy(after, goal, "still")}`
+          if (!turnedDown)
+            done.push({
+              ref: now.ref,
+              action: name,
+              ...(after ? { now: after } : {}),
+              ...(opened.length > 0 ? { opened: opened.map(brief) } : {}),
+              ...(appeared.length > 0 ? { appeared: appeared.slice(0, 20).map(brief) } : {}),
+              ...(gone.length > 0 ? { gone: gone.slice(0, 20).map(brief) } : {}),
+            })
+          // Only what took effect is a change: what the page refused is not kept.
+          if (keep && changed) {
             keep({
               ref: now.ref,
               action: name,
@@ -1775,6 +1921,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
         } finally {
           busy--
         }
+        if (turnedDown) throw new Error(turnedDown)
         if (short) throw new Error(short)
       } catch (error) {
         return {
@@ -1990,7 +2137,7 @@ export const agentTools = [
   {
     name: "act",
     description:
-      'Run actions on components, in order. Each step names a component by its ref or its label, an action from that component\'s `actions`, and the action\'s arguments, for example { "ref": "Project name", "action": "setValue", "args": ["Atlas"] }. A component that holds several `values` is set with a list of them. A step may be refused by the page; check `now` in the result for what took effect.',
+      'Run actions on components, in order. Each step names a component by its ref or its label, an action from that component\'s `actions`, and the action\'s arguments, for example { "ref": "Project name", "action": "setValue", "args": ["Atlas"] }. A component that holds several `values` is set with a list of them. A step the page refuses, or that does not take, fails and says what the component holds; the steps before it stay done.',
     inputSchema: {
       type: "object",
       properties: {

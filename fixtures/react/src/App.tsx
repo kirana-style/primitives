@@ -1995,6 +1995,9 @@ export function App() {
               <output data-testid="cr2-state">
                 {`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}
               </output>
+              <output data-testid="cr2-ways">
+                {`${state.canPrevious ? "back" : ""}${state.canPrevious && state.canNext ? " and " : ""}${state.canNext ? "on" : ""}`}
+              </output>
             </div>
           )}
         >

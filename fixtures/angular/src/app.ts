@@ -2250,6 +2250,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             <div kpCarouselItem [index]="2" class="carousel-item" data-testid="cr2-2">Three</div>
           </div>
           <output data-testid="cr2-state">{{ turned(cr2.state()) }}</output>
+          <output data-testid="cr2-ways">{{ ways(cr2.state()) }}</output>
         </div>
       </section>
       <section data-fixture="toast">
@@ -4553,6 +4554,11 @@ export class App {
   protected turned(state: CarouselState): string {
     const last = state.atEnd ? ", the last" : ""
     return `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
+  }
+  /** Which ways its Previous and Next go. */
+  protected ways(state: CarouselState): string {
+    const both = state.canPrevious && state.canNext ? " and " : ""
+    return `${state.canPrevious ? "back" : ""}${both}${state.canNext ? "on" : ""}`
   }
   protected readonly toastAction = signal("")
   protected readonly drawn = signal("closed")

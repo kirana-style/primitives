@@ -33,10 +33,11 @@ type RootState = Omit<StateOf<Parts["root"]>, keyof CarouselState> & CarouselSta
 
 /**
  * The root's props. A `render` function reads its state with the carousel's own beside its
- * attributes: `index`, `count`, `atStart`, `atEnd` and `playing` (`CarouselState`), so a
- * caller draws "2 of 5" or buttons of its own from them. On a page a server draws, give the
- * root `count`: until the slides are counted in the page, `count` is 0 without it. Its actions
- * are a caller's through `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`.
+ * attributes: `index`, `count`, `atStart`, `atEnd`, `canPrevious`, `canNext` and `playing`
+ * (`CarouselState`), so a caller draws "2 of 5" or buttons of its own from them. On a page a server
+ * draws, give the root `count`: until the slides are counted in the page, `count` is 0 without it.
+ * Its actions are a caller's through `actionsRef`: `const actions = { current: null }`, then
+ * `actions.current?.goTo(2)`.
  */
 export type RootProps = PartComponentProps<
   "div",

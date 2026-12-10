@@ -15,6 +15,11 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { defined, effect as coreEffect } from "@kirana-ui/core"
 import type {
+  SelectOpenChangeReason,
+  SelectValueChangeReason,
+  SelectValuesChangeReason,
+} from "@kirana-ui/core/reasons"
+import type {
   ChangeDetails,
   ItemLabels,
   ListCollection,
@@ -22,7 +27,13 @@ import type {
   ReadonlySignal,
 } from "@kirana-ui/core"
 import { createSelect } from "@kirana-ui/core/select"
-import type { Select, SelectGroup, SelectProps, SelectShown } from "@kirana-ui/core/select"
+import type {
+  Select,
+  SelectActions,
+  SelectGroup,
+  SelectProps,
+  SelectShown,
+} from "@kirana-ui/core/select"
 
 import { KP_FIELD } from "./field-token"
 import {
@@ -83,7 +94,10 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
    * With `multiple`: heard as a value is about to be added or taken away.
    * @deprecated Use `(valueChanged)`, told the list with `multiple`. Both are emitted.
    */
-  readonly valuesChanged = output<{ values: Value[]; details: ChangeDetails }>()
+  readonly valuesChanged = output<{
+    values: Value[]
+    details: ChangeDetails<SelectValuesChangeReason>
+  }>()
   /** Every row, when only some are in the page: each item is then given its `index`. */
   readonly virtualized = input<ListCollection>()
   /**
@@ -97,12 +111,17 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
   readonly itemToStringLabel = input<(value: Value) => string>()
   /** For values that are objects: the text the form is sent for one. */
   readonly itemToStringValue = input<(value: Value) => string>()
+  /**
+   * Where the select puts its handle (`SelectActions`): `current` holds it while the select is
+   * in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: SelectActions<Value> | null }>()
   readonly kpId = input<string>()
   readonly valueChanged = output<{
     value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null
-    details: ChangeDetails
+    details: ChangeDetails<SelectValueChangeReason>
   }>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly openChanged = output<{ open: boolean; details: ChangeDetails<SelectOpenChangeReason> }>()
 
   controller!: Select<Value>
   /** Whether the page writes its own hidden input (`kpSelectInput`): none is drawn then. */
@@ -111,6 +130,7 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    actionsRef: this.actionsRef(),
     value: this.value(),
     defaultValue: this.defaultValue(),
     open: this.open(),
@@ -129,7 +149,10 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
     sheetBelow: this.sheetBelow(),
     itemToStringLabel: this.itemToStringLabel(),
     itemToStringValue: this.itemToStringValue(),
-    onValueChange: (value: Value | Value[] | null, details: ChangeDetails) => {
+    onValueChange: (
+      value: Value | Value[] | null,
+      details: ChangeDetails<SelectValueChangeReason>
+    ) => {
       this.valueChanged.emit({
         value: value as true extends Multiple
           ? false extends Multiple
@@ -141,14 +164,19 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
       // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it;
       // the older output too, as an output cannot tell whether it is bound.
       const list = this.multiple() && Array.isArray(value) ? value : undefined
-      if (list) this.valuesChanged.emit({ values: list, details })
+      // With several values the details are the list's own.
+      if (list)
+        this.valuesChanged.emit({
+          values: list,
+          details: details as ChangeDetails<SelectValuesChangeReason>,
+        })
       if (details.canceled) return
       // Written back to what the caller holds: the older `values` only when it holds that alone.
       if (list && this.values() !== undefined && this.value() === undefined) this.values.set(list)
       else this.value.set(value as Multiple extends true ? readonly Value[] : Value | null)
       this.props.sync()
     },
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)

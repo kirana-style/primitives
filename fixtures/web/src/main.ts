@@ -4,7 +4,16 @@ import { effect } from "@kirana-ui/core"
 import type { Field } from "@kirana-ui/core/field"
 import type { Tour } from "@kirana-ui/core/tour"
 import "@kirana-ui/web"
-import type { CarouselActions, MessageScrollerActions, Placed } from "@kirana-ui/web"
+import type {
+  CarouselActions,
+  ChangeDetails,
+  DialogActions,
+  MessageScrollerActions,
+  Placed,
+  SelectActions,
+  SortableListMessage,
+  SortableListMove,
+} from "@kirana-ui/web"
 import { toasterOf } from "@kirana-ui/web/toast"
 
 // What the other fixtures keep in their framework's state: here, a few listeners.
@@ -304,6 +313,9 @@ const turned = () => {
   const last = state.atEnd ? ", the last" : ""
   find("cr2-state").textContent =
     `${state.index + 1} of ${state.count}${last}${state.playing ? ", playing" : ""}`
+  const both = state.canPrevious && state.canNext ? " and " : ""
+  find("cr2-ways").textContent =
+    `${state.canPrevious ? "back" : ""}${both}${state.canNext ? "on" : ""}`
 }
 find("cr2-play").addEventListener("click", () => {
   turning.playing = !turning.playing
@@ -312,6 +324,37 @@ find("cr2-play").addEventListener("click", () => {
 const turnings: { current: CarouselActions | null } = { current: null }
 turning.actionsRef = turnings
 find("cr2-first").addEventListener("click", () => turnings.current?.goTo(0))
+find("cr2-follow").addEventListener("click", () => {
+  const carousel = turnings.current
+  if (!carousel) return
+  find("cr2-followed").textContent = String(carousel.state().index + 1)
+  carousel.subscribe((state) => {
+    find("cr2-followed").textContent = String(state.index + 1)
+  })
+})
+
+// Components followed from outside their parts, through their handles.
+const dialogHandle: { current: DialogActions | null } = { current: null }
+const selectHandle: { current: SelectActions<string> | null } = { current: null }
+element<{ actionsRef: typeof dialogHandle }>("kui-dialog", "hd5").actionsRef = dialogHandle
+element<{ actionsRef: typeof selectHandle }>("kui-select", "hs5").actionsRef = selectHandle
+find("hd5-open").addEventListener("click", () => dialogHandle.current?.open())
+find("hs5-open").addEventListener("click", () => selectHandle.current?.open())
+find("hc-follow").addEventListener("click", () => {
+  const dialog = dialogHandle.current
+  const select = selectHandle.current
+  if (!dialog || !select) return
+  const sayDialog = (state: { open: boolean }) => {
+    find("hd5-state").textContent = state.open ? "open" : "closed"
+  }
+  const saySelect = (state: { open: boolean; value: string | null }) => {
+    find("hs5-state").textContent = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}`
+  }
+  sayDialog(dialog.state())
+  saySelect(select.state())
+  dialog.subscribe(sayDialog)
+  select.subscribe(saySelect)
+})
 void customElements.whenDefined("kui-carousel").then(() => {
   turning.controller?.state.subscribe(turned)
   turned()
@@ -602,4 +645,104 @@ void customElements.whenDefined("kui-tour").then(() => {
       written("tu1-next", current === total ? "Done" : "Next")
     })
   })
+})
+
+// What the callers of the "segmented" section heard: a view chosen, an alignment held, a form
+// sent with a density.
+one("kui-segmented-control", "sg1", "sg1-output")
+const aligned = element("kui-segmented-control", "sg2")
+one("kui-segmented-control", "sg2", "sg2-output")
+find("sg2-set").addEventListener("click", () => {
+  aligned.setAttribute("value", "bottom")
+  find("sg2-output").textContent = "bottom"
+})
+find("sg3-form")
+  .closest("kui-form")!
+  .addEventListener("form-submit", (event) => {
+    find("sg3-sent").textContent = JSON.stringify(
+      (event as CustomEvent<{ values: unknown }>).detail.values
+    )
+  })
+
+// The sortable lists: the page holds the order, and moves an item where it is told.
+for (const id of ["so1", "so2"]) {
+  element("kui-sortable-list", id).addEventListener("move", (event) => {
+    const { move, details } = (
+      event as CustomEvent<{ move: SortableListMove; details: ChangeDetails }>
+    ).detail
+    const list = find(id)
+    const items = () => [...list.querySelectorAll<HTMLElement>(':scope > [kui-part="item"]')]
+    const moved = items()[move.from]!
+    const rest = items().filter((each) => each !== moved)
+    list.insertBefore(moved, rest[move.to] ?? null)
+    find(`${id}-order`).textContent = items()
+      .map((each) => each.getAttribute("kui-value"))
+      .join(",")
+    if (id === "so1")
+      find("so1-moved").textContent =
+        `${String(move.value)}:${move.from}>${move.to}:${details.source}`
+  })
+}
+// The second list's words for a drop; the other steps keep the default.
+element<{ message: (step: SortableListMessage) => string | undefined }>(
+  "kui-sortable-list",
+  "so2"
+).message = (step) =>
+  step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
+
+// What the caller of the "grid" section heard, and the rows it draws in the order asked for.
+const grid = element("kui-data-grid", "dg1")
+grid.addEventListener("selected-change", (event) => {
+  find("dg1-selected").textContent = (
+    event as CustomEvent<{ selectedValue: string[] }>
+  ).detail.selectedValue.join(",")
+})
+const FILES = [
+  { id: "notes", name: "Notes", size: 4 },
+  { id: "budget", name: "Budget", size: 12 },
+  { id: "archive", name: "Archive", size: 30 },
+  { id: "photo", name: "Photo", size: 8 },
+]
+grid.addEventListener("sort-change", (event) => {
+  const { sort } = (event as CustomEvent<{ sort: { column: string; direction: string } }>).detail
+  find("dg1-sort").textContent = `${sort.column} ${sort.direction}`
+  const way = sort.direction === "ascending" ? 1 : -1
+  const order = [...FILES].sort((a, b) =>
+    sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+  )
+  // Each row is moved to its place; a row already there is left where it is.
+  const body = find("dg1-body")
+  order.forEach((file, at) => {
+    const row = find(`dg1-${file.id}`)
+    if (body.children[at] !== row) body.insertBefore(row, body.children[at] ?? null)
+  })
+})
+for (const file of FILES) {
+  find(`dg1-${file.id}-button`).addEventListener("click", () => {
+    find("dg1-opened").textContent = file.id
+  })
+}
+
+// What the trigger menus' callers keep: the text area's text, and what each told.
+const mentions = element("kui-trigger-menu", "mt1")
+mentions.addEventListener("open-change", (event) => {
+  const { open, details } = (event as CustomEvent<{ open: boolean; details: { reason: string } }>)
+    .detail
+  find("mt1-open").textContent = `${open ? "open" : "closed"} ${details.reason}`
+})
+mentions.addEventListener("select", (event) => {
+  // The menu's own: the text area's own `select` comes up too, as text is selected in it.
+  if (event.target !== mentions) return
+  const { value, details } = (event as CustomEvent<{ value: string; details: { trigger: string } }>)
+    .detail
+  find("mt1-output").textContent = `${details.trigger}${value}`
+})
+find("mt1").addEventListener("input", (event) => {
+  find("mt1-text").textContent = (event.currentTarget as HTMLTextAreaElement).value
+})
+const assignee = element("kui-trigger-menu", "mt2")
+assignee.addEventListener("select", (event) => {
+  // The input's own `select` comes up too, as text is selected in it.
+  if (event.target !== assignee) return
+  find("mt2-output").textContent = (event as CustomEvent<{ value: string }>).detail.value
 })

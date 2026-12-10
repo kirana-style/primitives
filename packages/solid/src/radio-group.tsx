@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { RadioGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRadioGroup } from "@kirana-ui/core/radio-group"
 import type { RadioGroup as Controller, RadioGroupProps } from "@kirana-ui/core/radio-group"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -57,7 +58,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
       required: local.required,
       name: local.name,
       form: local.form,
-      onValueChange: (value: Value | null, details: ChangeDetails) =>
+      onValueChange: (value: Value | null, details: ChangeDetails<RadioGroupValueChangeReason>) =>
         local.onValueChange?.(value, details),
     })
   )

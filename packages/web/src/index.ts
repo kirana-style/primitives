@@ -45,9 +45,11 @@ import "./radio-group.ts"
 import "./rating.ts"
 import "./resizable.ts"
 import "./scroll-area.ts"
+import "./segmented-control.ts"
 import "./select.ts"
 import "./separator.ts"
 import "./slider.ts"
+import "./sortable-list.ts"
 import "./steps.ts"
 import "./switch.ts"
 import "./tabs.ts"
@@ -60,6 +62,8 @@ import "./toolbar.ts"
 import "./tooltip.ts"
 import "./tour.ts"
 import "./tree.ts"
+import "./data-grid.ts"
+import "./trigger-menu.ts"
 
 export {
   controllerAround,
@@ -149,6 +153,11 @@ export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"
 export type {
+  DataGridSelectionMode,
+  DataGridSort,
+  DataGridSortDirection,
+} from "@kirana-ui/core/data-grid"
+export type {
   ColorFormat,
   ColorPickerInputChannel,
   ColorPickerSliderChannel,
@@ -156,6 +165,7 @@ export type {
   Hsva,
 } from "@kirana-ui/core/color-picker"
 export type { TourStep, TourTarget } from "@kirana-ui/core/tour"
+export type { TriggerMenuChangeDetails, TriggerMenuChoice } from "@kirana-ui/core/trigger-menu"
 export type { ResizableActions, ResizableLayout, ResizableSize } from "@kirana-ui/core/resizable"
 export type { SelectShown } from "@kirana-ui/core/select"
 export type {
@@ -179,3 +189,14 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"
+// A component's handle, given through `actionsRef`: its actions, its state now (`state()`) and
+// a way to follow it (`subscribe`).
+export type { Handle } from "@kirana-ui/core"
+export type { DialogActions, DialogState } from "@kirana-ui/core/dialog"
+export type { ResizableState } from "@kirana-ui/core/resizable"
+export type { SelectActions, SelectState } from "@kirana-ui/core/select"

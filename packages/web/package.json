@@ -27,6 +27,7 @@
     "./combobox": "./src/combobox.ts",
     "./command": "./src/command.ts",
     "./context-menu": "./src/context-menu.ts",
+    "./data-grid": "./src/data-grid.ts",
     "./date-field": "./src/date-field.ts",
     "./date-picker": "./src/date-picker.ts",
     "./dialog": "./src/dialog.ts",
@@ -57,9 +58,11 @@
     "./rating": "./src/rating.ts",
     "./resizable": "./src/resizable.ts",
     "./scroll-area": "./src/scroll-area.ts",
+    "./segmented-control": "./src/segmented-control.ts",
     "./select": "./src/select.ts",
     "./separator": "./src/separator.ts",
     "./slider": "./src/slider.ts",
+    "./sortable-list": "./src/sortable-list.ts",
     "./steps": "./src/steps.ts",
     "./switch": "./src/switch.ts",
     "./tabs": "./src/tabs.ts",
@@ -71,7 +74,8 @@
     "./toolbar": "./src/toolbar.ts",
     "./tooltip": "./src/tooltip.ts",
     "./tour": "./src/tour.ts",
-    "./tree": "./src/tree.ts"
+    "./tree": "./src/tree.ts",
+    "./trigger-menu": "./src/trigger-menu.ts"
   },
   "dependencies": {
     "@kirana-ui/core": "workspace:*"

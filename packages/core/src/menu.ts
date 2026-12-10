@@ -4,6 +4,11 @@ import type { DirectionAround } from "./direction.ts"
 import type { Menubar, MenubarMember } from "./menubar.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part, PartProps } from "./part.ts"
+import type {
+  MenuCheckboxItemCheckedChangeReason,
+  MenuOpenChangeReason,
+  MenuRadioGroupValueChangeReason,
+} from "./reasons.ts"
 import { computed, effect, keyed, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { createList, pointerMoved } from "./services/list.ts"
@@ -25,7 +30,7 @@ export interface MenuProps {
   /** Whether it starts open, when the caller does not hold `open`. Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as it is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?: ((open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void) | undefined
   /** The trigger cannot be pressed; a submenu's is passed over. */
   disabled?: boolean | undefined
   /** Whether the arrows go round from the last item to the first. Default: they do. */
@@ -67,7 +72,9 @@ export interface MenuCheckboxItemProps extends MenuItemOptions {
   /**
    * Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
    */
-  onCheckedChange?: ((checked: boolean, details: ChangeDetails) => void) | undefined
+  onCheckedChange?:
+    | ((checked: boolean, details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>) => void)
+    | undefined
 }
 
 export interface MenuRadioGroupProps<Value = unknown> {
@@ -76,7 +83,9 @@ export interface MenuRadioGroupProps<Value = unknown> {
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: Value | null | undefined
   /** Told an item's own value, never `null`: a press chooses, and nothing takes the choice back. */
-  onValueChange?: ((value: Value, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value, details: ChangeDetails<MenuRadioGroupValueChangeReason>) => void)
+    | undefined
   /** Disables every item of the group. */
   disabled?: boolean | undefined
 }
@@ -209,7 +218,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
   const id = props.peek().id
   const popupId = `${id}-popup`
   const triggerId = `${id}-trigger`
-  const open = bindable({
+  const open = bindable<boolean, MenuOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: props.peek().defaultOpen ?? false,
     onChange: (next, by) => props.peek().onOpenChange?.(next, by),
@@ -265,7 +274,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
   // Why its motion should be skipped: said by the last change that went through.
   const instant = signal<Instant | "group" | undefined>(undefined)
 
-  function setOpen(next: boolean, by: ChangeDetails) {
+  function setOpen(next: boolean, by: ChangeDetails<MenuOpenChangeReason>) {
     if (next && disabled.peek()) return
     open.set(next, by)
     if (by.canceled) return
@@ -273,7 +282,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
     instant.set(bar && GROUP.has(by.reason) ? "group" : instantOf(next, by))
   }
 
-  function openFor(where: Entry, by: ChangeDetails) {
+  function openFor(where: Entry, by: ChangeDetails<MenuOpenChangeReason>) {
     clearTimeout(opening)
     opening = undefined
     if (open.peek()) {
@@ -299,7 +308,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
     list,
     open,
     onTheWay: undefined,
-    closeAll(by) {
+    closeAll(by: ChangeDetails<MenuOpenChangeReason>) {
       // The innermost first: each gives focus back to the row it was opened from.
       setOpen(false, by)
       if (!by.canceled) parent?.closeAll(by)
@@ -438,7 +447,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
     if (row && list.rowOf(row)) row.click()
   }
 
-  function openAt(x: number, y: number, by: ChangeDetails) {
+  function openAt(x: number, y: number, by: ChangeDetails<MenuOpenChangeReason>) {
     if (disabled.peek()) return
     point = { x, y }
     // Open already, it moves to where it is asked for now, and has focus again: the press
@@ -506,7 +515,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
     groupProps: ReadonlySignal<MenuRadioGroupProps<Value>>
   ): MenuRadioGroup<Value> {
     // `undefined` means "not controlled", so "none" is `null`.
-    const value = bindable<Value | null>({
+    const value = bindable<Value | null, MenuRadioGroupValueChangeReason>({
       value: () => groupProps.get().value,
       defaultValue: groupProps.peek().defaultValue ?? null,
       // Only an item's own value is ever set (a press on it): `null` is the "none" the
@@ -764,7 +773,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
       }
     },
     checkboxItem(itemProps) {
-      const checked = bindable({
+      const checked = bindable<boolean, MenuCheckboxItemCheckedChangeReason>({
         value: () => itemProps.get().checked,
         defaultValue: itemProps.peek().defaultChecked ?? false,
         onChange: (next, by) => itemProps.peek().onCheckedChange?.(next, by),

@@ -1,5 +1,14 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  AutocompleteOpenChangeReason,
+  AutocompleteValueChangeReason,
+  ComboboxHighlightedValueChangeReason,
+  ComboboxInputValueChangeReason,
+  ComboboxOpenChangeReason,
+  ComboboxValueChangeReason,
+  ComboboxValuesChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createAutocomplete } from "@kirana-ui/core/autocomplete"
 import type { AutocompleteProps } from "@kirana-ui/core/autocomplete"
 import { createCombobox } from "@kirana-ui/core/combobox"
@@ -93,15 +102,16 @@ export type RootProps<Value = unknown, Multiple extends boolean | undefined = fa
 /** The value is `null` when the combobox is cleared. */
 export type RootEmits<Value = unknown, Multiple extends boolean | undefined = false> = Changes<
   "value",
-  Multiple extends true ? Value[] : Value | null
+  Multiple extends true ? Value[] : Value | null,
+  ChangeDetails<ComboboxValueChangeReason>
 > & {
   /** @deprecated Use `update:value`, which holds the list with `multiple`. Both are emitted. */
   "update:values": (value: Value[]) => void
   /** @deprecated Use `valueChange`, told the list with `multiple`. Both are emitted. */
-  valuesChange: (value: Value[], details: ChangeDetails) => void
-} & Changes<"inputValue", string> &
-  Changes<"open", boolean> &
-  Changes<"highlightedValue", Value | null>
+  valuesChange: (value: Value[], details: ChangeDetails<ComboboxValuesChangeReason>) => void
+} & Changes<"inputValue", string, ChangeDetails<ComboboxInputValueChangeReason>> &
+  Changes<"open", boolean, ChangeDetails<ComboboxOpenChangeReason>> &
+  Changes<"highlightedValue", Value | null, ChangeDetails<ComboboxHighlightedValueChangeReason>>
 
 /**
  * `v-model:value`, `v-model:inputValue`, `v-model:open`, `v-model:highlightedValue`; the
@@ -191,7 +201,7 @@ const Root = defineComponent({
         filter: props.filter,
         itemToStringLabel: props.itemToStringLabel as ComboboxProps["itemToStringLabel"],
         itemToStringValue: props.itemToStringValue as ComboboxProps["itemToStringValue"],
-        onValueChange(value: unknown, details: ChangeDetails) {
+        onValueChange(value: unknown, details: ChangeDetails<ComboboxValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
           // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told
@@ -200,15 +210,18 @@ const Root = defineComponent({
           emit("valuesChange", value, details)
           if (!details.canceled) emit("update:values", value)
         },
-        onInputValueChange(value: string, details: ChangeDetails) {
+        onInputValueChange(value: string, details: ChangeDetails<ComboboxInputValueChangeReason>) {
           emit("inputValueChange", value, details)
           if (!details.canceled) emit("update:inputValue", value)
         },
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },
-        onHighlightedValueChange(value: unknown, details: ChangeDetails) {
+        onHighlightedValueChange(
+          value: unknown,
+          details: ChangeDetails<ComboboxHighlightedValueChangeReason>
+        ) {
           emit("highlightedValueChange", value, details)
           if (!details.canceled) emit("update:highlightedValue", value)
         },
@@ -386,8 +399,8 @@ export type AutocompleteRootProps = Omit<
 
 export type AutocompleteRootEmits = {
   "update:modelValue": (value: string) => void
-  valueChange: (value: string, details: ChangeDetails) => void
-} & Changes<"open", boolean>
+  valueChange: (value: string, details: ChangeDetails<AutocompleteValueChangeReason>) => void
+} & Changes<"open", boolean, ChangeDetails<AutocompleteOpenChangeReason>>
 
 /** A combobox whose text is the value: `v-model` is the text. The list only suggests. */
 const AutocompleteRoot = defineComponent({
@@ -434,11 +447,11 @@ const AutocompleteRoot = defineComponent({
         form: props.form,
         virtualized: props.virtualized,
         autoHighlight: props.autoHighlight,
-        onValueChange(value: string, details: ChangeDetails) {
+        onValueChange(value: string, details: ChangeDetails<AutocompleteValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:modelValue", value)
         },
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },

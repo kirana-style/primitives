@@ -9,13 +9,13 @@ import type { Controlled, PartAttributes, StateFor } from "../types.ts"
 export type RootState = Omit<StateFor<"carousel", "root">, keyof CarouselState> & CarouselState
 
 /**
- * The root's props: `bind:index` and `bind:playing`. Its `child` snippet is given its state
- * with the carousel's own beside its attributes (`state.index`, `state.count`, `state.atStart`,
- * `state.atEnd`, `state.playing`), so a caller draws "2 of 5" or buttons of its own from them,
- * and the root's element with them (`<div {...props}>`). Its `children` snippet is given
- * nothing. On a page a server draws, give it `count`: until the slides are counted in the page,
- * `state.count` is 0 without it. Its actions are a caller's through `actionsRef`:
- * `const actions = { current: null }`, then `actions.current?.goTo(2)`.
+ * The root's props: `bind:index` and `bind:playing`. Its `child` snippet is given its state with
+ * the carousel's own beside its attributes (`state.index`, `state.count`, `state.atStart`,
+ * `state.atEnd`, `state.canPrevious`, `state.canNext`, `state.playing`), so a caller draws "2 of 5"
+ * or buttons of its own from them, and the root's element with them (`<div {...props}>`). Its
+ * `children` snippet is given nothing. On a page a server draws, give it `count`: until the slides
+ * are counted in the page, `state.count` is 0 without it. Its actions are a caller's through
+ * `actionsRef`: `const actions = { current: null }`, then `actions.current?.goTo(2)`.
  */
 export type RootProps = PartAttributes<"div", RootState, Controlled<CarouselProps>>
 

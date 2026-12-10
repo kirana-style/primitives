@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value, Multiple extends boolean | undefined = false">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { ComboboxHighlightedValueChangeReason, ComboboxInputValueChangeReason, ComboboxOpenChangeReason, ComboboxValueChangeReason, ComboboxValuesChangeReason } from "@kirana-ui/core/reasons"
   import { createCombobox } from "@kirana-ui/core/combobox"
 
   import { useDirectionAround } from "../direction/context.ts"
@@ -49,19 +50,20 @@
 
   type Given = RootProps<Value, Multiple>
 
-  function changeValue(next: Value | Value[] | null, by: ChangeDetails) {
-    // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it.
-    if (multiple && Array.isArray(next)) return changeValues(next, by)
+  function changeValue(next: Value | Value[] | null, by: ChangeDetails<ComboboxValueChangeReason>) {
+    // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it,
+    // with the list's own details.
+    if (multiple && Array.isArray(next)) return changeValues(next, by as ChangeDetails<ComboboxValuesChangeReason>)
     onValueChange?.(next as Parameters<NonNullable<Given["onValueChange"]>>[0], by)
     if (!by.canceled) value = next as Given["value"]
   }
 
-  function changeInput(next: string, by: ChangeDetails) {
+  function changeInput(next: string, by: ChangeDetails<ComboboxInputValueChangeReason>) {
     onInputValueChange?.(next, by)
     if (!by.canceled) inputValue = next
   }
 
-  function changeValues(next: Value[], by: ChangeDetails) {
+  function changeValues(next: Value[], by: ChangeDetails<ComboboxValuesChangeReason>) {
     // Base UI's callback first, the one called when both are given; then the older one.
     if (onValueChange) onValueChange(next as Parameters<NonNullable<Given["onValueChange"]>>[0], by)
     else onValuesChange?.(next, by)
@@ -71,7 +73,7 @@
     else value = next as Given["value"]
   }
 
-  function changeOpen(next: boolean, by: ChangeDetails) {
+  function changeOpen(next: boolean, by: ChangeDetails<ComboboxOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }
@@ -80,7 +82,7 @@
   // of it, which is not the item: the core is handed the item the proxy was made for.
   let wrote: { kept: unknown; item: Value | null } | undefined
 
-  function changeHighlight(next: Value | null, by: ChangeDetails) {
+  function changeHighlight(next: Value | null, by: ChangeDetails<ComboboxHighlightedValueChangeReason>) {
     onHighlightedValueChange?.(next, by)
     if (by.canceled) return
     highlightedValue = next

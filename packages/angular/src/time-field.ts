@@ -13,6 +13,7 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { TimeFieldValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTimeField } from "@kirana-ui/core/time-field"
 import type {
   HourCycle,
@@ -47,7 +48,10 @@ export class KpTimeField implements OnInit {
   /** The id of the form it belongs to, when it is not inside it. */
   readonly form = input<string>()
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: string | null; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: string | null
+    details: ChangeDetails<TimeFieldValueChangeReason>
+  }>()
 
   controller!: TimeField
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -70,7 +74,7 @@ export class KpTimeField implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (value: string | null, details: ChangeDetails) => {
+    onValueChange: (value: string | null, details: ChangeDetails<TimeFieldValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       // Written back only to a caller who holds it.
       if (!details.canceled && this.value() !== undefined) {

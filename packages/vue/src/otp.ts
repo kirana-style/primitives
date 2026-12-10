@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+import type { OtpValueChangeReason, OtpValueCompleteReason } from "@kirana-ui/core/reasons"
 import { createOtp } from "@kirana-ui/core/otp"
 import type { Otp as Controller, OtpProps, OtpSlot } from "@kirana-ui/core/otp"
 import { defineComponent, h, inject, provide, useId } from "vue"
@@ -23,9 +24,9 @@ export type RootProps = Omit<
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"value", string> & {
+export type RootEmits = Changes<"value", string, ChangeDetails<OtpValueChangeReason>> & {
   /** The finished code, once every cell is filled, with the details of the change that did it. */
-  valueComplete: (value: string, details: ChangeDetails) => void
+  valueComplete: (value: string, details: ChangeNotice<OtpValueCompleteReason>) => void
   /**
    * The finished code.
    * @deprecated Use `valueComplete`, which is told the details too. Both are
@@ -74,11 +75,11 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onValueChange(value: string, details: ChangeDetails) {
+        onValueChange(value: string, details: ChangeDetails<OtpValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },
-        onValueComplete(value: string, details: ChangeDetails) {
+        onValueComplete(value: string, details: ChangeNotice<OtpValueCompleteReason>) {
           emit("valueComplete", value, details)
           emit("complete", value)
         },

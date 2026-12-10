@@ -20,6 +20,8 @@ export const exclusive: string[][] = [
   ["[data-activation-direction=\"left\"]","[data-activation-direction=\"right\"]","[data-activation-direction=\"up\"]","[data-activation-direction=\"down\"]"],
   ["[data-segment=\"era\"]","[data-segment=\"day\"]","[data-segment=\"month\"]","[data-segment=\"year\"]","[data-segment=\"literal\"]"],
   ["[data-segment=\"hour\"]","[data-segment=\"minute\"]","[data-segment=\"second\"]","[data-segment=\"dayPeriod\"]","[data-segment=\"literal\"]"],
+  ["[data-sort-direction=\"ascending\"]","[data-sort-direction=\"descending\"]"],
+  ["[data-checked]","[data-unchecked]","[data-indeterminate]"],
   ["[data-format=\"hex\"]","[data-format=\"rgb\"]","[data-format=\"hsl\"]"],
   ["[data-channel=\"hue\"]","[data-channel=\"alpha\"]"],
   ["[data-channel=\"hex\"]","[data-channel=\"red\"]","[data-channel=\"green\"]","[data-channel=\"blue\"]","[data-channel=\"hue\"]","[data-channel=\"saturation\"]","[data-channel=\"lightness\"]","[data-channel=\"alpha\"]"],
@@ -28,9 +30,11 @@ export const exclusive: string[][] = [
   ["[data-direction=\"top\"]","[data-direction=\"bottom\"]"],
   ["[data-swipe-direction=\"left\"]","[data-swipe-direction=\"right\"]","[data-swipe-direction=\"up\"]","[data-swipe-direction=\"down\"]"],
   ["[data-progressing]","[data-complete]","[data-indeterminate]"],
+  ["[data-activation-direction=\"left\"]","[data-activation-direction=\"right\"]","[data-activation-direction=\"up\"]","[data-activation-direction=\"down\"]","[data-activation-direction=\"none\"]"],
   ["[data-side=\"top\"]","[data-side=\"right\"]","[data-side=\"bottom\"]","[data-side=\"left\"]","[data-side=\"inline-start\"]","[data-side=\"inline-end\"]","[data-side=\"none\"]"],
   ["[data-direction=\"up\"]","[data-direction=\"down\"]"],
-  ["[data-activation-direction=\"left\"]","[data-activation-direction=\"right\"]","[data-activation-direction=\"up\"]","[data-activation-direction=\"down\"]","[data-activation-direction=\"none\"]"],
+  ["[data-orientation=\"vertical\"]","[data-orientation=\"horizontal\"]"],
+  ["[data-dragging]","[data-drop-target]"],
 ]
 
 export const Accordion = {
@@ -2841,6 +2845,62 @@ export const Tree = {
   },
 } as const
 
+export const DataGrid = {
+  /** The grid: a table the page draws, its rows given by the caller's own list. It is one stop for Tab: itself until a cell has had focus, that cell after; Tab leaves it past the controls its cells hold. The arrows move one cell at a time (left and right with the reading direction), Home and End to a row's ends and with Ctrl or ⌘ to the grid's, Page Up and Page Down by `pageSize` rows. Space chooses the row focus is in or takes it away, Shift with Space or an arrow up or down chooses a range, Ctrl or ⌘ with A every row. */
+  Root: {
+  },
+  /** The rows of column headers: a `thead`. */
+  Header: {
+  },
+  /** The rows of data: a `tbody`. */
+  Body: {
+  },
+  /** One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed. */
+  Row: {
+    /** Present on a chosen row. */
+    selected: "[data-selected]",
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+  },
+  /** A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it. */
+  ColumnHeader: {
+    /** Present on the cell focus is on, or in, while it is in the grid. */
+    highlighted: "[data-highlighted]",
+    /** Present on a header a press sorts by. */
+    sortable: "[data-sortable]",
+    /** Which way the rows are sorted by this column, on the column sorted by. */
+    sortDirection: {
+      ascending: "[data-sort-direction=\"ascending\"]",
+      descending: "[data-sort-direction=\"descending\"]",
+    },
+  },
+  /** One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back. */
+  Cell: {
+    /** Present on the cell focus is on, or in, while it is in the grid. */
+    highlighted: "[data-highlighted]",
+  },
+  /** A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. */
+  SelectAll: {
+    /** Present when it is checked. */
+    checked: "[data-checked]",
+    /** Present when it is not checked. */
+    unchecked: "[data-unchecked]",
+    /** Present when it chooses nothing. */
+    disabled: "[data-disabled]",
+    /** Present while some rows are chosen and not all. */
+    indeterminate: "[data-indeterminate]",
+  },
+  /** A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. */
+  SelectRow: {
+    /** Present when it is checked. */
+    checked: "[data-checked]",
+    /** Present when it is not checked. */
+    unchecked: "[data-unchecked]",
+    /** Present when it chooses nothing. */
+    disabled: "[data-disabled]",
+  },
+} as const
+
 export const ColorPicker = {
   /** Groups the picker's parts. It holds the hidden input a form reads, and the colour for anything inside to paint with. */
   Root: {
@@ -3299,6 +3359,107 @@ export const Tour = {
   },
   /** A button that ends the tour. */
   Close: {
+  },
+} as const
+
+export const TriggerMenu = {
+  /** Holds the trigger menu: its triggers, whether it is open, and what was typed after the trigger. It draws no element. */
+  Root: {
+  },
+  /** The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines. */
+  Input: {
+    /** Present while the menu is open. */
+    popupOpen: "[data-popup-open]",
+    /** While the menu is open: the trigger that was typed (`@`, `/`). */
+    trigger: "[data-trigger]",
+    /** The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type. */
+    triggers: "[data-triggers]",
+  },
+  /** The field on a `<textarea>`: the same as `input`, but a text box, the one role a text area may take, that names the list while it is open. */
+  Textarea: {
+    /** Present while the menu is open. */
+    popupOpen: "[data-popup-open]",
+    /** While the menu is open: the trigger that was typed (`@`, `/`). */
+    trigger: "[data-trigger]",
+    /** The triggers that open the menu, with a space between them (`@ /`): what an agent reads to know what to type. */
+    triggers: "[data-triggers]",
+  },
+  /** Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names. It draws no element. */
+  Portal: {
+  },
+  /** Places the list under the trigger that was typed, where the caret stood before it: it stays there as the query grows, and goes above the line where there is no room below. It carries the geometry. */
+  Positioner: {
+    /** Present when it is open. */
+    open: "[data-open]",
+    /** Present when it is closed. */
+    closed: "[data-closed]",
+    /** The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. */
+    side: {
+      top: "[data-side=\"top\"]",
+      right: "[data-side=\"right\"]",
+      bottom: "[data-side=\"bottom\"]",
+      left: "[data-side=\"left\"]",
+      "inline-start": "[data-side=\"inline-start\"]",
+      "inline-end": "[data-side=\"inline-end\"]",
+    },
+    /** How it is aligned with the anchor. */
+    align: {
+      start: "[data-align=\"start\"]",
+      center: "[data-align=\"center\"]",
+      end: "[data-align=\"end\"]",
+    },
+    /** Present while the anchor is out of view: scrolled away, or clipped by a box around it. */
+    anchorHidden: "[data-anchor-hidden]",
+    /** Present when no item is shown for what was typed after the trigger. */
+    empty: "[data-empty]",
+    /** The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look. */
+    trigger: "[data-trigger]",
+  },
+  /** The list of items, a listbox. A press in it keeps focus and the caret in the field. */
+  Popup: {
+    /** Present when it is open. */
+    open: "[data-open]",
+    /** Present when it is closed. */
+    closed: "[data-closed]",
+    /** Present for the first style of its entrance: what it animates in from. */
+    startingStyle: "[data-starting-style]",
+    /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
+    endingStyle: "[data-ending-style]",
+    /** The side of the anchor it is on, after any flip. Asked for as `inline-start` or `inline-end`, it says one of those two when it is beside its anchor. */
+    side: {
+      top: "[data-side=\"top\"]",
+      right: "[data-side=\"right\"]",
+      bottom: "[data-side=\"bottom\"]",
+      left: "[data-side=\"left\"]",
+      "inline-start": "[data-side=\"inline-start\"]",
+      "inline-end": "[data-side=\"inline-end\"]",
+    },
+    /** How it is aligned with the anchor. */
+    align: {
+      start: "[data-align=\"start\"]",
+      center: "[data-align=\"center\"]",
+      end: "[data-align=\"end\"]",
+    },
+    /** Present when no item is shown for what was typed after the trigger. */
+    empty: "[data-empty]",
+    /** The trigger that was typed (`@`, `/`): a design gives each trigger's list its own look. */
+    trigger: "[data-trigger]",
+  },
+  /** What is shown when no item is. While it is shown the menu stays open, until a space is typed or the line ends. */
+  Empty: {
+  },
+  /** Items that belong together, named by their label; given a `trigger`, its items answer that trigger only. Hidden while none of them is shown. */
+  Group: {
+  },
+  /** The name of a group. Outside a group it is plain text, and names nothing. */
+  GroupLabel: {
+  },
+  /** One suggestion. Hidden while it does not match what was typed, or answers another trigger than the one typed. */
+  Item: {
+    /** Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses. */
+    highlighted: "[data-highlighted]",
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
   },
 } as const
 
@@ -4211,6 +4372,89 @@ export const RadioGroup = {
   },
 } as const
 
+export const SegmentedControl = {
+  /** The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`. */
+  Root: {
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when it can be read but not changed. */
+    readonly: "[data-readonly]",
+    /** Present when the form needs it. */
+    required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+    /** Whether its items are in a row or a column. */
+    orientation: {
+      horizontal: "[data-orientation=\"horizontal\"]",
+      vertical: "[data-orientation=\"vertical\"]",
+    },
+    /** Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. */
+    activationDirection: {
+      left: "[data-activation-direction=\"left\"]",
+      right: "[data-activation-direction=\"right\"]",
+      up: "[data-activation-direction=\"up\"]",
+      down: "[data-activation-direction=\"down\"]",
+      none: "[data-activation-direction=\"none\"]",
+    },
+  },
+  /** The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing. */
+  Indicator: {
+    /** Whether its items are in a row or a column. */
+    orientation: {
+      horizontal: "[data-orientation=\"horizontal\"]",
+      vertical: "[data-orientation=\"vertical\"]",
+    },
+    /** Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. */
+    activationDirection: {
+      left: "[data-activation-direction=\"left\"]",
+      right: "[data-activation-direction=\"right\"]",
+      up: "[data-activation-direction=\"up\"]",
+      down: "[data-activation-direction=\"down\"]",
+      none: "[data-activation-direction=\"none\"]",
+    },
+  },
+  /** One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names. */
+  Item: {
+    /** Present when it is checked. */
+    checked: "[data-checked]",
+    /** Present when it is not checked. */
+    unchecked: "[data-unchecked]",
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when it can be read but not changed. */
+    readonly: "[data-readonly]",
+    /** Present when the form needs it. */
+    required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+    /** Whether its items are in a row or a column. */
+    orientation: {
+      horizontal: "[data-orientation=\"horizontal\"]",
+      vertical: "[data-orientation=\"vertical\"]",
+    },
+  },
+} as const
+
 export const Resizable = {
   /** The panels and the bars between them. A design lays it out as a flex box: `display: flex`, and `flex-direction: column` when it is vertical. A group in a panel that is a flex box itself takes `min-width: 0` and `min-height: 0`, or what it holds widens the panel. */
   Group: {
@@ -4728,6 +4972,53 @@ export const Slider = {
     invalid: "[data-invalid]",
     /** Which thumb it is, from 0. */
     index: "[data-index]",
+  },
+} as const
+
+export const SortableList = {
+  /** Holds the list: its order is the caller's, told through `onMove`. It draws no element. */
+  Root: {
+  },
+  /** What holds the items: a list. Nothing in it is moved while an item is dragged; the items say where to draw themselves. */
+  List: {
+    /** Whether the items lie one under the other or side by side. */
+    orientation: {
+      vertical: "[data-orientation=\"vertical\"]",
+      horizontal: "[data-orientation=\"horizontal\"]",
+    },
+    /** Present while one of its items is picked up. */
+    dragging: "[data-dragging]",
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+  },
+  /** An item. Without `handle` on the root it is what is dragged: a stop for Tab, picked up by Space or Enter, moved by the arrows, dropped by Space or Enter and put back by Escape. */
+  Item: {
+    /** Whether the items lie one under the other or side by side. */
+    orientation: {
+      vertical: "[data-orientation=\"vertical\"]",
+      horizontal: "[data-orientation=\"horizontal\"]",
+    },
+    /** Present while it is picked up, by a pointer or a key, and until the page holds the order it was dropped in. */
+    dragging: "[data-dragging]",
+    /** Present on the item whose place the dragged one would take if let go now. */
+    dropTarget: "[data-drop-target]",
+    /** Present when it cannot be picked up: it, or the list, is disabled. */
+    disabled: "[data-disabled]",
+  },
+  /** The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. */
+  Handle: {
+    /** Whether the items lie one under the other or side by side. */
+    orientation: {
+      vertical: "[data-orientation=\"vertical\"]",
+      horizontal: "[data-orientation=\"horizontal\"]",
+    },
+    /** Present while its item is picked up. */
+    dragging: "[data-dragging]",
+    /** Present when its item cannot be picked up. */
+    disabled: "[data-disabled]",
+  },
+  /** The live region each step is said in, politely: picked up, moved to a place, dropped, put back. Its text is the core's (`message` on the root words it); the design hides it from sight and leaves it in the page. */
+  Status: {
   },
 } as const
 

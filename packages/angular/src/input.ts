@@ -1,6 +1,7 @@
 import { Directive, booleanAttribute, inject, input, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeNotice } from "@kirana-ui/core"
+import type { InputValueChangeReason } from "@kirana-ui/core/reasons"
 import { createInput } from "@kirana-ui/core/input"
 
 import { KP_FIELD } from "./field-token"
@@ -13,11 +14,11 @@ import { hostPart, inputsSignal } from "./runtime"
 @Directive({ selector: "[kpInput]", exportAs: "kpInput" })
 export class KpInput implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
-  readonly valueChanged = output<{ value: string; details: ChangeDetails }>()
+  readonly valueChanged = output<{ value: string; details: ChangeNotice<InputValueChangeReason> }>()
   private readonly field = inject(KP_FIELD, { optional: true })
   private readonly props = inputsSignal(this, () => ({
     disabled: this.disabled(),
-    onValueChange: (value: string, details: ChangeDetails) =>
+    onValueChange: (value: string, details: ChangeNotice<InputValueChangeReason>) =>
       this.valueChanged.emit({ value, details }),
   }))
   private readonly part = hostPart()

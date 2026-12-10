@@ -1,4 +1,9 @@
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, StateOf } from "@kirana-ui/core"
+import type {
+  CommandHighlightedValueChangeReason,
+  CommandInputValueChangeReason,
+  CommandItemSelectReason,
+} from "@kirana-ui/core/reasons"
 import { createCommand } from "@kirana-ui/core/command"
 import type { CommandGroup, CommandProps, Command as Controller } from "@kirana-ui/core/command"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -25,15 +30,21 @@ export type RootProps = PartComponentProps<
   {
     inputValue?: string
     defaultInputValue?: string
-    onInputValueChange?: (value: string, details: ChangeDetails) => void
+    onInputValueChange?: (
+      value: string,
+      details: ChangeDetails<CommandInputValueChangeReason>
+    ) => void
     /** An item was chosen. It takes the place of the element's own `select` event. */
-    onSelect?: (value: string, details: ChangeDetails) => void
+    onSelect?: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void
     /** The highlighted item's value, held by the caller; `null` for none. */
     highlightedValue?: string | null
     /** The item highlighted from the start, when the caller does not hold it. */
     defaultHighlightedValue?: string | null
     /** Heard as the highlight moves, told `null` when no item is highlighted. */
-    onHighlightedValueChange?: (value: string | null, details: ChangeDetails) => void
+    onHighlightedValueChange?: (
+      value: string | null,
+      details: ChangeDetails<CommandHighlightedValueChangeReason>
+    ) => void
     filter?: CommandProps["filter"]
     loop?: boolean
     /** Whether the first item shown is highlighted from the start. Default: `true`. */
@@ -69,11 +80,14 @@ function Root(props: RootProps): JSX.Element {
     loop: local.loop,
     autoHighlight: local.autoHighlight,
     disabled: local.disabled,
-    onInputValueChange: (value: string, details: ChangeDetails) =>
+    onInputValueChange: (value: string, details: ChangeDetails<CommandInputValueChangeReason>) =>
       local.onInputValueChange?.(value, details),
-    onSelect: (value: string, details: ChangeDetails) => local.onSelect?.(value, details),
-    onHighlightedValueChange: (value: string | null, details: ChangeDetails) =>
-      local.onHighlightedValueChange?.(value, details),
+    onSelect: (value: string, details: ChangeNotice<CommandItemSelectReason>) =>
+      local.onSelect?.(value, details),
+    onHighlightedValueChange: (
+      value: string | null,
+      details: ChangeDetails<CommandHighlightedValueChangeReason>
+    ) => local.onHighlightedValueChange?.(value, details),
   }))
   return (
     <Context value={made}>
@@ -107,7 +121,7 @@ export type ItemProps = PartComponentProps<
     /** Shown whatever is typed. It is not a match: the list is still empty while it alone is. */
     alwaysRender?: boolean
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
-    onSelect?: (value: string, details: ChangeDetails) => void
+    onSelect?: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void
     id?: string
   }
 >

@@ -14,6 +14,7 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import { effect } from "@kirana-ui/core"
+import type { TagsInputValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTagsInput } from "@kirana-ui/core/tags-input"
 import type { TagsInput, TagsInputEntry } from "@kirana-ui/core/tags-input"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -71,7 +72,10 @@ export class KpTagsInput implements OnInit {
   readonly form = input<string>()
   readonly kpId = input<string>()
   /** The tags about to change; `details.cancel()` keeps them as they were. */
-  readonly valueChanged = output<{ value: string[]; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: string[]
+    details: ChangeDetails<TagsInputValueChangeReason>
+  }>()
   /** A text that was not made a tag, and why. */
   readonly valueInvalid = output<{ text: string; reason: "duplicate" | "max" | "invalid" }>()
 
@@ -95,7 +99,7 @@ export class KpTagsInput implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (value: string[], details: ChangeDetails) => {
+    onValueChange: (value: string[], details: ChangeDetails<TagsInputValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       // Written back only to a caller who holds it.
       if (!details.canceled && this.value() !== undefined) {

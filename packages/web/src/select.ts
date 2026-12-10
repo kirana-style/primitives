@@ -1,5 +1,6 @@
 import { computed } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { SelectValueChangeReason, SelectValuesChangeReason } from "@kirana-ui/core/reasons"
 import { createSelect } from "@kirana-ui/core/select"
 import type { Select, SelectGroup, SelectProps, SelectScrollArrow } from "@kirana-ui/core/select"
 
@@ -44,8 +45,8 @@ const arrow = (drawn: SelectScrollArrow): Drawn => ({
  * `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value`
  * and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge,
  * modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and
- * `sheet-below`; `items`, `itemToStringLabel` and `itemToStringValue` as
- * properties; it tells `value-change`
+ * `sheet-below`; `items`, `itemToStringLabel`, `itemToStringValue` and `actionsRef` (its
+ * handle: `open()`, `close()`, `state()`, `subscribe()`) as properties; it tells `value-change`
  * and `open-change`.
  */
 export const tag = defineElement<Props, Select<string>>({
@@ -66,7 +67,7 @@ export const tag = defineElement<Props, Select<string>>({
     presentation: "string",
     "sheet-below": "number",
   },
-  properties: ["items", "itemToStringLabel", "itemToStringValue"],
+  properties: ["items", "itemToStringLabel", "itemToStringValue", "actionsRef"],
   create: (props, host) =>
     createSelect<string, boolean>(
       computed(() => {
@@ -79,10 +80,15 @@ export const tag = defineElement<Props, Select<string>>({
           defaultValue: many(own.defaultValue) as string | readonly string[] | null | undefined,
           values: list(own.values),
           defaultValues: list(own.defaultValues),
-          onValueChange(value: string | string[] | null, details: ChangeDetails) {
+          onValueChange(
+            value: string | string[] | null,
+            details: ChangeDetails<SelectValueChangeReason>
+          ) {
             own.onValueChange?.(value, details)
-            // The older event too: a listener cannot be told from none.
-            if (own.multiple && Array.isArray(value)) own.onValuesChange?.(value, details)
+            // The older event too: a listener cannot be told from none. With several values the
+            // details are the list's own.
+            if (own.multiple && Array.isArray(value))
+              own.onValuesChange?.(value, details as ChangeDetails<SelectValuesChangeReason>)
           },
         }
       }),

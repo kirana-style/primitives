@@ -104,6 +104,24 @@ describe("a calendar", () => {
     expect(mondays.rows()[0]).toBe("2324252627281")
   })
 
+  it("names its weekdays in two letters, where two letters tell them apart", () => {
+    const names = (locale: string) => calendar({ locale }).made.weekdays.get()
+    const two = (locale: string) => names(locale).map((weekday) => weekday.twoLetter)
+    const short = (locale: string) => names(locale).map((weekday) => weekday.short)
+    expect(two("en-US")).toEqual(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"])
+    // A closing full stop is not a letter: French `"lun."` is `"lu"`.
+    expect(two("fr-FR")).toEqual(["lu", "ma", "me", "je", "ve", "sa", "di"])
+    // Every Arabic name begins with the article: two letters would read the same seven times,
+    // so the column keeps the short name.
+    expect(two("ar-EG")).toEqual(short("ar-EG"))
+    expect(new Set(two("ar-EG")).size).toBe(7)
+    // A short name of two letters already is the name itself.
+    expect(short("ru-RU")).toEqual(["пн", "вт", "ср", "чт", "пт", "сб", "вс"])
+    expect(two("ru-RU")).toEqual(short("ru-RU"))
+    // In the order the week begins.
+    expect(two("en-US-u-fw-mon")).toEqual(["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"])
+  })
+
   it("begins its week on the day the locale's -u-fw- extension names", async () => {
     const monday = calendar({ locale: "en-US-u-fw-mon" })
     expect(monday.heading.textContent).toBe("March 2026")

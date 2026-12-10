@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { TogglePressedChangeReason } from "@kirana-ui/core/reasons"
 import { createToggle } from "@kirana-ui/core/toggle"
 import type { ToggleProps as CoreProps } from "@kirana-ui/core/toggle"
 import { defineComponent, h, inject } from "vue"
@@ -20,7 +21,7 @@ export type ToggleProps = Omit<CoreProps, "onPressedChange" | "disabled"> & {
   disabled?: boolean | "true" | "false" | undefined
 } & PartComponentProps
 
-export type ToggleEmits = Changes<"pressed", boolean>
+export type ToggleEmits = Changes<"pressed", boolean, ChangeDetails<TogglePressedChangeReason>>
 
 /**
  * `v-model:pressed`, or `pressed` with `@pressed-change="(pressed, details) => …"`. Inside a
@@ -45,7 +46,7 @@ export const Toggle = defineComponent({
       defaultPressed: props.defaultPressed,
       disabled: booleanAttribute(props.disabled),
       value: props.value,
-      onPressedChange(pressed: boolean, details: ChangeDetails) {
+      onPressedChange(pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) {
         emit("pressedChange", pressed, details)
         if (!details.canceled) emit("update:pressed", pressed)
       },

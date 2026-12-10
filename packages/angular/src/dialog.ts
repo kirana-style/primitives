@@ -10,11 +10,17 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  AlertDialogOpenChangeReason,
+  DialogOpenChangeReason,
+  DrawerOpenChangeReason,
+  DrawerSnapPointChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createAlertDialog } from "@kirana-ui/core/alert-dialog"
 import { createDialog } from "@kirana-ui/core/dialog"
 import { createDrawer } from "@kirana-ui/core/drawer"
 import type { DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
-import type { Dialog } from "@kirana-ui/core/dialog"
+import type { Dialog, DialogActions } from "@kirana-ui/core/dialog"
 
 import { KP_DIRECTION } from "./direction-token"
 import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
@@ -67,9 +73,21 @@ export class KpDialog implements OnInit {
    * With `kpDrawer`: heard as it is about to rest at another snap point; `details.cancel()` keeps
    * it where it was.
    */
-  readonly snapPointChanged = output<{ snapPoint: DrawerSnapPoint; details: ChangeDetails }>()
+  readonly snapPointChanged = output<{
+    snapPoint: DrawerSnapPoint
+    details: ChangeDetails<DrawerSnapPointChangeReason>
+  }>()
+  /**
+   * Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is
+   * in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: DialogActions | null }>()
   readonly kpId = input<string>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  /** With `kpDrawer`, a drag that closes it is told too (`"swipe"`). */
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<DialogOpenChangeReason | DrawerOpenChangeReason>
+  }>()
 
   controller!: Dialog
   private readonly drawer = inject(new HostAttributeToken("kpDrawer"), { optional: true }) !== null
@@ -77,6 +95,7 @@ export class KpDialog implements OnInit {
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    actionsRef: this.actionsRef(),
     open: this.open(),
     defaultOpen: this.defaultOpen(),
     modal: this.modal(),
@@ -87,7 +106,10 @@ export class KpDialog implements OnInit {
     snapPoints: this.snapPoints(),
     snapPoint: this.snapPoint(),
     defaultSnapPoint: this.defaultSnapPoint(),
-    onSnapPointChange: (snapPoint: DrawerSnapPoint, details: ChangeDetails) => {
+    onSnapPointChange: (
+      snapPoint: DrawerSnapPoint,
+      details: ChangeDetails<DrawerSnapPointChangeReason>
+    ) => {
       this.snapPointChanged.emit({ snapPoint, details })
       // Written back only to a caller who holds it.
       if (!details.canceled && this.snapPoint() !== undefined) {
@@ -95,7 +117,10 @@ export class KpDialog implements OnInit {
         this.props.sync()
       }
     },
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (
+      open: boolean,
+      details: ChangeDetails<DialogOpenChangeReason | DrawerOpenChangeReason>
+    ) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)
@@ -132,17 +157,26 @@ export class KpDialog implements OnInit {
 export class KpAlertDialog implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
+  /**
+   * Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is
+   * in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: DialogActions | null }>()
   readonly kpId = input<string>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly openChanged = output<{
+    open: boolean
+    details: ChangeDetails<AlertDialogOpenChangeReason>
+  }>()
 
   controller!: Dialog
   private readonly around = inject(KP_DIRECTION, { optional: true })
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    actionsRef: this.actionsRef(),
     open: this.open(),
     defaultOpen: this.defaultOpen(),
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)

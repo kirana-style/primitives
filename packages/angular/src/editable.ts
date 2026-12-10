@@ -11,6 +11,10 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  EditableEditingChangeReason,
+  EditableValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createEditable } from "@kirana-ui/core/editable"
 import type { Editable, EditableProps } from "@kirana-ui/core/editable"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -51,9 +55,15 @@ export class KpEditable implements OnInit {
   /** The input's id, which a `<label for>` names. Inside a field, the field's id unless the input has one of its own. */
   readonly kpId = input<string>()
   /** An edit about to be kept; `details.cancel()` keeps the text, and the edit open. */
-  readonly valueChanged = output<{ value: string; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: string
+    details: ChangeDetails<EditableValueChangeReason>
+  }>()
   /** Editing about to start or end; `details.cancel()` keeps it as it was. */
-  readonly editingChanged = output<{ editing: boolean; details: ChangeDetails }>()
+  readonly editingChanged = output<{
+    editing: boolean
+    details: ChangeDetails<EditableEditingChangeReason>
+  }>()
 
   controller!: Editable
   private readonly field = inject(KP_FIELD, { optional: true })
@@ -73,14 +83,14 @@ export class KpEditable implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (value: string, details: ChangeDetails) => {
+    onValueChange: (value: string, details: ChangeDetails<EditableValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)
         this.props.sync()
       }
     },
-    onEditingChange: (editing: boolean, details: ChangeDetails) => {
+    onEditingChange: (editing: boolean, details: ChangeDetails<EditableEditingChangeReason>) => {
       this.editingChanged.emit({ editing, details })
       if (!details.canceled) {
         this.editing.set(editing)

@@ -1,8 +1,14 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  SelectOpenChangeReason,
+  SelectValueChangeReason,
+  SelectValuesChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createSelect } from "@kirana-ui/core/select"
 import type {
   Select as Controller,
+  SelectActions,
   SelectGroup,
   SelectItemOptions,
   SelectProps,
@@ -66,13 +72,14 @@ export type RootProps<Value = unknown, Multiple extends boolean | undefined = fa
 /** The value is `null` when the select is put back to none chosen. */
 export type RootEmits<Value = unknown, Multiple extends boolean | undefined = false> = Changes<
   "value",
-  Multiple extends true ? Value[] : Value | null
+  Multiple extends true ? Value[] : Value | null,
+  ChangeDetails<SelectValueChangeReason>
 > & {
   /** @deprecated Use `update:value`, which holds the list with `multiple`. Both are emitted. */
   "update:values": (value: Value[]) => void
   /** @deprecated Use `valueChange`, told the list with `multiple`. Both are emitted. */
-  valuesChange: (value: Value[], details: ChangeDetails) => void
-} & Changes<"open", boolean>
+  valuesChange: (value: Value[], details: ChangeDetails<SelectValuesChangeReason>) => void
+} & Changes<"open", boolean, ChangeDetails<SelectOpenChangeReason>>
 
 /**
  * `v-model:value`, `v-model:open`; `@value-change` and `@open-change` carry the details. With
@@ -106,6 +113,10 @@ const Root = defineComponent({
       type: Function as PropType<(value: unknown) => string>,
       default: undefined as unknown,
     },
+    actionsRef: {
+      type: Object as PropType<{ current: SelectActions | null }>,
+      default: undefined as unknown,
+    },
     id: String,
   },
   emits: [
@@ -122,6 +133,7 @@ const Root = defineComponent({
     const made = scope.provide(
       controller(within(createSelect, { field }), () => ({
         id: props.id ?? generated,
+        actionsRef: props.actionsRef as SelectProps["actionsRef"],
         value: props.value,
         defaultValue: props.defaultValue,
         open: props.open,
@@ -140,7 +152,7 @@ const Root = defineComponent({
         sheetBelow: props.sheetBelow,
         itemToStringLabel: props.itemToStringLabel as SelectProps["itemToStringLabel"],
         itemToStringValue: props.itemToStringValue as SelectProps["itemToStringValue"],
-        onValueChange(value: unknown, details: ChangeDetails) {
+        onValueChange(value: unknown, details: ChangeDetails<SelectValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
           // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told
@@ -149,7 +161,7 @@ const Root = defineComponent({
           emit("valuesChange", value, details)
           if (!details.canceled) emit("update:values", value)
         },
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<SelectOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },

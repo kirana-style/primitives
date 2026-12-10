@@ -3,6 +3,7 @@ import type { CheckboxGroupLink } from "./checkbox.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { CheckboxGroupValueChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 
@@ -17,7 +18,9 @@ export interface CheckboxGroupProps {
    * Heard as a checkbox of the group is about to be checked or unchecked, with the values that
    * would then be checked: `details.cancel()` keeps them as they were.
    */
-  onValueChange?: ((value: string[], details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: string[], details: ChangeDetails<CheckboxGroupValueChangeReason>) => void)
+    | undefined
   /**
    * The value of every checkbox of the group, for a checkbox marked `parent`: it is checked
    * when all of them are, mixed when some are, and a press on it goes from the set they were
@@ -56,7 +59,7 @@ export function createCheckboxGroup(
   const { field } = around
   let member: FieldMembership | undefined
   const id = field?.controlId ?? props.peek().id
-  const value = bindable<readonly string[]>({
+  const value = bindable<readonly string[], CheckboxGroupValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? NONE,
     onChange: (next, by) => props.peek().onValueChange?.([...next], by),
@@ -85,7 +88,10 @@ export function createCheckboxGroup(
     return of !== undefined && of.size > 0 && [...of].every((off) => off.peek())
   }
 
-  function setValue(next: readonly string[], by: ChangeDetails): boolean {
+  function setValue(
+    next: readonly string[],
+    by: ChangeDetails<CheckboxGroupValueChangeReason>
+  ): boolean {
     value.set(next, by)
     if (by.canceled) return false
     member?.changed(next.join(","))
@@ -117,7 +123,7 @@ export function createCheckboxGroup(
   }
 
   /** A press on the parent: every box on, every box off, or back to how they were left. */
-  function press(by: ChangeDetails) {
+  function press(by: ChangeDetails<CheckboxGroupValueChangeReason>) {
     const all = every.peek()
     // None, but for the checked boxes that cannot be changed; all, but for the unchecked
     // ones that cannot.
@@ -139,7 +145,7 @@ export function createCheckboxGroup(
 
   return {
     value,
-    setValue: (next, by) => void setValue(next, by),
+    setValue: (next, by: ChangeDetails<CheckboxGroupValueChangeReason>) => void setValue(next, by),
     mount: () => NOTHING,
     link: {
       box(box) {
@@ -160,7 +166,7 @@ export function createCheckboxGroup(
               submitted: false,
               held: {
                 checked: () => every.get().length > 0 && value.get().length === every.get().length,
-                set: (_next, by) => press(by),
+                set: (_next, by: ChangeDetails<CheckboxGroupValueChangeReason>) => press(by),
                 reset: (event) => allOn(reset(event)),
               },
             },
@@ -176,7 +182,7 @@ export function createCheckboxGroup(
             id: () => idOf(box.get().value!),
             held: {
               checked: () => value.get().includes(box.get().value!),
-              set(checked, by) {
+              set(checked, by: ChangeDetails<CheckboxGroupValueChangeReason>) {
                 const without = value.peek().filter((each) => each !== own())
                 const next = checked ? [...without, own()] : without
                 if (!setValue(next, by)) return

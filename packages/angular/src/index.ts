@@ -148,6 +148,16 @@ export {
   KpTreeItemText,
 } from "./tree"
 export {
+  KpDataGrid,
+  KpDataGridBody,
+  KpDataGridCell,
+  KpDataGridColumnHeader,
+  KpDataGridHeader,
+  KpDataGridRow,
+  KpDataGridSelectAll,
+  KpDataGridSelectRow,
+} from "./data-grid"
+export {
   KpColorPicker,
   KpColorPickerArea,
   KpColorPickerAreaThumb,
@@ -174,6 +184,18 @@ export {
   KpTourSpotlight,
   KpTourTitle,
 } from "./tour"
+export {
+  KpTriggerMenu,
+  KpTriggerMenuEmpty,
+  KpTriggerMenuGroup,
+  KpTriggerMenuGroupLabel,
+  KpTriggerMenuInput,
+  KpTriggerMenuItem,
+  KpTriggerMenuPopup,
+  KpTriggerMenuPortal,
+  KpTriggerMenuPositioner,
+  KpTriggerMenuTextarea,
+} from "./trigger-menu"
 export {
   KpTagsInput,
   KpTagsInputClear,
@@ -317,6 +339,11 @@ export {
   KpSelectValue,
 } from "./select"
 export { KpRadioGroup, KpRadioGroupIndicator, KpRadioGroupItem } from "./radio-group"
+export {
+  KpSegmentedControl,
+  KpSegmentedControlIndicator,
+  KpSegmentedControlItem,
+} from "./segmented-control"
 export { KpSwitch, KpSwitchThumb } from "./switch"
 export { KpTabs, KpTabsIndicator, KpTabsList, KpTabsPanel, KpTabsTab } from "./tabs"
 export {
@@ -372,6 +399,13 @@ export {
   KpSliderTrack,
   KpSliderValue,
 } from "./slider"
+export {
+  KpSortableList,
+  KpSortableListHandle,
+  KpSortableListItem,
+  KpSortableListList,
+  KpSortableListStatus,
+} from "./sortable-list"
 export {
   KpField,
   KpFieldControl,
@@ -479,6 +513,11 @@ export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"
 export type {
+  DataGridSelectionMode,
+  DataGridSort,
+  DataGridSortDirection,
+} from "@kirana-ui/core/data-grid"
+export type {
   ColorFormat,
   ColorPickerInputChannel,
   ColorPickerSliderChannel,
@@ -486,6 +525,7 @@ export type {
   Hsva,
 } from "@kirana-ui/core/color-picker"
 export type { TourStep, TourTarget } from "@kirana-ui/core/tour"
+export type { TriggerMenuChangeDetails, TriggerMenuChoice } from "@kirana-ui/core/trigger-menu"
 export type { ResizableActions, ResizableLayout, ResizableSize } from "@kirana-ui/core/resizable"
 export type { SelectShown } from "@kirana-ui/core/select"
 export type {
@@ -509,5 +549,16 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
 export type { PositionerAnchor } from "./runtime"
 export type { TourPopupContext, TourShownStep } from "./tour"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"
+// A component's handle, given through `actionsRef`: its actions, its state now (`state()`) and
+// a way to follow it (`subscribe`).
+export type { Handle } from "@kirana-ui/core"
+export type { DialogActions, DialogState } from "@kirana-ui/core/dialog"
+export type { ResizableState } from "@kirana-ui/core/resizable"
+export type { SelectActions, SelectState } from "@kirana-ui/core/select"

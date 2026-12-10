@@ -7,11 +7,13 @@ import type { As, ElementOf } from "./runtime.ts"
 
 /**
  * `<kui-alert-dialog>`: a dialog that asks, with the dialog's parts, its `viewport` too. A
- * press outside does not close it. `open`, `default-open`; it tells `open-change`.
+ * press outside does not close it. `open`, `default-open`, and `actionsRef` as a property (its
+ * handle, a dialog's); it tells `open-change`.
  */
 export const tag = defineElement({
   tag: "kui-alert-dialog",
   props: { open: "boolean", "default-open": "boolean" },
+  properties: ["actionsRef"],
   create: (props) => createAlertDialog(props),
   changes: { onOpenChange: { event: "open-change", prop: "open" } },
   parts: {

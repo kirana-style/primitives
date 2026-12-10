@@ -20,7 +20,8 @@ type Props = Omit<DrawerProps, "snapPoints" | "snapPoint" | "defaultSnapPoint"> 
  * `<kui-drawer>`: a dialog that comes from an edge and is dragged back to it, with the
  * dialog's parts. `open`, `default-open`, `modal`, `disable-pointer-dismissal`, `swipe-direction`,
  * `snap-points` (with commas between: `0.4,1` or `200px,1`), `snap-point`,
- * `default-snap-point`; it tells `open-change` and `snap-point-change`.
+ * `default-snap-point`, and `actionsRef` as a property (its handle, a dialog's); it tells
+ * `open-change` and `snap-point-change`.
  */
 export const tag = defineElement<Props, Drawer>({
   tag: "kui-drawer",
@@ -36,6 +37,7 @@ export const tag = defineElement<Props, Drawer>({
     "snap-point": "string",
     "default-snap-point": "string",
   },
+  properties: ["actionsRef"],
   create: (props) =>
     createDrawer(
       computed(() => {

@@ -2,6 +2,7 @@ import { Directive, booleanAttribute, inject, input, model, output } from "@angu
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { computed, defined } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { TreeExpandedChangeReason, TreeSelectedChangeReason } from "@kirana-ui/core/reasons"
 import { createTree } from "@kirana-ui/core/tree"
 import type { Tree, TreeItem, TreeSelectionMode } from "@kirana-ui/core/tree"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -28,9 +29,15 @@ export class KpTree<Value = unknown> implements OnInit {
   })
   readonly kpId = input<string>()
   /** A branch about to open or close, with the values then open; `details.cancel()` keeps them. */
-  readonly expandedChanged = output<{ value: Value[]; details: ChangeDetails }>()
+  readonly expandedChanged = output<{
+    value: Value[]
+    details: ChangeDetails<TreeExpandedChangeReason>
+  }>()
   /** Nodes about to be chosen or taken away; `details.cancel()` keeps them. */
-  readonly selectedChanged = output<{ value: Value[]; details: ChangeDetails }>()
+  readonly selectedChanged = output<{
+    value: Value[]
+    details: ChangeDetails<TreeSelectedChangeReason>
+  }>()
 
   controller!: Tree<Value>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -43,14 +50,14 @@ export class KpTree<Value = unknown> implements OnInit {
     selectedValue: this.selectedValue(),
     defaultSelectedValue: this.defaultSelectedValue(),
     expandOnClick: this.expandOnClick(),
-    onExpandedChange: (value: Value[], details: ChangeDetails) => {
+    onExpandedChange: (value: Value[], details: ChangeDetails<TreeExpandedChangeReason>) => {
       this.expandedChanged.emit({ value, details })
       if (!details.canceled) {
         this.expandedValue.set(value)
         this.props.sync()
       }
     },
-    onSelectedChange: (value: Value[], details: ChangeDetails) => {
+    onSelectedChange: (value: Value[], details: ChangeDetails<TreeSelectedChangeReason>) => {
       this.selectedChanged.emit({ value, details })
       if (!details.canceled) {
         this.selectedValue.set(value)

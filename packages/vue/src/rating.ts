@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { RatingValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRating } from "@kirana-ui/core/rating"
 import type { Rating as Controller, RatingProps } from "@kirana-ui/core/rating"
 import { Fragment, defineComponent, h, useId } from "vue"
@@ -33,7 +34,7 @@ export type RootProps = Omit<RatingProps, "id" | "onValueChange" | "onHoverChang
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"value", number> & {
+export type RootEmits = Changes<"value", number, ChangeDetails<RatingValueChangeReason>> & {
   /** The value the pointer is over, `null` once it leaves. */
   hoverChange: (value: number | null) => void
 }
@@ -70,7 +71,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onValueChange(value: number, details: ChangeDetails) {
+        onValueChange(value: number, details: ChangeDetails<RatingValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

@@ -1,9 +1,11 @@
 import { within } from "@kirana-ui/core"
 import type { StateOf } from "@kirana-ui/core"
+import type { SliderValueChangeReason, SliderValueCommittedReason } from "@kirana-ui/core/reasons"
 import { createSlider } from "@kirana-ui/core/slider"
 import type {
   Slider as Controller,
   SliderChangeDetails,
+  SliderChangeNotice,
   SliderProps,
   SliderTold,
   SliderValue,
@@ -67,10 +69,14 @@ function Root<Value extends SliderValue = number>(props: RootProps<Value>): JSX.
     () => ({
       ...local,
       id: local.id ?? generated,
-      onValueChange: (value: SliderTold<Value>, details: SliderChangeDetails) =>
-        local.onValueChange?.(value, details),
-      onValueCommitted: (value: SliderTold<Value>, details: SliderChangeDetails) =>
-        local.onValueCommitted?.(value, details),
+      onValueChange: (
+        value: SliderTold<Value>,
+        details: SliderChangeDetails<SliderValueChangeReason>
+      ) => local.onValueChange?.(value, details),
+      onValueCommitted: (
+        value: SliderTold<Value>,
+        details: SliderChangeNotice<SliderValueCommittedReason>
+      ) => local.onValueCommitted?.(value, details),
     })
   )
   return (

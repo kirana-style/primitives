@@ -1,10 +1,16 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  AlertDialogOpenChangeReason,
+  DialogOpenChangeReason,
+  DrawerOpenChangeReason,
+  DrawerSnapPointChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createAlertDialog } from "@kirana-ui/core/alert-dialog"
 import { createDialog } from "@kirana-ui/core/dialog"
 import { createDrawer } from "@kirana-ui/core/drawer"
 import type { DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
-import type { Dialog as Controller } from "@kirana-ui/core/dialog"
+import type { DialogActions, Dialog as Controller } from "@kirana-ui/core/dialog"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
@@ -34,7 +40,7 @@ function useDialog(): Controller {
 export type RootProps = {
   open?: boolean
   defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails) => void
+  onOpenChange?: (open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void
   modal?: boolean
   /** Keeps it open when the pointer presses outside it. Default `false`. */
   disablePointerDismissal?: boolean
@@ -49,6 +55,11 @@ export type RootProps = {
    * @deprecated Use `disablePointerDismissal`, which wins over this.
    */
   dismissible?: boolean
+  /**
+   * Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is
+   * in the page, and is `null` once it is gone.
+   */
+  actionsRef?: { current: DialogActions | null }
   id?: string
   children?: JSX.Element
 }
@@ -58,13 +69,15 @@ function Root(props: RootProps): JSX.Element {
   const direction = useContext(DirectionContext) ?? undefined
   const made = controller(within(createDialog, { direction }), () => ({
     id: props.id ?? generated,
+    actionsRef: props.actionsRef,
     open: props.open,
     defaultOpen: props.defaultOpen,
     modal: props.modal,
     disablePointerDismissal: props.disablePointerDismissal,
     closeOnOutsidePress: props.closeOnOutsidePress,
     dismissible: props.dismissible,
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<DialogOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
   }))
   return <Context value={made}>{props.children}</Context>
 }
@@ -108,17 +121,21 @@ const button =
 
 export type AlertRootProps = Omit<
   RootProps,
-  "modal" | "disablePointerDismissal" | "closeOnOutsidePress" | "dismissible"
->
+  "modal" | "disablePointerDismissal" | "closeOnOutsidePress" | "dismissible" | "onOpenChange"
+> & {
+  onOpenChange?: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void
+}
 
 function AlertRoot(props: AlertRootProps): JSX.Element {
   const generated = createUniqueId()
   const direction = useContext(DirectionContext) ?? undefined
   const made = controller(within(createAlertDialog, { direction }), () => ({
     id: props.id ?? generated,
+    actionsRef: props.actionsRef,
     open: props.open,
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
   }))
   return <Context value={made}>{props.children}</Context>
 }
@@ -139,12 +156,16 @@ export const Dialog = {
 /** A dialog that asks for an answer: a press outside it does not close it. Its parts are a dialog's. */
 export const AlertDialog = { ...Dialog, Root: AlertRoot }
 
-export type DrawerRootProps = RootProps & {
+export type DrawerRootProps = Omit<RootProps, "onOpenChange"> & {
+  onOpenChange?: (open: boolean, details: ChangeDetails<DrawerOpenChangeReason>) => void
   swipeDirection?: DrawerSide
   snapPoints?: readonly DrawerSnapPoint[]
   snapPoint?: DrawerSnapPoint
   defaultSnapPoint?: DrawerSnapPoint
-  onSnapPointChange?: (snapPoint: DrawerSnapPoint, details: ChangeDetails) => void
+  onSnapPointChange?: (
+    snapPoint: DrawerSnapPoint,
+    details: ChangeDetails<DrawerSnapPointChangeReason>
+  ) => void
 }
 
 function DrawerRoot(props: DrawerRootProps): JSX.Element {
@@ -152,6 +173,7 @@ function DrawerRoot(props: DrawerRootProps): JSX.Element {
   const direction = useContext(DirectionContext) ?? undefined
   const made = controller(within(createDrawer, { direction }), () => ({
     id: props.id ?? generated,
+    actionsRef: props.actionsRef,
     open: props.open,
     defaultOpen: props.defaultOpen,
     modal: props.modal,
@@ -162,9 +184,12 @@ function DrawerRoot(props: DrawerRootProps): JSX.Element {
     snapPoints: props.snapPoints,
     snapPoint: props.snapPoint,
     defaultSnapPoint: props.defaultSnapPoint,
-    onSnapPointChange: (snapPoint: DrawerSnapPoint, details: ChangeDetails) =>
-      props.onSnapPointChange?.(snapPoint, details),
-    onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+    onSnapPointChange: (
+      snapPoint: DrawerSnapPoint,
+      details: ChangeDetails<DrawerSnapPointChangeReason>
+    ) => props.onSnapPointChange?.(snapPoint, details),
+    onOpenChange: (open: boolean, details: ChangeDetails<DrawerOpenChangeReason>) =>
+      props.onOpenChange?.(open, details),
   }))
   return <Context value={made}>{props.children}</Context>
 }

@@ -7,6 +7,7 @@ import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import { defined, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { TourOpenChangeReason, TourStepChangeReason } from "./reasons.ts"
 import { batch, computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -52,7 +53,7 @@ export interface TourProps<Step extends TourStep = TourStep> {
    * Heard as it is about to open or close: `details.cancel()` keeps it as it was. The reason is
    * `"finish"` for the last step's `next`, `"close-press"`, `"escape-key"` or `"outside-press"`.
    */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?: ((open: boolean, details: ChangeDetails<TourOpenChangeReason>) => void) | undefined
   /**
    * The index of the step asked for, from 0, when the caller holds it. The step shown follows
    * once its target is found, or once the wait for it is over.
@@ -64,7 +65,7 @@ export interface TourProps<Step extends TourStep = TourStep> {
    * Heard as another step is about to be shown: `details.cancel()` keeps it as it was. The reason
    * is `"next-press"`, `"previous-press"`, `"next-key"` or `"previous-key"`.
    */
-  onStepChange?: ((step: number, details: ChangeDetails) => void) | undefined
+  onStepChange?: ((step: number, details: ChangeDetails<TourStepChangeReason>) => void) | undefined
   /**
    * How long a step whose target is not in the page waits for it, in milliseconds, before it is
    * shown in the middle of the viewport. Default 1000.
@@ -289,13 +290,13 @@ export function createTour<Step extends TourStep = TourStep>(
 ): Tour<Step> {
   const id = props.peek().id
   const popupId = `${id}-popup`
-  const open = bindable({
+  const open = bindable<boolean, TourOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: props.peek().defaultOpen ?? false,
     onChange: (value, by) => props.peek().onOpenChange?.(value, by),
   })
   const total = computed(() => props.get().steps.length)
-  const held = bindable<number>({
+  const held = bindable<number, TourStepChangeReason>({
     value: () => props.get().step,
     defaultValue: props.peek().defaultStep ?? 0,
     onChange: (next, by) => props.peek().onStepChange?.(next, by),
@@ -318,8 +319,8 @@ export function createTour<Step extends TourStep = TourStep>(
   let popupElement: HTMLElement | undefined
   let nextElement: HTMLElement | undefined
 
-  const setOpen = (next: boolean, by: ChangeDetails) => open.set(next, by)
-  function setStep(next: number, by: ChangeDetails) {
+  const setOpen = (next: boolean, by: ChangeDetails<TourOpenChangeReason>) => open.set(next, by)
+  function setStep(next: number, by: ChangeDetails<TourStepChangeReason>) {
     const to = clamp(Math.round(next), 0, Math.max(0, total.peek() - 1))
     if (to !== step.peek()) held.set(to, by)
   }

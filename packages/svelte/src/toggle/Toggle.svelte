@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { TogglePressedChangeReason } from "@kirana-ui/core/reasons"
   import { createToggle } from "@kirana-ui/core/toggle"
 
   import Part from "../Part.svelte"
@@ -12,7 +13,7 @@
   // its own `pressed`.
   let { pressed = $bindable(), defaultPressed, onPressedChange, disabled, value, ...rest }: ToggleProps = $props()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<TogglePressedChangeReason>) {
     onPressedChange?.(next, by)
     if (!by.canceled) pressed = next
   }

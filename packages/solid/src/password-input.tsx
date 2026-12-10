@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
-import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, StateOf } from "@kirana-ui/core"
+import type {
+  PasswordInputValueChangeReason,
+  PasswordInputVisibleChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createPasswordInput } from "@kirana-ui/core/password-input"
 import type {
   PasswordInput as Controller,
@@ -41,9 +45,11 @@ function Root(props: RootProps): JSX.Element {
       defaultVisible: local.defaultVisible,
       disabled: local.disabled,
       toggleLabels: local.toggleLabels,
-      onVisibleChange: (visible: boolean, details: ChangeDetails) =>
-        local.onVisibleChange?.(visible, details),
-      onValueChange: (value: string, details: ChangeDetails) =>
+      onVisibleChange: (
+        visible: boolean,
+        details: ChangeDetails<PasswordInputVisibleChangeReason>
+      ) => local.onVisibleChange?.(visible, details),
+      onValueChange: (value: string, details: ChangeNotice<PasswordInputValueChangeReason>) =>
         local.onValueChange?.(value, details),
     })
   )

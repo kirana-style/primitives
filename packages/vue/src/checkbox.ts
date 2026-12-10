@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { CheckboxCheckedChangeReason } from "@kirana-ui/core/reasons"
 import { createCheckbox } from "@kirana-ui/core/checkbox"
 import type { CheckboxProps, Checkbox as Controller } from "@kirana-ui/core/checkbox"
 import { defineComponent, h, inject, useId } from "vue"
@@ -26,7 +27,7 @@ export type RootProps = Omit<CheckboxProps, "id" | "onCheckedChange"> & {
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"checked", boolean>
+export type RootEmits = Changes<"checked", boolean, ChangeDetails<CheckboxCheckedChangeReason>>
 
 /** `v-model:checked`, or `checked` with `@checked-change="(checked, details) => …"`. */
 const Root = defineComponent({
@@ -63,7 +64,7 @@ const Root = defineComponent({
         name: props.name,
         form: props.form,
         value: props.value,
-        onCheckedChange(checked: boolean, details: ChangeDetails) {
+        onCheckedChange(checked: boolean, details: ChangeDetails<CheckboxCheckedChangeReason>) {
           emit("checkedChange", checked, details)
           if (!details.canceled) emit("update:checked", checked)
         },

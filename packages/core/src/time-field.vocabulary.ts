@@ -23,6 +23,9 @@ export const timeFieldVocabulary = defineComponent({
       invalid: INVALID,
       ...FIELD,
     },
+    callbacks: {
+      onValueChange: { reasons: ["step", "typed", "cleared", "clear", "form-reset"] },
+    },
   },
   segments: {
     description:

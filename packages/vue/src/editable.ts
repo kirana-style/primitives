@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  EditableEditingChangeReason,
+  EditableValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createEditable } from "@kirana-ui/core/editable"
 import type { Editable as Controller, EditableProps } from "@kirana-ui/core/editable"
 import { defineComponent, h, useId } from "vue"
@@ -20,7 +24,8 @@ export type RootProps = Omit<EditableProps, "id" | "onValueChange" | "onEditingC
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"value", string> & Changes<"editing", boolean>
+export type RootEmits = Changes<"value", string, ChangeDetails<EditableValueChangeReason>> &
+  Changes<"editing", boolean, ChangeDetails<EditableEditingChangeReason>>
 
 /** `v-model:value` and `v-model:editing`, or each with its `@…-change="(value, details) => …"`. */
 const Root = defineComponent({
@@ -61,11 +66,11 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onValueChange(value: string, details: ChangeDetails) {
+        onValueChange(value: string, details: ChangeDetails<EditableValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },
-        onEditingChange(editing: boolean, details: ChangeDetails) {
+        onEditingChange(editing: boolean, details: ChangeDetails<EditableEditingChangeReason>) {
           emit("editingChange", editing, details)
           if (!details.canceled) emit("update:editing", editing)
         },

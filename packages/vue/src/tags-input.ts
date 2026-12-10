@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { TagsInputValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTagsInput } from "@kirana-ui/core/tags-input"
 import type {
   TagsInput as Controller,
@@ -47,7 +48,7 @@ export type RootProps = Omit<TagsInputProps, "id" | "onValueChange" | "onValueIn
   id?: string | undefined
 } & PartComponentProps
 
-export type RootEmits = Changes<"value", string[]> & {
+export type RootEmits = Changes<"value", string[], ChangeDetails<TagsInputValueChangeReason>> & {
   /** A text that was not made a tag, and why. */
   valueInvalid: (text: string, reason: "duplicate" | "max" | "invalid") => void
 }
@@ -97,7 +98,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onValueChange(value: string[], details: ChangeDetails) {
+        onValueChange(value: string[], details: ChangeDetails<TagsInputValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

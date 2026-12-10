@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { OtpValueChangeReason } from "@kirana-ui/core/reasons"
   import { createOtp } from "@kirana-ui/core/otp"
 
   import Part from "../Part.svelte"
@@ -29,7 +30,7 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: string, by: ChangeDetails) {
+  function change(next: string, by: ChangeDetails<OtpValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

@@ -13,6 +13,7 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { PaginationPageChangeReason } from "@kirana-ui/core/reasons"
 import { createPagination } from "@kirana-ui/core/pagination"
 import type { Pagination, PaginationEntry } from "@kirana-ui/core/pagination"
 
@@ -32,7 +33,10 @@ export class KpPagination implements OnInit {
   readonly boundaryCount = input(undefined, { transform: optionalNumber })
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
-  readonly pageChanged = output<{ page: number; details: ChangeDetails }>()
+  readonly pageChanged = output<{
+    page: number
+    details: ChangeDetails<PaginationPageChangeReason>
+  }>()
 
   controller!: Pagination
   private readonly generated = inject(KpIds).make()
@@ -45,7 +49,7 @@ export class KpPagination implements OnInit {
     siblingCount: this.siblingCount(),
     boundaryCount: this.boundaryCount(),
     disabled: this.disabled(),
-    onPageChange: (page: number, details: ChangeDetails) => {
+    onPageChange: (page: number, details: ChangeDetails<PaginationPageChangeReason>) => {
       this.pageChanged.emit({ page, details })
       if (!details.canceled) {
         this.page.set(page)

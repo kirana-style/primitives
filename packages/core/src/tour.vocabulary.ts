@@ -24,6 +24,10 @@ export const tourVocabulary = defineComponent({
   root: {
     description:
       "Holds the tour: its steps, whether it is open and which step is shown. It draws no element.",
+    callbacks: {
+      onOpenChange: { reasons: ["close-press", "finish", "escape-key", "outside-press"] },
+      onStepChange: { reasons: ["next-press", "previous-press", "next-key", "previous-key"] },
+    },
   },
   portal: {
     description:

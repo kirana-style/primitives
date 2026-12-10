@@ -1,5 +1,10 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  DatePickerMonthChangeReason,
+  DatePickerOpenChangeReason,
+  DatePickerValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createDatePicker } from "@kirana-ui/core/date-picker"
 import type {
   DatePicker as Controller,
@@ -41,10 +46,11 @@ export type RootProps<Mode extends DatePickerMode = "single"> = Omit<
 /** The value is `null` while the date is not whole. */
 export type RootEmits<Mode extends DatePickerMode = "single"> = Changes<
   "value",
-  DatePickerValueOf<Mode>
+  DatePickerValueOf<Mode>,
+  ChangeDetails<DatePickerValueChangeReason>
 > &
-  Changes<"open", boolean> &
-  Changes<"month", string>
+  Changes<"open", boolean, ChangeDetails<DatePickerOpenChangeReason>> &
+  Changes<"month", string, ChangeDetails<DatePickerMonthChangeReason>>
 
 /**
  * A date field, and a calendar in a popover, with one value between them. It draws nothing.
@@ -91,15 +97,15 @@ const Root = defineComponent({
       controller(within(createDatePicker, { direction: useDirectionAround() }), () => ({
         ...props,
         id: props.id ?? generated,
-        onValueChange(value: DatePickerValue, details: ChangeDetails) {
+        onValueChange(value: DatePickerValue, details: ChangeDetails<DatePickerValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },
-        onMonthChange(month: string, details: ChangeDetails) {
+        onMonthChange(month: string, details: ChangeDetails<DatePickerMonthChangeReason>) {
           emit("monthChange", month, details)
           if (!details.canceled) emit("update:month", month)
         },

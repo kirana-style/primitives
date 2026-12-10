@@ -32,6 +32,7 @@ import "./menu.ts"
 import "./menubar.ts"
 import "./message-scroller.ts"
 import "./meter.ts"
+import "./month-picker.ts"
 import "./navigation-menu.ts"
 import "./number-field.ts"
 import "./otp.ts"
@@ -114,6 +115,12 @@ export type {
   DateRange,
   IsoDate,
 } from "@kirana-ui/core/calendar"
+export type {
+  MonthPickerMode,
+  MonthPickerMonth,
+  MonthPickerValue,
+  MonthPickerValueOf,
+} from "@kirana-ui/core/month-picker"
 export type { DateFieldSegment, DateUnit } from "@kirana-ui/core/date-field"
 export type {
   DatePickerMode,

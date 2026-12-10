@@ -10,6 +10,7 @@ import type {
 } from "@kirana-ui/react"
 import {
   Calendar,
+  MonthPicker,
   Autocomplete,
   Command,
   DateField,
@@ -83,6 +84,8 @@ import type { ComponentProps } from "react"
 const toaster = createToaster({ timeout: 600_000 })
 // A date field typed in a calendar of eras: the one calendar this page carries.
 const JAPANESE = new JapaneseCalendar()
+// The months a month picker reaches but cannot choose: every August.
+const noAugust = (month: string) => month.endsWith("-08-01")
 
 interface Preventable {
   preventKiranaHandler(): void
@@ -405,6 +408,9 @@ export function App() {
   const [sought, setSought] = useState<string | null>(null)
   const [looked, setLooked] = useState("")
   const [sealed, setSealed] = useState(true)
+  const [startMonth, setStartMonth] = useState("2026-03-01")
+  // The range of months, held by its caller: what it gives back must keep the months.
+  const [period, setPeriod] = useState<DateRange | null>(null)
   const firstAnchor = useRef<HTMLSpanElement>(null)
   const secondAnchor = useRef<HTMLSpanElement>(null)
   return (
@@ -3947,6 +3953,92 @@ export function App() {
             </Tour.Positioner>
           </Tour.Portal>
         </Tour.Root>
+      </section>
+      <section data-fixture="months">
+        <form className="item" data-testid="mp1-form">
+          <Field.Root id="mp1f" name="start" data-testid="mp1-field">
+            <Field.Label data-testid="mp1-label">Start month</Field.Label>
+            <MonthPicker.Root
+              id="mp1"
+              locale="en-US"
+              required
+              defaultValue="2026-03-01"
+              min="2025-06-01"
+              max="2027-05-01"
+              isMonthUnavailable={noAugust}
+              className="month-picker"
+              data-testid="mp1"
+              onValueChange={(next) => setStartMonth(String(next))}
+            >
+              <MonthPicker.Previous aria-label="Previous year" data-testid="mp1-previous">
+                Previous
+              </MonthPicker.Previous>
+              <MonthPicker.Heading data-testid="mp1-heading" />
+              <MonthPicker.Next aria-label="Next year" data-testid="mp1-next">
+                Next
+              </MonthPicker.Next>
+              <MonthPicker.Grid data-testid="mp1-grid">
+                <tbody>
+                  <MonthPicker.Rows>
+                    {(row) => (
+                      <tr>
+                        {row.map((month) => (
+                          <MonthPicker.Cell key={month.month} month={month.month}>
+                            <MonthPicker.Month data-testid={`mp1-${month.month}`}>
+                              {month.short}
+                            </MonthPicker.Month>
+                          </MonthPicker.Cell>
+                        ))}
+                      </tr>
+                    )}
+                  </MonthPicker.Rows>
+                </tbody>
+              </MonthPicker.Grid>
+              <MonthPicker.Input data-testid="mp1-input" />
+            </MonthPicker.Root>
+          </Field.Root>
+          <button type="reset" data-testid="mp1-reset">
+            Reset
+          </button>
+        </form>
+        <output data-testid="mp1-output">{startMonth}</output>
+        <MonthPicker.Root
+          id="mp2"
+          locale="en-US"
+          mode="range"
+          columns={4}
+          defaultYear="2026-01-01"
+          className="month-picker"
+          data-testid="mp2"
+          value={period}
+          onValueChange={(next) => setPeriod(next)}
+        >
+          <MonthPicker.Previous aria-label="Previous year" data-testid="mp2-previous">
+            Previous
+          </MonthPicker.Previous>
+          <MonthPicker.Heading data-testid="mp2-heading" />
+          <MonthPicker.Next aria-label="Next year" data-testid="mp2-next">
+            Next
+          </MonthPicker.Next>
+          <MonthPicker.Grid data-testid="mp2-grid">
+            <tbody>
+              <MonthPicker.Rows>
+                {(row) => (
+                  <tr>
+                    {row.map((month) => (
+                      <MonthPicker.Cell key={month.month} month={month.month}>
+                        <MonthPicker.Month data-testid={`mp2-${month.month}`}>
+                          {month.long}
+                        </MonthPicker.Month>
+                      </MonthPicker.Cell>
+                    ))}
+                  </tr>
+                )}
+              </MonthPicker.Rows>
+            </tbody>
+          </MonthPicker.Grid>
+        </MonthPicker.Root>
+        <output data-testid="mp2-output">{JSON.stringify(period)}</output>
       </section>
     </main>
   )

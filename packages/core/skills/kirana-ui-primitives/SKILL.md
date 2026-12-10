@@ -74,6 +74,9 @@ from one core. The package for a framework is all a project installs.
    a Combobox or a Command has highlighted is `highlightedValue` (with
    `defaultHighlightedValue` and `onHighlightedValueChange`, told `null` for none), where Base
    UI's Combobox has `onItemHighlighted`; preview the item the reader is on from it.
+   Every date in and out is an ISO string (`2026-03-14`), whatever `calendarSystem` lays it
+   out in. A month picker's month is its first day (`2026-03-01`), which a calendar's `month`
+   takes as it is, so a month picker can choose the month a calendar shows.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
    props of the parts `llms.txt` lists them for, and of no others.

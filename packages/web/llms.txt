@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/web`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/web/agent`, `@kirana-ui/web/testing`).
 
-Its entries: an entry per element (`@kirana-ui/web/tabs`, 59 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
+Its entries: an entry per element (`@kirana-ui/web/tabs`, 60 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them. It is its own package, and not installed with this one.
 
@@ -2651,6 +2651,149 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--meter-value`: The value's share of the range, a number from 0 (at `min`) to 1 (at `max`), which every part inherits: what a ring or a gauge is drawn from.
 
 These parts write no state attribute or CSS variable of their own: `track`, `indicator`, `value` and `label`.
+
+### MonthPicker
+
+```
+import "@kirana-ui/web/month-picker"
+```
+
+`<kui-month-picker>` around `kui-part="root"`, with `previous` and `next` buttons, a `heading` (it says the year) and a `grid` table. The table holds a `<template kui-each="rows">` with a row, which holds a `<template kui-each="months">` with a `cell` and its `month` button (`{month}`, the month's first day; `{short}`, `{long}`, `{index}`). An `<input kui-part="input">` submits the value under `name`. `value` and `default-value` (a month as its first day, `2026-03-01`; a range's first and last, with a comma between), `mode`, `required`, `year`, `default-year`, `default-focused-value`, `locale`, `min`, `max`, `disabled`, `read-only`, `columns`, `name`, `form`; `isMonthUnavailable` and `calendarSystem` (an instance from `@internationalized/date`) as properties; it tells `value-change` and `year-change`. Inside a `<kui-field>` it is the field's control.
+
+Attributes of the element (each also a property, in camel case):
+
+- `value` (string): A month, as its first day (`"2026-03-01"`); with `mode: "range"` a first and a last month, each as its first day. `null` for none. Any day given is read as its month. In another `calendarSystem` a month's first day is that calendar's (`"2026-03-21"` for the Persian Farvardin 1405), so the value is always an ISO date.
+- `default-value` (string): The value it starts with, when the caller does not hold `value`. Read once.
+- `mode` (string): Whether one month is chosen (the default), or a first and a last (`"range"`): two presses.
+- `required` (boolean): Needed: a month once chosen stays chosen (pressed again, it is kept), and in a `Field` none chosen is invalid. Without it, the chosen month pressed again is taken away, heard with the reason `"month-deselect"`. A range is always begun again by a press, never cleared.
+- `year` (string): The year shown, when the caller holds it: any day of it.
+- `default-year` (string): The year it starts on, when the caller does not hold `year`. Read once. Without it, the year of `defaultFocusedValue`, of the value, or of today.
+- `default-focused-value` (string): The month it opens on, focusable when Tab reaches the grid; any day of it.
+- `locale` (string): The language and region its names and numbers follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's.
+- `min` (string): The first month that can be chosen: any day of it.
+- `max` (string): The last month that can be chosen: any day of it.
+- `disabled` (boolean): Disabled: no month can be chosen.
+- `read-only` (boolean): Shown as it is: the months can be moved through, and none can be chosen.
+- `columns` (number): How many months a row holds: 3 by default (four rows of three), 4 for three rows, 6 for two. The arrows up and down move by a row.
+- `name` (string): The name its hidden input submits the value under: a month's first day; the first and the last of a range, as two entries. In a `Field`, the field's name by default.
+- `form` (string): The id of the form it belongs to, when it is not inside it.
+
+Properties only:
+
+- `isMonthUnavailable`: Months that cannot be chosen, though they can be reached: given each month's first day.
+- `calendarSystem`: The calendar its years are laid out in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`). A year of thirteen months (Hebrew in a leap year, Ethiopic) has thirteen cells.
+
+Events:
+
+- `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
+- `year-change`: `event.detail.year`, with `event.detail.details`. `preventDefault()` keeps `year` as it was.
+
+Parts (`kui-part`), each with the `kui-` attributes its element is read for:
+
+- `root`
+- `heading`
+- `previous`
+- `next`
+- `grid`
+- `cell`
+- `month`
+- `input`
+
+Lists (`<template kui-each="…">`): `rows`, `months`.
+
+Anatomy:
+
+```
+<kui-month-picker>
+  root
+    heading
+    previous
+    next
+    grid
+      <template kui-each="rows">
+        <template kui-each="months">
+          cell (repeated)
+            month
+    input
+```
+
+Attributes and CSS variables, by part (`kui-part`):
+
+- root: A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the month that is the stop for Tab), its description and messages describe it, and the field checks it.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- heading: Names the year shown. Read out when it changes.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- previous: Shows the year before.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- next: Shows the year after.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- grid: The table of the year's months: a grid the arrows move in, from one year into the next.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- cell: A month's cell.
+    - `data-selected`: Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the month today is in.
+    - `data-disabled`: Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.
+    - `data-unavailable`: Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first month of a range.
+    - `data-range-end`: Present on the last month of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- month: The button for a month.
+    - `data-selected`: Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the month today is in.
+    - `data-disabled`: Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.
+    - `data-unavailable`: Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first month of a range.
+    - `data-range-end`: Present on the last month of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+
+This part writes no state attribute or CSS variable of its own: `input`.
 
 ### NavigationMenu
 

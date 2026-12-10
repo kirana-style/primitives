@@ -721,6 +721,20 @@ note. Three places hold them:
   draws by (an indicator, a step, an item, a dropzone) keeps its state as an Angular signal
   (`statePart` in `runtime.ts`, read with `stateOf`) under an `exportAs`. Held by the `editing`
   scenario, where every page draws the password's indicator from its state.
+- **Angular keeps an input written bare as an attribute of the element too.** A month picker's
+  `required`, written `<div kpMonthPicker required>` as the other four write it, reached the
+  directive's input and stayed on the `<div>` as `required`, which no other adapter draws: the
+  page differed from React's in every state. A fixture binds such an input (`[required]="true"`),
+  as a page that wants the DOM the other frameworks draw does. Held by the conformance run's
+  `months` scenario, which compares the Angular pages with React's.
+- **Solid's refresh takes a function named with a capital for a component.** In a development
+  build, `solid-refresh` wraps every top-level function whose name begins with a capital letter
+  as a component that may be swapped: a page's `const NO_AUGUST = (month) => …`, handed to a
+  month picker's `isMonthUnavailable`, was called by the core inside a computation, ran the
+  wrapper's `onCleanup` there, and Solid threw `CLEANUP_IN_FORBIDDEN_SCOPE` as the field took
+  the picker. A function a part calls is named in lower case (`noAugust`). Held by
+  `packages/solid/test/strict-reads.test.tsx`, which draws the fixture's page in Solid's
+  development build.
 
 ## Composition
 

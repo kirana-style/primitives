@@ -467,6 +467,18 @@ element("kui-date-picker", "dk2").addEventListener("value-change", (event) => {
     (event as CustomEvent<{ value: unknown }>).detail.value
   )
 })
+// A month picker in a field, every August out of reach; a range of months, written out whole.
+element<{ isMonthUnavailable: (month: string) => boolean }>(
+  "kui-month-picker",
+  "mp1"
+).isMonthUnavailable = (month) => month.endsWith("-08-01")
+one("kui-month-picker", "mp1", "mp1-output", "null")
+element("kui-month-picker", "mp2").addEventListener("value-change", (event) => {
+  if (event.target !== event.currentTarget) return
+  find("mp2-output").textContent = JSON.stringify(
+    (event as CustomEvent<{ value: unknown }>).detail.value
+  )
+})
 element("kui-pagination", "pg1").addEventListener("page-change", (event) => {
   find("pg1-output").textContent = String((event as CustomEvent<{ page: number }>).detail.page)
 })

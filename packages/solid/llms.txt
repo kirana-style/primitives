@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/solid`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/solid/agent`, `@kirana-ui/solid/testing`), so nothing is imported from a package the project did not install. The one exception is a component of your own, built on `@kirana-ui/core/authoring`: its controller imports the core by name, so that project installs `@kirana-ui/core` too, at this package's exact version (they must be one copy). It runs on the project's own `@solidjs/web` ^2.0.0 and `solid-js` ^2.0.0.
 
-Its entries: an entry per component (`@kirana-ui/solid/tabs`, 59 of them, each named under its component below), the package root `@kirana-ui/solid` (every component at once, for a bundler that shakes trees), and `@kirana-ui/solid/runtime`, `@kirana-ui/solid/primitive`, `@kirana-ui/solid/agent`, `@kirana-ui/solid/testing` and `@kirana-ui/solid/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/solid/direction`, `PortalProvider` in the package root.
+Its entries: an entry per component (`@kirana-ui/solid/tabs`, 60 of them, each named under its component below), the package root `@kirana-ui/solid` (every component at once, for a bundler that shakes trees), and `@kirana-ui/solid/runtime`, `@kirana-ui/solid/primitive`, `@kirana-ui/solid/agent`, `@kirana-ui/solid/testing` and `@kirana-ui/solid/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/solid/direction`, `PortalProvider` in the package root.
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them (`import { vocabulary } from "@kirana-ui/vocabulary"`, `import { Dialog } from "@kirana-ui/vocabulary/keys"`: `Dialog.Popup.open` is `"[data-open]"`). It is its own package, and not installed with this one.
 
@@ -164,6 +164,13 @@ The named types the props below mention, each with the entry of this package it 
     - `behavior?: MessageScrollerBehavior`: How it gets there: at once (`instant`), gliding (`smooth`), or as the design's `scroll-behavior` says (`auto`, the default), which a reader's reduced motion can make instant.
 - `MessageScrollerScrollOptions` (`@kirana-ui/solid`): How a jump to an end goes.
     - `behavior?: MessageScrollerBehavior`: How it gets there: at once (`instant`), gliding (`smooth`), or as the design's `scroll-behavior` says (`auto`, the default), which a reader's reduced motion can make instant.
+- `MonthPickerMode` (`@kirana-ui/solid`): `"single" | "range"`. Whether it chooses one month, or a first and a last.
+- `MonthPickerMonth` (`@kirana-ui/solid`): A month in the grid of the year shown.
+    - `month: IsoDate`: Its first day.
+    - `index: number`: Its place in its year, from 0.
+    - `short: string`: Its name in short (`"Mar"`), as a cell writes it.
+    - `long: string`: Its name in full (`"March"`).
+- `MonthPickerValueOf<Mode extends MonthPickerMode | undefined>` (`@kirana-ui/solid`): `Mode extends "range" ? DateRange | null : IsoDate | null`. The value of one mode: a month or `null`, a range or `null`.
 - `OffsetData` (`@kirana-ui/solid`): What an offset given as a function is told: where the popup is, and the two sizes.
     - `side: Side`: The side of the anchor the popup is on, in the words it was asked for in.
     - `align: Align`: Where along that side the popup is.
@@ -272,6 +279,7 @@ What the entries export beside the components, their parts' props types and the 
 - `Direction`, from `@kirana-ui/solid`: The reading direction: left to right, or right to left.
 - `ItemLabels`, from `@kirana-ui/solid`: The labels of a control's values, as its caller gives them: a list of values with their labels, or, for values that are text, the labels by value (`{ apple: "Apple" }`).
 - `MessageScrollerState`, from `@kirana-ui/solid`: Where the reader is, by item, beside the root's attributes. Read from the line an anchored turn rests at: `scrollMargin` and `peek` below the top of the view.
+- `MonthPickerValue`, from `@kirana-ui/solid`: What a month picker holds: a month, as its first day (`"2026-03-01"`); a range of months in `mode: "range"`, each end a month's first day; or `null` for none.
 - `PartDefinition`, from `@kirana-ui/solid`: A part of a component in the vocabulary: its states, its CSS variables, and where it goes.
 - `PartState`, from `@kirana-ui/solid`: A part's state as its caller reads it: `true` for a flag, its value for a state that has one.
 - `PartStyle`, from `@kirana-ui/solid`: A part's `style`: property names as CSS writes them (`width`, `--thumb-offset`).
@@ -514,12 +522,12 @@ Its other types:
 - A `Positioner`'s `anchor` is an element, an object with `getBoundingClientRect`, or a function that gives one of those: a signal's accessor, or `() => element` for a variable a `ref` fills.
 - Each part's props are a type of the same entry, named for the part alone, without the component's name: `Tabs.Root`'s are `RootProps`, `Tabs.Tab`'s `TabProps`, `Tabs.Panel`'s `PanelProps` (`import type { RootProps, TabProps } from "@kirana-ui/solid/tabs"`); a component of one part names them for itself (`ButtonProps`). They are the part's own props listed below, `as`, `render`, and the attributes of the element it draws.
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
-- These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
+- These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `MonthPicker.Rows`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange` and `onVisibleChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onCurrentItemChange`, `onFormSubmit`, `onItemsInViewChange`, `onResize`, `onSelect`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
+- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`onCheckedChange`, `onEditingChange`, `onExpandedChange`, `onFilesChange`, `onFormatChange`, `onHighlightedValueChange`, `onIndexChange`, `onInputValueChange`, `onLayoutChange`, `onMonthChange`, `onOpenChange`, `onPageChange`, `onPlayingChange`, `onPressedChange`, `onSelectedChange`, `onSizesChange`, `onSnapPointChange`, `onStepChange`, `onValueChange`, `onVisibleChange` and `onYearChange`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `onAtBottomChange`, `onAtTopChange`, `onCurrentItemChange`, `onFormSubmit`, `onItemsInViewChange`, `onResize`, `onSelect`, `onValueChange` of `Input` and `PasswordInput`, `onValueCommitted` and `onValueComplete`. A callback that reports something that happened takes only that, and cannot be refused: `onClearErrors`, `onFilesReject`, `onHoverChange`, `onLoadingStatusChange` and `onValueInvalid`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
-- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
+- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `MonthPicker`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
 - `<Carousel.Root>`, `<MessageScroller.Root>` and `<Resizable.Group>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
@@ -3137,6 +3145,143 @@ Attributes and CSS variables, by part:
     - `--meter-value`: The value's share of the range, a number from 0 (at `min`) to 1 (at `max`), which every part inherits: what a ring or a gauge is drawn from.
 
 These parts write no state attribute or CSS variable of their own: `track`, `indicator`, `value` and `label`.
+
+### MonthPicker
+
+```
+import { MonthPicker } from "@kirana-ui/solid/month-picker"
+```
+
+Parts: `<MonthPicker.Root>`, `<MonthPicker.Heading>`, `<MonthPicker.Previous>`, `<MonthPicker.Next>`, `<MonthPicker.Grid>`, `<MonthPicker.Rows>`, `<MonthPicker.Cell>`, `<MonthPicker.Month>`, `<MonthPicker.Input>`.
+
+Anatomy:
+
+```
+<MonthPicker.Root>
+  <MonthPicker.Heading>
+  <MonthPicker.Previous>
+  <MonthPicker.Next>
+  <MonthPicker.Grid>
+    <MonthPicker.Rows>
+      <MonthPicker.Cell> (repeated)
+        <MonthPicker.Month>
+  <MonthPicker.Input>
+```
+
+Props of its root:
+
+- `value?: MonthPickerValueOf<Mode>`: A month, as its first day (`"2026-03-01"`); with `mode: "range"` a first and a last month, each as its first day. `null` for none. Any day given is read as its month. In another `calendarSystem` a month's first day is that calendar's (`"2026-03-21"` for the Persian Farvardin 1405), so the value is always an ISO date.
+- `defaultValue?: MonthPickerValueOf<Mode>`: The value it starts with, when the caller does not hold `value`. Read once.
+- `onValueChange?: (value: MonthPickerValueOf<Mode>, details: ChangeDetails) => void`: Heard as a month is about to be chosen: `details.cancel()` keeps the value as it was.
+- `mode?: Mode`: Whether one month is chosen (the default), or a first and a last (`"range"`): two presses.
+- `required?: boolean`: Needed: a month once chosen stays chosen (pressed again, it is kept), and in a `Field` none chosen is invalid. Without it, the chosen month pressed again is taken away, heard with the reason `"month-deselect"`. A range is always begun again by a press, never cleared.
+- `year?: IsoDate`: The year shown, when the caller holds it: any day of it.
+- `defaultYear?: IsoDate`: The year it starts on, when the caller does not hold `year`. Read once. Without it, the year of `defaultFocusedValue`, of the value, or of today.
+- `onYearChange?: (year: IsoDate, details: ChangeDetails) => void`: Heard as another year is about to be shown (the keys, the buttons): its first day. `details.cancel()` keeps the year as it was.
+- `defaultFocusedValue?: IsoDate`: The month it opens on, focusable when Tab reaches the grid; any day of it.
+- `locale?: string`: The language and region its names and numbers follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. Default `"en-US"`.
+- `calendarSystem?: CalendarSystem`: The calendar its years are laid out in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`). A year of thirteen months (Hebrew in a leap year, Ethiopic) has thirteen cells.
+- `min?: IsoDate`: The first month that can be chosen: any day of it.
+- `max?: IsoDate`: The last month that can be chosen: any day of it.
+- `isMonthUnavailable?: (month: IsoDate) => boolean`: Months that cannot be chosen, though they can be reached: given each month's first day.
+- `disabled?: boolean`: Disabled: no month can be chosen.
+- `readOnly?: boolean`: Shown as it is: the months can be moved through, and none can be chosen.
+- `columns?: number`: How many months a row holds: 3 by default (four rows of three), 4 for three rows, 6 for two. The arrows up and down move by a row.
+- `name?: string`: The name its hidden input submits the value under: a month's first day; the first and the last of a range, as two entries. In a `Field`, the field's name by default.
+- `form?: string`: The id of the form it belongs to, when it is not inside it.
+
+Each part, and its own props:
+
+- `<MonthPicker.Root>` draws a `<div>`. Generic: `<Mode extends MonthPickerMode = "single">`. `value` and `onValueChange` are typed by `mode`: a month, or a range of months. Its props are above.
+- `<MonthPicker.Heading>` draws a `<div>`. Names the year shown, unless it is given something else to say.
+- `<MonthPicker.Previous>` draws a `<button>`.
+- `<MonthPicker.Next>` draws a `<button>`.
+- `<MonthPicker.Grid>` draws a `<table>`.
+- `<MonthPicker.Rows>` draws no element. The rows of the year shown, `columns` months each: each is given to draw its row of months.
+    - `children: (row: readonly MonthPickerMonth[]) => JSX.Element`: Required. Draws one row, once for each of the year shown: its months.
+- `<MonthPicker.Cell>` draws a `<td>`.
+    - `month: string`: Required. The month it holds, as its first day: as the `Rows` around it gave it. A `Month` inside takes it too.
+- `<MonthPicker.Month>` draws a `<button>`.
+    - `month?: string`: The month it is the button of, as its first day. Left out, the `MonthPicker.Cell`'s it is inside.
+- `<MonthPicker.Input>` draws a `<input>`. The hidden input it is submitted by, when it has a name: one more is drawn after it for the last month of a range.
+
+Attributes and CSS variables, by part:
+
+- root: A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the month that is the stop for Tab), its description and messages describe it, and the field checks it.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- heading: Names the year shown. Read out when it changes.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- previous: Shows the year before.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- next: Shows the year after.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- grid: The table of the year's months: a grid the arrows move in, from one year into the next.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- cell: A month's cell.
+    - `data-selected`: Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the month today is in.
+    - `data-disabled`: Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.
+    - `data-unavailable`: Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first month of a range.
+    - `data-range-end`: Present on the last month of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- month: The button for a month.
+    - `data-selected`: Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the month today is in.
+    - `data-disabled`: Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.
+    - `data-unavailable`: Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first month of a range.
+    - `data-range-end`: Present on the last month of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+
+This part writes no state attribute or CSS variable of its own: `input`.
 
 ### NavigationMenu
 

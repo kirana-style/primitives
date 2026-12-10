@@ -9,6 +9,7 @@ import { createField } from "./field.ts"
 import { createFileUpload } from "./file-upload.ts"
 import { createLabel } from "./label.ts"
 import { createMenu } from "./menu.ts"
+import { createMonthPicker } from "./month-picker.ts"
 import type { Part, PartDefinition } from "./part.ts"
 import { createRating } from "./rating.ts"
 import { signal } from "./reactivity.ts"
@@ -49,6 +50,9 @@ describe("each part's vocabulary", () => {
     const color = createColorPicker(props({ defaultValue: "#336699" }), { field: field() })
     const group = createCheckboxGroup(props(), { field: field() })
     const label = createLabel({ field: field() })
+    const months = createMonthPicker(props({ id: "mp", defaultValue: "2026-03-01" }), {
+      field: field(),
+    })
     const parts: [Component, string, Part][] = [
       ["rating", "root", rating.root],
       ["rating", "item", rating.item(1)],
@@ -83,6 +87,14 @@ describe("each part's vocabulary", () => {
       ["colorPicker", "formatTrigger", color.formatTrigger],
       ["checkboxGroup", "root", group.root],
       ["label", "label", label.label],
+      ["monthPicker", "root", months.root],
+      ["monthPicker", "heading", months.heading],
+      ["monthPicker", "previous", months.previous],
+      ["monthPicker", "next", months.next],
+      ["monthPicker", "grid", months.grid],
+      ["monthPicker", "cell", months.cell("2026-03-01")],
+      ["monthPicker", "month", months.month("2026-03-01")],
+      ["monthPicker", "input", months.input],
     ]
     expect(parts.flatMap((each) => unnamed(...each))).toEqual([])
   })

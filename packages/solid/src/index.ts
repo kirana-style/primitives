@@ -30,6 +30,7 @@ export { ColorPicker } from "./color-picker.tsx"
 export { Tour } from "./tour.tsx"
 export { DatePicker } from "./date-picker.tsx"
 export { Calendar } from "./calendar.tsx"
+export { MonthPicker } from "./month-picker.tsx"
 export { QrCode } from "./qr-code.tsx"
 export { Autosize } from "./autosize.tsx"
 export { Carousel } from "./carousel.tsx"
@@ -111,6 +112,12 @@ export type {
   DateRange,
   IsoDate,
 } from "@kirana-ui/core/calendar"
+export type {
+  MonthPickerMode,
+  MonthPickerMonth,
+  MonthPickerValue,
+  MonthPickerValueOf,
+} from "@kirana-ui/core/month-picker"
 export type { DateFieldSegment, DateUnit } from "@kirana-ui/core/date-field"
 export type {
   DatePickerMode,

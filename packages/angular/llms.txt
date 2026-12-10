@@ -210,6 +210,13 @@ The named types the props below mention, each with the entry of this package it 
     - `behavior?: MessageScrollerBehavior`: How it gets there: at once (`instant`), gliding (`smooth`), or as the design's `scroll-behavior` says (`auto`, the default), which a reader's reduced motion can make instant.
 - `MessageScrollerScrollOptions` (`@kirana-ui/angular`): How a jump to an end goes.
     - `behavior?: MessageScrollerBehavior`: How it gets there: at once (`instant`), gliding (`smooth`), or as the design's `scroll-behavior` says (`auto`, the default), which a reader's reduced motion can make instant.
+- `MonthPickerMode` (`@kirana-ui/angular`): `"single" | "range"`. Whether it chooses one month, or a first and a last.
+- `MonthPickerMonth` (`@kirana-ui/angular`): A month in the grid of the year shown.
+    - `month: IsoDate`: Its first day.
+    - `index: number`: Its place in its year, from 0.
+    - `short: string`: Its name in short (`"Mar"`), as a cell writes it.
+    - `long: string`: Its name in full (`"March"`).
+- `MonthPickerValueOf<Mode extends MonthPickerMode | undefined>` (`@kirana-ui/angular`): `Mode extends "range" ? DateRange | null : IsoDate | null`. The value of one mode: a month or `null`, a range or `null`.
 - `OffsetData` (`@kirana-ui/angular`): What an offset given as a function is told: where the popup is, and the two sizes.
     - `side: Side`: The side of the anchor the popup is on, in the words it was asked for in.
     - `align: Align`: Where along that side the popup is.
@@ -338,6 +345,7 @@ What the entries export beside the components, their parts' props types and the 
 - `KpPositioner` (a class a positioner's directive extends), from `@kirana-ui/angular`: A positioner: where its popup goes, as inputs. The one place they are named: each component's positioner extends this and says which controller it is a part of. Inputs: `side: Side`, `align: Align`, `sideOffset: number | OffsetFunction`, `alignOffset: number | OffsetFunction`, `collisionPadding: CollisionPadding`, `collisionBoundary: CollisionBoundary`, `collisionAvoidance: CollisionAvoidance`, `sticky: boolean`, `arrowPadding: number`, `positionMethod: "absolute" | "fixed"`, `anchor: PositionerAnchor`.
 - `KpSelectInput` (`input[kpSelectInput]`), from `@kirana-ui/angular`: `<input kpSelectInput>`: submits the value with the form around it. A page that writes one keeps it, and the trigger then draws none. Deprecated: The trigger draws the hidden input itself; leave this out.
 - `MessageScrollerState`, from `@kirana-ui/angular`: Where the reader is, by item, beside the root's attributes. Read from the line an anchored turn rests at: `scrollMargin` and `peek` below the top of the view.
+- `MonthPickerValue`, from `@kirana-ui/angular`: What a month picker holds: a month, as its first day (`"2026-03-01"`); a range of months in `mode: "range"`, each end a month's first day; or `null` for none.
 - `mounted()`, from `@kirana-ui/angular`: Runs a controller's own effects for the directive's life.
 - `onServer()`, from `@kirana-ui/angular`: Whether this is a server's document: no layout, no observers, and nothing changes once written.
 - `Part`, from `@kirana-ui/angular`: One part of a component as the core gives it: the props for its element, and the DOM work that starts once the element is in the page. Its props are the type `PartProps`, from the same entries.
@@ -559,14 +567,14 @@ Its other types:
 - Angular 20 and later, with signals; it renders on a server and hydrates.
 - What the other frameworks call `PortalProvider` and `DirectionProvider` are the directives `kpPortalProvider` (`[container]`) and `kpDirection` here, and `useDirection` is `injectDirection()`.
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
-- A part that is in the page only some of the time, or that is drawn once for each entry of a list, is a structural directive, written with `*` on the element it draws: `*kpAccordionPanel`, `*kpDialogPortal`, `*kpComboboxClear`, `*kpComboboxPortal`, `*kpComboboxCollection`, `*kpComboboxEmpty`, `*kpAvatarImage`, `*kpAvatarFallback`, `*kpCalendarMonths`, `*kpCalendarWeekdays`, `*kpCalendarWeeks`, `*kpCheckboxIndicator`, `*kpCollapsiblePanel`, `*kpComboboxValue`, `*kpComboboxItemIndicator`, `*kpCommandEmpty`, `*kpMenuPortal`, `*kpMenuCheckboxItemIndicator`, `*kpMenuRadioItemIndicator`, `*kpDateFieldSegments`, `*kpPopoverPortal`, `*kpFieldError`, `*kpFieldValidity`, `*kpFileUploadItems`, `*kpHoverCardPortal`, `*kpListboxItemIndicator`, `*kpNavigationMenuContent`, `*kpNavigationMenuPortal`, `*kpNumberFieldScrubAreaCursor`, `*kpOtpCaret`, `*kpPaginationItems`, `*kpRadioGroupIndicator`, `*kpRatingItems`, `*kpScrollAreaScrollbar`, `*kpScrollAreaCorner`, `*kpSelectValue`, `*kpSelectPortal`, `*kpSelectScrollUpArrow`, `*kpSelectScrollDownArrow`, `*kpSelectItemIndicator`, `*kpTabsPanel`, `*kpTagsInputItems`, `*kpTimeFieldSegments`, `*kpToastList`, `*kpTooltipPortal`, `*kpTourPortal`, `*kpTourPopup` and `*kpTreeGroup`. `kpAvatarImage`, `kpComboboxValue` and `kpSelectValue` are also written as plain attributes, on an element of the caller's own that then stays in the page: each part says what each form does and when to write which. No other directive is written with `*`: a popup, a positioner and a backdrop are plain directives inside their structural portal (`<ng-container *kpDialogPortal><div kpDialogBackdrop></div><div kpDialogPopup>…</div></ng-container>`).
+- A part that is in the page only some of the time, or that is drawn once for each entry of a list, is a structural directive, written with `*` on the element it draws: `*kpAccordionPanel`, `*kpDialogPortal`, `*kpComboboxClear`, `*kpComboboxPortal`, `*kpComboboxCollection`, `*kpComboboxEmpty`, `*kpAvatarImage`, `*kpAvatarFallback`, `*kpCalendarMonths`, `*kpCalendarWeekdays`, `*kpCalendarWeeks`, `*kpCheckboxIndicator`, `*kpCollapsiblePanel`, `*kpComboboxValue`, `*kpComboboxItemIndicator`, `*kpCommandEmpty`, `*kpMenuPortal`, `*kpMenuCheckboxItemIndicator`, `*kpMenuRadioItemIndicator`, `*kpDateFieldSegments`, `*kpPopoverPortal`, `*kpFieldError`, `*kpFieldValidity`, `*kpFileUploadItems`, `*kpHoverCardPortal`, `*kpListboxItemIndicator`, `*kpMonthPickerRows`, `*kpNavigationMenuContent`, `*kpNavigationMenuPortal`, `*kpNumberFieldScrubAreaCursor`, `*kpOtpCaret`, `*kpPaginationItems`, `*kpRadioGroupIndicator`, `*kpRatingItems`, `*kpScrollAreaScrollbar`, `*kpScrollAreaCorner`, `*kpSelectValue`, `*kpSelectPortal`, `*kpSelectScrollUpArrow`, `*kpSelectScrollDownArrow`, `*kpSelectItemIndicator`, `*kpTabsPanel`, `*kpTagsInputItems`, `*kpTimeFieldSegments`, `*kpToastList`, `*kpTooltipPortal`, `*kpTourPortal`, `*kpTourPopup` and `*kpTreeGroup`. `kpAvatarImage`, `kpComboboxValue` and `kpSelectValue` are also written as plain attributes, on an element of the caller's own that then stays in the page: each part says what each form does and when to write which. No other directive is written with `*`: a popup, a positioner and a backdrop are plain directives inside their structural portal (`<ng-container *kpDialogPortal><div kpDialogBackdrop></div><div kpDialogPopup>…</div></ng-container>`).
 - A root that draws nothing can sit on `<ng-container>`. A directive with an `exportAs` is reached from the template: `#tabs="kpTabs"`.
 - A part whose state a template draws by gives it as `state()`, a signal of what its `data-*` attributes say, camel-cased, reached through its `exportAs`: `<div kpFileUpload #upload="kpFileUpload">`, then `@if (upload.state().empty) { … }`. A directive of a design system's own that hosts one reads it with `inject(KpPasswordInputIndicator, { self: true }).state()`. These parts give it: `kpCarousel`, `kpColorPickerSwatchTrigger`, `kpEditable`, `kpFileUpload`, `kpFileUploadDropzone`, `kpMessageScroller`, `kpPasswordInput`, `kpPasswordInputToggle`, `kpPasswordInputIndicator`, `kpRating`, `kpRatingItem`, `kpSteps`, `kpStepsItem`, `kpStepsTrigger`, `kpStepsIndicator`, `kpTagsInput`, `kpTagsInputItem`, `kpTourNext`, `kpTreeItem`, `kpTreeItemRow` and `kpTreeItemIndicator`; any other part says its state in its `data-*` attributes alone. `kpCarousel`'s gives more beside its attributes: what it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `CarouselState`), and `kpMessageScroller`'s where the reader is (`currentItem`, `itemsInView`, `MessageScrollerState`).
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback is an output whose event is `{ value, details }` under the value's own name (`$event.open`, `$event.page`): `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`(checkedChanged)`, `(editingChanged)`, `(expandedChanged)`, `(filesChanged)`, `(formatChanged)`, `(highlightedValueChanged)`, `(indexChanged)`, `(inputValueChanged)`, `(layoutChanged)`, `(monthChanged)`, `(openChanged)`, `(pageChanged)`, `(playingChanged)`, `(pressedChanged)`, `(selectedChanged)`, `(sizesChanged)`, `(snapPointChanged)`, `(stepChanged)`, `(valueChanged)` and `(visibleChanged)`). These outputs carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `(atBottomChanged)`, `(atTopChanged)`, `(currentItemChanged)`, `(formSubmit)`, `(itemSelected)`, `(itemsInViewChanged)`, `(resized)`, `(valueChanged)` of `Input` and `PasswordInput`, `(valueCommitted)` and `(valueCompleted)`. An output that reports something that happened carries only that, and cannot be refused: `(clearErrors)`, `(filesRejected)`, `(hoverChanged)`, `(loadingStatusChanged)` and `(valueInvalid)`.
+- Every change callback is an output whose event is `{ value, details }` under the value's own name (`$event.open`, `$event.page`): `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`(checkedChanged)`, `(editingChanged)`, `(expandedChanged)`, `(filesChanged)`, `(formatChanged)`, `(highlightedValueChanged)`, `(indexChanged)`, `(inputValueChanged)`, `(layoutChanged)`, `(monthChanged)`, `(openChanged)`, `(pageChanged)`, `(playingChanged)`, `(pressedChanged)`, `(selectedChanged)`, `(sizesChanged)`, `(snapPointChanged)`, `(stepChanged)`, `(valueChanged)`, `(visibleChanged)` and `(yearChanged)`). These outputs carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `(atBottomChanged)`, `(atTopChanged)`, `(currentItemChanged)`, `(formSubmit)`, `(itemSelected)`, `(itemsInViewChanged)`, `(resized)`, `(valueChanged)` of `Input` and `PasswordInput`, `(valueCommitted)` and `(valueCompleted)`. An output that reports something that happened carries only that, and cannot be refused: `(clearErrors)`, `(filesRejected)`, `(hoverChanged)`, `(loadingStatusChanged)` and `(valueInvalid)`.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `[kpAccordionPanel]`, `[kpAvatarImage]` written as an attribute, `[kpCollapsiblePanel]`, `[kpScrollAreaScrollbar]`, `[kpTabsPanel]` and `[kpTreeGroup]`.
-- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
+- `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `MonthPicker`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
 - `[kpCarousel]`, `[kpMessageScroller]` and `[kpResizableGroup]` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, a field of the component, given as `[actionsRef]="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. The same actions are on the root directive's `controller`, reached through its `exportAs`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
@@ -3179,6 +3187,142 @@ Attributes and CSS variables, by part:
     - `--meter-value`: The value's share of the range, a number from 0 (at `min`) to 1 (at `max`), which every part inherits: what a ring or a gauge is drawn from.
 
 These parts write no state attribute or CSS variable of their own: `track`, `indicator`, `value` and `label`.
+
+### MonthPicker
+
+```
+import { KpMonthPicker, KpMonthPickerHeading, KpMonthPickerPrevious, KpMonthPickerNext, KpMonthPickerGrid, KpMonthPickerRows, KpMonthPickerCell, KpMonthPickerMonth, KpMonthPickerInput } from "@kirana-ui/angular"
+```
+
+Parts: `[kpMonthPicker]`, `[kpMonthPickerHeading]`, `[kpMonthPickerPrevious]`, `[kpMonthPickerNext]`, `[kpMonthPickerGrid]`, `[kpMonthPickerRows]`, `[kpMonthPickerCell]`, `[kpMonthPickerMonth]`, `input[kpMonthPickerInput]`.
+
+Anatomy:
+
+```
+kpMonthPicker
+  kpMonthPickerHeading
+  kpMonthPickerPrevious
+  kpMonthPickerNext
+  kpMonthPickerGrid
+    *kpMonthPickerRows
+      kpMonthPickerCell (repeated)
+        kpMonthPickerMonth
+  input[kpMonthPickerInput]
+```
+
+Props of its root:
+
+- `[(value)]: MonthPickerValueOf<Mode>`: A month, as its first day; with `mode="range"` a first and a last: `[(value)]`. Typed by `mode`.
+- `defaultValue?: NoInfer<MonthPickerValueOf<Mode>>`: The value it starts with, when the caller does not hold `value`. Read once.
+- `mode?: Mode`: One month (the default), or a first and a last (`"range"`).
+- `required?: boolean`: Needed: a month once chosen stays chosen, and in a field none chosen is invalid. Without it, a second press on the chosen month empties the value.
+- `[(year)]: string`: The first day of the year shown (any day of it): `[(year)]`.
+- `defaultYear?: string`: The year it starts on, when the caller does not hold `year`. Read once.
+- `defaultFocusedValue?: string`: The month it opens on, focusable when Tab reaches the grid; any day of it.
+- `locale?: string`: The language and region its names and numbers follow. Default `"en-US"`.
+- `calendarSystem?: CalendarSystem`: The calendar its years are laid out in, when it is not the Gregorian one.
+- `min?: string`: The first month that can be chosen: any day of it.
+- `max?: string`: The last month that can be chosen: any day of it.
+- `isMonthUnavailable?: (month: string) => boolean`: Months that cannot be chosen, though they can be reached: given each month's first day.
+- `disabled?: boolean`: Disabled: no month can be chosen.
+- `readOnly?: boolean`: Shown as it is: the months can be moved through, and none can be chosen.
+- `columns?: number`: How many months a row holds: 3 by default.
+- `name?: string`: The name its hidden input (`kpMonthPickerInput`) submits the value under.
+- `form?: string`: The id of the form it belongs to, when it is not inside it.
+- `(valueChanged): { value: MonthPickerValueOf<Mode>; details: ChangeDetails }`: Heard as a month is about to be chosen: `details.cancel()` keeps the value as it was.
+- `(yearChanged): { year: string; details: ChangeDetails }`: Another year is about to be shown: its first day, and `details.cancel()`.
+
+Each part, and its own props:
+
+- `[kpMonthPicker]` is `KpMonthPicker`. `exportAs: "kpMonthPicker"`. Generic: `<Mode extends MonthPickerMode = MonthPickerMode>`. Its props are above.
+- `[kpMonthPickerHeading]` is `KpMonthPickerHeading`. Names the year shown, unless the element has content of its own: then that is what it says, and the live region reads it as the year changes.
+- `[kpMonthPickerPrevious]` is `KpMonthPickerPrevious`.
+- `[kpMonthPickerNext]` is `KpMonthPickerNext`.
+- `[kpMonthPickerGrid]` is `KpMonthPickerGrid`.
+- `[kpMonthPickerRows]` is `KpMonthPickerRows`. Structural: written `*kpMonthPickerRows`. Its template's `let` (any name) is given a `readonly MonthPickerMonth[]`. `<tr *kpMonthPickerRows="let row">`: once for each row of the year shown.
+- `[kpMonthPickerCell]` is `KpMonthPickerCell`.
+    - `month: string`: Required. The month it holds, as its first day: as `*kpMonthPickerRows` gave it. A `kpMonthPickerMonth` inside takes it too.
+- `[kpMonthPickerMonth]` is `KpMonthPickerMonth`.
+    - `month?: string`: The month it is the button of, as its first day. Left out, its `kpMonthPickerCell`'s.
+- `input[kpMonthPickerInput]` is `KpMonthPickerInput`. `<input kpMonthPickerInput>`: the hidden input the value is submitted by, with a `name`.
+
+Attributes and CSS variables, by part:
+
+- root: A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the month that is the stop for Tab), its description and messages describe it, and the field checks it.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- heading: Names the year shown. Read out when it changes.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- previous: Shows the year before.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- next: Shows the year after.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- grid: The table of the year's months: a grid the arrows move in, from one year into the next.
+    - `data-disabled`: Present when it is disabled.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- cell: A month's cell.
+    - `data-selected`: Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the month today is in.
+    - `data-disabled`: Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.
+    - `data-unavailable`: Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first month of a range.
+    - `data-range-end`: Present on the last month of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+- month: The button for a month.
+    - `data-selected`: Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).
+    - `data-today`: Present on the month today is in.
+    - `data-disabled`: Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.
+    - `data-unavailable`: Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached.
+    - `data-readonly`: Present when its value cannot be changed.
+    - `data-range-start`: Present on the first month of a range.
+    - `data-range-end`: Present on the last month of a range.
+    - `data-touched`: Inside a Field: present once focus has left the control.
+    - `data-dirty`: Inside a Field: present while the value is not the one it started with.
+    - `data-filled`: Inside a Field: present while the control has a value.
+    - `data-focused`: Inside a Field: present while the control has focus.
+    - `data-valid`: Inside a Field: present once the value has been checked and found right.
+    - `data-invalid`: Inside a Field: present while the value is wrong.
+
+This part writes no state attribute or CSS variable of its own: `input`.
 
 ### NavigationMenu
 

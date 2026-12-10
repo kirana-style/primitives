@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  MonthPickerValueChangeReason,
+  MonthPickerYearChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMonthPicker } from "@kirana-ui/core/month-picker"
 import type {
   MonthPicker as Controller,
@@ -42,9 +46,10 @@ export type RootProps<Mode extends MonthPickerMode = "single"> = Omit<
 
 export type RootEmits<Mode extends MonthPickerMode = "single"> = Changes<
   "value",
-  MonthPickerValueOf<Mode>
+  MonthPickerValueOf<Mode>,
+  ChangeDetails<MonthPickerValueChangeReason>
 > &
-  Changes<"year", string>
+  Changes<"year", string, ChangeDetails<MonthPickerYearChangeReason>>
 
 /**
  * `v-model:value`, `@value-change="(value, details) => …"`; `v-model:year` (the first day of the
@@ -97,11 +102,14 @@ const Root = defineComponent({
         columns: props.columns,
         name: props.name,
         form: props.form,
-        onValueChange(value: MonthPickerValue, details: ChangeDetails) {
+        onValueChange(
+          value: MonthPickerValue,
+          details: ChangeDetails<MonthPickerValueChangeReason>
+        ) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },
-        onYearChange(year: string, details: ChangeDetails) {
+        onYearChange(year: string, details: ChangeDetails<MonthPickerYearChangeReason>) {
           emit("yearChange", year, details)
           if (!details.canceled) emit("update:year", year)
         },

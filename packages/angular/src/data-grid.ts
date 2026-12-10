@@ -2,6 +2,10 @@ import { Directive, booleanAttribute, inject, input, model, output } from "@angu
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  DataGridSelectedChangeReason,
+  DataGridSortChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createDataGrid } from "@kirana-ui/core/data-grid"
 import type {
   DataGrid,
@@ -31,9 +35,15 @@ export class KpDataGrid<Value = unknown> implements OnInit {
   readonly pageSize = input<number>()
   readonly kpId = input<string>()
   /** Rows about to be chosen or taken away; `details.cancel()` keeps them. */
-  readonly selectedChanged = output<{ value: Value[]; details: ChangeDetails }>()
+  readonly selectedChanged = output<{
+    value: Value[]
+    details: ChangeDetails<DataGridSelectedChangeReason>
+  }>()
   /** A sortable header pressed, with the sort asked for; `details.cancel()` keeps the sort. */
-  readonly sortChanged = output<{ value: DataGridSort; details: ChangeDetails }>()
+  readonly sortChanged = output<{
+    value: DataGridSort
+    details: ChangeDetails<DataGridSortChangeReason>
+  }>()
 
   controller!: DataGrid<Value>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -46,14 +56,14 @@ export class KpDataGrid<Value = unknown> implements OnInit {
     sort: this.sort(),
     defaultSort: this.defaultSort(),
     pageSize: this.pageSize(),
-    onSelectedChange: (value: Value[], details: ChangeDetails) => {
+    onSelectedChange: (value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) => {
       this.selectedChanged.emit({ value, details })
       if (!details.canceled) {
         this.selectedValue.set(value)
         this.props.sync()
       }
     },
-    onSortChange: (value: DataGridSort, details: ChangeDetails) => {
+    onSortChange: (value: DataGridSort, details: ChangeDetails<DataGridSortChangeReason>) => {
       this.sortChanged.emit({ value, details })
       if (!details.canceled) {
         this.sort.set(value)

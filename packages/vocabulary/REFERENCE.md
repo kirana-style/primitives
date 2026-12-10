@@ -2932,6 +2932,11 @@ Root
 
 The grid: a table the page draws, its rows given by the caller's own list. It is one stop for Tab: itself until a cell has had focus, that cell after; Tab leaves it past the controls its cells hold. The arrows move one cell at a time (left and right with the reading direction), Home and End to a row's ends and with Ctrl or ⌘ to the grid's, Page Up and Page Down by `pageSize` rows. Space chooses the row focus is in or takes it away, Shift with Space or an arrow up or down chooses a range, Ctrl or ⌘ with A every row.
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onSelectedChange` | `row-press`, `checkbox-press`, `select-all-press`, `keyboard` |
+| `onSortChange` | `column-press`, `keyboard` |
+
 ### DataGrid.Header
 
 The rows of column headers: a `thead`.
@@ -3401,6 +3406,12 @@ Root
 
 Holds the trigger menu: its triggers, whether it is open, and what was typed after the trigger. It draws no element.
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onOpenChange` | `input-change`, `caret-move`, `item-press`, `escape-key`, `outside-press`, `focus-out` |
+| `onQueryChange` (cannot be refused) | `input-change` |
+| `onSelect` | `item-press` |
+
 ### TriggerMenu.Input
 
 The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines.
@@ -3482,6 +3493,10 @@ One suggestion. Hidden while it does not match what was typed, or answers anothe
 | --- | --- |
 | `data-highlighted` | Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses. |
 | `data-disabled` | Present when it is disabled. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onSelect` | `item-press` |
 
 ## DatePicker
 
@@ -3726,6 +3741,11 @@ A group around its parts. Inside a `Field` it is the field's control: the field'
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `year-press`, `year-deselect`, `form-reset` |
+| `onPageChange` | `next`, `previous`, `keyboard`, `year-press`, `go-to` |
+
 ### YearPicker.Heading
 
 Names the years of the page shown (`2020 – 2031`). Read out when they change.
@@ -3965,6 +3985,11 @@ A group around its parts. Inside a `Field` it is the field's control: the field'
 | `data-focused` | Inside a Field: present while the control has focus. |
 | `data-valid` | Inside a Field: present once the value has been checked and found right. |
 | `data-invalid` | Inside a Field: present while the value is wrong. |
+
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `month-press`, `month-deselect`, `form-reset` |
+| `onYearChange` | `next`, `previous`, `keyboard`, `month-press`, `go-to` |
 
 ### MonthPicker.Heading
 
@@ -4705,6 +4730,10 @@ The control, a radio group: one of its items is chosen at most. What the indicat
 | `data-orientation` (horizontal, vertical) | Whether its items are in a row or a column. |
 | `data-activation-direction` (left, right, up, down, none) | Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. |
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onValueChange` | `press`, `form-reset` |
+
 ### SegmentedControl.Indicator
 
 The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
@@ -5236,6 +5265,10 @@ Root
 
 Holds the list: its order is the caller's, told through `onMove`. It draws no element.
 
+| Callback | Told, with `details.reason` |
+| --- | --- |
+| `onMove` | `drag`, `keyboard` |
+
 ### SortableList.List
 
 What holds the items: a list. Nothing in it is moved while an item is dragged; the items say where to draw themselves.
@@ -5597,11 +5630,15 @@ for: a person put something away rather than chose something in it.
 | `link-press` | A link in a navigation menu was pressed. |
 | `finish` | The last step's Next was pressed. |
 | `press` | A control of one element was pressed: a checkbox, a switch, a radio, a toggle, a tab. |
-| `item-press` | An item was chosen: a menu's, a list's, a command's, a tree's, a page of a pagination. |
+| `item-press` | An item was chosen: a menu's, a list's, a command's, a tree's, a trigger menu's, a page of a pagination. |
 | `item-hover` | The pointer moved onto an item, which took the highlight. |
 | `list-navigation` | Arrow keys moved through a list or across menus, or opened a list or a submenu from its trigger. |
 | `typeahead` | Letters typed on a closed select chose the item they begin. |
 | `indicator-press` | A tree item's indicator was pressed. |
+| `row-press` | A data grid's row was pressed: alone it is the one chosen, with Ctrl or ⌘ it is added or taken away, with Shift the rows from the last one pressed are chosen. |
+| `checkbox-press` | A data grid row's checkbox was pressed. |
+| `select-all-press` | A data grid's checkbox for every row was pressed. |
+| `column-press` | A sortable column's header was pressed in a data grid. |
 | `indicator` | A carousel's indicator was pressed. |
 | `focus` | Focus reached it: a tab that is chosen as focus reaches it, an editable's preview that starts the edit. |
 | `initial` | Nothing was chosen, so the first enabled tab was; or a conversation was first measured. |
@@ -5612,6 +5649,7 @@ for: a person put something away rather than chose something in it.
 | `form-submit` | The form it is in was submitted: a password shown is hidden again. |
 | `submit` | The form was submitted. |
 | `input-change` | Something was typed, pasted or deleted in its input. |
+| `caret-move` | The caret left the text a trigger menu was following. |
 | `input-clear` | Its input was emptied. |
 | `input-blur` | Focus left its input, which keeps what was typed. |
 | `input-submit` | Enter in an autocomplete with no suggestion taken: the text is kept as typed. |
@@ -5633,8 +5671,8 @@ for: a person put something away rather than chose something in it.
 | `preview-press` | An editable's preview was pressed. |
 | `submit-press` | An editable's Submit was pressed. |
 | `cancel-press` | An editable's Cancel was pressed. |
-| `keyboard` | A key moved it: an arrow, Home, End, Page Up or Page Down. |
-| `drag` | It was dragged: a thumb, a handle, a colour's area, the slides. |
+| `keyboard` | A key moved it: an arrow, Home, End, Page Up or Page Down; or chose with it: Space or Enter in a data grid, a sortable list's item let go. |
+| `drag` | It was dragged: a thumb, a handle, a colour's area, the slides, a sortable list's item. |
 | `track-press` | A press on a track moved its thumb there. |
 | `area-press` | A press on a colour picker's area moved its thumb there. |
 | `swatch-press` | A colour picker's swatch was pressed. |
@@ -5648,14 +5686,18 @@ for: a person put something away rather than chose something in it.
 | `group-resize` | A resizable group changed size, and panels given lengths kept them. |
 | `day-press` | A day was pressed. |
 | `day-deselect` | The chosen day was pressed again, and is chosen no more. |
+| `month-press` | A month of a month picker was pressed. |
+| `month-deselect` | The chosen month was pressed again, and is chosen no more. |
+| `year-press` | A year of a year picker was pressed. |
+| `year-deselect` | The chosen year was pressed again, and is chosen no more. |
 | `preset-press` | A date picker's preset was pressed. |
-| `go-to` | A calendar was asked to show a day's month (`goTo`): a date picker's value, typed. |
+| `go-to` | A calendar, a month picker or a year picker was asked to show a date (`goTo`): a date picker's value, typed. |
 | `step` | An arrow, Home or End stepped a part of a date or time field. |
 | `typed` | Digits or a letter typed into a part of a date or time field. |
 | `cleared` | Backspace or Delete emptied a part of a date or time field. |
 | `clear` | A date or time field's `clear()`. |
-| `next` | A Next button was pressed: a calendar's, a carousel's. |
-| `previous` | A Previous button was pressed: a calendar's, a carousel's. |
+| `next` | A Next button was pressed: a calendar's, a month or year picker's, a carousel's. |
+| `previous` | A Previous button was pressed: a calendar's, a month or year picker's, a carousel's. |
 | `next-press` | A Next part was pressed: a pagination's, a steps', a tour's. |
 | `previous-press` | A Previous part was pressed: a pagination's, a steps', a tour's. |
 | `next-key` | The arrow key that goes on, in a tour. |

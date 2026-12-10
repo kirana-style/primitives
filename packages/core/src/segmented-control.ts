@@ -3,6 +3,7 @@ import type { Field } from "./field.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import { createRadioGroup } from "./radio-group.ts"
 import type { RadioGroupProps, RadioItemOptions } from "./radio-group.ts"
+import type { SegmentedControlValueChangeReason } from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -16,7 +17,9 @@ export interface SegmentedControlProps<Value = unknown> extends RadioGroupProps<
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: Value | null | undefined
   /** `null` only when a form's reset takes the control back to "none". */
-  onValueChange?: ((value: Value | null, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value | null, details: ChangeDetails<SegmentedControlValueChangeReason>) => void)
+    | undefined
   /** Disables every item: none can take focus or be chosen. */
   disabled?: boolean | undefined
   /** Shown as it is, focusable, not changeable: the arrows move focus and choose nothing. */

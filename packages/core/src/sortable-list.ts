@@ -3,6 +3,7 @@ import type { DirectionAround } from "./direction.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, ChangeSource, Part } from "./part.ts"
 import { computed, signal } from "./reactivity.ts"
+import type { SortableListMoveReason } from "./reasons.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
 import type { Orientation } from "./services/roving.ts"
@@ -58,7 +59,9 @@ export interface SortableListProps {
    * the item in it; nothing is moved in the page meanwhile. `details.cancel()` refuses it: the
    * item goes back. A drop where it began is not told.
    */
-  onMove?: ((move: SortableListMove, details: ChangeDetails) => void) | undefined
+  onMove?:
+    | ((move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) => void)
+    | undefined
   /**
    * The words said for each step, in the page's language: given what happened, the text the
    * live region (`Status`) says. Returning nothing keeps the English default for that step.
@@ -441,7 +444,7 @@ export function createSortableList(
     say("move", now, next)
   }
 
-  function drop(event: Event | undefined, reason: string) {
+  function drop(event: Event | undefined, reason: SortableListMoveReason) {
     const current = drag.peek()
     if (!current) return
     stopPointer()

@@ -1,5 +1,6 @@
 <script lang="ts" generics="Mode extends YearPickerMode = 'single'">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { YearPickerPageChangeReason, YearPickerValueChangeReason } from "@kirana-ui/core/reasons"
   import type {
     YearPickerMode,
     YearPickerValue,
@@ -42,13 +43,13 @@
   const generated = $props.id()
 
   // The core holds either mode's value; the caller's is its mode's.
-  function change(next: YearPickerValue, by: ChangeDetails) {
+  function change(next: YearPickerValue, by: ChangeDetails<YearPickerValueChangeReason>) {
     onValueChange?.(next as YearPickerValueOf<Mode>, by)
     // Written back only to a caller who holds it.
     if (!by.canceled && value !== undefined) value = next as YearPickerValueOf<Mode>
   }
 
-  function turn(next: string, by: ChangeDetails) {
+  function turn(next: string, by: ChangeDetails<YearPickerPageChangeReason>) {
     onPageChange?.(next, by)
     if (!by.canceled && page !== undefined) page = next
   }

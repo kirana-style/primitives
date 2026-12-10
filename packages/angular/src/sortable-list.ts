@@ -10,6 +10,7 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined, effect } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { SortableListMoveReason } from "@kirana-ui/core/reasons"
 import { createSortableList } from "@kirana-ui/core/sortable-list"
 import type {
   SortableList,
@@ -43,7 +44,10 @@ export class KpSortableList implements OnInit {
    * An item let go at another place: its value, and its places before and after, from 0.
    * `details.cancel()` refuses it, and the item goes back.
    */
-  readonly moved = output<{ move: SortableListMove; details: ChangeDetails }>()
+  readonly moved = output<{
+    move: SortableListMove
+    details: ChangeDetails<SortableListMoveReason>
+  }>()
 
   controller!: SortableList
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -52,7 +56,8 @@ export class KpSortableList implements OnInit {
     disabled: this.disabled(),
     handle: this.handle(),
     message: this.message(),
-    onMove: (move: SortableListMove, details: ChangeDetails) => this.moved.emit({ move, details }),
+    onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
+      this.moved.emit({ move, details }),
   }))
   private readonly mount = mounted()
 

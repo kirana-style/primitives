@@ -1,9 +1,16 @@
 import { within } from "@kirana-ui/core"
 import type { StateOf } from "@kirana-ui/core"
+import type {
+  TriggerMenuItemSelectReason,
+  TriggerMenuOpenChangeReason,
+  TriggerMenuQueryChangeReason,
+  TriggerMenuSelectReason,
+} from "@kirana-ui/core/reasons"
 import { createTriggerMenu } from "@kirana-ui/core/trigger-menu"
 import type {
   TriggerMenu as Controller,
   TriggerMenuChangeDetails,
+  TriggerMenuChangeNotice,
   TriggerMenuGroup,
   TriggerMenuProps,
 } from "@kirana-ui/core/trigger-menu"
@@ -42,11 +49,13 @@ function Root(props: RootProps): JSX.Element {
     filter: props.filter,
     loop: props.loop,
     autoHighlight: props.autoHighlight,
-    onOpenChange: (open: boolean, details: TriggerMenuChangeDetails) =>
+    onOpenChange: (open: boolean, details: TriggerMenuChangeDetails<TriggerMenuOpenChangeReason>) =>
       props.onOpenChange?.(open, details),
-    onQueryChange: (query: string, details: TriggerMenuChangeDetails) =>
-      props.onQueryChange?.(query, details),
-    onSelect: (value: string, details: TriggerMenuChangeDetails) =>
+    onQueryChange: (
+      query: string,
+      details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>
+    ) => props.onQueryChange?.(query, details),
+    onSelect: (value: string, details: TriggerMenuChangeDetails<TriggerMenuSelectReason>) =>
       props.onSelect?.(value, details),
   }))
   return <Context value={made}>{props.children}</Context>
@@ -146,7 +155,10 @@ export type ItemProps = PartComponentProps<
     /** The trigger it answers: its group's, or every trigger, when left out. */
     trigger?: string
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
-    onSelect?: (value: string, details: TriggerMenuChangeDetails) => void
+    onSelect?: (
+      value: string,
+      details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>
+    ) => void
     id?: string
   }
 >

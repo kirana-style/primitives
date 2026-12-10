@@ -36,6 +36,20 @@ export const triggerMenuVocabulary = defineComponent({
   root: {
     description:
       "Holds the trigger menu: its triggers, whether it is open, and what was typed after the trigger. It draws no element.",
+    callbacks: {
+      onOpenChange: {
+        reasons: [
+          "input-change",
+          "caret-move",
+          "item-press",
+          "escape-key",
+          "outside-press",
+          "focus-out",
+        ],
+      },
+      onQueryChange: { reasons: ["input-change"], cancelable: false },
+      onSelect: { reasons: ["item-press"] },
+    },
   },
   input: {
     inside: "root",
@@ -102,6 +116,9 @@ export const triggerMenuVocabulary = defineComponent({
         "Present on the item the pointer or the keyboard is on: the one Enter or Tab chooses."
       ),
       disabled: DISABLED,
+    },
+    callbacks: {
+      onSelect: { reasons: ["item-press"] },
     },
   },
 })

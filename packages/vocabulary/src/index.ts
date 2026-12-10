@@ -8659,7 +8659,24 @@ export const vocabulary = {
           "inside": [],
           "optional": false,
           "repeated": false,
-          "callbacks": {}
+          "callbacks": {
+            "onSelectedChange": {
+              "reasons": [
+                "row-press",
+                "checkbox-press",
+                "select-all-press",
+                "keyboard"
+              ],
+              "cancelable": true
+            },
+            "onSortChange": {
+              "reasons": [
+                "column-press",
+                "keyboard"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "header": {
           "description": "The rows of column headers: a `thead`.",
@@ -10167,7 +10184,31 @@ export const vocabulary = {
           "inside": [],
           "optional": false,
           "repeated": false,
-          "callbacks": {}
+          "callbacks": {
+            "onOpenChange": {
+              "reasons": [
+                "input-change",
+                "caret-move",
+                "item-press",
+                "escape-key",
+                "outside-press",
+                "focus-out"
+              ],
+              "cancelable": true
+            },
+            "onQueryChange": {
+              "reasons": [
+                "input-change"
+              ],
+              "cancelable": false
+            },
+            "onSelect": {
+              "reasons": [
+                "item-press"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "input": {
           "description": "The field on an `<input>`, a combobox: a trigger typed in it opens the menu, what is typed after the trigger filters it, and the arrows move its highlight while focus stays here. Use `textarea` for text of several lines.",
@@ -10437,7 +10478,14 @@ export const vocabulary = {
           ],
           "optional": false,
           "repeated": true,
-          "callbacks": {}
+          "callbacks": {
+            "onSelect": {
+              "reasons": [
+                "item-press"
+              ],
+              "cancelable": true
+            }
+          }
         }
       }
     },
@@ -11078,7 +11126,26 @@ export const vocabulary = {
           "inside": [],
           "optional": false,
           "repeated": false,
-          "callbacks": {}
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "year-press",
+                "year-deselect",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onPageChange": {
+              "reasons": [
+                "next",
+                "previous",
+                "keyboard",
+                "year-press",
+                "go-to"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "heading": {
           "description": "Names the years of the page shown (`2020 – 2031`). Read out when they change.",
@@ -11820,7 +11887,26 @@ export const vocabulary = {
           "inside": [],
           "optional": false,
           "repeated": false,
-          "callbacks": {}
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "month-press",
+                "month-deselect",
+                "form-reset"
+              ],
+              "cancelable": true
+            },
+            "onYearChange": {
+              "reasons": [
+                "next",
+                "previous",
+                "keyboard",
+                "month-press",
+                "go-to"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "heading": {
           "description": "Names the year shown. Read out when it changes.",
@@ -13942,7 +14028,15 @@ export const vocabulary = {
           "inside": [],
           "optional": false,
           "repeated": false,
-          "callbacks": {}
+          "callbacks": {
+            "onValueChange": {
+              "reasons": [
+                "press",
+                "form-reset"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "indicator": {
           "description": "The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.",
@@ -15555,7 +15649,15 @@ export const vocabulary = {
           "inside": [],
           "optional": false,
           "repeated": false,
-          "callbacks": {}
+          "callbacks": {
+            "onMove": {
+              "reasons": [
+                "drag",
+                "keyboard"
+              ],
+              "cancelable": true
+            }
+          }
         },
         "list": {
           "description": "What holds the items: a list. Nothing in it is moved while an item is dragged; the items say where to draw themselves.",
@@ -16610,7 +16712,7 @@ export const vocabulary = {
       "dismissal": false
     },
     "item-press": {
-      "description": "An item was chosen: a menu's, a list's, a command's, a tree's, a page of a pagination.",
+      "description": "An item was chosen: a menu's, a list's, a command's, a tree's, a trigger menu's, a page of a pagination.",
       "dismissal": false
     },
     "item-hover": {
@@ -16627,6 +16729,22 @@ export const vocabulary = {
     },
     "indicator-press": {
       "description": "A tree item's indicator was pressed.",
+      "dismissal": false
+    },
+    "row-press": {
+      "description": "A data grid's row was pressed: alone it is the one chosen, with Ctrl or ⌘ it is added or taken away, with Shift the rows from the last one pressed are chosen.",
+      "dismissal": false
+    },
+    "checkbox-press": {
+      "description": "A data grid row's checkbox was pressed.",
+      "dismissal": false
+    },
+    "select-all-press": {
+      "description": "A data grid's checkbox for every row was pressed.",
+      "dismissal": false
+    },
+    "column-press": {
+      "description": "A sortable column's header was pressed in a data grid.",
       "dismissal": false
     },
     "indicator": {
@@ -16667,6 +16785,10 @@ export const vocabulary = {
     },
     "input-change": {
       "description": "Something was typed, pasted or deleted in its input.",
+      "dismissal": false
+    },
+    "caret-move": {
+      "description": "The caret left the text a trigger menu was following.",
       "dismissal": false
     },
     "input-clear": {
@@ -16754,11 +16876,11 @@ export const vocabulary = {
       "dismissal": false
     },
     "keyboard": {
-      "description": "A key moved it: an arrow, Home, End, Page Up or Page Down.",
+      "description": "A key moved it: an arrow, Home, End, Page Up or Page Down; or chose with it: Space or Enter in a data grid, a sortable list's item let go.",
       "dismissal": false
     },
     "drag": {
-      "description": "It was dragged: a thumb, a handle, a colour's area, the slides.",
+      "description": "It was dragged: a thumb, a handle, a colour's area, the slides, a sortable list's item.",
       "dismissal": false
     },
     "track-press": {
@@ -16813,12 +16935,28 @@ export const vocabulary = {
       "description": "The chosen day was pressed again, and is chosen no more.",
       "dismissal": false
     },
+    "month-press": {
+      "description": "A month of a month picker was pressed.",
+      "dismissal": false
+    },
+    "month-deselect": {
+      "description": "The chosen month was pressed again, and is chosen no more.",
+      "dismissal": false
+    },
+    "year-press": {
+      "description": "A year of a year picker was pressed.",
+      "dismissal": false
+    },
+    "year-deselect": {
+      "description": "The chosen year was pressed again, and is chosen no more.",
+      "dismissal": false
+    },
     "preset-press": {
       "description": "A date picker's preset was pressed.",
       "dismissal": false
     },
     "go-to": {
-      "description": "A calendar was asked to show a day's month (`goTo`): a date picker's value, typed.",
+      "description": "A calendar, a month picker or a year picker was asked to show a date (`goTo`): a date picker's value, typed.",
       "dismissal": false
     },
     "step": {
@@ -16838,11 +16976,11 @@ export const vocabulary = {
       "dismissal": false
     },
     "next": {
-      "description": "A Next button was pressed: a calendar's, a carousel's.",
+      "description": "A Next button was pressed: a calendar's, a month or year picker's, a carousel's.",
       "dismissal": false
     },
     "previous": {
-      "description": "A Previous button was pressed: a calendar's, a carousel's.",
+      "description": "A Previous button was pressed: a calendar's, a month or year picker's, a carousel's.",
       "dismissal": false
     },
     "next-press": {

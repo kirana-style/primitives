@@ -1,5 +1,9 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  DataGridSelectedChangeReason,
+  DataGridSortChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createDataGrid } from "@kirana-ui/core/data-grid"
 import type {
   DataGrid as Controller,
@@ -58,9 +62,9 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     sort: local.sort,
     defaultSort: local.defaultSort,
     pageSize: local.pageSize,
-    onSelectedChange: (value: Value[], details: ChangeDetails) =>
+    onSelectedChange: (value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) =>
       local.onSelectedChange?.(value, details),
-    onSortChange: (sort: DataGridSort, details: ChangeDetails) =>
+    onSortChange: (sort: DataGridSort, details: ChangeDetails<DataGridSortChangeReason>) =>
       local.onSortChange?.(sort, details),
   }))
   return (

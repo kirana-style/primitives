@@ -38,6 +38,10 @@ export const yearPickerVocabulary = defineComponent({
       "A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the year that is the stop for Tab), its description and messages describe it, and the field checks it.",
     states: PART,
     exclusive: EITHER_VALID,
+    callbacks: {
+      onValueChange: { reasons: ["year-press", "year-deselect", "form-reset"] },
+      onPageChange: { reasons: ["next", "previous", "keyboard", "year-press", "go-to"] },
+    },
   },
   heading: {
     inside: "root",

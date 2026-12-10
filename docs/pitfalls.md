@@ -1177,6 +1177,12 @@ note. Three places hold them:
   that could not deliver within a frame). Whether a test runner's "page error" hears them
   varied between this machine and CI: the conformance page listens for the window's `error`
   itself, so the two fail alike.
+- **A rule every component keeps is checked against the components, not against itself.** The
+  change callbacks' reasons came in beside six new components, which merged after it and declared
+  none: the test read the callbacks the vocabulary names, so a callback it did not name passed
+  unseen, untyped and missing from the docs. The test now also reads each component's exported
+  `…Props` and `…Options` interfaces, and fails on a callback told a change's details that the
+  vocabulary does not name.
 - **The test pointer stays where the file before left it.** The core's browser tests share a
   page per engine, and the real pointer is wherever the last test that hovered or clicked put
   it, in whatever file ran before. Chromium sends a pointer enter to an element drawn under a

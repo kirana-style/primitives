@@ -17,6 +17,9 @@ export const sortableListVocabulary = defineComponent({
   root: {
     description:
       "Holds the list: its order is the caller's, told through `onMove`. It draws no element.",
+    callbacks: {
+      onMove: { reasons: ["drag", "keyboard"] },
+    },
   },
   list: {
     inside: "root",

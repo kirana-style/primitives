@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { SortableListMoveReason } from "@kirana-ui/core/reasons"
 import { createSortableList } from "@kirana-ui/core/sortable-list"
 import type {
   SortableList as Controller,
@@ -36,7 +37,8 @@ function Root(props: RootProps): JSX.Element {
     disabled: props.disabled,
     handle: props.handle,
     message: props.message,
-    onMove: (move: SortableListMove, details: ChangeDetails) => props.onMove?.(move, details),
+    onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
+      props.onMove?.(move, details),
   }))
   return <Context value={made}>{props.children}</Context>
 }

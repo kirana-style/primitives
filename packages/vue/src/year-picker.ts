@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  YearPickerPageChangeReason,
+  YearPickerValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createYearPicker } from "@kirana-ui/core/year-picker"
 import type {
   YearPicker as Controller,
@@ -42,9 +46,10 @@ export type RootProps<Mode extends YearPickerMode = "single"> = Omit<
 
 export type RootEmits<Mode extends YearPickerMode = "single"> = Changes<
   "value",
-  YearPickerValueOf<Mode>
+  YearPickerValueOf<Mode>,
+  ChangeDetails<YearPickerValueChangeReason>
 > &
-  Changes<"page", string>
+  Changes<"page", string, ChangeDetails<YearPickerPageChangeReason>>
 
 /**
  * `v-model:value`, `@value-change="(value, details) => …"`; `v-model:page` (the first day of the
@@ -99,11 +104,11 @@ const Root = defineComponent({
         columns: props.columns,
         name: props.name,
         form: props.form,
-        onValueChange(value: YearPickerValue, details: ChangeDetails) {
+        onValueChange(value: YearPickerValue, details: ChangeDetails<YearPickerValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },
-        onPageChange(page: string, details: ChangeDetails) {
+        onPageChange(page: string, details: ChangeDetails<YearPickerPageChangeReason>) {
           emit("pageChange", page, details)
           if (!details.canceled) emit("update:page", page)
         },

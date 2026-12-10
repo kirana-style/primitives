@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { SegmentedControlValueChangeReason } from "@kirana-ui/core/reasons"
 import { createSegmentedControl } from "@kirana-ui/core/segmented-control"
 import type {
   SegmentedControl as Controller,
@@ -63,8 +64,10 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
       form: local.form,
       orientation: local.orientation,
       loopFocus: local.loopFocus,
-      onValueChange: (value: Value | null, details: ChangeDetails) =>
-        local.onValueChange?.(value, details),
+      onValueChange: (
+        value: Value | null,
+        details: ChangeDetails<SegmentedControlValueChangeReason>
+      ) => local.onValueChange?.(value, details),
     })
   )
   return (

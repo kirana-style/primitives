@@ -21,6 +21,9 @@ export const segmentedControlVocabulary = defineComponent({
       "The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`.",
     states: { ...CONTROL, ...FIELD, orientation: ORIENTATION, activationDirection: DIRECTION },
     exclusive: EITHER_VALID,
+    callbacks: {
+      onValueChange: { reasons: ["press", "form-reset"] },
+    },
   },
   indicator: {
     inside: "root",

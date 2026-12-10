@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { SegmentedControlValueChangeReason } from "@kirana-ui/core/reasons"
 import { createSegmentedControl } from "@kirana-ui/core/segmented-control"
 import type {
   SegmentedControl as Controller,
@@ -35,7 +36,11 @@ export type RootProps<Value = unknown> = Omit<
 } & PartComponentProps
 
 /** The value is `null` when the control is put back to none chosen. */
-export type RootEmits<Value = unknown> = Changes<"value", Value | null>
+export type RootEmits<Value = unknown> = Changes<
+  "value",
+  Value | null,
+  ChangeDetails<SegmentedControlValueChangeReason>
+>
 
 /** `v-model:value`, or `value` with `@value-change="(value, details) => …"`. */
 const Root = defineComponent({
@@ -71,7 +76,7 @@ const Root = defineComponent({
           form: props.form,
           orientation: props.orientation,
           loopFocus: props.loopFocus,
-          onValueChange(value: unknown, details: ChangeDetails) {
+          onValueChange(value: unknown, details: ChangeDetails<SegmentedControlValueChangeReason>) {
             emit("valueChange", value, details)
             if (!details.canceled) emit("update:value", value)
           },

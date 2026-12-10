@@ -1,8 +1,15 @@
 import { within } from "@kirana-ui/core"
 import { createTriggerMenu } from "@kirana-ui/core/trigger-menu"
 import type {
+  TriggerMenuItemSelectReason,
+  TriggerMenuOpenChangeReason,
+  TriggerMenuQueryChangeReason,
+  TriggerMenuSelectReason,
+} from "@kirana-ui/core/reasons"
+import type {
   TriggerMenu as Controller,
   TriggerMenuChangeDetails,
+  TriggerMenuChangeNotice,
   TriggerMenuGroup,
   TriggerMenuItemOptions,
   TriggerMenuProps,
@@ -42,11 +49,18 @@ export type RootProps = Omit<
   "id" | "onOpenChange" | "onQueryChange" | "onSelect"
 > & { id?: string | undefined }
 
-export type RootEmits = Changes<"open", boolean, TriggerMenuChangeDetails> & {
+export type RootEmits = Changes<
+  "open",
+  boolean,
+  TriggerMenuChangeDetails<TriggerMenuOpenChangeReason>
+> & {
   /** The text after the trigger changed. */
-  queryChange: (query: string, details: TriggerMenuChangeDetails) => void
+  queryChange: (
+    query: string,
+    details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>
+  ) => void
   /** An item was chosen: its value. Heard after the item's own `@select`. */
-  select: (value: string, details: TriggerMenuChangeDetails) => void
+  select: (value: string, details: TriggerMenuChangeDetails<TriggerMenuSelectReason>) => void
 }
 
 /** `v-model:open`, `@query-change` and `@select`; the field and the popup are its parts. */
@@ -76,13 +90,18 @@ const Root = defineComponent({
         filter: props.filter,
         loop: props.loop,
         autoHighlight: props.autoHighlight,
-        onOpenChange(open: boolean, details: TriggerMenuChangeDetails) {
+        onOpenChange(
+          open: boolean,
+          details: TriggerMenuChangeDetails<TriggerMenuOpenChangeReason>
+        ) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },
-        onQueryChange: (query: string, details: TriggerMenuChangeDetails) =>
-          emit("queryChange", query, details),
-        onSelect: (value: string, details: TriggerMenuChangeDetails) =>
+        onQueryChange: (
+          query: string,
+          details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>
+        ) => emit("queryChange", query, details),
+        onSelect: (value: string, details: TriggerMenuChangeDetails<TriggerMenuSelectReason>) =>
           emit("select", value, details),
       }))
     )
@@ -149,7 +168,7 @@ export interface ItemProps
 
 export type ItemEmits = {
   /** This item was chosen: told what the root's `@select` is told, before it. */
-  select: (value: string, details: TriggerMenuChangeDetails) => void
+  select: (value: string, details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>) => void
 }
 
 /** `label` is what is filtered and written, the item's text when left out. */
@@ -167,8 +186,10 @@ const Item = defineComponent({
   emits: ["select"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
-    const onSelect = (value: string, details: TriggerMenuChangeDetails) =>
-      emit("select", value, details)
+    const onSelect = (
+      value: string,
+      details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>
+    ) => emit("select", value, details)
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,

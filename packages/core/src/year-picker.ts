@@ -19,6 +19,7 @@ import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
+import type { YearPickerPageChangeReason, YearPickerValueChangeReason } from "./reasons.ts"
 import { createFormControl } from "./services/form-control.ts"
 import { restInputs } from "./services/hidden-inputs.ts"
 
@@ -46,7 +47,12 @@ export interface YearPickerProps<Mode extends YearPickerMode = YearPickerMode> {
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: YearPickerValueOf<Mode> | undefined
   /** Heard as a year is about to be chosen: `details.cancel()` keeps the value as it was. */
-  onValueChange?: ((value: YearPickerValueOf<Mode>, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((
+        value: YearPickerValueOf<Mode>,
+        details: ChangeDetails<YearPickerValueChangeReason>
+      ) => void)
+    | undefined
   /** Whether one year is chosen (the default), or a first and a last (`"range"`): two presses. */
   mode?: Mode | undefined
   /**
@@ -70,7 +76,9 @@ export interface YearPickerProps<Mode extends YearPickerMode = YearPickerMode> {
    * day. `details.cancel()` keeps the page as it was. Previous and Next turn a whole page; the
    * keys turn as many as reach the year they go to.
    */
-  onPageChange?: ((page: IsoDate, details: ChangeDetails) => void) | undefined
+  onPageChange?:
+    | ((page: IsoDate, details: ChangeDetails<YearPickerPageChangeReason>) => void)
+    | undefined
   /** The year it opens on, focusable when Tab reaches the grid; any day of it. */
   defaultFocusedValue?: IsoDate | undefined
   /**
@@ -223,7 +231,7 @@ export function createYearPicker(
 
   // Read once: what it starts with, and what a form's reset puts back.
   const initial = normal(props.peek().defaultValue ?? null)
-  const value = bindable<YearPickerValue>({
+  const value = bindable<YearPickerValue, YearPickerValueChangeReason>({
     value: () => {
       const given = props.get().value
       return given === undefined ? undefined : normal(given)
@@ -258,7 +266,7 @@ export function createYearPicker(
   const asked = signal<IsoDate>(opening)
   // Without a page asked for, the one that holds the year it opens on, from a decade's start.
   const begun = first(opening)
-  const page = bindable<IsoDate>({
+  const page = bindable<IsoDate, YearPickerPageChangeReason>({
     value: () => {
       const given = props.get().page
       return given === undefined ? undefined : yearOf(given)
@@ -390,7 +398,7 @@ export function createYearPicker(
     return iso(start)
   })
 
-  function show(year: IsoDate, focus: boolean, reason: string, event?: Event) {
+  function show(year: IsoDate, focus: boolean, reason: YearPickerPageChangeReason, event?: Event) {
     asked.set(year)
     const start = shown.peek()
     if (!onPage(year, start)) page.set(iso(pageFor(first(year), start)), details(reason, event))
@@ -414,7 +422,7 @@ export function createYearPicker(
     if (anchor.peek() !== undefined) hovered.set(asked.peek())
   }
 
-  function set(next: YearPickerValue, by: ChangeDetails) {
+  function set(next: YearPickerValue, by: ChangeDetails<YearPickerValueChangeReason>) {
     value.set(next, by)
     if (!by.canceled) member?.changed(text(next))
   }

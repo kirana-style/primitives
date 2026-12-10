@@ -19,6 +19,12 @@ export const dataGridVocabulary = defineComponent({
   root: {
     description:
       "The grid: a table the page draws, its rows given by the caller's own list. It is one stop for Tab: itself until a cell has had focus, that cell after; Tab leaves it past the controls its cells hold. The arrows move one cell at a time (left and right with the reading direction), Home and End to a row's ends and with Ctrl or ⌘ to the grid's, Page Up and Page Down by `pageSize` rows. Space chooses the row focus is in or takes it away, Shift with Space or an arrow up or down chooses a range, Ctrl or ⌘ with A every row.",
+    callbacks: {
+      onSelectedChange: {
+        reasons: ["row-press", "checkbox-press", "select-all-press", "keyboard"],
+      },
+      onSortChange: { reasons: ["column-press", "keyboard"] },
+    },
   },
   header: {
     inside: "root",

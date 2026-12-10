@@ -4079,6 +4079,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       (await attribute("cal2-grid-1", "aria-labelledby")) === "cal2-heading-1",
       "each grid is named by its month"
     )
+    const columns = await id("cal2-grid-0").locator("th").allTextContents()
+    expect(
+      columns.map((each) => each.trim()).join(" ") === "Su Mo Tu We Th Fr Sa",
+      `its columns are headed in two letters (${columns.join(" ")})`
+    )
     expect((await stops("cal2")) === 1, "one stop for Tab across both")
     expect(
       (await attribute("cal2-0-2026-04-01", "data-outside-month")) === "" &&

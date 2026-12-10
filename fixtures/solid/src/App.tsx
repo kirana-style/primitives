@@ -2291,7 +2291,9 @@ export function App() {
                       <tr>
                         <Calendar.Weekdays>
                           {(weekday) => (
-                            <Calendar.HeadCell weekday={weekday}>{weekday.short}</Calendar.HeadCell>
+                            <Calendar.HeadCell weekday={weekday}>
+                              {weekday.twoLetter}
+                            </Calendar.HeadCell>
                           )}
                         </Calendar.Weekdays>
                       </tr>

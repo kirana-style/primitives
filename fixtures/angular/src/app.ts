@@ -2537,7 +2537,7 @@ const TOUR: PageStep[] = [
                 <thead>
                   <tr>
                     <th *kpCalendarWeekdays="let weekday" kpCalendarHeadCell [weekday]="weekday">
-                      {{ weekday.short }}
+                      {{ weekday.twoLetter }}
                     </th>
                   </tr>
                 </thead>

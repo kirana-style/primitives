@@ -1984,7 +1984,7 @@
                   <tr>
                     <Calendar.Weekdays>
                       {#snippet children(weekday)}
-                        <Calendar.HeadCell {weekday}>{weekday.short}</Calendar.HeadCell>
+                        <Calendar.HeadCell {weekday}>{weekday.twoLetter}</Calendar.HeadCell>
                       {/snippet}
                     </Calendar.Weekdays>
                   </tr>

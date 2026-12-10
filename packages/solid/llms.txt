@@ -54,9 +54,10 @@ The named types the props below mention, each with the entry of this package it 
 - `CalendarValueOf<Mode extends CalendarMode | undefined>` (`@kirana-ui/solid`): `Mode extends "range" ? DateRange | null : Mode extends "multiple" ? readonly IsoDate[] : IsoDate | null`. The value of one mode: a day or `null`, a range or `null`, or a list (empty for none). What `value` and `onValueChange` are typed by, from the `mode` a root is given.
 - `CalendarWeekday` (`@kirana-ui/solid`): A day of the week, as a column's heading names it.
     - `index: number`: Its place in the week as the locale orders it, from 0.
-    - `narrow: string`: Its name as a column's heading (`"M"`, `"Mo"`), and in full (`"Monday"`).
-    - `short: string`
-    - `long: string`
+    - `narrow: string`: Its name in the fewest letters the locale writes (`"M"`): two days may share it.
+    - `twoLetter: string`: Its name in two letters (`"Mo"`), as shadcn/ui's calendar heads its columns: the first two letters of its short name, a closing full stop left out (`"lu"` for French `"lun."`). In a locale where two letters would name two days alike (Arabic, every name beginning with the article `"ال"`), its short name, so no two columns read the same.
+    - `short: string`: Its short name (`"Mon"`).
+    - `long: string`: Its name in full (`"Monday"`): each head cell's `abbr`.
 - `CarouselActions` (`@kirana-ui/solid`): What a caller does to a carousel from outside its parts. The caller's `actionsRef` object holds them in its `current` while the carousel is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each change is told with `details.reason` `"imperative-action"`.
     - `goTo(index: number): void`: Goes to a slide, from 0, as a slide's button does.
     - `goToNext(): void`: Goes on a slide, as `Next` does: from the end of the run, round to the first with `loop`.

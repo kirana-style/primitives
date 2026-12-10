@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core"
+import { Component, computed, inject, signal } from "@angular/core"
 import { JapaneseCalendar } from "@internationalized/date"
 import {
   KpAccordion,
@@ -129,6 +129,14 @@ import {
   KpTreeItemIndicator,
   KpTreeItemRow,
   KpTreeItemText,
+  KpDataGrid,
+  KpDataGridBody,
+  KpDataGridCell,
+  KpDataGridColumnHeader,
+  KpDataGridHeader,
+  KpDataGridRow,
+  KpDataGridSelectAll,
+  KpDataGridSelectRow,
   KpColorPicker,
   KpColorPickerArea,
   KpColorPickerAreaThumb,
@@ -334,6 +342,7 @@ import type {
   ResizableActions,
   ResizableLayout,
   TourStep,
+  DataGridSort,
 } from "@kirana-ui/angular"
 
 import {
@@ -368,6 +377,13 @@ interface City {
   code: string
   name: string
 }
+// The data grid's rows: the page draws them in the order its grid's sort asks for.
+const FILES = [
+  { id: "notes", name: "Notes", size: 4, locked: false },
+  { id: "budget", name: "Budget", size: 12, locked: false },
+  { id: "archive", name: "Archive", size: 30, locked: true },
+  { id: "photo", name: "Photo", size: 8, locked: false },
+]
 // What the tour's popup tells its template of the step it shows.
 interface Shown {
   step: TourStep | undefined
@@ -529,6 +545,14 @@ const TOUR: PageStep[] = [
     KpTreeItemIndicator,
     KpTreeItemRow,
     KpTreeItemText,
+    KpDataGrid,
+    KpDataGridBody,
+    KpDataGridCell,
+    KpDataGridColumnHeader,
+    KpDataGridHeader,
+    KpDataGridRow,
+    KpDataGridSelectAll,
+    KpDataGridSelectRow,
     KpColorPicker,
     KpColorPickerArea,
     KpColorPickerAreaThumb,
@@ -4188,6 +4212,86 @@ const TOUR: PageStep[] = [
           </ng-container>
         </ng-container>
       </section>
+
+      <section data-fixture="grid">
+        <div class="item">
+          <table
+            kpDataGrid
+            [kpId]="'dg1'"
+            aria-label="Files"
+            [selectionMode]="'multiple'"
+            [defaultSelectedValue]="gridChosen"
+            [(sort)]="gridSort"
+            (selectedChanged)="gridPicks.set($event.value.join(','))"
+            class="data-grid"
+            data-testid="dg1"
+          >
+            <thead kpDataGridHeader data-testid="dg1-head">
+              <tr kpDataGridRow data-testid="dg1-head-row">
+                <th kpDataGridColumnHeader data-testid="dg1-h-pick">
+                  <button kpDataGridSelectAll class="grid-box" data-testid="dg1-all"></button>
+                </th>
+                <th
+                  kpDataGridColumnHeader
+                  [column]="'name'"
+                  [sortable]="true"
+                  data-testid="dg1-h-name"
+                >
+                  Name
+                </th>
+                <th
+                  kpDataGridColumnHeader
+                  [column]="'size'"
+                  [sortable]="true"
+                  data-testid="dg1-h-size"
+                >
+                  Size
+                </th>
+                <th kpDataGridColumnHeader data-testid="dg1-h-open">Open</th>
+              </tr>
+            </thead>
+            <tbody kpDataGridBody data-testid="dg1-body">
+              @for (file of sortedFiles(); track file.id) {
+                <tr
+                  kpDataGridRow
+                  [value]="file.id"
+                  [disabled]="file.locked"
+                  [attr.data-testid]="'dg1-' + file.id"
+                >
+                  <td kpDataGridCell [attr.data-testid]="'dg1-' + file.id + '-pick'">
+                    <button
+                      kpDataGridSelectRow
+                      class="grid-box"
+                      [attr.data-testid]="'dg1-' + file.id + '-box'"
+                    ></button>
+                  </td>
+                  <td kpDataGridCell [attr.data-testid]="'dg1-' + file.id + '-name'">
+                    {{ file.name }}
+                  </td>
+                  <td kpDataGridCell [attr.data-testid]="'dg1-' + file.id + '-size'">
+                    {{ file.size }} KB
+                  </td>
+                  <td kpDataGridCell [attr.data-testid]="'dg1-' + file.id + '-open'">
+                    <button
+                      type="button"
+                      [attr.data-testid]="'dg1-' + file.id + '-button'"
+                      (click)="gridOpened.set(file.id)"
+                    >
+                      Open
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="item">
+          <output form="" data-testid="dg1-selected">{{ gridPicks() }}</output>
+          <output form="" data-testid="dg1-sort">{{ sortText() }}</output>
+          <output form="" data-testid="dg1-opened">{{ gridOpened() }}</output>
+          <button type="button" data-testid="dg1-after">After</button>
+        </div>
+      </section>
     </main>
   `,
 })
@@ -4246,6 +4350,25 @@ export class App {
   protected readonly treeChosen = ["letter"]
   protected readonly opened = signal("docs")
   protected readonly picks = signal("letter")
+  protected readonly gridChosen = ["notes"]
+  protected readonly gridSort = signal<DataGridSort | null | undefined>({
+    column: "name",
+    direction: "ascending",
+  })
+  protected readonly gridPicks = signal("notes")
+  protected readonly gridOpened = signal("")
+  protected readonly sortedFiles = computed(() => {
+    const sort = this.gridSort()
+    if (!sort) return FILES
+    const way = sort.direction === "ascending" ? 1 : -1
+    return [...FILES].sort((a, b) =>
+      sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+    )
+  })
+  protected readonly sortText = () => {
+    const sort = this.gridSort()
+    return sort ? `${sort.column} ${sort.direction}` : ""
+  }
   protected readonly hue = signal("#ff0000ff")
   protected readonly kept = signal("")
   protected readonly written = signal("hex")

@@ -26,6 +26,7 @@ export { TagsInput } from "./tags-input.ts"
 export { FileUpload } from "./file-upload.ts"
 export { TimeField } from "./time-field.ts"
 export { Tree } from "./tree.ts"
+export { DataGrid } from "./data-grid.ts"
 export { ColorPicker } from "./color-picker.ts"
 export { Tour } from "./tour.ts"
 export { DatePicker } from "./date-picker.ts"
@@ -134,6 +135,11 @@ export type {
   FileUploadEntry,
 } from "@kirana-ui/core/file-upload"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"
+export type {
+  DataGridSelectionMode,
+  DataGridSort,
+  DataGridSortDirection,
+} from "@kirana-ui/core/data-grid"
 export type {
   ColorFormat,
   ColorPickerInputChannel,

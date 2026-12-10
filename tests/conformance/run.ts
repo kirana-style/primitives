@@ -76,6 +76,7 @@ const WEB = [
   "editing",
   "tagging",
   "exploring",
+  "grid",
 ]
 
 /**
@@ -5789,6 +5790,118 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       "and the page is not inert"
     )
     await snapshot("a tour closed")
+  },
+  async grid({ page, snapshot, id, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const press = async (testid: string, modifiers?: "ControlOrMeta"[]) => {
+      await id(testid).click(modifiers ? { modifiers } : {})
+      await settled(page)
+    }
+    const text = async (testid: string) => (await id(testid).textContent())?.trim()
+    // The rows in the order the page draws them.
+    const order = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="dg1-body"] > [role="row"]')]
+          .map((each) => each.getAttribute("data-testid")!.slice(4))
+          .join(",")
+      )
+    await id("dg1").evaluate((element) => element.scrollIntoView({ block: "center" }))
+
+    // A data grid: the stop for Tab until a cell has been, its rows chosen, its sort said.
+    expect((await attribute("dg1", "role")) === "grid", "a data grid is a grid")
+    expect((await attribute("dg1", "tabindex")) === "0", "the stop for Tab until a cell has been")
+    expect(
+      (await attribute("dg1", "aria-multiselectable")) === "true",
+      "rows chosen several at a time"
+    )
+    expect((await attribute("dg1-h-name", "role")) === "columnheader", "a header a column header")
+    expect((await attribute("dg1-notes-name", "role")) === "gridcell", "a cell a grid cell")
+    expect((await attribute("dg1-notes-name", "tabindex")) === "-1", "no cell is a stop yet")
+    expect((await attribute("dg1-notes", "aria-selected")) === "true", "a chosen row says so")
+    expect((await attribute("dg1-budget", "aria-selected")) === "false", "and one that is not")
+    expect((await attribute("dg1-head-row", "aria-selected")) === null, "a header's row neither")
+    expect((await attribute("dg1-archive", "aria-disabled")) === "true", "a disabled row says it")
+    expect((await attribute("dg1-h-name", "aria-sort")) === "ascending", "the sort is said")
+    expect((await attribute("dg1-h-size", "aria-sort")) === null, "by one header")
+    expect((await attribute("dg1-all", "aria-checked")) === "mixed", "select-all says some are")
+    expect((await order()) === "archive,budget,notes,photo", "the page draws its rows sorted")
+    await snapshot("a data grid at rest")
+
+    // The keys move one cell at a time; Enter sorts by a header, or reaches a cell's control.
+    await id("dg1").focus()
+    expect((await focused()) === "dg1-h-pick", "focus on the grid goes on to its first cell")
+    expect((await attribute("dg1", "tabindex")) === "-1", "which is the stop from then on")
+    await key("ArrowRight")
+    expect((await focused()) === "dg1-h-name", "ArrowRight goes a cell along")
+    expect((await attribute("dg1-h-name", "data-highlighted")) === "", "which says it has focus")
+    await key("Enter")
+    expect((await text("dg1-sort")) === "name descending", "Enter on a header sorts the other way")
+    expect((await order()) === "photo,notes,budget,archive", "and the page draws it")
+    expect((await attribute("dg1-h-name", "aria-sort")) === "descending", "the header says it")
+    expect((await focused()) === "dg1-h-name", "and keeps focus")
+    await snapshot("a data grid sorted by the keys")
+    await key("ArrowDown")
+    expect((await focused()) === "dg1-photo-name", "ArrowDown goes a row down")
+    await key("ArrowDown")
+    expect((await focused()) === "dg1-notes-name", "in the same column")
+    await key(" ")
+    expect((await text("dg1-selected")) === "", "Space takes a chosen row away")
+    await key(" ")
+    expect((await text("dg1-selected")) === "notes", "and chooses it again")
+    await key("Shift+ArrowDown")
+    expect((await focused()) === "dg1-budget-name", "Shift+ArrowDown moves")
+    expect((await text("dg1-selected")) === "notes,budget", "and chooses the rows it crosses")
+    await key("ArrowDown")
+    expect((await focused()) === "dg1-archive-name", "a disabled row's cells are reached")
+    await key(" ")
+    expect((await text("dg1-selected")) === "notes,budget", "but it is not chosen")
+    expect((await attribute("dg1-all", "aria-checked")) === "mixed", "some rows are chosen")
+    await snapshot("a data grid's rows chosen by the keys")
+    await key("ArrowUp")
+    await key("End")
+    expect((await focused()) === "dg1-budget-open", "End goes to the row's last cell")
+    await key("Enter")
+    expect((await focused()) === "dg1-budget-button", "Enter gives the control it holds focus")
+    await key("Enter")
+    expect((await text("dg1-opened")) === "budget", "which hears its own keys")
+    await key("Escape")
+    expect((await focused()) === "dg1-budget-open", "Escape gives the cell its focus back")
+    await key("Control+Home")
+    expect((await focused()) === "dg1-h-pick", "Ctrl+Home goes to the first cell")
+    await key("Control+End")
+    expect((await focused()) === "dg1-archive-open", "Ctrl+End to the last")
+    await key("Tab")
+    expect((await focused()) === "dg1-after", "Tab leaves the grid, past its cells' controls")
+    await key("Shift+Tab")
+    expect((await focused()) === "dg1-archive-open", "and Shift+Tab comes back to its stop")
+    await snapshot("a data grid after its keys")
+
+    // The pointer chooses rows, by a press, its box and select-all, and sorts by a header.
+    await press("dg1-photo-size")
+    expect((await text("dg1-selected")) === "photo", "a press chooses a row alone")
+    expect((await focused()) === "dg1-photo-size", "and gives its cell focus")
+    await press("dg1-budget-name", ["ControlOrMeta"])
+    expect((await text("dg1-selected")) === "photo,budget", "with Ctrl or ⌘ one is added")
+    await press("dg1-notes-button")
+    expect((await text("dg1-opened")) === "notes", "a press on a cell's control is the control's")
+    expect((await text("dg1-selected")) === "photo,budget", "and chooses no row")
+    await press("dg1-all")
+    expect((await text("dg1-selected")) === "photo,budget,notes", "select-all chooses every row")
+    expect((await attribute("dg1-all", "aria-checked")) === "true", "and says so")
+    await snapshot("a data grid with every row chosen")
+    await press("dg1-all")
+    expect((await text("dg1-selected")) === "", "pressed again, it takes them away")
+    await press("dg1-notes-box")
+    expect((await text("dg1-selected")) === "notes", "a row's own box chooses it")
+    expect((await attribute("dg1-notes-box", "aria-checked")) === "true", "and says so")
+    await press("dg1-h-size")
+    expect((await text("dg1-sort")) === "size ascending", "a press on a header sorts by it")
+    expect((await order()) === "notes,photo,budget,archive", "and the page draws it")
+    expect((await attribute("dg1-h-name", "aria-sort")) === null, "the other says nothing now")
+    await snapshot("a data grid sorted by the pointer")
   },
 }
 

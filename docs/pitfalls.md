@@ -459,6 +459,36 @@ note. Three places hold them:
   later, with no content part") and the conformance run's `scroll-area` scenario (pictures
   loaded late, the thumb against the arithmetic).
 
+## Data grid
+
+- **A grid is one stop for Tab, and its cells hold controls that are stops of their own.** A
+  button in a cell is reached by Tab like any other: from a cell, the browser's Tab went into
+  the controls of the cells after it, and Shift+Tab from after the grid landed on the last of
+  them instead of the cell that was the stop. Tab from a cell now gives focus to the grid's
+  last stop (Shift+Tab to the grid itself) before the browser moves on from there, so it
+  leaves the grid; and focus that Tab brings onto a control a cell holds goes on to the stop.
+  The controls keep their own `tabindex`, and a server's page is the same. Held by
+  `tests/core/data-grid.test.ts` ("lets Tab leave past the controls its cells hold, either
+  way, and comes back to its stop", "takes a control a press gave focus to as the stop's, and
+  Tab from outside to its stop") and the `grid` scenario.
+- **Whether focus came by Tab is known only while Tab's own move is under way.** Remembered as
+  "the last key was Tab", a control a script focused later (after a Tab elsewhere in the page)
+  was taken for one Tab had brought, and sent to the grid's stop. The browser moves focus as
+  the key's default, before a task has passed: the mark is dropped a task after the key
+  (`data-grid.test.ts`, "takes a control a press gave focus to as the stop's").
+- **A cell that leaves the page may take the stop with it.** The cell focus was last on is the
+  one stop; a row taken out of the page by hand, with nothing told, left the grid with no stop
+  at all. The grid watches what it holds, and is the stop itself again while the cell that
+  was is gone (`data-grid.test.ts`, "is the stop again once the cell that was leaves the
+  page").
+- **Escape in a cell's control is the grid's only while nothing opened from it is open.** It
+  gives the cell its focus back, and is kept from what is around the grid (a dialog would
+  close); a menu or a list opened from a control in a cell takes its own Escape first
+  (`data-grid.test.ts`, "keeps the Escape it takes from what is around it").
+- **A server draws the select-all box before the rows.** It cannot count them: with some rows
+  chosen it says it is mixed until the page has its rows, and the fixture's page, which starts
+  with one row of four chosen, is the same both ways.
+
 ## Navigation menu
 
 - **One popup for every item.** Each item's content is drawn in a viewport they share, as a

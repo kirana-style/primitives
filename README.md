@@ -4,8 +4,8 @@ Headless components for React, Vue, Svelte, Solid and Angular, and as custom ele
 is no framework: one framework-free core that holds every behaviour, and a thin adapter per
 framework that renders it in that framework's idiom.
 
-> **Status: before 1.0.** On npm as `@kirana-ui/*`, one version for every package. Fifty-nine components on every adapter:
-> Accordion, Alert Dialog, Autocomplete, Autosize (a text area), Avatar, Button, Calendar, Carousel, Checkbox, Checkbox Group, Collapsible, Color Picker, Combobox, Command, Context Menu, Date Field, Date Picker, Dialog, Drawer, Editable, Field, Fieldset, File Upload, Form, Hover Card, Input, Label, Listbox, Menu, Menubar, Message Scroller, Meter, Navigation Menu, Number Field, One-Time Code (`Otp`), Pagination, Password Input,
+> **Status: before 1.0.** On npm as `@kirana-ui/*`, one version for every package. Sixty components on every adapter:
+> Accordion, Alert Dialog, Autocomplete, Autosize (a text area), Avatar, Button, Calendar, Carousel, Checkbox, Checkbox Group, Collapsible, Color Picker, Combobox, Command, Context Menu, Data Grid, Date Field, Date Picker, Dialog, Drawer, Editable, Field, Fieldset, File Upload, Form, Hover Card, Input, Label, Listbox, Menu, Menubar, Message Scroller, Meter, Navigation Menu, Number Field, One-Time Code (`Otp`), Pagination, Password Input,
 > Popover, Progress, QR Code, Radio Group, Rating, Resizable, Select, Scroll Area, Separator, Slider, Steps, Switch, Tabs, Tags Input, Time Field, Toast, Toggle, Toggle Group, Toolbar, Tooltip, Tour, Tree; and the
 > Direction provider. The API will change.
 

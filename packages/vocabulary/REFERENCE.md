@@ -2769,6 +2769,80 @@ A branch's children. In the page while the branch is open, and through its exit'
 | `--tree-group-height` | The group's content height while it opens or closes, `auto` once it is open. |
 | `--tree-group-width` | The group's content width while it opens or closes, `auto` once it is open. |
 
+## DataGrid
+
+```
+Root
+  Header (optional)
+    Row (repeated)
+      ColumnHeader (repeated)
+        SelectAll
+      Cell (repeated)
+        SelectRow
+  Body (optional)
+    Row (as above)
+```
+
+### DataGrid.Root
+
+The grid: a table the page draws, its rows given by the caller's own list. It is one stop for Tab: itself until a cell has had focus, that cell after; Tab leaves it past the controls its cells hold. The arrows move one cell at a time (left and right with the reading direction), Home and End to a row's ends and with Ctrl or ⌘ to the grid's, Page Up and Page Down by `pageSize` rows. Space chooses the row focus is in or takes it away, Shift with Space or an arrow up or down chooses a range, Ctrl or ⌘ with A every row.
+
+### DataGrid.Header
+
+The rows of column headers: a `thead`.
+
+### DataGrid.Body
+
+The rows of data: a `tbody`.
+
+### DataGrid.Row
+
+One row. Given a `value`, unique in the grid, it can be chosen (a header's row is given none): a press chooses it alone, with Ctrl or ⌘ adds or takes it away, with Shift chooses the rows from the last one pressed.
+
+| Attribute | When |
+| --- | --- |
+| `data-selected` | Present on a chosen row. |
+| `data-disabled` | Present when it is disabled. |
+
+### DataGrid.ColumnHeader
+
+A column's header, a cell of a header's row. Given a `column` and `sortable`, a press on it (not on a control it holds), or Enter or Space while it has focus, asks for the rows sorted by it.
+
+| Attribute | When |
+| --- | --- |
+| `data-highlighted` | Present on the cell focus is on, or in, while it is in the grid. |
+| `data-sortable` | Present on a header a press sorts by. |
+| `data-sort-direction` (ascending, descending) | Which way the rows are sorted by this column, on the column sorted by. |
+
+### DataGrid.Cell
+
+One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.
+
+| Attribute | When |
+| --- | --- |
+| `data-highlighted` | Present on the cell focus is on, or in, while it is in the grid. |
+
+### DataGrid.SelectAll
+
+A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.
+
+| Attribute | When |
+| --- | --- |
+| `data-checked` | Present when it is checked. |
+| `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when it chooses nothing. |
+| `data-indeterminate` | Present while some rows are chosen and not all. |
+
+### DataGrid.SelectRow
+
+A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.
+
+| Attribute | When |
+| --- | --- |
+| `data-checked` | Present when it is checked. |
+| `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when it chooses nothing. |
+
 ## ColorPicker
 
 ```

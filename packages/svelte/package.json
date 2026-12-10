@@ -173,6 +173,10 @@
       "svelte": "./src/tree.ts",
       "default": "./src/tree.ts"
     },
+    "./data-grid": {
+      "svelte": "./src/data-grid.ts",
+      "default": "./src/data-grid.ts"
+    },
     "./color-picker": {
       "svelte": "./src/color-picker.ts",
       "default": "./src/color-picker.ts"

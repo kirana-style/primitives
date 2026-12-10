@@ -27,6 +27,7 @@
     "./combobox": "./src/combobox.ts",
     "./command": "./src/command.ts",
     "./context-menu": "./src/context-menu.ts",
+    "./data-grid": "./src/data-grid.ts",
     "./date-field": "./src/date-field.ts",
     "./date-picker": "./src/date-picker.ts",
     "./dialog": "./src/dialog.ts",

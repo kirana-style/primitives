@@ -48,6 +48,7 @@ const COMPONENTS: Record<string, string[]> = {
   "file-upload": [],
   "time-field": [],
   tree: [],
+  "data-grid": [],
   "color-picker": [],
   tour: [],
   "date-picker": [],

@@ -1383,6 +1383,12 @@ note. Three places hold them:
   after a control is read, whatever its kind, and a change over a value that was not read is
   not offered to `undo`, which would have typed the word "redacted" ("hides whatever is
   inside a secret mark").
+- **A name is read through the marks too.** A control outside `data-agent-secret` whose
+  `aria-labelledby` pointed into it, or whose label held a marked span, was listed by the
+  secret text as its name, and a step could find a control by guessing what a mark beside it
+  held. A label, what `aria-labelledby` points at and a row's text are read without what a
+  mark holds, unless the mark holds the control too; a select inside a secret mark is not
+  named by the value it shows ("reads no name from what a secret or hidden mark holds").
 - **An empty name is nobody's.** A step whose `ref` was empty matched the one control with
   no label, since both normalised to nothing, and pressed it ("refuses a step that names
   nothing").
@@ -1438,6 +1444,21 @@ note. Three places hold them:
   `ok`. Each value is now matched alone before anything is pressed
   (`tests/core/agent.test.ts`, "reads a list of several choices", "reads a select of several
   values once its list is read").
+- **A step that passes over what it cannot press has not done what it was asked.** Setting
+  several choices pressed each one that differed from what was asked and skipped a disabled
+  one: a disabled choice the list held stayed chosen, and the step said `ok`. A disabled
+  radio or tab was pressed, did nothing, and the step said `ok` too. A choice a person
+  cannot press is now refused before anything is pressed, whichever way it would have to
+  move, and one asked to stay as it is is no reason to refuse
+  (`tests/core/agent.test.ts`, "refuses a choice of several that a person cannot make or
+  take away", "refuses a radio or a tab that a person cannot choose"). A step the page keeps
+  from taking effect fails the same way: a callback's `cancel()` on the agent's change is
+  counted where it is called, and a caller who holds the value and leaves it as it was is
+  found by what the step asked for (a check, an open state, a value by its value or label;
+  not a select's one value, which is the text its trigger shows, the page's own drawing)
+  ("is refused by a callback like anyone else, and fails saying what the control holds",
+  "fails a step that a caller who holds the value leaves as it was", "fails a step the page
+  refused part of, and keeps the part that took").
 - **Focus cannot go to what is still hidden.** An editable's input is in the page always,
   hidden until it is edited, and a framework takes the `hidden` off in its own time: focus
   sent to the input as the edit starts went nowhere. The core shows the element itself, at
@@ -1499,8 +1520,8 @@ note. Three places hold them:
   switch and a radio are `<span>`s that take focus and keys themselves; the comparison with
   React's page said so in its first run.
 - **Undo is a step like any other.** The bridge takes a change back by asking the component
-  for what it held before, so the callback hears it and may refuse; a change a callback
-  refused was never kept, and a press is not a state to return to.
+  for what it held before, so the callback hears it and may refuse, which fails the undo; a
+  change a callback refused was never kept, and a press is not a state to return to.
 - **A check that fails now and then is replayed with every processor busy**, not waited for:
   a dozen `(while :; do :; done) &` beside the scenario, stopped by their pids after. The
   virtual list's check failed four runs in six that way and never alone; it had read a row's

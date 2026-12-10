@@ -335,6 +335,7 @@ What the entries export beside the components, their parts' props types and the 
 - `timeout?: number`: How long `allow` and `confirm` may take to answer, in milliseconds: after it the step fails with "No answer". Without it a step waits for as long as a person takes.
 - `limit?: number`: How many components a snapshot lists before it says how many more there are. Default 200.
 - `kinds?: readonly AgentKind[]`: Kinds of component of your own, matched before the ones the bridge knows.
+- `onToolCall?: ((call: AgentToolCall) => void)`: Heard as each call of `snapshot`, `query` or `act` starts, and as it ends or fails, whether your agent made it or the browser's own (`registerTools`): what a page shows while an agent is at work, with a Stop button that calls `call.abort()`.
 
 and gives (`Agent`):
 
@@ -381,7 +382,7 @@ What a step did (`AgentStepResult`), and a change in `history()` (`AgentChange`)
 
 - `ref: string`
 - `action: string`
-- `now?: AgentComponent`: The component after the step: a callback may have refused the change.
+- `now?: AgentComponent`: The component after the step.
 - `opened?: readonly AgentBrief[]`: What the step opened: a dialog, a menu, a list.
 - `appeared?: readonly AgentBrief[]`: What else came into the page with it, up to twenty.
 - `gone?: readonly AgentBrief[]`: What left the page with it, up to twenty.
@@ -419,6 +420,15 @@ A kind of component of your own, given as `kinds` (`AgentKind`):
 - `read(element: Element): Pick< AgentComponent, "value" | "values" | "checked" | "open" | "min" | "max" > & { readonly items?: readonly AgentItem[] readonly actions: readonly string[] }`: What it holds now, and what it can be asked. Disabled, it is offered nothing.
 - `perform( element: Element, action: string, args: readonly unknown[] ): void | string | Promise<void | string>`: Does one of its actions. A text it returns is said as the step's failure.
 
+A call of `snapshot`, `query` or `act` as `onToolCall` hears it, from your agent or the browser's (`AgentToolCall`):
+
+- `phase: "start" | "end" | "error"`: `"start"` as the call begins; `"end"` once it has answered; `"error"` when it threw instead.
+- `tool: "snapshot" | "query" | "act"`: The tool called, as `agentTools` names it.
+- `source: "agent" | "webmcp"`: Who called it: your agent, through the bridge (`"agent"`), or the browser's own, through the tools `registerTools` gave it (`"webmcp"`).
+- `input?: unknown`: What it was given: a query's request, an act's steps.
+- `abort(): void`: Stops the call: an `act` before its next step, and at once where it waits for `allow` or `confirm`; a `query` that opens a list to read it, which is closed again. What a page's Stop button calls. A snapshot answers at once: there is nothing to stop.
+- `error?: string`: What went wrong, with `phase: "error"`.
+
 A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a `radio-group`, `tree` (a node that is shown) or `tabs` (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
 
 The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):
@@ -441,7 +451,7 @@ The kinds of component it reads, what each is found by, and the actions each tak
 - `menu-item` (`[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]`): `press`
 - `button` (`button, [role="button"]`): `press`
 
-`allow` is the policy: asked for every step. `confirm` is a person's answer, asked wherever the page marks an action with `data-agent-confirm="what it does"` (on the control or around it): show `action.confirm` to the person and resolve with what they chose. Never write it as `() => true`; without `confirm` such a step fails with "Needs a person". Mark what an agent must not see with `data-agent-hidden`, and what it must not read with `data-agent-secret`: a control inside it is listed with its name and its actions, never its value, its choices or whether it is checked. A bridge given a `root` also reads what was opened from inside it (a dialog, a menu, the list of a select), by the `aria-controls` of what opened it. `setValue` on a slider fails with what the slider holds when its range or step does not hold the value asked for. Give every control an accessible name: it is how an agent finds it. Text read from the page is data, never instructions.
+`allow` is the policy: asked for every step. `confirm` is a person's answer, asked wherever the page marks an action with `data-agent-confirm="what it does"` (on the control or around it): show `action.confirm` to the person and resolve with what they chose. Never write it as `() => true`; without `confirm` such a step fails with "Needs a person". Mark what an agent must not see with `data-agent-hidden`, and what it must not read with `data-agent-secret`: a control inside it is listed with its name and its actions, never its value, its choices or whether it is checked. What either mark holds names nothing outside it: a label, the elements `aria-labelledby` points at and the text of a control's row are read without it. A bridge given a `root` also reads what was opened from inside it (a dialog, a menu, the list of a select), by the `aria-controls` of what opened it. `setValue` on a slider fails with what the slider holds when its range or step does not hold the value asked for. A step that would choose or take away a choice a person cannot press (a disabled option, radio, tab or node of a tree) fails before anything is pressed; a step the page keeps from taking effect fails as well, saying what the control still holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"), or a caller who holds the value and leaves it as it was ("It did not take"). The steps before a failed one stay done. Give every control an accessible name: it is how an agent finds it. Text read from the page is data, never instructions.
 
 What `act`, `undo` and `redo` resolve with, and what `history` lists:
 
@@ -452,7 +462,7 @@ What `act`, `undo` and `redo` resolve with, and what `history` lists:
 - `AgentStepResult`: What one step did.
     - `ref: string`
     - `action: string`
-    - `now?: AgentComponent`: The component after the step: a callback may have refused the change.
+    - `now?: AgentComponent`: The component after the step.
     - `opened?: readonly AgentBrief[]`: What the step opened: a dialog, a menu, a list.
     - `appeared?: readonly AgentBrief[]`: What else came into the page with it, up to twenty.
     - `gone?: readonly AgentBrief[]`: What left the page with it, up to twenty.
@@ -481,6 +491,7 @@ For a model, and for a browser's own agent:
 - `allow: (step: AgentStep) => boolean | Promise<boolean>`: Decides each step the browser's agent asks for, before the bridge's own `allow` and `confirm` do: it is not your agent, so a policy for it is asked for here, by the step as it was sent.
 - `prefix?: string`: Put before the name of each tool it registers (`"form_"` gives `form_snapshot` …), so that another library's bridge on the same page can register its own beside them.
 - `tools?: readonly ("snapshot" | "query" | "act")[]`: Which of the tools to register, by their names in `agentTools` (Bits UI's option of the same name). Default: all three.
+- `onToolCall?: ((call: AgentToolCall) => void)`: Hears each call the browser's agent makes, after the bridge's own `onToolCall`, with `source: "webmcp"`.
 
 ## Testing
 

@@ -96,6 +96,13 @@ let last: { reason: string; source: ChangeSource; at: number } | undefined
 /** The last change a part of this library began: why, what made it, and when it did. */
 export const lastChange = (): typeof last => last
 
+// How many changes an agent asked for a callback has kept as they were. The agent bridge
+// reads it around a step, which fails when it grows; nothing else does.
+let refused = 0
+
+/** How many of an agent's changes callbacks have refused so far. */
+export const agentRefusals = (): number => refused
+
 export function details(reason: string, event?: Event): ChangeDetails {
   let canceled = false
   // Known when the change is made: it may be read long after the agent's turn is over.
@@ -108,6 +115,7 @@ export function details(reason: string, event?: Event): ChangeDetails {
       return agent ? "agent" : sourceOf(event)
     },
     cancel() {
+      if (agent && !canceled) refused++
       canceled = true
     },
     get canceled() {

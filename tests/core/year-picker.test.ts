@@ -1,5 +1,5 @@
 import { PersianCalendar } from "@internationalized/date"
-import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { beforeEach, describe, expect, it, onTestFinished } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
@@ -8,7 +8,10 @@ import type { Field } from "../../packages/core/src/field.ts"
 import { effect, signal } from "../../packages/core/src/reactivity.ts"
 import { createYearPicker } from "../../packages/core/src/year-picker.ts"
 import type { YearPickerProps, YearPickerValue } from "../../packages/core/src/year-picker.ts"
-import { find, mount } from "./page.ts"
+import { find, mount, park } from "./page.ts"
+
+// A range being chosen is drawn as far as the pointer: each test begins with it where no day is.
+beforeEach(park)
 
 /** Draws a year picker with no framework: its rows again whenever its rows change. */
 function picker(

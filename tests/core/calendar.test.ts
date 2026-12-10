@@ -1,12 +1,15 @@
 import { PersianCalendar } from "@internationalized/date"
-import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { beforeEach, describe, expect, it, onTestFinished } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCalendar } from "../../packages/core/src/calendar.ts"
 import type { CalendarProps, CalendarValue } from "../../packages/core/src/calendar.ts"
 import { effect, signal } from "../../packages/core/src/reactivity.ts"
-import { find, mount } from "./page.ts"
+import { find, mount, park } from "./page.ts"
+
+// A range being chosen is drawn as far as the pointer: each test begins with it where no day is.
+beforeEach(park)
 
 /** Draws a calendar with no framework: its rows again whenever its weeks change. */
 function calendar(given: Partial<CalendarProps> = {}, dir?: "rtl") {

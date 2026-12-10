@@ -3800,6 +3800,143 @@ The button for a day.
 
 The hidden input it is submitted by, when it has a name: one more is drawn after it for each other day.
 
+## MonthPicker
+
+```
+Root
+  Heading
+  Previous
+  Next
+  Grid
+    Rows
+      Cell (repeated)
+        Month
+  Input
+```
+
+### MonthPicker.Root
+
+A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the month that is the stop for Tab), its description and messages describe it, and the field checks it.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Heading
+
+Names the year shown. Read out when it changes.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Previous
+
+Shows the year before.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Next
+
+Shows the year after.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Grid
+
+The table of the year's months: a grid the arrows move in, from one year into the next.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Rows
+
+The rows of the year shown, `columns` months each: each is given to draw its row of months. It draws no element.
+
+### MonthPicker.Cell
+
+A month's cell.
+
+| Attribute | When |
+| --- | --- |
+| `data-selected` | Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys). |
+| `data-today` | Present on the month today is in. |
+| `data-disabled` | Present on a month out of reach: before `min`, after `max`, or every month while it is disabled. |
+| `data-unavailable` | Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-range-start` | Present on the first month of a range. |
+| `data-range-end` | Present on the last month of a range. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Month
+
+The button for a month.
+
+| Attribute | When |
+| --- | --- |
+| `data-selected` | Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys). |
+| `data-today` | Present on the month today is in. |
+| `data-disabled` | Present on a month out of reach: before `min`, after `max`, or every month while it is disabled. |
+| `data-unavailable` | Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached. |
+| `data-readonly` | Present when its value cannot be changed. |
+| `data-range-start` | Present on the first month of a range. |
+| `data-range-end` | Present on the last month of a range. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+
+### MonthPicker.Input
+
+The hidden input it is submitted by, when it has a name: one more is drawn after it for the last month of a range.
+
 ## Drawer
 
 ```

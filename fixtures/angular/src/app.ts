@@ -236,6 +236,15 @@ import {
   KpCalendarPrevious,
   KpCalendarWeekdays,
   KpCalendarWeeks,
+  KpMonthPicker,
+  KpMonthPickerCell,
+  KpMonthPickerGrid,
+  KpMonthPickerHeading,
+  KpMonthPickerInput,
+  KpMonthPickerMonth,
+  KpMonthPickerNext,
+  KpMonthPickerPrevious,
+  KpMonthPickerRows,
   KpMessageScroller,
   KpMessageScrollerButton,
   KpMessageScrollerContent,
@@ -684,6 +693,15 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
     KpCalendarPrevious,
     KpCalendarWeekdays,
     KpCalendarWeeks,
+    KpMonthPicker,
+    KpMonthPickerCell,
+    KpMonthPickerGrid,
+    KpMonthPickerHeading,
+    KpMonthPickerInput,
+    KpMonthPickerMonth,
+    KpMonthPickerNext,
+    KpMonthPickerPrevious,
+    KpMonthPickerRows,
     KpMessageScroller,
     KpMessageScrollerButton,
     KpMessageScrollerContent,
@@ -4696,6 +4714,79 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
         </ng-container>
         <output form="" data-testid="mt2-output">{{ assigned() }}</output>
       </section>
+      <section data-fixture="months">
+        <form class="item" data-testid="mp1-form">
+          <div kpField [kpId]="'mp1f'" [name]="'start'" data-testid="mp1-field">
+            <label kpFieldLabel data-testid="mp1-label">Start month</label>
+            <div
+              kpMonthPicker
+              [kpId]="'mp1'"
+              [locale]="'en-US'"
+              [required]="true"
+              [defaultValue]="'2026-03-01'"
+              [min]="'2025-06-01'"
+              [max]="'2027-05-01'"
+              [isMonthUnavailable]="noAugust"
+              class="month-picker"
+              data-testid="mp1"
+              (valueChanged)="startMonth.set('' + $event.value)"
+            >
+              <button kpMonthPickerPrevious aria-label="Previous year" data-testid="mp1-previous">
+                Previous
+              </button>
+              <div kpMonthPickerHeading data-testid="mp1-heading"></div>
+              <button kpMonthPickerNext aria-label="Next year" data-testid="mp1-next">Next</button>
+              <table kpMonthPickerGrid data-testid="mp1-grid">
+                <tbody>
+                  <tr *kpMonthPickerRows="let row">
+                    @for (month of row; track month.month) {
+                      <td kpMonthPickerCell [month]="month.month">
+                        <button kpMonthPickerMonth [attr.data-testid]="'mp1-' + month.month">
+                          {{ month.short }}
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                </tbody>
+              </table>
+              <input kpMonthPickerInput data-testid="mp1-input" />
+            </div>
+          </div>
+          <button type="reset" data-testid="mp1-reset">Reset</button>
+        </form>
+        <output data-testid="mp1-output">{{ startMonth() }}</output>
+        <div
+          kpMonthPicker
+          [kpId]="'mp2'"
+          [locale]="'en-US'"
+          [mode]="'range'"
+          [columns]="4"
+          [defaultYear]="'2026-01-01'"
+          class="month-picker"
+          data-testid="mp2"
+          [(value)]="period"
+        >
+          <button kpMonthPickerPrevious aria-label="Previous year" data-testid="mp2-previous">
+            Previous
+          </button>
+          <div kpMonthPickerHeading data-testid="mp2-heading"></div>
+          <button kpMonthPickerNext aria-label="Next year" data-testid="mp2-next">Next</button>
+          <table kpMonthPickerGrid data-testid="mp2-grid">
+            <tbody>
+              <tr *kpMonthPickerRows="let row">
+                @for (month of row; track month.month) {
+                  <td kpMonthPickerCell [month]="month.month">
+                    <button kpMonthPickerMonth [attr.data-testid]="'mp2-' + month.month">
+                      {{ month.long }}
+                    </button>
+                  </td>
+                }
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <output data-testid="mp2-output">{{ json(period()) }}</output>
+      </section>
     </main>
   `,
 })
@@ -4967,6 +5058,11 @@ export class App {
   ]
   protected readonly looked = signal("")
   protected readonly sealed = signal(true)
+  /** The months a month picker reaches but cannot choose: every August. */
+  protected readonly noAugust = (month: string) => month.endsWith("-08-01")
+  protected readonly startMonth = signal("2026-03-01")
+  /** The range of months, held by its caller: what it gives back must keep the months. */
+  protected readonly period = signal<DateRange | null>(null)
   /** What a status says of the pantry for what was typed: how many of its items hold the text. */
   protected pantryLeft(text: string): string {
     if (text === "") return ""

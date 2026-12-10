@@ -3610,6 +3610,82 @@
           </kui-trigger-menu>
           <output form="" data-testid="mt2-output">none</output>
         </section>
+        <section data-fixture="months">
+          <form class="item" data-testid="mp1-form">
+            <kui-field kui-id="mp1f" name="start">
+              <div kui-part="root" data-testid="mp1-field">
+                <label kui-part="label" data-testid="mp1-label">Start month</label>
+                <kui-month-picker
+                  kui-id="mp1"
+                  locale="en-US"
+                  required
+                  default-value="2026-03-01"
+                  min="2025-06-01"
+                  max="2027-05-01"
+                >
+                  <div kui-part="root" class="month-picker" data-testid="mp1">
+                    <button
+                      kui-part="previous"
+                      aria-label="Previous year"
+                      data-testid="mp1-previous"
+                    >
+                      Previous
+                    </button>
+                    <div kui-part="heading" data-testid="mp1-heading"></div>
+                    <button kui-part="next" aria-label="Next year" data-testid="mp1-next">
+                      Next
+                    </button>
+                    <table kui-part="grid" data-testid="mp1-grid">
+                      <tbody>
+                        <template kui-each="rows">
+                          <tr>
+                            <template kui-each="months">
+                              <td kui-part="cell">
+                                <button kui-part="month" data-testid="mp1-{month}">{short}</button>
+                              </td>
+                            </template>
+                          </tr>
+                        </template>
+                      </tbody>
+                    </table>
+                    <input kui-part="input" data-testid="mp1-input" />
+                  </div>
+                </kui-month-picker>
+              </div>
+            </kui-field>
+            <button type="reset" data-testid="mp1-reset">Reset</button>
+          </form>
+          <output data-testid="mp1-output">2026-03-01</output>
+          <kui-month-picker
+            kui-id="mp2"
+            locale="en-US"
+            mode="range"
+            columns="4"
+            default-year="2026-01-01"
+          >
+            <div kui-part="root" class="month-picker" data-testid="mp2">
+              <button kui-part="previous" aria-label="Previous year" data-testid="mp2-previous">
+                Previous
+              </button>
+              <div kui-part="heading" data-testid="mp2-heading"></div>
+              <button kui-part="next" aria-label="Next year" data-testid="mp2-next">Next</button>
+              <table kui-part="grid" data-testid="mp2-grid">
+                <tbody>
+                  <template kui-each="rows">
+                    <tr>
+                      <template kui-each="months">
+                        <td kui-part="cell">
+                          <button kui-part="month" data-testid="mp2-{month}">{long}</button>
+                        </td>
+                      </template>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </kui-month-picker>
+          <output data-testid="mp2-output">null</output>
+        </section>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

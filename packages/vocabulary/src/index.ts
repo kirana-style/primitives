@@ -11282,6 +11282,488 @@ export const vocabulary = {
         }
       }
     },
+    "monthPicker": {
+      "parts": {
+        "root": {
+          "description": "A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the month that is the stop for Tab), its description and messages describe it, and the field checks it.",
+          "states": {
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when its value cannot be changed.",
+              "selector": "[data-readonly]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "heading": {
+          "description": "Names the year shown. Read out when it changes.",
+          "states": {
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when its value cannot be changed.",
+              "selector": "[data-readonly]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "previous": {
+          "description": "Shows the year before.",
+          "states": {
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when its value cannot be changed.",
+              "selector": "[data-readonly]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "next": {
+          "description": "Shows the year after.",
+          "states": {
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when its value cannot be changed.",
+              "selector": "[data-readonly]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "grid": {
+          "description": "The table of the year's months: a grid the arrows move in, from one year into the next.",
+          "states": {
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when its value cannot be changed.",
+              "selector": "[data-readonly]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "rows": {
+          "description": "The rows of the year shown, `columns` months each: each is given to draw its row of months. It draws no element.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "grid"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "cell": {
+          "description": "A month's cell.",
+          "states": {
+            "selected": {
+              "attribute": "data-selected",
+              "description": "Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).",
+              "selector": "[data-selected]"
+            },
+            "today": {
+              "attribute": "data-today",
+              "description": "Present on the month today is in.",
+              "selector": "[data-today]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "unavailable": {
+              "attribute": "data-unavailable",
+              "description": "Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached.",
+              "selector": "[data-unavailable]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when its value cannot be changed.",
+              "selector": "[data-readonly]"
+            },
+            "rangeStart": {
+              "attribute": "data-range-start",
+              "description": "Present on the first month of a range.",
+              "selector": "[data-range-start]"
+            },
+            "rangeEnd": {
+              "attribute": "data-range-end",
+              "description": "Present on the last month of a range.",
+              "selector": "[data-range-end]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "rows"
+          ],
+          "optional": false,
+          "repeated": true,
+          "callbacks": {}
+        },
+        "month": {
+          "description": "The button for a month.",
+          "states": {
+            "selected": {
+              "attribute": "data-selected",
+              "description": "Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).",
+              "selector": "[data-selected]"
+            },
+            "today": {
+              "attribute": "data-today",
+              "description": "Present on the month today is in.",
+              "selector": "[data-today]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "unavailable": {
+              "attribute": "data-unavailable",
+              "description": "Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached.",
+              "selector": "[data-unavailable]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when its value cannot be changed.",
+              "selector": "[data-readonly]"
+            },
+            "rangeStart": {
+              "attribute": "data-range-start",
+              "description": "Present on the first month of a range.",
+              "selector": "[data-range-start]"
+            },
+            "rangeEnd": {
+              "attribute": "data-range-end",
+              "description": "Present on the last month of a range.",
+              "selector": "[data-range-end]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "cell"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        },
+        "input": {
+          "description": "The hidden input it is submitted by, when it has a name: one more is drawn after it for the last month of a range.",
+          "states": {},
+          "exclusive": [],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": false,
+          "callbacks": {}
+        }
+      }
+    },
     "drawer": {
       "parts": {
         "root": {

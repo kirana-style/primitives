@@ -3722,6 +3722,168 @@ export const Calendar = {
   },
 } as const
 
+export const MonthPicker = {
+  /** A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the month that is the stop for Tab), its description and messages describe it, and the field checks it. */
+  Root: {
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when its value cannot be changed. */
+    readonly: "[data-readonly]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+  },
+  /** Names the year shown. Read out when it changes. */
+  Heading: {
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when its value cannot be changed. */
+    readonly: "[data-readonly]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+  },
+  /** Shows the year before. */
+  Previous: {
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when its value cannot be changed. */
+    readonly: "[data-readonly]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+  },
+  /** Shows the year after. */
+  Next: {
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when its value cannot be changed. */
+    readonly: "[data-readonly]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+  },
+  /** The table of the year's months: a grid the arrows move in, from one year into the next. */
+  Grid: {
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when its value cannot be changed. */
+    readonly: "[data-readonly]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+  },
+  /** The rows of the year shown, `columns` months each: each is given to draw its row of months. It draws no element. */
+  Rows: {
+  },
+  /** A month's cell. */
+  Cell: {
+    /** Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys). */
+    selected: "[data-selected]",
+    /** Present on the month today is in. */
+    today: "[data-today]",
+    /** Present on a month out of reach: before `min`, after `max`, or every month while it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached. */
+    unavailable: "[data-unavailable]",
+    /** Present when its value cannot be changed. */
+    readonly: "[data-readonly]",
+    /** Present on the first month of a range. */
+    rangeStart: "[data-range-start]",
+    /** Present on the last month of a range. */
+    rangeEnd: "[data-range-end]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+  },
+  /** The button for a month. */
+  Month: {
+    /** Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys). */
+    selected: "[data-selected]",
+    /** Present on the month today is in. */
+    today: "[data-today]",
+    /** Present on a month out of reach: before `min`, after `max`, or every month while it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present on a month that cannot be chosen (`isMonthUnavailable`), though it can be reached. */
+    unavailable: "[data-unavailable]",
+    /** Present when its value cannot be changed. */
+    readonly: "[data-readonly]",
+    /** Present on the first month of a range. */
+    rangeStart: "[data-range-start]",
+    /** Present on the last month of a range. */
+    rangeEnd: "[data-range-end]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+  },
+  /** The hidden input it is submitted by, when it has a name: one more is drawn after it for the last month of a range. */
+  Input: {
+  },
+} as const
+
 export const Drawer = {
   /** Holds the dialog: whether it is open. It draws no element. */
   Root: {

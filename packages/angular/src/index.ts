@@ -111,6 +111,17 @@ export {
   KpCalendarWeeks,
 } from "./calendar"
 export {
+  KpMonthPicker,
+  KpMonthPickerCell,
+  KpMonthPickerGrid,
+  KpMonthPickerHeading,
+  KpMonthPickerInput,
+  KpMonthPickerMonth,
+  KpMonthPickerNext,
+  KpMonthPickerPrevious,
+  KpMonthPickerRows,
+} from "./month-picker"
+export {
   KpMessageScroller,
   KpMessageScrollerButton,
   KpMessageScrollerContent,
@@ -468,6 +479,12 @@ export type {
   DateRange,
   IsoDate,
 } from "@kirana-ui/core/calendar"
+export type {
+  MonthPickerMode,
+  MonthPickerMonth,
+  MonthPickerValue,
+  MonthPickerValueOf,
+} from "@kirana-ui/core/month-picker"
 export type { DateFieldProps, DateFieldSegment, DateUnit } from "@kirana-ui/core/date-field"
 export type {
   DatePickerMode,

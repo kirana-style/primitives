@@ -197,6 +197,10 @@
       "svelte": "./src/calendar.ts",
       "default": "./src/calendar.ts"
     },
+    "./month-picker": {
+      "svelte": "./src/month-picker.ts",
+      "default": "./src/month-picker.ts"
+    },
     "./drawer": {
       "svelte": "./src/drawer.ts",
       "default": "./src/drawer.ts"

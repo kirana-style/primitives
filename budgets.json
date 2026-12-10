@@ -79,6 +79,8 @@
   "react/date-picker": 32900,
   "core/calendar": 11150,
   "react/calendar": 14550,
+  "core/month-picker": 10550,
+  "react/month-picker": 13500,
   "core/drawer": 8100,
   "react/drawer": 10950,
   "core/message-scroller": 4500,

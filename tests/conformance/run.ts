@@ -81,6 +81,7 @@ const WEB = [
   "sorting",
   "grid",
   "mentions",
+  "months",
 ]
 
 /**
@@ -6382,6 +6383,128 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await attribute("mt2", "aria-expanded")) === "false", "and it says it is closed")
     await snapshot("an input's item chosen")
   },
+  async months({ page, snapshot, id, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const press = async (testid: string) => {
+      await id(testid).click()
+      await settled(page)
+    }
+    const text = async (testid: string) => (await id(testid).textContent())?.trim()
+    const stops = (testid: string) =>
+      page.locator(`[data-testid="${testid}"] td button[tabindex="0"]`).count()
+    await id("mp1").evaluate((element) => element.scrollIntoView({ block: "center" }))
+    expect(
+      (await text("mp1-heading")) === "2026",
+      `it names the year shown (${await text("mp1-heading")})`
+    )
+    expect((await attribute("mp1-grid", "role")) === "grid", "its months are a grid")
+    expect((await attribute("mp1-grid", "aria-labelledby")) === "mp1-heading", "named by the year")
+    expect((await attribute("mp1", "role")) === "group", "a group around its parts")
+    expect(
+      (await attribute("mp1", "aria-labelledby")) === (await attribute("mp1-label", "id")),
+      "named by its field's label"
+    )
+    expect(
+      (await attribute("mp1-label", "for")) === (await attribute("mp1", "id")),
+      "which is for it"
+    )
+    expect((await id("mp1-grid").locator("tbody tr").count()) === 4, "four rows of three")
+    expect((await stops("mp1")) === 1, "one month is the stop for Tab")
+    expect((await attribute("mp1-2026-03-01", "tabindex")) === "0", "the chosen one")
+    expect((await attribute("mp1-2026-03-01", "aria-label")) === "March 2026", "it says its year")
+    expect((await attribute("mp1-2026-03-01", "data-selected")) === "", "and that it is chosen")
+    expect(
+      (await attribute("mp1-2026-08-01", "data-unavailable")) === "",
+      "a month that cannot be chosen says so"
+    )
+    expect(
+      (await attribute("mp1-input", "value")) === "2026-03-01" &&
+        (await attribute("mp1-input", "name")) === "start",
+      "its hidden input submits the month under the field's name"
+    )
+    await snapshot("two month pickers at rest")
+
+    await press("mp1-label")
+    expect((await focused()) === "mp1-2026-03-01", "a press on the label goes to the chosen month")
+    await key("ArrowRight")
+    expect((await focused()) === "mp1-2026-04-01", "the arrows go by a month")
+    await key("ArrowDown")
+    expect((await focused()) === "mp1-2026-07-01", "and by a row")
+    await key("End")
+    expect((await focused()) === "mp1-2026-09-01", "End goes to the row's last month")
+    await key("Home")
+    expect((await focused()) === "mp1-2026-07-01", "Home to its first")
+    await key("ArrowRight")
+    expect((await focused()) === "mp1-2026-08-01", "a month that cannot be chosen is reached")
+    await key("Enter")
+    expect((await text("mp1-output")) === "2026-03-01", "and is not chosen")
+    await key("ArrowRight")
+    await key("Enter")
+    expect((await text("mp1-output")) === "2026-09-01", "Enter chooses the month focus is on")
+    expect((await attribute("mp1-input", "value")) === "2026-09-01", "which the form gets")
+    await snapshot("a month chosen by the keys")
+    await key("PageDown")
+    expect((await text("mp1-heading")) === "2027", "Page Down turns the year")
+    expect(
+      (await focused()) === "mp1-2027-05-01",
+      "and goes no further than the last month that can be chosen"
+    )
+    expect((await attribute("mp1-next", "disabled")) === "", "with no year after it to show")
+    expect(
+      (await attribute("mp1-2027-06-01", "data-disabled")) === "",
+      "the months after the last are out of reach"
+    )
+    await press("mp1-previous")
+    await press("mp1-previous")
+    expect((await text("mp1-heading")) === "2025", "its buttons turn the year")
+    expect((await attribute("mp1-previous", "disabled")) === "", "and stop at the first")
+    expect(
+      (await attribute("mp1-2025-05-01", "data-disabled")) === "",
+      "the months before the first are out of reach"
+    )
+    await press("mp1-next")
+    await press("mp1-reset")
+    expect((await text("mp1-output")) === "2026-03-01", "a form's reset puts its month back")
+    expect((await attribute("mp1-2026-03-01", "data-selected")) === "", "which says so")
+    await snapshot("a month picker its form reset")
+
+    // A range of months, held by its caller: the months are kept, and focus with them.
+    await id("mp2").evaluate((element) => element.scrollIntoView({ block: "center" }))
+    expect((await id("mp2-grid").locator("tbody tr").count()) === 3, "three rows of four")
+    expect(
+      (await attribute("mp2-grid", "aria-multiselectable")) === "true",
+      "a range is several months"
+    )
+    await press("mp2-2026-02-01")
+    await id("mp2-2026-05-01").hover()
+    await settled(page)
+    expect(
+      (await attribute("mp2-2026-04-01", "data-selected")) === "",
+      "a range being chosen is drawn as far as the pointer"
+    )
+    await keepsItself(id("mp2-2026-05-01"), () => id("mp2-2026-05-01").click())
+    await settled(page)
+    expect(
+      (await text("mp2-output")) === '{"start":"2026-02-01","end":"2026-05-01"}',
+      `two presses choose a range (${await text("mp2-output")})`
+    )
+    expect(
+      (await attribute("mp2-2026-02-01", "data-range-start")) === "" &&
+        (await attribute("mp2-2026-05-01", "data-range-end")) === "" &&
+        (await attribute("mp2-2026-03-01", "data-selected")) === "",
+      "its ends and the months between say so"
+    )
+    await snapshot("a range of months chosen")
+    await key("ArrowUp")
+    expect((await focused()) === "mp2-2026-01-01", "the arrows go up a row of four")
+    await key("ArrowUp")
+    expect((await text("mp2-heading")) === "2025", "and into the year before")
+    expect((await focused()) === "mp2-2025-09-01", "focus going with them")
+    await snapshot("the year before, by the keys")
+  },
 }
 
 /** The second page's scenarios: generated ids, and a popover open when the page is first drawn. */
@@ -6565,6 +6688,9 @@ const PARTS: Record<string, readonly [keyof typeof vocabulary, string]> = {
   sg1: ["segmentedControl", "root"],
   "sg1-board": ["segmentedControl", "item"],
   "sg2-mark": ["segmentedControl", "indicator"],
+  mp1: ["monthPicker", "root"],
+  "mp1-grid": ["monthPicker", "grid"],
+  "mp1-2026-03-01": ["monthPicker", "month"],
 }
 const PART_STATES = Object.fromEntries(
   Object.entries(PARTS).map(([testid, [component, part]]) => {

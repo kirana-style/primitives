@@ -701,6 +701,23 @@ section[data-fixture="container"] {
   gap: 16px;
 }
 
+.month-picker {
+  width: 280px;
+}
+.month-picker table {
+  border-collapse: collapse;
+}
+.month-picker td button {
+  min-width: 64px;
+  height: 28px;
+}
+.month-picker [data-selected] {
+  background: #cde;
+}
+.month-picker [data-unavailable] {
+  text-decoration: line-through;
+}
+
 .date-field {
   display: inline-flex;
   padding: 4px;

@@ -44,6 +44,7 @@ import { tourVocabulary } from "./tour.vocabulary.ts"
 import { triggerMenuVocabulary } from "./trigger-menu.vocabulary.ts"
 import { datePickerVocabulary } from "./date-picker.vocabulary.ts"
 import { calendarVocabulary } from "./calendar.vocabulary.ts"
+import { monthPickerVocabulary } from "./month-picker.vocabulary.ts"
 import { drawerVocabulary } from "./drawer.vocabulary.ts"
 import { messageScrollerVocabulary } from "./message-scroller.vocabulary.ts"
 import { qrCodeVocabulary } from "./qr-code.vocabulary.ts"
@@ -121,6 +122,7 @@ export const vocabulary = {
   triggerMenu: triggerMenuVocabulary,
   datePicker: datePickerVocabulary,
   calendar: calendarVocabulary,
+  monthPicker: monthPickerVocabulary,
   drawer: drawerVocabulary,
   messageScroller: messageScrollerVocabulary,
   qrCode: qrCodeVocabulary,

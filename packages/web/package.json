@@ -45,6 +45,7 @@
     "./menubar": "./src/menubar.ts",
     "./message-scroller": "./src/message-scroller.ts",
     "./meter": "./src/meter.ts",
+    "./month-picker": "./src/month-picker.ts",
     "./navigation-menu": "./src/navigation-menu.ts",
     "./number-field": "./src/number-field.ts",
     "./otp": "./src/otp.ts",

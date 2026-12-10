@@ -372,7 +372,101 @@ describe("the agent bridge", () => {
     })) as { error: string }
     expect(refused.error).toBe("Step 1 (Delete): Refused")
     expect(asked).toEqual(["toggle", "press"])
+    // Its steps go on past one that fails when it asks them to.
+    const past = (await tools.get("act")!.execute({
+      steps: [
+        { ref: "Region", action: "setValue", args: ["Mars"] },
+        { ref: "Notifications", action: "toggle" },
+      ],
+      continueOnFailure: true,
+    })) as { ok: boolean; error: string }
+    expect(past).toMatchObject({ ok: false, error: 'Step 1 (Region): It has no choice "Mars"' })
+    expect(toggled.calls.length).toBe(2)
     remove()
+  })
+})
+
+describe("the agent bridge, past a step that fails", () => {
+  const STEPS = [
+    { ref: "Project name", action: "setValue", args: ["Atlas"] },
+    { ref: "Region", action: "setValue", args: ["Mars"] },
+    { ref: "Notifications", action: "setChecked", args: [true] },
+    { ref: "Nowhere", action: "press" },
+  ]
+
+  it("stops at the first step that fails, unless asked to go on", async () => {
+    const { agent, toggled } = page()
+    const stopped = await agent.act({ steps: STEPS })
+    expect(stopped.ok).toBe(false)
+    expect(stopped.error).toBe('Step 2 (Region): It has no choice "Mars"')
+    expect(stopped.steps.map((each) => each.now?.label)).toEqual(["Project name"])
+    expect(toggled.calls).toEqual([])
+  })
+
+  it("goes on past each step that fails when asked, and says each that did", async () => {
+    const { agent, toggled, typed } = page()
+    const result = await agent.act({ steps: STEPS, continueOnFailure: true })
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe(
+      'Step 2 (Region): It has no choice "Mars"\nStep 4 (Nowhere): Nothing is called "Nowhere"'
+    )
+    // Every step is in the result, in order: what each did, or why it failed (by the name the
+    // step gave, which may have found nothing).
+    expect(
+      result.steps.map((each) => [each.error ? each.ref : each.now?.label, each.error ?? "done"])
+    ).toEqual([
+      ["Project name", "done"],
+      ["Region", 'It has no choice "Mars"'],
+      ["Notifications", "done"],
+      ["Nowhere", 'Nothing is called "Nowhere"'],
+    ])
+    expect(typed.calls.map((each) => each.value)).toEqual(["Atlas"])
+    expect(toggled.calls.map((each) => each.value)).toEqual([true])
+    // What took effect is kept, and only that.
+    expect(agent.history().map((each) => each.ref)).toHaveLength(2)
+    // Nothing failed: it is ok, as without the option.
+    const fine = await agent.act({
+      steps: [{ ref: "Notifications", action: "setChecked", args: [false] }],
+      continueOnFailure: true,
+    })
+    expect(fine).toMatchObject({ ok: true })
+    expect(fine.error).toBe(undefined)
+  })
+
+  it("goes on past a step its policy refuses, and never past a stop", async () => {
+    const root = mount(PAGE)
+    const stop = new AbortController()
+    const asked: string[] = []
+    const made = createSwitch(signal({ id: "sw" }))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".switch")!, made.root))
+    onTestFinished(bind(root.querySelector<HTMLElement>(".switch-input")!, made.input))
+    onTestFinished(made.mount())
+    const input = createInput(signal({}))
+    onTestFinished(bind(root.querySelector<HTMLElement>("#name")!, input.input))
+    const agent = createAgent({
+      root,
+      allow: (action) => {
+        asked.push(`${action.label} ${action.action}`)
+        if (action.action === "clear") stop.abort()
+        return action.action !== "toggle"
+      },
+    })
+    const result = await agent.act({
+      steps: [
+        { ref: "Notifications", action: "toggle" },
+        { ref: "Project name", action: "setValue", args: ["Atlas"] },
+        { ref: "Project name", action: "clear" },
+        { ref: "Notifications", action: "setChecked", args: [true] },
+      ],
+      signal: stop.signal,
+      continueOnFailure: true,
+    })
+    expect(result.ok).toBe(false)
+    expect(result.error).toBe("Step 1 (Notifications): Refused\nStep 3 (Project name): Stopped")
+    expect(result.steps.map((each) => each.error ?? "done")).toEqual(["Refused", "done"])
+    // The step after the stop is never asked for.
+    expect(asked).toEqual(["Notifications toggle", "Project name setValue", "Project name clear"])
+    expect(made.checked.peek()).toBe(false)
   })
 })
 

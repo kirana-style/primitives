@@ -195,8 +195,10 @@ fails with both. `subscribe((changed, changes) => …)` says of each change its 
 `previous`, `source` and `reason`; `record()` keeps a person's changes in `history()` beside
 the agent's, each with its `source` and a sentence (`text`), and `undoSource("agent")` takes
 back only the agent's. `stage({ steps })` shows a suggestion in the controls and gives
-`revert()` and `keep()`. `act` takes a `signal`; `timeout` bounds a wait for `allow` or
-`confirm`. A component of your own is read through `kinds` (`AgentKind`: a selector, `read`,
+`revert()` and `keep()`. `act` takes a `signal`, and `continueOnFailure: true` to go on past
+a step that fails, for steps that do not depend on each other (each failed step is in `steps`
+with its `error`, `ok` is false, and a stop still ends it); `timeout` bounds a wait for
+`allow` or `confirm`. A component of your own is read through `kinds` (`AgentKind`: a selector, `read`,
 `perform`). A slider's `setValue` fails with what the slider holds when
 its range or step does not hold the value asked for, and so does a spin button's (a Date or
 Time Field's part, typed as a person types it). The thumbs of a range named by their group

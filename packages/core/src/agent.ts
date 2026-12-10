@@ -47,6 +47,19 @@ export interface AgentComponent {
   readonly actions: readonly string[]
 }
 
+/** What `act` and `stage` are asked: the steps, and how to run them. */
+export interface AgentRequest {
+  steps: readonly AgentStep[]
+  /** Stops the steps before the next one, and ends a wait for `allow` or `confirm`. */
+  signal?: AbortSignal | undefined
+  /**
+   * Goes on past a step that fails, to the steps after it: for steps that do not depend on
+   * each other, such as the fields of a form. Each failed step is in `steps` with its
+   * `error`, and `ok` is false. A `signal` that aborts still stops it. Default: `false`.
+   */
+  continueOnFailure?: boolean | undefined
+}
+
 /** One thing an agent asks of one component. */
 export interface AgentStep {
   /** A component's `ref`, or its label. */
@@ -85,13 +98,21 @@ export interface AgentStepResult {
   readonly appeared?: readonly AgentBrief[]
   /** What left the page with it, up to twenty. */
   readonly gone?: readonly AgentBrief[]
+  /**
+   * Why the step failed, where the steps went on past it (`continueOnFailure`). Its `ref` is
+   * then the one the step was given, which may have named nothing.
+   */
+  readonly error?: string
 }
 
 /** What `act`, `undo` and `redo` resolve with: whether every step ran, and what each did. */
 export interface AgentResult {
   readonly ok: boolean
   readonly steps: readonly AgentStepResult[]
-  /** Which step failed and why. Earlier steps stay done. */
+  /**
+   * Which step failed and why. Earlier steps stay done. With `continueOnFailure`, every step
+   * that failed, one a line.
+   */
   readonly error?: string
 }
 
@@ -195,15 +216,17 @@ export interface Agent {
   /** The components in the page now. */
   snapshot(): AgentComponent[]
   /**
-   * Runs steps in order, each through its component's own handlers. A `signal` that aborts
-   * stops it before its next step, and ends a wait for `allow` or `confirm`.
+   * Runs steps in order, each through its component's own handlers. The first that fails
+   * ends it, unless `continueOnFailure`: then each step runs, and one that fails is in
+   * `steps` with its `error`. A `signal` that aborts stops it before its next step either
+   * way, and ends a wait for `allow` or `confirm`.
    */
-  act(request: { steps: readonly AgentStep[]; signal?: AbortSignal }): Promise<AgentResult>
+  act(request: AgentRequest): Promise<AgentResult>
   /**
    * Runs steps as `act` does, to show a suggestion in the controls themselves: nothing joins
    * `history()` until `keep()`, and `revert()` takes it all back.
    */
-  stage(request: { steps: readonly AgentStep[]; signal?: AbortSignal }): Promise<AgentStaged>
+  stage(request: AgentRequest): Promise<AgentStaged>
   /**
    * Finds components by their label (`text`) or kind, or with `within` the choices of one
    * list, which it opens to read when they are not in the page.
@@ -1520,11 +1543,12 @@ export function createAgent(given: AgentOptions = {}): Agent {
   })
 
   async function run(
-    { steps, signal }: { steps: readonly AgentStep[]; signal?: AbortSignal | undefined },
+    { steps, signal, continueOnFailure = false }: AgentRequest,
     keep: ((entry: Entry) => void) | undefined,
     undoes?: Entry
   ): Promise<AgentResult> {
     const done: AgentStepResult[] = []
+    const failed: string[] = []
     for (const [at, step] of steps.entries()) {
       try {
         if (signal?.aborted) throw new Error("Stopped")
@@ -1638,17 +1662,20 @@ export function createAgent(given: AgentOptions = {}): Agent {
         }
         if (short) throw new Error(short)
       } catch (error) {
-        return {
-          ok: false,
-          steps: done,
-          error: `Step ${at + 1} (${step.ref}): ${(error as Error).message}`,
-        }
+        const said = `Step ${at + 1} (${step.ref}): ${(error as Error).message}`
+        failed.push(said)
+        // A stop is never gone past: it is the caller's, or a person's, and ends every step.
+        if (!continueOnFailure || signal?.aborted)
+          return { ok: false, steps: done, error: failed.join("\n") }
+        done.push({ ref: step.ref, action: step.action, error: (error as Error).message })
       }
     }
-    return { ok: true, steps: done }
+    return failed.length > 0
+      ? { ok: false, steps: done, error: failed.join("\n") }
+      : { ok: true, steps: done }
   }
 
-  const act = (request: { steps: readonly AgentStep[]; signal?: AbortSignal }) => run(request, add)
+  const act = (request: AgentRequest) => run(request, add)
 
   async function takeBack(entry: Entry): Promise<AgentResult> {
     const step = toward(entry.ref, entry.before, entry.after)
@@ -1729,10 +1756,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
     return { ok: true, steps }
   }
 
-  async function stage(request: {
-    steps: readonly AgentStep[]
-    signal?: AbortSignal
-  }): Promise<AgentStaged> {
+  async function stage(request: AgentRequest): Promise<AgentStaged> {
     const staged: Entry[] = []
     const result = await run(request, (entry) => void staged.push(entry))
     let held = true
@@ -1831,10 +1855,11 @@ export const agentTools = [
   {
     name: "act",
     description:
-      'Run actions on components, in order. Each step names a component by its ref or its label, an action from that component\'s `actions`, and the action\'s arguments, for example { "ref": "Project name", "action": "setValue", "args": ["Atlas"] }. A component that holds several `values` is set with a list of them. A step may be refused by the page; check `now` in the result for what took effect.',
+      'Run actions on components, in order. Each step names a component by its ref or its label, an action from that component\'s `actions`, and the action\'s arguments, for example { "ref": "Project name", "action": "setValue", "args": ["Atlas"] }. A component that holds several `values` is set with a list of them. A step may be refused by the page; check `now` in the result for what took effect. The first step that fails ends the rest, unless `continueOnFailure` is true: then every step runs, and each that failed is in the result with its `error`. Use it only for steps that do not depend on each other.',
     inputSchema: {
       type: "object",
       properties: {
+        continueOnFailure: { type: "boolean" },
         steps: {
           type: "array",
           items: {
@@ -1891,13 +1916,15 @@ export function registerTools(
     const execute = async (input: unknown) => {
       if (tool.name === "snapshot") return agent.snapshot()
       if (tool.name === "query") return agent.query((input ?? {}) as { text?: string })
-      const { steps } = input as { steps: AgentStep[] }
+      const { steps, continueOnFailure } = input as AgentRequest
+      // Every step is asked of the policy before any runs: one it refuses runs none, even
+      // where the steps would go on past a failure.
       for (const [at, step] of steps.entries()) {
         if (!(await options.allow(step))) {
           return { ok: false, steps: [], error: `Step ${at + 1} (${step.ref}): Refused` }
         }
       }
-      return agent.act({ steps })
+      return agent.act({ steps, continueOnFailure: continueOnFailure === true })
     }
     try {
       const registered = context.registerTool(

@@ -46,6 +46,7 @@ export type {
 export { Resizable } from "./resizable.ts"
 export { Popover } from "./popover.ts"
 export { RadioGroup } from "./radio-group.ts"
+export { SegmentedControl } from "./segmented-control.ts"
 export { Select } from "./select.ts"
 export { Switch } from "./switch.ts"
 export { Tabs } from "./tabs.ts"

@@ -51,6 +51,7 @@ import { toastVocabulary } from "./toast.vocabulary.ts"
 import { resizableVocabulary } from "./resizable.vocabulary.ts"
 import { popoverVocabulary } from "./popover.vocabulary.ts"
 import { radioGroupVocabulary } from "./radio-group.vocabulary.ts"
+import { segmentedControlVocabulary } from "./segmented-control.vocabulary.ts"
 import { selectVocabulary } from "./select.vocabulary.ts"
 import { sliderVocabulary } from "./slider.vocabulary.ts"
 import { switchVocabulary } from "./switch.vocabulary.ts"
@@ -124,6 +125,7 @@ export const vocabulary = {
   popover: popoverVocabulary,
   progress: progressVocabulary,
   radioGroup: radioGroupVocabulary,
+  segmentedControl: segmentedControlVocabulary,
   resizable: resizableVocabulary,
   scrollArea: scrollAreaVocabulary,
   select: selectVocabulary,

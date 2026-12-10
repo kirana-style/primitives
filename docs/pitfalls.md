@@ -899,6 +899,17 @@ note. Three places hold them:
   `--disable-gpu --disable-software-rasterizer`.
 - **A page that draws no frames must behave the same.** Nothing waits for an animation frame
   that can be decided at render or by reading a style.
+- **A length measured to be drawn again is written to the browser's own grain.** A segmented
+  control's indicator is placed by the chosen item's box, which the core writes as variables.
+  Written to a thousandth of a pixel, an edge that lay on a sixty-fourth (Chromium and WebKit
+  lay boxes out in sixty-fourths and drop what is left over) fell short of it, and the mark was
+  drawn a sixty-fourth before its item; and a size read from the computed style comes to six
+  figures (`40.4844px` for a box of 40.484375), which moved it again. A length is read from the
+  box drawn wherever it agrees with the style to what the style leaves out (the style's is
+  kept only where a transform scales the box), and written to a millionth. Held by
+  `tests/core/segmented-control.test.ts` ("is drawn on the chosen item exactly, where an item
+  before it ends between pixels") and the `segmented` scenario, which reads the indicator's
+  box against its item's on six adapters.
 - **A popup is live only while it is open.** As it starts to close it leaves the stack, gives
   focus back and lets the page go, and is inert through its exit. Before, a popup stayed in
   the stack and kept focus until its exit animation ended: Escape meant for the popup under

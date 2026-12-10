@@ -11420,6 +11420,211 @@ export const vocabulary = {
         }
       }
     },
+    "segmentedControl": {
+      "parts": {
+        "root": {
+          "description": "The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`.",
+          "states": {
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when it can be read but not changed.",
+              "selector": "[data-readonly]"
+            },
+            "required": {
+              "attribute": "data-required",
+              "description": "Present when the form needs it.",
+              "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether its items are in a row or a column.",
+              "values": {
+                "horizontal": "[data-orientation=\"horizontal\"]",
+                "vertical": "[data-orientation=\"vertical\"]"
+              }
+            },
+            "activationDirection": {
+              "attribute": "data-activation-direction",
+              "description": "Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.",
+              "values": {
+                "left": "[data-activation-direction=\"left\"]",
+                "right": "[data-activation-direction=\"right\"]",
+                "up": "[data-activation-direction=\"up\"]",
+                "down": "[data-activation-direction=\"down\"]",
+                "none": "[data-activation-direction=\"none\"]"
+              }
+            }
+          },
+          "exclusive": [
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [],
+          "optional": false,
+          "repeated": false
+        },
+        "indicator": {
+          "description": "The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.",
+          "states": {
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether its items are in a row or a column.",
+              "values": {
+                "horizontal": "[data-orientation=\"horizontal\"]",
+                "vertical": "[data-orientation=\"vertical\"]"
+              }
+            },
+            "activationDirection": {
+              "attribute": "data-activation-direction",
+              "description": "Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.",
+              "values": {
+                "left": "[data-activation-direction=\"left\"]",
+                "right": "[data-activation-direction=\"right\"]",
+                "up": "[data-activation-direction=\"up\"]",
+                "down": "[data-activation-direction=\"down\"]",
+                "none": "[data-activation-direction=\"none\"]"
+              }
+            }
+          },
+          "exclusive": [],
+          "variables": {
+            "--checked-item-left": "The chosen item's distance from the root's left edge.",
+            "--checked-item-right": "The chosen item's distance from the root's right edge.",
+            "--checked-item-top": "The chosen item's distance from the root's top edge.",
+            "--checked-item-bottom": "The chosen item's distance from the root's bottom edge.",
+            "--checked-item-width": "The chosen item's width.",
+            "--checked-item-height": "The chosen item's height."
+          },
+          "inside": [
+            "root"
+          ],
+          "optional": true,
+          "repeated": false
+        },
+        "item": {
+          "description": "One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.",
+          "states": {
+            "checked": {
+              "attribute": "data-checked",
+              "description": "Present when it is checked.",
+              "selector": "[data-checked]"
+            },
+            "unchecked": {
+              "attribute": "data-unchecked",
+              "description": "Present when it is not checked.",
+              "selector": "[data-unchecked]"
+            },
+            "disabled": {
+              "attribute": "data-disabled",
+              "description": "Present when it is disabled.",
+              "selector": "[data-disabled]"
+            },
+            "readonly": {
+              "attribute": "data-readonly",
+              "description": "Present when it can be read but not changed.",
+              "selector": "[data-readonly]"
+            },
+            "required": {
+              "attribute": "data-required",
+              "description": "Present when the form needs it.",
+              "selector": "[data-required]"
+            },
+            "touched": {
+              "attribute": "data-touched",
+              "description": "Inside a Field: present once focus has left the control.",
+              "selector": "[data-touched]"
+            },
+            "dirty": {
+              "attribute": "data-dirty",
+              "description": "Inside a Field: present while the value is not the one it started with.",
+              "selector": "[data-dirty]"
+            },
+            "filled": {
+              "attribute": "data-filled",
+              "description": "Inside a Field: present while the control has a value.",
+              "selector": "[data-filled]"
+            },
+            "focused": {
+              "attribute": "data-focused",
+              "description": "Inside a Field: present while the control has focus.",
+              "selector": "[data-focused]"
+            },
+            "valid": {
+              "attribute": "data-valid",
+              "description": "Inside a Field: present once the value has been checked and found right.",
+              "selector": "[data-valid]"
+            },
+            "invalid": {
+              "attribute": "data-invalid",
+              "description": "Inside a Field: present while the value is wrong.",
+              "selector": "[data-invalid]"
+            },
+            "orientation": {
+              "attribute": "data-orientation",
+              "description": "Whether its items are in a row or a column.",
+              "values": {
+                "horizontal": "[data-orientation=\"horizontal\"]",
+                "vertical": "[data-orientation=\"vertical\"]"
+              }
+            }
+          },
+          "exclusive": [
+            [
+              "checked",
+              "unchecked"
+            ],
+            [
+              "valid",
+              "invalid"
+            ]
+          ],
+          "variables": {},
+          "inside": [
+            "root"
+          ],
+          "optional": false,
+          "repeated": true
+        }
+      }
+    },
     "resizable": {
       "parts": {
         "group": {

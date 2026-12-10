@@ -4030,6 +4030,69 @@ The mark. In the page while its item is the chosen one.
 | `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
 | `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 
+## SegmentedControl
+
+```
+Root
+  Indicator (optional)
+  Item (repeated)
+```
+
+### SegmentedControl.Root
+
+The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`.
+
+| Attribute | When |
+| --- | --- |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when it can be read but not changed. |
+| `data-required` | Present when the form needs it. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+| `data-orientation` (horizontal, vertical) | Whether its items are in a row or a column. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. |
+
+### SegmentedControl.Indicator
+
+The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
+
+| Attribute | When |
+| --- | --- |
+| `data-orientation` (horizontal, vertical) | Whether its items are in a row or a column. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. |
+
+| Variable | Holds |
+| --- | --- |
+| `--checked-item-left` | The chosen item's distance from the root's left edge. |
+| `--checked-item-right` | The chosen item's distance from the root's right edge. |
+| `--checked-item-top` | The chosen item's distance from the root's top edge. |
+| `--checked-item-bottom` | The chosen item's distance from the root's bottom edge. |
+| `--checked-item-width` | The chosen item's width. |
+| `--checked-item-height` | The chosen item's height. |
+
+### SegmentedControl.Item
+
+One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names.
+
+| Attribute | When |
+| --- | --- |
+| `data-checked` | Present when it is checked. |
+| `data-unchecked` | Present when it is not checked. |
+| `data-disabled` | Present when it is disabled. |
+| `data-readonly` | Present when it can be read but not changed. |
+| `data-required` | Present when the form needs it. |
+| `data-touched` | Inside a Field: present once focus has left the control. |
+| `data-dirty` | Inside a Field: present while the value is not the one it started with. |
+| `data-filled` | Inside a Field: present while the control has a value. |
+| `data-focused` | Inside a Field: present while the control has focus. |
+| `data-valid` | Inside a Field: present once the value has been checked and found right. |
+| `data-invalid` | Inside a Field: present while the value is wrong. |
+| `data-orientation` (horizontal, vertical) | Whether its items are in a row or a column. |
+
 ## Resizable
 
 ```

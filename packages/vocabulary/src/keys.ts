@@ -28,9 +28,9 @@ export const exclusive: string[][] = [
   ["[data-direction=\"top\"]","[data-direction=\"bottom\"]"],
   ["[data-swipe-direction=\"left\"]","[data-swipe-direction=\"right\"]","[data-swipe-direction=\"up\"]","[data-swipe-direction=\"down\"]"],
   ["[data-progressing]","[data-complete]","[data-indeterminate]"],
+  ["[data-activation-direction=\"left\"]","[data-activation-direction=\"right\"]","[data-activation-direction=\"up\"]","[data-activation-direction=\"down\"]","[data-activation-direction=\"none\"]"],
   ["[data-side=\"top\"]","[data-side=\"right\"]","[data-side=\"bottom\"]","[data-side=\"left\"]","[data-side=\"inline-start\"]","[data-side=\"inline-end\"]","[data-side=\"none\"]"],
   ["[data-direction=\"up\"]","[data-direction=\"down\"]"],
-  ["[data-activation-direction=\"left\"]","[data-activation-direction=\"right\"]","[data-activation-direction=\"up\"]","[data-activation-direction=\"down\"]","[data-activation-direction=\"none\"]"],
 ]
 
 export const Accordion = {
@@ -4046,6 +4046,89 @@ export const RadioGroup = {
     startingStyle: "[data-starting-style]",
     /** Present through its exit: what it animates out to. It leaves the page when the motion ends. */
     endingStyle: "[data-ending-style]",
+  },
+} as const
+
+export const SegmentedControl = {
+  /** The control, a radio group: one of its items is chosen at most. What the indicator is placed against: give it `position: relative`. */
+  Root: {
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when it can be read but not changed. */
+    readonly: "[data-readonly]",
+    /** Present when the form needs it. */
+    required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+    /** Whether its items are in a row or a column. */
+    orientation: {
+      horizontal: "[data-orientation=\"horizontal\"]",
+      vertical: "[data-orientation=\"vertical\"]",
+    },
+    /** Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. */
+    activationDirection: {
+      left: "[data-activation-direction=\"left\"]",
+      right: "[data-activation-direction=\"right\"]",
+      up: "[data-activation-direction=\"up\"]",
+      down: "[data-activation-direction=\"down\"]",
+      none: "[data-activation-direction=\"none\"]",
+    },
+  },
+  /** The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing. */
+  Indicator: {
+    /** Whether its items are in a row or a column. */
+    orientation: {
+      horizontal: "[data-orientation=\"horizontal\"]",
+      vertical: "[data-orientation=\"vertical\"]",
+    },
+    /** Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then. */
+    activationDirection: {
+      left: "[data-activation-direction=\"left\"]",
+      right: "[data-activation-direction=\"right\"]",
+      up: "[data-activation-direction=\"up\"]",
+      down: "[data-activation-direction=\"down\"]",
+      none: "[data-activation-direction=\"none\"]",
+    },
+  },
+  /** One choice, one of the joined buttons. It holds a hidden native radio, which a form and a label reach: the item's `id` (`kpId` on Angular, `kui-id` on a custom element) is the radio's, which a `<label for>` names. */
+  Item: {
+    /** Present when it is checked. */
+    checked: "[data-checked]",
+    /** Present when it is not checked. */
+    unchecked: "[data-unchecked]",
+    /** Present when it is disabled. */
+    disabled: "[data-disabled]",
+    /** Present when it can be read but not changed. */
+    readonly: "[data-readonly]",
+    /** Present when the form needs it. */
+    required: "[data-required]",
+    /** Inside a Field: present once focus has left the control. */
+    touched: "[data-touched]",
+    /** Inside a Field: present while the value is not the one it started with. */
+    dirty: "[data-dirty]",
+    /** Inside a Field: present while the control has a value. */
+    filled: "[data-filled]",
+    /** Inside a Field: present while the control has focus. */
+    focused: "[data-focused]",
+    /** Inside a Field: present once the value has been checked and found right. */
+    valid: "[data-valid]",
+    /** Inside a Field: present while the value is wrong. */
+    invalid: "[data-invalid]",
+    /** Whether its items are in a row or a column. */
+    orientation: {
+      horizontal: "[data-orientation=\"horizontal\"]",
+      vertical: "[data-orientation=\"vertical\"]",
+    },
   },
 } as const
 

@@ -93,6 +93,8 @@
   "react/progress": 4100,
   "core/radio-group": 4300,
   "react/radio-group": 7100,
+  "core/segmented-control": 5750,
+  "react/segmented-control": 8600,
   "core/resizable": 4950,
   "react/resizable": 7700,
   "core/scroll-area": 3700,

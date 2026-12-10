@@ -62,6 +62,7 @@
     "./popover": "./src/popover.ts",
     "./progress": "./src/progress.ts",
     "./radio-group": "./src/radio-group.ts",
+    "./segmented-control": "./src/segmented-control.ts",
     "./resizable": "./src/resizable.ts",
     "./scroll-area": "./src/scroll-area.ts",
     "./select": "./src/select.ts",

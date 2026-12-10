@@ -60,6 +60,14 @@ from one core. The package for a framework is all a project installs.
    - a slider's or a colour picker's thumb and a slider's indicator write their place inline
      (`position`, offsets, `translate`): never set those, and make the box they sit in
      `position: relative`.
+   - a mark that moves to what is chosen is placed by the design from the variables it is
+     given: a tabs' indicator from `--active-tab-left`, `-width` … (measured in its list), a
+     segmented control's from `--checked-item-left`, `-top`, `-width`, `-height` (in its
+     root). Give the box it is in `position: relative` and the mark `position: absolute`, and
+     leave its transition off while `data-activation-direction="none"`, so it does not slide in
+     where it first lands. A segmented control is a radio group (one value, a form's, a
+     Field's): use it for a few choices drawn as joined buttons, and Tabs where each choice
+     shows a panel.
 4. A value is controlled when given (`value` + `onValueChange`) and the component's own
    otherwise (`defaultValue`). A callback beside a value the component holds is
    `(value, details)`, and `details.cancel()` keeps the value as it was. Some carry `details`

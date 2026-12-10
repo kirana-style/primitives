@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { TabsValueChangeReason } from "@kirana-ui/core/reasons"
   import { createTabs } from "@kirana-ui/core/tabs"
 
   import Part from "../Part.svelte"
@@ -12,7 +13,7 @@
   let { value = $bindable(), defaultValue, onValueChange, orientation, id, ...rest }: RootProps<Value> = $props()
   const generated = $props.id()
 
-  function change(next: Value, by: ChangeDetails) {
+  function change(next: Value, by: ChangeDetails<TabsValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

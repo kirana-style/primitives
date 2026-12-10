@@ -13,7 +13,7 @@ import { checkboxGroupVocabulary } from "./checkbox-group.vocabulary.ts"
 import { comboboxVocabulary } from "./combobox.vocabulary.ts"
 import { listboxVocabulary } from "./listbox.vocabulary.ts"
 import { collapsibleVocabulary } from "./collapsible.vocabulary.ts"
-import { dialogVocabulary } from "./dialog.vocabulary.ts"
+import { alertDialogVocabulary, dialogVocabulary } from "./dialog.vocabulary.ts"
 import { fieldVocabulary } from "./field.vocabulary.ts"
 import { fieldsetVocabulary } from "./fieldset.vocabulary.ts"
 import { formVocabulary } from "./form.vocabulary.ts"
@@ -38,6 +38,7 @@ import { tagsInputVocabulary } from "./tags-input.vocabulary.ts"
 import { fileUploadVocabulary } from "./file-upload.vocabulary.ts"
 import { timeFieldVocabulary } from "./time-field.vocabulary.ts"
 import { treeVocabulary } from "./tree.vocabulary.ts"
+import { dataGridVocabulary } from "./data-grid.vocabulary.ts"
 import { colorPickerVocabulary } from "./color-picker.vocabulary.ts"
 import { tourVocabulary } from "./tour.vocabulary.ts"
 import { triggerMenuVocabulary } from "./trigger-menu.vocabulary.ts"
@@ -52,8 +53,10 @@ import { toastVocabulary } from "./toast.vocabulary.ts"
 import { resizableVocabulary } from "./resizable.vocabulary.ts"
 import { popoverVocabulary } from "./popover.vocabulary.ts"
 import { radioGroupVocabulary } from "./radio-group.vocabulary.ts"
+import { segmentedControlVocabulary } from "./segmented-control.vocabulary.ts"
 import { selectVocabulary } from "./select.vocabulary.ts"
 import { sliderVocabulary } from "./slider.vocabulary.ts"
+import { sortableListVocabulary } from "./sortable-list.vocabulary.ts"
 import { switchVocabulary } from "./switch.vocabulary.ts"
 import { tabsVocabulary } from "./tabs.vocabulary.ts"
 import { tooltipVocabulary } from "./tooltip.vocabulary.ts"
@@ -66,7 +69,7 @@ import { tooltipVocabulary } from "./tooltip.vocabulary.ts"
 export const vocabulary = {
   accordion: accordionVocabulary,
   // An alert dialog's parts are a dialog's.
-  alertDialog: dialogVocabulary,
+  alertDialog: alertDialogVocabulary,
   avatar: avatarVocabulary,
   button: buttonVocabulary,
   checkbox: checkboxVocabulary,
@@ -112,6 +115,7 @@ export const vocabulary = {
   fileUpload: fileUploadVocabulary,
   timeField: timeFieldVocabulary,
   tree: treeVocabulary,
+  dataGrid: dataGridVocabulary,
   colorPicker: colorPickerVocabulary,
   tour: tourVocabulary,
   triggerMenu: triggerMenuVocabulary,
@@ -126,11 +130,13 @@ export const vocabulary = {
   popover: popoverVocabulary,
   progress: progressVocabulary,
   radioGroup: radioGroupVocabulary,
+  segmentedControl: segmentedControlVocabulary,
   resizable: resizableVocabulary,
   scrollArea: scrollAreaVocabulary,
   select: selectVocabulary,
   separator: separatorVocabulary,
   slider: sliderVocabulary,
+  sortableList: sortableListVocabulary,
   switch: switchVocabulary,
   tabs: tabsVocabulary,
   toggle: toggleVocabulary,

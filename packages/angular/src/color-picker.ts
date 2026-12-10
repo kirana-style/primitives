@@ -10,7 +10,18 @@ import {
 } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
-import type { ChangeDetails, Orientation, ReadonlySignal, StateOf } from "@kirana-ui/core"
+import type {
+  ChangeDetails,
+  ChangeNotice,
+  Orientation,
+  ReadonlySignal,
+  StateOf,
+} from "@kirana-ui/core"
+import type {
+  ColorPickerFormatChangeReason,
+  ColorPickerValueChangeReason,
+  ColorPickerValueCommittedReason,
+} from "@kirana-ui/core/reasons"
 import { createColorPicker } from "@kirana-ui/core/color-picker"
 import type {
   ColorFormat,
@@ -61,11 +72,20 @@ export class KpColorPicker implements OnInit {
   readonly getAriaValueText = input<ColorPickerProps["getAriaValueText"]>()
   readonly kpId = input<string>()
   /** Each step of a drag, each key, each colour typed or chosen; `details.cancel()` keeps it. */
-  readonly valueChanged = output<{ value: string; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: string
+    details: ChangeDetails<ColorPickerValueChangeReason>
+  }>()
   /** When the pointer lets go, after each key, when a typed channel is left: the value to save. */
-  readonly valueCommitted = output<{ value: string; details: ChangeDetails }>()
+  readonly valueCommitted = output<{
+    value: string
+    details: ChangeNotice<ColorPickerValueCommittedReason>
+  }>()
   /** When the format trigger goes to the next format; `details.cancel()` keeps it. */
-  readonly formatChanged = output<{ format: ColorFormat; details: ChangeDetails }>()
+  readonly formatChanged = output<{
+    format: ColorFormat
+    details: ChangeDetails<ColorPickerFormatChangeReason>
+  }>()
 
   controller!: ColorPicker
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -85,16 +105,19 @@ export class KpColorPicker implements OnInit {
     name: this.name(),
     form: this.form(),
     getAriaValueText: this.getAriaValueText(),
-    onValueChange: (value: string, details: ChangeDetails) => {
+    onValueChange: (value: string, details: ChangeDetails<ColorPickerValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)
         this.props.sync()
       }
     },
-    onValueCommitted: (value: string, details: ChangeDetails) =>
+    onValueCommitted: (value: string, details: ChangeNotice<ColorPickerValueCommittedReason>) =>
       this.valueCommitted.emit({ value, details }),
-    onFormatChange: (format: ColorFormat, details: ChangeDetails) => {
+    onFormatChange: (
+      format: ColorFormat,
+      details: ChangeDetails<ColorPickerFormatChangeReason>
+    ) => {
       this.formatChanged.emit({ format, details })
       if (!details.canceled) {
         this.format.set(format)

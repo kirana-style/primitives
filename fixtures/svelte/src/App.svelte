@@ -3,12 +3,18 @@
   import type {
     MessageScrollerActions,
     CarouselActions,
+    DialogActions,
+    SelectActions,
     DateRange,
     FileRejection,
     OffsetFunction,
     PartEvent,
     ResizableActions,
     ResizableLayout,
+    ChangeDetails,
+    SortableListMessage,
+    SortableListMove,
+    DataGridSort,
     TriggerMenuChangeDetails,
   } from "@kirana-ui/svelte"
 
@@ -33,6 +39,7 @@
     FileUpload,
     TimeField,
     Tree,
+    DataGrid,
     ColorPicker,
     Tour,
     TriggerMenu,
@@ -68,9 +75,11 @@
     Popover,
     Progress,
     RadioGroup,
+    SegmentedControl,
     Select,
     Separator,
     Slider,
+    SortableList,
     Switch,
     Tabs,
     Resizable,
@@ -212,11 +221,32 @@
   // The exploring section's callers.
   let opened = $state("docs")
   let picks = $state("letter")
+  // The data grid's rows: the page draws them in the order its grid's sort asks for.
+  const FILES = [
+    { id: "notes", name: "Notes", size: 4, locked: false },
+    { id: "budget", name: "Budget", size: 12, locked: false },
+    { id: "archive", name: "Archive", size: 30, locked: true },
+    { id: "photo", name: "Photo", size: 8, locked: false },
+  ]
+  let gridSort = $state<DataGridSort | null>({ column: "name", direction: "ascending" })
+  let gridPicks = $state("notes")
+  let gridOpened = $state("")
+  const sortedFiles = $derived.by(() => {
+    const sort = gridSort
+    if (!sort) return FILES
+    const way = sort.direction === "ascending" ? 1 : -1
+    return [...FILES].sort((a, b) =>
+      sort.column === "size" ? (a.size - b.size) * way : (a.name < b.name ? -1 : 1) * way
+    )
+  })
   let hue = $state("#ff0000ff")
   let kept = $state("")
   let written = $state("hex")
   let touring = $state(false)
   let toured = $state("0")
+  let viewed = $state("list")
+  let alignment = $state<string | null>("top")
+  let density = $state("")
   // The triggers of the trigger menu over a text area: people after `@`, commands after `/`.
   const MENTIONS = ["@", "/"]
   // What the trigger menus' callers hold: the text area's text, and what each told.
@@ -244,6 +274,35 @@
   let slide = $state("0")
   let turning = $state(false)
   const turnings: { current: CarouselActions | null } = { current: null }
+  let turned = $state("")
+  // Components followed from outside their parts, through their handles.
+  const dialogHandle: { current: DialogActions | null } = { current: null }
+  const selectHandle: { current: SelectActions<string> | null } = { current: null }
+  let dialogFollowed = $state("")
+  let selectFollowed = $state("")
+  const follow = () => {
+    const dialog = dialogHandle.current
+    const select = selectHandle.current
+    if (!dialog || !select) return
+    const sayDialog = (state: { open: boolean }) => {
+      dialogFollowed = state.open ? "open" : "closed"
+    }
+    const saySelect = (state: { open: boolean; value: string | null }) => {
+      selectFollowed = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}`
+    }
+    sayDialog(dialog.state())
+    saySelect(select.state())
+    dialog.subscribe(sayDialog)
+    select.subscribe(saySelect)
+  }
+  const followTurning = () => {
+    const carousel = turnings.current
+    if (!carousel) return
+    turned = String(carousel.state().index + 1)
+    carousel.subscribe((state) => {
+      turned = String(state.index + 1)
+    })
+  }
   let toastAction = $state("")
   let drawn = $state("closed")
   let born = $state("none")
@@ -363,6 +422,27 @@
       delete reached[name]
     }
   }
+
+  // The sortable lists' items, by value, and what each is called.
+  const ORCHARD: Record<string, string> = {
+    apple: "Apple",
+    banana: "Banana",
+    cherry: "Cherry",
+    damson: "Damson",
+  }
+  let fruits = $state(Object.keys(ORCHARD))
+  let sorted = $state("none")
+  let stages = $state(["one", "two", "three"])
+  /** A list with one item moved, as a caller who holds the order moves it. */
+  function reordered<T>(list: readonly T[], from: number, to: number): T[] {
+    const next = [...list]
+    const [item] = next.splice(from, 1)
+    next.splice(to, 0, item!)
+    return next
+  }
+  /** The second list's words for a drop; the other steps keep the default. */
+  const stageWords = (step: SortableListMessage) =>
+    step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
 </script>
 
 <main>
@@ -989,6 +1069,43 @@
         </Select.Portal>
       </Select.Root>
     </form>
+  </section>
+  <section data-fixture="control">
+    <button type="button" data-testid="hc-follow" onclick={follow}>Follow</button>
+    <button type="button" data-testid="hd5-open" onclick={() => dialogHandle.current?.open()}>
+      Open from outside
+    </button>
+    <button type="button" data-testid="hs5-open" onclick={() => selectHandle.current?.open()}>
+      Pick from outside
+    </button>
+    <output data-testid="hd5-state">{dialogFollowed}</output>
+    <output data-testid="hs5-state">{selectFollowed}</output>
+    <Dialog.Root id="hd5" actionsRef={dialogHandle}>
+      <Dialog.Trigger data-testid="hd5-trigger">Open dialog</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop class="backdrop" data-testid="hd5-backdrop" />
+        <Dialog.Popup class="dialog" data-testid="hd5-popup">
+          <Dialog.Title>Followed</Dialog.Title>
+          <Dialog.Close data-testid="hd5-close">Close</Dialog.Close>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+    <Select.Root id="hs5" defaultValue="Apple" actionsRef={selectHandle}>
+      <Select.Trigger data-testid="hs5-trigger">
+        <Select.Value placeholder="Pick a fruit" />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={4} data-testid="hs5-positioner">
+          <Select.Popup class="popup" data-testid="hs5-popup">
+            {#each ["Apple", "Pear"] as each (each)}
+              <Select.Item value={each} class="item" data-testid={`hs5-${each}`}>
+                <Select.ItemText>{each}</Select.ItemText>
+              </Select.Item>
+            {/each}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
   </section>
   <section data-fixture="menu">
     <Menu.Root id="mn1">
@@ -1682,6 +1799,8 @@
     <button type="button" data-testid="cr2-first" onclick={() => turnings.current?.goTo(0)}>
       First
     </button>
+    <button type="button" data-testid="cr2-follow" onclick={followTurning}>Follow</button>
+    <output data-testid="cr2-followed">{turned}</output>
     <Carousel.Root
       id="cr2"
       bind:playing={turning}
@@ -1701,6 +1820,9 @@
           </Carousel.Viewport>
           <output data-testid="cr2-state"
             >{`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}</output
+          >
+          <output data-testid="cr2-ways"
+            >{`${state.canPrevious ? "back" : ""}${state.canPrevious && state.canNext ? " and " : ""}${state.canNext ? "on" : ""}`}</output
           >
         </div>
       {/snippet}
@@ -1993,7 +2115,7 @@
                   <tr>
                     <Calendar.Weekdays>
                       {#snippet children(weekday)}
-                        <Calendar.HeadCell {weekday}>{weekday.short}</Calendar.HeadCell>
+                        <Calendar.HeadCell {weekday}>{weekday.twoLetter}</Calendar.HeadCell>
                       {/snippet}
                     </Calendar.Weekdays>
                   </tr>
@@ -3320,6 +3442,173 @@
         </Tour.Positioner>
       </Tour.Portal>
     </Tour.Root>
+  </section>
+  <section data-fixture="segmented">
+    <form class="editing" data-testid="sg1-form">
+      <div class="item">
+        <SegmentedControl.Root
+          id="sg1"
+          name="view"
+          defaultValue="list"
+          aria-label="View"
+          class="segmented"
+          data-testid="sg1"
+          onValueChange={(next: unknown) => (viewed = String(next))}
+        >
+          <SegmentedControl.Indicator class="segment-mark" data-testid="sg1-mark" />
+          <SegmentedControl.Item value="list" class="segment" data-testid="sg1-list">List</SegmentedControl.Item>
+          <SegmentedControl.Item value="grid" class="segment" data-testid="sg1-grid">Grid</SegmentedControl.Item>
+          <SegmentedControl.Item value="board" disabled class="segment" data-testid="sg1-board">Board</SegmentedControl.Item>
+          <SegmentedControl.Item value="table" class="segment" data-testid="sg1-table">Table</SegmentedControl.Item>
+        </SegmentedControl.Root>
+        <output form="" data-testid="sg1-output">{viewed}</output>
+      </div>
+      <button type="reset" data-testid="sg1-reset">Reset</button>
+    </form>
+    <div class="item">
+      <SegmentedControl.Root
+        id="sg2"
+        bind:value={alignment}
+        orientation="vertical"
+        loopFocus={false}
+        aria-label="Align"
+        class="segmented"
+        data-testid="sg2"
+      >
+        <SegmentedControl.Indicator class="segment-mark" data-testid="sg2-mark" />
+        <SegmentedControl.Item value="top" class="segment" data-testid="sg2-top">Top</SegmentedControl.Item>
+        <SegmentedControl.Item value="middle" class="segment" data-testid="sg2-middle">Middle</SegmentedControl.Item>
+        <SegmentedControl.Item value="bottom" class="segment" data-testid="sg2-bottom">Bottom</SegmentedControl.Item>
+      </SegmentedControl.Root>
+      <output form="" data-testid="sg2-output">{alignment}</output>
+      <button type="button" data-testid="sg2-set" onclick={() => (alignment = "bottom")}>To the bottom</button>
+    </div>
+    <Form onFormSubmit={(values: unknown) => (density = JSON.stringify(values))} data-testid="sg3-form">
+      <Field.Root id="sg3-field" name="density" data-testid="sg3-field">
+        <Field.Label data-testid="sg3-label">Density</Field.Label>
+        <SegmentedControl.Root required class="segmented" data-testid="sg3">
+          <SegmentedControl.Indicator class="segment-mark" data-testid="sg3-mark" />
+          <SegmentedControl.Item value="compact" class="segment" data-testid="sg3-compact">Compact</SegmentedControl.Item>
+          <SegmentedControl.Item value="roomy" class="segment" data-testid="sg3-roomy">Roomy</SegmentedControl.Item>
+        </SegmentedControl.Root>
+        <Field.Error data-testid="sg3-error" />
+      </Field.Root>
+      <button type="submit" data-testid="sg3-submit">Send</button>
+      <output form="" data-testid="sg3-sent">{density}</output>
+    </Form>
+    <div class="item">
+      <SegmentedControl.Root id="sg4" disabled defaultValue="light" aria-label="Theme" class="segmented" data-testid="sg4">
+        <SegmentedControl.Indicator class="segment-mark" data-testid="sg4-mark" />
+        <SegmentedControl.Item value="light" class="segment" data-testid="sg4-light">Light</SegmentedControl.Item>
+        <SegmentedControl.Item value="dark" class="segment" data-testid="sg4-dark">Dark</SegmentedControl.Item>
+      </SegmentedControl.Root>
+    </div>
+    <div class="item" dir="rtl">
+      <SegmentedControl.Root id="sg5" defaultValue="one" aria-label="Pages" class="segmented" data-testid="sg5">
+        <SegmentedControl.Indicator class="segment-mark" data-testid="sg5-mark" />
+        <SegmentedControl.Item value="one" class="segment" data-testid="sg5-one">One</SegmentedControl.Item>
+        <SegmentedControl.Item value="two" class="segment" data-testid="sg5-two">Two</SegmentedControl.Item>
+        <SegmentedControl.Item value="three" class="segment" data-testid="sg5-three">Three</SegmentedControl.Item>
+      </SegmentedControl.Root>
+    </div>
+  </section>
+
+  <section data-fixture="sorting">
+    <SortableList.Root
+      onMove={(move: SortableListMove, details: ChangeDetails) => {
+        fruits = reordered(fruits, move.from, move.to)
+        sorted = `${String(move.value)}:${move.from}>${move.to}:${details.source}`
+      }}
+    >
+      <SortableList.List class="sortable" aria-label="Fruit" data-testid="so1">
+        {#each fruits as each (each)}
+          <SortableList.Item
+            value={each}
+            disabled={each === "cherry"}
+            class="sortable-item"
+            data-testid={`so1-${each}`}>{ORCHARD[each]}</SortableList.Item
+          >
+        {/each}
+      </SortableList.List>
+      <SortableList.Status class="sortable-status" data-testid="so1-status" />
+    </SortableList.Root>
+    <div class="item">
+      <output form="" data-testid="so1-order">{fruits.join(",")}</output>
+      <output form="" data-testid="so1-moved">{sorted}</output>
+    </div>
+    <div dir="rtl" class="item">
+      <SortableList.Root
+        orientation="horizontal"
+        handle
+        message={stageWords}
+        onMove={(move: SortableListMove) => (stages = reordered(stages, move.from, move.to))}
+      >
+        <SortableList.List class="sortable" aria-label="Stages" data-testid="so2">
+          {#each stages as stage (stage)}
+            <SortableList.Item value={stage} class="sortable-item" data-testid={`so2-${stage}`}>
+              <SortableList.Handle
+                aria-label={`Move ${stage}`}
+                class="sortable-handle"
+                data-testid={`so2-${stage}-handle`}>⠿</SortableList.Handle
+              >
+              <span>{stage}</span>
+            </SortableList.Item>
+          {/each}
+        </SortableList.List>
+        <SortableList.Status class="sortable-status" data-testid="so2-status" />
+      </SortableList.Root>
+      <output form="" data-testid="so2-order">{stages.join(",")}</output>
+    </div>
+  </section>
+
+  <section data-fixture="grid">
+    <div class="item">
+      <DataGrid.Root
+        id="dg1"
+        aria-label="Files"
+        selectionMode="multiple"
+        defaultSelectedValue={["notes"]}
+        bind:sort={gridSort}
+        onSelectedChange={(next: unknown[]) => (gridPicks = next.join(","))}
+        class="data-grid"
+        data-testid="dg1"
+      >
+        <DataGrid.Header data-testid="dg1-head">
+          <DataGrid.Row data-testid="dg1-head-row">
+            <DataGrid.ColumnHeader data-testid="dg1-h-pick">
+              <DataGrid.SelectAll class="grid-box" data-testid="dg1-all" />
+            </DataGrid.ColumnHeader>
+            <DataGrid.ColumnHeader column="name" sortable data-testid="dg1-h-name">Name</DataGrid.ColumnHeader>
+            <DataGrid.ColumnHeader column="size" sortable data-testid="dg1-h-size">Size</DataGrid.ColumnHeader>
+            <DataGrid.ColumnHeader data-testid="dg1-h-open">Open</DataGrid.ColumnHeader>
+          </DataGrid.Row>
+        </DataGrid.Header>
+        <DataGrid.Body data-testid="dg1-body">
+          {#each sortedFiles as file (file.id)}
+            <DataGrid.Row value={file.id} disabled={file.locked} data-testid={`dg1-${file.id}`}>
+              <DataGrid.Cell data-testid={`dg1-${file.id}-pick`}>
+                <DataGrid.SelectRow class="grid-box" data-testid={`dg1-${file.id}-box`} />
+              </DataGrid.Cell>
+              <DataGrid.Cell data-testid={`dg1-${file.id}-name`}>{file.name}</DataGrid.Cell>
+              <DataGrid.Cell data-testid={`dg1-${file.id}-size`}>{file.size} KB</DataGrid.Cell>
+              <DataGrid.Cell data-testid={`dg1-${file.id}-open`}>
+                <button
+                  type="button"
+                  data-testid={`dg1-${file.id}-button`}
+                  onclick={() => (gridOpened = file.id)}>Open</button
+                >
+              </DataGrid.Cell>
+            </DataGrid.Row>
+          {/each}
+        </DataGrid.Body>
+      </DataGrid.Root>
+    </div>
+    <div class="item">
+      <output form="" data-testid="dg1-selected">{gridPicks}</output>
+      <output form="" data-testid="dg1-sort">{gridSort ? `${gridSort.column} ${gridSort.direction}` : ""}</output>
+      <output form="" data-testid="dg1-opened">{gridOpened}</output>
+      <button type="button" data-testid="dg1-after">After</button>
+    </div>
   </section>
   <section data-fixture="mentions">
     <TriggerMenu.Root

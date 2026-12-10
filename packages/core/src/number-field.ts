@@ -1,7 +1,8 @@
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { defaultId, details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
+import type { NumberFieldValueChangeReason, NumberFieldValueCommittedReason } from "./reasons.ts"
 import { batch, computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -17,12 +18,16 @@ export interface NumberFieldProps {
    * Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it
    * was.
    */
-  onValueChange?: ((value: number | null, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) => void)
+    | undefined
   /**
    * Heard once a change is done: focus left the input after typing, or a key, a button or the
    * wheel moved it. Letting go of a scrub is heard too, even when it moved nothing.
    */
-  onValueCommitted?: ((value: number | null, details: ChangeDetails) => void) | undefined
+  onValueCommitted?:
+    | ((value: number | null, details: ChangeNotice<NumberFieldValueCommittedReason>) => void)
+    | undefined
   /** The least the number may be. */
   min?: number | undefined
   /** The most the number may be. */
@@ -196,7 +201,7 @@ export function createNumberField(
   const inputId = field?.controlId ?? `${id}-input`
   // What the input is called once it is in the page: its caller's id, if it has one.
   const inputName = signal<string | undefined>(undefined)
-  const value = bindable<number | null>({
+  const value = bindable<number | null, NumberFieldValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? null,
     onChange: (next, by) => props.peek().onValueChange?.(next, by),
@@ -240,7 +245,7 @@ export function createNumberField(
   }
 
   /** Sets the number, held to its range. Says whether the caller let it. */
-  function setValue(next: number | null, by: ChangeDetails): boolean {
+  function setValue(next: number | null, by: ChangeDetails<NumberFieldValueChangeReason>): boolean {
     const to = next === null ? null : held(next)
     value.set(to, by)
     if (by.canceled) return false
@@ -249,10 +254,14 @@ export function createNumberField(
     return true
   }
 
-  const commit = (reason: string, event?: Event) =>
+  const commit = (reason: NumberFieldValueCommittedReason, event?: Event) =>
     props.peek().onValueCommitted?.(value.peek(), details(reason, event))
 
-  function stepBy(steps: number, by: ChangeDetails, amount = props.peek().step ?? 1): boolean {
+  function stepBy(
+    steps: number,
+    by: ChangeDetails<NumberFieldValueChangeReason>,
+    amount = props.peek().step ?? 1
+  ): boolean {
     if (locked()) return false
     const { min, snapOnStep } = props.peek()
     // From what is typed, when that is a number the value has not caught up with.

@@ -25,6 +25,35 @@ export const colorPickerVocabulary = defineComponent({
     states: { ...STATES, format: FORMAT },
     exclusive: EITHER_VALID,
     variables: { "--color": "The colour, with its alpha." },
+    callbacks: {
+      onValueChange: {
+        reasons: [
+          "area-press",
+          "track-press",
+          "drag",
+          "keyboard",
+          "input-change",
+          "input-blur",
+          "input-commit",
+          "swatch-press",
+          "eye-dropper",
+          "format-change",
+          "form-reset",
+        ],
+      },
+      onValueCommitted: {
+        reasons: [
+          "commit",
+          "keyboard",
+          "input-blur",
+          "input-commit",
+          "swatch-press",
+          "eye-dropper",
+        ],
+        cancelable: false,
+      },
+      onFormatChange: { reasons: ["format-change"] },
+    },
   },
   area: {
     inside: "root",

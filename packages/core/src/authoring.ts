@@ -7,9 +7,20 @@
  * root entry (`@kirana-ui/core`).
  */
 
-// A part's states and variables as data: what a design system and a test read.
+// A part's states and variables as data: what a design system and a test read; its callbacks'
+// reasons too, which the callbacks are typed from (`ReasonOf`).
 export { defineComponent } from "./part.ts"
-export type { ComponentDefinition, PartDefinition, StateDefinition } from "./part.ts"
+export type {
+  CallbackDefinition,
+  ComponentDefinition,
+  PartDefinition,
+  ReasonOf,
+  StateDefinition,
+} from "./part.ts"
+// A component's handle for `actionsRef`: its state now and a way to follow it, held while the
+// component is in the page.
+export { handleOf, holdHandle } from "./part.ts"
+export type { Handle } from "./part.ts"
 export {
   ANCHORED,
   CHECKED,
@@ -90,6 +101,9 @@ export type { TextField } from "./services/caret.ts"
 // Arrow keys over a set of elements that is one stop for Tab: tabs, radios, a toolbar.
 export { createRoving, createTabStop, stepTo } from "./services/roving.ts"
 export type { Orientation, Roving, Step, TabStop } from "./services/roving.ts"
+// Arrow keys over the cells of a grid, by row and by column.
+export { createGridFocus } from "./services/grid-focus.ts"
+export type { GridFocus, GridFocusOptions } from "./services/grid-focus.ts"
 
 // What a control that is not a native one owes the form around it.
 export {

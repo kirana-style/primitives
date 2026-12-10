@@ -12,6 +12,11 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type {
+  MenuCheckboxItemCheckedChangeReason,
+  MenuOpenChangeReason,
+  MenuRadioGroupValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMenu } from "@kirana-ui/core/menu"
 import type { Menu, MenuCheckboxItem, MenuGroup, MenuRadioGroup } from "@kirana-ui/core/menu"
 import { createMenubar } from "@kirana-ui/core/menubar"
@@ -43,7 +48,7 @@ abstract class MenuRoot implements OnInit {
   /** Holds the page while the menu is open. Not for a submenu. */
   readonly modal = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
-  readonly openChanged = output<{ open: boolean; details: ChangeDetails }>()
+  readonly openChanged = output<{ open: boolean; details: ChangeDetails<MenuOpenChangeReason> }>()
 
   controller!: Menu
   protected abstract readonly parent: { controller: Menu } | null
@@ -59,7 +64,7 @@ abstract class MenuRoot implements OnInit {
     loop: this.loop(),
     loopFocus: this.loopFocus(),
     modal: this.modal(),
-    onOpenChange: (open: boolean, details: ChangeDetails) => {
+    onOpenChange: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {
         this.open.set(open)
@@ -347,7 +352,10 @@ export class KpMenuCheckboxItem implements OnInit {
   readonly closeOnClick = input<boolean | undefined, unknown>(undefined, {
     transform: booleanAttribute,
   })
-  readonly checkedChanged = output<{ checked: boolean; details: ChangeDetails }>()
+  readonly checkedChanged = output<{
+    checked: boolean
+    details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>
+  }>()
 
   item!: MenuCheckboxItem
   private readonly root = inject(KP_MENU)
@@ -359,7 +367,10 @@ export class KpMenuCheckboxItem implements OnInit {
     label: this.label(),
     closeOnSelect: this.closeOnSelect(),
     closeOnClick: this.closeOnClick(),
-    onCheckedChange: (checked: boolean, details: ChangeDetails) => {
+    onCheckedChange: (
+      checked: boolean,
+      details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>
+    ) => {
       this.checkedChanged.emit({ checked, details })
       if (!details.canceled) {
         this.checked.set(checked)
@@ -398,7 +409,10 @@ export class KpMenuRadioGroup<Value = unknown> implements OnInit {
   readonly value = model<Value | null | undefined>(undefined)
   readonly defaultValue = input<NoInfer<Value> | null>(null)
   readonly disabled = input(false, { transform: booleanAttribute })
-  readonly valueChanged = output<{ value: Value; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: Value
+    details: ChangeDetails<MenuRadioGroupValueChangeReason>
+  }>()
 
   group!: MenuRadioGroup<Value>
   private readonly root = inject(KP_MENU)
@@ -408,7 +422,7 @@ export class KpMenuRadioGroup<Value = unknown> implements OnInit {
     value: this.value(),
     defaultValue: this.defaultValue(),
     disabled: this.disabled(),
-    onValueChange: (value: Value, details: ChangeDetails) => {
+    onValueChange: (value: Value, details: ChangeDetails<MenuRadioGroupValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

@@ -22,6 +22,9 @@ export const stepsVocabulary = defineComponent({
       orientation: ORIENTATION,
       complete: state("data-complete", "Present once every step is done."),
     },
+    callbacks: {
+      onStepChange: { reasons: ["trigger-press", "previous-press", "next-press"] },
+    },
   },
   list: {
     inside: "root",

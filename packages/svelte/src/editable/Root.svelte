@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
   import { within } from "@kirana-ui/core"
+  import type { EditableEditingChangeReason, EditableValueChangeReason } from "@kirana-ui/core/reasons"
   import { createEditable } from "@kirana-ui/core/editable"
 
   import Part from "../Part.svelte"
@@ -31,12 +32,12 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: string, by: ChangeDetails) {
+  function change(next: string, by: ChangeDetails<EditableValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }
 
-  function changeEditing(next: boolean, by: ChangeDetails) {
+  function changeEditing(next: boolean, by: ChangeDetails<EditableEditingChangeReason>) {
     onEditingChange?.(next, by)
     if (!by.canceled) editing = next
   }

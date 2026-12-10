@@ -1,5 +1,6 @@
 import { computed, effect } from "@kirana-ui/core"
-import type { ChangeDetails } from "@kirana-ui/core"
+import type { ChangeNotice } from "@kirana-ui/core"
+import type { OtpValueCompleteReason } from "@kirana-ui/core/reasons"
 import { createOtp } from "@kirana-ui/core/otp"
 import type { Otp, OtpProps } from "@kirana-ui/core/otp"
 
@@ -38,7 +39,7 @@ export const tag = defineElement<OtpProps, Otp>({
         const own = props.get()
         return {
           ...own,
-          onValueComplete(value: string, details: ChangeDetails) {
+          onValueComplete(value: string, details: ChangeNotice<OtpValueCompleteReason>) {
             own.onValueComplete?.(value, details)
             own.onComplete?.(value)
           },

@@ -11,6 +11,7 @@ import {
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { ToggleGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createToggleGroup } from "@kirana-ui/core/toggle-group"
 import type { ToggleGroup } from "@kirana-ui/core/toggle-group"
 import { createToolbar } from "@kirana-ui/core/toolbar"
@@ -184,7 +185,10 @@ export class KpToggleGroup<Value = unknown> implements OnInit {
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
   readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
-  readonly valueChanged = output<{ value: Value[]; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: Value[]
+    details: ChangeDetails<ToggleGroupValueChangeReason>
+  }>()
 
   controller!: ToggleGroup<Value>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -198,7 +202,7 @@ export class KpToggleGroup<Value = unknown> implements OnInit {
     orientation: this.orientation(),
     loop: this.loop(),
     loopFocus: this.loopFocus(),
-    onValueChange: (value: Value[], details: ChangeDetails) => {
+    onValueChange: (value: Value[], details: ChangeDetails<ToggleGroupValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

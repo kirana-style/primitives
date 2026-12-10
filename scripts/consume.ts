@@ -148,6 +148,8 @@ try {
       .filter((entry) => entry !== "./package.json" && !entry.endsWith(".json"))
       .map((entry) => path.posix.join(each.name, entry))
   })
+  // An entry of types alone: each callback's reasons, which every adapter's root re-exports.
+  const TYPES_ONLY = ["@kirana-ui/core/reasons"]
   // A `.svelte` file is not a module until Svelte compiles it: Svelte's entries load below.
   const plain = entries.filter((entry) => !entry.startsWith("@kirana-ui/svelte"))
   const svelte = entries.filter((entry) => entry.startsWith("@kirana-ui/svelte"))
@@ -163,6 +165,8 @@ import { renderToString as renderVue } from "vue/server-renderer"
 
 for (const entry of ${JSON.stringify(plain)}) {
   const module = await import(entry)
+  // Types alone: it loads, with nothing in it to hold.
+  if (${JSON.stringify(TYPES_ONLY)}.includes(entry)) continue
   assert.ok(Object.keys(module).length > 0, entry + " exports nothing")
 }
 
@@ -345,7 +349,9 @@ export const page = () => (
     path.join(project, "use-svelte.ts"),
     `
 import { Collapsible, useDirection } from "@kirana-ui/svelte"
+import type { SelectOpenChangeReason } from "@kirana-ui/svelte"
 import type { TriggerProps } from "@kirana-ui/svelte/dialog"
+import { Select } from "@kirana-ui/svelte/select"
 import { Slider } from "@kirana-ui/svelte/slider"
 import type { ComponentProps } from "svelte"
 
@@ -358,6 +364,13 @@ export const trigger: TriggerProps = { onclick: (event) => event.preventKiranaHa
 export const mistyped: TriggerProps = { class: 42 }
 // @ts-expect-error a value is a number, or several
 export const wrong: ComponentProps<typeof Slider.Root> = { defaultValue: "forty" }
+// A callback's details name the reasons it is told.
+export const select: ComponentProps<typeof Select.Root> = {
+  onOpenChange: (_open, details) => {
+    const reason: SelectOpenChangeReason = details.reason
+    void reason
+  },
+}
 `
   )
   writeFileSync(
@@ -384,7 +397,8 @@ import type { ChangeDetails } from "@kirana-ui/react"
 import { createDialog } from "@kirana-ui/core/dialog"
 import { Dialog } from "@kirana-ui/react/dialog"
 import type { TriggerProps } from "@kirana-ui/react/dialog"
-import { Slider, useDirection } from "@kirana-ui/react"
+import { Slider, isDismissal, useDirection } from "@kirana-ui/react"
+import type { DialogOpenChangeReason } from "@kirana-ui/react"
 import { Dialog as states } from "@kirana-ui/vocabulary/keys"
 
 const dialog = createDialog(signal({ id: "d" }))
@@ -403,6 +417,17 @@ export const page = (
     {/* @ts-expect-error a value is a number, or several */}
     <Slider.Root defaultValue="forty" />
   </Dialog.Root>
+)
+// A callback's details name the reasons it is told.
+export const told = (
+  <Dialog.Root
+    onOpenChange={(next, details) => {
+      const reason: DialogOpenChangeReason = details.reason
+      if (!next && isDismissal(reason)) details.cancel()
+      // @ts-expect-error a dialog is never told a swipe
+      if (details.reason === "swipe") details.cancel()
+    }}
+  />
 )
 `
   )

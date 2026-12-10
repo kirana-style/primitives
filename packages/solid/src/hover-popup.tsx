@@ -1,6 +1,7 @@
 import type { ChangeDetails, ReadonlySignal } from "@kirana-ui/core"
 import type { HoverPopup, HoverPopupProps } from "@kirana-ui/core/tooltip"
 import { defined } from "@kirana-ui/core"
+import type { HoverPopupOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
@@ -11,7 +12,7 @@ import { Part, Portal as BodyPortal, controller, split, follow } from "./runtime
 export type RootProps = {
   open?: boolean
   defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails) => void
+  onOpenChange?: (open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) => void
   delay?: number
   closeDelay?: number
   disabled?: boolean
@@ -55,7 +56,8 @@ export function hoverPopup<Props extends PartsProps>(
       delay: props.delay,
       closeDelay: props.closeDelay,
       disabled: props.disabled,
-      onOpenChange: (open: boolean, details: ChangeDetails) => props.onOpenChange?.(open, details),
+      onOpenChange: (open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) =>
+        props.onOpenChange?.(open, details),
     }))
     return <Context value={made}>{props.children}</Context>
   }

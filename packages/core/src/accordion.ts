@@ -2,6 +2,7 @@ import type { DirectionAround } from "./direction.ts"
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { AccordionValueChangeReason } from "./reasons.ts"
 import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createPanelPresence } from "./services/panel.ts"
@@ -19,7 +20,9 @@ export interface AccordionProps<Value = unknown> {
    * Heard as an item is about to open or close, with the values that would be open:
    * `details.cancel()` keeps them as they were.
    */
-  onValueChange?: ((value: Value[], details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((value: Value[], details: ChangeDetails<AccordionValueChangeReason>) => void)
+    | undefined
   /** Whether several items can be open at once. Default `false`: opening one closes the others. */
   multiple?: boolean | undefined
   /** Disables every item: none can be opened or closed. */
@@ -73,7 +76,7 @@ export function createAccordion<Value = unknown>(
   around: DirectionAround = {}
 ): Accordion<Value> {
   const id = props.peek().id
-  const value = bindable<readonly Value[]>({
+  const value = bindable<readonly Value[], AccordionValueChangeReason>({
     value: () => props.get().value,
     defaultValue: props.peek().defaultValue ?? [],
     onChange: (next, by) => props.peek().onValueChange?.([...next], by),
@@ -86,7 +89,7 @@ export function createAccordion<Value = unknown>(
   // made in, read from the page once each is in it.
   const places = createPlaces<Value>({ guess: true })
 
-  function toggle(item: Value, by: ChangeDetails) {
+  function toggle(item: Value, by: ChangeDetails<AccordionValueChangeReason>) {
     const current = value.peek()
     const open = current.some((each) => Object.is(each, item))
     if (open)

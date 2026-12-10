@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
-  import type { ChangeDetails } from "@kirana-ui/core"
+  import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+  import type { ColorPickerFormatChangeReason, ColorPickerValueChangeReason, ColorPickerValueCommittedReason } from "@kirana-ui/core/reasons"
   import { createColorPicker } from "@kirana-ui/core/color-picker"
   import type { ColorFormat } from "@kirana-ui/core/color-picker"
 
@@ -34,12 +35,12 @@
   }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: string, by: ChangeDetails) {
+  function change(next: string, by: ChangeDetails<ColorPickerValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }
 
-  function reformat(next: ColorFormat, by: ChangeDetails) {
+  function reformat(next: ColorFormat, by: ChangeDetails<ColorPickerFormatChangeReason>) {
     onFormatChange?.(next, by)
     if (!by.canceled) format = next
   }
@@ -52,7 +53,7 @@
         value,
         defaultValue,
         onValueChange: change,
-        onValueCommitted: (next: string, by: ChangeDetails) => onValueCommitted?.(next, by),
+        onValueCommitted: (next: string, by: ChangeNotice<ColorPickerValueCommittedReason>) => onValueCommitted?.(next, by),
         format,
         defaultFormat,
         onFormatChange: reformat,

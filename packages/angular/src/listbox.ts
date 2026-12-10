@@ -2,6 +2,7 @@ import { Directive, booleanAttribute, inject, input, model, output } from "@angu
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, ListCollection } from "@kirana-ui/core"
+import type { ListboxValueChangeReason } from "@kirana-ui/core/reasons"
 import { createListbox } from "@kirana-ui/core/listbox"
 import type { Listbox, ListboxGroup } from "@kirana-ui/core/listbox"
 
@@ -21,7 +22,10 @@ export class KpListbox<Value = unknown> implements OnInit {
   /** Every row, when only some are in the page: each item is then given its `index`. */
   readonly virtualized = input<ListCollection>()
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: Value[]; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: Value[]
+    details: ChangeDetails<ListboxValueChangeReason>
+  }>()
 
   controller!: Listbox<Value>
   private readonly generated = inject(KpIds).make()
@@ -36,7 +40,7 @@ export class KpListbox<Value = unknown> implements OnInit {
     name: this.name(),
     form: this.form(),
     virtualized: this.virtualized(),
-    onValueChange: (value: Value[], details: ChangeDetails) => {
+    onValueChange: (value: Value[], details: ChangeDetails<ListboxValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

@@ -2,6 +2,7 @@ import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { CheckboxCheckedChangeReason } from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createFormControl } from "./services/form-control.ts"
@@ -18,7 +19,9 @@ export interface CheckedProps {
   /** Read once. */
   defaultChecked?: boolean | undefined
   /** Heard as it is about to be checked or unchecked: `details.cancel()` keeps it as it was. */
-  onCheckedChange?: ((checked: boolean, details: ChangeDetails) => void) | undefined
+  onCheckedChange?:
+    | ((checked: boolean, details: ChangeDetails<CheckboxCheckedChangeReason>) => void)
+    | undefined
   /** Disabled: it cannot be changed. */
   disabled?: boolean | undefined
   /** Shown as it is, focusable, not changeable. */
@@ -84,7 +87,7 @@ export function createChecked(
   group?: CheckedAround
 ): Checked {
   const held = group?.held
-  const own = bindable({
+  const own = bindable<boolean, CheckboxCheckedChangeReason>({
     value: () => props.get().checked,
     defaultValue: props.peek().defaultChecked ?? false,
     onChange: (value, by) => props.peek().onCheckedChange?.(value, by),
@@ -147,7 +150,7 @@ export function createChecked(
     "data-required": flag(props.get().required),
   })
 
-  function setChecked(next: boolean, by: ChangeDetails) {
+  function setChecked(next: boolean, by: ChangeDetails<CheckboxCheckedChangeReason>) {
     if (disabled.peek() || readOnly.peek()) return
     if (held) {
       // The box's own caller hears it first, and may refuse before the group is asked.

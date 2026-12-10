@@ -1,7 +1,12 @@
 import { Directive, booleanAttribute, inject, input, numberAttribute, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
-import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, Orientation } from "@kirana-ui/core"
+import type {
+  ResizableLayoutChangeReason,
+  ResizablePanelResizeReason,
+  ResizableSizesChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createResizable } from "@kirana-ui/core/resizable"
 import type {
   Resizable,
@@ -49,12 +54,18 @@ export class KpResizableGroup implements OnInit {
    * Each panel's share as the panels are about to be resized, with why; `details.cancel()` keeps
    * them as they were.
    */
-  readonly sizesChanged = output<{ sizes: number[]; details: ChangeDetails }>()
+  readonly sizesChanged = output<{
+    sizes: number[]
+    details: ChangeDetails<ResizableSizesChangeReason>
+  }>()
   /**
    * Each share by its panel's `kpId`, after `(sizesChanged)`, as the panels are about to be
    * resized, with why; `details.cancel()` keeps them as they were.
    */
-  readonly layoutChanged = output<{ layout: ResizableLayout; details: ChangeDetails }>()
+  readonly layoutChanged = output<{
+    layout: ResizableLayout
+    details: ChangeDetails<ResizableLayoutChangeReason>
+  }>()
 
   controller!: Resizable
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -67,10 +78,12 @@ export class KpResizableGroup implements OnInit {
     actionsRef: this.actionsRef(),
     keyboardStep: this.keyboardStep(),
     disabled: this.disabled(),
-    onSizesChange: (sizes: number[], details: ChangeDetails) =>
+    onSizesChange: (sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) =>
       this.sizesChanged.emit({ sizes, details }),
-    onLayoutChange: (layout: ResizableLayout, details: ChangeDetails) =>
-      this.layoutChanged.emit({ layout, details }),
+    onLayoutChange: (
+      layout: ResizableLayout,
+      details: ChangeDetails<ResizableLayoutChangeReason>
+    ) => this.layoutChanged.emit({ layout, details }),
   }))
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -101,7 +114,7 @@ export class KpResizablePanel implements OnInit {
     transform: sizeAttribute,
   })
   /** Its share once it has changed, in hundredths of the group, with why. */
-  readonly resized = output<{ size: number; details: ChangeDetails }>()
+  readonly resized = output<{ size: number; details: ChangeNotice<ResizablePanelResizeReason> }>()
   private readonly root = inject(KpResizableGroup)
   private readonly put = hostPart()
   private readonly options = inputsSignal(this, () => ({
@@ -111,7 +124,8 @@ export class KpResizablePanel implements OnInit {
     maxSize: this.maxSize(),
     collapsible: this.collapsible(),
     collapsedSize: this.collapsedSize(),
-    onResize: (size: number, details: ChangeDetails) => this.resized.emit({ size, details }),
+    onResize: (size: number, details: ChangeNotice<ResizablePanelResizeReason>) =>
+      this.resized.emit({ size, details }),
   }))
 
   ngOnChanges(changes: SimpleChanges): void {

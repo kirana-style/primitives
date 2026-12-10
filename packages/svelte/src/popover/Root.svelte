@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
   import { createPopover } from "@kirana-ui/core/popover"
 
   import { controller } from "../runtime.svelte.ts"
@@ -9,7 +10,7 @@
   let { open = $bindable(), defaultOpen, modal, onOpenChange, id, children }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: boolean, by: ChangeDetails) {
+  function change(next: boolean, by: ChangeDetails<PopoverOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
   }

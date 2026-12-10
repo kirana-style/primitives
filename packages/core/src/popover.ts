@@ -1,6 +1,7 @@
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { PopoverOpenChangeReason } from "./reasons.ts"
 import { batch, computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -19,7 +20,9 @@ export interface PopoverProps {
   /** Whether it starts open, when the caller does not hold `open`. Read once. */
   defaultOpen?: boolean | undefined
   /** Heard as it is about to open or close: `details.cancel()` keeps it as it was. */
-  onOpenChange?: ((open: boolean, details: ChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void)
+    | undefined
   /**
    * What the page behind it may do while it is open. `false` (the default): everything.
    * `true`: nothing, the page is inert and does not scroll, and Tab stays inside the popover.
@@ -71,7 +74,7 @@ const PATIENT = 500
 export function createPopover(props: ReadonlySignal<PopoverProps>): Popover {
   const id = props.peek().id
   const popupId = `${id}-popup`
-  const open = bindable({
+  const open = bindable<boolean, PopoverOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: props.peek().defaultOpen ?? false,
     onChange: (value, by) => props.peek().onOpenChange?.(value, by),
@@ -83,7 +86,7 @@ export function createPopover(props: ReadonlySignal<PopoverProps>): Popover {
   // by the last change that went through.
   const instant = signal<Instant | undefined>(undefined)
   const pressed = signal(false)
-  const setOpen = (next: boolean, by: ChangeDetails) => {
+  const setOpen = (next: boolean, by: ChangeDetails<PopoverOpenChangeReason>) => {
     open.set(next, by)
     if (by.canceled) return
     batch(() => {
@@ -113,7 +116,7 @@ export function createPopover(props: ReadonlySignal<PopoverProps>): Popover {
   const hover = createHover({
     // Only one the pointer opened is the pointer's to close.
     open: computed(() => open.get() && hovered.get()),
-    setOpen(next, by) {
+    setOpen(next, by: ChangeDetails<"trigger-hover" | "sibling-open">) {
       if (!next) return setOpen(false, by)
       // Open already, by a press: the pointer changes nothing.
       if (open.peek()) return

@@ -28,6 +28,7 @@ export * as TagsInput from "./tags-input/index.ts"
 export * as FileUpload from "./file-upload/index.ts"
 export * as TimeField from "./time-field/index.ts"
 export * as Tree from "./tree/index.ts"
+export * as DataGrid from "./data-grid/index.ts"
 export * as ColorPicker from "./color-picker/index.ts"
 export * as Tour from "./tour/index.ts"
 export * as TriggerMenu from "./trigger-menu/index.ts"
@@ -50,6 +51,7 @@ export type {
 export * as Resizable from "./resizable/index.ts"
 export * as Popover from "./popover/index.ts"
 export * as RadioGroup from "./radio-group/index.ts"
+export * as SegmentedControl from "./segmented-control/index.ts"
 export * as Select from "./select/index.ts"
 export * as Switch from "./switch/index.ts"
 export * as Tabs from "./tabs/index.ts"
@@ -73,6 +75,7 @@ export type { CheckboxGroupProps } from "./checkbox-group/types.ts"
 export * as Toolbar from "./toolbar/index.ts"
 export * as ScrollArea from "./scroll-area/index.ts"
 export * as Slider from "./slider/index.ts"
+export * as SortableList from "./sortable-list/index.ts"
 export * as Field from "./field/index.ts"
 export * as Fieldset from "./fieldset/index.ts"
 export { default as Form } from "./form/Form.svelte"
@@ -153,6 +156,11 @@ export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"
 export type {
+  DataGridSelectionMode,
+  DataGridSort,
+  DataGridSortDirection,
+} from "@kirana-ui/core/data-grid"
+export type {
   ColorFormat,
   ColorPickerInputChannel,
   ColorPickerSliderChannel,
@@ -184,3 +192,14 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
+export type { SortableListMessage, SortableListMove } from "@kirana-ui/core/sortable-list"
+// Why a change was told: whether its reason is a dismissal, and each callback's reasons by
+// name (`DialogOpenChangeReason` …), with `ChangeNotice` for a change that cannot be refused.
+export { isDismissal } from "@kirana-ui/core"
+export type * from "@kirana-ui/core/reasons"
+// A component's handle, given through `actionsRef`: its actions, its state now (`state()`) and
+// a way to follow it (`subscribe`).
+export type { Handle } from "@kirana-ui/core"
+export type { DialogActions, DialogState } from "@kirana-ui/core/dialog"
+export type { ResizableState } from "@kirana-ui/core/resizable"
+export type { SelectActions, SelectState } from "@kirana-ui/core/select"

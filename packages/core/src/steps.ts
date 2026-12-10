@@ -2,6 +2,7 @@ import type { DirectionAround } from "./direction.ts"
 import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
+import type { StepsStepChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createRoving } from "./services/roving.ts"
@@ -14,7 +15,7 @@ export interface StepsProps {
   /** The step it starts at, when the caller does not hold `step`. Read once. */
   defaultStep?: number | undefined
   /** Heard as another step is about to be shown: `details.cancel()` keeps it as it was. */
-  onStepChange?: ((step: number, details: ChangeDetails) => void) | undefined
+  onStepChange?: ((step: number, details: ChangeDetails<StepsStepChangeReason>) => void) | undefined
   /**
    * How many steps there are. Left out, the items in the page, counted once they are there:
    * until then (and on a server) no step is the last, so none is all done. Give it where only
@@ -97,7 +98,7 @@ export function createSteps(
   const total = computed(() =>
     props.get().count === undefined && count.get() === 0 ? Infinity : count.get()
   )
-  const held = bindable<number>({
+  const held = bindable<number, StepsStepChangeReason>({
     value: () => props.get().step,
     defaultValue: props.peek().defaultStep ?? 0,
     onChange: (next, by) => props.peek().onStepChange?.(next, by),
@@ -108,7 +109,7 @@ export function createSteps(
   const roving = createRoving()
   const made = new Map<string, Part>()
 
-  function setStep(next: number, by: ChangeDetails) {
+  function setStep(next: number, by: ChangeDetails<StepsStepChangeReason>) {
     const to = Math.min(total.peek(), Math.max(0, Math.round(next)))
     if (to !== step.peek()) held.set(to, by)
   }
@@ -172,7 +173,7 @@ export function createSteps(
     }
   }
 
-  function move(by: 1 | -1, reason: string): Part {
+  function move(by: 1 | -1, reason: "previous-press" | "next-press"): Part {
     return {
       props: computed(() => {
         const off = by > 0 ? step.get() >= total.get() : step.get() <= 0

@@ -198,6 +198,8 @@ describe("a carousel", () => {
       atStart: true,
       atEnd: false,
       playing: false,
+      canPrevious: false,
+      canNext: true,
     })
     await userEvent.click(find(root, "dot3"))
     await expect.poll(() => made.state.peek().atEnd).toBe(true)
@@ -213,6 +215,8 @@ describe("a carousel", () => {
       atStart: true,
       atEnd: false,
       playing: false,
+      canPrevious: false,
+      canNext: true,
     })
     expect(first.previous.props.peek().disabled).toBe("")
     expect(first.next.props.peek().disabled).toBeUndefined()
@@ -246,13 +250,51 @@ describe("a carousel", () => {
     })
     const before = drawn()
     expect(before).toEqual({
-      state: { index: 0, count: 4, atStart: true, atEnd: false, playing: false },
+      state: {
+        index: 0,
+        count: 4,
+        atStart: true,
+        atEnd: false,
+        playing: false,
+        canPrevious: false,
+        canNext: true,
+      },
       previous: true,
       next: false,
     })
     // Measured and counted a task later: the same.
     await new Promise((resolve) => setTimeout(resolve, 50))
     expect(drawn()).toEqual(before)
+  })
+
+  it("says whether Previous and Next go anywhere, round from either end with `loop`", async () => {
+    const actions: { current: CarouselActions | null } = { current: null }
+    const { root, made, props } = carousel({ actionsRef: actions })
+    await expect.poll(() => made.count.peek()).toBe(4)
+    // At the start: nothing before, the rest after.
+    expect(made.state.peek()).toMatchObject({ atStart: true, canPrevious: false, canNext: true })
+    expect([actions.current?.canPrevious(), actions.current?.canNext()]).toEqual([false, true])
+    expect(off(find(root, "previous"))).toBe(true)
+    await userEvent.click(find(root, "dot3"))
+    // At the end: the other way round.
+    await expect.poll(() => made.state.peek().canNext).toBe(false)
+    expect(made.state.peek()).toMatchObject({ atEnd: true, canPrevious: true })
+    expect([actions.current?.canPrevious(), actions.current?.canNext()]).toEqual([true, false])
+    expect(off(find(root, "next"))).toBe(true)
+    // Looping, both go round: the ends are still where the view is, and neither button stops.
+    props.set({ ...props.peek(), loop: true })
+    await expect.poll(() => made.state.peek().canNext).toBe(true)
+    expect(made.state.peek()).toMatchObject({ atEnd: true, canPrevious: true })
+    expect([actions.current?.canPrevious(), actions.current?.canNext()]).toEqual([true, true])
+    expect(off(find(root, "next"))).toBe(false)
+    await userEvent.click(find(root, "next"))
+    await expect.poll(() => made.state.peek().atStart).toBe(true)
+    expect(made.state.peek()).toMatchObject({ index: 0, canPrevious: true, canNext: true })
+    expect(off(find(root, "previous"))).toBe(false)
+    // As a server draws one that loops: both, before anything is measured.
+    const drawn = createCarousel(signal<CarouselProps>({ id: "c6", count: 3, loop: true }))
+    expect(drawn.state.peek()).toMatchObject({ atStart: true, canPrevious: true, canNext: true })
+    expect(drawn.previous.props.peek().disabled).toBeUndefined()
   })
 
   it("is moved from outside by a caller's own controls", async () => {

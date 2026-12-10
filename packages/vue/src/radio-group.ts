@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type { RadioGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRadioGroup } from "@kirana-ui/core/radio-group"
 import type {
   RadioGroup as Controller,
@@ -33,7 +34,11 @@ export type RootProps<Value = unknown> = Omit<RadioGroupProps<Value>, "id" | "on
 } & PartComponentProps
 
 /** The value is `null` when the group is put back to none chosen. */
-export type RootEmits<Value = unknown> = Changes<"value", Value | null>
+export type RootEmits<Value = unknown> = Changes<
+  "value",
+  Value | null,
+  ChangeDetails<RadioGroupValueChangeReason>
+>
 
 /** `v-model:value`, or `value` with `@value-change="(value, details) => …"`. */
 const Root = defineComponent({
@@ -63,7 +68,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        onValueChange(value: unknown, details: ChangeDetails) {
+        onValueChange(value: unknown, details: ChangeDetails<RadioGroupValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
         },

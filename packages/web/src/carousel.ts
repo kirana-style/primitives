@@ -20,14 +20,14 @@ function toAutoplay(given: unknown): CarouselProps["autoplay"] {
 
 /**
  * `<kui-carousel>` around `kui-part="root"`, a `viewport` with an `item` for each slide
- * (`kui-index`, from 0, or its place in the page when it has none), `previous` and `next` buttons, and an `indicator` button for a slide
- * (`kui-index`). `index`, `default-index`, `count` (the slides in the page, once they are
- * counted, when it is left out), `orientation`, `loop`, `autoplay` (present, or a
- * delay in milliseconds; `{ delay, stopOnInteraction }` as a property), `playing`,
- * `default-playing`, `allow-mouse-drag`, and `actionsRef` as a property; it tells
- * `index-change` and `playing-change`. Its `controller` has the rest: `controller.state`
- * (`index`, `count`, `atStart`, `atEnd`, `playing`), and `goTo(index)`, `goToNext()`,
- * `goToPrevious()`, `play()` and `stop()` to move it from outside.
+ * (`kui-index`, from 0, or its place in the page when it has none), `previous` and `next` buttons,
+ * and an `indicator` button for a slide (`kui-index`). `index`, `default-index`, `count` (the
+ * slides in the page, once they are counted, when it is left out), `orientation`, `loop`,
+ * `autoplay` (present, or a delay in milliseconds; `{ delay, stopOnInteraction }` as a property),
+ * `playing`, `default-playing`, `allow-mouse-drag`, and `actionsRef` as a property; it tells
+ * `index-change` and `playing-change`. Its `controller` has the rest: `controller.state` (`index`,
+ * `count`, `atStart`, `atEnd`, `canPrevious`, `canNext`, `playing`), and `goTo(index)`,
+ * `goToNext()`, `goToPrevious()`, `play()` and `stop()` to move it from outside.
  */
 export const tag = defineElement<CarouselProps, Carousel>({
   tag: "kui-carousel",

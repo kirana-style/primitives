@@ -1,11 +1,17 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  AlertDialogOpenChangeReason,
+  DialogOpenChangeReason,
+  DrawerOpenChangeReason,
+  DrawerSnapPointChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createAlertDialog } from "@kirana-ui/core/alert-dialog"
 import type { AlertDialogProps } from "@kirana-ui/core/alert-dialog"
 import { createDialog } from "@kirana-ui/core/dialog"
 import { createDrawer } from "@kirana-ui/core/drawer"
 import type { DrawerProps, DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
-import type { Dialog as Controller, DialogProps } from "@kirana-ui/core/dialog"
+import type { DialogActions, Dialog as Controller, DialogProps } from "@kirana-ui/core/dialog"
 import { defineComponent, h, useId } from "vue"
 import type { PropType } from "vue"
 
@@ -36,7 +42,7 @@ const scope = context<Controller>("Dialog")
 
 export type RootProps = Omit<DialogProps, "id" | "onOpenChange"> & { id?: string | undefined }
 
-export type RootEmits = Changes<"open", boolean>
+export type RootEmits = Changes<"open", boolean, ChangeDetails<DialogOpenChangeReason>>
 
 const Root = defineComponent({
   name: "DialogRoot",
@@ -51,6 +57,10 @@ const Root = defineComponent({
      */
     closeOnOutsidePress: optional(Boolean),
     dismissible: { type: Boolean, default: true },
+    actionsRef: {
+      type: Object as PropType<{ current: DialogActions | null }>,
+      default: undefined as unknown,
+    },
     id: String,
   },
   emits: ["update:open", "openChange"],
@@ -59,13 +69,14 @@ const Root = defineComponent({
     scope.provide(
       controller(within(createDialog, { direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
+        actionsRef: props.actionsRef as DialogProps["actionsRef"],
         open: props.open,
         defaultOpen: props.defaultOpen,
         modal: props.modal,
         disablePointerDismissal: props.disablePointerDismissal,
         closeOnOutsidePress: props.closeOnOutsidePress,
         dismissible: props.dismissible,
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },
@@ -81,16 +92,25 @@ export type AlertRootProps = Omit<AlertDialogProps, "id" | "onOpenChange"> & {
 
 const AlertRoot = defineComponent({
   name: "AlertDialogRoot",
-  props: { open: optional(Boolean), defaultOpen: Boolean, id: String },
+  props: {
+    open: optional(Boolean),
+    defaultOpen: Boolean,
+    actionsRef: {
+      type: Object as PropType<{ current: DialogActions | null }>,
+      default: undefined as unknown,
+    },
+    id: String,
+  },
   emits: ["update:open", "openChange"],
   setup(props, { slots, emit }) {
     const generated = useId()
     scope.provide(
       controller(within(createAlertDialog, { direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
+        actionsRef: props.actionsRef as DialogProps["actionsRef"],
         open: props.open,
         defaultOpen: props.defaultOpen,
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },
@@ -159,7 +179,8 @@ export type DrawerRootProps = Omit<DrawerProps, "id" | "onOpenChange" | "onSnapP
   id?: string | undefined
 }
 
-export type DrawerRootEmits = Changes<"open", boolean> & Changes<"snapPoint", DrawerSnapPoint>
+export type DrawerRootEmits = Changes<"open", boolean, ChangeDetails<DrawerOpenChangeReason>> &
+  Changes<"snapPoint", DrawerSnapPoint, ChangeDetails<DrawerSnapPointChangeReason>>
 
 const DrawerRoot = defineComponent({
   name: "DrawerRoot",
@@ -178,6 +199,10 @@ const DrawerRoot = defineComponent({
     snapPoints: Array as PropType<readonly DrawerSnapPoint[]>,
     snapPoint: optional([Number, String] as PropType<DrawerSnapPoint>),
     defaultSnapPoint: [Number, String] as PropType<DrawerSnapPoint>,
+    actionsRef: {
+      type: Object as PropType<{ current: DialogActions | null }>,
+      default: undefined as unknown,
+    },
     id: String,
   },
   emits: ["update:open", "openChange", "update:snapPoint", "snapPointChange"],
@@ -186,6 +211,7 @@ const DrawerRoot = defineComponent({
     scope.provide(
       controller(within(createDrawer, { direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
+        actionsRef: props.actionsRef as DialogProps["actionsRef"],
         open: props.open,
         defaultOpen: props.defaultOpen,
         modal: props.modal,
@@ -196,11 +222,14 @@ const DrawerRoot = defineComponent({
         snapPoints: props.snapPoints,
         snapPoint: props.snapPoint,
         defaultSnapPoint: props.defaultSnapPoint,
-        onSnapPointChange(snapPoint: DrawerSnapPoint, details: ChangeDetails) {
+        onSnapPointChange(
+          snapPoint: DrawerSnapPoint,
+          details: ChangeDetails<DrawerSnapPointChangeReason>
+        ) {
           emit("snapPointChange", snapPoint, details)
           if (!details.canceled) emit("update:snapPoint", snapPoint)
         },
-        onOpenChange(open: boolean, details: ChangeDetails) {
+        onOpenChange(open: boolean, details: ChangeDetails<DrawerOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
         },

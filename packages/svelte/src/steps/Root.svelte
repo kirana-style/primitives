@@ -1,6 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { StepsStepChangeReason } from "@kirana-ui/core/reasons"
   import { createSteps } from "@kirana-ui/core/steps"
 
   import Part from "../Part.svelte"
@@ -13,7 +14,7 @@
   let { step = $bindable(), defaultStep, onStepChange, count, linear, orientation, id, ...rest }: RootProps = $props()
   const generated = $props.id()
 
-  function change(next: number, by: ChangeDetails) {
+  function change(next: number, by: ChangeDetails<StepsStepChangeReason>) {
     onStepChange?.(next, by)
     if (!by.canceled) step = next
   }

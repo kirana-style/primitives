@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type { CheckboxCheckedChangeReason } from "@kirana-ui/core/reasons"
 import { createCheckbox } from "@kirana-ui/core/checkbox"
 import type { Checkbox as Controller } from "@kirana-ui/core/checkbox"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -27,7 +28,10 @@ export type RootProps = PartComponentProps<
   {
     checked?: boolean
     defaultChecked?: boolean
-    onCheckedChange?: (checked: boolean, details: ChangeDetails) => void
+    onCheckedChange?: (
+      checked: boolean,
+      details: ChangeDetails<CheckboxCheckedChangeReason>
+    ) => void
     indeterminate?: boolean
     parent?: boolean
     disabled?: boolean
@@ -71,7 +75,7 @@ function Root(props: RootProps): JSX.Element {
     name: local.name,
     form: local.form,
     value: local.value,
-    onCheckedChange: (checked: boolean, details: ChangeDetails) =>
+    onCheckedChange: (checked: boolean, details: ChangeDetails<CheckboxCheckedChangeReason>) =>
       local.onCheckedChange?.(checked, details),
   }))
   return (

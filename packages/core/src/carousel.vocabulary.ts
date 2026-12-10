@@ -20,6 +20,32 @@ export const carouselVocabulary = defineComponent({
   root: {
     description: "The carousel: a region, named by the caller.",
     states: { orientation: ORIENTATION, playing: PLAYING },
+    callbacks: {
+      onIndexChange: {
+        reasons: [
+          "next",
+          "previous",
+          "indicator",
+          "keyboard",
+          "drag",
+          "scroll",
+          "autoplay",
+          "imperative-action",
+        ],
+      },
+      onPlayingChange: {
+        reasons: [
+          "next",
+          "previous",
+          "indicator",
+          "keyboard",
+          "drag",
+          "scroll",
+          "end",
+          "imperative-action",
+        ],
+      },
+    },
   },
   viewport: {
     inside: "root",

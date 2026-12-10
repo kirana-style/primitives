@@ -1,5 +1,11 @@
-import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { details, flag, handleOf } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Handle, Part } from "./part.ts"
+import type {
+  MessageScrollerAtBottomChangeReason,
+  MessageScrollerAtTopChangeReason,
+  MessageScrollerCurrentItemChangeReason,
+  MessageScrollerItemsInViewChangeReason,
+} from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
@@ -98,20 +104,34 @@ export interface MessageScrollerProps {
    */
   keepPlace?: boolean | undefined
   /** Heard when it comes to the end or leaves it. */
-  onAtBottomChange?: ((atBottom: boolean, details: ChangeDetails) => void) | undefined
+  onAtBottomChange?:
+    | ((atBottom: boolean, details: ChangeNotice<MessageScrollerAtBottomChangeReason>) => void)
+    | undefined
   /** Heard when it comes to the first message or leaves it. */
-  onAtTopChange?: ((atTop: boolean, details: ChangeDetails) => void) | undefined
+  onAtTopChange?:
+    | ((atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) => void)
+    | undefined
   /**
    * Heard when the reader comes into another turn: the `value` of the last anchored item whose
    * top has reached the line `scrollMargin` and `peek` below the top of the view, or `null`
    * above the first.
    */
-  onCurrentItemChange?: ((value: string | null, details: ChangeDetails) => void) | undefined
+  onCurrentItemChange?:
+    | ((
+        value: string | null,
+        details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
+      ) => void)
+    | undefined
   /**
    * Heard when the items in view change: their `value`s, top to bottom, of those that reach
    * below the line `scrollMargin` and `peek` below the top of the view.
    */
-  onItemsInViewChange?: ((values: readonly string[], details: ChangeDetails) => void) | undefined
+  onItemsInViewChange?:
+    | ((
+        values: readonly string[],
+        details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
+      ) => void)
+    | undefined
   /**
    * An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`,
    * `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
@@ -124,9 +144,10 @@ export interface MessageScrollerProps {
  * them in its `current` while the viewport is in the page, and `null` after; the same actions
  * are on the controller, where an adapter hands it out. Each is told with `details.reason`
  * `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`,
- * `"scroll-to-top"` and `"scroll-to-bottom"`.
+ * `"scroll-to-top"` and `"scroll-to-bottom"`. `state()` is where the reader is now
+ * (`MessageScrollerState`, as its root's state says it), and `subscribe(listener)` follows it.
  */
-export interface MessageScrollerActions {
+export interface MessageScrollerActions extends Handle<MessageScrollerState> {
   /**
    * Brings the item of this `value` into view, at the top less `scrollMargin` unless `options`
    * say otherwise, and stops following. While the conversation holds no items yet (a saved one
@@ -291,7 +312,11 @@ export function createMessageScroller(
   let currentRow: Row | undefined
   // A jump to an item asked for before any item was drawn, made once they are.
   let waiting:
-    | { value: string; options: MessageScrollerItemScrollOptions; by: ChangeDetails }
+    | {
+        value: string
+        options: MessageScrollerItemScrollOptions
+        by: ChangeDetails<MessageScrollerCurrentItemChangeReason>
+      }
     | undefined
 
   const threshold = () => props.peek().threshold ?? 24
@@ -319,7 +344,7 @@ export function createMessageScroller(
 
   const far = () => (view ? end() - view.scrollTop - view.clientHeight : 0)
 
-  function measure(by: ChangeDetails) {
+  function measure(by: ChangeDetails<MessageScrollerAtBottomChangeReason>) {
     if (!view) return
     const bottom = far() <= threshold()
     const top = view.scrollTop <= threshold()
@@ -431,7 +456,7 @@ export function createMessageScroller(
    * at. The rows are in the order they are drawn, so each end is found by halving: what is read
    * of the page is the few items in view and a dozen more, however long the conversation.
    */
-  function look(by: ChangeDetails) {
+  function look(by: ChangeDetails<MessageScrollerCurrentItemChangeReason>) {
     if (!view || !box) return
     const children = box.children
     const { top, bottom } = view.getBoundingClientRect()
@@ -561,10 +586,12 @@ export function createMessageScroller(
   function given<O extends object>(
     options: O | ChangeDetails | undefined,
     by: ChangeDetails | undefined,
-    reason: string
-  ): [O, ChangeDetails] {
-    if (isDetails(options)) return [{} as O, options]
-    return [options ?? ({} as O), by ?? details(reason)]
+    reason: "scroll-to-bottom" | "scroll-to-top" | "scroll-to-item"
+  ): [O, ChangeDetails<MessageScrollerCurrentItemChangeReason>] {
+    // Details a caller hands a method of the controller say the reason the caller gave them.
+    type Told = ChangeDetails<MessageScrollerCurrentItemChangeReason>
+    if (isDetails(options)) return [{} as O, options as Told]
+    return [options ?? ({} as O), (by as Told | undefined) ?? details(reason)]
   }
 
   function scrollToBottom(
@@ -649,6 +676,7 @@ export function createMessageScroller(
     scrollToItem: (value, options) => scrollToItem(value, options, details("imperative-action")),
     scrollToTop: (options) => scrollToTop(options, details("imperative-action")),
     scrollToBottom: (options) => scrollToBottom(options, details("imperative-action")),
+    ...handleOf(state),
   }
 
   function buttonPart(options: () => MessageScrollerButtonOptions = () => ({})): Part {

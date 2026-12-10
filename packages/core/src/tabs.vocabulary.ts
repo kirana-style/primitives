@@ -19,6 +19,9 @@ export const tabsVocabulary = defineComponent({
   root: {
     description: "Groups the tabs and their panels.",
     states: { orientation: ORIENTATION, activationDirection: DIRECTION },
+    callbacks: {
+      onValueChange: { reasons: ["press", "focus", "initial"] },
+    },
   },
   list: {
     inside: "root",

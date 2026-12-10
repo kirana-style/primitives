@@ -1383,6 +1383,12 @@ note. Three places hold them:
   after a control is read, whatever its kind, and a change over a value that was not read is
   not offered to `undo`, which would have typed the word "redacted" ("hides whatever is
   inside a secret mark").
+- **A name is read through the marks too.** A control outside `data-agent-secret` whose
+  `aria-labelledby` pointed into it, or whose label held a marked span, was listed by the
+  secret text as its name, and a step could find a control by guessing what a mark beside it
+  held. A label, what `aria-labelledby` points at and a row's text are read without what a
+  mark holds, unless the mark holds the control too; a select inside a secret mark is not
+  named by the value it shows ("reads no name from what a secret or hidden mark holds").
 - **An empty name is nobody's.** A step whose `ref` was empty matched the one control with
   no label, since both normalised to nothing, and pressed it ("refuses a step that names
   nothing").

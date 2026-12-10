@@ -278,10 +278,39 @@ const wordsOf = (text: string) =>
     .filter(Boolean)
 const turn = (ms = 0) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
+// What the page marked as not to be read back, or not to be seen.
+const MARKS = "[data-agent-secret], [data-agent-hidden]"
+
+/**
+ * What an element says, less what a mark inside it holds: a label holding a secret is read
+ * without it.
+ */
+function readable(element: Element | null | undefined): string {
+  if (!element?.querySelector(MARKS)) return textOf(element)
+  let text = ""
+  const walk = (node: Node) => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === 3) text += child.nodeValue ?? ""
+      else if (child instanceof Element && !child.matches(MARKS)) walk(child)
+    }
+  }
+  walk(element)
+  return text.replace(/\s+/g, " ").trim()
+}
+
+/**
+ * What another element (a label, what `aria-labelledby` points at) says of `control`: nothing
+ * when a mark holds it and not the control, or the name would read what the mark keeps back.
+ */
+function namedBy(source: Element | null | undefined, control: Element): string {
+  const mark = source?.closest(MARKS)
+  return mark && !mark.contains(control) ? "" : readable(source)
+}
+
 /** What the `<label>`s of a native control say: the ones `for` it, and the one around it. */
 const labelled = (control: Element | null | undefined) =>
   [...((control as HTMLInputElement | null | undefined)?.labels ?? [])]
-    .map(textOf)
+    .map((label) => namedBy(label, control!))
     .filter(Boolean)
     .join(" ") || undefined
 
@@ -295,7 +324,7 @@ function ownText(element: Element): string {
     if (node.nodeType === 3) text += node.nodeValue ?? ""
     else if (
       node instanceof Element &&
-      !node.matches(`${HIDDEN}, [role="group"], [role="treeitem"]`)
+      !node.matches(`${HIDDEN}, [data-agent-secret], [role="group"], [role="treeitem"]`)
     )
       text += ownText(node)
   }
@@ -325,7 +354,7 @@ function givenName(element: Element): string | undefined {
     const ids = element.getAttribute("aria-labelledby")?.split(/\s+/) ?? []
     return (
       ids
-        .map((id) => textOf(element.ownerDocument.getElementById(id)))
+        .map((id) => namedBy(element.ownerDocument.getElementById(id), element))
         .filter(Boolean)
         .join(" ") || undefined
     )
@@ -337,17 +366,17 @@ function givenName(element: Element): string | undefined {
   if (by) {
     const text = by
       .split(/\s+/)
-      .map((id) => textOf(page.getElementById(id)))
+      .map((id) => namedBy(page.getElementById(id), element))
       .filter(Boolean)
       .join(" ")
     if (text) return text
   }
   if (element.id) {
     const label = page.querySelector(`label[for="${CSS.escape(element.id)}"]`)
-    if (label) return textOf(label)
+    if (label) return namedBy(label, element)
   }
   const around = element.closest("label")
-  if (around) return textOf(around)
+  if (around) return namedBy(around, element)
   // A label `for` the hidden input inside it is how a page names such a control.
   if (element.matches(HOLDS_INPUT)) {
     const inner = labelled(element.querySelector("input"))
@@ -357,7 +386,9 @@ function givenName(element: Element): string | undefined {
     return element.placeholder || undefined
   // A branch is not named by the nodes it holds.
   if (element.matches('[role="treeitem"]')) return ownText(element) || undefined
-  return textOf(element) || undefined
+  // What a select shows is its value: inside a secret mark it is no name.
+  if (marked(element) && element.matches('[role="combobox"]')) return undefined
+  return readable(element) || undefined
 }
 
 /** Marked by the page as not to be read back: whatever kind of control it is. */
@@ -751,10 +782,12 @@ export function createAgent(given: AgentOptions = {}): Agent {
     for (let up = 0; around && up < 3; up++, around = around.parentElement) {
       const row = around
       if (all.some((each) => each !== element && row.contains(each))) break
-      text = textOf(row)
+      // A row a mark holds says nothing, or a step could find a control by guessing a secret.
+      if (row.closest(MARKS)) break
+      text = readable(row)
     }
     // Beside it, not in it: a tree's nodes or a group's choices are not its row's text.
-    const self = textOf(element)
+    const self = readable(element)
     return self ? text.replace(self, " ").replace(/\s+/g, " ").trim() : text
   }
 

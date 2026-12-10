@@ -54,6 +54,7 @@ import { radioGroupVocabulary } from "./radio-group.vocabulary.ts"
 import { segmentedControlVocabulary } from "./segmented-control.vocabulary.ts"
 import { selectVocabulary } from "./select.vocabulary.ts"
 import { sliderVocabulary } from "./slider.vocabulary.ts"
+import { sortableListVocabulary } from "./sortable-list.vocabulary.ts"
 import { switchVocabulary } from "./switch.vocabulary.ts"
 import { tabsVocabulary } from "./tabs.vocabulary.ts"
 import { tooltipVocabulary } from "./tooltip.vocabulary.ts"
@@ -131,6 +132,7 @@ export const vocabulary = {
   select: selectVocabulary,
   separator: separatorVocabulary,
   slider: sliderVocabulary,
+  sortableList: sortableListVocabulary,
   switch: switchVocabulary,
   tabs: tabsVocabulary,
   toggle: toggleVocabulary,

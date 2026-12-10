@@ -77,6 +77,7 @@ const WEB = [
   "tagging",
   "exploring",
   "segmented",
+  "sorting",
 ]
 
 /**
@@ -5973,6 +5974,105 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
     expect(await covers("sg5-mark", "sg5-two"), "behind the item chosen")
     await snapshot("right to left")
+  },
+  async sorting({ page, snapshot, id, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const text = async (testid: string) => (await id(testid).textContent())?.trim()
+    const offset = (testid: string) =>
+      id(testid).evaluate((element: HTMLElement) =>
+        ["x", "y"]
+          .map((axis) => element.style.getPropertyValue(`--sortable-list-item-offset-${axis}`))
+          .join(" ")
+          .trim()
+      )
+    await id("so1").evaluate((element) => element.scrollIntoView({ block: "center" }))
+
+    // A list whose whole items are dragged, and one dragged by its handles, side by side, right
+    // to left, in its caller's words.
+    expect((await attribute("so1", "role")) === "list", "a sortable list is a list")
+    expect((await attribute("so1-apple", "role")) === "listitem", "of items")
+    expect((await attribute("so1-apple", "tabindex")) === "0", "each a stop for Tab")
+    expect((await attribute("so1-cherry", "tabindex")) === null, "but a disabled one")
+    expect((await attribute("so1-cherry", "data-disabled")) === "", "which says so")
+    expect((await attribute("so2-one", "tabindex")) === null, "an item its handle drags is none")
+    expect((await attribute("so2-one-handle", "type")) === "button", "its handle is a button")
+    expect((await attribute("so1-status", "role")) === "status", "each step is said")
+    expect((await attribute("so1-status", "aria-live")) === "polite", "politely")
+    await snapshot("sortable lists at rest")
+
+    // The keys pick an item up, move it and drop it; nothing in the page moves meanwhile.
+    await id("so1-apple").focus()
+    await key(" ")
+    expect((await attribute("so1-apple", "data-dragging")) === "", "Space picks it up")
+    expect((await attribute("so1", "data-dragging")) === "", "and the list says so")
+    expect(
+      (await text("so1-status"))?.startsWith("Picked up Apple, position 1 of 4.") === true,
+      `which is said (${await text("so1-status")})`
+    )
+    await key("ArrowDown")
+    await key("ArrowDown")
+    expect(
+      (await attribute("so1-cherry", "data-drop-target")) === "",
+      "two places on, past a disabled item, it would take the third's"
+    )
+    expect((await offset("so1-apple")) === "0px 64px", "drawn there")
+    expect((await offset("so1-banana")) === "0px -32px", "the items it passed making room")
+    expect((await offset("so1-damson")) === "", "and the rest where they lie")
+    expect((await text("so1-status")) === "Apple, position 3 of 4.", "each move is said")
+    expect((await text("so1-order")) === "apple,banana,cherry,damson", "the order is untouched")
+    await snapshot("an item moved two places by the keys")
+    await keepsItself(id("so1-apple"), () => key(" "))
+    expect((await text("so1-order")) === "banana,cherry,apple,damson", "dropped, it is moved")
+    expect((await text("so1-moved")) === "apple:0>2:keyboard", "by its caller, told the move")
+    expect((await text("so1-status")) === "Dropped Apple at position 3 of 4.", "which is said")
+    expect((await attribute("so1-apple", "data-dragging")) === null, "and it is let go")
+    expect((await offset("so1-apple")) === "", "drawn where it lies")
+    expect((await offset("so1-banana")) === "", "as is every other")
+    await snapshot("an item dropped by the keys")
+    await key(" ")
+    await key("ArrowUp")
+    await key("Escape")
+    expect((await text("so1-order")) === "banana,cherry,apple,damson", "Escape puts it back")
+    expect((await text("so1-status")) === "Apple put back at position 3 of 4.", "which is said")
+    expect((await offset("so1-cherry")) === "", "and nothing is drawn moved")
+
+    // By a handle, side by side, right to left: the next place is to the left.
+    await id("so2-one-handle").focus()
+    await key("Enter")
+    await key("ArrowLeft")
+    expect((await attribute("so2-one-handle", "data-dragging")) === "", "its handle picks it up")
+    expect((await attribute("so2-two", "data-drop-target")) === "", "ArrowLeft goes on")
+    expect((await offset("so2-one")) === "-84px 0px", "leftwards")
+    await snapshot("an item moved by its handle's keys, right to left")
+    await keepsItself(id("so2-one-handle"), () => key("Enter"))
+    expect((await text("so2-order")) === "two,one,three", "Enter drops it")
+    expect((await text("so2-status")) === "one: 2 / 3", "said in its caller's words")
+
+    // A mouse drags an item from anywhere on it, past the items it goes by.
+    const box = (await id("so1-banana").boundingBox())!
+    const x = box.x + 40
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + 2)
+    expect((await attribute("so1-banana", "data-dragging")) === null, "a press is not a drag")
+    for (const by of [10, 30, 50, 70]) await page.mouse.move(x, y + by)
+    expect((await attribute("so1-banana", "data-dragging")) === "", "past a few pixels it is")
+    expect((await offset("so1-banana")) === "0px 70px", "under the pointer")
+    expect((await attribute("so1-apple", "data-drop-target")) === "", "past two items' middles")
+    await snapshot("an item dragged by a mouse")
+    await page.mouse.up()
+    await settled(page)
+    expect((await text("so1-order")) === "cherry,apple,banana,damson", "let go, it is moved")
+    expect((await text("so1-moved")) === "banana:0>2:mouse", "and its caller told the mouse")
+    expect((await focused()) === "so1-banana", "the item pressed keeps focus")
+    expect((await offset("so1-banana")) === "", "drawn where it lies")
+    const selected = await page.evaluate(() => getSelection()?.toString() ?? "")
+    expect(selected === "", `a drag selects no text ("${selected}")`)
+    await snapshot("an item let go by a mouse")
   },
 }
 

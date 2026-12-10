@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/web`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/web/agent`, `@kirana-ui/web/testing`).
 
-Its entries: an entry per element (`@kirana-ui/web/tabs`, 60 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
+Its entries: an entry per element (`@kirana-ui/web/tabs`, 61 of them), the package root `@kirana-ui/web` (every element at once), `@kirana-ui/web/runtime` (`defineElement`, for an element of your own), `@kirana-ui/web/agent` and `@kirana-ui/web/testing` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's `llms.txt`).
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them. It is its own package, and not installed with this one.
 
@@ -3953,6 +3953,65 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-invalid`: Inside a Field: present while the value is wrong.
     - `data-index`: Which thumb it is, from 0.
     - `--position`: With thumbs that stay inside the control: where the thumb's centre is.
+
+### SortableList
+
+```
+import "@kirana-ui/web/sortable-list"
+```
+
+`<kui-sortable-list>` around a `kui-part="list"` holding the page's own `item`s (each with a `handle` button, where `handle` is set) and a `status`, the live region each step is said in. An item's `kui-value` is what it is, `kui-disabled` keeps it from being picked up and `kui-label` names it in the messages. `orientation`, `disabled`, `handle`; `message` as a property. It tells `move` with `detail.move` (`value`, `from`, `to`): the page moves the item in its own order, and `preventDefault()` refuses it.
+
+Attributes of the element (each also a property, in camel case):
+
+- `orientation` (string): Whether the items lie one under the other (the default) or side by side. The arrows follow.
+- `disabled` (boolean): No item can be picked up.
+- `handle` (boolean): Whether an item is dragged by its `Handle` alone, which then takes the keys. Without it the whole item is dragged, and the item is a stop for Tab that Space and Enter pick up.
+
+Properties only:
+
+- `message`: The words said for each step, in the page's language: given what happened, the text the live region (`Status`) says. Returning nothing keeps the English default for that step.
+
+Events:
+
+- `move`: `event.detail.move`, with `event.detail.details`. `preventDefault()` keeps `move` as it was.
+
+Parts (`kui-part`), each with the `kui-` attributes its element is read for:
+
+- `list`
+- `item`: `kui-disabled`, `kui-label`, `kui-value`
+- `handle`
+- `status`
+
+Anatomy:
+
+```
+<kui-sortable-list>
+  list
+    item (repeated)
+      handle (optional)
+  status
+```
+
+Attributes and CSS variables, by part (`kui-part`):
+
+- list: What holds the items: a list. Nothing in it is moved while an item is dragged; the items say where to draw themselves.
+    - `data-orientation="vertical | horizontal"`: Whether the items lie one under the other or side by side.
+    - `data-dragging`: Present while one of its items is picked up.
+    - `data-disabled`: Present when it is disabled.
+- item: An item. Without `handle` on the root it is what is dragged: a stop for Tab, picked up by Space or Enter, moved by the arrows, dropped by Space or Enter and put back by Escape.
+    - `data-orientation="vertical | horizontal"`: Whether the items lie one under the other or side by side.
+    - `data-dragging`: Present while it is picked up, by a pointer or a key, and until the page holds the order it was dropped in.
+    - `data-drop-target`: Present on the item whose place the dragged one would take if let go now.
+    - `data-disabled`: Present when it cannot be picked up: it, or the list, is disabled.
+    - `--sortable-list-item-offset-x`: How far across to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.
+    - `--sortable-list-item-offset-y`: How far down to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.
+- handle: The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place.
+    - `data-orientation="vertical | horizontal"`: Whether the items lie one under the other or side by side.
+    - `data-dragging`: Present while its item is picked up.
+    - `data-disabled`: Present when its item cannot be picked up.
+
+This part writes no state attribute or CSS variable of its own: `status`.
 
 ### Steps
 

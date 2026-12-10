@@ -10,7 +10,7 @@ This file describes the version it ships with. What changed in each release, the
 
 Install `@kirana-ui/vue`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/vue/agent`, `@kirana-ui/vue/testing`), so nothing is imported from a package the project did not install. The one exception is a component of your own, built on `@kirana-ui/core/authoring`: its controller imports the core by name, so that project installs `@kirana-ui/core` too, at this package's exact version (they must be one copy). It runs on the project's own `vue` ^3.5.0.
 
-Its entries: an entry per component (`@kirana-ui/vue/tabs`, 60 of them, each named under its component below), the package root `@kirana-ui/vue` (every component at once, for a bundler that shakes trees), and `@kirana-ui/vue/runtime`, `@kirana-ui/vue/agent`, `@kirana-ui/vue/testing`, `@kirana-ui/vue/primitive` and `@kirana-ui/vue/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/vue/direction`, `PortalProvider` in the package root.
+Its entries: an entry per component (`@kirana-ui/vue/tabs`, 61 of them, each named under its component below), the package root `@kirana-ui/vue` (every component at once, for a bundler that shakes trees), and `@kirana-ui/vue/runtime`, `@kirana-ui/vue/agent`, `@kirana-ui/vue/testing`, `@kirana-ui/vue/primitive` and `@kirana-ui/vue/direction`. No other path is an entry: `DirectionProvider` and `useDirection` are in `@kirana-ui/vue/direction`, `PortalProvider` in the package root.
 
 The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them (`import { vocabulary } from "@kirana-ui/vocabulary"`, `import { Dialog } from "@kirana-ui/vocabulary/keys"`: `Dialog.Popup.open` is `"[data-open]"`). It is its own package, and not installed with this one.
 
@@ -275,6 +275,18 @@ The named types the props below mention, each with the entry of this package it 
 - `SliderValue` (`@kirana-ui/vue`): `number | readonly number[]`. One number for a slider with one thumb, a list for a range: what comes back is what was given.
 - `SliderValueChangeReason` (`@kirana-ui/vue`): `"track-press" | "drag" | "keyboard" | "input" | "form-reset"`. Why a slider's `onValueChange` is told.
 - `SliderValueCommittedReason` (`@kirana-ui/vue`): `"commit"`. Why a slider's `onValueCommitted` is told.
+- `SortableListMessage` (`@kirana-ui/vue`): What happened, for the words the live region says.
+    - `type: "pick-up" | "move" | "drop" | "cancel"`: `pick-up` when an item is picked up (by a key, or a pointer that has gone past the slop), `move` each time the place it would go to changes, `drop` when it is let go there, `cancel` when it goes back where it was (Escape, a caller who refused the move, focus that left it).
+    - `value: unknown`: The item's `value`.
+    - `label: string`: What the item is called: its `label`, else its `aria-label`, else its text.
+    - `from: number`: Where it was picked up, from 0.
+    - `to: number`: Where it is now, from 0: where a drop puts it, or where a cancel left it.
+    - `total: number`: How many items the list has.
+    - `source: ChangeSource`: What moved it: the keyboard, a mouse, a finger, a pen, or an agent.
+- `SortableListMove` (`@kirana-ui/vue`): An item moved: what it is, where it was and where it goes, each a place from 0.
+    - `value: unknown`: The item's `value`, as it was given; `undefined` for an item that was given none.
+    - `from: number`: Its place before the move, from 0, among the list's items in the page's order.
+    - `to: number`: Its place after it, from 0: where the caller puts it in the order it holds.
 - `StepsStepChangeReason` (`@kirana-ui/vue`): `"trigger-press" | "previous-press" | "next-press"`. Why a steps's `onStepChange` is told.
 - `SwitchCheckedChangeReason` (`@kirana-ui/vue`): `"press" | "form-reset"`. Why a switch's `onCheckedChange` is told.
 - `TabsValueChangeReason` (`@kirana-ui/vue`): `"press" | "focus" | "initial"`. Why a tabs's `onValueChange` is told.
@@ -626,6 +638,7 @@ The kinds of component it reads, what each is found by, and the actions each tak
 - `tree` (`[role="tree"]`): `setValue`, `open`, `close`
 - `tabs` (`[role="tablist"]`): `setValue`
 - `listbox` (`[role="listbox"]`): `setValue`
+- `sortable-list` (`[role="list"][data-orientation]`): `setValue`
 - `select` (`button[role="combobox"]`): `open`, `close`, `setValue`
 - `combobox` (`input[role="combobox"]`): `setValue`, `clear`, `choose`
 - `number-field` (`input[aria-roledescription="Number field"]`): `setValue`, `clear`
@@ -736,10 +749,10 @@ Its other types:
 - A `Positioner`'s `anchor` is a template ref to an element or a component (`:anchor="box"`), an element, an object with `getBoundingClientRect`, or a function that gives one of those.
 - Each part's props are a type of the same entry, named for the part alone, without the component's name, and its events another: `Tabs.Root`'s are `RootProps` and `RootEmits`, `Tabs.Tab`'s `TabProps` (`import type { RootProps, RootEmits, TabProps } from "@kirana-ui/vue/tabs"`); a component of one part names them for itself (`ButtonProps`). A part also takes `as`, `as-child` and the attributes of the element it draws.
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
-- These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
+- These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `SortableList.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root` and `Tour.Root`. Every other part draws the element named for it below.
 - A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip` and `Tour` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
-- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`@checked-change`, `@editing-change`, `@expanded-change`, `@files-change`, `@format-change`, `@highlighted-value-change`, `@index-change`, `@input-value-change`, `@layout-change`, `@month-change`, `@open-change`, `@page-change`, `@playing-change`, `@pressed-change`, `@selected-change`, `@sizes-change`, `@snap-point-change`, `@step-change`, `@value-change` and `@visible-change`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `@at-bottom-change`, `@at-top-change`, `@current-item-change`, `@items-in-view-change`, `@resize`, `@select`, `@value-change` of `Input` and `PasswordInput`, `@value-committed`, `@value-complete` and `onFormSubmit`. A callback that reports something that happened takes only that, and cannot be refused: `@files-reject`, `@hover-change`, `@loading-status-change`, `@value-invalid` and `onClearErrors`.
+- Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`@checked-change`, `@editing-change`, `@expanded-change`, `@files-change`, `@format-change`, `@highlighted-value-change`, `@index-change`, `@input-value-change`, `@layout-change`, `@month-change`, `@move`, `@open-change`, `@page-change`, `@playing-change`, `@pressed-change`, `@selected-change`, `@sizes-change`, `@snap-point-change`, `@step-change`, `@value-change` and `@visible-change`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `@at-bottom-change`, `@at-top-change`, `@current-item-change`, `@items-in-view-change`, `@resize`, `@select`, `@value-change` of `Input` and `PasswordInput`, `@value-committed`, `@value-complete` and `onFormSubmit`. A callback that reports something that happened takes only that, and cannot be refused: `@files-reject`, `@hover-change`, `@loading-status-change`, `@value-invalid` and `onClearErrors`.
 - `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput` and `TimeField` and of no other component.
@@ -4275,7 +4288,7 @@ Props of its root:
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
 - `orientation?: Orientation`: Whether the items are laid out across (the default) or down. The arrows of both axes move between them either way, as between native radios; it is said to assistive technology and to a design, and it is the axis the indicator's move is told along.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
-- `@value-change: (value: Value | null, details: ChangeDetails) => void`: `null` only when a form's reset takes the control back to "none".
+- `@value-change: (value: Value | null, details: ChangeDetails<string>) => void`: `null` only when a form's reset takes the control back to "none".
 
 Each part, and its own props:
 
@@ -4617,6 +4630,67 @@ Attributes and CSS variables, by part:
     - `data-invalid`: Inside a Field: present while the value is wrong.
     - `data-index`: Which thumb it is, from 0.
     - `--position`: With thumbs that stay inside the control: where the thumb's centre is.
+
+### SortableList
+
+```
+import { SortableList } from "@kirana-ui/vue/sortable-list"
+```
+
+Parts: `<SortableList.Root>`, `<SortableList.List>`, `<SortableList.Item>`, `<SortableList.Handle>`, `<SortableList.Status>`.
+
+Anatomy:
+
+```
+<SortableList.Root>
+  <SortableList.List>
+    <SortableList.Item> (repeated)
+      <SortableList.Handle> (optional)
+  <SortableList.Status>
+```
+
+Props of its root:
+
+- `orientation?: Orientation`: Whether the items lie one under the other (the default) or side by side. The arrows follow.
+- `disabled?: boolean`: No item can be picked up.
+- `handle?: boolean`: Whether an item is dragged by its `Handle` alone, which then takes the keys. Without it the whole item is dragged, and the item is a stop for Tab that Space and Enter pick up.
+- `message?: (message: SortableListMessage) => string | undefined`: The words said for each step, in the page's language: given what happened, the text the live region (`Status`) says. Returning nothing keeps the English default for that step.
+- `@move: (move: SortableListMove, details: ChangeDetails) => void`: An item let go at another place: its value, and its places before and after, from 0.
+
+Each part, and its own props:
+
+- `<SortableList.Root>` draws no element. Holds the list: its order is the caller's, told through `onMove`. Its props are above.
+- `<SortableList.List>` draws a `<div>`.
+- `<SortableList.Item>` draws a `<div>`.
+    - `value?: unknown`: What the item is: handed back in `move` and the messages.
+    - `disabled?: boolean`: It cannot be picked up. The others still move past it.
+    - `label?: string`: What the messages call it, in place of its `aria-label` or its text.
+- `<SortableList.Handle>` draws a `<button>`.
+- `<SortableList.Status>` draws a `<div>`. The live region each step is said in, politely: picked up, moved to a place, dropped, put back. Its text is the core's (`message` on the root words it); the design hides it from sight and leaves it in the page.
+
+The caller holds the order: it draws the items from it, keyed by what each is, and moves an item where the root's `@move` says (`move.from` and `move.to` are places from 0: `const [item] = next.splice(move.from, 1); next.splice(move.to, 0, item)`). A drop where the item began is not told. While an item is dragged nothing in the page moves: each item says how far to draw itself from where it lies (`--sortable-list-item-offset-x` and `-y`), the dragged one following the pointer and the others making room, and the design draws it there: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`. A transition of the items that make room is written for the list while it is dragged and not for the dragged item (`[data-dragging] > .item:not([data-dragging]) { transition: translate 150ms }`), so a drop, whose items are drawn where they then lie as the page takes the new order, does not glide. A dropped item keeps where it is drawn until the page holds the new order, a task at most, so no frame shows the old one; focus that moving its element took away is put back on it.
+
+The whole item is dragged and is a stop for Tab (`tabindex="0"`); with `handle` on the root each item's `Handle` is, and only a press on it drags. Space or Enter picks the item up, the arrows move it (Up and Down, or Left and Right where the items lie side by side, as the text reads), Home and End take it to an end, Space or Enter drops it, and Escape, Tab or focus leaving puts it back. A mouse, a finger or a pen drags it once it has moved 4px; a press on a control in the item (a button, a link, a field) is that control's, and the click that ends a drag presses nothing. On a touch screen the design gives what is dragged `touch-action: none`, or the finger scrolls the page: a `Handle` leaves the rest of the item to scroll. `Status` says each step politely; draw it out of sight but in the page (not `display: none`), and give the root `message` for another language. A disabled item cannot be picked up, and the others still move past it. Not built: moving an item to another list, a tree, a drag preview, files dropped from the desktop, and scrolling a long list as an item is dragged to its edge.
+
+Attributes and CSS variables, by part:
+
+- list: What holds the items: a list. Nothing in it is moved while an item is dragged; the items say where to draw themselves.
+    - `data-orientation="vertical | horizontal"`: Whether the items lie one under the other or side by side.
+    - `data-dragging`: Present while one of its items is picked up.
+    - `data-disabled`: Present when it is disabled.
+- item: An item. Without `handle` on the root it is what is dragged: a stop for Tab, picked up by Space or Enter, moved by the arrows, dropped by Space or Enter and put back by Escape.
+    - `data-orientation="vertical | horizontal"`: Whether the items lie one under the other or side by side.
+    - `data-dragging`: Present while it is picked up, by a pointer or a key, and until the page holds the order it was dropped in.
+    - `data-drop-target`: Present on the item whose place the dragged one would take if let go now.
+    - `data-disabled`: Present when it cannot be picked up: it, or the list, is disabled.
+    - `--sortable-list-item-offset-x`: How far across to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.
+    - `--sortable-list-item-offset-y`: How far down to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.
+- handle: The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place.
+    - `data-orientation="vertical | horizontal"`: Whether the items lie one under the other or side by side.
+    - `data-dragging`: Present while its item is picked up.
+    - `data-disabled`: Present when its item cannot be picked up.
+
+This part writes no state attribute or CSS variable of its own: `status`.
 
 ### Steps
 

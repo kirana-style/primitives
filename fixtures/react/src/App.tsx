@@ -7,6 +7,9 @@ import type {
   OffsetFunction,
   ResizableActions,
   ResizableLayout,
+  SortableListMessage,
+  SortableListMove,
+  ChangeDetails,
 } from "@kirana-ui/react"
 import {
   Calendar,
@@ -64,6 +67,7 @@ import {
   Select,
   Separator,
   Slider,
+  SortableList,
   Switch,
   Tabs,
   Resizable,
@@ -307,6 +311,25 @@ const TOUR: PageStep[] = [
   { id: "done", title: "All set", body: "That is the whole page." },
 ]
 
+// The sortable lists' items, by value, and what each is called.
+const ORCHARD: Record<string, string> = {
+  apple: "Apple",
+  banana: "Banana",
+  cherry: "Cherry",
+  damson: "Damson",
+}
+const STAGES = ["one", "two", "three"]
+/** A list with one item moved, as a caller who holds the order moves it. */
+function reordered<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item!)
+  return next
+}
+/** The second list's words for a drop; the other steps keep the default. */
+const stageWords = (step: SortableListMessage) =>
+  step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
+
 export function App() {
   const [controlled, setControlled] = useState(false)
   const [holding, reach] = useReached()
@@ -409,6 +432,9 @@ export function App() {
   const [sought, setSought] = useState<string | null>(null)
   const [looked, setLooked] = useState("")
   const [sealed, setSealed] = useState(true)
+  const [fruits, setFruits] = useState(Object.keys(ORCHARD))
+  const [sorted, setSorted] = useState("none")
+  const [stages, setStages] = useState(STAGES)
   const firstAnchor = useRef<HTMLSpanElement>(null)
   const secondAnchor = useRef<HTMLSpanElement>(null)
   return (
@@ -4081,6 +4107,72 @@ export function App() {
               Three
             </SegmentedControl.Item>
           </SegmentedControl.Root>
+        </div>
+      </section>
+
+      <section data-fixture="sorting">
+        <SortableList.Root
+          onMove={(move: SortableListMove, details: ChangeDetails) => {
+            setFruits((now) => reordered(now, move.from, move.to))
+            setSorted(`${String(move.value)}:${move.from}>${move.to}:${details.source}`)
+          }}
+        >
+          <SortableList.List className="sortable" aria-label="Fruit" data-testid="so1">
+            {fruits.map((each) => (
+              <SortableList.Item
+                key={each}
+                value={each}
+                disabled={each === "cherry"}
+                className="sortable-item"
+                data-testid={`so1-${each}`}
+              >
+                {ORCHARD[each]}
+              </SortableList.Item>
+            ))}
+          </SortableList.List>
+          <SortableList.Status className="sortable-status" data-testid="so1-status" />
+        </SortableList.Root>
+        <div className="item">
+          <output form="" data-testid="so1-order">
+            {fruits.join(",")}
+          </output>
+          <output form="" data-testid="so1-moved">
+            {sorted}
+          </output>
+        </div>
+        <div dir="rtl" className="item">
+          <SortableList.Root
+            orientation="horizontal"
+            handle
+            message={stageWords}
+            onMove={(move: SortableListMove) =>
+              setStages((now) => reordered(now, move.from, move.to))
+            }
+          >
+            <SortableList.List className="sortable" aria-label="Stages" data-testid="so2">
+              {stages.map((stage) => (
+                <SortableList.Item
+                  key={stage}
+                  value={stage}
+                  className="sortable-item"
+                  data-testid={`so2-${stage}`}
+                >
+                  <SortableList.Handle
+                    aria-label={`Move ${stage}`}
+                    className="sortable-handle"
+                    data-testid={`so2-${stage}-handle`}
+                  >
+                    ⠿
+                  </SortableList.Handle>
+                  <span>{stage}</span>
+                </SortableList.Item>
+              ))}
+            </SortableList.List>
+            <SortableList.Status className="sortable-status" data-testid="so2-status" />
+          </SortableList.Root>
+          <output form="" data-testid="so2-order">
+            {stages.join(",")}
+          </output>
         </div>
       </section>
     </main>

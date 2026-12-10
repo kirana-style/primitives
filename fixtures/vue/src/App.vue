@@ -10,6 +10,9 @@ import type {
   ResizableActions,
   ResizableLayout,
   TourStep,
+  ChangeDetails,
+  SortableListMessage,
+  SortableListMove,
 } from "@kirana-ui/vue"
 import {
   Calendar,
@@ -67,6 +70,7 @@ import {
   Select,
   Separator,
   Slider,
+  SortableList,
   Switch,
   Tabs,
   Resizable,
@@ -398,6 +402,34 @@ function press(event: PartEvent<MouseEvent>) {
   presses.value += 1
   if (locked.value) event.preventKiranaHandler()
 }
+
+// The sortable lists' items, by value, and what each is called.
+const ORCHARD: Record<string, string> = {
+  apple: "Apple",
+  banana: "Banana",
+  cherry: "Cherry",
+  damson: "Damson",
+}
+const fruits = ref(Object.keys(ORCHARD))
+const sorted = ref("none")
+const stages = ref(["one", "two", "three"])
+/** A list with one item moved, as a caller who holds the order moves it. */
+function reordered<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item!)
+  return next
+}
+function moveFruit(move: SortableListMove, details: ChangeDetails) {
+  fruits.value = reordered(fruits.value, move.from, move.to)
+  sorted.value = `${String(move.value)}:${move.from}>${move.to}:${details.source}`
+}
+function moveStage(move: SortableListMove) {
+  stages.value = reordered(stages.value, move.from, move.to)
+}
+/** The second list's words for a drop; the other steps keep the default. */
+const stageWords = (step: SortableListMessage) =>
+  step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
 </script>
 
 <template>
@@ -3541,6 +3573,50 @@ function press(event: PartEvent<MouseEvent>) {
             >Three</SegmentedControl.Item
           >
         </SegmentedControl.Root>
+      </div>
+    </section>
+
+    <section data-fixture="sorting">
+      <SortableList.Root @move="moveFruit">
+        <SortableList.List class="sortable" aria-label="Fruit" data-testid="so1">
+          <SortableList.Item
+            v-for="each in fruits"
+            :key="each"
+            :value="each"
+            :disabled="each === 'cherry'"
+            class="sortable-item"
+            :data-testid="`so1-${each}`"
+            >{{ ORCHARD[each] }}</SortableList.Item
+          >
+        </SortableList.List>
+        <SortableList.Status class="sortable-status" data-testid="so1-status" />
+      </SortableList.Root>
+      <div class="item">
+        <output form="" data-testid="so1-order">{{ fruits.join(",") }}</output>
+        <output form="" data-testid="so1-moved">{{ sorted }}</output>
+      </div>
+      <div dir="rtl" class="item">
+        <SortableList.Root orientation="horizontal" handle :message="stageWords" @move="moveStage">
+          <SortableList.List class="sortable" aria-label="Stages" data-testid="so2">
+            <SortableList.Item
+              v-for="stage in stages"
+              :key="stage"
+              :value="stage"
+              class="sortable-item"
+              :data-testid="`so2-${stage}`"
+            >
+              <SortableList.Handle
+                :aria-label="`Move ${stage}`"
+                class="sortable-handle"
+                :data-testid="`so2-${stage}-handle`"
+                >⠿</SortableList.Handle
+              >
+              <span>{{ stage }}</span>
+            </SortableList.Item>
+          </SortableList.List>
+          <SortableList.Status class="sortable-status" data-testid="so2-status" />
+        </SortableList.Root>
+        <output form="" data-testid="so2-order">{{ stages.join(",") }}</output>
       </div>
     </section>
   </main>

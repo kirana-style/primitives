@@ -67,6 +67,7 @@ const COMPONENTS: Record<string, string[]> = {
   select: ["select"],
   separator: ["separator"],
   slider: ["slider"],
+  "sortable-list": [],
   switch: ["switch"],
   tabs: ["tabs"],
   toggle: ["toggle"],

@@ -68,6 +68,12 @@ from one core. The package for a framework is all a project installs.
      where it first lands. A segmented control is a radio group (one value, a form's, a
      Field's): use it for a few choices drawn as joined buttons, and Tabs where each choice
      shows a panel.
+   - a sortable list moves nothing in the page while an item is dragged: each item says how far
+     to draw itself (`--sortable-list-item-offset-x`, `-y`) and the design draws it there
+     (`translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`);
+     the caller holds the order and moves the item in it when the root's `onMove` says
+     (`move.from`, `move.to`, places from 0). Draw its `Status` out of sight, never
+     `display: none`: each step is said there.
 4. A value is controlled when given (`value` + `onValueChange`) and the component's own
    otherwise (`defaultValue`). A callback beside a value the component holds is
    `(value, details)`, and `details.cancel()` keeps the value as it was. Some carry `details`
@@ -163,6 +169,10 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
   not. A content with no width of its own is measured at its widest (`max-content`), so long
   text in it is one line: give the content a width or a `max-width`.
 - **A controlled value does not change**: the callback must write the value back.
+- **A sortable list's item goes back when it is let go**: its caller did not move it in the order
+  it holds; the list says where (`onMove`) and leaves the order to the caller. On a touch screen
+  a finger scrolls the page instead of dragging until what is dragged has `touch-action: none`
+  (give it to the `Handle`).
 - **Nothing happens on a server**: nothing should. A controller touches no DOM until its
   element exists; popups appear once the page has hydrated.
 - **A counter reads "1 of 0" on a server**: a carousel counts its slides in the page. On a
@@ -221,7 +231,9 @@ are told apart by their place (`"Price, 1 of 2"`). A list of several values (a l
 select with `multiple`, a tree) says `values` and takes a list in `setValue`; a closed
 select's are known once its list has been read. A tree is one component: its shown nodes
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
-`open` and `close` take a node's name. A step that would choose or take away a choice a
+`open` and `close` take a node's name. A sortable list is one component too: its `values` are its
+items' names in the page's order, and `setValue` takes them all in a new order, each item moved
+by the keys a person moves it with. A step that would choose or take away a choice a
 person cannot press (a disabled option, radio, tab or node) fails before anything is
 pressed. A step the page keeps from taking effect fails too, saying what the control still
 holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"),

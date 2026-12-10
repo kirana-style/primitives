@@ -312,6 +312,8 @@ const KINDS: readonly (readonly [string, string])[] = [
   ["tree", '[role="tree"]'],
   ["tabs", '[role="tablist"]'],
   ["listbox", '[role="listbox"]'],
+  // A sortable list of this library: a list that says how its items lie.
+  ["sortable-list", '[role="list"][data-orientation]'],
   ["select", 'button[role="combobox"]'],
   ["combobox", 'input[role="combobox"]'],
   ["number-field", 'input[aria-roledescription="Number field"]'],
@@ -404,8 +406,8 @@ function nameOf(element: Element): string | undefined {
 
 /** An element's accessible name, as far as a page says it plainly. */
 function givenName(element: Element): string | undefined {
-  // A list is not named by what its choices say.
-  if (element.matches('[role="listbox"]')) {
+  // A list is not named by what its choices say, nor by what its items say.
+  if (element.matches('[role="listbox"], [role="list"]')) {
     const given = element.getAttribute("aria-label")
     if (given) return given
     const ids = element.getAttribute("aria-labelledby")?.split(/\s+/) ?? []
@@ -521,6 +523,37 @@ const branchOpen = (node: Element) => {
   const state = node.getAttribute("aria-expanded")
   return state === null ? undefined : state === "true"
 }
+
+/** A sortable list's own items, in the page's order: not those of a list inside one of them. */
+const sortedItems = (list: Element) =>
+  [...list.querySelectorAll('[role="listitem"]')].filter(
+    (each) => each.closest('[role="list"]') === list
+  )
+
+/** What an item of a sortable list is called: its name, or its text less its buttons'. */
+function itemName(item: Element): string {
+  const given = item.getAttribute("aria-label")
+  if (given) return given
+  const walk = (element: Element): string => {
+    let text = ""
+    for (const node of element.childNodes) {
+      if (node.nodeType === 3) text += node.nodeValue ?? ""
+      else if (node instanceof Element && !node.matches(`${HIDDEN}, button`)) text += walk(node)
+    }
+    return text
+  }
+  return walk(item).replace(/\s+/g, " ").trim()
+}
+
+/**
+ * Whether a button is the handle that drags an item of a sortable list: the list's, not a
+ * component of its own. A handle says how the list lies, and the item is the nearest that does.
+ */
+const isHandle = (element: Element) =>
+  element.matches("button[data-orientation]") &&
+  element.parentElement
+    ?.closest("[data-orientation]")
+    ?.matches('[role="listitem"]:is([role="list"][data-orientation] > *)') === true
 
 /** Whether an element reads from right to left, as its page lays it out. */
 function rightToLeft(element: Element): boolean {
@@ -726,6 +759,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
       // its component's.
       if (element.matches('[role="radio"], [role="tab"], [role="option"], [role="treeitem"]'))
         return false
+      // A sortable list's handles are its own: it is moved as a whole.
+      if (isHandle(element)) return false
       // A list a select or a combobox opens is that component's: open, by what points at it,
       // and kept in the page while closed, by saying so.
       if (
@@ -789,6 +824,9 @@ export function createAgent(given: AgentOptions = {}): Agent {
           actions: change("setValue"),
         }
       }
+      case "sortable-list":
+        // Its items in the page's order: what an order put back or asked for is said in.
+        return { ...base, values: sortedItems(element).map(itemName), actions: can("setValue") }
       case "switch":
       case "checkbox":
         return { ...base, checked: checked(), actions: change("setChecked", "toggle") }
@@ -1194,6 +1232,40 @@ export function createAgent(given: AgentOptions = {}): Agent {
     return holds() ? undefined : said(heldNow())
   }
 
+  /**
+   * Puts a sortable list's items in the order asked for, an item at a time, by the keys a person
+   * moves one with: picked up, taken to the first place and on to its own, and dropped. Its
+   * caller moves it in the order it holds, in its own time: the next waits for the page to show
+   * it.
+   */
+  async function reorder(list: Element, wanted: readonly string[]): Promise<string | void> {
+    const names = () => sortedItems(list).map(itemName)
+    const now = names()
+    const asked = wanted.map(plain)
+    const had = now.map(plain)
+    if (new Set(had).size !== had.length) throw new Error("Two of its items have one name")
+    if (asked.length !== had.length || asked.some((each) => !had.includes(each)))
+      throw new Error(`It holds ${JSON.stringify(now)}: give each of them once, in a new order`)
+    if (new Set(asked).size !== asked.length) throw new Error("Each item is given once")
+    // The arrow that goes on to the next place, as the items lie and the text reads.
+    const across = list.getAttribute("data-orientation") === "horizontal"
+    const forward = !across ? "ArrowDown" : rightToLeft(list) ? "ArrowLeft" : "ArrowRight"
+    for (let place = 0; place < asked.length; place++) {
+      const at = names().map(plain).indexOf(asked[place]!)
+      if (at === place) continue
+      const item = sortedItems(list)[at]!
+      if (off(item)) throw new Error(`"${wanted[place]}" cannot be moved`)
+      asAgent(() => {
+        key(item, " ")
+        key(item, "Home")
+        for (let step = 0; step < place; step++) key(item, forward)
+        key(item, " ")
+      })
+      if (!(await until(() => plain(names()[place] ?? "") === asked[place], 500)))
+        return `It holds ${JSON.stringify(names())}`
+    }
+  }
+
   /** Does the step. What it returns is said as the step's failure, once what it did is kept. */
   /**
    * What a step asks the component to hold, where that is plain: a check or an open state,
@@ -1351,6 +1423,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
         }
         return pressEach(element, wanted)
       }
+      case "sortable-list.setValue":
+        return reorder(element, (Array.isArray(first) ? first : [first]).map(String))
       case "spinbutton.setValue":
         return spin(element as HTMLElement, first as string | number)
       case "tree.setValue": {
@@ -1470,7 +1544,10 @@ export function createAgent(given: AgentOptions = {}): Agent {
       throw new Error(`"${String(first)}" is not a number`)
     // A list of several choices, a select or a tree may be given several.
     if (
-      component === "listbox" || component === "select" || component === "tree"
+      component === "listbox" ||
+      component === "select" ||
+      component === "tree" ||
+      component === "sortable-list"
         ? !Array.isArray(first) && typeof first === "object"
         : typeof first === "object"
     )

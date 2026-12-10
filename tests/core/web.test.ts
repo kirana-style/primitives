@@ -879,4 +879,59 @@ describe("the components as custom elements", () => {
     button.click()
     await expect.poll(() => Math.round(view.scrollTop)).toBe(0)
   })
+
+  it("a sortable list: the page moves its own item where it is told, or refuses it", async () => {
+    const root = mount(`
+      <kui-sortable-list kui-id="so">
+        <div kui-part="list">
+          <div kui-part="item" kui-value="a" tabindex="-1">Apple</div>
+          <div kui-part="item" kui-value="b">Banana</div>
+          <div kui-part="item" kui-value="c" kui-disabled>Cherry</div>
+        </div>
+        <div kui-part="status"></div>
+      </kui-sortable-list>`)
+    const host = root.querySelector<HTMLElement>("kui-sortable-list")!
+    const list = root.querySelector<HTMLElement>('[kui-part="list"]')!
+    const status = root.querySelector<HTMLElement>('[kui-part="status"]')!
+    const item = (value: string) => list.querySelector<HTMLElement>(`[kui-value="${value}"]`)!
+    const key = (value: string, name: string) =>
+      item(value).dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true }))
+    const order = () => [...list.children].map((each) => each.getAttribute("kui-value")).join("")
+    let refuse = false
+    const told: string[] = []
+    host.addEventListener("move", (event) => {
+      const { move, details } = (event as Told).detail as unknown as {
+        move: { value: string; from: number; to: number }
+        details: ChangeDetails
+      }
+      told.push(`${move.value} ${move.from}>${move.to} ${details.reason}`)
+      if (refuse) return event.preventDefault()
+      const rest = [...list.children].filter((each) => each !== item(move.value))
+      list.insertBefore(item(move.value), rest[move.to] ?? null)
+    })
+    await settled()
+    expect(list.getAttribute("role")).toBe("list")
+    // An element's own `tabindex` gives way to the part's.
+    expect(item("a").getAttribute("tabindex")).toBe("0")
+    expect(item("c").hasAttribute("data-disabled")).toBe(true)
+    expect(status.getAttribute("role")).toBe("status")
+    key("a", " ")
+    key("a", "ArrowDown")
+    key("a", " ")
+    expect(told).toEqual(["a 0>1 keyboard"])
+    expect(order()).toBe("bac")
+    await settled()
+    expect(status.textContent).toBe("Dropped Apple at position 2 of 3.")
+    refuse = true
+    key("b", " ")
+    key("b", "End")
+    key("b", " ")
+    expect(told.at(-1)).toBe("b 0>2 keyboard")
+    expect(order()).toBe("bac")
+    await settled()
+    expect(status.textContent).toBe("Banana put back at position 1 of 3.")
+    // A disabled item is not picked up.
+    key("c", " ")
+    expect(item("c").hasAttribute("data-dragging")).toBe(false)
+  })
 })

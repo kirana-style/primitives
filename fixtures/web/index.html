@@ -3259,6 +3259,92 @@
             </kui-segmented-control>
           </div>
         </section>
+
+        <section data-fixture="sorting">
+          <kui-sortable-list kui-id="so1">
+            <div kui-part="list" class="sortable" aria-label="Fruit" data-testid="so1">
+              <div kui-part="item" kui-value="apple" class="sortable-item" data-testid="so1-apple">
+                Apple
+              </div>
+              <div
+                kui-part="item"
+                kui-value="banana"
+                class="sortable-item"
+                data-testid="so1-banana"
+              >
+                Banana
+              </div>
+              <div
+                kui-part="item"
+                kui-value="cherry"
+                kui-disabled
+                class="sortable-item"
+                data-testid="so1-cherry"
+              >
+                Cherry
+              </div>
+              <div
+                kui-part="item"
+                kui-value="damson"
+                class="sortable-item"
+                data-testid="so1-damson"
+              >
+                Damson
+              </div>
+            </div>
+            <div kui-part="status" class="sortable-status" data-testid="so1-status"></div>
+          </kui-sortable-list>
+          <div class="item">
+            <output form="" data-testid="so1-order">apple,banana,cherry,damson</output>
+            <output form="" data-testid="so1-moved">none</output>
+          </div>
+          <div dir="rtl" class="item">
+            <kui-sortable-list kui-id="so2" orientation="horizontal" handle>
+              <div kui-part="list" class="sortable" aria-label="Stages" data-testid="so2">
+                <div kui-part="item" kui-value="one" class="sortable-item" data-testid="so2-one">
+                  <button
+                    kui-part="handle"
+                    aria-label="Move one"
+                    class="sortable-handle"
+                    data-testid="so2-one-handle"
+                  >
+                    ⠿
+                  </button>
+                  <span>one</span>
+                </div>
+                <div kui-part="item" kui-value="two" class="sortable-item" data-testid="so2-two">
+                  <button
+                    kui-part="handle"
+                    aria-label="Move two"
+                    class="sortable-handle"
+                    data-testid="so2-two-handle"
+                  >
+                    ⠿
+                  </button>
+                  <span>two</span>
+                </div>
+                <div
+                  kui-part="item"
+                  kui-value="three"
+                  class="sortable-item"
+                  data-testid="so2-three"
+                >
+                  <button
+                    kui-part="handle"
+                    aria-label="Move three"
+                    class="sortable-handle"
+                    data-testid="so2-three-handle"
+                  >
+                    ⠿
+                  </button>
+                  <span>three</span>
+                </div>
+              </div>
+              <div kui-part="status" class="sortable-status" data-testid="so2-status"></div>
+            </kui-sortable-list>
+            <output form="" data-testid="so2-order">one,two,three</output>
+          </div>
+        </section>
       </main>
     </div>
     <script type="module" src="/src/main.ts"></script>

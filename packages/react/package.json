@@ -68,6 +68,7 @@
     "./select": "./src/select.tsx",
     "./separator": "./src/separator.tsx",
     "./slider": "./src/slider.tsx",
+    "./sortable-list": "./src/sortable-list.tsx",
     "./switch": "./src/switch.tsx",
     "./tabs": "./src/tabs.tsx",
     "./toggle": "./src/toggle.tsx",

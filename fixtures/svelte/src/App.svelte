@@ -9,6 +9,9 @@
     PartEvent,
     ResizableActions,
     ResizableLayout,
+    ChangeDetails,
+    SortableListMessage,
+    SortableListMove,
   } from "@kirana-ui/svelte"
 
   import Mark from "./Mark.svelte"
@@ -70,6 +73,7 @@
     Select,
     Separator,
     Slider,
+    SortableList,
     Switch,
     Tabs,
     Resizable,
@@ -358,6 +362,27 @@
       delete reached[name]
     }
   }
+
+  // The sortable lists' items, by value, and what each is called.
+  const ORCHARD: Record<string, string> = {
+    apple: "Apple",
+    banana: "Banana",
+    cherry: "Cherry",
+    damson: "Damson",
+  }
+  let fruits = $state(Object.keys(ORCHARD))
+  let sorted = $state("none")
+  let stages = $state(["one", "two", "three"])
+  /** A list with one item moved, as a caller who holds the order moves it. */
+  function reordered<T>(list: readonly T[], from: number, to: number): T[] {
+    const next = [...list]
+    const [item] = next.splice(from, 1)
+    next.splice(to, 0, item!)
+    return next
+  }
+  /** The second list's words for a drop; the other steps keep the default. */
+  const stageWords = (step: SortableListMessage) =>
+    step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
 </script>
 
 <main>
@@ -3383,6 +3408,54 @@
         <SegmentedControl.Item value="two" class="segment" data-testid="sg5-two">Two</SegmentedControl.Item>
         <SegmentedControl.Item value="three" class="segment" data-testid="sg5-three">Three</SegmentedControl.Item>
       </SegmentedControl.Root>
+    </div>
+  </section>
+
+  <section data-fixture="sorting">
+    <SortableList.Root
+      onMove={(move: SortableListMove, details: ChangeDetails) => {
+        fruits = reordered(fruits, move.from, move.to)
+        sorted = `${String(move.value)}:${move.from}>${move.to}:${details.source}`
+      }}
+    >
+      <SortableList.List class="sortable" aria-label="Fruit" data-testid="so1">
+        {#each fruits as each (each)}
+          <SortableList.Item
+            value={each}
+            disabled={each === "cherry"}
+            class="sortable-item"
+            data-testid={`so1-${each}`}>{ORCHARD[each]}</SortableList.Item
+          >
+        {/each}
+      </SortableList.List>
+      <SortableList.Status class="sortable-status" data-testid="so1-status" />
+    </SortableList.Root>
+    <div class="item">
+      <output form="" data-testid="so1-order">{fruits.join(",")}</output>
+      <output form="" data-testid="so1-moved">{sorted}</output>
+    </div>
+    <div dir="rtl" class="item">
+      <SortableList.Root
+        orientation="horizontal"
+        handle
+        message={stageWords}
+        onMove={(move: SortableListMove) => (stages = reordered(stages, move.from, move.to))}
+      >
+        <SortableList.List class="sortable" aria-label="Stages" data-testid="so2">
+          {#each stages as stage (stage)}
+            <SortableList.Item value={stage} class="sortable-item" data-testid={`so2-${stage}`}>
+              <SortableList.Handle
+                aria-label={`Move ${stage}`}
+                class="sortable-handle"
+                data-testid={`so2-${stage}-handle`}>⠿</SortableList.Handle
+              >
+              <span>{stage}</span>
+            </SortableList.Item>
+          {/each}
+        </SortableList.List>
+        <SortableList.Status class="sortable-status" data-testid="so2-status" />
+      </SortableList.Root>
+      <output form="" data-testid="so2-order">{stages.join(",")}</output>
     </div>
   </section>
 </main>

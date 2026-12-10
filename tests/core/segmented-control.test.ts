@@ -136,6 +136,25 @@ describe("a segmented control", () => {
     expect(drawn.right).toBe(item.right)
   })
 
+  it("writes the same measure wherever the page puts it", async () => {
+    const { mark, items, root } = control({ defaultValue: "grid" })
+    // A box ending between pixels, measured from two places on the page: the browser's
+    // arithmetic leaves different noise in the last figures of each (Firefox's sixtieths).
+    items[0]!.style.width = "40.633333px"
+    const at = async (offset: string) => {
+      root.style.marginLeft = offset
+      items[2]!.click()
+      await later()
+      items[1]!.click()
+      await later()
+      return mark.style.getPropertyValue("--checked-item-left")
+    }
+    const first = await at("0.3px")
+    expect(await at("17.71px")).toBe(first)
+    const length = Number.parseFloat(first)
+    expect(length * 960).toBeCloseTo(Math.round(length * 960), 6)
+  })
+
   it("follows the choice, and says which way it moved", async () => {
     const { made, mark, items, root, box, told } = control({ defaultValue: "list" })
     await later()

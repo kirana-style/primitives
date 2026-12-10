@@ -60,12 +60,16 @@ const SIDES = ["left", "right", "top", "bottom", "width", "height"] as const
 type Box = Record<(typeof SIDES)[number], number>
 
 /**
- * A measure to a millionth of a pixel. A browser lays a box out in sixty-fourths of a pixel
- * (Chromium and WebKit, which drop what is left over) or sixtieths (Firefox): rounded any
- * coarser, an edge that lay on one was written short of it and drawn a sixty-fourth from the
- * item. Past a millionth is noise of the browser's own arithmetic.
+ * A measure on the browser's own grain. A browser lays a box out in sixty-fourths of a pixel
+ * (Chromium and WebKit, which drop what is left over) or sixtieths (Firefox), and every edge of
+ * either lies on a nine-hundred-and-sixtieth (both divide it). Rounded to that, a measure is the
+ * edge as laid out: coarser, an edge that lay on a sixty-fourth was written short of it and
+ * drawn a sixty-fourth from the item; finer, the noise of the browser's own arithmetic stayed,
+ * which differs with where the page puts the control (80.633347 on one page, 80.633331 on
+ * another, for 80 and 38 sixtieths).
  */
-const round = (length: number) => Math.round(length * 1_000_000) / 1_000_000
+const GRAIN = 960
+const round = (length: number) => Math.round(length * GRAIN) / GRAIN
 
 /**
  * An element's border box as laid out, before any transform. The style says it, but to six

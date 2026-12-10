@@ -906,10 +906,14 @@ note. Three places hold them:
   drawn a sixty-fourth before its item; and a size read from the computed style comes to six
   figures (`40.4844px` for a box of 40.484375), which moved it again. A length is read from the
   box drawn wherever it agrees with the style to what the style leaves out (the style's is
-  kept only where a transform scales the box), and written to a millionth. Held by
+  kept only where a transform scales the box), and written to a 960th of a pixel, the grain
+  both kinds of engine lay out on (64 and 60 divide 960). Written to a millionth instead, the
+  noise of Firefox's arithmetic stayed and differed with the page around the control
+  (80.633347 and 80.633331 for 80 and 38 sixtieths). Held by
   `tests/core/segmented-control.test.ts` ("is drawn on the chosen item exactly, where an item
-  before it ends between pixels") and the `segmented` scenario, which reads the indicator's
-  box against its item's on six adapters.
+  before it ends between pixels", "writes the same measure wherever the page puts it") and the
+  `segmented` scenario, which reads the indicator's box against its item's on six adapters, in
+  every engine.
 - **A popup is live only while it is open.** As it starts to close it leaves the stack, gives
   focus back and lets the page go, and is inert through its exit. Before, a popup stayed in
   the stack and kept focus until its exit animation ended: Escape meant for the popup under

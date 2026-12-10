@@ -96,14 +96,18 @@ from one core. The package for a framework is all a project installs.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
    props of the parts `llms.txt` lists them for, and of no others.
-6. Three roots are also moved from outside their parts: a carousel (`goTo`, `goToNext`,
-   `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …) and a resizable group
-   (`collapse`, `expand`, `resize` by a panel's id). Each takes `actionsRef`, an object whose
-   `current` it fills with its actions while it is in the page and sets back to `null` when
-   it leaves: React's `useRef(null)`, a plain `{ current: null }` elsewhere (`[actionsRef]` on
-   Angular, the `actionsRef` property of the custom element). Read `current` in a handler or
-   an effect, never while drawing. A change an action makes reaches the same callbacks, with
-   `details.reason === "imperative-action"`.
+6. Some roots are also moved and followed from outside their parts: a carousel (`goTo`,
+   `goToNext`, `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …), a resizable
+   group (`collapse`, `expand`, `resize` by a panel's id), a dialog, an alert dialog and a
+   drawer (`open`, `close`) and a select (`open`, `close`). Each takes `actionsRef`, an object
+   whose `current` it fills with its handle while it is in the page and sets back to `null`
+   when it leaves: React's `useRef(null)`, a plain `{ current: null }` elsewhere
+   (`[actionsRef]` on Angular, the `actionsRef` property of the custom element). Read
+   `current` in a handler or an effect, never while drawing. A change an action makes reaches
+   the same callbacks, with `details.reason === "imperative-action"`. Every handle also has
+   `state()`, the component's state now, and `subscribe(listener)`, called with the state at
+   each change (a person's too) and returning the stop: follow a component from outside with
+   it rather than mirroring its callbacks, and call the stop when the page no longer needs it.
 7. A data grid is a table the page draws (`Root` on a `<table>`, `Header` and `Body` on
    `<thead>` and `<tbody>`, `Row`, `ColumnHeader` and `Cell`), its rows the caller's own
    list: each body row takes its `value`, a header's row none. It sorts nothing itself: a

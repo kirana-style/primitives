@@ -10,7 +10,7 @@ import { createAlertDialog } from "@kirana-ui/core/alert-dialog"
 import { createDialog } from "@kirana-ui/core/dialog"
 import { createDrawer } from "@kirana-ui/core/drawer"
 import type { DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
-import type { Dialog as Controller } from "@kirana-ui/core/dialog"
+import type { DialogActions, Dialog as Controller } from "@kirana-ui/core/dialog"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
@@ -55,6 +55,11 @@ export type RootProps = {
    * @deprecated Use `disablePointerDismissal`, which wins over this.
    */
   dismissible?: boolean
+  /**
+   * Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is
+   * in the page, and is `null` once it is gone.
+   */
+  actionsRef?: { current: DialogActions | null }
   id?: string
   children?: JSX.Element
 }
@@ -64,6 +69,7 @@ function Root(props: RootProps): JSX.Element {
   const direction = useContext(DirectionContext) ?? undefined
   const made = controller(within(createDialog, { direction }), () => ({
     id: props.id ?? generated,
+    actionsRef: props.actionsRef,
     open: props.open,
     defaultOpen: props.defaultOpen,
     modal: props.modal,
@@ -125,6 +131,7 @@ function AlertRoot(props: AlertRootProps): JSX.Element {
   const direction = useContext(DirectionContext) ?? undefined
   const made = controller(within(createAlertDialog, { direction }), () => ({
     id: props.id ?? generated,
+    actionsRef: props.actionsRef,
     open: props.open,
     defaultOpen: props.defaultOpen,
     onOpenChange: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) =>
@@ -166,6 +173,7 @@ function DrawerRoot(props: DrawerRootProps): JSX.Element {
   const direction = useContext(DirectionContext) ?? undefined
   const made = controller(within(createDrawer, { direction }), () => ({
     id: props.id ?? generated,
+    actionsRef: props.actionsRef,
     open: props.open,
     defaultOpen: props.defaultOpen,
     modal: props.modal,

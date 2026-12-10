@@ -3,6 +3,8 @@ import { JapaneseCalendar } from "@internationalized/date"
 import type {
   MessageScrollerActions,
   CarouselActions,
+  DialogActions,
+  SelectActions,
   DateRange,
   FileRejection,
   OffsetFunction,
@@ -300,6 +302,35 @@ const showLayout = (layout: ResizableLayout) => {
 const slide = ref("0")
 const turning = ref(false)
 const turnings: { current: CarouselActions | null } = { current: null }
+const turned = ref("")
+// Components followed from outside their parts, through their handles.
+const dialogHandle: { current: DialogActions | null } = { current: null }
+const selectHandle: { current: SelectActions<string> | null } = { current: null }
+const dialogFollowed = ref("")
+const selectFollowed = ref("")
+function follow() {
+  const dialog = dialogHandle.current
+  const select = selectHandle.current
+  if (!dialog || !select) return
+  const sayDialog = (state: { open: boolean }) => {
+    dialogFollowed.value = state.open ? "open" : "closed"
+  }
+  const saySelect = (state: { open: boolean; value: string | null }) => {
+    selectFollowed.value = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}`
+  }
+  sayDialog(dialog.state())
+  saySelect(select.state())
+  dialog.subscribe(sayDialog)
+  select.subscribe(saySelect)
+}
+function followTurning() {
+  const carousel = turnings.current
+  if (!carousel) return
+  turned.value = String(carousel.state().index + 1)
+  carousel.subscribe((state) => {
+    turned.value = String(state.index + 1)
+  })
+}
 const toastAction = ref("")
 const drawn = ref("closed")
 const born = ref("none")
@@ -1070,6 +1101,47 @@ const stageWords = (step: SortableListMessage) =>
         </Select.Root>
       </form>
     </section>
+    <section data-fixture="control">
+      <button type="button" data-testid="hc-follow" @click="follow">Follow</button>
+      <button type="button" data-testid="hd5-open" @click="dialogHandle.current?.open()">
+        Open from outside
+      </button>
+      <button type="button" data-testid="hs5-open" @click="selectHandle.current?.open()">
+        Pick from outside
+      </button>
+      <output data-testid="hd5-state">{{ dialogFollowed }}</output>
+      <output data-testid="hs5-state">{{ selectFollowed }}</output>
+      <Dialog.Root id="hd5" :actions-ref="dialogHandle">
+        <Dialog.Trigger data-testid="hd5-trigger">Open dialog</Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Backdrop class="backdrop" data-testid="hd5-backdrop" />
+          <Dialog.Popup class="dialog" data-testid="hd5-popup">
+            <Dialog.Title>Followed</Dialog.Title>
+            <Dialog.Close data-testid="hd5-close">Close</Dialog.Close>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <Select.Root id="hs5" default-value="Apple" :actions-ref="selectHandle">
+        <Select.Trigger data-testid="hs5-trigger">
+          <Select.Value placeholder="Pick a fruit" />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner :side-offset="4" data-testid="hs5-positioner">
+            <Select.Popup class="popup" data-testid="hs5-popup">
+              <Select.Item
+                v-for="each in ['Apple', 'Pear']"
+                :key="each"
+                :value="each"
+                class="item"
+                :data-testid="`hs5-${each}`"
+              >
+                <Select.ItemText>{{ each }}</Select.ItemText>
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    </section>
     <section data-fixture="menu">
       <Menu.Root id="mn1">
         <Menu.Trigger data-testid="mn1-trigger">File</Menu.Trigger>
@@ -1700,6 +1772,8 @@ const stageWords = (step: SortableListMessage) =>
       <button type="button" data-testid="cr2-first" @click="turnings.current?.goTo(0)">
         First
       </button>
+      <button type="button" data-testid="cr2-follow" @click="followTurning">Follow</button>
+      <output data-testid="cr2-followed">{{ turned }}</output>
       <Carousel.Root
         id="cr2"
         v-model:playing="turning"

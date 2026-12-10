@@ -60,6 +60,7 @@ function Root<Value = unknown, Multiple extends boolean | undefined = false>(
   const field = useContext(FieldContext) ?? undefined
   const made = controller(within(createSelect<Value, Multiple>, { field }), () => ({
     id: props.id ?? generated,
+    actionsRef: props.actionsRef,
     value: props.value,
     defaultValue: props.defaultValue,
     open: props.open,

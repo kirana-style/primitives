@@ -45,8 +45,8 @@ const arrow = (drawn: SelectScrollArrow): Drawn => ({
  * `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value`
  * and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge,
  * modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and
- * `sheet-below`; `items`, `itemToStringLabel` and `itemToStringValue` as
- * properties; it tells `value-change`
+ * `sheet-below`; `items`, `itemToStringLabel`, `itemToStringValue` and `actionsRef` (its
+ * handle: `open()`, `close()`, `state()`, `subscribe()`) as properties; it tells `value-change`
  * and `open-change`.
  */
 export const tag = defineElement<Props, Select<string>>({
@@ -67,7 +67,7 @@ export const tag = defineElement<Props, Select<string>>({
     presentation: "string",
     "sheet-below": "number",
   },
-  properties: ["items", "itemToStringLabel", "itemToStringValue"],
+  properties: ["items", "itemToStringLabel", "itemToStringValue", "actionsRef"],
   create: (props, host) =>
     createSelect<string, boolean>(
       computed(() => {

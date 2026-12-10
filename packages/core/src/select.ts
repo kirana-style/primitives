@@ -1,7 +1,7 @@
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { defaultId, details, flag, handleOf, holdHandle } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
 import type {
   SelectOpenChangeReason,
   SelectValueChangeReason,
@@ -76,6 +76,12 @@ export interface SelectProps<Value = unknown, Multiple extends boolean | undefin
   onOpenChange?:
     | ((open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void)
     | undefined
+  /**
+   * Where the select puts its handle for a caller outside its parts (`SelectActions`): `current`
+   * holds it while the select is in the page, and is `null` once it is gone. React's `useRef`,
+   * or a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: SelectActions<Value> | null } | undefined
   /** Disabled: it cannot be changed. */
   disabled?: boolean | undefined
   /**
@@ -144,6 +150,28 @@ export interface SelectItemOptions {
   label?: string
   /** Its place among all the rows, in a virtualized list. */
   index?: number
+}
+
+/** What a select is now, as its handle's `state()` says it. */
+export interface SelectState<Value = unknown> {
+  /** Whether its list is open. */
+  readonly open: boolean
+  /** The chosen value, `null` for none; with `multiple`, always `null`. */
+  readonly value: Value | null
+  /** With `multiple`: the chosen values, in the order they were chosen. Empty otherwise. */
+  readonly values: readonly Value[]
+}
+
+/**
+ * What a caller does to a select from outside its parts, and how it reads and follows it. Each
+ * change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be
+ * refused there.
+ */
+export interface SelectActions<Value = unknown> extends Handle<SelectState<Value>> {
+  /** Opens its list, as its trigger does. */
+  open(): void
+  /** Closes its list, choosing nothing. */
+  close(): void
 }
 
 /** What a select's value part shows: what is chosen, and how it is named. */
@@ -518,6 +546,17 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
     })
   }
 
+  // What its handle says it is, and what the handle does: each a change of its own.
+  const state = computed<SelectState<Value>>(
+    () => ({ open: open.get(), value: value.get(), values: values.get() }),
+    (a, b) => a.open === b.open && Object.is(a.value, b.value) && a.values === b.values
+  )
+  const actions: SelectActions<Value> = {
+    open: () => setOpen(true, details("imperative-action")),
+    close: () => setOpen(false, details("imperative-action")),
+    ...handleOf(state),
+  }
+
   const shown = computed<SelectShown<Value>>(
     () => {
       labelsChanged.get()
@@ -555,7 +594,12 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
     setValues,
     positioning: placement.positioning,
     alignItemWithTrigger,
-    mount: () => layer.start(),
+    mount() {
+      const stops = [layer.start(), holdHandle(() => props.get().actionsRef, actions)]
+      return () => {
+        for (const stop of stops.reverse()) stop()
+      }
+    },
     selected: chosen,
     trigger: {
       props: computed(() => ({

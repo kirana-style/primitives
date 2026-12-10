@@ -17,6 +17,10 @@ export type {
   ReasonOf,
   StateDefinition,
 } from "./part.ts"
+// A component's handle for `actionsRef`: its state now and a way to follow it, held while the
+// component is in the page.
+export { handleOf, holdHandle } from "./part.ts"
+export type { Handle } from "./part.ts"
 export {
   ANCHORED,
   CHECKED,

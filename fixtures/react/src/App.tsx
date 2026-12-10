@@ -2,6 +2,8 @@ import { JapaneseCalendar } from "@internationalized/date"
 import type {
   MessageScrollerActions,
   CarouselActions,
+  DialogActions,
+  SelectActions,
   FileRejection,
   DateRange,
   OffsetFunction,
@@ -362,6 +364,31 @@ export function App() {
   const [slide, setSlide] = useState("0")
   const [turning, setTurning] = useState(false)
   const turnings = useRef<CarouselActions | null>(null)
+  const [turned, setTurned] = useState("")
+  // Components followed from outside their parts, through their handles.
+  const dialogHandle = useRef<DialogActions | null>(null)
+  const selectHandle = useRef<SelectActions<string> | null>(null)
+  const [dialogFollowed, setDialogFollowed] = useState("")
+  const [selectFollowed, setSelectFollowed] = useState("")
+  const follow = () => {
+    const dialog = dialogHandle.current
+    const select = selectHandle.current
+    if (!dialog || !select) return
+    const sayDialog = (state: { open: boolean }) =>
+      setDialogFollowed(state.open ? "open" : "closed")
+    const saySelect = (state: { open: boolean; value: string | null }) =>
+      setSelectFollowed(`${state.open ? "open" : "closed"}, ${state.value ?? "none"}`)
+    sayDialog(dialog.state())
+    saySelect(select.state())
+    dialog.subscribe(sayDialog)
+    select.subscribe(saySelect)
+  }
+  const followTurning = () => {
+    const carousel = turnings.current
+    if (!carousel) return
+    setTurned(String(carousel.state().index + 1))
+    carousel.subscribe((state) => setTurned(String(state.index + 1)))
+  }
   const [toastAction, setToastAction] = useState("")
   const [drawn, setDrawn] = useState("closed")
   const [born, setBorn] = useState("none")
@@ -1200,6 +1227,45 @@ export function App() {
           </Select.Root>
         </form>
       </section>
+      <section data-fixture="control">
+        <button type="button" data-testid="hc-follow" onClick={follow}>
+          Follow
+        </button>
+        <button type="button" data-testid="hd5-open" onClick={() => dialogHandle.current?.open()}>
+          Open from outside
+        </button>
+        <button type="button" data-testid="hs5-open" onClick={() => selectHandle.current?.open()}>
+          Pick from outside
+        </button>
+        <output data-testid="hd5-state">{dialogFollowed}</output>
+        <output data-testid="hs5-state">{selectFollowed}</output>
+        <Dialog.Root id="hd5" actionsRef={dialogHandle}>
+          <Dialog.Trigger data-testid="hd5-trigger">Open dialog</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="backdrop" data-testid="hd5-backdrop" />
+            <Dialog.Popup className="dialog" data-testid="hd5-popup">
+              <Dialog.Title>Followed</Dialog.Title>
+              <Dialog.Close data-testid="hd5-close">Close</Dialog.Close>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
+        <Select.Root id="hs5" defaultValue="Apple" actionsRef={selectHandle}>
+          <Select.Trigger data-testid="hs5-trigger">
+            <Select.Value placeholder="Pick a fruit" />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner sideOffset={4} data-testid="hs5-positioner">
+              <Select.Popup className="popup" data-testid="hs5-popup">
+                {["Apple", "Pear"].map((each) => (
+                  <Select.Item key={each} value={each} className="item" data-testid={`hs5-${each}`}>
+                    <Select.ItemText>{each}</Select.ItemText>
+                  </Select.Item>
+                ))}
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </section>
       <section data-fixture="menu">
         <Menu.Root id="mn1">
           <Menu.Trigger data-testid="mn1-trigger">File</Menu.Trigger>
@@ -1979,6 +2045,10 @@ export function App() {
         <button type="button" data-testid="cr2-first" onClick={() => turnings.current?.goTo(0)}>
           First
         </button>
+        <button type="button" data-testid="cr2-follow" onClick={followTurning}>
+          Follow
+        </button>
+        <output data-testid="cr2-followed">{turned}</output>
         <Carousel.Root
           id="cr2"
           aria-label="Turning"

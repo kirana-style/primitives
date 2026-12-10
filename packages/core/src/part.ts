@@ -1,3 +1,4 @@
+import { effect } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import type { ChangeReason } from "./reasons.vocabulary.ts"
 
@@ -94,6 +95,46 @@ export type ChangeSource =
   | "virtual"
   | "programmatic"
   | "agent"
+
+/**
+ * What every `actionsRef` handle gives beside its component's own actions: the component's state
+ * now, and a way to follow it from outside its parts.
+ */
+export interface Handle<State> {
+  /** The component's state now: the same object until something in it changes. */
+  state(): State
+  /**
+   * Calls `listener` with the state each time it changes, never with the state it has at the
+   * call. Returns the stop: call it when the page no longer follows the component.
+   */
+  subscribe(listener: (state: State) => void): () => void
+}
+
+/** A handle's `state` and `subscribe`, read from a signal of the component's state. */
+export function handleOf<State>(state: ReadonlySignal<State>): Handle<State> {
+  return {
+    state: () => state.peek(),
+    subscribe: (listener) => state.subscribe(() => listener(state.peek())),
+  }
+}
+
+/**
+ * Puts a component's handle in its caller's `actionsRef` while the component is in the page,
+ * and takes it back as it leaves; one given later, or replaced, is followed. Returns the stop.
+ */
+export function holdHandle<Held>(
+  ref: () => { current: Held | null } | undefined,
+  held: Held
+): () => void {
+  return effect(() => {
+    const given = ref()
+    if (!given) return
+    given.current = held
+    return () => {
+      if (given.current === held) given.current = null
+    }
+  })
+}
 
 // How many agent actions are under way: a change made while one is, is the agent's.
 let acting = 0

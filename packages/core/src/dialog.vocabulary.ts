@@ -9,7 +9,15 @@ export const dialogVocabulary = defineComponent({
   root: {
     description: "Holds the dialog: whether it is open. It draws no element.",
     callbacks: {
-      onOpenChange: { reasons: ["trigger-press", "close-press", "escape-key", "outside-press"] },
+      onOpenChange: {
+        reasons: [
+          "trigger-press",
+          "close-press",
+          "escape-key",
+          "outside-press",
+          "imperative-action",
+        ],
+      },
     },
   },
   trigger: {
@@ -74,6 +82,10 @@ export const alertDialogVocabulary = defineComponent({
   ...dialogVocabulary,
   root: {
     ...dialogVocabulary.root,
-    callbacks: { onOpenChange: { reasons: ["trigger-press", "close-press", "escape-key"] } },
+    callbacks: {
+      onOpenChange: {
+        reasons: ["trigger-press", "close-press", "escape-key", "imperative-action"],
+      },
+    },
   },
 })

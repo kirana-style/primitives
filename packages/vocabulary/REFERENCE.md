@@ -104,7 +104,7 @@ Holds the dialog: whether it is open. It draws no element.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onOpenChange` | `trigger-press`, `close-press`, `escape-key` |
+| `onOpenChange` | `trigger-press`, `close-press`, `escape-key`, `imperative-action` |
 
 ### AlertDialog.Trigger
 
@@ -804,7 +804,7 @@ Holds the dialog: whether it is open. It draws no element.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onOpenChange` | `trigger-press`, `close-press`, `escape-key`, `outside-press` |
+| `onOpenChange` | `trigger-press`, `close-press`, `escape-key`, `outside-press`, `imperative-action` |
 
 ### Dialog.Trigger
 
@@ -3718,7 +3718,7 @@ Holds the dialog: whether it is open. It draws no element.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onOpenChange` | `trigger-press`, `close-press`, `escape-key`, `outside-press`, `swipe` |
+| `onOpenChange` | `trigger-press`, `close-press`, `escape-key`, `outside-press`, `swipe`, `imperative-action` |
 | `onSnapPointChange` | `swipe` |
 
 ### Drawer.Trigger
@@ -4546,7 +4546,7 @@ Holds the select: its value and whether the list is open. It draws no element.
 | --- | --- |
 | `onValueChange` | `item-press`, `typeahead`, `form-reset` |
 | `onValuesChange` | `item-press`, `form-reset` |
-| `onOpenChange` | `trigger-press`, `item-press`, `focus-out`, `escape-key`, `outside-press`, `window-resize`, `ancestor-scroll`, `swipe` |
+| `onOpenChange` | `trigger-press`, `item-press`, `focus-out`, `escape-key`, `outside-press`, `window-resize`, `ancestor-scroll`, `swipe`, `imperative-action` |
 
 ### Select.Trigger
 

@@ -38,7 +38,7 @@ An agent's skill is in the package: `node_modules/@kirana-ui/web/skills/kirana-u
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
-- `<kui-carousel>`, `<kui-message-scroller>` and `<kui-resizable>` can also be moved from outside their parts. Each takes the property `actionsRef`, an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What each one's actions are is its type (`CarouselActions`, `MessageScrollerActions` and `ResizableActions`, from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`). A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`.
+- `<kui-alert-dialog>`, `<kui-carousel>`, `<kui-dialog>`, `<kui-drawer>`, `<kui-message-scroller>`, `<kui-resizable>` and `<kui-select>` can also be moved from outside their parts. Each takes the property `actionsRef`, an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What each one's actions are is its type (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`, from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`). A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop.
 
 ### For a design system
 
@@ -121,12 +121,16 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/alert-dialog"
 ```
 
-`<kui-alert-dialog>`: a dialog that asks, with the dialog's parts, its `viewport` too. A press outside does not close it. `open`, `default-open`; it tells `open-change`.
+`<kui-alert-dialog>`: a dialog that asks, with the dialog's parts, its `viewport` too. A press outside does not close it. `open`, `default-open`, and `actionsRef` as a property (its handle, a dialog's); it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
 - `open` (boolean): Whether it is open, when the caller holds it.
 - `default-open` (boolean): Whether it starts open, when the caller does not hold `open`. Read once.
+
+Properties only:
+
+- `actionsRef`: Where the dialog puts its handle for a caller outside its parts (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 
@@ -1675,7 +1679,7 @@ These parts write no state attribute or CSS variable of their own: `input`, `hea
 import "@kirana-ui/web/dialog"
 ```
 
-`<kui-dialog>` around a `kui-part="trigger"` button and a `portal`, which is drawn at the end of the page while the dialog is open and holds its `backdrop` and its `popup`, with a `title`, a `description` and a `close` button. The trigger and the close take `kui-disabled`. A long dialog's popup is in a `viewport`, which scrolls. `open`, `default-open`, `modal`, `disable-pointer-dismissal`; it tells `open-change`.
+`<kui-dialog>` around a `kui-part="trigger"` button and a `portal`, which is drawn at the end of the page while the dialog is open and holds its `backdrop` and its `popup`, with a `title`, a `description` and a `close` button. The trigger and the close take `kui-disabled`. A long dialog's popup is in a `viewport`, which scrolls. `open`, `default-open`, `modal`, `disable-pointer-dismissal`, and `actionsRef` as a property (its handle: `open()`, `close()`, `state()`, `subscribe()`); it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1683,6 +1687,10 @@ Attributes of the element (each also a property, in camel case):
 - `default-open` (boolean): Whether it starts open, when the caller does not hold `open`. Read once.
 - `modal` (boolean): Blocks the page behind it and traps focus. Default `true`.
 - `disable-pointer-dismissal` (boolean): Keeps it open when the pointer presses outside it. Default `false`. Escape always closes it: a caller who must keep it open cancels the change whose `details.reason` is `"escape-key"`.
+
+Properties only:
+
+- `actionsRef`: Where the dialog puts its handle for a caller outside its parts (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 
@@ -1748,7 +1756,7 @@ These parts write no state attribute or CSS variable of their own: `title` and `
 import "@kirana-ui/web/drawer"
 ```
 
-`<kui-drawer>`: a dialog that comes from an edge and is dragged back to it, with the dialog's parts. `open`, `default-open`, `modal`, `disable-pointer-dismissal`, `swipe-direction`, `snap-points` (with commas between: `0.4,1` or `200px,1`), `snap-point`, `default-snap-point`; it tells `open-change` and `snap-point-change`.
+`<kui-drawer>`: a dialog that comes from an edge and is dragged back to it, with the dialog's parts. `open`, `default-open`, `modal`, `disable-pointer-dismissal`, `swipe-direction`, `snap-points` (with commas between: `0.4,1` or `200px,1`), `snap-point`, `default-snap-point`, and `actionsRef` as a property (its handle, a dialog's); it tells `open-change` and `snap-point-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1760,6 +1768,10 @@ Attributes of the element (each also a property, in camel case):
 - `snap-points` (string): Places it rests at, each how much of itself shows: a share (`0.4`, or `"40%"`) or a length (`"148px"`, `"20rem"`). `[0.4, 1]` is a drawer that opens two fifths shown and is dragged up to the whole. Without any, it is whole.
 - `snap-point` (string): Which of them it rests at, as it was given.
 - `default-snap-point` (string): Where it opens. Default: the smallest.
+
+Properties only:
+
+- `actionsRef`: Where the dialog puts its handle for a caller outside its parts (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 
@@ -3720,7 +3732,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/select"
 ```
 
-`<kui-select>` around a `kui-part="trigger"` button holding a `value` (it says the chosen item's text, or its `kui-placeholder`; with `multiple`, the chosen items' texts with commas between), and a `portal` with a `positioner` (its `kui-side` and the like, and `kui-align-item-with-trigger`) around the `popup`. The popup holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`), each with an `item-text` and an `item-indicator`; items may be in a `group` with a `group-label`, with `separator`s between, and in a `list` between a `scroll-up-arrow` and a `scroll-down-arrow`. With a name it draws the hidden input a form reads. A `value` part that holds something says what the page wrote there: a `<template kui-each="values">` in it is drawn for each chosen value (`{value}`, `{label}`), in the items' order. `value`, `default-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `itemToStringLabel` and `itemToStringValue` as properties; it tells `value-change` and `open-change`.
+`<kui-select>` around a `kui-part="trigger"` button holding a `value` (it says the chosen item's text, or its `kui-placeholder`; with `multiple`, the chosen items' texts with commas between), and a `portal` with a `positioner` (its `kui-side` and the like, and `kui-align-item-with-trigger`) around the `popup`. The popup holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`), each with an `item-text` and an `item-indicator`; items may be in a `group` with a `group-label`, with `separator`s between, and in a `list` between a `scroll-up-arrow` and a `scroll-down-arrow`. With a name it draws the hidden input a form reads. A `value` part that holds something says what the page wrote there: a `<template kui-each="values">` in it is drawn for each chosen value (`{value}`, `{label}`), in the items' order. `value`, `default-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `itemToStringLabel`, `itemToStringValue` and `actionsRef` (its handle: `open()`, `close()`, `state()`, `subscribe()`) as properties; it tells `value-change` and `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3742,6 +3754,7 @@ Properties only:
 - `items`: The labels of the values, for the trigger to show before the list has ever been opened: a list of values with their labels, or, for values that are text, the labels by value (`{ apple: "Apple" }`). Not needed for the list itself: its items are read from the markup.
 - `itemToStringLabel`: For values that are objects: the text the trigger shows for one, and what typing matches an item by when it gives no `label`. Without it, an object's own `label` names it, then the label `items` gives it, then the item's text in the markup.
 - `itemToStringValue`: For values that are objects: the text the form is sent for one. Without it, the `value` of an object shaped `{ value, label }` is sent, and any other object as JSON.
+- `actionsRef`: Where the select puts its handle for a caller outside its parts (`SelectActions`): `current` holds it while the select is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 

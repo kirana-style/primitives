@@ -86,6 +86,7 @@ export const selectVocabulary = defineComponent({
           "window-resize",
           "ancestor-scroll",
           "swipe",
+          "imperative-action",
         ],
       },
     },

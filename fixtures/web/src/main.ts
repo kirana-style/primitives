@@ -7,8 +7,10 @@ import "@kirana-ui/web"
 import type {
   CarouselActions,
   ChangeDetails,
+  DialogActions,
   MessageScrollerActions,
   Placed,
+  SelectActions,
   SortableListMessage,
   SortableListMove,
 } from "@kirana-ui/web"
@@ -322,6 +324,37 @@ find("cr2-play").addEventListener("click", () => {
 const turnings: { current: CarouselActions | null } = { current: null }
 turning.actionsRef = turnings
 find("cr2-first").addEventListener("click", () => turnings.current?.goTo(0))
+find("cr2-follow").addEventListener("click", () => {
+  const carousel = turnings.current
+  if (!carousel) return
+  find("cr2-followed").textContent = String(carousel.state().index + 1)
+  carousel.subscribe((state) => {
+    find("cr2-followed").textContent = String(state.index + 1)
+  })
+})
+
+// Components followed from outside their parts, through their handles.
+const dialogHandle: { current: DialogActions | null } = { current: null }
+const selectHandle: { current: SelectActions<string> | null } = { current: null }
+element<{ actionsRef: typeof dialogHandle }>("kui-dialog", "hd5").actionsRef = dialogHandle
+element<{ actionsRef: typeof selectHandle }>("kui-select", "hs5").actionsRef = selectHandle
+find("hd5-open").addEventListener("click", () => dialogHandle.current?.open())
+find("hs5-open").addEventListener("click", () => selectHandle.current?.open())
+find("hc-follow").addEventListener("click", () => {
+  const dialog = dialogHandle.current
+  const select = selectHandle.current
+  if (!dialog || !select) return
+  const sayDialog = (state: { open: boolean }) => {
+    find("hd5-state").textContent = state.open ? "open" : "closed"
+  }
+  const saySelect = (state: { open: boolean; value: string | null }) => {
+    find("hs5-state").textContent = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}`
+  }
+  sayDialog(dialog.state())
+  saySelect(select.state())
+  dialog.subscribe(sayDialog)
+  select.subscribe(saySelect)
+})
 void customElements.whenDefined("kui-carousel").then(() => {
   turning.controller?.state.subscribe(turned)
   turned()

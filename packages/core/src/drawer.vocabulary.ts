@@ -22,7 +22,14 @@ export const drawerVocabulary = defineComponent({
     ...dialogVocabulary.root,
     callbacks: {
       onOpenChange: {
-        reasons: ["trigger-press", "close-press", "escape-key", "outside-press", "swipe"],
+        reasons: [
+          "trigger-press",
+          "close-press",
+          "escape-key",
+          "outside-press",
+          "swipe",
+          "imperative-action",
+        ],
       },
       onSnapPointChange: { reasons: ["swipe"] },
     },

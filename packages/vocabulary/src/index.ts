@@ -203,7 +203,8 @@ export const vocabulary = {
               "reasons": [
                 "trigger-press",
                 "close-press",
-                "escape-key"
+                "escape-key",
+                "imperative-action"
               ],
               "cancelable": true
             }
@@ -2271,7 +2272,8 @@ export const vocabulary = {
                 "trigger-press",
                 "close-press",
                 "escape-key",
-                "outside-press"
+                "outside-press",
+                "imperative-action"
               ],
               "cancelable": true
             }
@@ -11013,7 +11015,8 @@ export const vocabulary = {
                 "close-press",
                 "escape-key",
                 "outside-press",
-                "swipe"
+                "swipe",
+                "imperative-action"
               ],
               "cancelable": true
             },
@@ -13232,7 +13235,8 @@ export const vocabulary = {
                 "outside-press",
                 "window-resize",
                 "ancestor-scroll",
-                "swipe"
+                "swipe",
+                "imperative-action"
               ],
               "cancelable": true
             }

@@ -69,6 +69,12 @@ section[data-fixture="dialog"] {
   gap: 8px;
   align-items: center;
 }
+/* A row, so no white space between its controls moves the select it opens. */
+section[data-fixture="control"] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 /* A long dialog scrolls in its viewport, which lies over the page. */
 .viewport {
   position: fixed;

@@ -1,7 +1,7 @@
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
-import { details, flag } from "./part.ts"
-import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
+import { details, flag, handleOf } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Handle, Part } from "./part.ts"
 import type {
   ResizableLayoutChangeReason,
   ResizablePanelResizeReason,
@@ -28,13 +28,22 @@ export type ResizableSize =
 /** Each panel's share, in hundredths of the group, by the panel's id. */
 export type ResizableLayout = Record<string, number>
 
+/** What a resizable group is now, as its handle's `state()` says it. */
+export interface ResizableState {
+  /** Each panel's share, in the page's order, summing to 100. */
+  readonly sizes: readonly number[]
+  /** Each share by its panel's id; a panel with none is left out. */
+  readonly layout: ResizableLayout
+}
+
 /**
  * What a caller can do to the panels from outside, by a panel's id. The caller's `actionsRef`
  * object holds them in its `current` while the group is in the page, and `null` after; the same
  * actions are on the controller, where an adapter hands it out. Each change is told with
- * `details.reason` `"imperative-action"`.
+ * `details.reason` `"imperative-action"`. `state()` is each panel's share now
+ * (`ResizableState`), and `subscribe(listener)` follows the shares as they change.
  */
-export interface ResizableActions {
+export interface ResizableActions extends Handle<ResizableState> {
   /** Folds a collapsible panel to its `collapsedSize`, giving what it had to its neighbours. */
   collapse(id: string): void
   /** Opens a folded panel to the size it had before, or to its `minSize`. */
@@ -223,6 +232,7 @@ export function createResizable(
   }
 
   const layout = computed(() => layoutOf(ordered(), sizes.get()))
+  const state = computed<ResizableState>(() => ({ sizes: sizes.get(), layout: layout.get() }))
 
   /** A length in pixels, from the page's or the group's font size. */
   function pixels(value: number, unit: string): number {
@@ -538,6 +548,7 @@ export function createResizable(
       })
       setSizes(next, details("imperative-action"))
     },
+    ...handleOf(state),
   }
 
   return {

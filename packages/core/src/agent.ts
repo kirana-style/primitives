@@ -847,6 +847,16 @@ export function createAgent(given: AgentOptions = {}): Agent {
     })
   }
 
+  /**
+   * What a control holds, its value unredacted: what a step reads to tell whether it took
+   * effect, never what it returns or says. A secret reads `"[redacted]"` before and after alike.
+   */
+  function unredacted(element: Element): AgentComponent {
+    const all = readAll(element)
+    if (all.value !== REDACTED) return all
+    return { ...all, value: (element as HTMLInputElement | HTMLTextAreaElement).value }
+  }
+
   /** What is read of an element, less what its page marked as not to be read back. */
   function read(element: Element): AgentComponent {
     const all = readAll(element)
@@ -2219,6 +2229,9 @@ export function createAgent(given: AgentOptions = {}): Agent {
         const before = new Map(everything().map((each) => [each.ref, each]))
         prior.delete(element)
         const refusedBefore = agentRefusals()
+        // A control read back redacted is judged on what it holds, read here and never returned.
+        const hidden = secret(element)
+        const heldBefore = hidden ? unredacted(element) : undefined
         // From here to its own end the step's changes are its own (see `busy`).
         busy++
         let short: string | void
@@ -2230,23 +2243,27 @@ export function createAgent(given: AgentOptions = {}): Agent {
           // What a closed select of several values held, read as the step opened it.
           const had = prior.get(element)
           if (had && now.values === undefined && !marked(element)) now = withValues(now, had)
-          const { ref: _ref, ...was } = now
+          const { ref: _ref, ...was } = heldBefore ?? now
           const same = (each: AgentComponent) => {
             const { ref: _same, ...is } = each
             return JSON.stringify(was) === JSON.stringify(is)
           }
           const readNow = () => (element.isConnected ? read(element) : undefined)
+          const holdsNow = () =>
+            element.isConnected ? (hidden ? unredacted(element) : read(element)) : undefined
           let after = readNow()
-          const goal = goalOf(now, name, args)
+          let holds = holdsNow()
+          const goal = goalOf(heldBefore ?? now, name, args)
           const refused = agentRefusals() > refusedBefore
           // A framework may draw what the step changed a little later: what was asked is
           // waited for before the step is said not to have taken.
-          if (!refused && !short && goal && after && same(after) && !goal.met(after)) {
+          if (!refused && !short && goal && holds && same(holds) && !goal.met(holds)) {
             await until(() => {
-              const later = readNow()
+              const later = holdsNow()
               return !later || !same(later) || goal.met(later)
             }, 300)
             after = readNow()
+            holds = holdsNow()
           }
           const then = everything()
           const still = new Set(then.map((each) => each.ref))
@@ -2258,7 +2275,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
           const gone = [...before.values()].filter(
             (each) => each.ref !== now.ref && !still.has(each.ref)
           )
-          const changed = !after || !same(after)
+          const changed = !holds || !same(holds)
           // A step the page kept from taking effect fails, saying what the control holds: a
           // callback refused the agent's change, or a caller who holds the value left it as it
           // was. Either way the agent did not do what it asked. What the step said itself (a
@@ -2267,7 +2284,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
             turnedDown = changed
               ? `The page refused some of it${heldBy(after, goal, "now")}`
               : `The page refused it${heldBy(after, goal, "still")}`
-          else if (!short && after && !changed && goal && !goal.met(after))
+          else if (!short && holds && !changed && goal && !goal.met(holds))
             turnedDown = `It did not take${heldBy(after, goal, "still")}`
           if (!turnedDown)
             done.push({

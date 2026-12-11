@@ -1541,6 +1541,12 @@ note. Three places hold them:
   after a control is read, whatever its kind, and a change over a value that was not read is
   not offered to `undo`, which would have typed the word "redacted" ("hides whatever is
   inside a secret mark").
+- **Whether a step took is judged on what the control holds, not on what it says.** A step
+  that does not take fails ("It did not take"), judged by comparing the control before and
+  after. A secret field reads `"[redacted]"` both times, so setting one that held a value
+  failed though the value was set, and the change was left out of the history. A control the
+  bridge redacts is compared on its own value, read for the check and never returned ("sets a
+  secret field that holds a value").
 - **A name is read through the marks too.** A control outside `data-agent-secret` whose
   `aria-labelledby` pointed into it, or whose label held a marked span, was listed by the
   secret text as its name, and a step could find a control by guessing what a mark beside it

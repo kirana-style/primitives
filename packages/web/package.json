@@ -1,6 +1,6 @@
 {
   "name": "@kirana-ui/web",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "private": true,
   "description": "Kirana Primitives as custom elements, for a page with no framework",
   "license": "MIT",

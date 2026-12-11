@@ -736,6 +736,40 @@ describe("the agent bridge, on what a page really writes", () => {
     expect(root.querySelector<HTMLInputElement>('[aria-label="Notes"]')!.value).toBe("new")
   })
 
+  it("sets a secret field that holds a value, says it took, and returns neither value", async () => {
+    const root = mount(`
+      <div data-agent-secret><input aria-label="Token" value="old-token" /></div>
+      <input type="password" aria-label="Password" value="old-password" />`)
+    const agent = createAgent({ root })
+    const result = await agent.act({
+      steps: [
+        { ref: "Token", action: "setValue", args: ["new-token"] },
+        { ref: "Password", action: "setValue", args: ["new-password"] },
+      ],
+    })
+    expect(result.error).toBeUndefined()
+    expect(result.ok).toBe(true)
+    expect(root.querySelector<HTMLInputElement>('[aria-label="Token"]')!.value).toBe("new-token")
+    expect(root.querySelector<HTMLInputElement>('[aria-label="Password"]')!.value).toBe(
+      "new-password"
+    )
+    expect(result.steps.map((each) => each.now?.value)).toEqual(["[redacted]", "[redacted]"])
+    // What the page held is read nowhere; what was set is only in the step the agent wrote.
+    const read = JSON.stringify([result, agent.snapshot()])
+    for (const value of ["new-token", "new-password"]) expect(read).not.toContain(value)
+    const all = JSON.stringify([result, agent.history(), agent.snapshot()])
+    for (const value of ["old-token", "old-password"]) expect(all).not.toContain(value)
+    // Each is a change, said without its value; undo cannot put back what it never read.
+    expect(agent.history().map((each) => each.text)).toEqual([
+      "The agent changed Token",
+      "The agent changed Password",
+    ])
+    expect((await agent.undo()).ok).toBe(false)
+    expect(root.querySelector<HTMLInputElement>('[aria-label="Password"]')!.value).toBe(
+      "new-password"
+    )
+  })
+
   it("lists no choices of a secret control when asked for them, and opens nothing", async () => {
     const root = mount(`
       <div data-agent-secret>

@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { DataGridSelectedChangeReason, DataGridSortChangeReason } from "@kirana-ui/core/reasons"
   import { createDataGrid } from "@kirana-ui/core/data-grid"
   import type { DataGrid, DataGridSort } from "@kirana-ui/core/data-grid"
 
@@ -24,12 +25,12 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
-  function select(next: Value[], by: ChangeDetails) {
+  function select(next: Value[], by: ChangeDetails<DataGridSelectedChangeReason>) {
     onSelectedChange?.(next, by)
     if (!by.canceled) selectedValue = next
   }
 
-  function sortBy(next: DataGridSort, by: ChangeDetails) {
+  function sortBy(next: DataGridSort, by: ChangeDetails<DataGridSortChangeReason>) {
     onSortChange?.(next, by)
     if (!by.canceled) sort = next
   }

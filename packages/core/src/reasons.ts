@@ -65,6 +65,10 @@ export type CommandHighlightedValueChangeReason = Of<"command", "root", "onHighl
 export type CommandSelectReason = Of<"command", "root", "onSelect">
 /** Why a command item's `onSelect` is told. */
 export type CommandItemSelectReason = Of<"command", "item", "onSelect">
+/** Why a data grid's `onSelectedChange` is told. */
+export type DataGridSelectedChangeReason = Of<"dataGrid", "root", "onSelectedChange">
+/** Why a data grid's `onSortChange` is told. */
+export type DataGridSortChangeReason = Of<"dataGrid", "root", "onSortChange">
 /** Why a date field's `onValueChange` is told. */
 export type DateFieldValueChangeReason = Of<"dateField", "root", "onValueChange">
 /** Why a date picker's `onValueChange` is told. */
@@ -115,6 +119,10 @@ export type MessageScrollerItemsInViewChangeReason = Of<
   "root",
   "onItemsInViewChange"
 >
+/** Why a month picker's `onValueChange` is told. */
+export type MonthPickerValueChangeReason = Of<"monthPicker", "root", "onValueChange">
+/** Why a month picker's `onYearChange` is told. */
+export type MonthPickerYearChangeReason = Of<"monthPicker", "root", "onYearChange">
 /** Why a navigation menu's `onValueChange` is told. */
 export type NavigationMenuValueChangeReason = Of<"navigationMenu", "root", "onValueChange">
 /** Why a number field's `onValueChange` is told. */
@@ -143,6 +151,8 @@ export type ResizableSizesChangeReason = Of<"resizable", "group", "onSizesChange
 export type ResizableLayoutChangeReason = Of<"resizable", "group", "onLayoutChange">
 /** Why a resizable panel's `onResize` is told. */
 export type ResizablePanelResizeReason = Of<"resizable", "panel", "onResize">
+/** Why a segmented control's `onValueChange` is told. */
+export type SegmentedControlValueChangeReason = Of<"segmentedControl", "root", "onValueChange">
 /** Why a select's `onValueChange` is told. */
 export type SelectValueChangeReason = Of<"select", "root", "onValueChange">
 /** Why a select's `onValuesChange` is told. */
@@ -153,6 +163,8 @@ export type SelectOpenChangeReason = Of<"select", "root", "onOpenChange">
 export type SliderValueChangeReason = Of<"slider", "root", "onValueChange">
 /** Why a slider's `onValueCommitted` is told. */
 export type SliderValueCommittedReason = Of<"slider", "root", "onValueCommitted">
+/** Why a sortable list's `onMove` is told. */
+export type SortableListMoveReason = Of<"sortableList", "root", "onMove">
 /** Why a steps's `onStepChange` is told. */
 export type StepsStepChangeReason = Of<"steps", "root", "onStepChange">
 /** Why a switch's `onCheckedChange` is told. */
@@ -188,3 +200,15 @@ export type TourStepChangeReason = Of<"tour", "root", "onStepChange">
 export type TreeExpandedChangeReason = Of<"tree", "root", "onExpandedChange">
 /** Why a tree's `onSelectedChange` is told. */
 export type TreeSelectedChangeReason = Of<"tree", "root", "onSelectedChange">
+/** Why a trigger menu's `onOpenChange` is told. */
+export type TriggerMenuOpenChangeReason = Of<"triggerMenu", "root", "onOpenChange">
+/** Why a trigger menu's `onQueryChange` is told. */
+export type TriggerMenuQueryChangeReason = Of<"triggerMenu", "root", "onQueryChange">
+/** Why a trigger menu's `onSelect` is told. */
+export type TriggerMenuSelectReason = Of<"triggerMenu", "root", "onSelect">
+/** Why a trigger menu item's `onSelect` is told. */
+export type TriggerMenuItemSelectReason = Of<"triggerMenu", "item", "onSelect">
+/** Why a year picker's `onValueChange` is told. */
+export type YearPickerValueChangeReason = Of<"yearPicker", "root", "onValueChange">
+/** Why a year picker's `onPageChange` is told. */
+export type YearPickerPageChangeReason = Of<"yearPicker", "root", "onPageChange">

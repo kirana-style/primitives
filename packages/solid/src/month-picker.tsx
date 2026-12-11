@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  MonthPickerValueChangeReason,
+  MonthPickerYearChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMonthPicker } from "@kirana-ui/core/month-picker"
 import type {
   MonthPicker as Controller,
@@ -86,9 +90,12 @@ function Root<Mode extends MonthPickerMode = "single">(props: RootProps<Mode>): 
     columns: local.columns,
     name: local.name,
     form: local.form,
-    onValueChange: (value: MonthPickerValue, details: ChangeDetails) =>
-      local.onValueChange?.(value as MonthPickerValueOf<Mode>, details),
-    onYearChange: (year: string, details: ChangeDetails) => local.onYearChange?.(year, details),
+    onValueChange: (
+      value: MonthPickerValue,
+      details: ChangeDetails<MonthPickerValueChangeReason>
+    ) => local.onValueChange?.(value as MonthPickerValueOf<Mode>, details),
+    onYearChange: (year: string, details: ChangeDetails<MonthPickerYearChangeReason>) =>
+      local.onYearChange?.(year, details),
   }))
   return (
     <Context value={made}>

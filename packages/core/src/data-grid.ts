@@ -3,6 +3,7 @@ import type { DirectionAround } from "./direction.ts"
 import { defaultLabel, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import { computed, signal } from "./reactivity.ts"
+import type { DataGridSelectedChangeReason, DataGridSortChangeReason } from "./reasons.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { tabbables } from "./services/focus.ts"
 import { createGridFocus } from "./services/grid-focus.ts"
@@ -34,7 +35,9 @@ export interface DataGridProps<Value = unknown> {
    * Heard as rows are about to be chosen or taken away, with the values there would then be:
    * `details.cancel()` keeps them as they were.
    */
-  onSelectedChange?: ((value: Value[], details: ChangeDetails) => void) | undefined
+  onSelectedChange?:
+    | ((value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) => void)
+    | undefined
   /** The column the rows are sorted by, and which way; `null` for none. */
   sort?: DataGridSort | null | undefined
   /** The sort at first, when the caller does not hold `sort`. Read once. */
@@ -44,7 +47,9 @@ export interface DataGridProps<Value = unknown> {
    * `ascending`, or the other way where it is the column sorted already. The caller sorts the
    * rows it draws; `details.cancel()` keeps the sort as it was.
    */
-  onSortChange?: ((sort: DataGridSort, details: ChangeDetails) => void) | undefined
+  onSortChange?:
+    | ((sort: DataGridSort, details: ChangeDetails<DataGridSortChangeReason>) => void)
+    | undefined
   /** How many rows Page Up and Page Down move focus by. Default 10. */
   pageSize?: number | undefined
 }
@@ -150,13 +155,13 @@ export function createDataGrid<Value = unknown>(
   around: DirectionAround = {}
 ): DataGrid<Value> {
   const id = props.peek().id
-  const selected = bindable<readonly Value[]>({
+  const selected = bindable<readonly Value[], DataGridSelectedChangeReason>({
     value: () => props.get().selectedValue,
     defaultValue: props.peek().defaultSelectedValue ?? NONE,
     onChange: (next, by) => props.peek().onSelectedChange?.([...next], by),
     equals: same,
   })
-  const sort = bindable<DataGridSort | null>({
+  const sort = bindable<DataGridSort | null, DataGridSortChangeReason>({
     value: () => props.get().sort,
     defaultValue: props.peek().defaultSort ?? null,
     onChange: (next, by) => props.peek().onSortChange?.(next!, by),
@@ -258,16 +263,18 @@ export function createDataGrid<Value = unknown>(
     return all[0]?.[0]
   }
 
-  const setSelected = (next: Value[], by: ChangeDetails) => selected.set(next, by)
-  const setSort = (next: DataGridSort, by: ChangeDetails) => sort.set(next, by)
+  const setSelected = (next: Value[], by: ChangeDetails<DataGridSelectedChangeReason>) =>
+    selected.set(next, by)
+  const setSort = (next: DataGridSort, by: ChangeDetails<DataGridSortChangeReason>) =>
+    sort.set(next, by)
 
-  function only(value: Value, by: ChangeDetails) {
+  function only(value: Value, by: ChangeDetails<DataGridSelectedChangeReason>) {
     anchor = { value }
     setSelected([value], by)
   }
 
   /** Adds a row, or takes it away; with one at a time, it is the only one or none. */
-  function flip(value: Value, by: ChangeDetails) {
+  function flip(value: Value, by: ChangeDetails<DataGridSelectedChangeReason>) {
     anchor = { value }
     const has = chosen.peek().has(value)
     if (mode.peek() !== "multiple") return setSelected(has ? [] : [value], by)
@@ -276,7 +283,7 @@ export function createDataGrid<Value = unknown>(
   }
 
   /** Chooses the rows from the anchor to `value`, in the page's order, past disabled ones. */
-  function range(value: Value, by: ChangeDetails) {
+  function range(value: Value, by: ChangeDetails<DataGridSelectedChangeReason>) {
     const values = placed()
       .filter(choosable)
       .map((each) => each.value)
@@ -288,7 +295,7 @@ export function createDataGrid<Value = unknown>(
   }
 
   /** Every row that can be chosen, in the page's order, added to what is chosen. */
-  function chooseAll(by: ChangeDetails) {
+  function chooseAll(by: ChangeDetails<DataGridSelectedChangeReason>) {
     const now = chosen.peek()
     const more = placed()
       .filter(choosable)
@@ -298,7 +305,7 @@ export function createDataGrid<Value = unknown>(
   }
 
   /** Every row that can be taken away, taken away; a disabled row keeps its state. */
-  function clearAll(by: ChangeDetails) {
+  function clearAll(by: ChangeDetails<DataGridSelectedChangeReason>) {
     const free = new Set(
       placed()
         .filter(choosable)
@@ -321,7 +328,7 @@ export function createDataGrid<Value = unknown>(
   }
 
   /** Sorts by a column: ascending, or the other way where it is sorted by it already. */
-  function sortBy(column: string, by: ChangeDetails) {
+  function sortBy(column: string, by: ChangeDetails<DataGridSortChangeReason>) {
     const now = sort.peek()
     const direction =
       now?.column === column && now.direction === "ascending" ? "descending" : "ascending"

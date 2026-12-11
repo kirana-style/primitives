@@ -1,5 +1,9 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  DataGridSelectedChangeReason,
+  DataGridSortChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createDataGrid } from "@kirana-ui/core/data-grid"
 import type {
   DataGrid as Controller,
@@ -37,9 +41,9 @@ export type RootProps<Value = unknown> = Omit<
 
 export type RootEmits<Value = unknown> = {
   "update:selectedValue": (value: Value[]) => void
-  selectedChange: (value: Value[], details: ChangeDetails) => void
+  selectedChange: (value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) => void
   "update:sort": (sort: DataGridSort) => void
-  sortChange: (sort: DataGridSort, details: ChangeDetails) => void
+  sortChange: (sort: DataGridSort, details: ChangeDetails<DataGridSortChangeReason>) => void
 }
 
 /**
@@ -70,11 +74,11 @@ const Root = defineComponent({
         sort: props.sort,
         defaultSort: props.defaultSort,
         pageSize: props.pageSize,
-        onSelectedChange(value: unknown[], details: ChangeDetails) {
+        onSelectedChange(value: unknown[], details: ChangeDetails<DataGridSelectedChangeReason>) {
           emit("selectedChange", value, details)
           if (!details.canceled) emit("update:selectedValue", value)
         },
-        onSortChange(sort: DataGridSort, details: ChangeDetails) {
+        onSortChange(sort: DataGridSort, details: ChangeDetails<DataGridSortChangeReason>) {
           emit("sortChange", sort, details)
           if (!details.canceled) emit("update:sort", sort)
         },

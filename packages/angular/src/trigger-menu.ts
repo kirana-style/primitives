@@ -2,8 +2,15 @@ import { Directive, booleanAttribute, inject, input, model, output } from "@angu
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { createTriggerMenu } from "@kirana-ui/core/trigger-menu"
 import type {
+  TriggerMenuItemSelectReason,
+  TriggerMenuOpenChangeReason,
+  TriggerMenuQueryChangeReason,
+  TriggerMenuSelectReason,
+} from "@kirana-ui/core/reasons"
+import type {
   TriggerMenu,
   TriggerMenuChangeDetails,
+  TriggerMenuChangeNotice,
   TriggerMenuGroup,
   TriggerMenuProps,
 } from "@kirana-ui/core/trigger-menu"
@@ -32,11 +39,20 @@ export class KpTriggerMenu implements OnInit {
   })
   readonly kpId = input<string>()
   /** As it is about to open or close; `details.cancel()` keeps it as it was. */
-  readonly openChanged = output<{ open: boolean; details: TriggerMenuChangeDetails }>()
+  readonly openChanged = output<{
+    open: boolean
+    details: TriggerMenuChangeDetails<TriggerMenuOpenChangeReason>
+  }>()
   /** The text after the trigger changed. */
-  readonly queryChanged = output<{ query: string; details: TriggerMenuChangeDetails }>()
+  readonly queryChanged = output<{
+    query: string
+    details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>
+  }>()
   /** An item was chosen: heard after the item's own `itemSelected`. */
-  readonly itemSelected = output<{ value: string; details: TriggerMenuChangeDetails }>()
+  readonly itemSelected = output<{
+    value: string
+    details: TriggerMenuChangeDetails<TriggerMenuSelectReason>
+  }>()
 
   controller!: TriggerMenu
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -49,15 +65,20 @@ export class KpTriggerMenu implements OnInit {
     filter: this.filter(),
     loop: this.loop(),
     autoHighlight: this.autoHighlight(),
-    onOpenChange: (open: boolean, details: TriggerMenuChangeDetails) => {
+    onOpenChange: (
+      open: boolean,
+      details: TriggerMenuChangeDetails<TriggerMenuOpenChangeReason>
+    ) => {
       this.openChanged.emit({ open, details })
       if (details.canceled) return
       this.open.set(open)
       this.props.sync()
     },
-    onQueryChange: (query: string, details: TriggerMenuChangeDetails) =>
-      this.queryChanged.emit({ query, details }),
-    onSelect: (value: string, details: TriggerMenuChangeDetails) =>
+    onQueryChange: (
+      query: string,
+      details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>
+    ) => this.queryChanged.emit({ query, details }),
+    onSelect: (value: string, details: TriggerMenuChangeDetails<TriggerMenuSelectReason>) =>
       this.itemSelected.emit({ value, details }),
   }))
   private readonly mount = mounted()
@@ -189,7 +210,10 @@ export class KpTriggerMenuItem implements OnInit {
   readonly trigger = input<string>()
   readonly kpId = input<string>()
   /** This item was chosen: told what the root's `itemSelected` is told, before it. */
-  readonly itemSelected = output<{ value: string; details: TriggerMenuChangeDetails }>()
+  readonly itemSelected = output<{
+    value: string
+    details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>
+  }>()
   private readonly root = inject(KpTriggerMenu)
   private readonly within = inject(KpTriggerMenuGroup, { optional: true })
   private readonly generated = inject(KpIds).make()
@@ -200,7 +224,7 @@ export class KpTriggerMenuItem implements OnInit {
     label: this.label(),
     keywords: this.keywords(),
     trigger: this.trigger(),
-    onSelect: (value: string, details: TriggerMenuChangeDetails) =>
+    onSelect: (value: string, details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>) =>
       this.itemSelected.emit({ value, details }),
     id: this.kpId() ?? this.generated,
   }))

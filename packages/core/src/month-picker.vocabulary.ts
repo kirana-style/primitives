@@ -38,6 +38,10 @@ export const monthPickerVocabulary = defineComponent({
       "A group around its parts. Inside a `Field` it is the field's control: the field's label names it (a press on the label goes to the month that is the stop for Tab), its description and messages describe it, and the field checks it.",
     states: PART,
     exclusive: EITHER_VALID,
+    callbacks: {
+      onValueChange: { reasons: ["month-press", "month-deselect", "form-reset"] },
+      onYearChange: { reasons: ["next", "previous", "keyboard", "month-press", "go-to"] },
+    },
   },
   heading: {
     inside: "root",

@@ -13,6 +13,10 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  YearPickerPageChangeReason,
+  YearPickerValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createYearPicker } from "@kirana-ui/core/year-picker"
 import type { CalendarProps } from "@kirana-ui/core/calendar"
 import type {
@@ -65,9 +69,15 @@ export class KpYearPicker<Mode extends YearPickerMode = YearPickerMode> implemen
   /** The id of the form it belongs to, when it is not inside it. */
   readonly form = input<string>()
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: YearPickerValueOf<Mode>; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: YearPickerValueOf<Mode>
+    details: ChangeDetails<YearPickerValueChangeReason>
+  }>()
   /** Another page is about to be shown: its first year's first day, and `details.cancel()`. */
-  readonly pageChanged = output<{ page: string; details: ChangeDetails }>()
+  readonly pageChanged = output<{
+    page: string
+    details: ChangeDetails<YearPickerPageChangeReason>
+  }>()
 
   controller!: YearPicker
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -95,7 +105,10 @@ export class KpYearPicker<Mode extends YearPickerMode = YearPickerMode> implemen
     columns: this.columns(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (given: YearPickerValue, details: ChangeDetails) => {
+    onValueChange: (
+      given: YearPickerValue,
+      details: ChangeDetails<YearPickerValueChangeReason>
+    ) => {
       const value = given as YearPickerValueOf<Mode>
       this.valueChanged.emit({ value, details })
       // Written back only to a caller who holds it.
@@ -104,7 +117,7 @@ export class KpYearPicker<Mode extends YearPickerMode = YearPickerMode> implemen
         this.props.sync()
       }
     },
-    onPageChange: (page: string, details: ChangeDetails) => {
+    onPageChange: (page: string, details: ChangeDetails<YearPickerPageChangeReason>) => {
       this.pageChanged.emit({ page, details })
       if (!details.canceled && this.page() !== undefined) {
         this.page.set(page)

@@ -13,6 +13,10 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
+import type {
+  MonthPickerValueChangeReason,
+  MonthPickerYearChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createMonthPicker } from "@kirana-ui/core/month-picker"
 import type { CalendarProps } from "@kirana-ui/core/calendar"
 import type {
@@ -63,9 +67,15 @@ export class KpMonthPicker<Mode extends MonthPickerMode = MonthPickerMode> imple
   /** The id of the form it belongs to, when it is not inside it. */
   readonly form = input<string>()
   readonly kpId = input<string>()
-  readonly valueChanged = output<{ value: MonthPickerValueOf<Mode>; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: MonthPickerValueOf<Mode>
+    details: ChangeDetails<MonthPickerValueChangeReason>
+  }>()
   /** Another year is about to be shown: its first day, and `details.cancel()`. */
-  readonly yearChanged = output<{ year: string; details: ChangeDetails }>()
+  readonly yearChanged = output<{
+    year: string
+    details: ChangeDetails<MonthPickerYearChangeReason>
+  }>()
 
   controller!: MonthPicker
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -92,7 +102,10 @@ export class KpMonthPicker<Mode extends MonthPickerMode = MonthPickerMode> imple
     columns: this.columns(),
     name: this.name(),
     form: this.form(),
-    onValueChange: (given: MonthPickerValue, details: ChangeDetails) => {
+    onValueChange: (
+      given: MonthPickerValue,
+      details: ChangeDetails<MonthPickerValueChangeReason>
+    ) => {
       const value = given as MonthPickerValueOf<Mode>
       this.valueChanged.emit({ value, details })
       // Written back only to a caller who holds it.
@@ -101,7 +114,7 @@ export class KpMonthPicker<Mode extends MonthPickerMode = MonthPickerMode> imple
         this.props.sync()
       }
     },
-    onYearChange: (year: string, details: ChangeDetails) => {
+    onYearChange: (year: string, details: ChangeDetails<MonthPickerYearChangeReason>) => {
       this.yearChanged.emit({ year, details })
       if (!details.canceled && this.year() !== undefined) {
         this.year.set(year)

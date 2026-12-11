@@ -2,9 +2,15 @@ import { bindable } from "./bindable.ts"
 import type { Bindable } from "./bindable.ts"
 import type { DirectionAround } from "./direction.ts"
 import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
 import { batch, computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
+import type {
+  TriggerMenuItemSelectReason,
+  TriggerMenuOpenChangeReason,
+  TriggerMenuQueryChangeReason,
+  TriggerMenuSelectReason,
+} from "./reasons.ts"
 import { caretRect, replaceText } from "./services/caret.ts"
 import type { TextField } from "./services/caret.ts"
 import { createList, pointerMoved } from "./services/list.ts"
@@ -16,7 +22,19 @@ import { stepTo } from "./services/roving.ts"
 import { textOf } from "./services/typeahead.ts"
 
 /** A change of a trigger menu's: the details of any change, and the trigger and query it is for. */
-export interface TriggerMenuChangeDetails extends ChangeDetails {
+export interface TriggerMenuChangeDetails<
+  Reason extends string = string,
+> extends ChangeDetails<Reason> {
+  /** The trigger that was typed: `"@"`, `"/"`. */
+  readonly trigger: string
+  /** What was typed after the trigger, up to the caret. */
+  readonly query: string
+}
+
+/** What `onQueryChange` is told: the field's text changed, which nothing here refuses. */
+export interface TriggerMenuChangeNotice<
+  Reason extends string = string,
+> extends ChangeNotice<Reason> {
   /** The trigger that was typed: `"@"`, `"/"`. */
   readonly trigger: string
   /** What was typed after the trigger, up to the caret. */
@@ -57,19 +75,25 @@ export interface TriggerMenuProps {
    * trigger. `details.cancel()` keeps it as it was: refused, an opening is not followed, and a
    * close by Escape or a press outside keeps it open.
    */
-  onOpenChange?: ((open: boolean, details: TriggerMenuChangeDetails) => void) | undefined
+  onOpenChange?:
+    | ((open: boolean, details: TriggerMenuChangeDetails<TriggerMenuOpenChangeReason>) => void)
+    | undefined
   /**
    * Heard as the text after the trigger changes, for a caller who draws the items for it
    * (`filter: null`). The text is the field's: nothing here refuses it.
    */
-  onQueryChange?: ((query: string, details: TriggerMenuChangeDetails) => void) | undefined
+  onQueryChange?:
+    | ((query: string, details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>) => void)
+    | undefined
   /**
    * An item was chosen: pressed, or Enter or Tab while it was highlighted. Told the item's
    * `value`, or when it was given none, its `label`, or its text. Heard after the item's own
    * `onSelect`. `details.cancel()` writes nothing: the trigger and what was typed stay, and the
    * menu closes all the same.
    */
-  onSelect?: ((value: string, details: TriggerMenuChangeDetails) => void) | undefined
+  onSelect?:
+    | ((value: string, details: TriggerMenuChangeDetails<TriggerMenuSelectReason>) => void)
+    | undefined
   /**
    * The text a chosen item puts in place of its trigger and what was typed after it, through the
    * field's own editing, so undo takes it back. Default: the trigger, the item's label and a
@@ -106,7 +130,9 @@ export interface TriggerMenuItemOptions {
   /** The trigger it answers to: its group's, or every trigger, when left out. */
   trigger?: string | undefined
   /** This item was chosen: told what the root's `onSelect` is told, and heard before it. */
-  onSelect?: ((value: string, details: TriggerMenuChangeDetails) => void) | undefined
+  onSelect?:
+    | ((value: string, details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>) => void)
+    | undefined
 }
 
 /** Items that belong together, named by their label. */
@@ -264,13 +290,18 @@ export function createTriggerMenu(
   const navigated = signal(false)
 
   /** The details of a change, with the trigger and the query it is for. */
-  const told = (by: ChangeDetails): TriggerMenuChangeDetails =>
+  const told = <Reason extends string>(
+    by: ChangeDetails<Reason>
+  ): TriggerMenuChangeDetails<Reason> =>
     Object.assign(by, { trigger: trigger.peek() ?? "", query: query.peek() })
 
-  const open = bindable<boolean>({
+  const open = bindable<boolean, TriggerMenuOpenChangeReason>({
     value: () => props.get().open,
     defaultValue: false,
-    onChange: (next, by) => props.peek().onOpenChange?.(next, by as TriggerMenuChangeDetails),
+    onChange: (next, by) =>
+      props
+        .peek()
+        .onOpenChange?.(next, by as TriggerMenuChangeDetails<TriggerMenuOpenChangeReason>),
   })
   const shown = computed(() => open.get() && match.get() !== null)
 
@@ -282,13 +313,13 @@ export function createTriggerMenu(
     })
 
   // The popup's own way of closing (Escape, a press outside), which a caller may refuse.
-  function setOpen(next: boolean, by: ChangeDetails) {
+  function setOpen(next: boolean, by: ChangeDetails<TriggerMenuOpenChangeReason>) {
     open.set(next, told(by))
     if (!next && !by.canceled) drop()
   }
 
   /** What was being followed ended: it is not followed whatever the caller says of closing. */
-  function finish(reason: string, event?: Event) {
+  function finish(reason: TriggerMenuOpenChangeReason, event?: Event) {
     if (!match.peek()) return
     open.set(false, told(details(reason, event)))
     drop()

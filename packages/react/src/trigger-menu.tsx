@@ -1,5 +1,6 @@
 import { within } from "@kirana-ui/core"
 import type { StateOf } from "@kirana-ui/core"
+import type { TriggerMenuItemSelectReason } from "@kirana-ui/core/reasons"
 import { createTriggerMenu } from "@kirana-ui/core/trigger-menu"
 import type {
   TriggerMenu as Controller,
@@ -133,7 +134,10 @@ export type ItemProps = PartComponentProps<
     /** The trigger it answers: its group's, or every trigger, when left out. */
     trigger?: string
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
-    onSelect?: (value: string, details: TriggerMenuChangeDetails) => void
+    onSelect?: (
+      value: string,
+      details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>
+    ) => void
     id?: string
   }
 >

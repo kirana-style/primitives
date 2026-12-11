@@ -1,5 +1,6 @@
 import { computed } from "@kirana-ui/core"
 import { createTriggerMenu } from "@kirana-ui/core/trigger-menu"
+import type { TriggerMenuItemSelectReason } from "@kirana-ui/core/reasons"
 import type {
   TriggerMenu,
   TriggerMenuChangeDetails,
@@ -89,7 +90,7 @@ export const tag = defineElement<Props & { id: string }, TriggerMenu>({
           ...(element.hasAttribute("kui-trigger")
             ? { trigger: element.getAttribute("kui-trigger")! }
             : {}),
-          onSelect(value: string, details: TriggerMenuChangeDetails) {
+          onSelect(value: string, details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>) {
             // On the item alone: the menu's own `select` is told next, from its element.
             element.dispatchEvent(new CustomEvent("select", { detail: { value, details } }))
           },

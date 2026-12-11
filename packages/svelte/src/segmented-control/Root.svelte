@@ -1,6 +1,7 @@
 <script lang="ts" generics="Value">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
+  import type { SegmentedControlValueChangeReason } from "@kirana-ui/core/reasons"
   import { createSegmentedControl } from "@kirana-ui/core/segmented-control"
 
   import Part from "../Part.svelte"
@@ -26,7 +27,7 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
-  function change(next: Value | null, by: ChangeDetails) {
+  function change(next: Value | null, by: ChangeDetails<SegmentedControlValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
   }

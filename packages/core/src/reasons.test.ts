@@ -83,6 +83,28 @@ describe("the reasons a change callback is told", () => {
       declared.filter((each) => !each.startsWith("contextMenu.")).toSorted()
     )
   })
+
+  it("are declared for every callback a component's props or options take", () => {
+    // A callback told a change's details, in an exported `…Props` or `…Options` interface of the
+    // component's own file: one left out of the vocabulary has untyped reasons and none in the docs.
+    const missing = Object.entries(vocabulary).flatMap(([component, parts]) => {
+      const named = new Set(
+        Object.values(parts as Record<string, PartDefinition>).flatMap((each) =>
+          Object.keys(each.callbacks ?? {})
+        )
+      )
+      const interfaces = read(`${kebab(component)}.ts`).matchAll(
+        /^export interface \w+(?:Props|Options)\b[^\n]*\{\n([\s\S]*?)^\}/gm
+      )
+      return [...interfaces].flatMap(([, body]) =>
+        [...body!.matchAll(/^ {2}(on[A-Z]\w*)\??:([\s\S]*?)(?=^ {2}\S|(?![\s\S]))/gm)]
+          .filter(([, , type]) => /Change(?:Details|Notice)/.test(type!))
+          .filter(([, name]) => !named.has(name!))
+          .map(([, name]) => `${component}.${name}`)
+      )
+    })
+    expect(missing).toEqual([])
+  })
 })
 
 describe("isDismissal", () => {

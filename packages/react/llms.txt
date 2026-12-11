@@ -136,10 +136,12 @@ The named types the props below mention, each with the entry of this package it 
 - `CommandHighlightedValueChangeReason` (`@kirana-ui/react`): `"input-focus" | "input-change" | "list-navigation" | "item-hover"`. Why a command's `onHighlightedValueChange` is told.
 - `CommandInputValueChangeReason` (`@kirana-ui/react`): `"input-change"`. Why a command's `onInputValueChange` is told.
 - `CommandSelectReason` (`@kirana-ui/react`): `"item-press"`. Why a command's `onSelect` is told.
+- `DataGridSelectedChangeReason` (`@kirana-ui/react`): `"row-press" | "checkbox-press" | "select-all-press" | "keyboard"`. Why a data grid's `onSelectedChange` is told.
 - `DataGridSelectionMode` (`@kirana-ui/react`): `"none" | "single" | "multiple"`. Whether a data grid's rows can be chosen, and how many at once.
 - `DataGridSort` (`@kirana-ui/react`): The column a data grid is sorted by, and which way.
     - `column: string`: The `column` its header was given.
     - `direction: DataGridSortDirection`
+- `DataGridSortChangeReason` (`@kirana-ui/react`): `"column-press" | "keyboard"`. Why a data grid's `onSortChange` is told.
 - `DataGridSortDirection` (`@kirana-ui/react`): `"ascending" | "descending"`. Which way a column is sorted.
 - `DateFieldSegment` (`@kirana-ui/react`): One piece of the field, in the locale's order: a part that is typed, or what stands between.
     - `type: DateUnit | "literal"`
@@ -235,7 +237,9 @@ The named types the props below mention, each with the entry of this package it 
     - `index: number`: Its place in its year, from 0.
     - `short: string`: Its name in short (`"Mar"`), as a cell writes it.
     - `long: string`: Its name in full (`"March"`).
+- `MonthPickerValueChangeReason` (`@kirana-ui/react`): `"month-press" | "month-deselect" | "form-reset"`. Why a month picker's `onValueChange` is told.
 - `MonthPickerValueOf<Mode extends MonthPickerMode | undefined>` (`@kirana-ui/react`): `Mode extends "range" ? DateRange | null : IsoDate | null`. The value of one mode: a month or `null`, a range or `null`.
+- `MonthPickerYearChangeReason` (`@kirana-ui/react`): `"next" | "previous" | "keyboard" | "month-press" | "go-to"`. Why a month picker's `onYearChange` is told.
 - `NavigationMenuValueChangeReason` (`@kirana-ui/react`): `"trigger-press" | "trigger-hover" | "list-navigation" | "link-press" | "focus-out" | "escape-key" | "outside-press"`. Why a navigation menu's `onValueChange` is told.
 - `NumberFieldValueChangeReason` (`@kirana-ui/react`): `"input-change" | "input-clear" | "input-blur" | "keyboard" | "increment-press" | "decrement-press" | "wheel" | "scrub" | "form-reset"`. Why a number field's `onValueChange` is told.
 - `NumberFieldValueCommittedReason` (`@kirana-ui/react`): `"input-blur" | "keyboard" | "increment-press" | "decrement-press" | "wheel" | "scrub"`. Why a number field's `onValueCommitted` is told.
@@ -277,6 +281,7 @@ The named types the props below mention, each with the entry of this package it 
 - `ResizablePanelResizeReason` (`@kirana-ui/react`): `"drag" | "keyboard" | "group-resize" | "imperative-action"`. Why a resizable panel's `onResize` is told.
 - `ResizableSize` (`@kirana-ui/react`): `number | `${number}` | `${number}%` | `${number}px` | `${number}rem` | `${number}em``. A panel's size. A number is hundredths of the group (`25` is a quarter), as is a string with no unit or with `%` (`"25"`, `"25%"`). A string with `px`, `rem` or `em` is a length (`"200px"`, `"10rem"`), converted against the space the panels share, and again whenever the group is resized; `em` is the group's own font size.
 - `ResizableSizesChangeReason` (`@kirana-ui/react`): `"drag" | "keyboard" | "group-resize" | "imperative-action"`. Why a resizable's `onSizesChange` is told.
+- `SegmentedControlValueChangeReason` (`@kirana-ui/react`): `"press" | "form-reset"`. Why a segmented control's `onValueChange` is told.
 - `SelectActions<Value = unknown>` (`@kirana-ui/react`): What a caller does to a select from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
     - `open(): void`: Opens its list, as its trigger does.
     - `close(): void`: Closes its list, choosing nothing.
@@ -314,6 +319,7 @@ The named types the props below mention, each with the entry of this package it 
     - `value: unknown`: The item's `value`, as it was given; `undefined` for an item that was given none.
     - `from: number`: Its place before the move, from 0, among the list's items in the page's order.
     - `to: number`: Its place after it, from 0: where the caller puts it in the order it holds.
+- `SortableListMoveReason` (`@kirana-ui/react`): `"drag" | "keyboard"`. Why a sortable list's `onMove` is told.
 - `StepsStepChangeReason` (`@kirana-ui/react`): `"trigger-press" | "previous-press" | "next-press"`. Why a steps's `onStepChange` is told.
 - `SwitchCheckedChangeReason` (`@kirana-ui/react`): `"press" | "form-reset"`. Why a switch's `onCheckedChange` is told.
 - `TabsValueChangeReason` (`@kirana-ui/react`): `"press" | "focus" | "initial"`. Why a tabs's `onValueChange` is told.
@@ -384,7 +390,7 @@ The named types the props below mention, each with the entry of this package it 
 - `TreeExpandedChangeReason` (`@kirana-ui/react`): `"item-press" | "indicator-press" | "keyboard"`. Why a tree's `onExpandedChange` is told.
 - `TreeSelectedChangeReason` (`@kirana-ui/react`): `"item-press" | "keyboard"`. Why a tree's `onSelectedChange` is told.
 - `TreeSelectionMode` (`@kirana-ui/react`): `"none" | "single" | "multiple"`. Whether a tree's nodes can be chosen, and how many at once.
-- `TriggerMenuChangeDetails` (`@kirana-ui/react`): A change of a trigger menu's: the details of any change, and the trigger and query it is for.
+- `TriggerMenuChangeDetails<Reason extends string = string>` (`@kirana-ui/react`): A change of a trigger menu's: the details of any change, and the trigger and query it is for.
     - `trigger: string`: The trigger that was typed: `"@"`, `"/"`.
     - `query: string`: What was typed after the trigger, up to the caret.
     - `reason: Reason`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …, one of the reasons its callback names. A change asked for through a controller's own method (`setOpen(open, details)`) says the reason it was given.
@@ -392,14 +398,26 @@ The named types the props below mention, each with the entry of this package it 
     - `source: ChangeSource`: What made it: a mouse, a finger, a pen, the keyboard, something that presses without a pointer (a screen reader, `element.click()`), code with no event at all, or an agent acting through the bridge (`@kirana-ui/core/agent`).
     - `cancel(): void`: Keeps the value as it was.
     - `canceled: boolean`
+- `TriggerMenuChangeNotice<Reason extends string = string>` (`@kirana-ui/react`): What `onQueryChange` is told: the field's text changed, which nothing here refuses.
+    - `trigger: string`: The trigger that was typed: `"@"`, `"/"`.
+    - `query: string`: What was typed after the trigger, up to the caret.
+    - `reason: Reason`: Why the value changed: `"trigger-press"`, `"outside-press"`, `"escape-key"`, `"item-press"` …, one of the reasons its callback names. A change asked for through a controller's own method (`setOpen(open, details)`) says the reason it was given.
+    - `event: Event | undefined`: The DOM event behind it, when there is one.
+    - `source: ChangeSource`: What made it: a mouse, a finger, a pen, the keyboard, something that presses without a pointer (a screen reader, `element.click()`), code with no event at all, or an agent acting through the bridge (`@kirana-ui/core/agent`).
 - `TriggerMenuChoice` (`@kirana-ui/react`): An item that was chosen, as `insertText` is told of it.
     - `value: string`: The item's value: what `onSelect` is told.
     - `label: string`: Its label, or its text.
     - `trigger: string`: The trigger that opened the menu.
     - `query: string`: What was typed after the trigger.
+- `TriggerMenuItemSelectReason` (`@kirana-ui/react`): `"item-press"`. Why a trigger menu item's `onSelect` is told.
+- `TriggerMenuOpenChangeReason` (`@kirana-ui/react`): `"input-change" | "caret-move" | "item-press" | "escape-key" | "outside-press" | "focus-out"`. Why a trigger menu's `onOpenChange` is told.
+- `TriggerMenuQueryChangeReason` (`@kirana-ui/react`): `"input-change"`. Why a trigger menu's `onQueryChange` is told.
+- `TriggerMenuSelectReason` (`@kirana-ui/react`): `"item-press"`. Why a trigger menu's `onSelect` is told.
 - `ValidationMode` (`@kirana-ui/react`): `"onSubmit" | "onBlur" | "onChange"`. When a field checks its value. Once it is found invalid, it checks on every change.
 - `ValidityKey` (`@kirana-ui/react`): `Exclude<keyof ValidityState, "valid">`. What the browser found wrong with the value, by the names of its `ValidityState`.
 - `YearPickerMode` (`@kirana-ui/react`): `"single" | "range"`. Whether it chooses one year, or a first and a last.
+- `YearPickerPageChangeReason` (`@kirana-ui/react`): `"next" | "previous" | "keyboard" | "year-press" | "go-to"`. Why a year picker's `onPageChange` is told.
+- `YearPickerValueChangeReason` (`@kirana-ui/react`): `"year-press" | "year-deselect" | "form-reset"`. Why a year picker's `onValueChange` is told.
 - `YearPickerValueOf<Mode extends YearPickerMode | undefined>` (`@kirana-ui/react`): `Mode extends "range" ? DateRange | null : IsoDate | null`. The value of one mode: a year or `null`, a range or `null`.
 - `YearPickerYear` (`@kirana-ui/react`): A year in the grid of the page shown.
     - `year: IsoDate`: Its first day.
@@ -424,11 +442,15 @@ What each reason a change callback is told means (`details.reason`). A dismissal
 - `link-press`: A link in a navigation menu was pressed.
 - `finish`: The last step's Next was pressed.
 - `press`: A control of one element was pressed: a checkbox, a switch, a radio, a toggle, a tab.
-- `item-press`: An item was chosen: a menu's, a list's, a command's, a tree's, a page of a pagination.
+- `item-press`: An item was chosen: a menu's, a list's, a command's, a tree's, a trigger menu's, a page of a pagination.
 - `item-hover`: The pointer moved onto an item, which took the highlight.
 - `list-navigation`: Arrow keys moved through a list or across menus, or opened a list or a submenu from its trigger.
 - `typeahead`: Letters typed on a closed select chose the item they begin.
 - `indicator-press`: A tree item's indicator was pressed.
+- `row-press`: A data grid's row was pressed: alone it is the one chosen, with Ctrl or ⌘ it is added or taken away, with Shift the rows from the last one pressed are chosen.
+- `checkbox-press`: A data grid row's checkbox was pressed.
+- `select-all-press`: A data grid's checkbox for every row was pressed.
+- `column-press`: A sortable column's header was pressed in a data grid.
 - `indicator`: A carousel's indicator was pressed.
 - `focus`: Focus reached it: a tab that is chosen as focus reaches it, an editable's preview that starts the edit.
 - `initial`: Nothing was chosen, so the first enabled tab was; or a conversation was first measured.
@@ -439,6 +461,7 @@ What each reason a change callback is told means (`details.reason`). A dismissal
 - `form-submit`: The form it is in was submitted: a password shown is hidden again.
 - `submit`: The form was submitted.
 - `input-change`: Something was typed, pasted or deleted in its input.
+- `caret-move`: The caret left the text a trigger menu was following.
 - `input-clear`: Its input was emptied.
 - `input-blur`: Focus left its input, which keeps what was typed.
 - `input-submit`: Enter in an autocomplete with no suggestion taken: the text is kept as typed.
@@ -460,8 +483,8 @@ What each reason a change callback is told means (`details.reason`). A dismissal
 - `preview-press`: An editable's preview was pressed.
 - `submit-press`: An editable's Submit was pressed.
 - `cancel-press`: An editable's Cancel was pressed.
-- `keyboard`: A key moved it: an arrow, Home, End, Page Up or Page Down.
-- `drag`: It was dragged: a thumb, a handle, a colour's area, the slides.
+- `keyboard`: A key moved it: an arrow, Home, End, Page Up or Page Down; or chose with it: Space or Enter in a data grid, a sortable list's item let go.
+- `drag`: It was dragged: a thumb, a handle, a colour's area, the slides, a sortable list's item.
 - `track-press`: A press on a track moved its thumb there.
 - `area-press`: A press on a colour picker's area moved its thumb there.
 - `swatch-press`: A colour picker's swatch was pressed.
@@ -475,14 +498,18 @@ What each reason a change callback is told means (`details.reason`). A dismissal
 - `group-resize`: A resizable group changed size, and panels given lengths kept them.
 - `day-press`: A day was pressed.
 - `day-deselect`: The chosen day was pressed again, and is chosen no more.
+- `month-press`: A month of a month picker was pressed.
+- `month-deselect`: The chosen month was pressed again, and is chosen no more.
+- `year-press`: A year of a year picker was pressed.
+- `year-deselect`: The chosen year was pressed again, and is chosen no more.
 - `preset-press`: A date picker's preset was pressed.
-- `go-to`: A calendar was asked to show a day's month (`goTo`): a date picker's value, typed.
+- `go-to`: A calendar, a month picker or a year picker was asked to show a date (`goTo`): a date picker's value, typed.
 - `step`: An arrow, Home or End stepped a part of a date or time field.
 - `typed`: Digits or a letter typed into a part of a date or time field.
 - `cleared`: Backspace or Delete emptied a part of a date or time field.
 - `clear`: A date or time field's `clear()`.
-- `next`: A Next button was pressed: a calendar's, a carousel's.
-- `previous`: A Previous button was pressed: a calendar's, a carousel's.
+- `next`: A Next button was pressed: a calendar's, a month or year picker's, a carousel's.
+- `previous`: A Previous button was pressed: a calendar's, a month or year picker's, a carousel's.
 - `next-press`: A Next part was pressed: a pagination's, a steps', a tour's.
 - `previous-press`: A Previous part was pressed: a pagination's, a steps', a tour's.
 - `next-key`: The arrow key that goes on, in a tour.
@@ -2204,10 +2231,10 @@ Props of its root:
 - `selectionMode?: DataGridSelectionMode`: Whether rows can be chosen: none, one, or several. Default `none`.
 - `selectedValue?: readonly Value[]`: The values of the chosen rows.
 - `defaultSelectedValue?: readonly Value[]`: The rows chosen at first, when the caller does not hold `selectedValue`. Read once.
-- `onSelectedChange?: (value: Value[], details: ChangeDetails) => void`: Heard as rows are about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
+- `onSelectedChange?: (value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) => void`: Heard as rows are about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
 - `sort?: DataGridSort | null`: The column the rows are sorted by, and which way; `null` for none.
 - `defaultSort?: DataGridSort | null`: The sort at first, when the caller does not hold `sort`. Read once.
-- `onSortChange?: (sort: DataGridSort, details: ChangeDetails) => void`: Heard as a sortable column's header is pressed, with the sort asked for: its column, and `ascending`, or the other way where it is the column sorted already. The caller sorts the rows it draws; `details.cancel()` keeps the sort as it was.
+- `onSortChange?: (sort: DataGridSort, details: ChangeDetails<DataGridSortChangeReason>) => void`: Heard as a sortable column's header is pressed, with the sort asked for: its column, and `ascending`, or the other way where it is the column sorted already. The caller sorts the rows it draws; `details.cancel()` keeps the sort as it was.
 - `pageSize?: number`: How many rows Page Up and Page Down move focus by. Default 10.
 
 Each part, and its own props:
@@ -3531,12 +3558,12 @@ Props of its root:
 
 - `value?: MonthPickerValueOf<Mode>`: A month, as its first day (`"2026-03-01"`); with `mode: "range"` a first and a last month, each as its first day. `null` for none. Any day given is read as its month. In another `calendarSystem` a month's first day is that calendar's (`"2026-03-21"` for the Persian Farvardin 1405), so the value is always an ISO date.
 - `defaultValue?: MonthPickerValueOf<Mode>`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: MonthPickerValueOf<Mode>, details: ChangeDetails) => void`: Heard as a month is about to be chosen: `details.cancel()` keeps the value as it was.
+- `onValueChange?: ( value: MonthPickerValueOf<Mode>, details: ChangeDetails<MonthPickerValueChangeReason> ) => void`: Heard as a month is about to be chosen: `details.cancel()` keeps the value as it was.
 - `mode?: Mode`: Whether one month is chosen (the default), or a first and a last (`"range"`): two presses.
 - `required?: boolean`: Needed: a month once chosen stays chosen (pressed again, it is kept), and in a `Field` none chosen is invalid. Without it, the chosen month pressed again is taken away, heard with the reason `"month-deselect"`. A range is always begun again by a press, never cleared.
 - `year?: IsoDate`: The year shown, when the caller holds it: any day of it.
 - `defaultYear?: IsoDate`: The year it starts on, when the caller does not hold `year`. Read once. Without it, the year of `defaultFocusedValue`, of the value, or of today.
-- `onYearChange?: (year: IsoDate, details: ChangeDetails) => void`: Heard as another year is about to be shown (the keys, the buttons): its first day. `details.cancel()` keeps the year as it was.
+- `onYearChange?: (year: IsoDate, details: ChangeDetails<MonthPickerYearChangeReason>) => void`: Heard as another year is about to be shown (the keys, the buttons): its first day. `details.cancel()` keeps the year as it was.
 - `defaultFocusedValue?: IsoDate`: The month it opens on, focusable when Tab reaches the grid; any day of it.
 - `locale?: string`: The language and region its names and numbers follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. Default `"en-US"`.
 - `calendarSystem?: CalendarSystem`: The calendar its years are laid out in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`). A year of thirteen months (Hebrew in a leap year, Ethiopic) has thirteen cells.
@@ -4560,7 +4587,7 @@ Props of its root:
 
 - `value?: Value | null`: The chosen item's value; `null` is "none".
 - `defaultValue?: Value | null`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: Value | null, details: ChangeDetails) => void`: `null` only when a form's reset takes the control back to "none".
+- `onValueChange?: (value: Value | null, details: ChangeDetails<SegmentedControlValueChangeReason>) => void`: `null` only when a form's reset takes the control back to "none".
 - `disabled?: boolean`: Disables every item: none can take focus or be chosen.
 - `readOnly?: boolean`: Shown as it is, focusable, not changeable: the arrows move focus and choose nothing.
 - `required?: boolean`: Needed: in a `Field`, choosing none is then invalid.
@@ -4936,7 +4963,7 @@ Props of its root:
 - `orientation?: Orientation`: Whether the items lie one under the other (the default) or side by side. The arrows follow.
 - `disabled?: boolean`: No item can be picked up.
 - `handle?: boolean`: Whether an item is dragged by its `Handle` alone, which then takes the keys. Without it the whole item is dragged, and the item is a stop for Tab that Space and Enter pick up.
-- `onMove?: (move: SortableListMove, details: ChangeDetails) => void`: Told when an item is let go at another place than it began: `move.value` is the item's `value`, `move.from` and `move.to` its places from 0. The caller holds the order and moves the item in it; nothing is moved in the page meanwhile. `details.cancel()` refuses it: the item goes back. A drop where it began is not told.
+- `onMove?: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) => void`: Told when an item is let go at another place than it began: `move.value` is the item's `value`, `move.from` and `move.to` its places from 0. The caller holds the order and moves the item in it; nothing is moved in the page meanwhile. `details.cancel()` refuses it: the item goes back. A drop where it began is not told.
 - `message?: (message: SortableListMessage) => string | undefined`: The words said for each step, in the page's language: given what happened, the text the live region (`Status`) says. Returning nothing keeps the English default for that step.
 
 Each part, and its own props:
@@ -5864,9 +5891,9 @@ Props of its root:
 
 - `triggers?: readonly string[]`: The texts that open the menu as they are typed: `"@"` for people, `"/"` for commands. Default `["@"]`. A trigger opens it at the start of the text or after a space, a line's end or an opening bracket or quote, never inside a word; the full-width forms an input method types (`＠`, `／`) count as theirs. Items answer one trigger with their own `trigger`, or their group's, and every trigger without.
 - `open?: boolean`: Whether it is open, when the caller holds it. It is shown only while what was typed after a trigger is followed: the trigger opens it, and it closes when that ends.
-- `onOpenChange?: (open: boolean, details: TriggerMenuChangeDetails) => void`: Heard as it is about to open or close. `details.reason`: `"input-change"` (a trigger was typed, or what follows it ended), `"caret-move"` (the caret left what was typed), `"item-press"`, `"escape-key"`, `"outside-press"`, `"focus-out"`; `details.trigger` is the trigger. `details.cancel()` keeps it as it was: refused, an opening is not followed, and a close by Escape or a press outside keeps it open.
-- `onQueryChange?: (query: string, details: TriggerMenuChangeDetails) => void`: Heard as the text after the trigger changes, for a caller who draws the items for it (`filter: null`). The text is the field's: nothing here refuses it.
-- `onSelect?: (value: string, details: TriggerMenuChangeDetails) => void`: An item was chosen: pressed, or Enter or Tab while it was highlighted. Told the item's `value`, or when it was given none, its `label`, or its text. Heard after the item's own `onSelect`. `details.cancel()` writes nothing: the trigger and what was typed stay, and the menu closes all the same.
+- `onOpenChange?: (open: boolean, details: TriggerMenuChangeDetails<TriggerMenuOpenChangeReason>) => void`: Heard as it is about to open or close. `details.reason`: `"input-change"` (a trigger was typed, or what follows it ended), `"caret-move"` (the caret left what was typed), `"item-press"`, `"escape-key"`, `"outside-press"`, `"focus-out"`; `details.trigger` is the trigger. `details.cancel()` keeps it as it was: refused, an opening is not followed, and a close by Escape or a press outside keeps it open.
+- `onQueryChange?: (query: string, details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>) => void`: Heard as the text after the trigger changes, for a caller who draws the items for it (`filter: null`). The text is the field's: nothing here refuses it.
+- `onSelect?: (value: string, details: TriggerMenuChangeDetails<TriggerMenuSelectReason>) => void`: An item was chosen: pressed, or Enter or Tab while it was highlighted. Told the item's `value`, or when it was given none, its `label`, or its text. Heard after the item's own `onSelect`. `details.cancel()` writes nothing: the trigger and what was typed stay, and the menu closes all the same.
 - `insertText?: (choice: TriggerMenuChoice) => string`: The text a chosen item puts in place of its trigger and what was typed after it, through the field's own editing, so undo takes it back. Default: the trigger, the item's label and a space (`"@Hollis Grant "`). An empty text takes the trigger and the query away (a command that only does something).
 - `filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null`: Whether an item is shown for what was typed after the trigger. Default: its label or one of its keywords holds the text, without regard to case or accents. `null`: every item is shown, and the caller draws the ones it wants (`onQueryChange`).
 - `loop?: boolean`: Whether a step past an end of the list goes round to the other. Default `true`.
@@ -5890,7 +5917,7 @@ Each part, and its own props:
     - `label?: string`: What is filtered, and what is written for it; the item's text when left out.
     - `keywords?: readonly string[]`: Other words the item answers to.
     - `trigger?: string`: The trigger it answers: its group's, or every trigger, when left out.
-    - `onSelect?: (value: string, details: TriggerMenuChangeDetails) => void`: This item was chosen: told what the root's `onSelect` is told, before it.
+    - `onSelect?: ( value: string, details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason> ) => void`: This item was chosen: told what the root's `onSelect` is told, before it.
 
 Attributes and CSS variables, by part:
 
@@ -5956,13 +5983,13 @@ Props of its root:
 
 - `value?: YearPickerValueOf<Mode>`: A year, as its first day (`"2026-01-01"`); with `mode: "range"` a first and a last year, each as its first day. `null` for none. Any day given is read as its year. In another `calendarSystem` a year's first day is that calendar's (`"2026-03-21"` for the Persian 1405), so the value is always an ISO date.
 - `defaultValue?: YearPickerValueOf<Mode>`: The value it starts with, when the caller does not hold `value`. Read once.
-- `onValueChange?: (value: YearPickerValueOf<Mode>, details: ChangeDetails) => void`: Heard as a year is about to be chosen: `details.cancel()` keeps the value as it was.
+- `onValueChange?: ( value: YearPickerValueOf<Mode>, details: ChangeDetails<YearPickerValueChangeReason> ) => void`: Heard as a year is about to be chosen: `details.cancel()` keeps the value as it was.
 - `mode?: Mode`: Whether one year is chosen (the default), or a first and a last (`"range"`): two presses.
 - `required?: boolean`: Needed: a year once chosen stays chosen (pressed again, it is kept), and in a `Field` none chosen is invalid. Without it, the chosen year pressed again is taken away, heard with the reason `"year-deselect"`. A range is always begun again by a press, never cleared.
 - `yearsPerPage?: number`: How many years a page holds: 12 by default (a decade and the years either side), 10 for a decade.
 - `page?: IsoDate`: The page shown, when the caller holds it: any day of its first year.
 - `defaultPage?: IsoDate`: The page it starts on, when the caller does not hold `page`: any day of its first year. Read once. Without it, the page that holds the year it opens on, begun at a decade (2020 to 2031 for 2026).
-- `onPageChange?: (page: IsoDate, details: ChangeDetails) => void`: Heard as another page is about to be shown (the keys, the buttons): its first year's first day. `details.cancel()` keeps the page as it was. Previous and Next turn a whole page; the keys turn as many as reach the year they go to.
+- `onPageChange?: (page: IsoDate, details: ChangeDetails<YearPickerPageChangeReason>) => void`: Heard as another page is about to be shown (the keys, the buttons): its first year's first day. `details.cancel()` keeps the page as it was. Previous and Next turn a whole page; the keys turn as many as reach the year they go to.
 - `defaultFocusedValue?: IsoDate`: The year it opens on, focusable when Tab reaches the grid; any day of it.
 - `locale?: string`: The language and region its numbers follow (`"en-US"`, `"fa-IR"`). Give it: a server does not know the reader's. Default `"en-US"`.
 - `calendarSystem?: CalendarSystem`: The calendar its years are counted in, when it is not the Gregorian one: an instance from `@internationalized/date` (`new PersianCalendar()`).

@@ -23,12 +23,17 @@ export const reasonsVocabulary = {
   // Choosing.
   press: "A control of one element was pressed: a checkbox, a switch, a radio, a toggle, a tab.",
   "item-press":
-    "An item was chosen: a menu's, a list's, a command's, a tree's, a page of a pagination.",
+    "An item was chosen: a menu's, a list's, a command's, a tree's, a trigger menu's, a page of a pagination.",
   "item-hover": "The pointer moved onto an item, which took the highlight.",
   "list-navigation":
     "Arrow keys moved through a list or across menus, or opened a list or a submenu from its trigger.",
   typeahead: "Letters typed on a closed select chose the item they begin.",
   "indicator-press": "A tree item's indicator was pressed.",
+  "row-press":
+    "A data grid's row was pressed: alone it is the one chosen, with Ctrl or ⌘ it is added or taken away, with Shift the rows from the last one pressed are chosen.",
+  "checkbox-press": "A data grid row's checkbox was pressed.",
+  "select-all-press": "A data grid's checkbox for every row was pressed.",
+  "column-press": "A sortable column's header was pressed in a data grid.",
   indicator: "A carousel's indicator was pressed.",
   focus:
     "Focus reached it: a tab that is chosen as focus reaches it, an editable's preview that starts the edit.",
@@ -43,6 +48,7 @@ export const reasonsVocabulary = {
   submit: "The form was submitted.",
   // Text.
   "input-change": "Something was typed, pasted or deleted in its input.",
+  "caret-move": "The caret left the text a trigger menu was following.",
   "input-clear": "Its input was emptied.",
   "input-blur": "Focus left its input, which keeps what was typed.",
   "input-submit": "Enter in an autocomplete with no suggestion taken: the text is kept as typed.",
@@ -66,8 +72,9 @@ export const reasonsVocabulary = {
   "submit-press": "An editable's Submit was pressed.",
   "cancel-press": "An editable's Cancel was pressed.",
   // Values that move.
-  keyboard: "A key moved it: an arrow, Home, End, Page Up or Page Down.",
-  drag: "It was dragged: a thumb, a handle, a colour's area, the slides.",
+  keyboard:
+    "A key moved it: an arrow, Home, End, Page Up or Page Down; or chose with it: Space or Enter in a data grid, a sortable list's item let go.",
+  drag: "It was dragged: a thumb, a handle, a colour's area, the slides, a sortable list's item.",
   "track-press": "A press on a track moved its thumb there.",
   "area-press": "A press on a colour picker's area moved its thumb there.",
   "swatch-press": "A colour picker's swatch was pressed.",
@@ -83,15 +90,20 @@ export const reasonsVocabulary = {
   // Dates and times.
   "day-press": "A day was pressed.",
   "day-deselect": "The chosen day was pressed again, and is chosen no more.",
+  "month-press": "A month of a month picker was pressed.",
+  "month-deselect": "The chosen month was pressed again, and is chosen no more.",
+  "year-press": "A year of a year picker was pressed.",
+  "year-deselect": "The chosen year was pressed again, and is chosen no more.",
   "preset-press": "A date picker's preset was pressed.",
-  "go-to": "A calendar was asked to show a day's month (`goTo`): a date picker's value, typed.",
+  "go-to":
+    "A calendar, a month picker or a year picker was asked to show a date (`goTo`): a date picker's value, typed.",
   step: "An arrow, Home or End stepped a part of a date or time field.",
   typed: "Digits or a letter typed into a part of a date or time field.",
   cleared: "Backspace or Delete emptied a part of a date or time field.",
   clear: "A date or time field's `clear()`.",
   // Moving on.
-  next: "A Next button was pressed: a calendar's, a carousel's.",
-  previous: "A Previous button was pressed: a calendar's, a carousel's.",
+  next: "A Next button was pressed: a calendar's, a month or year picker's, a carousel's.",
+  previous: "A Previous button was pressed: a calendar's, a month or year picker's, a carousel's.",
   "next-press": "A Next part was pressed: a pagination's, a steps', a tour's.",
   "previous-press": "A Previous part was pressed: a pagination's, a steps', a tour's.",
   "next-key": "The arrow key that goes on, in a tour.",

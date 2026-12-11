@@ -20,6 +20,7 @@ import { defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
+import type { MonthPickerYearChangeReason, MonthPickerValueChangeReason } from "./reasons.ts"
 import { createFormControl } from "./services/form-control.ts"
 import { restInputs } from "./services/hidden-inputs.ts"
 
@@ -47,7 +48,12 @@ export interface MonthPickerProps<Mode extends MonthPickerMode = MonthPickerMode
   /** The value it starts with, when the caller does not hold `value`. Read once. */
   defaultValue?: MonthPickerValueOf<Mode> | undefined
   /** Heard as a month is about to be chosen: `details.cancel()` keeps the value as it was. */
-  onValueChange?: ((value: MonthPickerValueOf<Mode>, details: ChangeDetails) => void) | undefined
+  onValueChange?:
+    | ((
+        value: MonthPickerValueOf<Mode>,
+        details: ChangeDetails<MonthPickerValueChangeReason>
+      ) => void)
+    | undefined
   /** Whether one month is chosen (the default), or a first and a last (`"range"`): two presses. */
   mode?: Mode | undefined
   /**
@@ -67,7 +73,9 @@ export interface MonthPickerProps<Mode extends MonthPickerMode = MonthPickerMode
    * Heard as another year is about to be shown (the keys, the buttons): its first day.
    * `details.cancel()` keeps the year as it was.
    */
-  onYearChange?: ((year: IsoDate, details: ChangeDetails) => void) | undefined
+  onYearChange?:
+    | ((year: IsoDate, details: ChangeDetails<MonthPickerYearChangeReason>) => void)
+    | undefined
   /** The month it opens on, focusable when Tab reaches the grid; any day of it. */
   defaultFocusedValue?: IsoDate | undefined
   /**
@@ -221,7 +229,7 @@ export function createMonthPicker(
 
   // Read once: what it starts with, and what a form's reset puts back.
   const initial = normal(props.peek().defaultValue ?? null)
-  const value = bindable<MonthPickerValue>({
+  const value = bindable<MonthPickerValue, MonthPickerValueChangeReason>({
     value: () => {
       const given = props.get().value
       return given === undefined ? undefined : normal(given)
@@ -238,7 +246,7 @@ export function createMonthPicker(
   // The month asked for last, by the keys, a press or a focus: the stop for Tab while it is shown.
   const asked = signal<IsoDate>(opening)
   const yearOf = (date: IsoDate) => iso(startOfYear(local(date)))
-  const year = bindable<IsoDate>({
+  const year = bindable<IsoDate, MonthPickerYearChangeReason>({
     value: () => {
       const given = props.get().year
       return given === undefined ? undefined : yearOf(given)
@@ -364,7 +372,12 @@ export function createMonthPicker(
     return iso(first)
   })
 
-  function show(month: IsoDate, focus: boolean, reason: string, event?: Event) {
+  function show(
+    month: IsoDate,
+    focus: boolean,
+    reason: MonthPickerYearChangeReason,
+    event?: Event
+  ) {
     asked.set(month)
     const first = yearOf(month)
     if (first !== year.peek()) year.set(first, details(reason, event))
@@ -388,7 +401,7 @@ export function createMonthPicker(
     if (anchor.peek() !== undefined) hovered.set(asked.peek())
   }
 
-  function set(next: MonthPickerValue, by: ChangeDetails) {
+  function set(next: MonthPickerValue, by: ChangeDetails<MonthPickerValueChangeReason>) {
     value.set(next, by)
     if (!by.canceled) member?.changed(text(next))
   }

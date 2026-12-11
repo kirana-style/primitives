@@ -2,6 +2,7 @@ import { Directive, booleanAttribute, inject, input, model, output } from "@angu
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { SegmentedControlValueChangeReason } from "@kirana-ui/core/reasons"
 import { createSegmentedControl } from "@kirana-ui/core/segmented-control"
 import type { SegmentedControl } from "@kirana-ui/core/segmented-control"
 
@@ -27,7 +28,10 @@ export class KpSegmentedControl<Value = unknown> implements OnInit {
   })
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
-  readonly valueChanged = output<{ value: Value | null; details: ChangeDetails }>()
+  readonly valueChanged = output<{
+    value: Value | null
+    details: ChangeDetails<SegmentedControlValueChangeReason>
+  }>()
 
   controller!: SegmentedControl<Value>
   private readonly around = inject(KP_DIRECTION, { optional: true })
@@ -44,7 +48,10 @@ export class KpSegmentedControl<Value = unknown> implements OnInit {
     form: this.form(),
     orientation: this.orientation(),
     loopFocus: this.loopFocus(),
-    onValueChange: (value: Value | null, details: ChangeDetails) => {
+    onValueChange: (
+      value: Value | null,
+      details: ChangeDetails<SegmentedControlValueChangeReason>
+    ) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {
         this.value.set(value)

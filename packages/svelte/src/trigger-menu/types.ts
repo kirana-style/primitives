@@ -1,4 +1,5 @@
 import type { TriggerMenuChangeDetails, TriggerMenuProps } from "@kirana-ui/core/trigger-menu"
+import type { TriggerMenuItemSelectReason } from "@kirana-ui/core/reasons"
 import type { Snippet } from "svelte"
 
 import type { PartAttributes, Placement, Renderless, StateFor } from "../types.ts"
@@ -68,7 +69,9 @@ export type ItemProps = PartAttributes<
     /** The trigger it answers: its group's, or every trigger, when left out. */
     trigger?: string | undefined
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
-    onSelect?: ((value: string, details: TriggerMenuChangeDetails) => void) | undefined
+    onSelect?:
+      | ((value: string, details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>) => void)
+      | undefined
     /** The item's id: the field names the highlighted item by it. One is made when left out. */
     id?: string | undefined
   }

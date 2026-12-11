@@ -1,5 +1,6 @@
 import { defined, within } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import type { SortableListMoveReason } from "@kirana-ui/core/reasons"
 import { createSortableList } from "@kirana-ui/core/sortable-list"
 import type {
   SortableList as Controller,
@@ -26,7 +27,7 @@ export type RootProps = Omit<SortableListProps, "onMove">
 
 export type RootEmits = {
   /** An item let go at another place: its value, and its places before and after, from 0. */
-  move: (move: SortableListMove, details: ChangeDetails) => void
+  move: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) => void
 }
 
 /** Holds the list and what is said of it; it draws no element. `@move="(move, details) => …"`. */
@@ -49,7 +50,8 @@ const Root = defineComponent({
         disabled: props.disabled,
         handle: props.handle,
         message: props.message as SortableListProps["message"],
-        onMove: (move: SortableListMove, details: ChangeDetails) => emit("move", move, details),
+        onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
+          emit("move", move, details),
       }))
     )
     return () => slots.default?.()

@@ -1,5 +1,9 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
+import type {
+  YearPickerPageChangeReason,
+  YearPickerValueChangeReason,
+} from "@kirana-ui/core/reasons"
 import { createYearPicker } from "@kirana-ui/core/year-picker"
 import type {
   YearPicker as Controller,
@@ -88,9 +92,10 @@ function Root<Mode extends YearPickerMode = "single">(props: RootProps<Mode>): J
     columns: local.columns,
     name: local.name,
     form: local.form,
-    onValueChange: (value: YearPickerValue, details: ChangeDetails) =>
+    onValueChange: (value: YearPickerValue, details: ChangeDetails<YearPickerValueChangeReason>) =>
       local.onValueChange?.(value as YearPickerValueOf<Mode>, details),
-    onPageChange: (page: string, details: ChangeDetails) => local.onPageChange?.(page, details),
+    onPageChange: (page: string, details: ChangeDetails<YearPickerPageChangeReason>) =>
+      local.onPageChange?.(page, details),
   }))
   return (
     <Context value={made}>

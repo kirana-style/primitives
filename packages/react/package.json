@@ -1,6 +1,6 @@
 {
   "name": "@kirana-ui/react",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "private": true,
   "description": "Kirana Primitives for React",
   "license": "MIT",

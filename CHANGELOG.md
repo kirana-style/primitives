@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.4.4](https://github.com/kirana-style/primitives/compare/v0.4.3...v0.4.4) (2026-12-11)
+
+
+### Features
+
+* a calendar names its weekdays in two letters, as shadcn/ui does ([#125](https://github.com/kirana-style/primitives/issues/125)) ([c1176cb](https://github.com/kirana-style/primitives/commit/c1176cb7d013bc589694df085bc6003670e8dc45))
+* a carousel says whether it can go back or on, looping included ([#126](https://github.com/kirana-style/primitives/issues/126)) ([d9b571b](https://github.com/kirana-style/primitives/commit/d9b571b76de4e1bdc6c2a8c67e45c82eec5218e2))
+* a data grid moved cell by cell, its rows chosen and sorted ([#124](https://github.com/kirana-style/primitives/issues/124)) ([46cda43](https://github.com/kirana-style/primitives/commit/46cda43a8215a8d287ccf0ef4bc27bb952de2746))
+* a month picker, the months in a grid to choose one or a range ([#129](https://github.com/kirana-style/primitives/issues/129)) ([1fba8c3](https://github.com/kirana-style/primitives/commit/1fba8c33e3ea065a743e6d58396fcd5a891bfa21))
+* a segmented control, one choice of a few with a sliding indicator ([#122](https://github.com/kirana-style/primitives/issues/122)) ([963b20d](https://github.com/kirana-style/primitives/commit/963b20d85debe0aa17ed0535c301e950f9d3c378))
+* a sortable list, its items reordered by dragging or by keys ([#123](https://github.com/kirana-style/primitives/issues/123)) ([836b6cc](https://github.com/kirana-style/primitives/commit/836b6ccbb83507de016317946ff2801a915229bf))
+* a trigger menu, the @ and / list a text field opens at its caret ([#128](https://github.com/kirana-style/primitives/issues/128)) ([120901c](https://github.com/kirana-style/primitives/commit/120901cce75f9bebcc832eb56d5fdb1b5064361e))
+* a year picker, a page of years in a grid to choose one or a range ([#130](https://github.com/kirana-style/primitives/issues/130)) ([f892ded](https://github.com/kirana-style/primitives/commit/f892ded083419e272917505056dfd3b333eab5a6))
+* an actionsRef handle reads its component's state and follows it ([#127](https://github.com/kirana-style/primitives/issues/127)) ([4e4df3d](https://github.com/kirana-style/primitives/commit/4e4df3de3db55046d0085c3e67b4b945817e68ac))
+* an agent's steps can go on past one that fails ([#132](https://github.com/kirana-style/primitives/issues/132)) ([2ff0539](https://github.com/kirana-style/primitives/commit/2ff053993d6b45290f98f85b96a8602fcbee773d))
+* change callbacks name their reasons, in their types and as data ([#131](https://github.com/kirana-style/primitives/issues/131)) ([0bc5cd8](https://github.com/kirana-style/primitives/commit/0bc5cd8adfce127fe26a33a1fc01b8546acbcc86))
+* combobox tells and takes the highlighted item, as command does ([#115](https://github.com/kirana-style/primitives/issues/115)) ([cf79b41](https://github.com/kirana-style/primitives/commit/cf79b4171af67b9d4aee5f2e9943985c03847dba))
+* navigation menu keeps the pointer's way from a trigger to its popup ([#116](https://github.com/kirana-style/primitives/issues/116)) ([ac23b6f](https://github.com/kirana-style/primitives/commit/ac23b6fc62e6b48b534477b256ed1a499b4db884))
+* the agent bridge reports each tool call and can stop it ([#120](https://github.com/kirana-style/primitives/issues/120)) ([e992709](https://github.com/kirana-style/primitives/commit/e9927092a7929128cd71d356169c16a664c764d6))
+* the agent bridge's tools take a prefix and can be chosen ([#121](https://github.com/kirana-style/primitives/issues/121)) ([ddd294b](https://github.com/kirana-style/primitives/commit/ddd294b931d33c46526ab5695d4c08a67c5dd54f))
+
+
+### Bug fixes
+
+* an agent never reads a secret through a name that points into it ([#118](https://github.com/kirana-style/primitives/issues/118)) ([bdeab83](https://github.com/kirana-style/primitives/commit/bdeab83fa116fdee2ec2618d3dc3c43868dae39c))
+* an agent's step that cannot take effect fails, never said done ([#119](https://github.com/kirana-style/primitives/issues/119)) ([090e587](https://github.com/kirana-style/primitives/commit/090e587d994c1e5f5174f151f92aa59a7b4da3fc))
+* an agent's undo tells the policy which change it takes back ([#111](https://github.com/kirana-style/primitives/issues/111)) ([d3b4a6d](https://github.com/kirana-style/primitives/commit/d3b4a6d413a9590992354a10ebb01686634a2974))
+* every component's change callbacks name their reasons ([#133](https://github.com/kirana-style/primitives/issues/133)) ([3d4b808](https://github.com/kirana-style/primitives/commit/3d4b808058522aa4a9f0caa2099e7994eeed5c88))
+* navigation menu's popup stays open under the pointer and resizes ([#114](https://github.com/kirana-style/primitives/issues/114)) ([9889ebe](https://github.com/kirana-style/primitives/commit/9889ebe0db105f3658776cdba7557c7f4f757f3b))
+
+
+### Dependencies
+
+* bump the minor-and-patch group with 15 updates ([#117](https://github.com/kirana-style/primitives/issues/117)) ([b9c42be](https://github.com/kirana-style/primitives/commit/b9c42bef1a8ca5d67b3c9cccff49f91d245b3b46))
+* vite+ 1.10.0 ([#134](https://github.com/kirana-style/primitives/issues/134)) ([92ded6a](https://github.com/kirana-style/primitives/commit/92ded6a62da0a5ea80bb81056488ffb6608f0c45))
+* vite+ 1.9.0 ([#113](https://github.com/kirana-style/primitives/issues/113)) ([4b0f517](https://github.com/kirana-style/primitives/commit/4b0f517644b03eaf8371721583fbc00f34540b3b))
+
 ## [0.4.3](https://github.com/kirana-style/primitives/compare/v0.4.2...v0.4.3) (2026-12-02)
 
 

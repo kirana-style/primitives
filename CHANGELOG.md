@@ -5,7 +5,7 @@
 
 ### Bug fixes
 
-* an agent's step on a secret field is judged on what it holds ([#135](https://github.com/kirana-style/primitives/issues/135)) ([07bb039](https://github.com/kirana-style/primitives/commit/07bb0392118c78fbcea011784d2a0c438717af47))
+* an agent's step on a secret field is judged on what it holds ([#135](https://github.com/kirana-style/primitives/pull/135)) ([07bb039](https://github.com/kirana-style/primitives/commit/07bb0392118c78fbcea011784d2a0c438717af47))
 
 ## [0.4.4](https://github.com/kirana-style/primitives/compare/v0.4.3...v0.4.4) (2026-12-11)
 

@@ -2,7 +2,10 @@ import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
 import { createAutocomplete } from "../../packages/core/src/autocomplete.ts"
-import type { AutocompleteProps } from "../../packages/core/src/autocomplete.ts"
+import type {
+  AutocompleteActions,
+  AutocompleteProps,
+} from "../../packages/core/src/autocomplete.ts"
 import { bind } from "../../packages/core/src/bind.ts"
 import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
 import { find, mount } from "./page.ts"
@@ -246,6 +249,30 @@ describe("an autocomplete's highlighted suggestion", () => {
     begun.input.focus()
     await begun.press("ArrowDown")
     expect(begun.input.getAttribute("aria-activedescendant")).toBe("a-Osaka")
+  })
+})
+
+describe("an autocomplete's handle", () => {
+  it("opens its suggestions, closes them with the text as typed, and says the text", async () => {
+    const ref: { current: AutocompleteActions | null } = { current: null }
+    const { input, reasons, press, made } = autocomplete({ actionsRef: ref })
+    const handle = ref.current!
+    const heard: unknown[] = []
+    onTestFinished(handle.subscribe((state) => void heard.push(state)))
+    expect(handle.state()).toEqual({ open: false, value: "" })
+    handle.open()
+    await settled()
+    expect(document.activeElement).toBe(input)
+    await press("o")
+    handle.close()
+    expect(made.open.peek()).toBe(false)
+    expect(input.value).toBe("o")
+    expect(heard).toEqual([
+      { open: true, value: "" },
+      { open: true, value: "o" },
+      { open: false, value: "o" },
+    ])
+    expect(reasons).toEqual(["open: imperative-action", "close: imperative-action"])
   })
 })
 

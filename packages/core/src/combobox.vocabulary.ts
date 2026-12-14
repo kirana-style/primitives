@@ -67,6 +67,7 @@ export const comboboxVocabulary = defineComponent({
           "escape-key",
           "outside-press",
           "swipe",
+          "imperative-action",
         ],
       },
       onHighlightedValueChange: {

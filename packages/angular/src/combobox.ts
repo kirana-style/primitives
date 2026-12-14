@@ -25,12 +25,13 @@ import type {
   ComboboxValuesChangeReason,
 } from "@kirana-ui/core/reasons"
 import { createAutocomplete } from "@kirana-ui/core/autocomplete"
-import type { AutocompleteProps } from "@kirana-ui/core/autocomplete"
+import type { AutocompleteActions, AutocompleteProps } from "@kirana-ui/core/autocomplete"
 import { createCombobox } from "@kirana-ui/core/combobox"
 import type {
   Combobox,
   ComboboxEntry,
   ComboboxGroup,
+  ComboboxActions,
   ComboboxProps,
   ComboboxShown,
 } from "@kirana-ui/core/combobox"
@@ -152,6 +153,14 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
    * and `"inline"` write the rest of the first that begins with what is typed into the input.
    */
   readonly mode = input<AutocompleteProps["mode"]>()
+  /**
+   * Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with
+   * `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once
+   * it is gone.
+   */
+  readonly actionsRef = input<
+    { current: ComboboxActions<Value> | null } | { current: AutocompleteActions | null }
+  >()
   /** With `kpAutocomplete`: a press on the input opens the list. */
   readonly openOnInputClick = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
@@ -189,6 +198,7 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
     defaultInputValue: this.defaultInputValue(),
     open: this.open(),
     defaultOpen: this.defaultOpen(),
+    actionsRef: this.actionsRef(),
     disabled: this.disabled(),
     readOnly: this.readOnly(),
     name: this.name(),
@@ -287,6 +297,7 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
               open: own.open,
               defaultOpen: own.defaultOpen,
               onOpenChange: own.onOpenChange,
+              actionsRef: own.actionsRef as AutocompleteProps["actionsRef"],
               mode: own.mode,
               filter: own.filter,
               openOnInputClick: own.openOnInputClick,

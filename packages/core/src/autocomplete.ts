@@ -1,7 +1,8 @@
 import { createCombobox } from "./combobox.ts"
-import type { Combobox, ComboboxProps } from "./combobox.ts"
+import type { Combobox, ComboboxActions, ComboboxProps } from "./combobox.ts"
 import type { Field } from "./field.ts"
-import type { ChangeDetails } from "./part.ts"
+import { handleOf, holdHandle } from "./part.ts"
+import type { ChangeDetails, Handle } from "./part.ts"
 import type {
   AutocompleteHighlightedValueChangeReason,
   AutocompleteOpenChangeReason,
@@ -31,6 +32,13 @@ export interface AutocompleteProps {
   onOpenChange?:
     | ((open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) => void)
     | undefined
+  /**
+   * Where the autocomplete puts its handle for a caller outside its parts
+   * (`AutocompleteActions`): `current` holds it while the autocomplete is in the page, and is
+   * `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other
+   * framework.
+   */
+  actionsRef?: { current: AutocompleteActions | null } | undefined
   /**
    * `"list"` (the default): the suggestions are filtered by what is typed. `"both"`: they are
    * filtered, and the rest of the first one that begins with what is typed is written after it
@@ -102,6 +110,26 @@ export interface AutocompleteProps {
     | undefined
 }
 
+/** What an autocomplete is now, as its handle's `state()` says it. */
+export interface AutocompleteState {
+  /** Whether its list is open. */
+  readonly open: boolean
+  /** What its input says: the text is the value. */
+  readonly value: string
+}
+
+/**
+ * What a caller does to an autocomplete from outside its parts, and how it reads and follows it.
+ * Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be
+ * refused there.
+ */
+export interface AutocompleteActions extends Handle<AutocompleteState> {
+  /** Opens its list, with focus in the input. Not when it is disabled. */
+  open(): void
+  /** Closes its list, with the text as typed. */
+  close(): void
+}
+
 /** An autocomplete's parts are a combobox's: its input, its list, its items. */
 export type Autocomplete = Combobox
 
@@ -116,6 +144,8 @@ export function createAutocomplete(
   around: { field?: Field | undefined } = {}
 ): Autocomplete {
   const { field } = around
+  // The combobox's own handle, which the autocomplete's moves it by.
+  const moved: { current: ComboboxActions | null } = { current: null }
   const given = computed<ComboboxProps>(() => {
     const own = props.get()
     return {
@@ -132,6 +162,7 @@ export function createAutocomplete(
       defaultOpen: own.defaultOpen,
       onOpenChange: (open, by) =>
         props.peek().onOpenChange?.(open, by as ChangeDetails<AutocompleteOpenChangeReason>),
+      actionsRef: moved,
       // Only a mode that filters filters: the others show the suggestions as they are drawn.
       filter: own.mode === "none" || own.mode === "inline" ? null : own.filter,
       disabled: own.disabled,
@@ -155,8 +186,23 @@ export function createAutocomplete(
       return mode === "both" || mode === "inline" ? mode : "list"
     },
   })
+  const state = computed<AutocompleteState>(
+    () => ({ open: combobox.open.get(), value: combobox.inputValue.get() }),
+    (a, b) => a.open === b.open && a.value === b.value
+  )
+  const actions: AutocompleteActions = {
+    open: () => moved.current?.open(),
+    close: () => moved.current?.close(),
+    ...handleOf(state),
+  }
   return {
     ...combobox,
+    mount() {
+      const stops = [combobox.mount(), holdHandle(() => props.get().actionsRef, actions)]
+      return () => {
+        for (const stop of stops.reverse()) stop()
+      }
+    },
     input: {
       // The input is the form's own control: it carries the name itself.
       props: computed(() => ({

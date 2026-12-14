@@ -174,13 +174,16 @@ export type { ResizableActions, ResizableLayout, ResizableSize } from "@kirana-u
 export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { SelectShown } from "@kirana-ui/core/select"
+export type { AutocompleteActions, AutocompleteState } from "@kirana-ui/core/autocomplete"
 export type {
+  ComboboxActions,
   ComboboxEntry,
   ComboboxGroupData,
   ComboboxGroupEntry,
   ComboboxItemData,
   ComboboxItemEntry,
   ComboboxShown,
+  ComboboxState,
 } from "@kirana-ui/core/combobox"
 export type { SliderChangeDetails, SliderTold, SliderValue } from "@kirana-ui/core/slider"
 export type { ImageStatus } from "@kirana-ui/core/avatar"

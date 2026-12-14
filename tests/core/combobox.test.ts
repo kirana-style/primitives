@@ -4,7 +4,7 @@ import { userEvent } from "vite-plus/test/browser"
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCombobox } from "../../packages/core/src/combobox.ts"
 import { details } from "../../packages/core/src/part.ts"
-import type { ComboboxProps } from "../../packages/core/src/combobox.ts"
+import type { ComboboxActions, ComboboxProps } from "../../packages/core/src/combobox.ts"
 import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
 import { find, focused, mount } from "./page.ts"
 
@@ -1072,6 +1072,88 @@ describe("a combobox whose values are objects", () => {
     const { input, sent } = cities({ defaultValue: tea as unknown as City })
     expect(input.value).toBe("Green tea")
     expect(sent()).toEqual(["tea"])
+  })
+})
+
+describe("a combobox's handle", () => {
+  const held = (): { current: ComboboxActions<string> | null } => ({ current: null })
+
+  it("opens its list with focus in the input, closes it, and follows a person too", async () => {
+    const ref = held()
+    const { input, reasons, root } = combobox({ actionsRef: ref })
+    const handle = ref.current!
+    const heard: string[] = []
+    onTestFinished(
+      handle.subscribe((state) =>
+        heard.push(`${state.open ? "open" : "closed"} ${state.value} "${state.inputValue}"`)
+      )
+    )
+    expect(handle.state()).toEqual({ open: false, value: null, values: [], inputValue: "" })
+    handle.open()
+    await settled()
+    expect(document.activeElement).toBe(input)
+    // Typed and left unchosen, closing puts the input back to what is chosen.
+    await press("b")
+    expect(handle.state().inputValue).toBe("b")
+    handle.close()
+    expect(input.value).toBe("")
+    handle.open()
+    await settled()
+    find(root, "c-Cherry").click()
+    expect(handle.state()).toEqual({
+      open: false,
+      value: "Cherry",
+      values: [],
+      inputValue: "Cherry",
+    })
+    expect(reasons).toEqual([
+      "imperative-action",
+      "imperative-action",
+      "imperative-action",
+      "item-press",
+    ])
+    expect(heard[0]).toBe('open null ""')
+    expect(heard.at(-1)).toBe('closed Cherry "Cherry"')
+    // The same object until something in it changes.
+    expect(handle.state()).toBe(handle.state())
+  })
+
+  it("leaves what the input says when the list it is to close is closed", () => {
+    const ref = held()
+    const { input, reasons } = combobox({ actionsRef: ref, defaultInputValue: "ber" })
+    ref.current!.close()
+    expect(input.value).toBe("ber")
+    expect(reasons).toEqual([])
+  })
+
+  it("leaves focus where it is when it is disabled, or its opening is refused", () => {
+    const off = held()
+    const first = combobox({ actionsRef: off, disabled: true })
+    off.current!.open()
+    expect(off.current!.state().open).toBe(false)
+    expect(first.reasons).toEqual([])
+    const ref = held()
+    const { input } = combobox({ actionsRef: ref, onOpenChange: (_open, by) => by.cancel() })
+    ref.current!.open()
+    expect(ref.current!.state().open).toBe(false)
+    expect(document.activeElement).not.toBe(input)
+  })
+
+  it("says the list of one that is always in the page is open, and the values it holds", () => {
+    const inline = held()
+    const { reasons } = combobox({ actionsRef: inline, inline: true })
+    expect(inline.current!.state().open).toBe(true)
+    inline.current!.close()
+    expect(inline.current!.state().open).toBe(true)
+    expect(reasons).toEqual([])
+    const several: { current: ComboboxActions<string> | null } = { current: null }
+    const made = createCombobox<string, true>(
+      signal({ id: "cm", multiple: true, defaultValue: ["Apple"], actionsRef: several })
+    )
+    const unmount = made.mount()
+    expect(several.current!.state()).toMatchObject({ value: null, values: ["Apple"] })
+    unmount()
+    expect(several.current).toBe(null)
   })
 })
 

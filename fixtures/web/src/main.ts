@@ -11,6 +11,8 @@ import type {
   MessageScrollerActions,
   Placed,
   SelectActions,
+  AutocompleteActions,
+  ComboboxActions,
   SortableListMessage,
   SortableListMove,
 } from "@kirana-ui/web"
@@ -52,6 +54,32 @@ for (const each of ["b1", "b3", "bl1"]) {
 }
 // A tooltip taken out of the page, open or not.
 find("h3-remove").addEventListener("click", () => element("kui-tooltip", "h3").remove())
+// A combobox and an autocomplete moved and followed from outside their parts, through their handles.
+const comboboxHandle: { current: ComboboxActions<string> | null } = { current: null }
+element<{ actionsRef: typeof comboboxHandle }>("kui-combobox", "cb9").actionsRef = comboboxHandle
+find("cb9-move").addEventListener("click", () => {
+  const handle = comboboxHandle.current
+  if (!handle) return
+  handle.subscribe(
+    (state) =>
+      void (find("cb9-state").textContent =
+        `${state.open ? "open" : "closed"}, ${state.value ?? "none"}, ${state.inputValue || "empty"}`)
+  )
+  handle.open()
+})
+const autocompleteHandle: { current: AutocompleteActions | null } = { current: null }
+element<{ actionsRef: typeof autocompleteHandle }>("kui-autocomplete", "ac9").actionsRef =
+  autocompleteHandle
+find("ac9-move").addEventListener("click", () => {
+  const handle = autocompleteHandle.current
+  if (!handle) return
+  handle.subscribe(
+    (state) =>
+      void (find("ac9-state").textContent =
+        `${state.open ? "open" : "closed"}, ${state.value || "empty"}`)
+  )
+  handle.open()
+})
 // A submit button in a form: what the form heard.
 let submits = 0
 find("b4-form").addEventListener("submit", (event) => {

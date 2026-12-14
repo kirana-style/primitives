@@ -1357,28 +1357,15 @@ const CAROUSEL_STATE: Record<Adapter, string> = {
 }
 
 /**
- * "Using it": the roots that take `actionsRef`, read from the parts' props, and how a caller
- * holds and uses their actions, the same for each.
+ * "Using it": how a caller holds and uses the actions of a root that takes `actionsRef`, the
+ * same for each. Which roots do, and what each one's actions are, their own props say.
  */
-function actionsLine(adapter: Adapter, own: AdapterReference): string | undefined {
-  const holders: string[] = []
-  const types: string[] = []
-  for (const component of own.components.values()) {
-    for (const part of component.parts) {
-      const held = part.props.find((prop) => prop.name === "actionsRef")
-      if (!held) continue
-      holders.push(code(written(adapter, component, part)))
-      // The handle's type, as the prop names it: an alert dialog's and a drawer's are a dialog's.
-      const type = /current: (\w+)/.exec(held.type)?.[1] ?? `${component.name}Actions`
-      if (!types.includes(code(type))) types.push(code(type))
-    }
-  }
-  if (holders.length === 0) return undefined
+function actionsLine(adapter: Adapter): string {
   const controller =
     adapter === "angular"
-      ? " The same actions are on the root directive's `controller`, reached through its `exportAs`."
+      ? " A carousel's, a resizable group's and a message scroller's actions are also on its root directive's `controller`, reached through its `exportAs`."
       : ""
-  return `${list(holders)} can also be moved from outside their parts. Each takes \`actionsRef\`, an object of the caller's whose \`current\` the component fills with its actions while it is in the page, and sets back to \`null\` when it leaves: ${actionsGiven(adapter, "Carousel")}, then \`actions.current?.goTo(2)\`. Read \`current\` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (${list(types)}). A change an action makes is told to the component's own callbacks as a person's is, with \`details.reason === "imperative-action"\`. Every handle also gives \`state()\`, the component's state now (the same object until it changes), and \`subscribe(listener)\`, which calls \`listener\` with the state at each change, a person's and the page's as well as its own, and returns the stop (\`Handle\`): \`const stop = actions.current?.subscribe((state) => …)\`.${controller}`
+  return `A root that lists \`actionsRef\` among its props can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. It takes an object of the caller's whose \`current\` the component fills with its actions while it is in the page, and sets back to \`null\` when it leaves: ${actionsGiven(adapter, "Carousel")}, then \`actions.current?.goTo(2)\`. Read \`current\` when it is used, in a handler or an effect, never while drawing. What its actions are is the type the prop names, under "Types" (\`CarouselActions\`; an alert dialog and a drawer take a dialog's, \`DialogActions\`). A change an action makes is told to the component's own callbacks as a person's is, with \`details.reason === "imperative-action"\`. Every handle also gives \`state()\`, the component's state now (the same object until it changes), and \`subscribe(listener)\`, which calls \`listener\` with the state at each change, a person's and the page's as well as its own, and returns the stop (\`Handle\`): \`const stop = actions.current?.subscribe((state) => …)\`.${controller}`
 }
 
 /**
@@ -2002,7 +1989,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     ...IDIOM[adapter].map((each) => `- ${givenTo(each, own)}`),
     `- ${ANATOMY}`,
     ...rules(adapter, own, react, problems).map((each) => `- ${each}`),
-    ...[actionsLine(adapter, own) ?? []].flat().map((each) => `- ${each}`),
+    `- ${actionsLine(adapter)}`,
     // Angular's provider is a directive, named as its own line above says.
     ...SHARED.map(
       (each) =>
@@ -2184,18 +2171,9 @@ const LISTS_INSIDE: Record<string, Record<string, { part: string; around?: true 
  */
 const OLDER_PART_ATTRIBUTES = new Set(["kui-close-on-click"])
 
-/** The elements whose `actionsRef` property is given their actions, read from their properties. */
-function webActions(elements: WebElement[]): string[] {
-  const holders = elements.filter((each) => each.properties.includes("actionsRef"))
-  if (holders.length === 0) return []
-  // An alert dialog's and a drawer's handle is a dialog's.
-  const handleOf = (name: string) =>
-    name === "alert-dialog" || name === "drawer" ? "DialogActions" : `${pascal(name)}Actions`
-  const types = [...new Set(holders.map((each) => code(handleOf(each.name))))]
-  return [
-    `${list(holders.map((each) => code(`<${each.tag}>`)))} can also be moved from outside their parts. Each takes the property \`actionsRef\`, an object of the page's whose \`current\` the element fills with its actions while it is in the page, and sets back to \`null\` when it leaves: \`const actions = { current: null }\`, \`document.querySelector("kui-carousel").actionsRef = actions\`, then \`actions.current?.goTo(2)\`. What each one's actions are is its type (${list(types)}, from \`@kirana-ui/web\` as types, written out in each framework package's \`llms.txt\`). A change an action makes is told as the element's event, as a person's is, with \`detail.details.reason === "imperative-action"\`. Every handle also gives \`state()\`, the component's state now, and \`subscribe(listener)\`, which calls \`listener\` with the state at each change and returns the stop.`,
-  ]
-}
+/** How a page holds and uses the actions of an element that takes `actionsRef`. */
+const WEB_ACTIONS =
+  "An element that lists `actionsRef` among its properties can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. The property is an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector(\"kui-carousel\").actionsRef = actions`, then `actions.current?.goTo(2)`. What its actions are is its type, which the property's own line names or the element's name gives (`CarouselActions`), from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`. A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === \"imperative-action\"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop."
 
 /** The custom elements' file: each element's attributes, properties, events, parts and lists. */
 async function web(problems: Problem[]): Promise<string> {
@@ -2225,7 +2203,7 @@ async function web(problems: Problem[]): Promise<string> {
     ...WEB.map((each) => `- ${each}`),
     `- ${ANATOMY} There the first line is the custom element, which holds a root that draws nothing; a \`<template kui-each>\` is a list; a \`<kui-menu>\` inside a menu's popup is its submenu.`,
     ...SHARED.filter((each) => !each.startsWith("`PortalProvider`")).map((each) => `- ${each}`),
-    ...[webActions(elements)].flat().map((each) => `- ${each}`),
+    `- ${WEB_ACTIONS}`,
     "",
     "### For a design system",
     "",

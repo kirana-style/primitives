@@ -374,6 +374,8 @@ import type {
   CarouselState,
   DialogActions,
   SelectActions,
+  AutocompleteActions,
+  ComboboxActions,
   DateRange,
   FileRejection,
   OffsetFunction,
@@ -1804,6 +1806,77 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
         </form>
         <output data-testid="cb1-output">{{ pick() ?? "none" }}</output>
         <output data-testid="cb1-lit">{{ cb1Lit() ?? "none" }}</output>
+      </section>
+
+      <section data-fixture="combobox-handle">
+        <div>
+          <button type="button" data-testid="cb9-move" (click)="moveCombobox()">
+            Open the combobox
+          </button>
+          <output data-testid="cb9-state">{{ comboboxTold() }}</output>
+          <button type="button" data-testid="ac9-move" (click)="moveAutocomplete()">
+            Open the autocomplete
+          </button>
+          <output data-testid="ac9-state">{{ autocompleteTold() }}</output>
+        </div>
+        <div>
+          <ng-container kpCombobox [kpId]="'cb9'" [actionsRef]="comboboxHandle">
+            <input kpComboboxInput aria-label="Fruit" data-testid="cb9-input" />
+            <ng-template kpComboboxPortal>
+              <div kpComboboxPositioner [sideOffset]="4" data-testid="cb9-positioner">
+                <div kpComboboxPopup class="popup" aria-label="Fruit" data-testid="cb9-popup">
+                  <div
+                    kpComboboxItem
+                    [kpId]="'cb9-Apple'"
+                    [value]="'Apple'"
+                    class="item"
+                    data-testid="cb9-Apple"
+                  >
+                    Apple
+                  </div>
+                  <div
+                    kpComboboxItem
+                    [kpId]="'cb9-Pear'"
+                    [value]="'Pear'"
+                    class="item"
+                    data-testid="cb9-Pear"
+                  >
+                    Pear
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
+        <div>
+          <ng-container kpAutocomplete [kpId]="'ac9'" [actionsRef]="autocompleteHandle">
+            <input kpComboboxInput aria-label="Any fruit" data-testid="ac9-input" />
+            <ng-template kpComboboxPortal>
+              <div kpComboboxPositioner [sideOffset]="4" data-testid="ac9-positioner">
+                <div kpComboboxPopup class="popup" aria-label="Any fruit" data-testid="ac9-popup">
+                  <div
+                    kpComboboxItem
+                    [kpId]="'ac9-Apple'"
+                    [value]="'Apple'"
+                    class="item"
+                    data-testid="ac9-Apple"
+                  >
+                    Apple
+                  </div>
+                  <div
+                    kpComboboxItem
+                    [kpId]="'ac9-Pear'"
+                    [value]="'Pear'"
+                    class="item"
+                    data-testid="ac9-Pear"
+                  >
+                    Pear
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
       </section>
       <section data-fixture="menu-more">
         <div class="bar">
@@ -4970,6 +5043,29 @@ export class App {
   protected readonly toastAction = signal("")
   protected readonly drawn = signal("closed")
   protected readonly born = signal("none")
+  // A combobox and an autocomplete moved and followed from outside their parts, through their handles.
+  protected readonly comboboxHandle: { current: ComboboxActions<string> | null } = { current: null }
+  protected readonly comboboxTold = signal("")
+  protected moveCombobox(): void {
+    const handle = this.comboboxHandle.current
+    if (!handle) return
+    handle.subscribe((state) =>
+      this.comboboxTold.set(
+        `${state.open ? "open" : "closed"}, ${state.value ?? "none"}, ${state.inputValue || "empty"}`
+      )
+    )
+    handle.open()
+  }
+  protected readonly autocompleteHandle: { current: AutocompleteActions | null } = { current: null }
+  protected readonly autocompleteTold = signal("")
+  protected moveAutocomplete(): void {
+    const handle = this.autocompleteHandle.current
+    if (!handle) return
+    handle.subscribe((state) =>
+      this.autocompleteTold.set(`${state.open ? "open" : "closed"}, ${state.value || "empty"}`)
+    )
+    handle.open()
+  }
   protected readonly due = signal("2026-03-14")
   protected readonly trip = signal("none")
   protected readonly reign = signal("none")

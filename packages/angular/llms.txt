@@ -42,6 +42,11 @@ The named types the props below mention, each with the entry of this package it 
 - `AlertDialogOpenChangeReason` (`@kirana-ui/angular`): `"trigger-press" | "close-press" | "escape-key" | "imperative-action"`. Why an alert dialog's `onOpenChange` is told.
 - `Align` (`@kirana-ui/angular`): `"start" | "center" | "end"`. Where along its side a popup is: at the anchor's start, its centre or its end.
 - `Anchor` (`@kirana-ui/angular`): `Element | VirtualElement`. What a popup is placed against: an element, or a place in the viewport that is none.
+- `AutocompleteActions` (`@kirana-ui/angular`): What a caller does to an autocomplete from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(): void`: Opens its list, with focus in the input. Not when it is disabled.
+    - `close(): void`: Closes its list, with the text as typed.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `AutocompleteValueChangeReason` (`@kirana-ui/angular`): `"input-change" | "item-press" | "input-submit" | "input-blur" | "clear-press" | "form-reset"`. Why an autocomplete's `onValueChange` is told.
 - `CalendarDay` (`@kirana-ui/angular`): A day in the grid of a month shown.
     - `date: IsoDate`
@@ -130,6 +135,11 @@ The named types the props below mention, each with the entry of this package it 
 - `ColorPickerThumb` (`@kirana-ui/angular`): `"area" | ColorPickerSliderChannel`. What a thumb of the picker moves: the area's, or a slider's channel.
 - `ColorPickerValueChangeReason` (`@kirana-ui/angular`): `"area-press" | "track-press" | "drag" | "keyboard" | "input-change" | "input-blur" | "input-commit" | "swatch-press" | "eye-dropper" | "format-change" | "form-reset"`. Why a color picker's `onValueChange` is told.
 - `ColorPickerValueCommittedReason` (`@kirana-ui/angular`): `"commit" | "keyboard" | "input-blur" | "input-commit" | "swatch-press" | "eye-dropper"`. Why a color picker's `onValueCommitted` is told.
+- `ComboboxActions<Value = unknown>` (`@kirana-ui/angular`): What a caller does to a combobox from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(): void`: Opens its list, as its button does: focus goes to the input. Not when it is disabled.
+    - `close(): void`: Closes its list, choosing nothing: the input goes back to what is chosen.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `ComboboxEntry<Value = unknown>` (`@kirana-ui/angular`): `ComboboxItemEntry<Value> | ComboboxGroupEntry<Value>`. What a `Collection` hands to be drawn: an item that is left, or a group that has items left.
 - `ComboboxGroupData<Value = unknown>` (`@kirana-ui/angular`): Items given as data that belong together: `value` is the group's name.
     - `value: string`
@@ -154,7 +164,7 @@ The named types the props below mention, each with the entry of this package it 
     - `label: string`
     - `disabled: boolean`
     - `item: ComboboxItemData<Value>`: The item as it was given, with whatever else it carries.
-- `ComboboxOpenChangeReason` (`@kirana-ui/angular`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press" | "swipe"`. Why a combobox's `onOpenChange` is told.
+- `ComboboxOpenChangeReason` (`@kirana-ui/angular`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press" | "swipe" | "imperative-action"`. Why a combobox's `onOpenChange` is told.
 - `ComboboxShown<Value = unknown>` (`@kirana-ui/angular`): What a combobox's value part shows: what is chosen, and how it is named.
     - `value: Value | null`: The chosen value; `null` while nothing is chosen, and with `multiple`.
     - `label: string | undefined`: The chosen value's label, or with `multiple` every chosen label with ", " between; `undefined` while nothing is chosen.
@@ -584,10 +594,12 @@ What the entries export beside the components, their parts' props types and the 
 - `AnchorOption`, from `@kirana-ui/angular`: A positioner's own anchor: an element, a place in the viewport (`getBoundingClientRect`), or a function that gives one, asked each time the popup is placed. `null`, `undefined` or a function that gives neither: the popup's own anchor, its trigger.
 - `AutocompleteHighlightedValueChangeReason`, from `@kirana-ui/angular`: Why an autocomplete's `onHighlightedValueChange` is told.
 - `AutocompleteOpenChangeReason`, from `@kirana-ui/angular`: Why an autocomplete's `onOpenChange` is told.
+- `AutocompleteState`, from `@kirana-ui/angular`: What an autocomplete is now, as its handle's `state()` says it.
 - `Bindable`, from `@kirana-ui/angular`: A value that is the caller's while they give one and the part's own otherwise, as a signal that is asked to change.
 - `CalendarValue`, from `@kirana-ui/angular`: What a calendar holds: a day, a range of days in `mode: "range"`, a list of days in `mode: "multiple"`, or `null` for none.
 - `CarouselState`, from `@kirana-ui/angular`: What a carousel tells its caller of itself, beside its part's attributes.
 - `ChangeReason`, from `@kirana-ui/angular`: A reason any change callback of the library is told: a key of the vocabulary's list.
+- `ComboboxState`, from `@kirana-ui/angular`: What a combobox is now, as its handle's `state()` says it.
 - `CommandSelectReason`, from `@kirana-ui/angular`: Why a command's `onSelect` is told.
 - `ComponentDefinition`, from `@kirana-ui/angular`: A component in the vocabulary: its parts by name.
 - `createToaster(options?: Core.ToasterOptions)`, from `@kirana-ui/angular`: The toasts of a page, made once, in a module: `toaster.add({ title })` from anywhere. A title, a description and an action's label are a string or a template, unless `Content` says otherwise.
@@ -959,7 +971,7 @@ The services the library's own components are made of, from `@kirana-ui/core/aut
 - `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `[kpAccordionPanel]`, `[kpAvatarImage]` written as an attribute, `[kpCollapsiblePanel]`, `[kpScrollAreaScrollbar]`, `[kpTabsPanel]` and `[kpTreeGroup]`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `MonthPicker`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput`, `TimeField` and `YearPicker` and of no other component.
-- `[kpAlertDialog]`, `[kpCarousel]`, `[kpDialog]`, `[kpDrawer]`, `[kpMessageScroller]`, `[kpResizableGroup]` and `[kpSelect]` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, a field of the component, given as `[actionsRef]="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now (the same object until it changes), and `subscribe(listener)`, which calls `listener` with the state at each change, a person's and the page's as well as its own, and returns the stop (`Handle`): `const stop = actions.current?.subscribe((state) => …)`. The same actions are on the root directive's `controller`, reached through its `exportAs`.
+- A root that lists `actionsRef` among its props can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. It takes an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, a field of the component, given as `[actionsRef]="actions"`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What its actions are is the type the prop names, under "Types" (`CarouselActions`; an alert dialog and a drawer take a dialog's, `DialogActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now (the same object until it changes), and `subscribe(listener)`, which calls `listener` with the state at each change, a person's and the page's as well as its own, and returns the stop (`Handle`): `const stop = actions.current?.subscribe((state) => …)`. A carousel's, a resizable group's and a message scroller's actions are also on its root directive's `controller`, reached through its `exportAs`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
 - An entrance starts from `[data-starting-style]` and an exit ends at `[data-ending-style]`: write the hidden style under both and transition between. A part leaves the page when its own motion has ended.
@@ -1175,6 +1187,7 @@ Props of its root:
 - `[(highlightedValue)]: Value | null`: The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`); `null` for none. With `kpAutocomplete`, the suggestion's.
 - `defaultHighlightedValue?: Value | null`: The item the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none.
 - `mode?: "list" | "both" | "inline" | "none"`: With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"` and `"inline"` write the rest of the first that begins with what is typed into the input.
+- `actionsRef?: { current: ComboboxActions<Value> | null } | { current: AutocompleteActions | null }`: Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once it is gone.
 - `openOnInputClick?: boolean`: With `kpAutocomplete`: a press on the input opens the list.
 - `(valueChanged): { value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null // An autocomplete's value is its text, told for its own reasons. details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
 - `(openChanged): { open: boolean details: ChangeDetails<ComboboxOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
@@ -1970,6 +1983,7 @@ Props of its root:
 - `itemToStringLabel?: (value: Value) => string`: For values that are objects: the text the input shows for one, and what is filtered.
 - `itemToStringValue?: (value: Value) => string`: For values that are objects: the text the form is sent for one.
 - `mode?: "list" | "both" | "inline" | "none"`: With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"` and `"inline"` write the rest of the first that begins with what is typed into the input.
+- `actionsRef?: { current: ComboboxActions<Value> | null } | { current: AutocompleteActions | null }`: Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once it is gone.
 - `openOnInputClick?: boolean`: With `kpAutocomplete`: a press on the input opens the list.
 - `(valueChanged): { value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null // An autocomplete's value is its text, told for its own reasons. details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
 - `(inputValueChanged): { value: string details: ChangeDetails<ComboboxInputValueChangeReason> }`: Heard as the input's text is about to change; `details.cancel()` keeps it as it was.

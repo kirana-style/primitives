@@ -42,8 +42,13 @@ The named types the props below mention, each with the entry of this package it 
 - `AlertDialogOpenChangeReason` (`@kirana-ui/react`): `"trigger-press" | "close-press" | "escape-key" | "imperative-action"`. Why an alert dialog's `onOpenChange` is told.
 - `Align` (`@kirana-ui/react`): `"start" | "center" | "end"`. Where along its side a popup is: at the anchor's start, its centre or its end.
 - `Anchor` (`@kirana-ui/react`): `Element | VirtualElement`. What a popup is placed against: an element, or a place in the viewport that is none.
+- `AutocompleteActions` (`@kirana-ui/react`): What a caller does to an autocomplete from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(): void`: Opens its list, with focus in the input. Not when it is disabled.
+    - `close(): void`: Closes its list, with the text as typed.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `AutocompleteHighlightedValueChangeReason` (`@kirana-ui/react`): `"list-navigation" | "item-hover" | "input-change" | "none"`. Why an autocomplete's `onHighlightedValueChange` is told.
-- `AutocompleteOpenChangeReason` (`@kirana-ui/react`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press"`. Why an autocomplete's `onOpenChange` is told.
+- `AutocompleteOpenChangeReason` (`@kirana-ui/react`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press" | "imperative-action"`. Why an autocomplete's `onOpenChange` is told.
 - `AutocompleteValueChangeReason` (`@kirana-ui/react`): `"input-change" | "item-press" | "input-submit" | "input-blur" | "clear-press" | "form-reset"`. Why an autocomplete's `onValueChange` is told.
 - `CalendarDay` (`@kirana-ui/react`): A day in the grid of a month shown.
     - `date: IsoDate`
@@ -107,6 +112,11 @@ The named types the props below mention, each with the entry of this package it 
 - `ColorPickerThumb` (`@kirana-ui/react`): `"area" | ColorPickerSliderChannel`. What a thumb of the picker moves: the area's, or a slider's channel.
 - `ColorPickerValueChangeReason` (`@kirana-ui/react`): `"area-press" | "track-press" | "drag" | "keyboard" | "input-change" | "input-blur" | "input-commit" | "swatch-press" | "eye-dropper" | "format-change" | "form-reset"`. Why a color picker's `onValueChange` is told.
 - `ColorPickerValueCommittedReason` (`@kirana-ui/react`): `"commit" | "keyboard" | "input-blur" | "input-commit" | "swatch-press" | "eye-dropper"`. Why a color picker's `onValueCommitted` is told.
+- `ComboboxActions<Value = unknown>` (`@kirana-ui/react`): What a caller does to a combobox from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(): void`: Opens its list, as its button does: focus goes to the input. Not when it is disabled.
+    - `close(): void`: Closes its list, choosing nothing: the input goes back to what is chosen.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `ComboboxEntry<Value = unknown>` (`@kirana-ui/react`): `ComboboxItemEntry<Value> | ComboboxGroupEntry<Value>`. What a `Collection` hands to be drawn: an item that is left, or a group that has items left.
 - `ComboboxGroupData<Value = unknown>` (`@kirana-ui/react`): Items given as data that belong together: `value` is the group's name.
     - `value: string`
@@ -131,7 +141,7 @@ The named types the props below mention, each with the entry of this package it 
     - `label: string`
     - `disabled: boolean`
     - `item: ComboboxItemData<Value>`: The item as it was given, with whatever else it carries.
-- `ComboboxOpenChangeReason` (`@kirana-ui/react`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press" | "swipe"`. Why a combobox's `onOpenChange` is told.
+- `ComboboxOpenChangeReason` (`@kirana-ui/react`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press" | "swipe" | "imperative-action"`. Why a combobox's `onOpenChange` is told.
 - `ComboboxValueChangeReason` (`@kirana-ui/react`): `"item-press" | "chip-remove-press" | "input-clear" | "clear-press" | "form-reset"`. Why a combobox's `onValueChange` is told.
 - `ComboboxValuesChangeReason` (`@kirana-ui/react`): `"item-press" | "chip-remove-press" | "clear-press" | "form-reset"`. Why a combobox's `onValuesChange` is told.
 - `CommandHighlightedValueChangeReason` (`@kirana-ui/react`): `"input-focus" | "input-change" | "list-navigation" | "item-hover"`. Why a command's `onHighlightedValueChange` is told.
@@ -532,11 +542,13 @@ What each reason a change callback is told means (`details.reason`). A dismissal
 What the entries export beside the components, their parts' props types and the types above:
 
 - `AnchorOption`, from `@kirana-ui/react`: A positioner's own anchor: an element, a place in the viewport (`getBoundingClientRect`), or a function that gives one, asked each time the popup is placed. `null`, `undefined` or a function that gives neither: the popup's own anchor, its trigger.
+- `AutocompleteState`, from `@kirana-ui/react`: What an autocomplete is now, as its handle's `state()` says it.
 - `Bindable`, from `@kirana-ui/react`: A value that is the caller's while they give one and the part's own otherwise, as a signal that is asked to change.
 - `CalendarValue`, from `@kirana-ui/react`: What a calendar holds: a day, a range of days in `mode: "range"`, a list of days in `mode: "multiple"`, or `null` for none.
 - `CarouselState`, from `@kirana-ui/react`: What a carousel tells its caller of itself, beside its part's attributes.
 - `ChangeReason`, from `@kirana-ui/react`: A reason any change callback of the library is told: a key of the vocabulary's list.
 - `ComboboxShown`, from `@kirana-ui/react`: What a combobox's value part shows: what is chosen, and how it is named.
+- `ComboboxState`, from `@kirana-ui/react`: What a combobox is now, as its handle's `state()` says it.
 - `CommandItemSelectReason`, from `@kirana-ui/react`: Why a command item's `onSelect` is told.
 - `ComponentDefinition`, from `@kirana-ui/react`: A component in the vocabulary: its parts by name.
 - `DatePickerValue`, from `@kirana-ui/react`: What a date picker holds: a day, or in `mode: "range"` a range; `null` for none.
@@ -922,7 +934,7 @@ The services the library's own components are made of, from `@kirana-ui/core/aut
 - `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `MonthPicker`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput`, `TimeField` and `YearPicker` and of no other component.
-- `<AlertDialog.Root>`, `<Carousel.Root>`, `<Dialog.Root>`, `<Drawer.Root>`, `<MessageScroller.Root>`, `<Resizable.Group>` and `<Select.Root>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = useRef<CarouselActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now (the same object until it changes), and `subscribe(listener)`, which calls `listener` with the state at each change, a person's and the page's as well as its own, and returns the stop (`Handle`): `const stop = actions.current?.subscribe((state) => …)`.
+- A root that lists `actionsRef` among its props can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. It takes an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = useRef<CarouselActions | null>(null)`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What its actions are is the type the prop names, under "Types" (`CarouselActions`; an alert dialog and a drawer take a dialog's, `DialogActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now (the same object until it changes), and `subscribe(listener)`, which calls `listener` with the state at each change, a person's and the page's as well as its own, and returns the stop (`Handle`): `const stop = actions.current?.subscribe((state) => …)`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
 - An entrance starts from `[data-starting-style]` and an exit ends at `[data-ending-style]`: write the hidden style under both and transition between. A part leaves the page when its own motion has ended.
@@ -1121,6 +1133,7 @@ Props of its root:
 - `open?: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
 - `onOpenChange?: (open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `actionsRef?: { current: AutocompleteActions | null }`: Where the autocomplete puts its handle for a caller outside its parts (`AutocompleteActions`): `current` holds it while the autocomplete is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `mode?: "list" | "both" | "inline" | "none"`: `"list"` (the default): the suggestions are filtered by what is typed. `"both"`: they are filtered, and the rest of the first one that begins with what is typed is written after it in the input, selected, so typing on replaces it and Enter or Tab keeps it; the arrows write the suggestion they are on into the input. `"inline"`: written so, and not filtered. `"none"`: neither; the suggestions are as the caller draws them. A completion is not written into a word an input method is composing, nor after a deletion.
 - `filter?: ((label: string, query: string) => boolean) | null`: Whether a suggestion is shown for what was typed; `null` shows every one.
 - `openOnInputClick?: boolean`: Whether a press on the input opens the list. Default: it opens when something is typed.
@@ -1915,6 +1928,7 @@ Props of its root:
 - `open?: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
 - `onOpenChange?: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `actionsRef?: { current: ComboboxActions<Value> | null }`: Where the combobox puts its handle for a caller outside its parts (`ComboboxActions`): `current` holds it while the combobox is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `disabled?: boolean`: Disabled: it cannot be changed.
 - `readOnly?: boolean`: Its value can be read and not changed. The list still opens and can be gone through, by the pointer and the arrows, but no press and no Enter chooses; nothing typed is taken, and its clear and chip buttons do nothing. It keeps focus, and its value is still submitted.
 - `name?: string`: With a name, the value is submitted with the form around it.

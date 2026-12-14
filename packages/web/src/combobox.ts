@@ -166,7 +166,7 @@ export const tag = defineElement<Props, Combobox<string>>({
     presentation: "string",
     "sheet-below": "number",
   },
-  properties: ["items", "filter", "itemToStringLabel", "itemToStringValue"],
+  properties: ["items", "filter", "itemToStringLabel", "itemToStringValue", "actionsRef"],
   create: (props, host) =>
     createCombobox<string, boolean>(
       computed(() => {

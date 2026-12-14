@@ -179,13 +179,16 @@ export type {
 } from "@kirana-ui/core/trigger-menu"
 export type { ResizableActions, ResizableLayout, ResizableSize } from "@kirana-ui/core/resizable"
 export type { SelectShown } from "@kirana-ui/core/select"
+export type { AutocompleteActions, AutocompleteState } from "@kirana-ui/core/autocomplete"
 export type {
+  ComboboxActions,
   ComboboxEntry,
   ComboboxGroupData,
   ComboboxGroupEntry,
   ComboboxItemData,
   ComboboxItemEntry,
   ComboboxShown,
+  ComboboxState,
 } from "@kirana-ui/core/combobox"
 export type { SliderChangeDetails, SliderTold, SliderValue } from "@kirana-ui/core/slider"
 export type { ImageStatus } from "@kirana-ui/core/avatar"

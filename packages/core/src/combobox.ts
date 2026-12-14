@@ -2,8 +2,8 @@ import { bindable } from "./bindable.ts"
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { defaultId, details, flag, handleOf, holdHandle, sameProps } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
 import type {
   ComboboxHighlightedValueChangeReason,
   ComboboxInputValueChangeReason,
@@ -145,6 +145,12 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
   onOpenChange?:
     | ((open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void)
     | undefined
+  /**
+   * Where the combobox puts its handle for a caller outside its parts (`ComboboxActions`):
+   * `current` holds it while the combobox is in the page, and is `null` once it is gone. React's
+   * `useRef`, or a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: ComboboxActions<Value> | null } | undefined
   /** Disabled: it cannot be changed. */
   disabled?: boolean | undefined
   /**
@@ -256,6 +262,30 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
   onHighlightedValueChange?:
     | ((value: Value | null, details: ChangeDetails<ComboboxHighlightedValueChangeReason>) => void)
     | undefined
+}
+
+/** What a combobox is now, as its handle's `state()` says it. */
+export interface ComboboxState<Value = unknown> {
+  /** Whether its list is open; with `inline`, always. */
+  readonly open: boolean
+  /** The chosen value, `null` for none; with `multiple`, always `null`. */
+  readonly value: Value | null
+  /** With `multiple`: the chosen values, in the order they were chosen. Empty otherwise. */
+  readonly values: readonly Value[]
+  /** What its input says. */
+  readonly inputValue: string
+}
+
+/**
+ * What a caller does to a combobox from outside its parts, and how it reads and follows it.
+ * Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be
+ * refused there.
+ */
+export interface ComboboxActions<Value = unknown> extends Handle<ComboboxState<Value>> {
+  /** Opens its list, as its button does: focus goes to the input. Not when it is disabled. */
+  open(): void
+  /** Closes its list, choosing nothing: the input goes back to what is chosen. */
+  close(): void
 }
 
 export interface ComboboxItemOptions {
@@ -1121,6 +1151,31 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     list.highlight(row, true)
   }
 
+  // What its handle says it is, and what the handle does.
+  const state = computed<ComboboxState<Value>>(
+    () => ({
+      open: inline || open.get(),
+      value: value.get(),
+      values: values.get(),
+      inputValue: inputValue.get(),
+    }),
+    (a, b) => sameProps({ ...a }, { ...b })
+  )
+  const actions: ComboboxActions<Value> = {
+    open() {
+      if (inline || open.peek() || disabled.peek()) return
+      const by = details("imperative-action")
+      setOpen(true, by)
+      // Beside an input the list is the input's: typing filters it, and leaving it closes it.
+      if (!by.canceled && !alone.peek()) input?.focus({ preventScroll: true })
+    },
+    close() {
+      // Closed already, what its input says is left as it is.
+      if (open.peek()) setOpen(false, details("imperative-action"))
+    },
+    ...handleOf(state),
+  }
+
   return {
     open,
     mounted: inline ? computed(() => true) : layer.mounted,
@@ -1240,11 +1295,18 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     positioning: placement.positioning,
     mount() {
       const cleared = clearPresence.start()
-      if (inline) return cleared
+      const given = holdHandle(() => props.get().actionsRef, actions)
+      if (inline) {
+        return () => {
+          given()
+          cleared()
+        }
+      }
       // An input in the popup has focus while the popup is open, and the button after.
       let within = false
       const stops = [
         cleared,
+        given,
         layer.start(),
         effect(() => {
           const on = open.get() && inside.get()

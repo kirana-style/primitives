@@ -251,7 +251,12 @@ The named types the props below mention, each with the entry of this package it 
 - `MonthPickerValueChangeReason` (`@kirana-ui/vue`): `"month-press" | "month-deselect" | "form-reset"`. Why a month picker's `onValueChange` is told.
 - `MonthPickerValueOf<Mode extends MonthPickerMode | undefined>` (`@kirana-ui/vue`): `Mode extends "range" ? DateRange | null : IsoDate | null`. The value of one mode: a month or `null`, a range or `null`.
 - `MonthPickerYearChangeReason` (`@kirana-ui/vue`): `"next" | "previous" | "keyboard" | "month-press" | "go-to"`. Why a month picker's `onYearChange` is told.
-- `NavigationMenuValueChangeReason` (`@kirana-ui/vue`): `"trigger-press" | "trigger-hover" | "list-navigation" | "link-press" | "focus-out" | "escape-key" | "outside-press"`. Why a navigation menu's `onValueChange` is told.
+- `NavigationMenuActions<Value = unknown>` (`@kirana-ui/vue`): What a caller does to a navigation menu from outside its parts, and how it reads and follows it. Each change is told to `onValueChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(value: Value): void`: Shows the content of the item of this `value`, in place of the one that is shown. Focus stays where it is. An item given no `value` cannot be named.
+    - `close(): void`: Closes the menu, whichever item's content is shown.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
+- `NavigationMenuValueChangeReason` (`@kirana-ui/vue`): `"trigger-press" | "trigger-hover" | "list-navigation" | "link-press" | "focus-out" | "escape-key" | "outside-press" | "imperative-action"`. Why a navigation menu's `onValueChange` is told.
 - `NumberFieldValueChangeReason` (`@kirana-ui/vue`): `"input-change" | "input-clear" | "input-blur" | "keyboard" | "increment-press" | "decrement-press" | "wheel" | "scrub" | "form-reset"`. Why a number field's `onValueChange` is told.
 - `NumberFieldValueCommittedReason` (`@kirana-ui/vue`): `"input-blur" | "keyboard" | "increment-press" | "decrement-press" | "wheel" | "scrub"`. Why a number field's `onValueCommitted` is told.
 - `OffsetData` (`@kirana-ui/vue`): What an offset given as a function is told: where the popup is, and the two sizes.
@@ -564,6 +569,7 @@ What the entries export beside the components, their parts' props types and the 
 - `MenuState`, from `@kirana-ui/vue`: What a menu is now, as its handle's `state()` says it.
 - `MessageScrollerState`, from `@kirana-ui/vue`: Where the reader is, by item, beside the root's attributes. Read from the line an anchored turn rests at: `scrollMargin` and `peek` below the top of the view.
 - `MonthPickerValue`, from `@kirana-ui/vue`: What a month picker holds: a month, as its first day (`"2026-03-01"`); a range of months in `mode: "range"`, each end a month's first day; or `null` for none.
+- `NavigationMenuState`, from `@kirana-ui/vue`: What a navigation menu is now, as its handle's `state()` says it.
 - `Part`, from `@kirana-ui/vue`: One part of a component as the core gives it: the props for its element, and the DOM work that starts once the element is in the page. Its props are the type `PartProps`, from the same entries.
 - `PartDefinition`, from `@kirana-ui/vue`: A part of a component in the vocabulary: its states, its CSS variables, and where it goes.
 - `PartState`, from `@kirana-ui/vue`: A part's state as its caller reads it: `true` for a flag, its value for a state that has one.
@@ -3806,7 +3812,8 @@ Props of its root:
 - `delay?: number`: How long the pointer rests on a trigger before its content shows, in milliseconds. Default `50`.
 - `closeDelay?: number`: How long after the pointer leaves the content goes, in milliseconds. A pointer on its way from the trigger to the popup has not left. Default `50`.
 - `orientation?: Orientation`: Whether the triggers are laid out across (the default) or down: the arrows that move between them follow.
-- `@value-change: (value: Value | null, details: ChangeDetails<"trigger-press" | "trigger-hover" | "outside-press" | "escape-key" | "focus-out" | "link-press" | "list-navigation">) => void`: Heard as another item's content is about to show, or none: `details.cancel()` keeps the value as it was.
+- `actionsRef?: { current: NavigationMenuActions<Value> | null }`: Where the menu puts its handle for a caller outside its parts (`NavigationMenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
+- `@value-change: (value: Value | null, details: ChangeDetails<"trigger-press" | "trigger-hover" | "outside-press" | "escape-key" | "focus-out" | "link-press" | "list-navigation" | "imperative-action">) => void`: Heard as another item's content is about to show, or none: `details.cancel()` keeps the value as it was.
 
 Each part, and its own props:
 

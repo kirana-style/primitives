@@ -4,6 +4,7 @@ import type { NavigationMenuValueChangeReason } from "@kirana-ui/core/reasons"
 import { createNavigationMenu } from "@kirana-ui/core/navigation-menu"
 import type {
   NavigationMenu as Controller,
+  NavigationMenuActions,
   NavigationMenuItem,
   NavigationMenuLinkOptions,
   NavigationMenuProps,
@@ -85,6 +86,10 @@ const Root = defineComponent({
     delay: Number,
     closeDelay: Number,
     orientation: String as PropType<Orientation>,
+    actionsRef: {
+      type: Object as PropType<{ current: NavigationMenuActions | null }>,
+      default: undefined as unknown,
+    },
     id: String,
   },
   emits: ["update:value", "valueChange"],
@@ -100,6 +105,7 @@ const Root = defineComponent({
         delay: props.delay,
         closeDelay: props.closeDelay,
         orientation: props.orientation,
+        actionsRef: props.actionsRef as NavigationMenuProps["actionsRef"],
         onValueChange(value: unknown, details: ChangeDetails<NavigationMenuValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)

@@ -370,6 +370,7 @@ import {
 } from "@kirana-ui/angular"
 import type {
   MessageScrollerActions,
+  NavigationMenuActions,
   CarouselActions,
   HoverPopupActions,
   CarouselState,
@@ -2092,6 +2093,48 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             <div kpNavigationMenuPositioner [sideOffset]="4" data-testid="nm1-positioner">
               <div kpNavigationMenuPopup class="popup" data-testid="nm1-popup">
                 <div kpNavigationMenuViewport data-testid="nm1-viewport"></div>
+              </div>
+            </div>
+          </ng-template>
+        </nav>
+      </section>
+
+      <section data-fixture="navigation-handle">
+        <div>
+          <button type="button" data-testid="nm9-move" (click)="moveNavigation()">
+            Show the docs
+          </button>
+          <output data-testid="nm9-state">{{ navigationTold() }}</output>
+        </div>
+        <nav
+          kpNavigationMenu
+          [kpId]="'nm9'"
+          [actionsRef]="navigationHandle"
+          aria-label="Outside"
+          data-testid="nm9"
+        >
+          <ul kpNavigationMenuList class="nav-list" data-testid="nm9-list">
+            <li kpNavigationMenuItem [value]="'products'">
+              <button kpNavigationMenuTrigger class="nav-trigger" data-testid="nm9-products">
+                Products
+              </button>
+              <div *kpNavigationMenuContent class="nav-content" data-testid="nm9-products-content">
+                <a kpNavigationMenuLink href="#prices" data-testid="nm9-prices">prices</a>
+              </div>
+            </li>
+            <li kpNavigationMenuItem [value]="'docs'">
+              <button kpNavigationMenuTrigger class="nav-trigger" data-testid="nm9-docs">
+                Docs
+              </button>
+              <div *kpNavigationMenuContent class="nav-content" data-testid="nm9-docs-content">
+                <a kpNavigationMenuLink href="#guides" data-testid="nm9-guides">guides</a>
+              </div>
+            </li>
+          </ul>
+          <ng-template kpNavigationMenuPortal>
+            <div kpNavigationMenuPositioner [sideOffset]="4" data-testid="nm9-positioner">
+              <div kpNavigationMenuPopup class="popup" data-testid="nm9-popup">
+                <div kpNavigationMenuViewport data-testid="nm9-viewport"></div>
               </div>
             </div>
           </ng-template>
@@ -5114,6 +5157,19 @@ export class App {
   }
   protected readonly paged = signal("1")
   protected readonly stars = signal("2")
+  // A navigation menu moved and followed from outside its parts, through its handle.
+  protected readonly navigationHandle: { current: NavigationMenuActions<string> | null } = {
+    current: null,
+  }
+  protected readonly navigationTold = signal("")
+  protected moveNavigation(): void {
+    const handle = this.navigationHandle.current
+    if (!handle) return
+    handle.subscribe((state) =>
+      this.navigationTold.set(`${state.open ? "open" : "closed"}, ${state.value ?? "none"}`)
+    )
+    handle.open("docs")
+  }
   protected readonly stepped = signal("0")
   protected readonly titled = signal("Apollo")
   protected readonly revealed = signal("false")

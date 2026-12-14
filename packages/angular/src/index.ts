@@ -528,6 +528,7 @@ export type {
   FileRejectionReason,
   FileUploadEntry,
 } from "@kirana-ui/core/file-upload"
+export type { NavigationMenuActions, NavigationMenuState } from "@kirana-ui/core/navigation-menu"
 export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { TreeSelectionMode } from "@kirana-ui/core/tree"

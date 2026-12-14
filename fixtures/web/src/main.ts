@@ -12,6 +12,7 @@ import type {
   DialogActions,
   PopoverActions,
   MessageScrollerActions,
+  NavigationMenuActions,
   Placed,
   SelectActions,
   SortableListMessage,
@@ -138,6 +139,20 @@ range.addEventListener("value-change", (event) => {
   find("sl2-output").textContent = value.join(",")
 })
 
+// A navigation menu moved and followed from outside its parts, through its handle.
+const navigationHandle: { current: NavigationMenuActions<string> | null } = { current: null }
+element<{ actionsRef: typeof navigationHandle }>("kui-navigation-menu", "nm9").actionsRef =
+  navigationHandle
+find("nm9-move").addEventListener("click", () => {
+  const handle = navigationHandle.current
+  if (!handle) return
+  handle.subscribe(
+    (state) =>
+      void (find("nm9-state").textContent =
+        `${state.open ? "open" : "closed"}, ${state.value ?? "none"}`)
+  )
+  handle.open("docs")
+})
 // A thumb the page takes away and puts back, before the others.
 const lowest = find("sl5-low")
 find("sl5-toggle").addEventListener("click", () => {

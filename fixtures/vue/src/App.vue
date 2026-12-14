@@ -2,6 +2,7 @@
 import { JapaneseCalendar } from "@internationalized/date"
 import type {
   MessageScrollerActions,
+  NavigationMenuActions,
   CarouselActions,
   HoverPopupActions,
   DialogActions,
@@ -453,6 +454,18 @@ const marked = ref(false)
 const tipOff = ref(false)
 const STEPS = ["Account", "Profile", "Review"]
 const stars = ref("2")
+// A navigation menu moved and followed from outside its parts, through its handle.
+const navigationHandle: { current: NavigationMenuActions<string> | null } = { current: null }
+const navigationTold = ref("")
+const moveNavigation = () => {
+  const handle = navigationHandle.current
+  if (!handle) return
+  handle.subscribe(
+    (state) =>
+      void (navigationTold.value = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}`)
+  )
+  handle.open("docs")
+}
 const stepped = ref("0")
 const titled = ref("Apollo")
 const revealed = ref("false")
@@ -1680,6 +1693,49 @@ const stageWords = (step: SortableListMessage) =>
           <NavigationMenu.Positioner :side-offset="4" data-testid="nm1-positioner">
             <NavigationMenu.Popup class="popup" data-testid="nm1-popup">
               <NavigationMenu.Viewport data-testid="nm1-viewport" />
+            </NavigationMenu.Popup>
+          </NavigationMenu.Positioner>
+        </NavigationMenu.Portal>
+      </NavigationMenu.Root>
+    </section>
+
+    <section data-fixture="navigation-handle">
+      <div>
+        <button type="button" data-testid="nm9-move" @click="moveNavigation">Show the docs</button>
+        <output data-testid="nm9-state">{{ navigationTold }}</output>
+      </div>
+      <NavigationMenu.Root
+        id="nm9"
+        :actions-ref="navigationHandle"
+        aria-label="Outside"
+        data-testid="nm9"
+      >
+        <NavigationMenu.List class="nav-list" data-testid="nm9-list">
+          <NavigationMenu.Item value="products">
+            <NavigationMenu.Trigger class="nav-trigger" data-testid="nm9-products"
+              >Products</NavigationMenu.Trigger
+            >
+            <NavigationMenu.Content class="nav-content" data-testid="nm9-products-content">
+              <NavigationMenu.Link href="#prices" data-testid="nm9-prices"
+                >prices</NavigationMenu.Link
+              >
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+          <NavigationMenu.Item value="docs">
+            <NavigationMenu.Trigger class="nav-trigger" data-testid="nm9-docs"
+              >Docs</NavigationMenu.Trigger
+            >
+            <NavigationMenu.Content class="nav-content" data-testid="nm9-docs-content">
+              <NavigationMenu.Link href="#guides" data-testid="nm9-guides"
+                >guides</NavigationMenu.Link
+              >
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        </NavigationMenu.List>
+        <NavigationMenu.Portal>
+          <NavigationMenu.Positioner :side-offset="4" data-testid="nm9-positioner">
+            <NavigationMenu.Popup class="popup" data-testid="nm9-popup">
+              <NavigationMenu.Viewport data-testid="nm9-viewport" />
             </NavigationMenu.Popup>
           </NavigationMenu.Positioner>
         </NavigationMenu.Portal>

@@ -173,6 +173,7 @@ export type {
   TriggerMenuChoice,
 } from "@kirana-ui/core/trigger-menu"
 export type { ResizableActions, ResizableLayout, ResizableSize } from "@kirana-ui/core/resizable"
+export type { NavigationMenuActions, NavigationMenuState } from "@kirana-ui/core/navigation-menu"
 export type { QrCorrection } from "@kirana-ui/core/qr-code"
 export type { OtpValidation } from "@kirana-ui/core/otp"
 export type { SelectShown } from "@kirana-ui/core/select"

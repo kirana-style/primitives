@@ -1243,6 +1243,42 @@
             </nav>
           </kui-navigation-menu>
         </section>
+
+        <section data-fixture="navigation-handle">
+          <div>
+            <button type="button" data-testid="nm9-move">Show the docs</button>
+            <output data-testid="nm9-state"></output>
+          </div>
+          <kui-navigation-menu kui-id="nm9">
+            <nav kui-part="root" aria-label="Outside" data-testid="nm9">
+              <ul kui-part="list" class="nav-list" data-testid="nm9-list">
+                <li kui-part="item" kui-value="products">
+                  <button kui-part="trigger" class="nav-trigger" data-testid="nm9-products">
+                    Products
+                  </button>
+                  <div kui-part="content" class="nav-content" data-testid="nm9-products-content">
+                    <a kui-part="link" href="#prices" data-testid="nm9-prices">prices</a>
+                  </div>
+                </li>
+                <li kui-part="item" kui-value="docs">
+                  <button kui-part="trigger" class="nav-trigger" data-testid="nm9-docs">
+                    Docs
+                  </button>
+                  <div kui-part="content" class="nav-content" data-testid="nm9-docs-content">
+                    <a kui-part="link" href="#guides" data-testid="nm9-guides">guides</a>
+                  </div>
+                </li>
+              </ul>
+              <div kui-part="portal">
+                <div kui-part="positioner" kui-side-offset="4" data-testid="nm9-positioner">
+                  <div kui-part="popup" class="popup" data-testid="nm9-popup">
+                    <div kui-part="viewport" data-testid="nm9-viewport"></div>
+                  </div>
+                </div>
+              </div>
+            </nav>
+          </kui-navigation-menu>
+        </section>
         <section data-fixture="widgets">
           <form data-testid="otp1-form">
             <kui-otp kui-id="otp1" length="4" name="code">

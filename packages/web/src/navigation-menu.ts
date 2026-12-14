@@ -25,7 +25,8 @@ const itemOf = (controller: NavigationMenu<string>, element: HTMLElement) =>
  * that is given none makes its own. A `link` is a link (`kui-active`,
  * `kui-close-on-select="false"`). The viewport is in a `portal` with a `positioner` around
  * the `popup`, with an `arrow` and a `backdrop` if it has them. `value`, `default-value`,
- * `delay`, `close-delay`, `orientation`; it tells `value-change`.
+ * `delay`, `close-delay`, `orientation`, and `actionsRef` as a property (its handle, a
+ * `NavigationMenuActions`); it tells `value-change`.
  */
 export const tag = defineElement<NavigationMenuProps<string>, NavigationMenu<string>>({
   tag: "kui-navigation-menu",
@@ -36,6 +37,7 @@ export const tag = defineElement<NavigationMenuProps<string>, NavigationMenu<str
     "close-delay": "number",
     orientation: "string",
   },
+  properties: ["actionsRef"],
   // Inside another's content, it is nested.
   create: (props, host) =>
     createNavigationMenu<string>(props, {

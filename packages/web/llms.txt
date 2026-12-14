@@ -2899,7 +2899,7 @@ This part writes no state attribute or CSS variable of its own: `input`.
 import "@kirana-ui/web/navigation-menu"
 ```
 
-`<kui-navigation-menu>` around a `kui-part="root"` nav with its `list`. An `item` has a `trigger` (with an `icon` if it has one; `kui-disabled`) and a `content`, which is drawn in the menu's one `viewport` while its item is open; its `kui-value` tells it from the others, and an item that is given none makes its own. A `link` is a link (`kui-active`, `kui-close-on-select="false"`). The viewport is in a `portal` with a `positioner` around the `popup`, with an `arrow` and a `backdrop` if it has them. `value`, `default-value`, `delay`, `close-delay`, `orientation`; it tells `value-change`.
+`<kui-navigation-menu>` around a `kui-part="root"` nav with its `list`. An `item` has a `trigger` (with an `icon` if it has one; `kui-disabled`) and a `content`, which is drawn in the menu's one `viewport` while its item is open; its `kui-value` tells it from the others, and an item that is given none makes its own. A `link` is a link (`kui-active`, `kui-close-on-select="false"`). The viewport is in a `portal` with a `positioner` around the `popup`, with an `arrow` and a `backdrop` if it has them. `value`, `default-value`, `delay`, `close-delay`, `orientation`, and `actionsRef` as a property (its handle, a `NavigationMenuActions`); it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2908,6 +2908,10 @@ Attributes of the element (each also a property, in camel case):
 - `delay` (number): How long the pointer rests on a trigger before its content shows, in milliseconds.
 - `close-delay` (number): How long after the pointer leaves the content goes, in milliseconds. A pointer on its way from the trigger to the popup has not left.
 - `orientation` (string): Whether the triggers are laid out across (the default) or down: the arrows that move between them follow.
+
+Properties only:
+
+- `actionsRef`: Where the menu puts its handle for a caller outside its parts (`NavigationMenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 

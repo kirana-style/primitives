@@ -60,6 +60,7 @@ function Root<Value = unknown>({
   delay,
   closeDelay,
   orientation,
+  actionsRef,
   id,
   ...rest
 }: RootProps<Value>): ReactElement {
@@ -68,7 +69,7 @@ function Root<Value = unknown>({
   const parent = useContext(Context) ?? undefined
   const controller: Controller = useController<NavigationMenuProps<Value>, Controller<Value>>(
     within(createNavigationMenu<Value>, { direction, parent }),
-    { value, defaultValue, onValueChange, delay, closeDelay, orientation, id }
+    { value, defaultValue, onValueChange, delay, closeDelay, orientation, actionsRef, id }
   )
   return (
     <Context.Provider value={controller}>{usePart(controller.root, "nav", rest)}</Context.Provider>

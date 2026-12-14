@@ -287,7 +287,9 @@ takes its `signal` as a second argument, and `query()` may be asked with nothing
 each call of `snapshot`, `query` or `act` as it starts and as it ends or fails, with its
 `tool`, its `source` (`"agent"` or `"webmcp"`) and `abort()`: show that an agent is at work,
 and give the person a Stop button that calls `call.abort()` (an `act` stops before its next
-step, and at once where it waits for `allow` or `confirm`). The
+step, and at once where it waits for `allow` or `confirm`). It hears what else runs steps the
+same, by the method's name: `stage`, a suggestion's `revert`, `undo`, `redo`, `undoSource` and
+`seek`. A `revert` that is stopped or refused leaves the rest staged, to revert or keep. The
 kinds of component it reads and the actions each takes are in `llms.txt` ("Agent").
 
 ## Checking the result

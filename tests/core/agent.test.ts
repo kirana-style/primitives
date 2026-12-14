@@ -2267,8 +2267,6 @@ describe("the agent bridge, telling each call of its tools", () => {
     await agent.query({ within: "Region" })
     await agent.act({ steps: [{ ref: "Notifications", action: "toggle" }] })
     await expect(agent.query({ within: "Mars" })).rejects.toThrow('Nothing is called "Mars"')
-    // What it does on its own account is no call of a tool.
-    await agent.undo()
     expect(calls.map(said)).toEqual([
       "start snapshot agent",
       "end snapshot agent",
@@ -2282,7 +2280,104 @@ describe("the agent bridge, telling each call of its tools", () => {
     expect(calls[0]!.input).toBeUndefined()
     expect(calls[2]!.input).toEqual({ within: "Region" })
     expect(calls[4]!.input).toEqual({ steps: [{ ref: "Notifications", action: "toggle" }] })
-    expect(toggled.calls.length).toBe(2)
+    expect(toggled.calls.length).toBe(1)
+  })
+
+  it("tells what else runs steps the same: a suggestion, its way back, and each undo", async () => {
+    const { root } = page()
+    const calls: AgentToolCall[] = []
+    const agent = createAgent({ root, onToolCall: (call) => void calls.push(call) })
+    const steps = [{ ref: "Notifications", action: "toggle" }]
+    await (await agent.stage({ steps })).revert()
+    ;(await agent.stage({ steps })).keep()
+    await agent.undo()
+    await agent.redo()
+    await agent.undoSource("agent")
+    await agent.seek(1)
+    expect(calls.map(said)).toEqual(
+      ["stage", "revert", "stage", "undo", "redo", "undoSource", "seek"].flatMap((tool) => [
+        `start ${tool} agent`,
+        `end ${tool} agent`,
+      ])
+    )
+    const given = (tool: string) => calls.find((each) => each.tool === tool)!.input
+    expect(given("stage")).toEqual({ steps })
+    expect(given("undo")).toBeUndefined()
+    expect(given("undoSource")).toEqual({ source: "agent" })
+    expect(given("seek")).toEqual({ count: 1 })
+  })
+
+  it("stops an undo that waits for a person, the changes it took back staying back", async () => {
+    const { root, find, toggled } = page()
+    let started: AgentToolCall | undefined
+    let asking = false
+    const agent = createAgent({
+      root,
+      onToolCall: (call) => void (call.phase === "start" && (started = call)),
+      // A person who does not answer once a change of the switch is to be taken back.
+      allow: (action) =>
+        asking && action.label === "Notifications" ? new Promise<boolean>(() => {}) : true,
+    })
+    await agent.act({
+      steps: [
+        { ref: "Notifications", action: "toggle" },
+        { ref: "Project name", action: "setValue", args: ["Atlas"] },
+      ],
+    })
+    asking = true
+    const undoing = agent.undoSource("agent")
+    await wait(60)
+    expect(started!.tool).toBe("undoSource")
+    started!.abort()
+    const stopped = await undoing
+    expect(stopped.ok).toBe(false)
+    expect(stopped.error).toMatch(/^Step 1 \(c\d+\): Stopped$/)
+    expect(find<HTMLInputElement>("#name").value).toBe("Apollo")
+    expect(toggled.calls.length).toBe(1)
+    expect(agent.history().map((each) => each.undone)).toEqual([false, true])
+    // Asked again, it goes on with what is left.
+    asking = false
+    expect((await agent.undoSource("agent")).ok).toBe(true)
+    expect(agent.history().map((each) => each.undone)).toEqual([true, true])
+  })
+
+  it("stops a suggestion and its way back, what is left still the page's to decide", async () => {
+    const { root, find } = page()
+    let started: AgentToolCall | undefined
+    let held = ""
+    const agent = createAgent({
+      root,
+      onToolCall: (call) => void (call.phase === "start" && (started = call)),
+      allow: (action) => (action.label === held ? new Promise<boolean>(() => {}) : true),
+    })
+    const steps = [
+      { ref: "Notifications", action: "toggle" },
+      { ref: "Project name", action: "setValue", args: ["Atlas"] },
+    ]
+    held = "Project name"
+    const staging = agent.stage({ steps })
+    await wait(60)
+    started!.abort()
+    const part = await staging
+    expect(part.error).toBe("Step 2 (Project name): Stopped")
+    expect(part.applied.length).toBe(1)
+    held = ""
+    expect((await part.revert()).ok).toBe(true)
+
+    const whole = await agent.stage({ steps })
+    held = "Notifications"
+    const reverting = whole.revert()
+    await wait(60)
+    expect(started!.tool).toBe("revert")
+    started!.abort()
+    expect((await reverting).error).toMatch(/^Step 1 \(c\d+\): Stopped$/)
+    expect(find<HTMLInputElement>("#name").value).toBe("Apollo")
+    // The name is back already: only the switch is left, to take back or to keep.
+    whole.keep()
+    expect(agent.history().map((each) => each.before.label)).toEqual(["Notifications"])
+    held = ""
+    expect((await whole.revert()).error).toBe("Nothing is staged")
+    expect((await agent.undo()).ok).toBe(true)
   })
 
   it("stops a call: an act waiting for a person, a query before it opens a list", async () => {

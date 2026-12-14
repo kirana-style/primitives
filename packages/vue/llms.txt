@@ -613,7 +613,7 @@ What the entries export beside the components, their parts' props types and the 
 - `timeout?: number`: How long `allow` and `confirm` may take to answer, in milliseconds: after it the step fails with "No answer". Without it a step waits for as long as a person takes.
 - `limit?: number`: How many components a snapshot lists before it says how many more there are. Default 200.
 - `kinds?: readonly AgentKind[]`: Kinds of component of your own, matched before the ones the bridge knows.
-- `onToolCall?: ((call: AgentToolCall) => void)`: Heard as each call of `snapshot`, `query` or `act` starts, and as it ends or fails, whether your agent made it or the browser's own (`registerTools`): what a page shows while an agent is at work, with a Stop button that calls `call.abort()`.
+- `onToolCall?: ((call: AgentToolCall) => void)`: Heard as each call of `snapshot`, `query` or `act` starts, and as it ends or fails, whether your agent made it or the browser's own (`registerTools`), and each call of `stage`, its `revert`, `undo`, `redo`, `undoSource` and `seek`: what a page shows while an agent is at work, with a Stop button that calls `call.abort()`.
 
 and gives (`Agent`):
 
@@ -688,7 +688,7 @@ A change as `subscribe` tells it (`AgentEvent`, with the component's `ref`, `com
 What `stage` gives beside a result (`AgentStaged`):
 
 - `applied: readonly AgentChange[]`: The changes that took effect, the oldest first. None of them is in `history()` yet.
-- `revert(): Promise<AgentResult>`: Takes them back, the newest first, through the same handlers.
+- `revert(): Promise<AgentResult>`: Takes them back, the newest first, through the same handlers. Where it fails, or is stopped, what is left of them is still staged: `revert()` goes on with it, and `keep()` keeps it.
 - `keep(): void`: Keeps them: they join `history()` as the agent's changes.
 - `ok: boolean`
 - `steps: AgentStepResult[]`
@@ -701,13 +701,13 @@ A kind of component of your own, given as `kinds` (`AgentKind`):
 - `read(element: Element): Pick< AgentComponent, "value" | "values" | "checked" | "open" | "min" | "max" > & { readonly items?: readonly AgentItem[] readonly actions: readonly string[] }`: What it holds now, and what it can be asked. Disabled, it is offered nothing.
 - `perform( element: Element, action: string, args: readonly unknown[] ): void | string | Promise<void | string>`: Does one of its actions. A text it returns is said as the step's failure.
 
-A call of `snapshot`, `query` or `act` as `onToolCall` hears it, from your agent or the browser's (`AgentToolCall`):
+A call as `onToolCall` hears it (`AgentToolCall`): of `snapshot`, `query` or `act`, from your agent or the browser's, and of what else runs steps:
 
 - `phase: "start" | "end" | "error"`: `"start"` as the call begins; `"end"` once it has answered; `"error"` when it threw instead.
-- `tool: "snapshot" | "query" | "act"`: The tool called, as `agentTools` names it.
+- `tool: "snapshot" | "query" | "act" | "stage" | "revert" | "undo" | "redo" | "undoSource" | "seek"`: What was called: a tool, as `agentTools` names it, or the bridge's `stage`, a suggestion's `revert`, `undo`, `redo`, `undoSource` or `seek`, which your own code calls.
 - `source: "agent" | "webmcp"`: Who called it: your agent, through the bridge (`"agent"`), or the browser's own, through the tools `registerTools` gave it (`"webmcp"`).
-- `input?: unknown`: What it was given: a query's request, an act's steps.
-- `abort(): void`: Stops the call: an `act` before its next step, and at once where it waits for `allow` or `confirm`; a `query` that opens a list to read it, which is closed again. What a page's Stop button calls. A snapshot answers at once: there is nothing to stop.
+- `input?: unknown`: What it was given: a query's request, the `{ steps }` of an act or a stage, the `{ source }` of an `undoSource`, the `{ count }` of a `seek`.
+- `abort(): void`: Stops the call: what runs steps (an `act`, a `stage`, an undo) before its next step, and at once where it waits for `allow` or `confirm`, the steps before it done; a `query` that opens a list to read it, which is closed again. What a page's Stop button calls. A snapshot answers at once: there is nothing to stop.
 - `error?: string`: What went wrong, with `phase: "error"`.
 
 A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a `radio-group`, `tree` (a node that is shown) or `tabs` (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.

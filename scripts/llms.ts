@@ -1905,7 +1905,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     "",
     ...membersOf("./agent", "AgentKind"),
     "",
-    "A call of `snapshot`, `query` or `act` as `onToolCall` hears it, from your agent or the browser's (`AgentToolCall`):",
+    "A call as `onToolCall` hears it (`AgentToolCall`): of `snapshot`, `query` or `act`, from your agent or the browser's, and of what else runs steps:",
     "",
     ...membersOf("./agent", "AgentToolCall"),
     "",

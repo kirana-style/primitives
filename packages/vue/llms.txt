@@ -3222,8 +3222,8 @@ Anatomy:
 
 Props of its root:
 
-- `open?: boolean`: `v-model:open`. Whether it is open, when the caller holds it.
-- `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
+- `open?: boolean`: `v-model:open`. Whether it is open, when the caller holds it. One the caller opens is asked to close by the pointer once it has come to it and left, not by its moves elsewhere.
+- `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once. It stays until Escape or a press on its trigger, or until the pointer has come to it and left.
 - `delay?: number`: How long the pointer rests on the trigger before the popup opens, in milliseconds. Default `600`.
 - `closeDelay?: number`: How long after the pointer leaves the popup closes, in milliseconds. Default `300`.
 - `disabled?: boolean`: Disabled: the pointer and focus do not open it.
@@ -5765,8 +5765,8 @@ Anatomy:
 
 Props of its root:
 
-- `open?: boolean`: `v-model:open`. Whether it is open, when the caller holds it.
-- `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
+- `open?: boolean`: `v-model:open`. Whether it is open, when the caller holds it. One the caller opens is asked to close by the pointer once it has come to it and left, not by its moves elsewhere.
+- `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once. It stays until Escape or a press on its trigger, or until the pointer has come to it and left.
 - `delay?: number`: How long the pointer rests on the trigger before the popup opens, in milliseconds. Default `600`.
 - `closeDelay?: number`: How long after the pointer leaves the popup closes, in milliseconds. Default `0`.
 - `disabled?: boolean`: Disabled: the pointer and focus do not open it.

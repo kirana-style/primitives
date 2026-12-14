@@ -257,14 +257,13 @@ describe("a tooltip's handle", () => {
     const root = mount(PAGE)
     const ref: { current: HoverPopupActions | null } = { current: null }
     const reasons: string[] = []
-    const made = createTooltip(
-      signal<HoverPopupProps>({
-        id: "th",
-        actionsRef: ref,
-        onOpenChange: (open, by) => void reasons.push(`${open ? "open" : "close"}: ${by.reason}`),
-        ...given,
-      })
-    )
+    const props = signal<HoverPopupProps>({
+      id: "th",
+      actionsRef: ref,
+      onOpenChange: (open, by) => void reasons.push(`${open ? "open" : "close"}: ${by.reason}`),
+      ...given,
+    })
+    const made = createTooltip(props)
     const trigger = find(root, "trigger")
     onTestFinished(bind(trigger, made.trigger))
     onTestFinished(bind(find(root, "popup"), made.popup))
@@ -274,7 +273,7 @@ describe("a tooltip's handle", () => {
       trigger.dispatchEvent(new PointerEvent(type, { pointerType: "mouse" }))
     const moveTo = (x: number, y: number) =>
       document.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y }))
-    return { made, trigger, reasons, pointer, moveTo, handle: ref.current! }
+    return { made, props, trigger, reasons, pointer, moveTo, handle: ref.current! }
   }
 
   it("opens it with no wait and closes it, and says whether it is open", () => {
@@ -338,6 +337,41 @@ describe("a tooltip's handle", () => {
     expect(handle.state().open).toBe(true)
     moveTo(400, 400)
     expect(handle.state().open).toBe(false)
+  })
+
+  it("keeps one that starts open, or that its caller holds open, as one its handle opened", () => {
+    for (const given of [{ defaultOpen: true }, { open: true }]) {
+      const { reasons, moveTo } = tooltip(given)
+      moveTo(400, 400)
+      vi.advanceTimersByTime(1000)
+      moveTo(500, 300)
+      expect(reasons).toEqual([])
+      // Onto the popup, and off it: now it is the pointer's.
+      moveTo(50, 80)
+      moveTo(400, 400)
+      expect(reasons).toEqual(["close: trigger-hover"])
+    }
+  })
+
+  it("asks a caller who keeps it open once, and again when the pointer has come back", () => {
+    const { reasons, moveTo } = tooltip({ open: true })
+    moveTo(50, 80)
+    moveTo(400, 400)
+    moveTo(420, 400)
+    moveTo(440, 400)
+    expect(reasons).toEqual(["close: trigger-hover"])
+    moveTo(50, 80)
+    moveTo(400, 400)
+    expect(reasons).toEqual(["close: trigger-hover", "close: trigger-hover"])
+  })
+
+  it("is the pointer's when it opened it and its caller holds it", () => {
+    const { reasons, pointer, moveTo, props } = tooltip({ open: false, delay: 0 })
+    pointer("pointerenter")
+    // As a framework draws it: a moment after it was asked.
+    props.set({ ...props.peek(), open: true })
+    moveTo(400, 400)
+    expect(reasons).toEqual(["open: trigger-hover", "close: trigger-hover"])
   })
 })
 

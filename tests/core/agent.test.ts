@@ -390,6 +390,20 @@ describe("the agent bridge", () => {
     expect(find(".switch").getAttribute("aria-checked")).toBe("false")
     const wrong = await agent.act({ steps: [{ ref: "Volume", action: "press" }] })
     expect(wrong.error).toBe('Step 1 (Volume): A slider has no action "press" now: setValue')
+    const typed = await agent.act({ steps: [{ ref: "Project name", action: "press" }] })
+    expect(typed.error).toBe(
+      'Step 1 (Project name): An input has no action "press" now: setValue, clear'
+    )
+  })
+
+  it("names a control by its label when making a change again fails", async () => {
+    const { root } = page()
+    let refuse = false
+    const agent = createAgent({ root, allow: () => !refuse })
+    await agent.act({ steps: [{ ref: "Notifications", action: "toggle" }] })
+    expect((await agent.undo()).ok).toBe(true)
+    refuse = true
+    expect((await agent.redo()).error).toBe("Step 1 (Notifications): Refused")
   })
 
   it("keeps what it changed, and takes it back through the same handlers", async () => {
@@ -1103,7 +1117,8 @@ describe("the agent bridge, beside a person", () => {
     // The way back is the step that restores the old value, which the list does not hold.
     const refused = await strict.undo()
     expect(refused.ok).toBe(false)
-    expect(refused.error).toContain("Refused")
+    // Named as a person knows it, though the bridge asks by its ref.
+    expect(refused.error).toBe("Step 1 (Notifications): Refused")
     expect(find(".switch").getAttribute("aria-checked")).toBe("true")
     const back = asked.at(-1)!
     expect(back.action).toBe("setChecked")
@@ -2331,7 +2346,7 @@ describe("the agent bridge, telling each call of its tools", () => {
     started!.abort()
     const stopped = await undoing
     expect(stopped.ok).toBe(false)
-    expect(stopped.error).toMatch(/^Step 1 \(c\d+\): Stopped$/)
+    expect(stopped.error).toBe("Step 1 (Notifications): Stopped")
     expect(find<HTMLInputElement>("#name").value).toBe("Apollo")
     expect(toggled.calls.length).toBe(1)
     expect(agent.history().map((each) => each.undone)).toEqual([false, true])
@@ -2370,7 +2385,7 @@ describe("the agent bridge, telling each call of its tools", () => {
     await wait(60)
     expect(started!.tool).toBe("revert")
     started!.abort()
-    expect((await reverting).error).toMatch(/^Step 1 \(c\d+\): Stopped$/)
+    expect((await reverting).error).toBe("Step 1 (Notifications): Stopped")
     expect(find<HTMLInputElement>("#name").value).toBe("Apollo")
     // The name is back already: only the switch is left, to take back or to keep.
     whole.keep()

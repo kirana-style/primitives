@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vite-plus/test"
+import { describe, expect, it, onTestFinished } from "vite-plus/test"
 
 import { bind, write } from "../../packages/core/src/bind.ts"
 import { createCheckbox } from "../../packages/core/src/checkbox.ts"
 import { createField } from "../../packages/core/src/field.ts"
-import type { Field } from "../../packages/core/src/field.ts"
+import type { Field, FieldActions, FieldProps } from "../../packages/core/src/field.ts"
+import { createForm } from "../../packages/core/src/form.ts"
+import type { FormActions, FormProps, FormState } from "../../packages/core/src/form.ts"
 import { createNumberField } from "../../packages/core/src/number-field.ts"
 import type { NumberFieldProps } from "../../packages/core/src/number-field.ts"
 import { createRadioGroup } from "../../packages/core/src/radio-group.ts"
@@ -122,6 +124,141 @@ describe("a control's own id inside a field", () => {
     expect(part(root, "input").id).toBe("count")
     expect(part(root, "up").getAttribute("aria-controls")).toBe("count")
     stop()
+  })
+})
+
+describe("a field's handle", () => {
+  function field(given: Partial<FieldProps> = {}) {
+    const root = mount(`<input data-part="control" required />`)
+    const ref: { current: FieldActions | null } = { current: null }
+    const made = createField(signal<FieldProps>({ id: "f", actionsRef: ref, ...given }))
+    const unmount = made.mount()
+    onTestFinished(bind(part(root, "control"), made.control))
+    const control = part(root, "control") as HTMLInputElement
+    const type = (text: string) => {
+      control.value = text
+      control.dispatchEvent(new InputEvent("input", { bubbles: true }))
+    }
+    return { ref, handle: ref.current!, control, type, unmount }
+  }
+
+  it("checks its value now, says what it is, and follows what a person does", () => {
+    const { ref, handle, control, type, unmount } = field()
+    expect(handle.state()).toEqual({
+      valid: null,
+      errors: [],
+      touched: false,
+      dirty: false,
+      filled: false,
+      focused: false,
+      disabled: false,
+    })
+    const heard: string[] = []
+    handle.subscribe((state) => heard.push(`${state.valid} ${state.errors.length} ${state.dirty}`))
+    expect(handle.validate()).toBe(false)
+    expect(handle.state().valid).toBe(false)
+    expect(handle.state().errors).toEqual([control.validationMessage])
+    expect(control.getAttribute("aria-invalid")).toBe("true")
+    expect(document.activeElement).not.toBe(control)
+    // Wrong again in the same way is no change.
+    const before = handle.state()
+    expect(handle.validate()).toBe(false)
+    expect(handle.state()).toBe(before)
+    type("a@b.c")
+    expect(handle.state()).toMatchObject({ valid: true, errors: [], dirty: true, filled: true })
+    expect(heard[0]).toBe("false 1 false")
+    expect(heard.at(-1)).toBe("true 0 true")
+    unmount()
+    expect(ref.current).toBe(null)
+  })
+
+  it("answers later when its own check does, and is wrong for an error given from outside", async () => {
+    const slow = field({ validate: async (value) => (value === "taken" ? "Taken" : null) })
+    slow.type("taken")
+    const answer = slow.handle.validate()
+    expect(answer).toBeInstanceOf(Promise)
+    expect(await answer).toBe(false)
+    expect(slow.handle.state().errors).toEqual(["Taken"])
+    expect(field({ invalid: true }).handle.state().valid).toBe(false)
+    // Disabled, there is nothing to check.
+    const off = field({ disabled: true }).handle
+    expect(off.validate()).toBe(true)
+    expect(off.state()).toMatchObject({ valid: null, disabled: true })
+  })
+})
+
+describe("a form's handle", () => {
+  function form(given: Partial<FormProps> = {}) {
+    const root = mount(`
+      <form data-part="form">
+        <input data-part="email" required />
+        <input data-part="city" required />
+        <input data-part="off" required />
+      </form>`)
+    const ref: { current: FormActions | null } = { current: null }
+    const sent: unknown[] = []
+    const props = signal<FormProps>({
+      actionsRef: ref,
+      onFormSubmit: (values) => void sent.push(values),
+      ...given,
+    })
+    const made = createForm(props)
+    onTestFinished(made.mount())
+    onTestFinished(bind(part(root, "form"), made.root))
+    const fields = ["email", "city", "off"].map((name) => {
+      const field = createField(signal<FieldProps>({ id: name, name, disabled: name === "off" }), {
+        form: made,
+      })
+      return bind(part(root, name), field.control)
+    })
+    const type = (name: string, text: string) => {
+      const control = part(root, name) as HTMLInputElement
+      control.value = text
+      control.dispatchEvent(new InputEvent("input", { bubbles: true }))
+    }
+    onTestFinished(() => fields.forEach((stop) => stop()))
+    return { root, ref, handle: ref.current!, props, sent, type, fields }
+  }
+
+  it("checks every field at once, focus where it was and nothing sent", () => {
+    const { handle, sent, type } = form()
+    const heard: FormState[] = []
+    onTestFinished(handle.subscribe((state) => void heard.push(state)))
+    expect(handle.state()).toEqual({ valid: null, errors: {}, touched: false, dirty: false })
+    const had = document.activeElement
+    expect(handle.validate()).toBe(false)
+    expect(document.activeElement).toBe(had)
+    // The disabled field is left out, and the two that are wrong are told as one change.
+    expect(heard).toHaveLength(1)
+    expect(Object.keys(heard[0]!.errors)).toEqual(["email", "city"])
+    expect(heard[0]!.valid).toBe(false)
+    type("email", "a@b.c")
+    expect(handle.state()).toMatchObject({ valid: false, dirty: true })
+    expect(Object.keys(handle.state().errors)).toEqual(["city"])
+    type("city", "Oslo")
+    expect(handle.state()).toEqual({ valid: true, errors: {}, touched: false, dirty: true })
+    expect(handle.validate()).toBe(true)
+    expect(sent).toEqual([])
+  })
+
+  it("checks the field of a name alone, and is not right until all have been checked", () => {
+    const { handle, type, fields } = form()
+    type("email", "a@b.c")
+    expect(handle.validate("email")).toBe(true)
+    expect(handle.state()).toMatchObject({ valid: null, errors: {} })
+    expect(handle.validate("city")).toBe(false)
+    expect(Object.keys(handle.state().errors)).toEqual(["city"])
+    // A field that leaves the page is no longer the form's.
+    fields[1]!()
+    expect(handle.state()).toMatchObject({ valid: true, errors: {} })
+  })
+
+  it("says the errors given from outside, until their field changes", () => {
+    const { handle, type, props } = form()
+    props.set({ ...props.peek(), errors: { email: "Taken" } })
+    expect(handle.state()).toMatchObject({ valid: false, errors: { email: ["Taken"] } })
+    type("email", "other@b.c")
+    expect(handle.state().errors).toEqual({})
   })
 })
 

@@ -99,19 +99,22 @@ from one core. The package for a framework is all a project installs.
    picker can choose what a calendar shows.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
-   props of the parts `llms.txt` lists them for, and of no others.
+   props of the parts `llms.txt` lists them for, and of no others. To check before a submit (a
+   wizard's next page, a save button), hold the form's or the field's handle (`actionsRef`):
+   `validate()` shows what is wrong and gives whether all is right, and `state()` says it
+   (`valid`, `errors`, `dirty`).
 6. A trigger menu (the `@` and `/` list of a text field) holds no text: the field is
    `TriggerMenu.Input` on an `<input>` or `TriggerMenu.Textarea` on a `<textarea>`, and its
    text is the framework's own (`value`, `v-model`, `bind:value`), which hears the chosen
    item's text as it hears a key, since the core writes it through the field's own editing
    (and undo takes it back). Give an item or a `Group` the `trigger` it answers, or every
    trigger lists it. It opens only for a trigger typed: set no text to open it.
-7. Some roots are also moved and followed from outside their parts: a carousel (`goTo`,
-   `goToNext`, `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …), a resizable
-   group (`collapse`, `expand`, `resize` by a panel's id), a dialog, an alert dialog and a
-   drawer (`open`, `close`) and a select (`open`, `close`). Each takes `actionsRef`, an object
-   whose `current` it fills with its handle while it is in the page and sets back to `null`
-   when it leaves: React's `useRef(null)`, a plain `{ current: null }` elsewhere
+7. A root that lists `actionsRef` among its props is also moved and followed from outside its
+   parts: what opens takes `open` and `close`, a carousel `goTo`, `goToNext`, `play` …, a
+   message scroller `scrollToItem`, `scrollToBottom` …, a resizable group `collapse`, `expand`
+   and `resize` by a panel's id. `actionsRef` is an object whose `current` the root fills with
+   its handle while it is in the page and sets back to `null` when it leaves: React's
+   `useRef(null)`, a plain `{ current: null }` elsewhere
    (`[actionsRef]` on Angular, the `actionsRef` property of the custom element). Read
    `current` in a handler or an effect, never while drawing. A change an action makes reaches
    the same callbacks, with `details.reason === "imperative-action"`. Every handle also has

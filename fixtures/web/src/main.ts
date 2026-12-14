@@ -12,6 +12,8 @@ import type {
   Placed,
   SelectActions,
   SortableListMessage,
+  FieldActions,
+  FormActions,
   SortableListMove,
 } from "@kirana-ui/web"
 import { toasterOf } from "@kirana-ui/web/toast"
@@ -108,6 +110,31 @@ form.addEventListener("form-submit", (event) => {
 })
 find("f1-reject").addEventListener("click", () => {
   form.errors = { user: "Reserved" }
+})
+// A form and one of its fields checked and followed from outside, through their handles.
+const fieldHandle: { current: FieldActions | null } = { current: null }
+element<{ actionsRef: typeof fieldHandle }>("kui-field", "fd9-email").actionsRef = fieldHandle
+find("fd9-move").addEventListener("click", () => {
+  const handle = fieldHandle.current
+  if (!handle) return
+  handle.subscribe(
+    (state) =>
+      void (find("fd9-state").textContent =
+        `${state.valid}, ${state.errors.length}, ${state.dirty}`)
+  )
+  void handle.validate()
+})
+const formHandle: { current: FormActions | null } = { current: null }
+element<{ actionsRef: typeof formHandle }>("kui-form", "fm9").actionsRef = formHandle
+find("fm9-move").addEventListener("click", () => {
+  const handle = formHandle.current
+  if (!handle) return
+  handle.subscribe(
+    (state) =>
+      void (find("fm9-state").textContent =
+        `${state.valid}, ${Object.keys(state.errors).join(" ") || "none"}, ${state.dirty}`)
+  )
+  void handle.validate()
 })
 // What no part draws is read from the component itself.
 void customElements.whenDefined("kui-field").then(() => {
@@ -292,11 +319,13 @@ find("rs2-side").addEventListener("panel-resize", (event) => {
 })
 find("rs2-collapse").addEventListener("click", () => split.controller?.collapse("rs2-side"))
 find("rs2-resize").addEventListener("click", () => split.controller?.resize("rs2-side", "120px"))
-document.querySelectorAll("kui-form")[1]!.addEventListener("form-submit", (event) => {
-  find("f2-sent").textContent = JSON.stringify(
-    (event as CustomEvent<{ values: unknown }>).detail.values
-  )
-})
+find("f2-submit")
+  .closest("kui-form")!
+  .addEventListener("form-submit", (event) => {
+    find("f2-sent").textContent = JSON.stringify(
+      (event as CustomEvent<{ values: unknown }>).detail.values
+    )
+  })
 
 element("kui-carousel", "cr1").addEventListener("index-change", (event) => {
   find("cr1-output").textContent = String((event as CustomEvent<{ index: number }>).detail.index)

@@ -21,10 +21,17 @@ export type FormProps = PartComponentProps<"form", StateOf<Vocabulary["form"]["r
 
 /** A `<form>` whose fields say what is wrong; `onFormSubmit` takes the values once all are valid. */
 export function Form(props: FormProps): JSX.Element {
-  const [local, rest] = split(props, ["errors", "onClearErrors", "onFormSubmit", "validationMode"])
+  const [local, rest] = split(props, [
+    "errors",
+    "onClearErrors",
+    "onFormSubmit",
+    "validationMode",
+    "actionsRef",
+  ])
   const made = controller(createForm, () => ({
     errors: local.errors,
     validationMode: local.validationMode,
+    actionsRef: local.actionsRef,
     // Only when the caller takes the values: without it the form submits as a form does.
     onFormSubmit: local.onFormSubmit
       ? (values: FormValues, details: ChangeNotice<FormSubmitReason>) =>

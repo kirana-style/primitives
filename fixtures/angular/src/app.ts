@@ -382,6 +382,8 @@ import type {
   TourStep,
   ChangeDetails,
   SortableListMessage,
+  FieldActions,
+  FormActions,
   SortableListMove,
   DataGridSort,
   TriggerMenuChangeDetails,
@@ -3393,6 +3395,35 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           <div *kpFieldError="'valueMissing'" data-testid="fd3-missing"></div>
         </div>
       </section>
+
+      <section data-fixture="field-handles">
+        <div>
+          <button type="button" data-testid="fd9-move" (click)="moveField()">
+            Check the email
+          </button>
+          <output data-testid="fd9-state">{{ fieldTold() }}</output>
+          <button type="button" data-testid="fm9-move" (click)="moveForm()">Check the form</button>
+          <output data-testid="fm9-state">{{ formTold() }}</output>
+        </div>
+        <form kpForm [actionsRef]="formHandle" aria-label="Outside" data-testid="fm9">
+          <div
+            kpField
+            [kpId]="'fd9-email'"
+            [name]="'email'"
+            [actionsRef]="fieldHandle"
+            data-testid="fd9-email"
+          >
+            <label kpFieldLabel>Email</label>
+            <input kpFieldControl required data-testid="fd9-email-control" />
+            <div *kpFieldError data-testid="fd9-email-error"></div>
+          </div>
+          <div kpField [kpId]="'fd9-city'" [name]="'city'" data-testid="fd9-city">
+            <label kpFieldLabel>City</label>
+            <input kpFieldControl required data-testid="fd9-city-control" />
+            <div *kpFieldError data-testid="fd9-city-error"></div>
+          </div>
+        </form>
+      </section>
       <section data-fixture="field-controls">
         <form kpForm (formSubmit)="sent2.set(json($event.values))" data-testid="f2">
           <div kpField [kpId]="'fc1'" [name]="'terms'" data-testid="fc1">
@@ -4977,6 +5008,29 @@ export class App {
   protected readonly stars = signal("2")
   protected readonly stepped = signal("0")
   protected readonly titled = signal("Apollo")
+  // A form and one of its fields checked and followed from outside, through their handles.
+  protected readonly fieldHandle: { current: FieldActions | null } = { current: null }
+  protected readonly fieldTold = signal("")
+  protected moveField(): void {
+    const handle = this.fieldHandle.current
+    if (!handle) return
+    handle.subscribe((state) =>
+      this.fieldTold.set(`${state.valid}, ${state.errors.length}, ${state.dirty}`)
+    )
+    void handle.validate()
+  }
+  protected readonly formHandle: { current: FormActions | null } = { current: null }
+  protected readonly formTold = signal("")
+  protected moveForm(): void {
+    const handle = this.formHandle.current
+    if (!handle) return
+    handle.subscribe((state) =>
+      this.formTold.set(
+        `${state.valid}, ${Object.keys(state.errors).join(" ") || "none"}, ${state.dirty}`
+      )
+    )
+    void handle.validate()
+  }
   protected readonly revealed = signal("false")
   protected readonly steps = ["Account", "Profile", "Review"]
   protected readonly colors = ["red", "green"]

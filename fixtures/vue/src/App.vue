@@ -14,6 +14,8 @@ import type {
   TourStep,
   ChangeDetails,
   SortableListMessage,
+  FieldActions,
+  FormActions,
   SortableListMove,
   DataGridSort,
   TriggerMenuChangeDetails,
@@ -408,6 +410,28 @@ const STEPS = ["Account", "Profile", "Review"]
 const stars = ref("2")
 const stepped = ref("0")
 const titled = ref("Apollo")
+// A form and one of its fields checked and followed from outside, through their handles.
+const fieldHandle: { current: FieldActions | null } = { current: null }
+const fieldTold = ref("")
+const moveField = () => {
+  const handle = fieldHandle.current
+  if (!handle) return
+  handle.subscribe(
+    (state) => void (fieldTold.value = `${state.valid}, ${state.errors.length}, ${state.dirty}`)
+  )
+  void handle.validate()
+}
+const formHandle: { current: FormActions | null } = { current: null }
+const formTold = ref("")
+const moveForm = () => {
+  const handle = formHandle.current
+  if (!handle) return
+  handle.subscribe(
+    (state) =>
+      void (formTold.value = `${state.valid}, ${Object.keys(state.errors).join(" ") || "none"}, ${state.dirty}`)
+  )
+  void handle.validate()
+}
 const revealed = ref("false")
 const tagged = ref("red,green")
 const timed = ref("09:30")
@@ -2746,6 +2770,27 @@ const stageWords = (step: SortableListMessage) =>
         <Field.Error data-testid="fd3-error" />
         <Field.Error match="valueMissing" data-testid="fd3-missing" />
       </Field.Root>
+    </section>
+
+    <section data-fixture="field-handles">
+      <div>
+        <button type="button" data-testid="fd9-move" @click="moveField">Check the email</button>
+        <output data-testid="fd9-state">{{ fieldTold }}</output>
+        <button type="button" data-testid="fm9-move" @click="moveForm">Check the form</button>
+        <output data-testid="fm9-state">{{ formTold }}</output>
+      </div>
+      <Form :actions-ref="formHandle" aria-label="Outside" data-testid="fm9">
+        <Field.Root id="fd9-email" name="email" :actions-ref="fieldHandle" data-testid="fd9-email">
+          <Field.Label>Email</Field.Label>
+          <Field.Control required data-testid="fd9-email-control" />
+          <Field.Error data-testid="fd9-email-error" />
+        </Field.Root>
+        <Field.Root id="fd9-city" name="city" data-testid="fd9-city">
+          <Field.Label>City</Field.Label>
+          <Field.Control required data-testid="fd9-city-control" />
+          <Field.Error data-testid="fd9-city-error" />
+        </Field.Root>
+      </Form>
     </section>
     <section data-fixture="field-controls">
       <Form data-testid="f2" @form-submit="(values: unknown) => (sent2 = JSON.stringify(values))">

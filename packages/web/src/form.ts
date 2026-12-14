@@ -7,12 +7,13 @@ import type { As, ElementOf } from "./runtime.ts"
 /**
  * `<kui-form>` around a `kui-part="root"` form. Its fields are checked when it is submitted;
  * valid, it tells `form-submit` with their values and the page is not left. `validation-mode`;
- * `errors` (from outside the page, by field name) as a property; it tells `clear-errors`.
+ * `errors` (from outside the page, by field name) and `actionsRef` (its handle, a
+ * `FormActions`) as properties; it tells `clear-errors`.
  */
 export const tag = defineElement({
   tag: "kui-form",
   props: { "validation-mode": "string" },
-  properties: ["errors"],
+  properties: ["errors", "actionsRef"],
   create: (props) => createForm(props as never),
   changes: {
     onFormSubmit: { event: "form-submit", prop: "values", hold: false },

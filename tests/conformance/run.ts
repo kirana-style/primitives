@@ -38,6 +38,7 @@ const WEB = [
   "dialog",
   "slider",
   "field",
+  "field-handles",
   "hover",
   "popover",
   "listbox",
@@ -1240,6 +1241,27 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
   },
 
   // The controls that are not native ones, each inside a field of a form.
+  async "field-handles"({ page, snapshot, id, focused }) {
+    const told = (testid: string, wanted: string) =>
+      page.waitForFunction(
+        ([from, text]) => document.querySelector(`[data-testid="${from}"]`)?.textContent === text,
+        [testid, wanted] as const
+      )
+    await id("fd9-move").click()
+    await told("fd9-state", "false, 1, false")
+    await snapshot("a field checked by its handle")
+    await id("fm9-move").click()
+    await told("fm9-state", "false, email city, false")
+    await snapshot("a form checked by its handle")
+    expect((await focused()) === "fm9-move", "focus stays where it was")
+    await id("fd9-email-control").fill("a")
+    await told("fd9-state", "true, 0, true")
+    await told("fm9-state", "false, city, true")
+    await id("fd9-city-control").fill("b")
+    await told("fm9-state", "true, none, true")
+    await snapshot("both put right by a person, which the handles follow")
+  },
+
   async "field-controls"({ page, snapshot, id, present, attribute, focused }) {
     const text = async (testid: string) => (await id(testid).textContent())?.trim()
     const input = (testid: string, name: string) =>

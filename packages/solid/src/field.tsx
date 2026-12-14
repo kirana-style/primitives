@@ -45,6 +45,7 @@ function Root(props: RootProps): JSX.Element {
     "validate",
     "validationMode",
     "validationDebounceTime",
+    "actionsRef",
     "id",
   ])
   const generated = createUniqueId()

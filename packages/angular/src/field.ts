@@ -12,7 +12,13 @@ import {
 import type { EmbeddedViewRef, OnInit, SimpleChanges } from "@angular/core"
 import { effect } from "@kirana-ui/core"
 import { createField } from "@kirana-ui/core/field"
-import type { Field, FieldProps, FieldValidity, ValidityKey } from "@kirana-ui/core/field"
+import type {
+  Field,
+  FieldActions,
+  FieldProps,
+  FieldValidity,
+  ValidityKey,
+} from "@kirana-ui/core/field"
 import type { ValidationMode } from "@kirana-ui/core/form"
 
 import { KP_FIELD } from "./field-token"
@@ -35,6 +41,11 @@ export class KpField implements OnInit {
     transform: (value: unknown) => (value == null ? undefined : numberAttribute(value)),
   })
   /**
+   * Where the field puts its handle (`FieldActions`): `current` holds it while the field is in
+   * the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: FieldActions | null }>()
+  /**
    * What the ids of its parts are made from, not the root's own: the label is `<id>-label`, the
    * control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A control
    * given an id of its own keeps it.
@@ -53,6 +64,7 @@ export class KpField implements OnInit {
     validate: this.validate(),
     validationMode: this.validationMode(),
     validationDebounceTime: this.validationDebounceTime(),
+    actionsRef: this.actionsRef(),
   }))
   private readonly part = hostPart()
   private readonly mount = mounted()

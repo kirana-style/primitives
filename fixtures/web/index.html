@@ -2316,6 +2316,33 @@
             </div>
           </kui-field>
         </section>
+
+        <section data-fixture="field-handles">
+          <div>
+            <button type="button" data-testid="fd9-move">Check the email</button>
+            <output data-testid="fd9-state"></output>
+            <button type="button" data-testid="fm9-move">Check the form</button>
+            <output data-testid="fm9-state"></output>
+          </div>
+          <kui-form kui-id="fm9">
+            <form kui-part="root" aria-label="Outside" data-testid="fm9">
+              <kui-field kui-id="fd9-email" name="email">
+                <div kui-part="root" data-testid="fd9-email">
+                  <label kui-part="label">Email</label>
+                  <input kui-part="control" required data-testid="fd9-email-control" />
+                  <div kui-part="error" data-testid="fd9-email-error"></div>
+                </div>
+              </kui-field>
+              <kui-field kui-id="fd9-city" name="city">
+                <div kui-part="root" data-testid="fd9-city">
+                  <label kui-part="label">City</label>
+                  <input kui-part="control" required data-testid="fd9-city-control" />
+                  <div kui-part="error" data-testid="fd9-city-error"></div>
+                </div>
+              </kui-field>
+            </form>
+          </kui-form>
+        </section>
         <section data-fixture="field-controls">
           <kui-form>
             <form kui-part="root" data-testid="f2">

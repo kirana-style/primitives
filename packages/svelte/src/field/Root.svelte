@@ -17,6 +17,7 @@
     validate,
     validationMode,
     validationDebounceTime,
+    actionsRef,
     id,
     ...rest
   }: RootProps = $props()
@@ -33,6 +34,7 @@
         validate: (value: string) => validate?.(value) ?? null,
         validationMode,
         validationDebounceTime,
+        actionsRef,
       })
     )
   )

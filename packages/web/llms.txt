@@ -38,7 +38,7 @@ An agent's skill is in the package: `node_modules/@kirana-ui/web/skills/kirana-u
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
-- `<kui-alert-dialog>`, `<kui-carousel>`, `<kui-dialog>`, `<kui-drawer>`, `<kui-message-scroller>`, `<kui-resizable>` and `<kui-select>` can also be moved from outside their parts. Each takes the property `actionsRef`, an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What each one's actions are is its type (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`, from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`). A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop.
+- An element that lists `actionsRef` among its properties can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. The property is an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What its actions are is its type, which the property's own line names or the element's name gives (`CarouselActions`), from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`. A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop.
 
 ### For a design system
 
@@ -1971,7 +1971,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/field"
 ```
 
-`<kui-field>` around `kui-part="root"`, a `label`, a `control` (an input, a textarea or a select), a `description` and an `error`, which is in the page while something is wrong and says what, unless the page gave it something to say (`kui-match="valueMissing"` for one finding of the browser's, `kui-match` alone for always). `name`, `disabled`, `invalid`, `validation-mode`, `validation-debounce-time`; `validate` as a property.
+`<kui-field>` around `kui-part="root"`, a `label`, a `control` (an input, a textarea or a select), a `description` and an `error`, which is in the page while something is wrong and says what, unless the page gave it something to say (`kui-match="valueMissing"` for one finding of the browser's, `kui-match` alone for always). `name`, `disabled`, `invalid`, `validation-mode`, `validation-debounce-time`; `validate` and `actionsRef` (its handle, a `FieldActions`) as properties.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1985,6 +1985,7 @@ Attributes of the element (each also a property, in camel case):
 Properties only:
 
 - `validate`: The field's own check, after the browser's: a message or several when the value is wrong, `null` when it is right. It may answer later, with a promise.
+- `actionsRef`: Where the field puts its handle for a caller outside its parts (`FieldActions`): `current` holds it while the field is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2246,7 +2247,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/form"
 ```
 
-`<kui-form>` around a `kui-part="root"` form. Its fields are checked when it is submitted; valid, it tells `form-submit` with their values and the page is not left. `validation-mode`; `errors` (from outside the page, by field name) as a property; it tells `clear-errors`.
+`<kui-form>` around a `kui-part="root"` form. Its fields are checked when it is submitted; valid, it tells `form-submit` with their values and the page is not left. `validation-mode`; `errors` (from outside the page, by field name) and `actionsRef` (its handle, a `FormActions`) as properties; it tells `clear-errors`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2255,6 +2256,7 @@ Attributes of the element (each also a property, in camel case):
 Properties only:
 
 - `errors`: Errors from outside the page (a server's), by field name. A field shows its own until its value changes.
+- `actionsRef`: Where the form puts its handle for a caller outside its fields (`FormActions`): `current` holds it while the form is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 

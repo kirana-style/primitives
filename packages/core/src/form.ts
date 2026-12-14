@@ -1,7 +1,8 @@
-import { details } from "./part.ts"
-import type { ChangeNotice, Part } from "./part.ts"
+import type { FieldState } from "./field.ts"
+import { details, handleOf, holdHandle, sameProps } from "./part.ts"
+import type { ChangeNotice, Handle, Part } from "./part.ts"
 import type { FormSubmitReason } from "./reasons.ts"
-import { computed, signal } from "./reactivity.ts"
+import { batch, computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 
 /** When a field checks its value. Once it is found invalid, it checks on every change. */
@@ -27,6 +28,37 @@ export interface FormProps {
   onFormSubmit?: ((values: FormValues, details: ChangeNotice<FormSubmitReason>) => void) | undefined
   /** When the form's fields check their values, unless a field says otherwise. Default `"onSubmit"`. */
   validationMode?: ValidationMode | undefined
+  /**
+   * Where the form puts its handle for a caller outside its fields (`FormActions`): `current`
+   * holds it while the form is in the page, and is `null` once it is gone. React's `useRef`, or
+   * a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: FormActions | null } | undefined
+}
+
+/** What a form is now, its disabled fields left out, as its handle's `state()` says it. */
+export interface FormState {
+  /**
+   * Whether every field is right: `false` once one is wrong, `true` once all have been checked
+   * and none is, `null` until then.
+   */
+  readonly valid: boolean | null
+  /** What is wrong, by the field's name. A field that is right is left out, as is one with no name. */
+  readonly errors: Readonly<Record<string, readonly string[]>>
+  /** Whether a field's control has had focus and lost it. */
+  readonly touched: boolean
+  /** Whether a field's value is not the one it began with: there is something to save. */
+  readonly dirty: boolean
+}
+
+/** What a caller does to a form from outside its fields, and how it reads and follows it. */
+export interface FormActions extends Handle<FormState> {
+  /**
+   * Checks every field now, or only those of this `name`, and shows what is wrong. Gives whether
+   * they are right, or a promise of it while a field's own `validate` is yet to answer. Unlike a
+   * submit, it sends nothing and moves focus nowhere.
+   */
+  validate(name?: string): boolean | Promise<boolean>
 }
 
 /** What a field gives the form it is in. */
@@ -35,6 +67,10 @@ export interface FormField {
   focus(): void
   /** Checks the value now, and says whether it is valid. */
   validate(): boolean | Promise<boolean>
+  /** Its name in the form, if it has one. */
+  name(): string | undefined
+  /** What it is now. */
+  readonly state: ReadonlySignal<FieldState>
 }
 
 export interface Form {
@@ -68,14 +104,66 @@ function values(form: HTMLFormElement): FormValues {
  * on it.
  */
 export function createForm(props: ReadonlySignal<FormProps>): Form {
-  const fields = new Set<FormField>()
+  const fields = signal<readonly FormField[]>([])
   // The names whose errors a change of value dismissed, for the `errors` they were dismissed from.
   const cleared = signal<{ of: FormErrors | undefined; names: readonly string[] }>({
     of: undefined,
     names: [],
   })
 
-  function firstInvalid(results: boolean[], list: FormField[]) {
+  const wrong = computed<FormState["errors"]>(
+    () => {
+      const found: Record<string, readonly string[]> = {}
+      for (const each of fields.get()) {
+        const name = each.name()
+        const { disabled, errors } = each.state.get()
+        if (name && !disabled && errors.length > 0) found[name] = errors
+      }
+      return found
+    },
+    (a, b) => sameProps(a, b)
+  )
+  const state = computed<FormState>(
+    () => {
+      const all = fields
+        .get()
+        .map((each) => each.state.get())
+        .filter((each) => !each.disabled)
+      return {
+        valid: all.some((each) => each.valid === false)
+          ? false
+          : all.length > 0 && all.every((each) => each.valid)
+            ? true
+            : null,
+        errors: wrong.get(),
+        touched: all.some((each) => each.touched),
+        dirty: all.some((each) => each.dirty),
+      }
+    },
+    (a, b) => sameProps({ ...a }, { ...b })
+  )
+
+  /** Checks each field now: whether each is right, or a promise of it while one is to answer. */
+  function check(list: readonly FormField[]): boolean[] | Promise<boolean[]> {
+    // Told once, of all of them, to who follows the form.
+    const results = batch(() => list.map((each) => each.validate()))
+    return results.some((each) => typeof each !== "boolean")
+      ? Promise.all(results.map((each) => Promise.resolve(each)))
+      : (results as boolean[])
+  }
+
+  const actions: FormActions = {
+    validate(name) {
+      const all = fields.peek()
+      const found = check(name === undefined ? all : all.filter((each) => each.name() === name))
+      return Array.isArray(found)
+        ? found.every(Boolean)
+        : found.then((settled) => settled.every(Boolean))
+    },
+    ...handleOf(state),
+  }
+
+  function firstInvalid(results: boolean[], list: readonly FormField[]) {
     list
       .filter((_each, index) => !results[index])
       .sort((a, b) =>
@@ -120,29 +208,29 @@ export function createForm(props: ReadonlySignal<FormProps>): Form {
       props.peek().onClearErrors?.(left)
     },
     register(field) {
-      fields.add(field)
-      return () => void fields.delete(field)
+      fields.set([...fields.peek(), field])
+      return () => fields.set(fields.peek().filter((each) => each !== field))
     },
-    mount: () => NOTHING,
+    mount: () => holdHandle(() => props.get().actionsRef, actions),
     root: {
       props: computed(() => ({
         // The fields say what is wrong: the browser's bubbles would say it twice.
         novalidate: "",
         onSubmit(event: Event) {
           const form = event.currentTarget as HTMLFormElement
-          const list = [...fields]
-          const results = list.map((each) => each.validate())
-          if (results.some((each) => typeof each !== "boolean")) {
+          const list = fields.peek()
+          const results = check(list)
+          if (!Array.isArray(results)) {
             event.preventDefault()
-            void Promise.all(results.map((each) => Promise.resolve(each))).then((settled) => {
+            void results.then((settled) => {
               if (settled.every(Boolean)) send(form, event)
               else firstInvalid(settled, list)
             })
             return
           }
-          if (!(results as boolean[]).every(Boolean)) {
+          if (!results.every(Boolean)) {
             event.preventDefault()
-            firstInvalid(results as boolean[], list)
+            firstInvalid(results, list)
             return
           }
           if (props.peek().onFormSubmit) event.preventDefault()

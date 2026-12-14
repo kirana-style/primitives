@@ -2,8 +2,8 @@ import { bindable } from "./bindable.ts"
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import type { Menubar, MenubarMember } from "./menubar.ts"
-import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part, PartProps } from "./part.ts"
+import { details, flag, handleOf, holdHandle } from "./part.ts"
+import type { ChangeDetails, Handle, Part, PartProps } from "./part.ts"
 import type {
   MenuCheckboxItemCheckedChangeReason,
   MenuOpenChangeReason,
@@ -45,6 +45,35 @@ export interface MenuProps {
    * the menu and reaches nothing. Default: it does not. Not for a submenu.
    */
   modal?: boolean | undefined
+  /**
+   * Where the menu puts its handle for a caller outside its parts (`MenuActions`): `current`
+   * holds it while the menu is in the page, and is `null` once it is gone. React's `useRef`, or
+   * a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: MenuActions | null } | undefined
+}
+
+/** What a menu is now, as its handle's `state()` says it. */
+export interface MenuState {
+  /** Whether it is open: from the moment it is asked to open until it is asked to close. */
+  readonly open: boolean
+}
+
+/**
+ * What a caller does to a menu from outside its parts, and how it reads and follows it. Each
+ * change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be
+ * refused there.
+ */
+export interface MenuActions extends Handle<MenuState> {
+  /**
+   * Opens it, with focus on the menu itself: an arrow goes to its first item or its last. A
+   * disabled menu does not open, nor a submenu while the menu around it is closed. `at` is for a
+   * context menu: a place in the viewport (`{ x: event.clientX, y: event.clientY }`), where it
+   * opens, or moves to if it is open. Without it, it opens at the middle of its area.
+   */
+  open(at?: { x: number; y: number }): void
+  /** Closes it, choosing nothing. A submenu closes by itself: the menu around it stays. */
+  close(): void
 }
 
 export interface MenuItemOptions {
@@ -465,6 +494,38 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
     resting = undefined
   }
 
+  const state = computed<MenuState>(
+    () => ({ open: open.get() }),
+    (a, b) => a.open === b.open
+  )
+  const actions: MenuActions = {
+    open(at) {
+      const by = details("imperative-action")
+      if (around.context && (at || !open.peek())) {
+        const box = area?.getBoundingClientRect()
+        return openAt(
+          at?.x ?? (box ? box.left + box.width / 2 : point.x),
+          at?.y ?? (box ? box.top + box.height / 2 : point.y),
+          by
+        )
+      }
+      if (open.peek()) return
+      if (parent && triggerRow) {
+        if (!parent.open.peek() || disabled.peek()) return
+        // A submenu stays open only while its trigger has the highlight.
+        parent.list.highlight(triggerRow, true)
+      }
+      openFor("popup", by)
+    },
+    close() {
+      // One the pointer is resting to open does not open after it.
+      clearTimeout(opening)
+      opening = undefined
+      setOpen(false, details("imperative-action"))
+    },
+    ...handleOf(state),
+  }
+
   const forward = (element: Element) =>
     directionOf(element, around.direction) === "rtl" ? "ArrowLeft" : "ArrowRight"
 
@@ -609,7 +670,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
       },
     },
     mount() {
-      const stops = [layer.start()]
+      const stops = [layer.start(), holdHandle(() => props.get().actionsRef, actions)]
       if (bar) {
         stops.push(
           // One menu of a bar is open at a time.

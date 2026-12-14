@@ -13,6 +13,7 @@ import type {
   ResizableLayout,
   TourStep,
   ChangeDetails,
+  MenuActions,
   SortableListMessage,
   SortableListMove,
   DataGridSort,
@@ -337,6 +338,23 @@ function followTurning() {
 }
 const toastAction = ref("")
 const drawn = ref("closed")
+// A menu and a context menu moved and followed from outside their parts, through their handles.
+const menuHandle: { current: MenuActions | null } = { current: null }
+const menuTold = ref("")
+const moveMenu = () => {
+  const handle = menuHandle.current
+  if (!handle) return
+  handle.subscribe((state) => void (menuTold.value = state.open ? "open" : "closed"))
+  handle.open()
+}
+const contextMenuHandle: { current: MenuActions | null } = { current: null }
+const contextMenuTold = ref("")
+const moveContextMenu = () => {
+  const handle = contextMenuHandle.current
+  if (!handle) return
+  handle.subscribe((state) => void (contextMenuTold.value = state.open ? "open" : "closed"))
+  handle.open()
+}
 const born = ref("none")
 const box = ref<HTMLElement | null>(null)
 const due = ref("2026-03-14")
@@ -1230,6 +1248,39 @@ const stageWords = (step: SortableListMessage) =>
               <ContextMenu.Item class="item" data-testid="cm1-paste" @click="picked = 'cm1-paste'">
                 Paste
               </ContextMenu.Item>
+            </ContextMenu.Popup>
+          </ContextMenu.Positioner>
+        </ContextMenu.Portal>
+      </ContextMenu.Root>
+    </section>
+
+    <section data-fixture="menu-handle">
+      <div>
+        <button type="button" data-testid="m9-move" @click="moveMenu">Open the menu</button>
+        <output data-testid="m9-state">{{ menuTold }}</output>
+        <button type="button" data-testid="cm9-move" @click="moveContextMenu">
+          Open the area's
+        </button>
+        <output data-testid="cm9-state">{{ contextMenuTold }}</output>
+      </div>
+      <Menu.Root id="m9" :actions-ref="menuHandle">
+        <Menu.Trigger data-testid="m9-trigger">Actions</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner data-testid="m9-positioner">
+            <Menu.Popup class="popup" aria-label="Actions" data-testid="m9-popup">
+              <Menu.Item class="item" data-testid="m9-copy">Copy</Menu.Item>
+              <Menu.Item class="item" data-testid="m9-paste">Paste</Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      <ContextMenu.Root id="cm9" :actions-ref="contextMenuHandle">
+        <ContextMenu.Trigger class="area" data-testid="cm9-area">Press here</ContextMenu.Trigger>
+        <ContextMenu.Portal>
+          <ContextMenu.Positioner data-testid="cm9-positioner">
+            <ContextMenu.Popup class="popup" aria-label="Actions" data-testid="cm9-popup">
+              <ContextMenu.Item class="item" data-testid="cm9-copy">Copy</ContextMenu.Item>
+              <ContextMenu.Item class="item" data-testid="cm9-paste">Paste</ContextMenu.Item>
             </ContextMenu.Popup>
           </ContextMenu.Positioner>
         </ContextMenu.Portal>

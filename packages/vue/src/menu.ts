@@ -8,6 +8,7 @@ import type {
 import { createMenu } from "@kirana-ui/core/menu"
 import type {
   Menu as Controller,
+  MenuActions,
   MenuCheckboxItem,
   MenuCheckboxItemProps,
   MenuGroup,
@@ -81,6 +82,10 @@ function root(name: string, kind: "menu" | "submenu" | "context") {
        */
       loop: optional(Boolean),
       modal: Boolean,
+      actionsRef: {
+        type: Object as PropType<{ current: MenuActions | null }>,
+        default: undefined as unknown,
+      },
       id: String,
     },
     emits: ["update:open", "openChange"],
@@ -99,6 +104,7 @@ function root(name: string, kind: "menu" | "submenu" | "context") {
           loop: props.loop,
           loopFocus: props.loopFocus,
           modal: props.modal,
+          actionsRef: props.actionsRef as MenuProps["actionsRef"],
           onOpenChange(open: boolean, details: ChangeDetails<MenuOpenChangeReason>) {
             emit("openChange", open, details)
             if (!details.canceled) emit("update:open", open)

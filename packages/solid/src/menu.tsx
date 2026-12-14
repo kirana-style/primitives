@@ -8,6 +8,7 @@ import type {
 import { createMenu } from "@kirana-ui/core/menu"
 import type {
   Menu as Controller,
+  MenuActions,
   MenuCheckboxItem,
   MenuGroup,
   MenuRadioGroup,
@@ -58,6 +59,11 @@ export type RootProps = {
    */
   loop?: boolean
   modal?: boolean
+  /**
+   * Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the
+   * page, and is `null` once it is gone.
+   */
+  actionsRef?: { current: MenuActions | null }
   id?: string
   children?: JSX.Element
 }
@@ -76,6 +82,7 @@ function make(props: RootProps, kind: "menu" | "submenu" | "context"): JSX.Eleme
     loop: props.loop,
     loopFocus: props.loopFocus,
     modal: props.modal,
+    actionsRef: props.actionsRef,
     onOpenChange: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) =>
       props.onOpenChange?.(open, details),
   }))

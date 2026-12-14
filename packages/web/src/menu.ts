@@ -138,6 +138,7 @@ const menu = (
   defineElement<MenuProps, Menu>({
     tag,
     props: PROPS,
+    properties: ["actionsRef"],
     create: (props: ReadonlySignal<MenuProps>, host) => createMenu(props, around(host)),
     changes: { onOpenChange: { event: "open-change", prop: "open" } },
     parts: { ...PARTS, trigger },
@@ -151,7 +152,8 @@ const menu = (
  * `checkbox-item-indicator`, and a `radio-group` (`kui-value`, `kui-default-value`; it tells
  * `value-change`) of `radio-item`s (`kui-value`) with a `radio-item-indicator`. A `<kui-menu>`
  * inside a menu is its submenu, its trigger an item of the menu; inside a `<kui-menubar>`, one
- * of the bar's. `open`, `default-open`, `disabled`, `loop-focus`, `modal`; it tells `open-change`.
+ * of the bar's. `open`, `default-open`, `disabled`, `loop-focus`, `modal`, and `actionsRef` as a
+ * property (its handle, a `MenuActions`); it tells `open-change`.
  */
 export const tag = menu(
   "kui-menu",

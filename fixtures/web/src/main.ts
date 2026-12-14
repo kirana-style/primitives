@@ -7,6 +7,7 @@ import "@kirana-ui/web"
 import type {
   CarouselActions,
   ChangeDetails,
+  MenuActions,
   DialogActions,
   MessageScrollerActions,
   Placed,
@@ -43,6 +44,24 @@ document.addEventListener("pressed-change", (event) => {
   if ((event.target as Element).querySelector('[data-testid="tg2-kept"]')) event.preventDefault()
 })
 
+// A menu and a context menu moved and followed from outside their parts, through their handles.
+const menuHandle: { current: MenuActions | null } = { current: null }
+element<{ actionsRef: typeof menuHandle }>("kui-menu", "m9").actionsRef = menuHandle
+find("m9-move").addEventListener("click", () => {
+  const handle = menuHandle.current
+  if (!handle) return
+  handle.subscribe((state) => void (find("m9-state").textContent = state.open ? "open" : "closed"))
+  handle.open()
+})
+const contextMenuHandle: { current: MenuActions | null } = { current: null }
+element<{ actionsRef: typeof contextMenuHandle }>("kui-context-menu", "cm9").actionsRef =
+  contextMenuHandle
+find("cm9-move").addEventListener("click", () => {
+  const handle = contextMenuHandle.current
+  if (!handle) return
+  handle.subscribe((state) => void (find("cm9-state").textContent = state.open ? "open" : "closed"))
+  handle.open()
+})
 // Buttons that count.
 let count = 0
 for (const each of ["b1", "b3", "bl1"]) {

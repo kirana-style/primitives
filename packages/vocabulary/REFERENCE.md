@@ -615,7 +615,7 @@ Holds the menu: whether it is open. It draws no element.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onOpenChange` | `trigger-press`, `trigger-hover`, `item-press`, `list-navigation`, `focus-out`, `escape-key`, `outside-press`, `sibling-open` |
+| `onOpenChange` | `trigger-press`, `trigger-hover`, `item-press`, `list-navigation`, `focus-out`, `escape-key`, `outside-press`, `sibling-open`, `imperative-action` |
 
 ### ContextMenu.Trigger
 
@@ -1153,7 +1153,7 @@ Holds the menu: whether it is open. It draws no element.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onOpenChange` | `trigger-press`, `trigger-hover`, `item-press`, `list-navigation`, `focus-out`, `escape-key`, `outside-press`, `sibling-open` |
+| `onOpenChange` | `trigger-press`, `trigger-hover`, `item-press`, `list-navigation`, `focus-out`, `escape-key`, `outside-press`, `sibling-open`, `imperative-action` |
 
 ### Menu.Trigger
 

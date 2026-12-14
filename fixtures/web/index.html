@@ -754,6 +754,37 @@
             </div>
           </kui-context-menu>
         </section>
+
+        <section data-fixture="menu-handle">
+          <div>
+            <button type="button" data-testid="m9-move">Open the menu</button>
+            <output data-testid="m9-state"></output>
+            <button type="button" data-testid="cm9-move">Open the area's</button>
+            <output data-testid="cm9-state"></output>
+          </div>
+          <kui-menu kui-id="m9">
+            <button kui-part="trigger" data-testid="m9-trigger">Actions</button>
+            <div kui-part="portal">
+              <div kui-part="positioner" data-testid="m9-positioner">
+                <div kui-part="popup" class="popup" aria-label="Actions" data-testid="m9-popup">
+                  <div kui-part="item" class="item" data-testid="m9-copy">Copy</div>
+                  <div kui-part="item" class="item" data-testid="m9-paste">Paste</div>
+                </div>
+              </div>
+            </div>
+          </kui-menu>
+          <kui-context-menu kui-id="cm9">
+            <div kui-part="trigger" class="area" data-testid="cm9-area">Press here</div>
+            <div kui-part="portal">
+              <div kui-part="positioner" data-testid="cm9-positioner">
+                <div kui-part="popup" class="popup" aria-label="Actions" data-testid="cm9-popup">
+                  <div kui-part="item" class="item" data-testid="cm9-copy">Copy</div>
+                  <div kui-part="item" class="item" data-testid="cm9-paste">Paste</div>
+                </div>
+              </div>
+            </div>
+          </kui-context-menu>
+        </section>
         <section data-fixture="menubar">
           <kui-menubar kui-id="mb1">
             <div kui-part="root" class="bar" data-testid="mb1">

@@ -10,7 +10,7 @@
   import type { SubmenuRootProps } from "./types.ts"
 
   // A menu that one of this menu's items opens. Its trigger is `<Menu.SubmenuTrigger>`.
-  let { open = $bindable(), defaultOpen, onOpenChange, disabled, loop, loopFocus, modal, id, children }: SubmenuRootProps = $props()
+  let { open = $bindable(), defaultOpen, onOpenChange, disabled, loop, loopFocus, modal, actionsRef, id, children }: SubmenuRootProps = $props()
   const generated = $props.id()
 
   function change(next: boolean, by: ChangeDetails<MenuOpenChangeReason>) {
@@ -27,6 +27,7 @@
       loop,
       loopFocus,
       modal,
+      actionsRef,
       onOpenChange: change,
     }))
   )

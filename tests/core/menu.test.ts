@@ -3,7 +3,13 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { LONG_PRESS, PRESS_HOLD, SUBMENU_DELAY, createMenu } from "../../packages/core/src/menu.ts"
-import type { Menu, MenuAround, MenuItemOptions, MenuProps } from "../../packages/core/src/menu.ts"
+import type {
+  Menu,
+  MenuActions,
+  MenuAround,
+  MenuItemOptions,
+  MenuProps,
+} from "../../packages/core/src/menu.ts"
 import { details } from "../../packages/core/src/part.ts"
 import type { Part } from "../../packages/core/src/part.ts"
 import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
@@ -1013,6 +1019,149 @@ describe("a menubar", () => {
     await press("ArrowLeft")
     await settled()
     expect(focused()).toBe("three-a")
+  })
+})
+
+describe("a menu's handle", () => {
+  const held = (): { current: MenuActions | null } => ({ current: null })
+
+  it("opens it on itself, closes it, and follows a person's changes too", async () => {
+    const root = mount(PAGE)
+    const ref = held()
+    const { reasons, made } = file(root, { actionsRef: ref })
+    const handle = ref.current!
+    const heard: boolean[] = []
+    onTestFinished(handle.subscribe((state) => void heard.push(state.open)))
+    expect(handle.state()).toEqual({ open: false })
+    handle.open()
+    await settled()
+    expect(focused()).toBe("m-popup")
+    await press("ArrowDown")
+    expect(focused()).toBe("new")
+    // Asked again, the highlight stays where it is.
+    handle.open()
+    expect(focused()).toBe("new")
+    await press("Escape")
+    expect(focused()).toBe("m-trigger")
+    handle.open()
+    handle.close()
+    expect(made.open.peek()).toBe(false)
+    expect(heard).toEqual([true, false, true, false])
+    expect(reasons).toEqual([
+      "imperative-action",
+      "escape-key",
+      "imperative-action",
+      "imperative-action",
+    ])
+  })
+
+  it("does not open one that is disabled, and is refused as a person is", () => {
+    const root = mount(PAGE)
+    const off = held()
+    const { reasons } = file(root, { actionsRef: off, disabled: true })
+    off.current!.open()
+    expect(off.current!.state()).toEqual({ open: false })
+    expect(reasons).toEqual([])
+    const other = mount(`<button id="r-trigger">File</button>`)
+    const refused = held()
+    menu(other, find(other, "r-trigger"), "r", () => () => {}, {
+      actionsRef: refused,
+      onOpenChange: (_open, by) => by.cancel(),
+    })
+    refused.current!.open()
+    expect(refused.current!.state()).toEqual({ open: false })
+  })
+
+  it("opens a submenu from its trigger, only while the menu around it is open", async () => {
+    const root = mount(PAGE)
+    const ref = held()
+    let inner: Drawn | undefined
+    const top = menu(root, find(root, "m-trigger"), "m", (made) => (add) => {
+      add("new", made.item(), "New")
+      const element = add("share", { props: signal({}), attach: () => () => {} }, "Share")
+      inner = menu(
+        root,
+        element,
+        "s",
+        (share) => (addTo) => void addTo("mail", share.item(), "Mail"),
+        { actionsRef: ref },
+        { parent: made }
+      )
+    })
+    await userEvent.click(find(root, "m-trigger"))
+    await settled()
+    const handle = ref.current!
+    handle.open()
+    await settled()
+    expect(find(root, "s-trigger").hasAttribute("data-highlighted")).toBe(true)
+    expect(focused()).toBe("s-popup")
+    await press("ArrowDown")
+    expect(focused()).toBe("mail")
+    handle.close()
+    expect(focused()).toBe("s-trigger")
+    expect(top.made.open.peek()).toBe(true)
+    expect(inner!.reasons).toEqual(["imperative-action", "imperative-action"])
+    top.made.setOpen(false, details("test"))
+    handle.open()
+    expect(handle.state()).toEqual({ open: false })
+  })
+
+  it("opens a context menu at the middle of its area, or where it is told", async () => {
+    const root = mount(`<div id="area" style="width: 300px; height: 200px">Area</div>`)
+    const ref = held()
+    const { popup, reasons } = menu(
+      root,
+      find(root, "area"),
+      "c",
+      (made) => (add) => void add("copy", made.item(), "Copy"),
+      { actionsRef: ref },
+      { context: true }
+    )
+    const box = find(root, "area").getBoundingClientRect()
+    const at = () => {
+      const { left, top } = popup()!.getBoundingClientRect()
+      return [Math.round(left - box.left), Math.round(top - box.top)]
+    }
+    const handle = ref.current!
+    handle.open()
+    await settled()
+    expect(focused()).toBe("c-popup")
+    await expect.poll(at).toEqual([150, 100])
+    // Open already, it stays where it is, and goes where it is told.
+    handle.open()
+    await settled()
+    expect(at()).toEqual([150, 100])
+    handle.open({ x: box.left + 20, y: box.top + 30 })
+    await expect.poll(at).toEqual([20, 30])
+    handle.close()
+    expect(reasons).toEqual(["imperative-action", "imperative-action"])
+  })
+
+  it("opens a menu of a bar in place of the one that is open", async () => {
+    const root = mount(
+      `<div id="bar"><button id="one">File</button><button id="two">Edit</button></div>`
+    )
+    const bar = createMenubar(signal({ id: "bar" }))
+    onTestFinished(bind(find(root, "bar"), bar.root))
+    const ref = held()
+    const of = (id: string, given: Partial<MenuProps> = {}) =>
+      menu(
+        root,
+        find(root, id),
+        id,
+        (made) => (add) => void add(`${id}-a`, made.item(), "Alpha"),
+        given,
+        { menubar: bar }
+      )
+    const one = of("one")
+    of("two", { actionsRef: ref })
+    await userEvent.click(find(root, "one-trigger"))
+    await settled()
+    ref.current!.open()
+    await settled()
+    expect(one.made.open.peek()).toBe(false)
+    expect(one.reasons).toEqual(["trigger-press", "sibling-open"])
+    expect(focused()).toBe("two-popup")
   })
 })
 

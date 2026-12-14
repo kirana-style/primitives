@@ -38,7 +38,7 @@ An agent's skill is in the package: `node_modules/@kirana-ui/web/skills/kirana-u
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
-- `<kui-alert-dialog>`, `<kui-carousel>`, `<kui-dialog>`, `<kui-drawer>`, `<kui-message-scroller>`, `<kui-resizable>` and `<kui-select>` can also be moved from outside their parts. Each takes the property `actionsRef`, an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What each one's actions are is its type (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`, from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`). A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop.
+- An element that lists `actionsRef` among its properties can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. The property is an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What its actions are is its type, which the property's own line names or the element's name gives (`CarouselActions`), from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`. A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop.
 
 ### For a design system
 
@@ -1268,7 +1268,11 @@ These parts write no state attribute or CSS variable of their own: `empty`, `gro
 import "@kirana-ui/web/context-menu"
 ```
 
-`<kui-context-menu>`: a menu for an area of the page, opened at the pointer by a secondary press, or a long one on a touch screen. Its `kui-part="trigger"` is the area; the rest are a menu's parts.
+`<kui-context-menu>`: a menu for an area of the page, opened at the pointer by a secondary press, or a long one on a touch screen. Its `kui-part="trigger"` is the area; the rest are a menu's parts, and its properties a menu's, `actionsRef` too.
+
+Properties only:
+
+- `actionsRef`: Where the menu puts its handle for a caller outside its parts (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 
@@ -2472,7 +2476,11 @@ These parts write no state attribute or CSS variable of their own: `group` and `
 import "@kirana-ui/web/menu"
 ```
 
-`<kui-menu>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which holds its `item`s (`kui-disabled`, `kui-label`, `kui-close-on-select="false"`), `separator`s, `group`s with a `group-label`, `checkbox-item`s (`kui-checked`, `kui-default-checked`; it tells `checked-change`) with a `checkbox-item-indicator`, and a `radio-group` (`kui-value`, `kui-default-value`; it tells `value-change`) of `radio-item`s (`kui-value`) with a `radio-item-indicator`. A `<kui-menu>` inside a menu is its submenu, its trigger an item of the menu; inside a `<kui-menubar>`, one of the bar's. `open`, `default-open`, `disabled`, `loop-focus`, `modal`; it tells `open-change`.
+`<kui-menu>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which holds its `item`s (`kui-disabled`, `kui-label`, `kui-close-on-select="false"`), `separator`s, `group`s with a `group-label`, `checkbox-item`s (`kui-checked`, `kui-default-checked`; it tells `checked-change`) with a `checkbox-item-indicator`, and a `radio-group` (`kui-value`, `kui-default-value`; it tells `value-change`) of `radio-item`s (`kui-value`) with a `radio-item-indicator`. A `<kui-menu>` inside a menu is its submenu, its trigger an item of the menu; inside a `<kui-menubar>`, one of the bar's. `open`, `default-open`, `disabled`, `loop-focus`, `modal`, and `actionsRef` as a property (its handle, a `MenuActions`); it tells `open-change`.
+
+Properties only:
+
+- `actionsRef`: Where the menu puts its handle for a caller outside its parts (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 

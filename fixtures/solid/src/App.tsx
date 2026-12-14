@@ -80,6 +80,7 @@ import type {
   ResizableActions,
   ResizableLayout,
   ChangeDetails,
+  MenuActions,
   SortableListMessage,
   SortableListMove,
   DataGridSort,
@@ -374,6 +375,23 @@ export function App() {
   }
   const [toastAction, setToastAction] = createSignal("")
   const [drawn, setDrawn] = createSignal("closed")
+  // A menu and a context menu moved and followed from outside their parts, through their handles.
+  const menuHandle: { current: MenuActions | null } = { current: null }
+  const [menuTold, setMenuTold] = createSignal("")
+  const moveMenu = () => {
+    const handle = menuHandle.current
+    if (!handle) return
+    handle.subscribe((state) => setMenuTold(state.open ? "open" : "closed"))
+    handle.open()
+  }
+  const contextMenuHandle: { current: MenuActions | null } = { current: null }
+  const [contextMenuTold, setContextMenuTold] = createSignal("")
+  const moveContextMenu = () => {
+    const handle = contextMenuHandle.current
+    if (!handle) return
+    handle.subscribe((state) => setContextMenuTold(state.open ? "open" : "closed"))
+    handle.open()
+  }
   const [born, setBorn] = createSignal("none")
   const [box, setBox] = createSignal<HTMLElement>()
   const [due, setDue] = createSignal("2026-03-14")
@@ -1394,6 +1412,51 @@ export function App() {
                   data-testid="cm1-paste"
                   onClick={() => setPicked("cm1-paste")}
                 >
+                  Paste
+                </ContextMenu.Item>
+              </ContextMenu.Popup>
+            </ContextMenu.Positioner>
+          </ContextMenu.Portal>
+        </ContextMenu.Root>
+      </section>
+
+      <section data-fixture="menu-handle">
+        <div>
+          <button type="button" data-testid="m9-move" onClick={moveMenu}>
+            Open the menu
+          </button>
+          <output data-testid="m9-state">{menuTold()}</output>
+          <button type="button" data-testid="cm9-move" onClick={moveContextMenu}>
+            Open the area's
+          </button>
+          <output data-testid="cm9-state">{contextMenuTold()}</output>
+        </div>
+        <Menu.Root id="m9" actionsRef={menuHandle}>
+          <Menu.Trigger data-testid="m9-trigger">Actions</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner data-testid="m9-positioner">
+              <Menu.Popup class="popup" aria-label="Actions" data-testid="m9-popup">
+                <Menu.Item class="item" data-testid="m9-copy">
+                  Copy
+                </Menu.Item>
+                <Menu.Item class="item" data-testid="m9-paste">
+                  Paste
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+        <ContextMenu.Root id="cm9" actionsRef={contextMenuHandle}>
+          <ContextMenu.Trigger class="area" data-testid="cm9-area">
+            Press here
+          </ContextMenu.Trigger>
+          <ContextMenu.Portal>
+            <ContextMenu.Positioner data-testid="cm9-positioner">
+              <ContextMenu.Popup class="popup" aria-label="Actions" data-testid="cm9-popup">
+                <ContextMenu.Item class="item" data-testid="cm9-copy">
+                  Copy
+                </ContextMenu.Item>
+                <ContextMenu.Item class="item" data-testid="cm9-paste">
                   Paste
                 </ContextMenu.Item>
               </ContextMenu.Popup>

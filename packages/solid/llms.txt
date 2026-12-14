@@ -208,8 +208,13 @@ The named types the props below mention, each with the entry of this package it 
     - `disabled?(index: number): boolean`
     - `indexOf?(value: unknown): number`: The place of a value, or -1: where a list opens on what is chosen.
     - `scrollToIndex(index: number): void`: Brings a row into the page: the virtualizer's own scroll.
+- `MenuActions` (`@kirana-ui/solid`): What a caller does to a menu from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(at?: { x: number; y: number }): void`: Opens it, with focus on the menu itself: an arrow goes to its first item or its last. A disabled menu does not open, nor a submenu while the menu around it is closed. `at` is for a context menu: a place in the viewport (`{ x: event.clientX, y: event.clientY }`), where it opens, or moves to if it is open. Without it, it opens at the middle of its area.
+    - `close(): void`: Closes it, choosing nothing. A submenu closes by itself: the menu around it stays.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `MenuCheckboxItemCheckedChangeReason` (`@kirana-ui/solid`): `"item-press"`. Why a menu checkbox item's `onCheckedChange` is told.
-- `MenuOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "trigger-hover" | "item-press" | "list-navigation" | "focus-out" | "escape-key" | "outside-press" | "sibling-open"`. Why a menu's `onOpenChange` is told.
+- `MenuOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "trigger-hover" | "item-press" | "list-navigation" | "focus-out" | "escape-key" | "outside-press" | "sibling-open" | "imperative-action"`. Why a menu's `onOpenChange` is told.
 - `MenuRadioGroupValueChangeReason` (`@kirana-ui/solid`): `"item-press"`. Why a menu radio group's `onValueChange` is told.
 - `MessageScrollerActions` (`@kirana-ui/solid`): What a caller can do to a conversation from outside. The caller's `actionsRef` object holds them in its `current` while the viewport is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each is told with `details.reason` `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`, `"scroll-to-top"` and `"scroll-to-bottom"`. `state()` is where the reader is now (`MessageScrollerState`, as its root's state says it), and `subscribe(listener)` follows it.
     - `scrollToItem(value: string, options?: MessageScrollerItemScrollOptions): boolean`: Brings the item of this `value` into view, at the top less `scrollMargin` unless `options` say otherwise, and stops following. While the conversation holds no items yet (a saved one still loading), the call is kept and made once its items are drawn, unless another jump, the reader's scroll or the viewport leaving the page comes first; it is dropped when none of them has that value. False when items are drawn and none has it.
@@ -545,6 +550,7 @@ What the entries export beside the components, their parts' props types and the 
 - `Handle`, from `@kirana-ui/solid`: What every `actionsRef` handle gives beside its component's own actions: the component's state now, and a way to follow it from outside its parts.
 - `isDismissal(reason: string)`, from `@kirana-ui/solid`: Whether a change's reason means a person dismissed something rather than chose something in it: Escape, a press outside, focus leaving, a swipe away. A Close button, an item chosen and a trigger pressed again are choices. For "Discard changes?": `if (!open && isDismissal(details.reason) && dirty) details.cancel()`.
 - `ItemLabels`, from `@kirana-ui/solid`: The labels of a control's values, as its caller gives them: a list of values with their labels, or, for values that are text, the labels by value (`{ apple: "Apple" }`).
+- `MenuState`, from `@kirana-ui/solid`: What a menu is now, as its handle's `state()` says it.
 - `MessageScrollerState`, from `@kirana-ui/solid`: Where the reader is, by item, beside the root's attributes. Read from the line an anchored turn rests at: `scrollMargin` and `peek` below the top of the view.
 - `MonthPickerValue`, from `@kirana-ui/solid`: What a month picker holds: a month, as its first day (`"2026-03-01"`); a range of months in `mode: "range"`, each end a month's first day; or `null` for none.
 - `PartDefinition`, from `@kirana-ui/solid`: A part of a component in the vocabulary: its states, its CSS variables, and where it goes.
@@ -831,7 +837,7 @@ Its other types:
 - `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
 - A part that is in the page only while it is open, chosen or checked leaves it otherwise. `keepMounted` keeps it in the page, hidden, on the parts that take it and no others: `Accordion.Panel`, `Autocomplete.Clear`, `Avatar.Image`, `Checkbox.Indicator`, `Collapsible.Panel`, `Combobox.Clear`, `Combobox.ItemIndicator`, `ContextMenu.CheckboxItemIndicator`, `ContextMenu.RadioItemIndicator`, `Listbox.ItemIndicator`, `Menu.CheckboxItemIndicator`, `Menu.RadioItemIndicator`, `RadioGroup.Indicator`, `ScrollArea.Scrollbar`, `Select.ItemIndicator`, `Tabs.Panel` and `Tree.Group`.
 - `readOnly` (shown, focusable, not changeable) is a prop of `Autocomplete`, `Calendar`, `Checkbox`, `ColorPicker`, `Combobox`, `DateField`, `DatePicker`, `Editable`, `MonthPicker`, `NumberField`, `Otp`, `RadioGroup`, `Rating`, `SegmentedControl`, `Select`, `Slider`, `Switch`, `TagsInput`, `TimeField` and `YearPicker` and of no other component.
-- `<AlertDialog.Root>`, `<Carousel.Root>`, `<Dialog.Root>`, `<Drawer.Root>`, `<MessageScroller.Root>`, `<Resizable.Group>` and `<Select.Root>` can also be moved from outside their parts. Each takes `actionsRef`, an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What each one's actions are is its type under "Types" (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now (the same object until it changes), and `subscribe(listener)`, which calls `listener` with the state at each change, a person's and the page's as well as its own, and returns the stop (`Handle`): `const stop = actions.current?.subscribe((state) => …)`.
+- A root that lists `actionsRef` among its props can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. It takes an object of the caller's whose `current` the component fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions: { current: CarouselActions | null } = { current: null }`, given as `actionsRef={actions}`, then `actions.current?.goTo(2)`. Read `current` when it is used, in a handler or an effect, never while drawing. What its actions are is the type the prop names, under "Types" (`CarouselActions`; an alert dialog and a drawer take a dialog's, `DialogActions`). A change an action makes is told to the component's own callbacks as a person's is, with `details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now (the same object until it changes), and `subscribe(listener)`, which calls `listener` with the state at each change, a person's and the page's as well as its own, and returns the stop (`Handle`): `const stop = actions.current?.subscribe((state) => …)`.
 - No CSS is shipped and no styles are injected. A part is styled by its element, its `class`, and the attributes and CSS variables listed for it below.
 - A boolean state is an attribute that is present or absent (`[data-open]`), never `="false"`.
 - An entrance starts from `[data-starting-style]` and an exit ends at `[data-ending-style]`: write the hidden style under both and transition between. A part leaves the page when its own motion has ended.
@@ -2076,6 +2082,7 @@ Props of its root:
 - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
 - `modal?: boolean`: Holds the page while the menu is open: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Not for a submenu.
+- `actionsRef?: { current: MenuActions | null }`: Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
 
 Each part, and its own props:
 
@@ -2124,6 +2131,7 @@ Each part, and its own props:
     - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
     - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
     - `modal?: boolean`: Holds the page while the menu is open: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Not for a submenu.
+    - `actionsRef?: { current: MenuActions | null }`: Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
 - `<ContextMenu.SubmenuTrigger>` draws a `<div>`.
 
 Attributes and CSS variables, by part:
@@ -3270,6 +3278,7 @@ Props of its root:
 - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
 - `modal?: boolean`: Holds the page while the menu is open: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Not for a submenu.
+- `actionsRef?: { current: MenuActions | null }`: Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
 
 Each part, and its own props:
 
@@ -3318,6 +3327,7 @@ Each part, and its own props:
     - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
     - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
     - `modal?: boolean`: Holds the page while the menu is open: its scroll is locked, and a press outside closes the menu and reaches nothing. Default: it does not. Not for a submenu.
+    - `actionsRef?: { current: MenuActions | null }`: Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
 - `<Menu.SubmenuTrigger>` draws a `<div>`.
 
 Attributes and CSS variables, by part:

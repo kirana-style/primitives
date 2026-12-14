@@ -46,6 +46,7 @@ export const menuVocabulary = defineComponent({
           "escape-key",
           "outside-press",
           "sibling-open",
+          "imperative-action",
         ],
       },
     },

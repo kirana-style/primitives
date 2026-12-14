@@ -1700,7 +1700,8 @@ export const vocabulary = {
                 "focus-out",
                 "escape-key",
                 "outside-press",
-                "sibling-open"
+                "sibling-open",
+                "imperative-action"
               ],
               "cancelable": true
             }
@@ -3219,7 +3220,8 @@ export const vocabulary = {
                 "focus-out",
                 "escape-key",
                 "outside-press",
-                "sibling-open"
+                "sibling-open",
+                "imperative-action"
               ],
               "cancelable": true
             }

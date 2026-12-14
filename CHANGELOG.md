@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.4.5](https://github.com/kirana-style/primitives/compare/v0.4.4...v0.4.5) (2026-12-14)
+
+
+### Features
+
+* a combobox and an autocomplete open from code, through actionsRef ([#149](https://github.com/kirana-style/primitives/issues/149)) ([f2b9467](https://github.com/kirana-style/primitives/commit/f2b94670b5bebe4d4f90cca8f67a9ee5a61ad923))
+* a field and a form are checked from code, through actionsRef ([#148](https://github.com/kirana-style/primitives/issues/148)) ([0eebf2a](https://github.com/kirana-style/primitives/commit/0eebf2a486934ebfee8ebf472f080ca155b3c518))
+* a menu and a context menu open from code, through actionsRef ([#145](https://github.com/kirana-style/primitives/issues/145)) ([37327c8](https://github.com/kirana-style/primitives/commit/37327c822c26da743fcf215ba5b3ed48c7cfd71a))
+* a navigation menu opens an item from code, through actionsRef ([#147](https://github.com/kirana-style/primitives/issues/147)) ([efd2a54](https://github.com/kirana-style/primitives/commit/efd2a5492f546d22364760f02b4b8efa553c276c))
+* a popover opens and closes from code, through actionsRef ([#144](https://github.com/kirana-style/primitives/issues/144)) ([efc07f3](https://github.com/kirana-style/primitives/commit/efc07f3ac6dfaa83ec2a2863f72df041f4f09513))
+* a sortable list names its handles and says how to move an item ([#142](https://github.com/kirana-style/primitives/issues/142)) ([d8fb9a3](https://github.com/kirana-style/primitives/commit/d8fb9a307cc2541588774e8e55e3ead691c3b82d))
+* a tooltip and a hover card open from code, through actionsRef ([#146](https://github.com/kirana-style/primitives/issues/146)) ([ba0d653](https://github.com/kirana-style/primitives/commit/ba0d653b11fb45d932eeac8ee421390a3aa76ebc))
+* an agent reads which choices of a list cannot be chosen ([#139](https://github.com/kirana-style/primitives/issues/139)) ([7edb93b](https://github.com/kirana-style/primitives/commit/7edb93b5d72d63bc8b0429f7d9da50155b6d41c8))
+* an autocomplete tells and takes the highlighted suggestion ([#141](https://github.com/kirana-style/primitives/issues/141)) ([18c7280](https://github.com/kirana-style/primitives/commit/18c728026221787b8bd0a04ec43c90eda3672296))
+* the agent bridge reports a suggestion and an undo, and stops them ([#140](https://github.com/kirana-style/primitives/issues/140)) ([652ce75](https://github.com/kirana-style/primitives/commit/652ce75f6ec04282080f50ab4da4422336c5e18b))
+
+
+### Bug fixes
+
+* a list an agent opens to choose from closes when the step fails ([#137](https://github.com/kirana-style/primitives/issues/137)) ([56b8531](https://github.com/kirana-style/primitives/commit/56b85317ae2b950544f0982d65935802ed2fd3e1))
+* a mouse drag draws no keyboard ring on a handle or a thumb ([#138](https://github.com/kirana-style/primitives/issues/138)) ([eedc9c3](https://github.com/kirana-style/primitives/commit/eedc9c361ec53e6c5e548e64cb14c0da632c934c))
+* a tooltip or hover card you open stays until the pointer has come ([#150](https://github.com/kirana-style/primitives/issues/150)) ([4146401](https://github.com/kirana-style/primitives/commit/41464019ad35566da0c33fa257c1d5014aee1f6b))
+* an agent's failed undo names the control by its label, not its ref ([#151](https://github.com/kirana-style/primitives/issues/151)) ([17e611c](https://github.com/kirana-style/primitives/commit/17e611cb9b48f8bf8b02956c5bfcd060cca81a97))
+* an agent's step on a secret field is judged on what it holds ([#135](https://github.com/kirana-style/primitives/issues/135)) ([07bb039](https://github.com/kirana-style/primitives/commit/07bb0392118c78fbcea011784d2a0c438717af47))
+
+
+### Documentation
+
+* llms.txt lists the authoring services, and what a design draws ([#143](https://github.com/kirana-style/primitives/issues/143)) ([bc287e1](https://github.com/kirana-style/primitives/commit/bc287e14d5e4194d7676be40290be1b4510f0436))
+* llms.txt says what each authoring service takes and gives ([#152](https://github.com/kirana-style/primitives/issues/152)) ([250111e](https://github.com/kirana-style/primitives/commit/250111ea404aad792255384057787ce3fbf35e5d))
+
 ## [0.4.4](https://github.com/kirana-style/primitives/compare/v0.4.3...v0.4.4) (2026-12-11)
 
 

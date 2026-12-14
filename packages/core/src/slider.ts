@@ -119,6 +119,8 @@ export interface Slider {
 }
 
 const NOTHING = () => {}
+/** How a thumb takes focus from a pointer's press: no scroll, and not the keyboard's ring. */
+const QUIET: FocusOptions = { preventScroll: true, focusVisible: false }
 
 const sameList = (a: SliderValue, b: SliderValue) => {
   if (typeof a === "number" || typeof b === "number") return a === b
@@ -384,7 +386,7 @@ export function createSlider<Value extends SliderValue = SliderValue>(
       // Nothing moves and nothing is dragged: the thumb pressed, or the one nearest, takes focus.
       event.preventDefault()
       const at = pressed ? indexOf(pressed[0]) : nearest(valueAt(event, control, 0))
-      return (pressed?.[1] ?? elementAt(at))?.focus({ preventScroll: true })
+      return (pressed?.[1] ?? elementAt(at))?.focus(QUIET)
     }
     if (!pressed) {
       const at = valueAt(event, control, 0)
@@ -401,7 +403,7 @@ export function createSlider<Value extends SliderValue = SliderValue>(
     }
     // No text is selected by the drag, and focus goes where it is put.
     event.preventDefault()
-    ;(pressed?.[1] ?? elementAt(index))?.focus({ preventScroll: true })
+    ;(pressed?.[1] ?? elementAt(index))?.focus(QUIET)
 
     const held = index
     const page = control.ownerDocument

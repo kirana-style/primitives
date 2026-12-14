@@ -1866,3 +1866,9 @@ note. Three places hold them:
   testing kit's `settled()` did the same on the document, in a timer, so its promise never
   ended: it now takes such a document as still, and rejects when it cannot look
   (`tests/core/testing.test.ts`, "is settled in a document with no Web Animations").
+- **Focus a script gives draws the keyboard's ring.** A resizable's handle and the thumbs of a
+  slider and of a color picker take focus from their own pointer press, whose default they
+  prevent, and a browser that sees `focus()` with no focus before it takes it for the
+  keyboard's: the ring stood for the whole drag. Focus a pointer gave is asked for with
+  `focusVisible: false` (`tests/core/ledger.test.ts`, "draws no keyboard ring, where focus from
+  a script would"). A part that only opens or moves something by a key keeps the plain call.

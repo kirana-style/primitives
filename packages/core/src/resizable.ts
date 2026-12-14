@@ -699,7 +699,8 @@ export function createResizable(
               } catch {
                 // A pointer the browser no longer has: the drag goes on while its moves reach.
               }
-              target.focus({ preventScroll: true })
+              // A pointer's press: focus from a script would draw the keyboard's ring.
+              target.focus({ preventScroll: true, focusVisible: false })
               drag = { from: along(event), at: place, carried: 0 }
               dragging.set(true)
             },

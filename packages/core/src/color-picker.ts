@@ -328,7 +328,8 @@ export function createColorPicker(
     const onThumb = Boolean(thumb?.contains(event.target as Node))
     // No text is selected by the drag, and focus goes to the thumb.
     event.preventDefault()
-    thumb?.focus({ preventScroll: true })
+    // A pointer's press: focus from a script would draw the keyboard's ring.
+    thumb?.focus({ preventScroll: true, focusVisible: false })
     // Read only: the thumb takes focus, and nothing moves.
     if (readOnly.peek()) return
     let offset = { x: 0, y: 0 }

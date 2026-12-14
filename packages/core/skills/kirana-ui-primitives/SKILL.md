@@ -264,8 +264,8 @@ types a trigger at the end of the text and presses the suggestion named, as a pe
 text. A sortable list is one component too: its `values` are its
 items' names in the page's order, and `setValue` takes them all in a new order, each item moved
 by the keys a person moves it with. A step that would choose or take away a choice a
-person cannot press (a disabled option, radio, tab or node) fails before anything is
-pressed. A step the page keeps from taking effect fails too, saying what the control still
+person cannot press (a disabled option, radio, tab or node) fails with nothing chosen, and a
+list it opened to look is closed again. A step the page keeps from taking effect fails too, saying what the control still
 holds: a callback that calls `details.cancel()` on the agent's change ("The page refused it"),
 or a caller who holds the value and leaves it as it was ("It did not take"). `allow(action)` is the policy,
 asked for every step, a step that takes a change back too: `undo()`, `undoSource()`, `seek()`

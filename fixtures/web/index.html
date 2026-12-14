@@ -3337,26 +3337,33 @@
             <output form="" data-testid="so1-moved">none</output>
           </div>
           <div dir="rtl" class="item">
-            <kui-sortable-list kui-id="so2" orientation="horizontal" handle>
+            <kui-sortable-list
+              kui-id="so2"
+              orientation="horizontal"
+              handle
+              instructions="Space moves it"
+            >
               <div kui-part="list" class="sortable" aria-label="Stages" data-testid="so2">
-                <div kui-part="item" kui-value="one" class="sortable-item" data-testid="so2-one">
-                  <button
-                    kui-part="handle"
-                    aria-label="Move one"
-                    class="sortable-handle"
-                    data-testid="so2-one-handle"
-                  >
+                <div
+                  kui-part="item"
+                  kui-value="one"
+                  kui-label="one"
+                  class="sortable-item"
+                  data-testid="so2-one"
+                >
+                  <button kui-part="handle" class="sortable-handle" data-testid="so2-one-handle">
                     ⠿
                   </button>
                   <span>one</span>
                 </div>
-                <div kui-part="item" kui-value="two" class="sortable-item" data-testid="so2-two">
-                  <button
-                    kui-part="handle"
-                    aria-label="Move two"
-                    class="sortable-handle"
-                    data-testid="so2-two-handle"
-                  >
+                <div
+                  kui-part="item"
+                  kui-value="two"
+                  kui-label="two"
+                  class="sortable-item"
+                  data-testid="so2-two"
+                >
+                  <button kui-part="handle" class="sortable-handle" data-testid="so2-two-handle">
                     ⠿
                   </button>
                   <span>two</span>
@@ -3364,15 +3371,11 @@
                 <div
                   kui-part="item"
                   kui-value="three"
+                  kui-label="three"
                   class="sortable-item"
                   data-testid="so2-three"
                 >
-                  <button
-                    kui-part="handle"
-                    aria-label="Move three"
-                    class="sortable-handle"
-                    data-testid="so2-three-handle"
-                  >
+                  <button kui-part="handle" class="sortable-handle" data-testid="so2-three-handle">
                     ⠿
                   </button>
                   <span>three</span>

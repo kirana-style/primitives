@@ -30,13 +30,13 @@ function itemOf(controller: SortableList, element: HTMLElement): SortableListIte
  * `<kui-sortable-list>` around a `kui-part="list"` holding the page's own `item`s (each with
  * a `handle` button, where `handle` is set) and a `status`, the live region each step is said
  * in. An item's `kui-value` is what it is, `kui-disabled` keeps it from being picked up and
- * `kui-label` names it in the messages. `orientation`, `disabled`, `handle`; `message` as a
- * property. It tells `move` with `detail.move` (`value`, `from`, `to`): the page moves the item
+ * `kui-label` names it in the messages and its handle's name. `orientation`, `disabled`,
+ * `handle`, `instructions`; `message` as a property. It tells `move` with `detail.move` (`value`, `from`, `to`): the page moves the item
  * in its own order, and `preventDefault()` refuses it.
  */
 export const tag = defineElement<SortableListProps & { id: string }, SortableList>({
   tag: "kui-sortable-list",
-  props: { orientation: "string", disabled: "boolean", handle: "boolean" },
+  props: { orientation: "string", disabled: "boolean", handle: "boolean", instructions: "string" },
   properties: ["message"],
   create: (props) => createSortableList(props),
   changes: { onMove: { event: "move", prop: "move", hold: false } },

@@ -41,6 +41,11 @@ export class KpSortableList implements OnInit {
   /** The words said for each step; returning nothing keeps the English default. */
   readonly message = input<(message: SortableListMessage) => string | undefined>()
   /**
+   * What a screen reader is told of the keys before an item is picked up, in the page's
+   * language: the description of what takes them, the item or its handle. `""` for none.
+   */
+  readonly instructions = input<string>()
+  /**
    * An item let go at another place: its value, and its places before and after, from 0.
    * `details.cancel()` refuses it, and the item goes back.
    */
@@ -56,6 +61,7 @@ export class KpSortableList implements OnInit {
     disabled: this.disabled(),
     handle: this.handle(),
     message: this.message(),
+    instructions: this.instructions(),
     onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
       this.moved.emit({ move, details }),
   }))
@@ -87,7 +93,7 @@ export class KpSortableListItem implements OnInit {
   readonly value = input<unknown>()
   /** It cannot be picked up. The others still move past it. */
   readonly disabled = input(false, { transform: booleanAttribute })
-  /** What the messages call it, in place of its `aria-label` or its text. */
+  /** What the messages and the handle's name call it, in place of its `aria-label` or its text. */
   readonly label = input<string>()
 
   item!: SortableListItem

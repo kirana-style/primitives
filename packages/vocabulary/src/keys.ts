@@ -5167,7 +5167,7 @@ export const SortableList = {
     /** Present when it cannot be picked up: it, or the list, is disabled. */
     disabled: "[data-disabled]",
   },
-  /** The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. */
+  /** The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. It is named after its item ("Move Write the post"), which an `aria-label` of its own replaces. */
   Handle: {
     /** Whether the items lie one under the other or side by side. */
     orientation: {

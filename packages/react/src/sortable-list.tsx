@@ -34,12 +34,13 @@ function Root({
   handle,
   onMove,
   message,
+  instructions,
   children,
 }: RootProps): ReactElement {
   const direction = useContext(DirectionContext) ?? undefined
   const controller = useController<SortableListProps, Controller>(
     within(createSortableList, { direction }),
-    { orientation, disabled, handle, onMove, message }
+    { orientation, disabled, handle, onMove, message, instructions }
   )
   return <Context.Provider value={controller}>{children}</Context.Provider>
 }
@@ -56,7 +57,7 @@ export type ItemProps = PartComponentProps<
     value?: unknown
     /** It cannot be picked up. The others still move past it. */
     disabled?: boolean
-    /** What the messages call it, in place of its `aria-label` or its text. */
+    /** What the messages and the handle's name call it, in place of its `aria-label` or its text. */
     label?: string
   }
 >

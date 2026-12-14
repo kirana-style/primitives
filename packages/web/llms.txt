@@ -4190,13 +4190,14 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/sortable-list"
 ```
 
-`<kui-sortable-list>` around a `kui-part="list"` holding the page's own `item`s (each with a `handle` button, where `handle` is set) and a `status`, the live region each step is said in. An item's `kui-value` is what it is, `kui-disabled` keeps it from being picked up and `kui-label` names it in the messages. `orientation`, `disabled`, `handle`; `message` as a property. It tells `move` with `detail.move` (`value`, `from`, `to`): the page moves the item in its own order, and `preventDefault()` refuses it.
+`<kui-sortable-list>` around a `kui-part="list"` holding the page's own `item`s (each with a `handle` button, where `handle` is set) and a `status`, the live region each step is said in. An item's `kui-value` is what it is, `kui-disabled` keeps it from being picked up and `kui-label` names it in the messages and its handle's name. `orientation`, `disabled`, `handle`, `instructions`; `message` as a property. It tells `move` with `detail.move` (`value`, `from`, `to`): the page moves the item in its own order, and `preventDefault()` refuses it.
 
 Attributes of the element (each also a property, in camel case):
 
 - `orientation` (string): Whether the items lie one under the other (the default) or side by side. The arrows follow.
 - `disabled` (boolean): No item can be picked up.
 - `handle` (boolean): Whether an item is dragged by its `Handle` alone, which then takes the keys. Without it the whole item is dragged, and the item is a stop for Tab that Space and Enter pick up.
+- `instructions` (string): What a screen reader is told of the keys before an item is picked up, in the page's language: the description of what takes them, the item or its `Handle`. Default: "Press Space or Enter to pick it up, then the arrow keys to move it." `""` for none, where the page describes it itself.
 
 Properties only:
 
@@ -4236,7 +4237,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-disabled`: Present when it cannot be picked up: it, or the list, is disabled.
     - `--sortable-list-item-offset-x`: How far across to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.
     - `--sortable-list-item-offset-y`: How far down to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.
-- handle: The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place.
+- handle: The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. It is named after its item ("Move Write the post"), which an `aria-label` of its own replaces.
     - `data-orientation="vertical | horizontal"`: Whether the items lie one under the other or side by side.
     - `data-dragging`: Present while its item is picked up.
     - `data-disabled`: Present when its item cannot be picked up.

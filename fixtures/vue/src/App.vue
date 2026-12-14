@@ -3721,19 +3721,23 @@ const stageWords = (step: SortableListMessage) =>
         <output form="" data-testid="so1-moved">{{ sorted }}</output>
       </div>
       <div dir="rtl" class="item">
-        <SortableList.Root orientation="horizontal" handle :message="stageWords" @move="moveStage">
+        <SortableList.Root
+          orientation="horizontal"
+          handle
+          instructions="Space moves it"
+          :message="stageWords"
+          @move="moveStage"
+        >
           <SortableList.List class="sortable" aria-label="Stages" data-testid="so2">
             <SortableList.Item
               v-for="stage in stages"
               :key="stage"
               :value="stage"
+              :label="stage"
               class="sortable-item"
               :data-testid="`so2-${stage}`"
             >
-              <SortableList.Handle
-                :aria-label="`Move ${stage}`"
-                class="sortable-handle"
-                :data-testid="`so2-${stage}-handle`"
+              <SortableList.Handle class="sortable-handle" :data-testid="`so2-${stage}-handle`"
                 >⠿</SortableList.Handle
               >
               <span>{{ stage }}</span>

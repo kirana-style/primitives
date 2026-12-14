@@ -4266,6 +4266,7 @@ export function App() {
           <SortableList.Root
             orientation="horizontal"
             handle
+            instructions="Space moves it"
             message={stageWords}
             onMove={(move: SortableListMove) =>
               setStages((now) => reordered(now, move.from, move.to))
@@ -4276,11 +4277,11 @@ export function App() {
                 {(stage) => (
                   <SortableList.Item
                     value={stage}
+                    label={stage}
                     class="sortable-item"
                     data-testid={`so2-${stage}`}
                   >
                     <SortableList.Handle
-                      aria-label={`Move ${stage}`}
                       class="sortable-handle"
                       data-testid={`so2-${stage}-handle`}
                     >

@@ -4492,6 +4492,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             kpSortableList
             [orientation]="'horizontal'"
             [handle]="true"
+            [instructions]="'Space moves it'"
             [message]="stageWords"
             (moved)="moveStage($event.move)"
           >
@@ -4500,12 +4501,12 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
                 <div
                   kpSortableListItem
                   [value]="stage"
+                  [label]="stage"
                   class="sortable-item"
                   [attr.data-testid]="'so2-' + stage"
                 >
                   <button
                     kpSortableListHandle
-                    [attr.aria-label]="'Move ' + stage"
                     class="sortable-handle"
                     [attr.data-testid]="'so2-' + stage + '-handle'"
                   >

@@ -118,6 +118,62 @@ describe("a sortable list", () => {
     expect(find(root, "apple-handle").getAttribute("data-orientation")).toBe("vertical")
   })
 
+  it("names a handle after its item, in the page's words where it has its own", async () => {
+    const root = mount(`
+      <div id="list">
+        <div id="a"><button id="a-handle">≡</button><span id="a-text">Write the post</span></div>
+        <div id="b" aria-label="Draw the cover"><button id="b-handle">≡</button><span>Cover</span></div>
+        <div id="c"><button id="c-handle">≡</button><span>Publish</span></div>
+        <div id="d"><button id="d-handle" aria-label="Verschieben">≡</button><span>Share</span></div>
+      </div>`)
+    const label = signal<string | undefined>(undefined)
+    const made = createSortableList(signal<SortableListProps>({ handle: true }))
+    const name = (id: string) => find(root, `${id}-handle`).getAttribute("aria-label")
+    // A server, with no page to read, has the label a caller gives.
+    expect(made.item(() => ({ label: "Publish" })).handle.props.peek()["aria-label"]).toBe(
+      "Move Publish"
+    )
+    expect(made.item(() => ({})).handle.props.peek()["aria-label"]).toBe("Move")
+    onTestFinished(bind(find(root, "list"), made.list))
+    for (const id of ["a", "b", "c", "d"]) {
+      const item = made.item(() => ({ value: id, label: id === "c" ? label.get() : undefined }))
+      // Some frameworks attach what is inside first.
+      onTestFinished(bind(find(root, `${id}-handle`), item.handle))
+      onTestFinished(bind(find(root, id), item))
+    }
+    expect(["a", "b", "c", "d"].map(name)).toEqual([
+      "Move Write the post",
+      "Move Draw the cover",
+      "Move Publish",
+      "Verschieben",
+    ])
+    // Renamed, by the page or by its caller.
+    find(root, "a-text").textContent = "Rewrite the post"
+    label.set("Publish it")
+    await settled()
+    expect(name("a")).toBe("Move Rewrite the post")
+    expect(name("c")).toBe("Move Publish it")
+  })
+
+  it("says the keys on what takes them, in the page's words, and on nothing that cannot move", () => {
+    const said = (root: HTMLElement, id: string) => find(root, id).getAttribute("aria-description")
+    const whole = sortable({}, { off: ["cherry"] })
+    expect(said(whole.root, "apple")).toBe(
+      "Press Space or Enter to pick it up, then the arrow keys to move it."
+    )
+    expect(said(whole.root, "cherry")).toBe(null)
+    whole.props.set({ ...whole.props.peek(), instructions: "Leertaste hebt es auf." })
+    expect(said(whole.root, "apple")).toBe("Leertaste hebt es auf.")
+    whole.props.set({ ...whole.props.peek(), instructions: "" })
+    expect(said(whole.root, "apple")).toBe(null)
+    for (const name of NAMES) find(whole.root, name).remove()
+
+    const handled = sortable({}, { handles: true, off: ["cherry"] })
+    expect(said(handled.root, "apple-handle")).toMatch(/^Press Space or Enter/)
+    expect(said(handled.root, "apple")).toBe(null)
+    expect(said(handled.root, "cherry-handle")).toBe(null)
+  })
+
   it("is picked up by Space, moved by the arrows and dropped by Space, and tells the move", async () => {
     const { root, list, made, moves, reasons, order, offset } = sortable()
     find(root, "apple").focus()

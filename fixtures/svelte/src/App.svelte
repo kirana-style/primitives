@@ -3559,14 +3559,19 @@
       <SortableList.Root
         orientation="horizontal"
         handle
+        instructions="Space moves it"
         message={stageWords}
         onMove={(move: SortableListMove) => (stages = reordered(stages, move.from, move.to))}
       >
         <SortableList.List class="sortable" aria-label="Stages" data-testid="so2">
           {#each stages as stage (stage)}
-            <SortableList.Item value={stage} class="sortable-item" data-testid={`so2-${stage}`}>
+            <SortableList.Item
+              value={stage}
+              label={stage}
+              class="sortable-item"
+              data-testid={`so2-${stage}`}
+            >
               <SortableList.Handle
-                aria-label={`Move ${stage}`}
                 class="sortable-handle"
                 data-testid={`so2-${stage}-handle`}>⠿</SortableList.Handle
               >

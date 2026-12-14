@@ -1,6 +1,6 @@
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
-import { details, flag } from "./part.ts"
+import { defaultLabel, details, flag } from "./part.ts"
 import type { ChangeDetails, ChangeSource, Part } from "./part.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { SortableListMoveReason } from "./reasons.ts"
@@ -67,6 +67,13 @@ export interface SortableListProps {
    * live region (`Status`) says. Returning nothing keeps the English default for that step.
    */
   message?: ((message: SortableListMessage) => string | undefined) | undefined
+  /**
+   * What a screen reader is told of the keys before an item is picked up, in the page's
+   * language: the description of what takes them, the item or its `Handle`. Default: "Press
+   * Space or Enter to pick it up, then the arrow keys to move it." `""` for none, where the
+   * page describes it itself.
+   */
+  instructions?: string | undefined
 }
 
 export interface SortableListItemOptions {
@@ -74,7 +81,10 @@ export interface SortableListItemOptions {
   value?: unknown
   /** It cannot be picked up, by a pointer or a key. The others still move past it. */
   disabled?: boolean | undefined
-  /** What the messages call it, in place of its `aria-label` or its text. */
+  /**
+   * What the messages and its `Handle`'s name call it, in place of its `aria-label` or its text,
+   * which only the page has: given, a server names the handle in full.
+   */
   label?: string | undefined
 }
 
@@ -136,6 +146,9 @@ const CONTROLS =
 // carry a mark that draws nothing.
 const JOINER = "⁠"
 
+/** How an item is picked up, for who cannot see that it can be: what `instructions` replaces. */
+const KEYS = "Press Space or Enter to pick it up, then the arrow keys to move it."
+
 /** The English words for a step: what `message` replaces. */
 function english(message: SortableListMessage): string {
   const { type, label, to, total, source } = message
@@ -190,6 +203,9 @@ export function createSortableList(
   const dragging = computed(() => drag.get() !== undefined)
   const orientation = computed(() => props.get().orientation ?? "vertical")
   const disabled = computed(() => Boolean(props.get().disabled))
+  // What the items say, read from the page: counted up as their text changes.
+  const written = signal(0)
+  const reread = () => written.set(written.peek() + 1)
   let list: HTMLElement | undefined
 
   /** The items in the page now, in its order. */
@@ -710,7 +726,12 @@ export function createSortableList(
       })),
       attach(element) {
         list = element
+        // An item renamed in the page renames its handle.
+        const renamed = new MutationObserver(reread)
+        if (handleOnly())
+          renamed.observe(element, { subtree: true, childList: true, characterData: true })
         return () => {
+          renamed.disconnect()
           if (list !== element) return
           leave()
           list = undefined
@@ -723,6 +744,13 @@ export function createSortableList(
     },
     item(options) {
       const entry: Entry = { options, element: undefined, handle: undefined }
+      const named = computed(() => {
+        written.get()
+        return `Move ${labelOf(entry)}`.trim()
+      })
+      /** What says the keys: the item's element, or its handle's, whichever takes them. */
+      const described = (takes: boolean, off: boolean) =>
+        takes && !off ? (props.get().instructions ?? KEYS) || undefined : undefined
       const state = computed(() => {
         const current = drag.get()
         const off = disabled.get() || Boolean(options().disabled)
@@ -746,6 +774,8 @@ export function createSortableList(
           return {
             type: "button",
             disabled: flag(off),
+            ...defaultLabel(named.get()),
+            "aria-description": described(Boolean(props.get().handle), off),
             ...own,
             onKeyDown(event: KeyboardEvent) {
               keyDown(entry, event)
@@ -760,6 +790,7 @@ export function createSortableList(
         }),
         attach(element) {
           entry.handle = element
+          reread()
           return () => {
             if (entry.handle === element) entry.handle = undefined
           }
@@ -774,6 +805,7 @@ export function createSortableList(
             role: "listitem",
             // The whole item is what is dragged: it is a stop for Tab, which Space picks up.
             tabindex: whole && !off ? "0" : undefined,
+            "aria-description": described(whole, off),
             ...shown,
             onKeyDown(event: KeyboardEvent) {
               // Its own keys only; a handle's are its handle's. A key sent to an item whose
@@ -802,6 +834,7 @@ export function createSortableList(
         attach(element) {
           entry.element = element
           entries.add(entry)
+          if (entry.handle) reread()
           // Before anything inside hears it, a framework's own listeners included.
           const swallow = (event: Event) => {
             if (!dragged) return

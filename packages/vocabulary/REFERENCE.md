@@ -4483,7 +4483,7 @@ Holds the popover: whether it is open. It draws no element.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onOpenChange` | `trigger-press`, `trigger-hover`, `close-press`, `escape-key`, `outside-press`, `sibling-open` |
+| `onOpenChange` | `trigger-press`, `trigger-hover`, `close-press`, `escape-key`, `outside-press`, `sibling-open`, `imperative-action` |
 
 ### Popover.Trigger
 

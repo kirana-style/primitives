@@ -8,6 +8,7 @@ import type {
   CarouselActions,
   ChangeDetails,
   DialogActions,
+  PopoverActions,
   MessageScrollerActions,
   Placed,
   SelectActions,
@@ -50,6 +51,15 @@ for (const each of ["b1", "b3", "bl1"]) {
     find("b1").textContent = `Count ${++count}`
   })
 }
+// A popover moved and followed from outside its parts, through its handle.
+const popoverHandle: { current: PopoverActions | null } = { current: null }
+element<{ actionsRef: typeof popoverHandle }>("kui-popover", "p9").actionsRef = popoverHandle
+find("p9-move").addEventListener("click", () => {
+  const handle = popoverHandle.current
+  if (!handle) return
+  handle.subscribe((state) => void (find("p9-state").textContent = state.open ? "open" : "closed"))
+  handle.open()
+})
 // A tooltip taken out of the page, open or not.
 find("h3-remove").addEventListener("click", () => element("kui-tooltip", "h3").remove())
 // A submit button in a form: what the form heard.

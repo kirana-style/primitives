@@ -2,7 +2,7 @@ import { defined } from "@kirana-ui/core"
 import type { Anchor, ChangeDetails, PartState, PositionOptions } from "@kirana-ui/core"
 import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createPopover } from "@kirana-ui/core/popover"
-import type { Popover as Controller, PopoverProps } from "@kirana-ui/core/popover"
+import type { Popover as Controller, PopoverActions, PopoverProps } from "@kirana-ui/core/popover"
 import { defineComponent, h, unref, useId, watchEffect } from "vue"
 import type { Component, ComponentPublicInstance, PropType, Ref } from "vue"
 
@@ -44,6 +44,10 @@ const Root = defineComponent({
     open: optional(Boolean),
     defaultOpen: Boolean,
     modal: { type: [Boolean, String] as PropType<PopoverProps["modal"]>, default: false },
+    actionsRef: {
+      type: Object as PropType<{ current: PopoverActions | null }>,
+      default: undefined as unknown,
+    },
     id: String,
   },
   emits: ["update:open", "openChange"],
@@ -55,6 +59,7 @@ const Root = defineComponent({
         open: props.open,
         defaultOpen: props.defaultOpen,
         modal: props.modal,
+        actionsRef: props.actionsRef as PopoverProps["actionsRef"],
         onOpenChange(open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)

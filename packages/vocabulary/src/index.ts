@@ -13222,7 +13222,8 @@ export const vocabulary = {
                 "close-press",
                 "escape-key",
                 "outside-press",
-                "sibling-open"
+                "sibling-open",
+                "imperative-action"
               ],
               "cancelable": true
             }

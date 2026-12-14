@@ -448,6 +448,23 @@
             </div>
           </kui-popover>
         </section>
+
+        <section data-fixture="popover-handle">
+          <div>
+            <button type="button" data-testid="p9-move">Open from outside</button>
+            <output data-testid="p9-state"></output>
+          </div>
+          <kui-popover kui-id="p9">
+            <button kui-part="trigger" data-testid="p9-trigger">Details</button>
+            <div kui-part="portal">
+              <div kui-part="positioner" kui-side-offset="8" data-testid="p9-positioner">
+                <div kui-part="popup" class="popup" aria-label="Details" data-testid="p9-popup">
+                  <button kui-part="close" data-testid="p9-close">Close</button>
+                </div>
+              </div>
+            </div>
+          </kui-popover>
+        </section>
         <section data-fixture="select">
           <form data-testid="s1-form">
             <kui-select kui-id="s1" name="fruit" value="Banana">

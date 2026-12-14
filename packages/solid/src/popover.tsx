@@ -2,7 +2,11 @@ import { defined } from "@kirana-ui/core"
 import type { Anchor, ChangeDetails, PositionOptions, Signal, StateOf } from "@kirana-ui/core"
 import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createPopover } from "@kirana-ui/core/popover"
-import type { Popover as Controller, PopoverTriggerOptions } from "@kirana-ui/core/popover"
+import type {
+  Popover as Controller,
+  PopoverActions,
+  PopoverTriggerOptions,
+} from "@kirana-ui/core/popover"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
@@ -37,6 +41,11 @@ export type RootProps = {
    * scrolled. A popover the pointer opened holds nothing until it is pressed. Read as it opens.
    */
   modal?: boolean | "trap-focus"
+  /**
+   * Where the popover puts its handle (`PopoverActions`): `current` holds it while the popover is
+   * in the page, and is `null` once it is gone.
+   */
+  actionsRef?: { current: PopoverActions | null }
   id?: string
   children?: JSX.Element
 }
@@ -47,6 +56,7 @@ function Root(props: RootProps): JSX.Element {
     id: props.id ?? generated,
     open: props.open,
     modal: props.modal,
+    actionsRef: props.actionsRef,
     defaultOpen: props.defaultOpen,
     onOpenChange: (open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) =>
       props.onOpenChange?.(open, details),

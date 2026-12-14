@@ -3,6 +3,7 @@ import type {
   MessageScrollerActions,
   CarouselActions,
   DialogActions,
+  PopoverActions,
   SelectActions,
   FileRejection,
   DateRange,
@@ -397,6 +398,15 @@ export function App() {
     if (!carousel) return
     setTurned(String(carousel.state().index + 1))
     carousel.subscribe((state) => setTurned(String(state.index + 1)))
+  }
+  // A popover moved and followed from outside its parts, through its handle.
+  const popoverHandle = useRef<PopoverActions | null>(null)
+  const [popoverTold, setPopoverTold] = useState("")
+  const movePopover = () => {
+    const handle = popoverHandle.current
+    if (!handle) return
+    handle.subscribe((state) => setPopoverTold(state.open ? "open" : "closed"))
+    handle.open()
   }
   const [toastAction, setToastAction] = useState("")
   const [drawn, setDrawn] = useState("closed")
@@ -1085,6 +1095,25 @@ export function App() {
                 <Popover.Title>Notifications</Popover.Title>
                 <Popover.Description>You are all caught up.</Popover.Description>
                 <Popover.Close data-testid="p1-close">Close</Popover.Close>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      </section>
+
+      <section data-fixture="popover-handle">
+        <div>
+          <button type="button" data-testid="p9-move" onClick={movePopover}>
+            Open from outside
+          </button>
+          <output data-testid="p9-state">{popoverTold}</output>
+        </div>
+        <Popover.Root id="p9" actionsRef={popoverHandle}>
+          <Popover.Trigger data-testid="p9-trigger">Details</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner sideOffset={8} data-testid="p9-positioner">
+              <Popover.Popup className="popup" aria-label="Details" data-testid="p9-popup">
+                <Popover.Close data-testid="p9-close">Close</Popover.Close>
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>

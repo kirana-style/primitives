@@ -4,7 +4,7 @@ import { userEvent } from "vite-plus/test/browser"
 import { bind } from "../../packages/core/src/bind.ts"
 import { details } from "../../packages/core/src/part.ts"
 import { createPopover } from "../../packages/core/src/popover.ts"
-import type { PopoverProps } from "../../packages/core/src/popover.ts"
+import type { PopoverActions, PopoverProps } from "../../packages/core/src/popover.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { find, focused, mount, park } from "./page.ts"
 
@@ -289,6 +289,57 @@ describe("a popover its trigger opens on hover", () => {
 // A press of the pointer: a click that counts one press. `click()` alone is the keyboard's.
 const press = (element: HTMLElement) =>
   element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }))
+
+describe("a popover's handle", () => {
+  const handled = (given: Partial<PopoverProps> = {}) => {
+    const ref: { current: PopoverActions | null } = { current: null }
+    const drawn = popover({ actionsRef: ref, ...given })
+    return { ...drawn, ref, handle: ref.current! }
+  }
+
+  it("opens it with focus inside, closes it, and follows a person's changes too", async () => {
+    const { handle, root, reasons } = handled()
+    const heard: boolean[] = []
+    onTestFinished(handle.subscribe((state) => void heard.push(state.open)))
+    expect(handle.state()).toEqual({ open: false })
+    handle.open()
+    expect(handle.state()).toEqual({ open: true })
+    await expect.poll(() => focused()).toBe("first")
+    // Asked again, nothing is told: it is open.
+    handle.open()
+    find(root, "close").click()
+    handle.open()
+    handle.close()
+    expect(heard).toEqual([true, false, true, false])
+    expect(reasons).toEqual([
+      "open: imperative-action",
+      "close: close-press",
+      "open: imperative-action",
+      "close: imperative-action",
+    ])
+  })
+
+  it("is refused as a person's change is", () => {
+    const { handle, trigger } = handled({ onOpenChange: (_open, by) => by.cancel() })
+    handle.open()
+    expect(handle.state()).toEqual({ open: false })
+    expect(trigger.hasAttribute("data-popup-open")).toBe(false)
+  })
+
+  it("keeps one the pointer opened, which is then not the pointer's to close", async () => {
+    const { made, handle, root, trigger, enter, moveTo, reasons } = handled()
+    made.hovering.set({ openOnHover: true, delay: 0 })
+    await park()
+    enter()
+    expect(reasons).toEqual(["open: trigger-hover"])
+    expect(root.contains(document.activeElement)).toBe(false)
+    handle.open()
+    await expect.poll(() => focused()).toBe("first")
+    moveTo(700, 500)
+    expect(trigger.getAttribute("aria-expanded")).toBe("true")
+    expect(reasons).toEqual(["open: trigger-hover"])
+  })
+})
 
 describe("a popover, in Base UI's words", () => {
   it("says its trigger is pressed while the popover a press opened is open", async () => {

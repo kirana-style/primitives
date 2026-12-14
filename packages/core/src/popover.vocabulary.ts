@@ -26,6 +26,7 @@ export const popoverVocabulary = defineComponent({
           "escape-key",
           "outside-press",
           "sibling-open",
+          "imperative-action",
         ],
       },
     },

@@ -56,6 +56,7 @@ const WEB = [
   "menu-more",
   "widgets",
   "navigation-menu",
+  "navigation-handle",
   "field-controls",
   "pieces",
   // The scenario that drags the "pieces" section's carousel and plays its second.
@@ -2888,6 +2889,21 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect(Math.abs(above.left - anchor.left) < 1, "aligned to the anchor's start")
     await key("Escape")
     await gone("pm3-popup")
+  },
+
+  async "navigation-handle"({ page, snapshot, id, focused }) {
+    const told = (wanted: string) =>
+      page.waitForFunction(
+        (text) => document.querySelector('[data-testid="nm9-state"]')?.textContent === text,
+        wanted
+      )
+    await id("nm9-move").click()
+    await told("open, docs")
+    await snapshot("an item's content shown by the menu's handle")
+    expect((await focused()) === "nm9-move", "focus stays where it was")
+    await page.keyboard.press("Escape")
+    await told("closed, none")
+    await snapshot("closed by Escape, which its handle follows")
   },
 
   async toolbar({ page, snapshot, id, attribute, focused }) {

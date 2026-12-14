@@ -60,6 +60,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     "delay",
     "closeDelay",
     "orientation",
+    "actionsRef",
     "id",
   ])
   const generated = createUniqueId()
@@ -73,6 +74,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     delay: local.delay,
     closeDelay: local.closeDelay,
     orientation: local.orientation,
+    actionsRef: local.actionsRef,
     onValueChange: (value: Value | null, details: ChangeDetails<NavigationMenuValueChangeReason>) =>
       local.onValueChange?.(value, details),
   }))

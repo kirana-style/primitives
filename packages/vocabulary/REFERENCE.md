@@ -1402,7 +1402,7 @@ The navigation.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onValueChange` | `trigger-press`, `trigger-hover`, `list-navigation`, `link-press`, `focus-out`, `escape-key`, `outside-press` |
+| `onValueChange` | `trigger-press`, `trigger-hover`, `list-navigation`, `link-press`, `focus-out`, `escape-key`, `outside-press`, `imperative-action` |
 
 ### NavigationMenu.List
 

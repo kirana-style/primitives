@@ -17,6 +17,7 @@
     delay,
     closeDelay,
     orientation,
+    actionsRef,
     id,
     ...rest
   }: RootProps<Value> = $props()
@@ -37,6 +38,7 @@
       delay,
       closeDelay,
       orientation,
+      actionsRef,
       onValueChange: change,
     }))
   )

@@ -44,6 +44,7 @@ export const navigationMenuVocabulary = defineComponent({
           "focus-out",
           "escape-key",
           "outside-press",
+          "imperative-action",
         ],
       },
     },

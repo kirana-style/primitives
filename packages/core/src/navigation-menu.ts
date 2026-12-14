@@ -1,8 +1,8 @@
 import { bindable } from "./bindable.ts"
 import type { Bindable } from "./bindable.ts"
 import type { DirectionAround } from "./direction.ts"
-import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { details, flag, handleOf, holdHandle } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
 import type { NavigationMenuValueChangeReason } from "./reasons.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
@@ -42,6 +42,35 @@ export interface NavigationMenuProps<Value = unknown> {
    * them follow.
    */
   orientation?: Orientation | undefined
+  /**
+   * Where the menu puts its handle for a caller outside its parts (`NavigationMenuActions`):
+   * `current` holds it while the menu is in the page, and is `null` once it is gone. React's
+   * `useRef`, or a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: NavigationMenuActions<Value> | null } | undefined
+}
+
+/** What a navigation menu is now, as its handle's `state()` says it. */
+export interface NavigationMenuState<Value = unknown> {
+  /** Whether an item's content is shown. */
+  readonly open: boolean
+  /** The item whose content is shown, by its `value`; `null` for none. */
+  readonly value: Value | null
+}
+
+/**
+ * What a caller does to a navigation menu from outside its parts, and how it reads and follows
+ * it. Each change is told to `onValueChange` with `details.reason` `"imperative-action"`, and
+ * may be refused there.
+ */
+export interface NavigationMenuActions<Value = unknown> extends Handle<NavigationMenuState<Value>> {
+  /**
+   * Shows the content of the item of this `value`, in place of the one that is shown. Focus
+   * stays where it is. An item given no `value` cannot be named.
+   */
+  open(value: Value): void
+  /** Closes the menu, whichever item's content is shown. */
+  close(): void
 }
 
 export interface NavigationMenuLinkOptions {
@@ -525,6 +554,18 @@ export function createNavigationMenu<Value = unknown>(
     }
   }
 
+  const state = computed<NavigationMenuState<Value>>(
+    () => ({ open: isOpen.get(), value: value.get() }),
+    (a, b) => Object.is(a.value, b.value)
+  )
+  const actions: NavigationMenuActions<Value> = {
+    open(next) {
+      if (!Object.is(value.peek(), next)) setValue(next, details("imperative-action"))
+    },
+    close: () => setValue(null, details("imperative-action")),
+    ...handleOf(state),
+  }
+
   return {
     value,
     open,
@@ -548,6 +589,7 @@ export function createNavigationMenu<Value = unknown>(
             size()
           })
         }),
+        holdHandle(() => props.get().actionsRef, actions),
       ]
       return () => {
         clear()

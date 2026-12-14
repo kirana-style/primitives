@@ -3,7 +3,10 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { NAVIGATION_DELAY, createNavigationMenu } from "../../packages/core/src/navigation-menu.ts"
-import type { NavigationMenuProps } from "../../packages/core/src/navigation-menu.ts"
+import type {
+  NavigationMenuActions,
+  NavigationMenuProps,
+} from "../../packages/core/src/navigation-menu.ts"
 import type { Part } from "../../packages/core/src/part.ts"
 import { computed, effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
 import { SAFE_AREA_REST } from "../../packages/core/src/services/safe-area.ts"
@@ -383,6 +386,39 @@ describe("a navigation menu", () => {
     find(root, "late").click()
     await settled()
     expect(item.mounted.peek()).toBe(false)
+  })
+})
+
+describe("a navigation menu's handle", () => {
+  it("shows an item's content, goes to another's, closes, and follows a person too", async () => {
+    const ref: { current: NavigationMenuActions<string> | null } = { current: null }
+    const { root, reasons } = navigation({ actionsRef: ref })
+    const handle = ref.current!
+    const heard: (string | null)[] = []
+    onTestFinished(handle.subscribe((state) => void heard.push(state.value)))
+    expect(handle.state()).toEqual({ open: false, value: null })
+    find(root, "before").focus()
+    handle.open("products")
+    await expect.poll(() => root.querySelector("#apps")).not.toBe(null)
+    expect(handle.state()).toEqual({ open: true, value: "products" })
+    expect(find(root, "t-products").getAttribute("aria-expanded")).toBe("true")
+    expect(focused()).toBe("before")
+    // The same again is no change; another takes its place.
+    handle.open("products")
+    handle.open("docs")
+    await expect.poll(() => root.querySelector("#guide")).not.toBe(null)
+    find(root, "t-docs").click()
+    expect(handle.state().open).toBe(false)
+    handle.open("docs")
+    handle.close()
+    expect(heard).toEqual(["products", "docs", null, "docs", null])
+    expect(reasons).toEqual([
+      "imperative-action",
+      "imperative-action",
+      "trigger-press",
+      "imperative-action",
+      "imperative-action",
+    ])
   })
 })
 

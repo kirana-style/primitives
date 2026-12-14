@@ -3920,7 +3920,8 @@ export const vocabulary = {
                 "link-press",
                 "focus-out",
                 "escape-key",
-                "outside-press"
+                "outside-press",
+                "imperative-action"
               ],
               "cancelable": true
             }

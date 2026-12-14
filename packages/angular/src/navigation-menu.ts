@@ -4,7 +4,11 @@ import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
 import type { NavigationMenuValueChangeReason } from "@kirana-ui/core/reasons"
 import { createNavigationMenu } from "@kirana-ui/core/navigation-menu"
-import type { NavigationMenu, NavigationMenuItem } from "@kirana-ui/core/navigation-menu"
+import type {
+  NavigationMenu,
+  NavigationMenuActions,
+  NavigationMenuItem,
+} from "@kirana-ui/core/navigation-menu"
 
 import { KP_DIRECTION } from "./direction-token"
 import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
@@ -16,6 +20,11 @@ export class KpNavigationMenu<Value = unknown> implements OnInit {
   readonly delay = input<number>()
   readonly closeDelay = input<number>()
   readonly orientation = input<Orientation>()
+  /**
+   * Where the menu puts its handle (`NavigationMenuActions`): `current` holds it while the menu
+   * is in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: NavigationMenuActions<Value> | null }>()
   readonly kpId = input<string>()
   readonly valueChanged = output<{
     value: Value | null
@@ -36,6 +45,7 @@ export class KpNavigationMenu<Value = unknown> implements OnInit {
     delay: this.delay(),
     closeDelay: this.closeDelay(),
     orientation: this.orientation(),
+    actionsRef: this.actionsRef(),
     onValueChange: (
       value: Value | null,
       details: ChangeDetails<NavigationMenuValueChangeReason>

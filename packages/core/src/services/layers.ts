@@ -74,6 +74,10 @@ function swallow(event: PointerEvent) {
   const timer = setTimeout(done, 1000)
 }
 
+/**
+ * Puts an open popup on the stack: Escape closes the top one, and a press outside closes each it is
+ * outside of, down to the first modal one. Returns the way off the stack.
+ */
 export function pushLayer(layer: Layer): () => void {
   const document = layer.element.ownerDocument
   if (stack.length === 0) {

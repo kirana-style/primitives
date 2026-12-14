@@ -16,11 +16,13 @@ export function valued<const Values extends readonly string[]>(
 
 // The states and variables several components share, written once so they read the same.
 
+/** `data-open` and `data-closed`. */
 export const OPEN = {
   open: state("data-open", "Present when it is open."),
   closed: state("data-closed", "Present when it is closed."),
 }
 
+/** `OPEN`, with the first style of an entrance and an exit's: `data-starting-style`, `data-ending-style`. */
 export const TRANSITION = {
   ...OPEN,
   startingStyle: state(
@@ -33,6 +35,7 @@ export const TRANSITION = {
   ),
 }
 
+/** Where a popup lies against its anchor: `data-side`, `data-align`. */
 export const PLACEMENT = {
   side: valued(
     "data-side",
@@ -42,8 +45,10 @@ export const PLACEMENT = {
   align: valued("data-align", ["start", "center", "end"], "How it is aligned with the anchor."),
 }
 
+/** `data-disabled`. */
 export const DISABLED = state("data-disabled", "Present when it is disabled.")
 
+/** What a placed popup is measured by, as a part's `variables`: `--anchor-width` and the others. */
 export const ANCHORED = {
   "--anchor-width": "The anchor's width.",
   "--anchor-height": "The anchor's height.",
@@ -54,11 +59,13 @@ export const ANCHORED = {
 
 /** `open` and `closed` never hold together; nor do the two frames of a transition. */
 export const EITHER_OPEN = [["open", "closed"]] as const
+/** A popup's: open or closed, and one frame of a transition or the other. */
 export const EITHER_FRAME = [
   ["open", "closed"],
   ["startingStyle", "endingStyle"],
 ] as const
 
+/** `data-checked` and `data-unchecked`. */
 export const CHECKED = {
   checked: state("data-checked", "Present when it is checked."),
   unchecked: state("data-unchecked", "Present when it is not checked."),
@@ -71,6 +78,7 @@ export const CONTROL = {
   required: state("data-required", "Present when the form needs it."),
 }
 
+/** `checked` and `unchecked` never hold together. */
 export const EITHER_CHECKED = [["checked", "unchecked"]] as const
 
 /**

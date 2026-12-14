@@ -121,7 +121,7 @@ export interface YearPickerYear {
   readonly year: IsoDate
   /** Its place on the page, from 0. */
   readonly index: number
-  /** The year as the locale writes it (`"2026"`), as a cell writes it. */
+  /** The year as the locale writes it (`"2026"`): what the design draws in its button. */
   readonly label: string
 }
 

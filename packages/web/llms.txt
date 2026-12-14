@@ -525,9 +525,9 @@ Attributes and CSS variables, by part (`kui-part`):
 - root: The calendar.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
-- previous: Shows the month before.
+- previous: Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled.
     - `data-disabled`: Present when it is disabled.
-- next: Shows the month after.
+- next: Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled.
     - `data-disabled`: Present when it is disabled.
 - cell: A day's cell.
     - `data-selected`: Present on a chosen day, on every day of a chosen range, and on each day of a list. Also on a copy of one (a day of the month before or after, shown in its own month too), which is drawn as the day is but has no aria-selected.
@@ -1398,7 +1398,7 @@ Attributes of the element (each also a property, in camel case):
 - `selection-mode` (string): Whether rows can be chosen: none, one, or several. Default `none`.
 - `selected-value` (string): The values of the chosen rows.
 - `default-selected-value` (string): The rows chosen at first, when the caller does not hold `selectedValue`. Read once.
-- `sort` (string): The column the rows are sorted by, and which way; `null` for none.
+- `sort` (string): The column the rows are sorted by, and which way; `null` for none: `{ column, direction }`, the `column` its header was given and `"ascending"` or `"descending"`. The type is `DataGridSort`, of the package's root.
 - `default-sort` (string): The sort at first, when the caller does not hold `sort`. Read once.
 - `page-size` (number): How many rows Page Up and Page Down move focus by. Default 10.
 
@@ -1444,12 +1444,12 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-sort-direction="ascending | descending"`: Which way the rows are sorted by this column, on the column sorted by.
 - cell: One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.
     - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
-- select-all: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.
+- select-all: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all" where it has no `aria-label` of its own.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-disabled`: Present when it chooses nothing.
     - `data-indeterminate`: Present while some rows are chosen and not all.
-- select-row: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.
+- select-row: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row" where it has no `aria-label` of its own: name each after its row (`aria-label="Select Report.pdf"`), or every row's is read the same.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-disabled`: Present when it chooses nothing.
@@ -1648,9 +1648,9 @@ Attributes and CSS variables, by part (`kui-part`):
 - calendar: The calendar.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
-- previous: Shows the month before.
+- previous: Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled.
     - `data-disabled`: Present when it is disabled.
-- next: Shows the month after.
+- next: Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled.
     - `data-disabled`: Present when it is disabled.
 - cell: A day's cell.
     - `data-selected`: Present on a chosen day, on every day of a chosen range, and on each day of a list. Also on a copy of one (a day of the month before or after, shown in its own month too), which is drawn as the day is but has no aria-selected.
@@ -2643,7 +2643,7 @@ Attributes of the element (each also a property, in camel case):
 
 Properties only:
 
-- `actionsRef`: An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`, `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
+- `actionsRef`: An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`, `scrollToTop`, `scrollToBottom`, with `state()` and `subscribe(listener)`, as every handle has) while its viewport is in the page, and to `null` after.
 
 Events:
 
@@ -2823,7 +2823,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- previous: Shows the year before.
+- previous: Shows the year before. A button is `disabled` when every month of that year is out of reach: before `min`, or the picker disabled.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -2832,7 +2832,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- next: Shows the year after.
+- next: Shows the year after. A button is `disabled` when every month of that year is out of reach: after `max`, or the picker disabled.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -2864,7 +2864,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- month: The button for a month.
+- month: The button for a month. It writes no text: draw the month's `label` in it.
     - `data-selected`: Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).
     - `data-today`: Present on the month today is in.
     - `data-disabled`: Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.
@@ -3679,7 +3679,7 @@ Attributes of the element (each also a property, in camel case):
 Properties only:
 
 - `defaultLayout`: The panels' sizes to begin with, by each panel's id (the layout the group reported, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it names begins at its size too.
-- `actionsRef`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
+- `actionsRef`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`, with `state()` and `subscribe(listener)`, as every handle has) while the group is in the page, and `null` after.
 
 Events:
 
@@ -3849,7 +3849,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-invalid`: Inside a Field: present while the value is wrong.
     - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
     - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
-- indicator: The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
+- indicator: The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. The browser paints what is placed so over the items' text: give each item `position: relative`, and it is painted over the indicator. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
     - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
     - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
     - `--checked-item-left`: The chosen item's distance from the root's left edge.
@@ -4438,18 +4438,18 @@ Attributes and CSS variables, by part (`kui-part`):
 
 - root: Groups the tabs and their panels.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
 - list: The row of tabs. The arrows move between them.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
 - tab: A button that shows its panel.
     - `data-active`: Present on the tab whose panel is shown.
     - `data-disabled`: Present when it is disabled.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
-- indicator: A mark for the active tab: it carries that tab's position and size.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
+- indicator: A mark for the active tab: it carries that tab's position and size, for a design to place it `absolute` by them. One with a background is painted over the tabs' text unless each tab has `position: relative`.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
     - `--active-tab-left`: The active tab's distance from the list's left edge.
     - `--active-tab-right`: The active tab's distance from the list's right edge.
     - `--active-tab-top`: The active tab's distance from the list's top edge.
@@ -4460,7 +4460,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-hidden`: Present while its tab is not the active one.
     - `data-index`: The panel's place among the panels in the page, from 0, once it is in the page.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
     - `data-starting-style`: Present for the first style of its entrance: what it animates in from.
     - `data-ending-style`: Present through its exit: what it animates out to. It leaves the page when the motion ends.
 
@@ -5318,7 +5318,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- previous: Shows the page before.
+- previous: Shows the page before. A button is `disabled` when every year of that page is out of reach: before `min`, or the picker disabled.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -5327,7 +5327,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- next: Shows the page after.
+- next: Shows the page after. A button is `disabled` when every year of that page is out of reach: after `max`, or the picker disabled.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -5359,7 +5359,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- year: The button for a year.
+- year: The button for a year. It writes no text: draw the year's `label` in it.
     - `data-selected`: Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys).
     - `data-today`: Present on the year today is in.
     - `data-disabled`: Present on a year out of reach: before `min`, after `max`, or every year while it is disabled.

@@ -41,6 +41,10 @@ export interface ListPlaces {
   reset(): void
 }
 
+/**
+ * Moves a list by place instead of by element, for one of which only some rows are in the page:
+ * given to `createList` as `places`. `read` gives the whole collection.
+ */
 export function byPlace(read: () => ListCollection | undefined): ListPlaces {
   let list!: ListHost
   // The place the highlight is on or going to, and the rows in the page.

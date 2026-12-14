@@ -8,6 +8,7 @@ const TABBABLE = [
   "[contenteditable]:not([contenteditable=false])",
 ].join(",")
 
+/** What Tab would stop at inside an element, in the page's order: drawn, and not inert. */
 export function tabbables(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>(TABBABLE)].filter(
     (each) => !each.closest("[inert]") && each.getClientRects().length > 0
@@ -89,15 +90,15 @@ export function focusScope(container: HTMLElement, options: FocusScopeOptions = 
   }
 }
 
+// How many open layers hold each element inert. Layers close in any order: an element is given
+// back only when the last one that needs it inert lets go.
+const held = new WeakMap<Element, number>()
+
 /**
  * Makes everything outside `element` inert: no pointer, no focus, hidden from assistive
  * technology. Modality without touching `pointer-events` on the page. Layers opened later (they
  * are added to the page after this one) are not touched.
  */
-// How many open layers hold each element inert. Layers close in any order: an element is given
-// back only when the last one that needs it inert lets go.
-const held = new WeakMap<Element, number>()
-
 export function isolate(
   element: HTMLElement,
   keep: () => readonly (Element | null | undefined)[] = () => []

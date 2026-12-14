@@ -68,7 +68,7 @@ export const dataGridVocabulary = defineComponent({
   selectAll: {
     inside: "columnHeader",
     description:
-      "A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.",
+      'A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all" where it has no `aria-label` of its own.',
     states: {
       ...BOX,
       indeterminate: state("data-indeterminate", "Present while some rows are chosen and not all."),
@@ -78,7 +78,7 @@ export const dataGridVocabulary = defineComponent({
   selectRow: {
     inside: "cell",
     description:
-      "A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.",
+      'A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row" where it has no `aria-label` of its own: name each after its row (`aria-label="Select Report.pdf"`), or every row\'s is read the same.',
     states: BOX,
     exclusive: [["checked", "unchecked"]],
   },

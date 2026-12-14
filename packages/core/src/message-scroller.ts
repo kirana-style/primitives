@@ -134,7 +134,8 @@ export interface MessageScrollerProps {
     | undefined
   /**
    * An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`,
-   * `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
+   * `scrollToTop`, `scrollToBottom`, with `state()` and `subscribe(listener)`, as every handle
+   * has) while its viewport is in the page, and to `null` after.
    */
   actionsRef?: { current: MessageScrollerActions | null } | undefined
 }

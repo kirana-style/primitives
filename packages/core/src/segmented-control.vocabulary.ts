@@ -29,7 +29,7 @@ export const segmentedControlVocabulary = defineComponent({
     inside: "root",
     optional: true,
     description:
-      "The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.",
+      "The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. The browser paints what is placed so over the items' text: give each item `position: relative`, and it is painted over the indicator. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.",
     states: { orientation: ORIENTATION, activationDirection: DIRECTION },
     variables: {
       "--checked-item-left": "The chosen item's distance from the root's left edge.",

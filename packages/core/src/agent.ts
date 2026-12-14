@@ -306,7 +306,8 @@ export interface Agent {
   stage(request: AgentRequest): Promise<AgentStaged>
   /**
    * Finds components by their label (`text`) or kind, or with `within` the choices of one
-   * list, which it opens to read when they are not in the page.
+   * list, which it opens to read when they are not in the page. Asked with nothing, it gives
+   * every component there is: `limit` is a snapshot's.
    */
   query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>
   /**

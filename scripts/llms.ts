@@ -61,6 +61,16 @@ import type {
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
 
+/** What a carousel's state says beside its attributes: the fields of `CarouselState`, as a list. */
+const CAROUSEL_FIELDS = [
+  ...(
+    /interface CarouselState \{([\s\S]*?)\n\}/.exec(read("packages/core/src/carousel.ts"))?.[1] ??
+    ""
+  ).matchAll(/^ {2}(\w+):/gm),
+]
+  .map((each) => `\`${each[1]}\``)
+  .join(", ")
+
 export const RULES = {
   props: "every part has a props type, and every prop of its own a comment",
   imports: "every import names an entry of its package and a name that entry exports",
@@ -741,6 +751,17 @@ function agentChoices(): string {
   return named.length < 2 ? named.join("") : `${named.slice(0, -1).join(", ")} or ${named.at(-1)}`
 }
 
+/** What `@kirana-ui/core/authoring` exports, but for its types, in the order it is written. */
+function authoringNames(): string[] {
+  const text = read("packages/core/src/authoring.ts").replace(/\/\/[^\n]*/g, "")
+  return [...text.matchAll(/^export \{([^}]*)\}/gm)].flatMap((each) =>
+    each[1]!
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean)
+  )
+}
+
 /** An interface of the core as lines: each member as written, with its comment. */
 function membersOf(entry: string, name: string): string[] {
   const program = programOf("core")
@@ -1059,12 +1080,18 @@ function rules(
             adapter,
             said: `${directive.name} gives \`state\` with no \`exportAs\` to reach it by`,
           })
+        if (!part.doc?.includes("state()"))
+          problems.push({
+            rule: "props",
+            adapter,
+            said: `${directive.name} gives \`state\`, and its comment does not say so`,
+          })
         const each = attribute(directive.selector)
         if (!stated.includes(each)) stated.push(each)
       }
     }
     out.push(
-      `A part whose state a template draws by gives it as \`state()\`, a signal of what its \`data-*\` attributes say, camel-cased, reached through its \`exportAs\`: \`<div kpFileUpload #upload="kpFileUpload">\`, then \`@if (upload.state().empty) { … }\`. A directive of a design system's own that hosts one reads it with \`inject(KpPasswordInputIndicator, { self: true }).state()\`. These parts give it: ${list(stated.map(code))}; any other part says its state in its \`data-*\` attributes alone. \`kpCarousel\`'s gives more beside its attributes: what it is at (\`index\`, \`count\`, \`atStart\`, \`atEnd\`, \`playing\`, \`CarouselState\`), and \`kpMessageScroller\`'s where the reader is (\`currentItem\`, \`itemsInView\`, \`MessageScrollerState\`).`
+      `A part whose state a template draws by gives it as \`state()\`, a signal of what its \`data-*\` attributes say, camel-cased, reached through its \`exportAs\`: \`<div kpFileUpload #upload="kpFileUpload">\`, then \`@if (upload.state().empty) { … }\`. A directive of a design system's own that hosts one reads it with \`inject(KpPasswordInputIndicator, { self: true }).state()\`. These parts give it: ${list(stated.map(code))}; any other part says its state in its \`data-*\` attributes alone. \`kpCarousel\`'s gives more beside its attributes: what it is at (${CAROUSEL_FIELDS}, \`CarouselState\`), and \`kpMessageScroller\`'s where the reader is (\`currentItem\`, \`itemsInView\`, \`MessageScrollerState\`).`
     )
   }
   // The popup anatomy, by what parts a component has.
@@ -1548,7 +1575,7 @@ function componentSection(
   }
   if (name === "Carousel") {
     out.push(
-      `To move it from outside its parts, hold the root's actions (\`actionsRef\`, in "Using it"): ${actionsGiven(adapter, "Carousel")}, then \`actions.current?.goTo(2)\`, \`goToNext()\`, \`goToPrevious()\`, and \`play()\` or \`stop()\` for a caller who does not hold \`playing\`, with \`canPrevious()\` and \`canNext()\` (\`CarouselActions\`, under "Types"). What it is at (\`index\`, \`count\`, \`atStart\`, \`atEnd\`, \`playing\`) is ${CAROUSEL_STATE[adapter]} (\`CarouselState\`). Its slides are counted in the page a moment after it is there: until then, and on a server, \`count\` is the root's \`count\` (0 without it), \`atStart\` says whether \`index\` is 0, and \`atEnd\` whether it is the last of \`count\`, so a page a server draws gives the root \`count\` and each slide its \`index\`, and a counter drawn from the state ("1 of 3") reads the same before and after hydration. Once the view is in the page, \`atStart\` and \`atEnd\` say where its scroll is, and \`count\` the slides in it. \`canPrevious\` and \`canNext\` say whether Previous and Next go anywhere: always with \`loop\`, which goes round from either end, else \`!atStart\` and \`!atEnd\`; Previous and Next are disabled while they do not, and the actions' \`canPrevious()\` and \`canNext()\` read them.`,
+      `To move it from outside its parts, hold the root's actions (\`actionsRef\`, in "Using it"): ${actionsGiven(adapter, "Carousel")}, then \`actions.current?.goTo(2)\`, \`goToNext()\`, \`goToPrevious()\`, and \`play()\` or \`stop()\` for a caller who does not hold \`playing\`, with \`canPrevious()\` and \`canNext()\` (\`CarouselActions\`, under "Types"). What it is at (${CAROUSEL_FIELDS}) is ${CAROUSEL_STATE[adapter]} (\`CarouselState\`). Its slides are counted in the page a moment after it is there: until then, and on a server, \`count\` is the root's \`count\` (0 without it), \`atStart\` says whether \`index\` is 0, and \`atEnd\` whether it is the last of \`count\`, so a page a server draws gives the root \`count\` and each slide its \`index\`, and a counter drawn from the state ("1 of 3") reads the same before and after hydration. Once the view is in the page, \`atStart\` and \`atEnd\` say where its scroll is, and \`count\` the slides in it. \`canPrevious\` and \`canNext\` say whether Previous and Next go anywhere: always with \`loop\`, which goes round from either end, else \`!atStart\` and \`!atEnd\`; Previous and Next are disabled while they do not, and the actions' \`canPrevious()\` and \`canNext()\` read them.`,
       "",
       `The viewport is a tab stop (\`tabindex="0"\`): Tab reaches it between the slides' own controls and the buttons, which name it with \`aria-controls\`. Focused, the arrows, Home and End go a slide (the carousel takes them with \`preventDefault\`, so a key handler of the design's own skips an event whose \`defaultPrevented\` is set), and Page Up, Page Down and Space scroll it as the browser does, the carousel then naming the slide it came to rest on. The library draws no outline: give the viewport a \`:focus-visible\` style.`,
       ""
@@ -1911,6 +1938,8 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     "",
     `A step finds its component by its \`ref\`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a ${agentChoices()} (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. \`press\` on a name that is in no open part of the page looks in each closed menu, as far as \`allow\` lets it open one.`,
     "",
+    "Of the actions listed next, `choose` on a `combobox` types the choice's name and presses it; on a `trigger-menu` it presses a suggestion of the list that is open, and is among its actions only while one is (`insert` types the trigger and presses one at once). `sort` may be given the column alone: its header is then pressed once, which sorts by it, or turns the way it goes where the rows are sorted by it already.",
+    "",
     "The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):",
     "",
     ...agentKinds(),
@@ -1961,6 +1990,12 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
       problems,
       adapter
     ),
+    "",
+    "## Building a component of your own",
+    "",
+    `The services the library's own components are made of, from \`@kirana-ui/core/authoring\`: add \`@kirana-ui/core\` to the project for them, at this package's version. Signals, \`bindable\`, \`details\`, \`flag\`, \`mergeProps\` and \`bind\` are in \`@kirana-ui/core\`; ${adapter === "angular" ? "what makes a directive of a part (`hostPart`, `statePart`, `inputsSignal`) is in `@kirana-ui/angular`" : `what draws a part on an element is in \`@kirana-ui/${adapter}/runtime\``}. A component is a controller, \`createX(props, around?)\`, that gives its signals, its parts (\`{ props, attach }\`) and \`mount()\`.`,
+    "",
+    ...authoringNames().map((each) => exportLine("core", "./authoring", each, problems, adapter)),
     "",
     "## Using it",
     "",

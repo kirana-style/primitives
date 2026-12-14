@@ -42,7 +42,8 @@ export class KpResizableGroup implements OnInit {
   readonly defaultLayout = input<Readonly<Record<string, ResizableSize>>>()
   /**
    * An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`,
-   * `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
+   * `isCollapsed`, `getLayout`, `setLayout`, with `state()` and `subscribe(listener)`) while the
+   * group is in the page, and `null` after.
    */
   readonly actionsRef = input<{ current: ResizableActions | null }>()
   readonly keyboardStep = input<number | undefined, unknown>(undefined, {

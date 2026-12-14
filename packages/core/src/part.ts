@@ -551,6 +551,10 @@ export interface PartDefinition {
 /** A component in the vocabulary: its parts by name. */
 export type ComponentDefinition = Record<string, PartDefinition>
 
+/**
+ * A component's parts as data: what each is, the states and variables it writes, and where it goes.
+ * Returns it as given, typed by what it says: `known(definition)` then holds a page to it.
+ */
 export function defineComponent<const T extends ComponentDefinition>(definition: T): T {
   return definition
 }

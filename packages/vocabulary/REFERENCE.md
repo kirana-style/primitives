@@ -2975,7 +2975,7 @@ One cell of a row. The arrows move between cells; Enter or F2 gives focus to the
 
 ### DataGrid.SelectAll
 
-A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.
+A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all" where it has no `aria-label` of its own.
 
 | Attribute | When |
 | --- | --- |
@@ -2986,7 +2986,7 @@ A checkbox that chooses every row in the page that can be chosen, or takes them 
 
 ### DataGrid.SelectRow
 
-A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.
+A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row" where it has no `aria-label` of its own: name each after its row (`aria-label="Select Report.pdf"`), or every row's is read the same.
 
 | Attribute | When |
 | --- | --- |
@@ -3638,7 +3638,7 @@ Names the month shown. Read out when it changes.
 
 ### DatePicker.Previous
 
-Shows the month before.
+Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled.
 
 | Attribute | When |
 | --- | --- |
@@ -3646,7 +3646,7 @@ Shows the month before.
 
 ### DatePicker.Next
 
-Shows the month after.
+Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled.
 
 | Attribute | When |
 | --- | --- |
@@ -3764,7 +3764,7 @@ Names the years of the page shown (`2020 – 2031`). Read out when they change.
 
 ### YearPicker.Previous
 
-Shows the page before.
+Shows the page before. A button is `disabled` when every year of that page is out of reach: before `min`, or the picker disabled.
 
 | Attribute | When |
 | --- | --- |
@@ -3779,7 +3779,7 @@ Shows the page before.
 
 ### YearPicker.Next
 
-Shows the page after.
+Shows the page after. A button is `disabled` when every year of that page is out of reach: after `max`, or the picker disabled.
 
 | Attribute | When |
 | --- | --- |
@@ -3833,7 +3833,7 @@ A year's cell.
 
 ### YearPicker.Year
 
-The button for a year.
+The button for a year. It writes no text: draw the year's `label` in it.
 
 | Attribute | When |
 | --- | --- |
@@ -3896,7 +3896,7 @@ Names the month shown. Read out when it changes.
 
 ### Calendar.Previous
 
-Shows the month before.
+Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled.
 
 | Attribute | When |
 | --- | --- |
@@ -3904,7 +3904,7 @@ Shows the month before.
 
 ### Calendar.Next
 
-Shows the month after.
+Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled.
 
 | Attribute | When |
 | --- | --- |
@@ -4009,7 +4009,7 @@ Names the year shown. Read out when it changes.
 
 ### MonthPicker.Previous
 
-Shows the year before.
+Shows the year before. A button is `disabled` when every month of that year is out of reach: before `min`, or the picker disabled.
 
 | Attribute | When |
 | --- | --- |
@@ -4024,7 +4024,7 @@ Shows the year before.
 
 ### MonthPicker.Next
 
-Shows the year after.
+Shows the year after. A button is `disabled` when every month of that year is out of reach: after `max`, or the picker disabled.
 
 | Attribute | When |
 | --- | --- |
@@ -4078,7 +4078,7 @@ A month's cell.
 
 ### MonthPicker.Month
 
-The button for a month.
+The button for a month. It writes no text: draw the month's `label` in it.
 
 | Attribute | When |
 | --- | --- |
@@ -4737,7 +4737,7 @@ The control, a radio group: one of its items is chosen at most. What the indicat
 
 ### SegmentedControl.Indicator
 
-The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
+The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. The browser paints what is placed so over the items' text: give each item `position: relative`, and it is painted over the indicator. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
 
 | Attribute | When |
 | --- | --- |
@@ -5374,7 +5374,7 @@ Groups the tabs and their panels.
 | Attribute | When |
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | The way the tabs are laid out. |
-| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. |
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
@@ -5387,7 +5387,7 @@ The row of tabs. The arrows move between them.
 | Attribute | When |
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | The way the tabs are laid out. |
-| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. |
 
 ### Tabs.Tab
 
@@ -5398,16 +5398,16 @@ A button that shows its panel.
 | `data-active` | Present on the tab whose panel is shown. |
 | `data-disabled` | Present when it is disabled. |
 | `data-orientation` (horizontal, vertical) | The way the tabs are laid out. |
-| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. |
 
 ### Tabs.Indicator
 
-A mark for the active tab: it carries that tab's position and size.
+A mark for the active tab: it carries that tab's position and size, for a design to place it `absolute` by them. One with a background is painted over the tabs' text unless each tab has `position: relative`.
 
 | Attribute | When |
 | --- | --- |
 | `data-orientation` (horizontal, vertical) | The way the tabs are laid out. |
-| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. |
 
 | Variable | Holds |
 | --- | --- |
@@ -5427,7 +5427,7 @@ A tab's content. In the page while its tab is active, and through its exit.
 | `data-hidden` | Present while its tab is not the active one. |
 | `data-index` | The panel's place among the panels in the page, from 0, once it is in the page. |
 | `data-orientation` (horizontal, vertical) | The way the tabs are laid out. |
-| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides. |
+| `data-activation-direction` (left, right, up, down, none) | Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. |
 | `data-starting-style` | Present for the first style of its entrance: what it animates in from. |
 | `data-ending-style` | Present through its exit: what it animates out to. It leaves the page when the motion ends. |
 

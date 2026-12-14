@@ -108,6 +108,7 @@ export interface TabStop {
   focused(element: HTMLElement): void
 }
 
+/** Keeps a set of elements one stop for Tab: the one focus was last on, or the first. */
 export function createTabStop(): TabStop {
   const roving = createRoving()
   const active = signal<HTMLElement | undefined>(undefined)

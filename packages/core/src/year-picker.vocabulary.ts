@@ -51,13 +51,15 @@ export const yearPickerVocabulary = defineComponent({
   },
   previous: {
     inside: "root",
-    description: "Shows the page before.",
+    description:
+      "Shows the page before. A button is `disabled` when every year of that page is out of reach: before `min`, or the picker disabled.",
     states: PART,
     exclusive: EITHER_VALID,
   },
   next: {
     inside: "root",
-    description: "Shows the page after.",
+    description:
+      "Shows the page after. A button is `disabled` when every year of that page is out of reach: after `max`, or the picker disabled.",
     states: PART,
     exclusive: EITHER_VALID,
   },
@@ -82,7 +84,7 @@ export const yearPickerVocabulary = defineComponent({
   },
   year: {
     inside: "cell",
-    description: "The button for a year.",
+    description: "The button for a year. It writes no text: draw the year's `label` in it.",
     states: YEAR,
     exclusive: EITHER_VALID,
   },

@@ -1,4 +1,5 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
+import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { bindable } from "../../packages/core/src/bindable.ts"
@@ -6,14 +7,17 @@ import { createCheckbox } from "../../packages/core/src/checkbox.ts"
 import type { CheckboxProps } from "../../packages/core/src/checkbox.ts"
 import { createCollapsible } from "../../packages/core/src/collapsible.ts"
 import type { CollapsibleProps } from "../../packages/core/src/collapsible.ts"
+import { createColorPicker } from "../../packages/core/src/color-picker.ts"
 import { details } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
+import { createResizable } from "../../packages/core/src/resizable.ts"
 import { createSelect } from "../../packages/core/src/select.ts"
 import type { SelectProps } from "../../packages/core/src/select.ts"
 import { isolate } from "../../packages/core/src/services/focus.ts"
 import { pushLayer } from "../../packages/core/src/services/layers.ts"
 import { textOf } from "../../packages/core/src/services/typeahead.ts"
-import { find, mount } from "./page.ts"
+import { createSlider } from "../../packages/core/src/slider.ts"
+import { find, mount, style } from "./page.ts"
 
 /**
  * Faults met in other headless libraries, or noted by them, each held out of this one by a test
@@ -200,5 +204,67 @@ describe("a caller's own attributes on a control", () => {
     props.set({ id: "c", disabled: true })
     props.set({ id: "c" })
     expect(box.getAttribute("aria-invalid")).toBe("true")
+  })
+})
+
+describe("focus a pointer's press puts on a part", () => {
+  /** A handle between two panels, two sliders and a color picker's area, with room to press. */
+  function parts() {
+    style(`
+      .group { display: flex; width: 300px; height: 40px; }
+      .handle { flex: 0 0 12px; }
+      .control, .held, .area { position: relative; width: 200px; height: 20px; }
+      .thumb { width: 12px; height: 12px; }`)
+    const root = mount(`
+      <div class="group"><div class="one"></div><div class="handle"></div><div class="two"></div></div>
+      <div class="control"><div class="thumb"></div></div>
+      <div class="held"><div class="thumb"></div></div>
+      <div class="area"><div class="thumb"></div></div>`)
+    const on = (selector: string, part: Parameters<typeof bind>[1]) => {
+      const element = root.querySelector<HTMLElement>(selector)!
+      onTestFinished(bind(element, part))
+      return element
+    }
+    const group = createResizable(signal({ id: "g" }))
+    const slider = createSlider(signal({ id: "s", defaultValue: 40 }))
+    const still = createSlider(signal({ id: "r", defaultValue: 40, readOnly: true }))
+    const picker = createColorPicker(signal({ id: "p" }))
+    const panel = () => group.panel(() => ({}))
+    on(".group", group.group)
+    on(".one", panel())
+    const handle = on(".handle", group.handle())
+    on(".two", panel())
+    return {
+      handle,
+      control: on(".control", slider.control),
+      thumb: on(".control .thumb", slider.thumb(0)),
+      held: on(".held", still.control),
+      heldThumb: on(".held .thumb", still.thumb(0)),
+      area: on(".area", picker.area),
+      areaThumb: on(".area .thumb", picker.areaThumb),
+    }
+  }
+
+  it("draws no keyboard ring, where focus from a script would", async () => {
+    const { handle, control, thumb, held, heldThumb, area, areaThumb } = parts()
+    for (const [pressed, focus] of [
+      [handle, handle],
+      [control, thumb],
+      [held, heldThumb],
+      [area, areaThumb],
+    ] as const) {
+      await userEvent.click(pressed)
+      expect(document.activeElement).toBe(focus)
+      expect(focus.matches(":focus-visible")).toBe(false)
+      focus.blur()
+    }
+  })
+
+  it("leaves the ring to the keys", async () => {
+    const { handle, thumb } = parts()
+    await userEvent.click(handle)
+    await userEvent.keyboard("{Tab}")
+    expect(document.activeElement).toBe(thumb)
+    expect(thumb.matches(":focus-visible")).toBe(true)
   })
 })

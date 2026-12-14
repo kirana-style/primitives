@@ -18,7 +18,13 @@ import type {
   MenuRadioGroupValueChangeReason,
 } from "@kirana-ui/core/reasons"
 import { createMenu } from "@kirana-ui/core/menu"
-import type { Menu, MenuCheckboxItem, MenuGroup, MenuRadioGroup } from "@kirana-ui/core/menu"
+import type {
+  Menu,
+  MenuActions,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuRadioGroup,
+} from "@kirana-ui/core/menu"
 import { createMenubar } from "@kirana-ui/core/menubar"
 import type { Menubar } from "@kirana-ui/core/menubar"
 
@@ -47,6 +53,11 @@ abstract class MenuRoot implements OnInit {
   readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
   /** Holds the page while the menu is open. Not for a submenu. */
   readonly modal = input(false, { transform: booleanAttribute })
+  /**
+   * Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the
+   * page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: MenuActions | null }>()
   readonly kpId = input<string>()
   readonly openChanged = output<{ open: boolean; details: ChangeDetails<MenuOpenChangeReason> }>()
 
@@ -64,6 +75,7 @@ abstract class MenuRoot implements OnInit {
     loop: this.loop(),
     loopFocus: this.loopFocus(),
     modal: this.modal(),
+    actionsRef: this.actionsRef(),
     onOpenChange: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {

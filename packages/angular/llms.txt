@@ -252,8 +252,13 @@ The named types the props below mention, each with the entry of this package it 
     - `disabled?(index: number): boolean`
     - `indexOf?(value: unknown): number`: The place of a value, or -1: where a list opens on what is chosen.
     - `scrollToIndex(index: number): void`: Brings a row into the page: the virtualizer's own scroll.
+- `MenuActions` (`@kirana-ui/angular`): What a caller does to a menu from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(at?: { x: number; y: number }): void`: Opens it, with focus on the menu itself: an arrow goes to its first item or its last. A disabled menu does not open, nor a submenu while the menu around it is closed. `at` is for a context menu: a place in the viewport (`{ x: event.clientX, y: event.clientY }`), where it opens, or moves to if it is open. Without it, it opens at the middle of its area.
+    - `close(): void`: Closes it, choosing nothing. A submenu closes by itself: the menu around it stays.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `MenuCheckboxItemCheckedChangeReason` (`@kirana-ui/angular`): `"item-press"`. Why a menu checkbox item's `onCheckedChange` is told.
-- `MenuOpenChangeReason` (`@kirana-ui/angular`): `"trigger-press" | "trigger-hover" | "item-press" | "list-navigation" | "focus-out" | "escape-key" | "outside-press" | "sibling-open"`. Why a menu's `onOpenChange` is told.
+- `MenuOpenChangeReason` (`@kirana-ui/angular`): `"trigger-press" | "trigger-hover" | "item-press" | "list-navigation" | "focus-out" | "escape-key" | "outside-press" | "sibling-open" | "imperative-action"`. Why a menu's `onOpenChange` is told.
 - `MenuRadioGroupValueChangeReason` (`@kirana-ui/angular`): `"item-press"`. Why a menu radio group's `onValueChange` is told.
 - `MessageScrollerActions` (`@kirana-ui/angular`): What a caller can do to a conversation from outside. The caller's `actionsRef` object holds them in its `current` while the viewport is in the page, and `null` after; the same actions are on the controller, where an adapter hands it out. Each is told with `details.reason` `"imperative-action"`; called on the controller without `details`, as `"scroll-to-item"`, `"scroll-to-top"` and `"scroll-to-bottom"`. `state()` is where the reader is now (`MessageScrollerState`, as its root's state says it), and `subscribe(listener)` follows it.
     - `scrollToItem(value: string, options?: MessageScrollerItemScrollOptions): boolean`: Brings the item of this `value` into view, at the top less `scrollMargin` unless `options` say otherwise, and stops following. While the conversation holds no items yet (a saved one still loading), the call is kept and made once its items are drawn, unless another jump, the reader's scroll or the viewport leaving the page comes first; it is dropped when none of them has that value. False when items are drawn and none has it.
@@ -617,6 +622,7 @@ What the entries export beside the components, their parts' props types and the 
 - `KpPortalProvider` (`[kpPortalProvider]`), from `@kirana-ui/angular`: `<ng-container kpPortalProvider [container]="element">`: says where every popup inside it is drawn, the popups those open included: an element of the page (a shadow root's host, a full-screen element) in place of `<body>`. Inputs: `container: HTMLElement | null`.
 - `KpPositioner` (a class a positioner's directive extends), from `@kirana-ui/angular`: A positioner: where its popup goes, as inputs. The one place they are named: each component's positioner extends this and says which controller it is a part of. Inputs: `side: Side`, `align: Align`, `sideOffset: number | OffsetFunction`, `alignOffset: number | OffsetFunction`, `collisionPadding: CollisionPadding`, `collisionBoundary: CollisionBoundary`, `collisionAvoidance: CollisionAvoidance`, `sticky: boolean`, `arrowPadding: number`, `positionMethod: "absolute" | "fixed"`, `anchor: PositionerAnchor`.
 - `KpSelectInput` (`input[kpSelectInput]`), from `@kirana-ui/angular`: `<input kpSelectInput>`: submits the value with the form around it. A page that writes one keeps it, and the trigger then draws none. Deprecated: The trigger draws the hidden input itself; leave this out.
+- `MenuState`, from `@kirana-ui/angular`: What a menu is now, as its handle's `state()` says it.
 - `MessageScrollerState`, from `@kirana-ui/angular`: Where the reader is, by item, beside the root's attributes. Read from the line an anchored turn rests at: `scrollMargin` and `peek` below the top of the view.
 - `MonthPickerValue`, from `@kirana-ui/angular`: What a month picker holds: a month, as its first day (`"2026-03-01"`); a range of months in `mode: "range"`, each end a month's first day; or `null` for none.
 - `mounted()`, from `@kirana-ui/angular`: Runs a controller's own effects for the directive's life.
@@ -2215,6 +2221,7 @@ Props of its root:
 - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
 - `modal?: boolean`: Holds the page while the menu is open. Not for a submenu.
+- `actionsRef?: { current: MenuActions | null }`: Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
 - `(openChanged): { open: boolean; details: ChangeDetails<MenuOpenChangeReason> }`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
@@ -2261,6 +2268,7 @@ Each part, and its own props:
     - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
     - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
     - `modal?: boolean`: Holds the page while the menu is open. Not for a submenu.
+    - `actionsRef?: { current: MenuActions | null }`: Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
     - `(openChanged): { open: boolean; details: ChangeDetails<MenuOpenChangeReason> }`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `[kpMenuSubmenuTrigger]` is `KpMenuSubmenuTrigger`. On the item of a menu that opens the submenu around it (`kpMenuSubmenuRoot`).
 
@@ -3404,6 +3412,7 @@ Props of its root:
 - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
 - `modal?: boolean`: Holds the page while the menu is open. Not for a submenu.
+- `actionsRef?: { current: MenuActions | null }`: Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
 - `(openChanged): { open: boolean; details: ChangeDetails<MenuOpenChangeReason> }`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
@@ -3450,6 +3459,7 @@ Each part, and its own props:
     - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
     - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
     - `modal?: boolean`: Holds the page while the menu is open. Not for a submenu.
+    - `actionsRef?: { current: MenuActions | null }`: Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
     - `(openChanged): { open: boolean; details: ChangeDetails<MenuOpenChangeReason> }`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 - `[kpMenuSubmenuTrigger]` is `KpMenuSubmenuTrigger`. On the item of a menu that opens the submenu around it (`kpMenuSubmenuRoot`).
 

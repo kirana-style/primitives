@@ -46,6 +46,7 @@ const WEB = [
   "scroll-area",
   "menu",
   "context-menu",
+  "menu-handle",
   "menubar",
   "select",
   "select-multiple",
@@ -5186,6 +5187,42 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await id("cd3-input").inputValue()) === "Osaka", "the one chosen is shown so")
     expect((await city()) === "osa", "and sent so")
   },
+  async "menu-handle"({ page, snapshot, id, present, focused }) {
+    const told = (testid: string, wanted: string) =>
+      page.waitForFunction(
+        ([from, text]) => document.querySelector(`[data-testid="${from}"]`)?.textContent === text,
+        [testid, wanted] as const
+      )
+    await id("m9-move").click()
+    await told("m9-state", "open")
+    await snapshot("a menu opened by its handle")
+    expect((await focused()) === "m9-popup", "the menu has focus, as a pointer's press gives it")
+    await page.keyboard.press("ArrowDown")
+    expect((await focused()) === "m9-copy", "and an arrow goes to its first item")
+    await page.keyboard.press("Enter")
+    await told("m9-state", "closed")
+    await snapshot("an item pressed, which its handle follows")
+
+    await id("cm9-move").click()
+    await told("cm9-state", "open")
+    await snapshot("a context menu opened by its handle")
+    const apart = await page.evaluate(() => {
+      const box = (testid: string) =>
+        document.querySelector(`[data-testid="${testid}"]`)!.getBoundingClientRect()
+      const area = box("cm9-area")
+      const popup = box("cm9-popup")
+      return [area.left + area.width / 2 - popup.left, area.top + area.height / 2 - popup.top]
+    })
+    expect(
+      apart.every((each) => Math.abs(each) <= 1),
+      `it opens at the middle of its area (${apart.join(", ")} off)`
+    )
+    await page.keyboard.press("Escape")
+    await told("cm9-state", "closed")
+    await snapshot("closed by Escape")
+    expect(!(await present("cm9-popup")), "and closes as any")
+  },
+
   async menubar({ page, snapshot, id, present, attribute, focused }) {
     const key = async (name: string) => {
       await page.keyboard.press(name)

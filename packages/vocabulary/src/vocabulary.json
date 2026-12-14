@@ -1698,7 +1698,8 @@
                 "focus-out",
                 "escape-key",
                 "outside-press",
-                "sibling-open"
+                "sibling-open",
+                "imperative-action"
               ],
               "cancelable": true
             }
@@ -3217,7 +3218,8 @@
                 "focus-out",
                 "escape-key",
                 "outside-press",
-                "sibling-open"
+                "sibling-open",
+                "imperative-action"
               ],
               "cancelable": true
             }

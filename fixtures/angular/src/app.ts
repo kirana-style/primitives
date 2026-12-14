@@ -382,6 +382,7 @@ import type {
   ResizableLayout,
   TourStep,
   ChangeDetails,
+  MenuActions,
   SortableListMessage,
   SortableListMove,
   DataGridSort,
@@ -1657,6 +1658,39 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
                 >
                   Paste
                 </div>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </section>
+
+      <section data-fixture="menu-handle">
+        <div>
+          <button type="button" data-testid="m9-move" (click)="moveMenu()">Open the menu</button>
+          <output data-testid="m9-state">{{ menuTold() }}</output>
+          <button type="button" data-testid="cm9-move" (click)="moveContextMenu()">
+            Open the area's
+          </button>
+          <output data-testid="cm9-state">{{ contextMenuTold() }}</output>
+        </div>
+        <ng-container kpMenu [kpId]="'m9'" [actionsRef]="menuHandle">
+          <button kpMenuTrigger data-testid="m9-trigger">Actions</button>
+          <ng-template kpMenuPortal>
+            <div kpMenuPositioner data-testid="m9-positioner">
+              <div kpMenuPopup class="popup" aria-label="Actions" data-testid="m9-popup">
+                <div kpMenuItem class="item" data-testid="m9-copy">Copy</div>
+                <div kpMenuItem class="item" data-testid="m9-paste">Paste</div>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+        <ng-container kpContextMenu [kpId]="'cm9'" [actionsRef]="contextMenuHandle">
+          <div kpContextMenuTrigger class="area" data-testid="cm9-area">Press here</div>
+          <ng-template kpMenuPortal>
+            <div kpMenuPositioner data-testid="cm9-positioner">
+              <div kpMenuPopup class="popup" aria-label="Actions" data-testid="cm9-popup">
+                <div kpMenuItem class="item" data-testid="cm9-copy">Copy</div>
+                <div kpMenuItem class="item" data-testid="cm9-paste">Paste</div>
               </div>
             </div>
           </ng-template>
@@ -4998,6 +5032,23 @@ export class App {
   }
   protected readonly toastAction = signal("")
   protected readonly drawn = signal("closed")
+  // A menu and a context menu moved and followed from outside their parts, through their handles.
+  protected readonly menuHandle: { current: MenuActions | null } = { current: null }
+  protected readonly menuTold = signal("")
+  protected moveMenu(): void {
+    const handle = this.menuHandle.current
+    if (!handle) return
+    handle.subscribe((state) => this.menuTold.set(state.open ? "open" : "closed"))
+    handle.open()
+  }
+  protected readonly contextMenuHandle: { current: MenuActions | null } = { current: null }
+  protected readonly contextMenuTold = signal("")
+  protected moveContextMenu(): void {
+    const handle = this.contextMenuHandle.current
+    if (!handle) return
+    handle.subscribe((state) => this.contextMenuTold.set(state.open ? "open" : "closed"))
+    handle.open()
+  }
   protected readonly born = signal("none")
   protected readonly due = signal("2026-03-14")
   protected readonly trip = signal("none")

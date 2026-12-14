@@ -9,7 +9,7 @@
   import { provide, useMenubar } from "./context.ts"
   import type { RootProps } from "./types.ts"
 
-  let { open = $bindable(), defaultOpen, onOpenChange, disabled, loop, loopFocus, modal, id, children }: RootProps = $props()
+  let { open = $bindable(), defaultOpen, onOpenChange, disabled, loop, loopFocus, modal, actionsRef, id, children }: RootProps = $props()
   const generated = $props.id()
 
   function change(next: boolean, by: ChangeDetails<MenuOpenChangeReason>) {
@@ -26,6 +26,7 @@
       loop,
       loopFocus,
       modal,
+      actionsRef,
       onOpenChange: change,
     }))
   )

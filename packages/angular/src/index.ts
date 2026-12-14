@@ -502,6 +502,7 @@ export type {
   MonthPickerValue,
   MonthPickerValueOf,
 } from "@kirana-ui/core/month-picker"
+export type { MenuActions, MenuState } from "@kirana-ui/core/menu"
 export type { DateFieldProps, DateFieldSegment, DateUnit } from "@kirana-ui/core/date-field"
 export type {
   DatePickerMode,

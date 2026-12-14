@@ -197,28 +197,49 @@ export interface AgentKind {
 export interface AgentStaged extends AgentResult {
   /** The changes that took effect, the oldest first. None of them is in `history()` yet. */
   readonly applied: readonly AgentChange[]
-  /** Takes them back, the newest first, through the same handlers. */
+  /**
+   * Takes them back, the newest first, through the same handlers. Where it fails, or is stopped,
+   * what is left of them is still staged: `revert()` goes on with it, and `keep()` keeps it.
+   */
   revert(): Promise<AgentResult>
   /** Keeps them: they join `history()` as the agent's changes. */
   keep(): void
 }
 
-/** One call of a tool of the bridge, as `onToolCall` hears it: as it starts, then as it ends. */
+/**
+ * One call of the bridge, as `onToolCall` hears it: as it starts, then as it ends. Of a tool
+ * (`snapshot`, `query`, `act`), or of what else runs steps: a suggestion and the way back.
+ */
 export interface AgentToolCall {
   /** `"start"` as the call begins; `"end"` once it has answered; `"error"` when it threw instead. */
   readonly phase: "start" | "end" | "error"
-  /** The tool called, as `agentTools` names it. */
-  readonly tool: "snapshot" | "query" | "act"
+  /**
+   * What was called: a tool, as `agentTools` names it, or the bridge's `stage`, a suggestion's
+   * `revert`, `undo`, `redo`, `undoSource` or `seek`, which your own code calls.
+   */
+  readonly tool:
+    | "snapshot"
+    | "query"
+    | "act"
+    | "stage"
+    | "revert"
+    | "undo"
+    | "redo"
+    | "undoSource"
+    | "seek"
   /**
    * Who called it: your agent, through the bridge (`"agent"`), or the browser's own, through
    * the tools `registerTools` gave it (`"webmcp"`).
    */
   readonly source: "agent" | "webmcp"
-  /** What it was given: a query's request, an act's steps. */
+  /**
+   * What it was given: a query's request, the `{ steps }` of an act or a stage, the `{ source }`
+   * of an `undoSource`, the `{ count }` of a `seek`.
+   */
   readonly input?: unknown
   /**
-   * Stops the call: an `act` before its next step, and at once where it waits for `allow` or
-   * `confirm`; a `query` that opens a list to read it, which is closed again. What a page's
+   * Stops the call: what runs steps (an `act`, a `stage`, an undo) before its next step, and at
+   * once where it waits for `allow` or `confirm`, the steps before it done; a `query` that opens a list to read it, which is closed again. What a page's
    * Stop button calls. A snapshot answers at once: there is nothing to stop.
    */
   abort(): void
@@ -256,8 +277,9 @@ export interface AgentOptions {
   kinds?: readonly AgentKind[] | undefined
   /**
    * Heard as each call of `snapshot`, `query` or `act` starts, and as it ends or fails, whether
-   * your agent made it or the browser's own (`registerTools`): what a page shows while an agent
-   * is at work, with a Stop button that calls `call.abort()`.
+   * your agent made it or the browser's own (`registerTools`), and each call of `stage`, its
+   * `revert`, `undo`, `redo`, `undoSource` and `seek`: what a page shows while an agent is at
+   * work, with a Stop button that calls `call.abort()`.
    */
   onToolCall?: ((call: AgentToolCall) => void) | undefined
 }
@@ -2348,10 +2370,18 @@ export function createAgent(given: AgentOptions = {}): Agent {
       }),
   }
 
-  async function takeBack(entry: Entry): Promise<AgentResult> {
+  /** A call that is no tool of a model's, told to `onToolCall` as one is, and stopped as one. */
+  const call = <Result>(
+    tool: AgentToolCall["tool"],
+    input: unknown,
+    body: (signal: AbortSignal) => Promise<Result>,
+    signal?: AbortSignal
+  ) => toolCall([given.onToolCall], tool, "agent", input, signal, body)
+
+  async function takeBack(entry: Entry, signal: AbortSignal): Promise<AgentResult> {
     const step = toward(entry.ref, entry.before, entry.after)
     if (!step) return { ok: false, steps: [], error: `A ${entry.action} cannot be taken back` }
-    const result = await run({ steps: [step] }, undefined, entry)
+    const result = await run({ steps: [step], signal }, undefined, entry)
     if (result.ok) {
       entry.undone = true
       takenBack.push(entry)
@@ -2359,10 +2389,10 @@ export function createAgent(given: AgentOptions = {}): Agent {
     return result
   }
 
-  async function again(entry: Entry): Promise<AgentResult> {
+  async function again(entry: Entry, signal: AbortSignal): Promise<AgentResult> {
     const step = entry.step ?? (entry.after && toward(entry.ref, entry.after, entry.before))
     if (!step) return { ok: false, steps: [], error: `A ${entry.action} cannot be done again` }
-    const result = await run({ steps: [step] }, undefined)
+    const result = await run({ steps: [step], signal }, undefined)
     if (result.ok) {
       entry.undone = false
       takenBack.splice(takenBack.indexOf(entry), 1)
@@ -2370,21 +2400,21 @@ export function createAgent(given: AgentOptions = {}): Agent {
     return result
   }
 
-  async function undo(): Promise<AgentResult> {
+  async function undo(signal: AbortSignal): Promise<AgentResult> {
     settle()
     const entry = entries.findLast((each) => !each.undone)
     if (!entry) return { ok: false, steps: [], error: "Nothing to take back" }
-    return takeBack(entry)
+    return takeBack(entry, signal)
   }
 
-  async function redo(): Promise<AgentResult> {
+  async function redo(signal: AbortSignal): Promise<AgentResult> {
     settle()
     const entry = takenBack.at(-1)
     if (!entry) return { ok: false, steps: [], error: "Nothing to do again" }
-    return again(entry)
+    return again(entry, signal)
   }
 
-  async function undoSource(source: ChangeSource): Promise<AgentResult> {
+  async function undoSource(source: ChangeSource, signal: AbortSignal): Promise<AgentResult> {
     settle()
     const steps: AgentStepResult[] = []
     const left: string[] = []
@@ -2399,7 +2429,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
         left.push(entry.before.label ?? entry.ref)
         continue
       }
-      const result = await takeBack(entry)
+      const result = await takeBack(entry, signal)
       steps.push(...result.steps)
       if (!result.ok) return { ...result, steps }
     }
@@ -2408,46 +2438,53 @@ export function createAgent(given: AgentOptions = {}): Agent {
       : { ok: true, steps }
   }
 
-  async function seek(count: number): Promise<AgentResult> {
+  async function seek(count: number, signal: AbortSignal): Promise<AgentResult> {
     settle()
     const steps: AgentStepResult[] = []
     const all = [...entries]
     for (const entry of all.slice(Math.max(0, count)).reverse()) {
       if (entry.undone) continue
-      const result = await takeBack(entry)
+      const result = await takeBack(entry, signal)
       steps.push(...result.steps)
       if (!result.ok) return { ...result, steps }
     }
     for (const entry of all.slice(0, Math.max(0, count))) {
       if (!entry.undone) continue
-      const result = await again(entry)
+      const result = await again(entry, signal)
       steps.push(...result.steps)
       if (!result.ok) return { ...result, steps }
     }
     return { ok: true, steps }
   }
 
-  async function stage(request: AgentRequest): Promise<AgentStaged> {
+  async function stage(request: AgentRequest, signal: AbortSignal): Promise<AgentStaged> {
     const staged: Entry[] = []
-    const result = await run(request, (entry) => void staged.push(entry))
+    const result = await run({ ...request, signal }, (entry) => void staged.push(entry))
     let held = true
+    async function revert(stop: AbortSignal): Promise<AgentResult> {
+      if (!held) return { ok: false, steps: [], error: "Nothing is staged" }
+      held = false
+      const steps: AgentStepResult[] = []
+      for (let entry = staged.at(-1); entry; entry = staged.at(-1)) {
+        const step = toward(entry.ref, entry.before, entry.after)
+        // A press cannot be taken back: the rest still is.
+        if (step) {
+          const back = await run({ steps: [step], signal: stop }, undefined, entry)
+          steps.push(...back.steps)
+          if (!back.ok) {
+            // Refused or stopped half way: what is left is still the caller's to decide.
+            held = true
+            return { ...back, steps }
+          }
+        }
+        staged.pop()
+      }
+      return { ok: true, steps }
+    }
     return {
       ...result,
       applied: staged.map(shown),
-      async revert() {
-        if (!held) return { ok: false, steps: [], error: "Nothing is staged" }
-        held = false
-        const steps: AgentStepResult[] = []
-        for (const entry of [...staged].reverse()) {
-          const step = toward(entry.ref, entry.before, entry.after)
-          // A press cannot be taken back: the rest still is.
-          if (!step) continue
-          const back = await run({ steps: [step] }, undefined, entry)
-          steps.push(...back.steps)
-          if (!back.ok) return { ...back, steps }
-        }
-        return { ok: true, steps }
-      },
+      revert: () => call("revert", undefined, revert),
       keep() {
         if (!held) return
         held = false
@@ -2519,15 +2556,16 @@ export function createAgent(given: AgentOptions = {}): Agent {
         },
         "agent"
       ),
-    stage,
+    stage: (request) =>
+      call("stage", { steps: request.steps }, (signal) => stage(request, signal), request.signal),
     query: (request) => tools.query(request, "agent"),
     subscribe,
     record,
     history: () => entries.map(shown),
-    undo,
-    redo,
-    undoSource,
-    seek,
+    undo: () => call("undo", undefined, undo),
+    redo: () => call("redo", undefined, redo),
+    undoSource: (source) => call("undoSource", { source }, (signal) => undoSource(source, signal)),
+    seek: (count) => call("seek", { count }, (signal) => seek(count, signal)),
   }
   toolsOf.set(agent, tools)
   return agent

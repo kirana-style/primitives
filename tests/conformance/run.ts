@@ -39,6 +39,7 @@ const WEB = [
   "slider",
   "field",
   "hover",
+  "hover-handles",
   "popover",
   "popover-handle",
   "listbox",
@@ -800,6 +801,37 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await snapshot("several open")
     expect(await present("a2-x-panel"), "with `multiple`, the first stays open")
     expect(await present("a2-y-panel"), "beside the second")
+  },
+
+  async "hover-handles"({ page, snapshot, id, present }) {
+    const told = (testid: string, wanted: string) =>
+      page.waitForFunction(
+        ([from, text]) => document.querySelector(`[data-testid="${from}"]`)?.textContent === text,
+        [testid, wanted] as const
+      )
+    await id("tt9-move").click()
+    await told("tt9-state", "open")
+    await snapshot("a tooltip opened by its handle")
+    expect(
+      (await id("tt9-trigger").getAttribute("aria-describedby")) !== null,
+      "it describes its trigger"
+    )
+    // The pointer moving elsewhere is not leaving it; coming to it and leaving is.
+    await page.mouse.move(5, 5)
+    await page.mouse.move(40, 30)
+    await snapshot("the pointer moved elsewhere")
+    expect(await present("tt9-popup"), "the pointer moving elsewhere leaves it open")
+    await id("tt9-trigger").hover()
+    await page.mouse.move(5, 5)
+    await told("tt9-state", "closed")
+    await snapshot("closed by the pointer, which its handle follows")
+
+    await id("hc9-move").click()
+    await told("hc9-state", "open")
+    await snapshot("a hover card opened by its handle")
+    await page.keyboard.press("Escape")
+    await told("hc9-state", "closed")
+    await snapshot("closed by Escape")
   },
 
   async simple({ page, snapshot, id, present, attribute, focused }) {

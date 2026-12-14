@@ -3,6 +3,7 @@
   import type {
     MessageScrollerActions,
     CarouselActions,
+    HoverPopupActions,
     DialogActions,
     PopoverActions,
     SelectActions,
@@ -352,6 +353,23 @@
   let bornYear = $state("2026-01-01")
   // The range of years, held by its caller: what it gives back must keep the years.
   let years = $state<DateRange | null>(null)
+  // A tooltip and a hover card moved and followed from outside their parts, through their handles.
+  const tooltipHandle: { current: HoverPopupActions | null } = { current: null }
+  let tooltipTold = $state("")
+  const moveTooltip = () => {
+    const handle = tooltipHandle.current
+    if (!handle) return
+    handle.subscribe((state) => void (tooltipTold = state.open ? "open" : "closed"))
+    handle.open()
+  }
+  const hoverCardHandle: { current: HoverPopupActions | null } = { current: null }
+  let hoverCardTold = $state("")
+  const moveHoverCard = () => {
+    const handle = hoverCardHandle.current
+    if (!handle) return
+    handle.subscribe((state) => void (hoverCardTold = state.open ? "open" : "closed"))
+    handle.open()
+  }
   let paged = $state("1")
   let qty = $state("5")
   let place = $state("")
@@ -837,6 +855,35 @@
       </Tooltip.Root>
     {/if}
     <button data-testid="h3-remove" onclick={() => (tipKept = false)}>Remove</button>
+  </section>
+
+  <section data-fixture="hover-handles">
+    <div>
+      <button type="button" data-testid="tt9-move" onclick={moveTooltip}>Show the tooltip</button>
+      <output data-testid="tt9-state">{tooltipTold}</output>
+      <button type="button" data-testid="hc9-move" onclick={moveHoverCard}>Show the card</button>
+      <output data-testid="hc9-state">{hoverCardTold}</output>
+    </div>
+    <div>
+      <Tooltip.Root id="tt9" actionsRef={tooltipHandle}>
+        <Tooltip.Trigger data-testid="tt9-trigger">Copy</Tooltip.Trigger>
+        <Tooltip.Portal>
+          <Tooltip.Positioner sideOffset={8} data-testid="tt9-positioner">
+            <Tooltip.Popup class="tip" data-testid="tt9-popup">Copied</Tooltip.Popup>
+          </Tooltip.Positioner>
+        </Tooltip.Portal>
+      </Tooltip.Root>
+    </div>
+    <div>
+      <HoverCard.Root id="hc9" actionsRef={hoverCardHandle}>
+        <HoverCard.Trigger href="#kirana" data-testid="hc9-trigger">Kirana</HoverCard.Trigger>
+        <HoverCard.Portal>
+          <HoverCard.Positioner side="bottom" sideOffset={8} data-testid="hc9-positioner">
+            <HoverCard.Popup class="tip" data-testid="hc9-popup">Styles, compiled.</HoverCard.Popup>
+          </HoverCard.Positioner>
+        </HoverCard.Portal>
+      </HoverCard.Root>
+    </div>
   </section>
 
   <section data-fixture="simple">

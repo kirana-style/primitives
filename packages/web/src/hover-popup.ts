@@ -21,6 +21,7 @@ export const hoverPopup = (
       "close-delay": "number",
       disabled: "boolean",
     },
+    properties: ["actionsRef"],
     create,
     changes: { onOpenChange: { event: "open-change", prop: "open" } },
     parts: {

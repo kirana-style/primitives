@@ -2876,7 +2876,8 @@ export const vocabulary = {
                 "trigger-focus",
                 "trigger-press",
                 "sibling-open",
-                "escape-key"
+                "escape-key",
+                "imperative-action"
               ],
               "cancelable": true
             }
@@ -16425,7 +16426,8 @@ export const vocabulary = {
                 "trigger-focus",
                 "trigger-press",
                 "sibling-open",
-                "escape-key"
+                "escape-key",
+                "imperative-action"
               ],
               "cancelable": true
             }

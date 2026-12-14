@@ -6,6 +6,7 @@ import type { Tour } from "@kirana-ui/core/tour"
 import "@kirana-ui/web"
 import type {
   CarouselActions,
+  HoverPopupActions,
   ChangeDetails,
   MenuActions,
   DialogActions,
@@ -103,6 +104,24 @@ document.querySelector("kui-avatar")!.addEventListener("loading-status-change", 
   find("av1-status").textContent = (event as CustomEvent<{ status: string }>).detail.status
 })
 
+// A tooltip and a hover card moved and followed from outside their parts, through their handles.
+const tooltipHandle: { current: HoverPopupActions | null } = { current: null }
+element<{ actionsRef: typeof tooltipHandle }>("kui-tooltip", "tt9").actionsRef = tooltipHandle
+find("tt9-move").addEventListener("click", () => {
+  const handle = tooltipHandle.current
+  if (!handle) return
+  handle.subscribe((state) => void (find("tt9-state").textContent = state.open ? "open" : "closed"))
+  handle.open()
+})
+const hoverCardHandle: { current: HoverPopupActions | null } = { current: null }
+element<{ actionsRef: typeof hoverCardHandle }>("kui-hover-card", "hc9").actionsRef =
+  hoverCardHandle
+find("hc9-move").addEventListener("click", () => {
+  const handle = hoverCardHandle.current
+  if (!handle) return
+  handle.subscribe((state) => void (find("hc9-state").textContent = state.open ? "open" : "closed"))
+  handle.open()
+})
 // A checkbox group a caller holds, and what the caller heard.
 const toppings = element<{ value: string[] }>("kui-checkbox-group", "cg1")
 toppings.addEventListener("value-change", (event) => {

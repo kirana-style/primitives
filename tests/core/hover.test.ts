@@ -5,7 +5,7 @@ import { bind } from "../../packages/core/src/bind.ts"
 import { details } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { createTooltip } from "../../packages/core/src/tooltip.ts"
-import type { HoverPopupProps } from "../../packages/core/src/tooltip.ts"
+import type { HoverPopupActions, HoverPopupProps } from "../../packages/core/src/tooltip.ts"
 import { createHover } from "../../packages/core/src/services/hover.ts"
 import type { HoverOptions } from "../../packages/core/src/services/hover.ts"
 import { find, mount } from "./page.ts"
@@ -239,6 +239,105 @@ describe("a popup that opens on hover", () => {
     expect(next.open.peek()).toBe(false)
     vi.advanceTimersByTime(600)
     expect(next.open.peek()).toBe(true)
+  })
+})
+
+describe("a tooltip's handle", () => {
+  let later = 600_000
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"] })
+    clock += 60_000
+    vi.setSystemTime(clock)
+    // Each test begins later on the service's clock than the one before closed its tooltip.
+    vi.advanceTimersByTime((later += 600_000))
+  })
+  afterEach(() => void vi.useRealTimers())
+
+  function tooltip(given: Partial<HoverPopupProps> = {}) {
+    const root = mount(PAGE)
+    const ref: { current: HoverPopupActions | null } = { current: null }
+    const reasons: string[] = []
+    const made = createTooltip(
+      signal<HoverPopupProps>({
+        id: "th",
+        actionsRef: ref,
+        onOpenChange: (open, by) => void reasons.push(`${open ? "open" : "close"}: ${by.reason}`),
+        ...given,
+      })
+    )
+    const trigger = find(root, "trigger")
+    onTestFinished(bind(trigger, made.trigger))
+    onTestFinished(bind(find(root, "popup"), made.popup))
+    onTestFinished(made.mount())
+    onTestFinished(() => made.setOpen(false, details("test")))
+    const pointer = (type: string) =>
+      trigger.dispatchEvent(new PointerEvent(type, { pointerType: "mouse" }))
+    const moveTo = (x: number, y: number) =>
+      document.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y }))
+    return { made, trigger, reasons, pointer, moveTo, handle: ref.current! }
+  }
+
+  it("opens it with no wait and closes it, and says whether it is open", () => {
+    const { handle, reasons } = tooltip({ disabled: true })
+    const heard: boolean[] = []
+    onTestFinished(handle.subscribe((state) => void heard.push(state.open)))
+    expect(handle.state()).toEqual({ open: false })
+    handle.open()
+    expect(handle.state()).toEqual({ open: true })
+    handle.open()
+    handle.close()
+    expect(heard).toEqual([true, false])
+    expect(reasons).toEqual(["open: imperative-action", "close: imperative-action"])
+  })
+
+  it("keeps it open while the pointer moves elsewhere, until it has come and left", () => {
+    const { handle, reasons, moveTo } = tooltip()
+    handle.open()
+    moveTo(400, 400)
+    vi.advanceTimersByTime(1000)
+    moveTo(500, 300)
+    expect(handle.state().open).toBe(true)
+    // Onto the popup, and off it: now it is the pointer's.
+    moveTo(50, 80)
+    moveTo(400, 400)
+    expect(handle.state().open).toBe(false)
+    expect(reasons).toEqual(["open: imperative-action", "close: trigger-hover"])
+  })
+
+  it("closes as the pointer leaves the trigger it was on when its caller opened it", () => {
+    const { handle, pointer, moveTo } = tooltip()
+    pointer("pointerenter")
+    pointer("pointerdown")
+    handle.open()
+    expect(handle.state().open).toBe(true)
+    pointer("pointerleave")
+    moveTo(400, 400)
+    expect(handle.state().open).toBe(false)
+  })
+
+  it("keeps one the pointer is resting to open from opening", () => {
+    const { handle, pointer, reasons } = tooltip({ delay: 100 })
+    pointer("pointerenter")
+    vi.advanceTimersByTime(50)
+    handle.close()
+    vi.advanceTimersByTime(1000)
+    expect(handle.state().open).toBe(false)
+    expect(reasons).toEqual([])
+  })
+
+  it("refused, leaves the next opening the pointer's as any", () => {
+    let refuse = true
+    const { handle, pointer, moveTo } = tooltip({
+      delay: 0,
+      onOpenChange: (_open, by) => refuse && by.cancel(),
+    })
+    handle.open()
+    expect(handle.state().open).toBe(false)
+    refuse = false
+    pointer("pointerenter")
+    expect(handle.state().open).toBe(true)
+    moveTo(400, 400)
+    expect(handle.state().open).toBe(false)
   })
 })
 

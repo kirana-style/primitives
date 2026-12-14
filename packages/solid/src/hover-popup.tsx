@@ -1,5 +1,5 @@
 import type { ChangeDetails, ReadonlySignal } from "@kirana-ui/core"
-import type { HoverPopup, HoverPopupProps } from "@kirana-ui/core/tooltip"
+import type { HoverPopup, HoverPopupActions, HoverPopupProps } from "@kirana-ui/core/tooltip"
 import { defined } from "@kirana-ui/core"
 import type { HoverPopupOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createContext, createUniqueId, useContext } from "solid-js"
@@ -16,6 +16,11 @@ export type RootProps = {
   delay?: number
   closeDelay?: number
   disabled?: boolean
+  /**
+   * Where it puts its handle (`HoverPopupActions`): `current` holds it while the component is in
+   * the page, and is `null` once it is gone.
+   */
+  actionsRef?: { current: HoverPopupActions | null }
   id?: string
   children?: JSX.Element
 }
@@ -56,6 +61,7 @@ export function hoverPopup<Props extends PartsProps>(
       delay: props.delay,
       closeDelay: props.closeDelay,
       disabled: props.disabled,
+      actionsRef: props.actionsRef,
       onOpenChange: (open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) =>
         props.onOpenChange?.(open, details),
     }))

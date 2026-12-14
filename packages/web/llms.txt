@@ -2287,7 +2287,7 @@ This part writes no state attribute or CSS variable of its own: `root`.
 import "@kirana-ui/web/hover-card"
 ```
 
-`<kui-hover-card>` around a `kui-part="trigger"` link and a `portal` with a `positioner` around the `popup`, which the pointer may enter. `open`, `default-open`, `delay`, `close-delay`, `disabled`; it tells `open-change`.
+`<kui-hover-card>` around a `kui-part="trigger"` link and a `portal` with a `positioner` around the `popup`, which the pointer may enter. `open`, `default-open`, `delay`, `close-delay`, `disabled`, and `actionsRef` as a property (its handle, a `HoverPopupActions`); it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2296,6 +2296,10 @@ Attributes of the element (each also a property, in camel case):
 - `delay` (number): How long the pointer rests on the trigger before the popup opens, in milliseconds.
 - `close-delay` (number): How long after the pointer leaves the popup closes, in milliseconds.
 - `disabled` (boolean): Disabled: the pointer and focus do not open it.
+
+Properties only:
+
+- `actionsRef`: Where it puts its handle for a caller outside its parts (`HoverPopupActions`): `current` holds it while the component is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 
@@ -4911,7 +4915,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/tooltip"
 ```
 
-`<kui-tooltip>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which may hold an `arrow`. `open`, `default-open`, `delay`, `close-delay`, `disabled`; it tells `open-change`.
+`<kui-tooltip>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which may hold an `arrow`. `open`, `default-open`, `delay`, `close-delay`, `disabled`, and `actionsRef` as a property (its handle, a `HoverPopupActions`); it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -4920,6 +4924,10 @@ Attributes of the element (each also a property, in camel case):
 - `delay` (number): How long the pointer rests on the trigger before the popup opens, in milliseconds.
 - `close-delay` (number): How long after the pointer leaves the popup closes, in milliseconds.
 - `disabled` (boolean): Disabled: the pointer and focus do not open it.
+
+Properties only:
+
+- `actionsRef`: Where it puts its handle for a caller outside its parts (`HoverPopupActions`): `current` holds it while the component is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 

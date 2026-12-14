@@ -191,7 +191,12 @@ The named types the props below mention, each with the entry of this package it 
 - `FormSubmitReason` (`@kirana-ui/solid`): `"submit"`. Why a form's `onFormSubmit` is told.
 - `FormValues` (`@kirana-ui/solid`): `Record<string, FormDataEntryValue | FormDataEntryValue[]>`. A form's values by field name, as `FormData` holds them: a list where a name is there more than once.
 - `HourCycle` (`@kirana-ui/solid`): `12 | 24`. A clock of twelve hours and a day period, or of twenty-four.
-- `HoverCardOpenChangeReason` (`@kirana-ui/solid`): `"trigger-hover" | "trigger-focus" | "trigger-press" | "sibling-open" | "escape-key"`. Why a hover card's `onOpenChange` is told.
+- `HoverCardOpenChangeReason` (`@kirana-ui/solid`): `"trigger-hover" | "trigger-focus" | "trigger-press" | "sibling-open" | "escape-key" | "imperative-action"`. Why a hover card's `onOpenChange` is told.
+- `HoverPopupActions` (`@kirana-ui/solid`): What a caller does to a tooltip or a hover card from outside its parts, and how it reads and follows it. Each change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be refused there.
+    - `open(): void`: Opens it at its trigger with no wait, a disabled one too. It stays until `close()`, Escape or a press on its trigger, or until the pointer has come to it and left.
+    - `close(): void`: Closes it with no wait. One the pointer is resting to open does not open.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `HoverPopupOpenChangeReason` (`@kirana-ui/solid`): `TooltipOpenChangeReason | HoverCardOpenChangeReason`. Why a tooltip's or a hover card's `onOpenChange` is told: one controller, and one list of reasons, the parts drawn for either.
 - `Hsva` (`@kirana-ui/solid`): Hue from 0 to 360, saturation and brightness (value) from 0 to 100, alpha from 0 to 1: what a colour area draws, saturation across and brightness up.
     - `h: number`
@@ -384,7 +389,7 @@ The named types the props below mention, each with the entry of this package it 
 - `ToastState<Content = string>` (`@kirana-ui/solid`): `ToastOptions<Content> | (string extends Content ? string : never)`. What a promise's toast shows in one of its states: a toast's options, or a string, which is its title (where a title may be a string).
 - `ToggleGroupValueChangeReason` (`@kirana-ui/solid`): `"press"`. Why a toggle group's `onValueChange` is told.
 - `TogglePressedChangeReason` (`@kirana-ui/solid`): `"press"`. Why a toggle's `onPressedChange` is told.
-- `TooltipOpenChangeReason` (`@kirana-ui/solid`): `"trigger-hover" | "trigger-focus" | "trigger-press" | "sibling-open" | "escape-key"`. Why a tooltip's `onOpenChange` is told.
+- `TooltipOpenChangeReason` (`@kirana-ui/solid`): `"trigger-hover" | "trigger-focus" | "trigger-press" | "sibling-open" | "escape-key" | "imperative-action"`. Why a tooltip's `onOpenChange` is told.
 - `TourOpenChangeReason` (`@kirana-ui/solid`): `"close-press" | "finish" | "escape-key" | "outside-press"`. Why a tour's `onOpenChange` is told.
 - `TourShownStep<Step extends TourStep = TourStep>` (`@kirana-ui/solid/tour`): What the popup's `children` is told of the step it shows, to draw it.
     - `step: Step | undefined`: The step shown, as the page gave it; `undefined` while none is.
@@ -554,6 +559,7 @@ What the entries export beside the components, their parts' props types and the 
 - `Direction`, from `@kirana-ui/solid`: The reading direction: left to right, or right to left.
 - `DismissalReason`, from `@kirana-ui/solid`: A reason that means a person dismissed something: Escape, a press outside, focus leaving, a swipe.
 - `Handle`, from `@kirana-ui/solid`: What every `actionsRef` handle gives beside its component's own actions: the component's state now, and a way to follow it from outside its parts.
+- `HoverPopupState`, from `@kirana-ui/solid`: What a tooltip or a hover card is now, as its handle's `state()` says it.
 - `isDismissal(reason: string)`, from `@kirana-ui/solid`: Whether a change's reason means a person dismissed something rather than chose something in it: Escape, a press outside, focus leaving, a swipe away. A Close button, an item chosen and a trigger pressed again are choices. For "Discard changes?": `if (!open && isDismissal(details.reason) && dirty) details.cancel()`.
 - `ItemLabels`, from `@kirana-ui/solid`: The labels of a control's values, as its caller gives them: a list of values with their labels, or, for values that are text, the labels by value (`{ apple: "Apple" }`).
 - `MenuState`, from `@kirana-ui/solid`: What a menu is now, as its handle's `state()` says it.
@@ -3185,6 +3191,7 @@ Props of its root:
 - `delay?: number`: How long the pointer rests on the trigger before the popup opens, in milliseconds. Default `600`.
 - `closeDelay?: number`: How long after the pointer leaves the popup closes, in milliseconds. Default `300`.
 - `disabled?: boolean`: Disabled: the pointer and focus do not open it.
+- `actionsRef?: { current: HoverPopupActions | null }`: Where it puts its handle (`HoverPopupActions`): `current` holds it while the component is in the page, and is `null` once it is gone.
 
 Each part, and its own props:
 
@@ -5735,6 +5742,7 @@ Props of its root:
 - `delay?: number`: How long the pointer rests on the trigger before the popup opens, in milliseconds. Default `600`.
 - `closeDelay?: number`: How long after the pointer leaves the popup closes, in milliseconds. Default `0`.
 - `disabled?: boolean`: Disabled: the pointer and focus do not open it.
+- `actionsRef?: { current: HoverPopupActions | null }`: Where it puts its handle (`HoverPopupActions`): `current` holds it while the component is in the page, and is `null` once it is gone.
 
 Each part, and its own props:
 

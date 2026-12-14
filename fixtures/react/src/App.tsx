@@ -2,6 +2,7 @@ import { JapaneseCalendar } from "@internationalized/date"
 import type {
   MessageScrollerActions,
   CarouselActions,
+  HoverPopupActions,
   DialogActions,
   PopoverActions,
   SelectActions,
@@ -433,6 +434,23 @@ export function App() {
   const [due, setDue] = useState("2026-03-14")
   const [trip, setTrip] = useState("none")
   const [reign, setReign] = useState("none")
+  // A tooltip and a hover card moved and followed from outside their parts, through their handles.
+  const tooltipHandle = useRef<HoverPopupActions | null>(null)
+  const [tooltipTold, setTooltipTold] = useState("")
+  const moveTooltip = () => {
+    const handle = tooltipHandle.current
+    if (!handle) return
+    handle.subscribe((state) => setTooltipTold(state.open ? "open" : "closed"))
+    handle.open()
+  }
+  const hoverCardHandle = useRef<HoverPopupActions | null>(null)
+  const [hoverCardTold, setHoverCardTold] = useState("")
+  const moveHoverCard = () => {
+    const handle = hoverCardHandle.current
+    if (!handle) return
+    handle.subscribe((state) => setHoverCardTold(state.open ? "open" : "closed"))
+    handle.open()
+  }
   const [paged, setPaged] = useState("1")
   const [stars, setStars] = useState("2")
   const [stepped, setStepped] = useState("0")
@@ -963,6 +981,45 @@ export function App() {
         <button data-testid="h3-remove" onClick={() => setTipKept(false)}>
           Remove
         </button>
+      </section>
+
+      <section data-fixture="hover-handles">
+        <div>
+          <button type="button" data-testid="tt9-move" onClick={moveTooltip}>
+            Show the tooltip
+          </button>
+          <output data-testid="tt9-state">{tooltipTold}</output>
+          <button type="button" data-testid="hc9-move" onClick={moveHoverCard}>
+            Show the card
+          </button>
+          <output data-testid="hc9-state">{hoverCardTold}</output>
+        </div>
+        <div>
+          <Tooltip.Root id="tt9" actionsRef={tooltipHandle}>
+            <Tooltip.Trigger data-testid="tt9-trigger">Copy</Tooltip.Trigger>
+            <Tooltip.Portal>
+              <Tooltip.Positioner sideOffset={8} data-testid="tt9-positioner">
+                <Tooltip.Popup className="tip" data-testid="tt9-popup">
+                  Copied
+                </Tooltip.Popup>
+              </Tooltip.Positioner>
+            </Tooltip.Portal>
+          </Tooltip.Root>
+        </div>
+        <div>
+          <HoverCard.Root id="hc9" actionsRef={hoverCardHandle}>
+            <HoverCard.Trigger href="#kirana" data-testid="hc9-trigger">
+              Kirana
+            </HoverCard.Trigger>
+            <HoverCard.Portal>
+              <HoverCard.Positioner side="bottom" sideOffset={8} data-testid="hc9-positioner">
+                <HoverCard.Popup className="tip" data-testid="hc9-popup">
+                  Styles, compiled.
+                </HoverCard.Popup>
+              </HoverCard.Positioner>
+            </HoverCard.Portal>
+          </HoverCard.Root>
+        </div>
       </section>
 
       <section data-fixture="simple">

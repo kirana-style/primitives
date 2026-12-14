@@ -25,7 +25,14 @@ export const tooltipVocabulary = defineComponent({
     description: "Holds the tooltip: whether it is open. It draws no element.",
     callbacks: {
       onOpenChange: {
-        reasons: ["trigger-hover", "trigger-focus", "trigger-press", "sibling-open", "escape-key"],
+        reasons: [
+          "trigger-hover",
+          "trigger-focus",
+          "trigger-press",
+          "sibling-open",
+          "escape-key",
+          "imperative-action",
+        ],
       },
     },
   },

@@ -407,6 +407,7 @@ export function App() {
   const [density, setDensity] = createSignal("")
   const [qty, setQty] = createSignal("5")
   const [place, setPlace] = createSignal("")
+  const [ac1Lit, setAc1Lit] = createSignal<string | null>(null)
   const [named, setNamed] = createSignal("")
   const [did, setDid] = createSignal("none")
   const [cm2Lit, setCm2Lit] = createSignal<string | null>("beta")
@@ -2769,7 +2770,12 @@ export function App() {
           </NumberField.Group>
         </NumberField.Root>
         <output data-testid="nf1-output">{qty()}</output>
-        <Autocomplete.Root id="ac1" name="place" onValueChange={(next: string) => setPlace(next)}>
+        <Autocomplete.Root
+          id="ac1"
+          name="place"
+          onValueChange={(next: string) => setPlace(next)}
+          onHighlightedValueChange={(next) => setAc1Lit(next)}
+        >
           <Autocomplete.Input aria-label="Place" data-testid="ac1-input" />
           <Autocomplete.Portal>
             <Autocomplete.Positioner sideOffset={4} data-testid="ac1-positioner">
@@ -2792,6 +2798,7 @@ export function App() {
           </Autocomplete.Portal>
         </Autocomplete.Root>
         <output data-testid="ac1-output">{place()}</output>
+        <output data-testid="ac1-lit">{ac1Lit() ?? "none"}</output>
         <Select.Root id="s4" defaultValue="Row 1">
           <Select.Trigger data-testid="s4-trigger">
             <Select.Value data-testid="s4-value" />

@@ -187,11 +187,13 @@ for (const each of ["sm2", "sm3"]) {
 }
 one("kui-combobox", "cb1", "cb1-output")
 // The item the reader is on, previewed as it moves.
-element("kui-combobox", "cb1").addEventListener("highlighted-value-change", (event) => {
-  if (event.target !== event.currentTarget) return
-  find("cb1-lit").textContent =
-    (event as CustomEvent<{ highlightedValue: string | null }>).detail.highlightedValue ?? "none"
-})
+const previewed = (tag: "kui-autocomplete" | "kui-combobox", id: string) =>
+  element(tag, id).addEventListener("highlighted-value-change", (event) => {
+    if (event.target !== event.currentTarget) return
+    find(`${id}-lit`).textContent =
+      (event as CustomEvent<{ highlightedValue: string | null }>).detail.highlightedValue ?? "none"
+  })
+previewed("kui-combobox", "cb1")
 one("kui-combobox", "pl3", "pl3-output")
 // A combobox's items as data, in groups: the combobox filters them, and a collection draws them.
 const PANTRY = [
@@ -260,6 +262,7 @@ element<Placed>("kui-popover", "pm3").positioning = {
 }
 one("kui-number-field", "nf1", "nf1-output", "null")
 one("kui-autocomplete", "ac1", "ac1-output")
+previewed("kui-autocomplete", "ac1")
 
 let outside = 0
 find("mm1-outside").addEventListener("click", () => {

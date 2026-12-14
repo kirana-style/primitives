@@ -1,7 +1,7 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
-  import type { AutocompleteOpenChangeReason, AutocompleteValueChangeReason } from "@kirana-ui/core/reasons"
+  import type { AutocompleteHighlightedValueChangeReason, AutocompleteOpenChangeReason, AutocompleteValueChangeReason } from "@kirana-ui/core/reasons"
   import { createAutocomplete } from "@kirana-ui/core/autocomplete"
 
   import { provide } from "../combobox/context.ts"
@@ -9,7 +9,8 @@
   import { controller } from "../runtime.svelte.ts"
   import type { RootProps } from "./types.ts"
 
-  // A combobox whose text is the value: `bind:value` is the text. The list only suggests.
+  // A combobox whose text is the value: `bind:value` is the text, and `bind:highlightedValue` the
+  // suggestion the reader is on. The list only suggests.
   let {
     value = $bindable(),
     defaultValue,
@@ -28,6 +29,9 @@
     form,
     virtualized,
     autoHighlight,
+    highlightedValue = $bindable(),
+    defaultHighlightedValue,
+    onHighlightedValueChange,
     id,
     children,
   }: RootProps = $props()
@@ -41,6 +45,11 @@
   function changeOpen(next: boolean, by: ChangeDetails<AutocompleteOpenChangeReason>) {
     onOpenChange?.(next, by)
     if (!by.canceled) open = next
+  }
+
+  function changeHighlight(next: string | null, by: ChangeDetails<AutocompleteHighlightedValueChangeReason>) {
+    onHighlightedValueChange?.(next, by)
+    if (!by.canceled) highlightedValue = next
   }
 
   provide(
@@ -61,8 +70,11 @@
       form,
       virtualized,
       autoHighlight,
+      highlightedValue,
+      defaultHighlightedValue,
       onValueChange: changeValue,
       onOpenChange: changeOpen,
+      onHighlightedValueChange: changeHighlight,
     }))
   )
 </script>

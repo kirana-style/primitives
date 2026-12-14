@@ -327,6 +327,7 @@
   let paged = $state("1")
   let qty = $state("5")
   let place = $state("")
+  let ac1Lit = $state<string | null>(null)
   let named = $state("")
   let did = $state("none")
   let cm2Lit = $state<string | null>("beta")
@@ -2424,7 +2425,12 @@
         </NumberField.Group>
       </NumberField.Root>
       <output data-testid="nf1-output">{qty}</output>
-      <Autocomplete.Root id="ac1" name="place" onValueChange={(next: string) => (place = next)}>
+      <Autocomplete.Root
+        id="ac1"
+        name="place"
+        onValueChange={(next: string) => (place = next)}
+        onHighlightedValueChange={(next) => (ac1Lit = next)}
+      >
         <Autocomplete.Input aria-label="Place" data-testid="ac1-input" />
         <Autocomplete.Portal>
           <Autocomplete.Positioner sideOffset={4} data-testid="ac1-positioner">
@@ -2445,6 +2451,7 @@
         </Autocomplete.Portal>
       </Autocomplete.Root>
       <output data-testid="ac1-output">{place}</output>
+      <output data-testid="ac1-lit">{ac1Lit ?? "none"}</output>
       <Select.Root id="s4" defaultValue="Row 1">
         <Select.Trigger data-testid="s4-trigger">
           <Select.Value data-testid="s4-value" />

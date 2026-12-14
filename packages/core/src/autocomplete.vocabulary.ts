@@ -48,6 +48,7 @@ export const autocompleteVocabulary = defineComponent({
           "outside-press",
         ],
       },
+      onHighlightedValueChange: root.callbacks.onHighlightedValueChange,
     },
   },
   input: {

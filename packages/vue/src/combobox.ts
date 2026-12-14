@@ -1,6 +1,7 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
 import type {
+  AutocompleteHighlightedValueChangeReason,
   AutocompleteOpenChangeReason,
   AutocompleteValueChangeReason,
   ComboboxHighlightedValueChangeReason,
@@ -390,7 +391,7 @@ const Collection = defineComponent({
 
 export type AutocompleteRootProps = Omit<
   AutocompleteProps,
-  "id" | "value" | "onValueChange" | "onOpenChange"
+  "id" | "value" | "onValueChange" | "onOpenChange" | "onHighlightedValueChange"
 > & {
   /** The text, which is the value: `v-model`. */
   modelValue?: string | undefined
@@ -400,9 +401,20 @@ export type AutocompleteRootProps = Omit<
 export type AutocompleteRootEmits = {
   "update:modelValue": (value: string) => void
   valueChange: (value: string, details: ChangeDetails<AutocompleteValueChangeReason>) => void
-} & Changes<"open", boolean, ChangeDetails<AutocompleteOpenChangeReason>>
+} & Changes<"open", boolean, ChangeDetails<AutocompleteOpenChangeReason>> &
+  Changes<
+    "highlightedValue",
+    string | null,
+    ChangeDetails<AutocompleteHighlightedValueChangeReason>
+  >
 
-/** A combobox whose text is the value: `v-model` is the text. The list only suggests. */
+/** A text, or `null` for none: Vue hands on what it is given, unread. */
+const TEXT_OR_NULL = null as unknown as PropType<string | null>
+
+/**
+ * A combobox whose text is the value: `v-model` is the text, and `v-model:highlightedValue` the
+ * suggestion the reader is on. The list only suggests.
+ */
 const AutocompleteRoot = defineComponent({
   name: "AutocompleteRoot",
   props: {
@@ -424,9 +436,18 @@ const AutocompleteRoot = defineComponent({
     form: String,
     virtualized: Object as PropType<AutocompleteProps["virtualized"]>,
     autoHighlight: Boolean,
+    highlightedValue: { type: TEXT_OR_NULL, default: undefined as unknown },
+    defaultHighlightedValue: { type: TEXT_OR_NULL, default: undefined as unknown },
     id: String,
   },
-  emits: ["update:modelValue", "valueChange", "update:open", "openChange"],
+  emits: [
+    "update:modelValue",
+    "valueChange",
+    "update:open",
+    "openChange",
+    "update:highlightedValue",
+    "highlightedValueChange",
+  ],
   setup(props, { slots, emit }) {
     const generated = useId()
     scope.provide(
@@ -447,6 +468,8 @@ const AutocompleteRoot = defineComponent({
         form: props.form,
         virtualized: props.virtualized,
         autoHighlight: props.autoHighlight,
+        highlightedValue: props.highlightedValue as string | null | undefined,
+        defaultHighlightedValue: props.defaultHighlightedValue as string | null | undefined,
         onValueChange(value: string, details: ChangeDetails<AutocompleteValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:modelValue", value)
@@ -454,6 +477,13 @@ const AutocompleteRoot = defineComponent({
         onOpenChange(open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) {
           emit("openChange", open, details)
           if (!details.canceled) emit("update:open", open)
+        },
+        onHighlightedValueChange(
+          value: string | null,
+          details: ChangeDetails<AutocompleteHighlightedValueChangeReason>
+        ) {
+          emit("highlightedValueChange", value, details)
+          if (!details.canceled) emit("update:highlightedValue", value)
         },
       }))
     )

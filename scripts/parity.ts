@@ -442,9 +442,6 @@ const PROPS: Record<string, PropIdiom> = {
       "Autocomplete.Root.itemToStringValue": ONE_COMBOBOX,
       "Autocomplete.Root.presentation": ONE_COMBOBOX,
       "Autocomplete.Root.sheetBelow": ONE_COMBOBOX,
-      "Autocomplete.Root.highlightedValue": ONE_COMBOBOX,
-      "Autocomplete.Root.defaultHighlightedValue": ONE_COMBOBOX,
-      "Autocomplete.Root.onHighlightedValueChange": ONE_COMBOBOX,
     },
     open: {
       "*.Clear.keepMounted": KEPT,

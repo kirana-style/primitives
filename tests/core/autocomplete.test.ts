@@ -191,6 +191,64 @@ describe("an autocomplete", () => {
   })
 })
 
+describe("an autocomplete's highlighted suggestion", () => {
+  function followed(given: Partial<AutocompleteProps> = {}) {
+    const moves: string[] = []
+    const made = autocomplete({
+      onHighlightedValueChange: (value, by) => void moves.push(`${value} ${by.reason}`),
+      ...given,
+    })
+    return { ...made, moves }
+  }
+
+  it("is told as the keys and the pointer move it, and told as none once the list closes", async () => {
+    const { input, list, moves, press } = followed()
+    input.focus()
+    await userEvent.keyboard("os")
+    await settled()
+    // Typing alone highlights nothing, so there is nothing to tell.
+    expect(moves).toEqual([])
+    await press("ArrowDown")
+    await press("ArrowDown")
+    await userEvent.hover(list.querySelector("#a-Oslo")!)
+    await settled()
+    await press("Escape")
+    expect(moves).toEqual([
+      "Oslo list-navigation",
+      "Osaka list-navigation",
+      "Oslo item-hover",
+      "null none",
+    ])
+  })
+
+  it("is told as what is typed puts it on the first suggestion, when asked to", async () => {
+    const { input, moves } = followed({ autoHighlight: true })
+    input.focus()
+    await userEvent.keyboard("osa")
+    await settled()
+    expect(moves.at(0)).toBe("Oslo input-change")
+    expect(moves.at(-1)).toBe("Osaka input-change")
+  })
+
+  it("is the caller's when the caller holds it, and takes the one it starts with", async () => {
+    const { input, moves, press, made } = followed({ highlightedValue: "Paris", filter: null })
+    input.focus()
+    await userEvent.keyboard("o")
+    await settled()
+    expect(input.getAttribute("aria-activedescendant")).toBe("a-Paris")
+    await press("ArrowUp")
+    // Asked, and not written back: the highlight is where the caller left it.
+    expect(moves).toContain("Osaka list-navigation")
+    expect(input.getAttribute("aria-activedescendant")).toBe("a-Paris")
+    expect(made.value.peek()).toBe(null)
+
+    const begun = followed({ defaultHighlightedValue: "Osaka" })
+    begun.input.focus()
+    await begun.press("ArrowDown")
+    expect(begun.input.getAttribute("aria-activedescendant")).toBe("a-Osaka")
+  })
+})
+
 describe("an autocomplete that completes in its input", () => {
   const selected = (input: HTMLInputElement) =>
     input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0)

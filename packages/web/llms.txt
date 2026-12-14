@@ -196,7 +196,7 @@ These parts write no state attribute or CSS variable of their own: `title` and `
 import "@kirana-ui/web/autocomplete"
 ```
 
-`<kui-autocomplete>`: a combobox whose text is the value, with a combobox's parts: the list only suggests. `value`, `default-value`, `open`, `default-open`, `mode`, `open-on-input-click`, `auto-highlight`, `disabled`, `read-only`, `required`, `name`, `form`; `filter` and `items` as properties (with `items`, the suggestions are a `<template kui-each="collection">`, as a combobox's); it tells `value-change` and `open-change`.
+`<kui-autocomplete>`: a combobox whose text is the value, with a combobox's parts: the list only suggests. `value`, `default-value`, `open`, `default-open`, `mode`, `open-on-input-click`, `auto-highlight`, `highlighted-value`, `default-highlighted-value`, `disabled`, `read-only`, `required`, `name`, `form`; `filter` and `items` as properties (with `items`, the suggestions are a `<template kui-each="collection">`, as a combobox's), and `highlightedValue = null` for none highlighted; it tells `value-change`, `open-change` and `highlighted-value-change` (`detail.highlightedValue`, `null` when none is).
 
 Attributes of the element (each also a property, in camel case):
 
@@ -207,6 +207,8 @@ Attributes of the element (each also a property, in camel case):
 - `mode` (string): `"list"` (the default): the suggestions are filtered by what is typed. `"both"`: they are filtered, and the rest of the first one that begins with what is typed is written after it in the input, selected, so typing on replaces it and Enter or Tab keeps it; the arrows write the suggestion they are on into the input. `"inline"`: written so, and not filtered. `"none"`: neither; the suggestions are as the caller draws them. A completion is not written into a word an input method is composing, nor after a deletion.
 - `open-on-input-click` (boolean): Whether a press on the input opens the list. Default: it opens when something is typed.
 - `auto-highlight` (boolean): The first suggestion for what was typed is highlighted as one types, so Enter takes it. Off by default: no suggestion is highlighted for having been typed at, and Enter is the form's, with the text as typed, until an arrow or the pointer has gone to one.
+- `highlighted-value` (string): The highlighted suggestion's value: the one Enter takes, what a page previews as the reader goes through the list. `null`: none is. Given, it is the caller's, shown while the list is open: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
+- `default-highlighted-value` (string): The suggestion the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none. Read once.
 - `disabled` (boolean): Disabled: it cannot be changed.
 - `read-only` (boolean): Its text can be read and not changed: nothing typed is taken, no suggestion pressed is written in, and its clear button does nothing. The list still opens (by its button, the arrows, or a press with `openOnInputClick`) and can be gone through. It keeps focus, and its text is still submitted.
 - `required` (boolean): Needed: in a `Field`, leaving it empty is then invalid.
@@ -222,6 +224,7 @@ Events:
 
 - `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
 - `open-change`: `event.detail.open`, with `event.detail.details`. `preventDefault()` keeps `open` as it was.
+- `highlighted-value-change`: `event.detail.highlightedValue`, with `event.detail.details`. `preventDefault()` keeps `highlightedValue` as it was.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 

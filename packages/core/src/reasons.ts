@@ -23,6 +23,12 @@ export type AlertDialogOpenChangeReason = Of<"alertDialog", "root", "onOpenChang
 export type AutocompleteValueChangeReason = Of<"autocomplete", "root", "onValueChange">
 /** Why an autocomplete's `onOpenChange` is told. */
 export type AutocompleteOpenChangeReason = Of<"autocomplete", "root", "onOpenChange">
+/** Why an autocomplete's `onHighlightedValueChange` is told. */
+export type AutocompleteHighlightedValueChangeReason = Of<
+  "autocomplete",
+  "root",
+  "onHighlightedValueChange"
+>
 /** Why a calendar's `onValueChange` is told. */
 export type CalendarValueChangeReason = Of<"calendar", "root", "onValueChange">
 /** Why a calendar's `onMonthChange` is told. */

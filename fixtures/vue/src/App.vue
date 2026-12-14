@@ -357,6 +357,7 @@ const years = ref<DateRange | null>(null)
 const paged = ref("1")
 const qty = ref("5")
 const place = ref("")
+const ac1Lit = ref<string | null>(null)
 const named = ref("")
 const did = ref("none")
 const cm2Lit = ref<string | null>("beta")
@@ -2402,7 +2403,12 @@ const stageWords = (step: SortableListMessage) =>
         </NumberField.Group>
       </NumberField.Root>
       <output data-testid="nf1-output">{{ qty }}</output>
-      <Autocomplete.Root id="ac1" name="place" @value-change="(next: string) => (place = next)">
+      <Autocomplete.Root
+        id="ac1"
+        name="place"
+        @value-change="(next: string) => (place = next)"
+        @highlighted-value-change="(next: string | null) => (ac1Lit = next)"
+      >
         <Autocomplete.Input aria-label="Place" data-testid="ac1-input" />
         <Autocomplete.Portal>
           <Autocomplete.Positioner :side-offset="4" data-testid="ac1-positioner">
@@ -2423,6 +2429,7 @@ const stageWords = (step: SortableListMessage) =>
         </Autocomplete.Portal>
       </Autocomplete.Root>
       <output data-testid="ac1-output">{{ place }}</output>
+      <output data-testid="ac1-lit">{{ ac1Lit ?? "none" }}</output>
       <Select.Root id="s4" default-value="Row 1">
         <Select.Trigger data-testid="s4-trigger">
           <Select.Value data-testid="s4-value" />

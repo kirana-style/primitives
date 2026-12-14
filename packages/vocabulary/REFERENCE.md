@@ -1920,6 +1920,7 @@ Holds the autocomplete: the text, and whether the suggestions are open. It draws
 | --- | --- |
 | `onValueChange` | `input-change`, `item-press`, `input-submit`, `input-blur`, `clear-press`, `form-reset` |
 | `onOpenChange` | `trigger-press`, `input-change`, `list-navigation`, `item-press`, `input-submit`, `focus-out`, `escape-key`, `outside-press` |
+| `onHighlightedValueChange` | `list-navigation`, `item-hover`, `input-change`, `none` |
 
 ### Autocomplete.Input
 

@@ -41,6 +41,7 @@ The named types the props below mention, each with the entry of this package it 
 - `AccordionValueChangeReason` (`@kirana-ui/vue`): `"trigger-press"`. Why an accordion's `onValueChange` is told.
 - `Align` (`@kirana-ui/vue`): `"start" | "center" | "end"`. Where along its side a popup is: at the anchor's start, its centre or its end.
 - `Anchor` (`@kirana-ui/vue`): `Element | VirtualElement`. What a popup is placed against: an element, or a place in the viewport that is none.
+- `AutocompleteHighlightedValueChangeReason` (`@kirana-ui/vue`): `"list-navigation" | "item-hover" | "input-change" | "none"`. Why an autocomplete's `onHighlightedValueChange` is told.
 - `AutocompleteOpenChangeReason` (`@kirana-ui/vue`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press"`. Why an autocomplete's `onOpenChange` is told.
 - `AutocompleteValueChangeReason` (`@kirana-ui/vue`): `"input-change" | "item-press" | "input-submit" | "input-blur" | "clear-press" | "form-reset"`. Why an autocomplete's `onValueChange` is told.
 - `CalendarDay` (`@kirana-ui/vue`): A day in the grid of a month shown.
@@ -1052,9 +1053,12 @@ Props of its root:
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
 - `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
 - `autoHighlight?: boolean`: The first suggestion for what was typed is highlighted as one types, so Enter takes it. Off by default: no suggestion is highlighted for having been typed at, and Enter is the form's, with the text as typed, until an arrow or the pointer has gone to one.
+- `highlightedValue?: string | null`: `v-model:highlightedValue`. The highlighted suggestion's value: the one Enter takes, what a page previews as the reader goes through the list. `null`: none is. Given, it is the caller's, shown while the list is open: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
+- `defaultHighlightedValue?: string | null`: The suggestion the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none. Read once.
 - `modelValue?: string`: `v-model:modelValue`. The text, which is the value: `v-model`.
 - `@value-change: (value: string, details: ChangeDetails<AutocompleteValueChangeReason>) => void`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
 - `@open-change: (value: boolean, details: ChangeDetails<"trigger-press" | "outside-press" | "escape-key" | "focus-out" | "item-press" | "list-navigation" | "input-change" | "input-submit">) => void`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `@highlighted-value-change: (value: string | null, details: ChangeDetails<"item-hover" | "list-navigation" | "none" | "input-change">) => void`: Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer (`"item-hover"`), what is typed, which puts it on the first suggestion still shown with `autoHighlight` (`"input-change"`), or anything else, such as the list closing or the highlighted suggestion leaving the page (`"none"`). Told `null` when none is highlighted, as when the list closes. `details.cancel()` keeps a move of the keys or the pointer from happening.
 
 Each part, and its own props:
 

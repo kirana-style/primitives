@@ -13,6 +13,8 @@ import { createCheckboxGroup } from "../../packages/core/src/checkbox-group.ts"
 import type { CheckboxGroupProps } from "../../packages/core/src/checkbox-group.ts"
 import { createCheckbox } from "../../packages/core/src/checkbox.ts"
 import { createCollapsible } from "../../packages/core/src/collapsible.ts"
+import { createCombobox } from "../../packages/core/src/combobox.ts"
+import type { ComboboxProps } from "../../packages/core/src/combobox.ts"
 import { createDataGrid } from "../../packages/core/src/data-grid.ts"
 import type { DataGridProps, DataGridSort } from "../../packages/core/src/data-grid.ts"
 import { createDateField } from "../../packages/core/src/date-field.ts"
@@ -243,6 +245,83 @@ describe("the agent bridge", () => {
     expect(select.open.peek()).toBe(false)
     const none = await agent.act({ steps: [{ ref: "Region", action: "setValue", args: ["Mars"] }] })
     expect(none.error).toBe('Step 1 (Region): It has no choice "Mars"')
+  })
+
+  it("closes the list it opened for a choice it cannot take, and keeps none of it", async () => {
+    const { agent, find, picked, select } = page()
+    find('[data-v="Europe"]').setAttribute("aria-disabled", "true")
+    onTestFinished(agent.record())
+    const asked = (args: readonly unknown[]) =>
+      agent.act({ steps: [{ ref: "Region", action: "setValue", args }] })
+    for (const [args, said] of [
+      [["Europe"], '"Europe" cannot be chosen'],
+      [["Mars"], 'It has no choice "Mars"'],
+      [[["Asia", "Europe"]], "It holds one choice"],
+    ] as const) {
+      expect((await asked(args)).error).toBe(`Step 1 (Region): ${said}`)
+      expect(select.open.peek(), said).toBe(false)
+      // What others changed is kept a moment after it happens: nothing is, by anyone.
+      await new Promise((done) => setTimeout(done, 80))
+      expect(agent.history(), said).toEqual([])
+    }
+    expect(picked.calls).toEqual([])
+
+    // A list that was open before the step is left as it was found.
+    await agent.act({ steps: [{ ref: "Region", action: "open" }] })
+    expect((await asked(["Mars"])).ok).toBe(false)
+    expect(select.open.peek()).toBe(true)
+  })
+
+  it("takes back what it typed in a combobox to look for a choice it does not have", async () => {
+    const root = mount(`
+      <input class="input" aria-label="Fruit" />
+      <div class="positioner"><div class="popup"><div class="option">Apple</div><div class="option">Banana</div></div></div>`)
+    const find = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(name)!
+    const fruit = createCombobox(signal<ComboboxProps<string>>({ id: "co", defaultValue: "Apple" }))
+    onTestFinished(fruit.mount())
+    onTestFinished(bind(find(".input"), fruit.input))
+    for (const each of root.querySelectorAll<HTMLElement>(".option"))
+      onTestFinished(
+        bind(
+          each,
+          fruit.item(each.textContent, () => ({ id: each.textContent }))
+        )
+      )
+    onTestFinished(bind(find(".positioner"), fruit.positioner))
+    onTestFinished(bind(find(".popup"), fruit.popup))
+    const agent = createAgent({ root })
+    onTestFinished(agent.record())
+    const choosing = (name: string) =>
+      agent.act({ steps: [{ ref: "Fruit", action: "choose", args: [name] }] })
+
+    const refused = await choosing("Mango")
+    expect(refused.error).toBe('Step 1 (Fruit): It has no choice "Mango"')
+    expect(fruit.open.peek()).toBe(false)
+    expect(find<HTMLInputElement>(".input").value).toBe("Apple")
+    expect(fruit.value.peek()).toBe("Apple")
+    await new Promise((done) => setTimeout(done, 80))
+    expect(agent.history()).toEqual([])
+
+    expect((await choosing("Banana")).error).toBe(undefined)
+    expect(fruit.value.peek()).toBe("Banana")
+  })
+
+  it("takes back an agent's change after a step its list refused", async () => {
+    const { agent, find, select } = page()
+    onTestFinished(effect(() => void (find(".shown").textContent = select.value.get())))
+    onTestFinished(agent.record())
+    await agent.act({ steps: [{ ref: "Region", action: "setValue", args: ["Europe"] }] })
+    const result = await agent.act({
+      continueOnFailure: true,
+      steps: [
+        { ref: "Region", action: "setValue", args: ["Mars"] },
+        { ref: "Volume", action: "setValue", args: [43] },
+      ],
+    })
+    expect(result.ok).toBe(false)
+    await new Promise((done) => setTimeout(done, 80))
+    expect(await agent.undoSource("agent")).toMatchObject({ ok: true })
+    expect(select.value.peek()).toBe("Asia")
   })
 
   it("turns a slider by its own keys, held to its range", async () => {

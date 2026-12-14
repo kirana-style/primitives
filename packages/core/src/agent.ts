@@ -1514,6 +1514,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
     const [first] = args
     const press = () => asAgent(() => (element as HTMLElement).click())
     const listOf = () => page.getElementById(element.getAttribute("aria-controls") ?? "")
+    const closed = () => element.getAttribute("aria-expanded") !== "true"
     switch (`${component}.${action}`) {
       case "switch.toggle":
       case "checkbox.toggle":
@@ -1721,33 +1722,47 @@ export function createAgent(given: AgentOptions = {}): Agent {
         return
       }
       case "combobox.choose": {
-        ;(element as HTMLElement).focus()
-        asAgent(() => type(element as HTMLInputElement, String(first)))
+        const control = element as HTMLInputElement
+        const typed = control.value
+        const opened = closed()
+        control.focus()
+        asAgent(() => type(control, String(first)))
         const list = await until(() =>
           listOf()?.querySelector('[role="option"]') ? listOf() : null
         )
-        return choose(list, String(first))
+        try {
+          await choose(list, String(first))
+        } catch (error) {
+          // What was typed to look is taken back with the list it opened.
+          asAgent(() => type(control, typed))
+          if (opened && !closed()) asAgent(() => key(control, "Escape"))
+          if (opened) await until(closed, 300)
+          throw error
+        }
+        return
       }
       case "select.setValue": {
-        if (element.getAttribute("aria-expanded") !== "true") press()
+        const opened = closed()
+        if (opened) press()
         const list = await until(() =>
           listOf()?.querySelector('[role="option"]') ? listOf() : null
         )
         const several = severalIn(list)
         if (!several) {
-          if (Array.isArray(first)) {
-            if (first.length !== 1) {
-              // Opened to find out, and closed again.
-              if (element.getAttribute("aria-expanded") === "true") press()
-              throw new Error("It holds one choice")
-            }
-            return choose(list, String(first[0]))
+          const wanted = Array.isArray(first) ? first : [first]
+          try {
+            if (wanted.length !== 1) throw new Error("It holds one choice")
+            await choose(list, String(wanted[0]))
+          } catch (error) {
+            // Opened to find the choice, and closed again: one that was open stays open.
+            if (opened && !closed()) press()
+            if (opened) await until(closed, 300)
+            throw error
           }
-          return choose(list, String(first))
+          return
         }
         // Several: each choice not as asked is pressed, and the list closed again.
         prior.set(element, chosenIn(several))
-        const closed = () => element.getAttribute("aria-expanded") !== "true"
         try {
           await pressEach(several, (Array.isArray(first) ? first : [first]).map(String))
         } finally {

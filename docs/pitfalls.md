@@ -1547,6 +1547,14 @@ note. Three places hold them:
   failed though the value was set, and the change was left out of the history. A control the
   bridge redacts is compared on its own value, read for the check and never returned ("sets a
   secret field that holds a value").
+- **A step that fails leaves the page as it found it.** The agent bridge opens a select to find
+  the choice a step names, and types in a combobox for the same reason. A choice that was
+  missing or disabled ended the step there: the list stayed open and the text typed, both were
+  kept as changes, and the next step closed the list by taking focus, which was kept as someone
+  else's. `undoSource("agent")` then left the control alone. What a step did to look is taken
+  back before its failure is said, while its changes are still its own; a list that was open
+  before the step stays open (`tests/core/agent.test.ts`, "closes the list it opened for a
+  choice it cannot take, and keeps none of it").
 - **A name is read through the marks too.** A control outside `data-agent-secret` whose
   `aria-labelledby` pointed into it, or whose label held a marked span, was listed by the
   secret text as its name, and a step could find a control by guessing what a mark beside it

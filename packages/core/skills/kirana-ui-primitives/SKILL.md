@@ -73,7 +73,9 @@ from one core. The package for a framework is all a project installs.
      (`translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`);
      the caller holds the order and moves the item in it when the root's `onMove` says
      (`move.from`, `move.to`, places from 0). Draw its `Status` out of sight, never
-     `display: none`: each step is said there.
+     `display: none`: each step is said there. A `Handle` is named after its item, and what
+     takes the keys describes them (`instructions`): both in English, so in another language
+     give `instructions`, `message` and each handle's `aria-label`.
 4. A value is controlled when given (`value` + `onValueChange`) and the component's own
    otherwise (`defaultValue`). A callback beside a value the component holds is
    `(value, details)`, and `details.cancel()` keeps the value as it was. Some carry `details`

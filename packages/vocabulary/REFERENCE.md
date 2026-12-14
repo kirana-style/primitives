@@ -5297,7 +5297,7 @@ An item. Without `handle` on the root it is what is dragged: a stop for Tab, pic
 
 ### SortableList.Handle
 
-The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place.
+The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. It is named after its item ("Move Write the post"), which an `aria-label` of its own replaces.
 
 | Attribute | When |
 | --- | --- |

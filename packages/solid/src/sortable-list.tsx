@@ -37,6 +37,7 @@ function Root(props: RootProps): JSX.Element {
     disabled: props.disabled,
     handle: props.handle,
     message: props.message,
+    instructions: props.instructions,
     onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
       props.onMove?.(move, details),
   }))
@@ -55,7 +56,7 @@ export type ItemProps = PartComponentProps<
     value?: unknown
     /** It cannot be picked up. The others still move past it. */
     disabled?: boolean
-    /** What the messages call it, in place of its `aria-label` or its text. */
+    /** What the messages and the handle's name call it, in place of its `aria-label` or its text. */
     label?: string
   }
 >

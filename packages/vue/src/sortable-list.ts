@@ -41,6 +41,7 @@ const Root = defineComponent({
       type: Function as PropType<(message: SortableListMessage) => string | undefined>,
       default: undefined as unknown,
     },
+    instructions: String,
   },
   emits: ["move"],
   setup(props, { slots, emit }) {
@@ -50,6 +51,7 @@ const Root = defineComponent({
         disabled: props.disabled,
         handle: props.handle,
         message: props.message as SortableListProps["message"],
+        instructions: props.instructions,
         onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
           emit("move", move, details),
       }))
@@ -65,7 +67,7 @@ export interface ItemProps extends PartComponentProps {
   value?: unknown
   /** It cannot be picked up. The others still move past it. */
   disabled?: boolean | undefined
-  /** What the messages call it, in place of its `aria-label` or its text. */
+  /** What the messages and the handle's name call it, in place of its `aria-label` or its text. */
   label?: string | undefined
 }
 

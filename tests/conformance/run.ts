@@ -6051,6 +6051,18 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await attribute("so1-cherry", "data-disabled")) === "", "which says so")
     expect((await attribute("so2-one", "tabindex")) === null, "an item its handle drags is none")
     expect((await attribute("so2-one-handle", "type")) === "button", "its handle is a button")
+    expect((await attribute("so2-one-handle", "aria-label")) === "Move one", "named after its item")
+    expect(
+      (await attribute("so1-apple", "aria-description"))?.startsWith("Press Space or Enter") ===
+        true,
+      "an item says how it is picked up"
+    )
+    expect((await attribute("so1-cherry", "aria-description")) === null, "where it can be")
+    expect(
+      (await attribute("so2-one-handle", "aria-description")) === "Space moves it",
+      "a handle in its place, in its caller's words"
+    )
+    expect((await attribute("so2-one", "aria-description")) === null, "and its item then not")
     expect((await attribute("so1-status", "role")) === "status", "each step is said")
     expect((await attribute("so1-status", "aria-live")) === "polite", "politely")
     await snapshot("sortable lists at rest")

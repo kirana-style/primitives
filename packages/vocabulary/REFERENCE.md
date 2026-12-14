@@ -382,7 +382,7 @@ Holds the combobox: its value, what is typed and whether the list is open. It dr
 | `onValueChange` | `item-press`, `chip-remove-press`, `input-clear`, `clear-press`, `form-reset` |
 | `onValuesChange` | `item-press`, `chip-remove-press`, `clear-press`, `form-reset` |
 | `onInputValueChange` | `input-change`, `input-reset`, `item-press`, `input-submit`, `input-blur`, `clear-press`, `form-reset` |
-| `onOpenChange` | `trigger-press`, `input-change`, `list-navigation`, `item-press`, `input-submit`, `focus-out`, `escape-key`, `outside-press`, `swipe` |
+| `onOpenChange` | `trigger-press`, `input-change`, `list-navigation`, `item-press`, `input-submit`, `focus-out`, `escape-key`, `outside-press`, `swipe`, `imperative-action` |
 | `onHighlightedValueChange` | `list-navigation`, `item-hover`, `input-change`, `none` |
 
 ### Combobox.Input
@@ -1919,7 +1919,7 @@ Holds the autocomplete: the text, and whether the suggestions are open. It draws
 | Callback | Told, with `details.reason` |
 | --- | --- |
 | `onValueChange` | `input-change`, `item-press`, `input-submit`, `input-blur`, `clear-press`, `form-reset` |
-| `onOpenChange` | `trigger-press`, `input-change`, `list-navigation`, `item-press`, `input-submit`, `focus-out`, `escape-key`, `outside-press` |
+| `onOpenChange` | `trigger-press`, `input-change`, `list-navigation`, `item-press`, `input-submit`, `focus-out`, `escape-key`, `outside-press`, `imperative-action` |
 | `onHighlightedValueChange` | `list-navigation`, `item-hover`, `input-change`, `none` |
 
 ### Autocomplete.Input

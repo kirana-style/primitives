@@ -77,6 +77,8 @@ import type {
   DialogActions,
   PopoverActions,
   SelectActions,
+  AutocompleteActions,
+  ComboboxActions,
   DateRange,
   FileRejection,
   OffsetFunction,
@@ -408,6 +410,29 @@ export function App() {
   }
   const [born, setBorn] = createSignal("none")
   const [box, setBox] = createSignal<HTMLElement>()
+  // A combobox and an autocomplete moved and followed from outside their parts, through their handles.
+  const comboboxHandle: { current: ComboboxActions<string> | null } = { current: null }
+  const [comboboxTold, setComboboxTold] = createSignal("")
+  const moveCombobox = () => {
+    const handle = comboboxHandle.current
+    if (!handle) return
+    handle.subscribe((state) =>
+      setComboboxTold(
+        `${state.open ? "open" : "closed"}, ${state.value ?? "none"}, ${state.inputValue || "empty"}`
+      )
+    )
+    handle.open()
+  }
+  const autocompleteHandle: { current: AutocompleteActions | null } = { current: null }
+  const [autocompleteTold, setAutocompleteTold] = createSignal("")
+  const moveAutocomplete = () => {
+    const handle = autocompleteHandle.current
+    if (!handle) return
+    handle.subscribe((state) =>
+      setAutocompleteTold(`${state.open ? "open" : "closed"}, ${state.value || "empty"}`)
+    )
+    handle.open()
+  }
   const [due, setDue] = createSignal("2026-03-14")
   const [trip, setTrip] = createSignal("none")
   const [reign, setReign] = createSignal("none")
@@ -1757,6 +1782,58 @@ export function App() {
         </form>
         <output data-testid="cb1-output">{pick() ?? "none"}</output>
         <output data-testid="cb1-lit">{cb1Lit() ?? "none"}</output>
+      </section>
+
+      <section data-fixture="combobox-handle">
+        <div>
+          <button type="button" data-testid="cb9-move" onClick={moveCombobox}>
+            Open the combobox
+          </button>
+          <output data-testid="cb9-state">{comboboxTold()}</output>
+          <button type="button" data-testid="ac9-move" onClick={moveAutocomplete}>
+            Open the autocomplete
+          </button>
+          <output data-testid="ac9-state">{autocompleteTold()}</output>
+        </div>
+        <div>
+          <Combobox.Root id="cb9" actionsRef={comboboxHandle}>
+            <Combobox.Input aria-label="Fruit" data-testid="cb9-input" />
+            <Combobox.Portal>
+              <Combobox.Positioner sideOffset={4} data-testid="cb9-positioner">
+                <Combobox.Popup class="popup" aria-label="Fruit" data-testid="cb9-popup">
+                  <Combobox.Item id="cb9-Apple" value="Apple" class="item" data-testid="cb9-Apple">
+                    Apple
+                  </Combobox.Item>
+                  <Combobox.Item id="cb9-Pear" value="Pear" class="item" data-testid="cb9-Pear">
+                    Pear
+                  </Combobox.Item>
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          </Combobox.Root>
+        </div>
+        <div>
+          <Autocomplete.Root id="ac9" actionsRef={autocompleteHandle}>
+            <Autocomplete.Input aria-label="Any fruit" data-testid="ac9-input" />
+            <Autocomplete.Portal>
+              <Autocomplete.Positioner sideOffset={4} data-testid="ac9-positioner">
+                <Autocomplete.Popup class="popup" aria-label="Any fruit" data-testid="ac9-popup">
+                  <Autocomplete.Item
+                    id="ac9-Apple"
+                    value="Apple"
+                    class="item"
+                    data-testid="ac9-Apple"
+                  >
+                    Apple
+                  </Autocomplete.Item>
+                  <Autocomplete.Item id="ac9-Pear" value="Pear" class="item" data-testid="ac9-Pear">
+                    Pear
+                  </Autocomplete.Item>
+                </Autocomplete.Popup>
+              </Autocomplete.Positioner>
+            </Autocomplete.Portal>
+          </Autocomplete.Root>
+        </div>
       </section>
       <section data-fixture="menu-more">
         <div class="bar">

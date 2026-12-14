@@ -1030,6 +1030,78 @@
           <output data-testid="cb1-output">none</output>
           <output data-testid="cb1-lit">none</output>
         </section>
+
+        <section data-fixture="combobox-handle">
+          <div>
+            <button type="button" data-testid="cb9-move">Open the combobox</button>
+            <output data-testid="cb9-state"></output>
+            <button type="button" data-testid="ac9-move">Open the autocomplete</button>
+            <output data-testid="ac9-state"></output>
+          </div>
+          <div>
+            <kui-combobox kui-id="cb9">
+              <input kui-part="input" aria-label="Fruit" data-testid="cb9-input" />
+              <div kui-part="portal">
+                <div kui-part="positioner" kui-side-offset="4" data-testid="cb9-positioner">
+                  <div kui-part="popup" class="popup" aria-label="Fruit" data-testid="cb9-popup">
+                    <div
+                      kui-part="item"
+                      kui-id="cb9-Apple"
+                      kui-value="Apple"
+                      class="item"
+                      data-testid="cb9-Apple"
+                    >
+                      Apple
+                    </div>
+                    <div
+                      kui-part="item"
+                      kui-id="cb9-Pear"
+                      kui-value="Pear"
+                      class="item"
+                      data-testid="cb9-Pear"
+                    >
+                      Pear
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </kui-combobox>
+          </div>
+          <div>
+            <kui-autocomplete kui-id="ac9">
+              <input kui-part="input" aria-label="Any fruit" data-testid="ac9-input" />
+              <div kui-part="portal">
+                <div kui-part="positioner" kui-side-offset="4" data-testid="ac9-positioner">
+                  <div
+                    kui-part="popup"
+                    class="popup"
+                    aria-label="Any fruit"
+                    data-testid="ac9-popup"
+                  >
+                    <div
+                      kui-part="item"
+                      kui-id="ac9-Apple"
+                      kui-value="Apple"
+                      class="item"
+                      data-testid="ac9-Apple"
+                    >
+                      Apple
+                    </div>
+                    <div
+                      kui-part="item"
+                      kui-id="ac9-Pear"
+                      kui-value="Pear"
+                      class="item"
+                      data-testid="ac9-Pear"
+                    >
+                      Pear
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </kui-autocomplete>
+          </div>
+        </section>
         <section data-fixture="menu-more">
           <div class="bar">
             <button type="button" data-testid="mm1-outside">Outside</button>

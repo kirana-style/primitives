@@ -969,7 +969,8 @@ export const vocabulary = {
                 "focus-out",
                 "escape-key",
                 "outside-press",
-                "swipe"
+                "swipe",
+                "imperative-action"
               ],
               "cancelable": true
             },
@@ -5474,7 +5475,8 @@ export const vocabulary = {
                 "input-submit",
                 "focus-out",
                 "escape-key",
-                "outside-press"
+                "outside-press",
+                "imperative-action"
               ],
               "cancelable": true
             },

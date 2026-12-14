@@ -54,6 +54,7 @@ const WEB = [
   "select-multiple",
   "control",
   "combobox",
+  "combobox-handle",
   "measures",
   "entry",
   "groups",
@@ -2610,6 +2611,32 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await page.mouse.click(2, 2)
     await snapshot("closed by a press outside")
     expect(!(await present("cb1-popup")), "a press outside closes the list")
+  },
+
+  async "combobox-handle"({ page, snapshot, id, focused }) {
+    const told = (testid: string, wanted: string) =>
+      page.waitForFunction(
+        ([from, text]) => document.querySelector(`[data-testid="${from}"]`)?.textContent === text,
+        [testid, wanted] as const
+      )
+    await id("cb9-move").click()
+    await told("cb9-state", "open, none, empty")
+    await snapshot("a combobox opened by its handle")
+    expect((await focused()) === "cb9-input", "focus is in its input")
+    await page.keyboard.type("pe")
+    await told("cb9-state", "open, none, pe")
+    await id("cb9-Pear").click()
+    await told("cb9-state", "closed, Pear, Pear")
+    await snapshot("an item chosen, which its handle follows")
+
+    await id("ac9-move").click()
+    await told("ac9-state", "open, empty")
+    await snapshot("an autocomplete opened by its handle")
+    expect((await focused()) === "ac9-input", "focus is in its input")
+    await page.keyboard.type("App")
+    await page.keyboard.press("Escape")
+    await told("ac9-state", "closed, App")
+    await snapshot("closed with the text as typed")
   },
 
   async "menu-more"({ page, snapshot, id, present, attribute, focused }) {

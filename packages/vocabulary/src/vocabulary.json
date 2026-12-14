@@ -967,7 +967,8 @@
                 "focus-out",
                 "escape-key",
                 "outside-press",
-                "swipe"
+                "swipe",
+                "imperative-action"
               ],
               "cancelable": true
             },
@@ -5472,7 +5473,8 @@
                 "input-submit",
                 "focus-out",
                 "escape-key",
-                "outside-press"
+                "outside-press",
+                "imperative-action"
               ],
               "cancelable": true
             },

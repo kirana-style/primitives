@@ -35,7 +35,7 @@ export const tag = defineElement<AutocompleteProps, Combobox<string>>({
     name: "string",
     form: "string",
   },
-  properties: ["filter", "items"],
+  properties: ["filter", "items", "actionsRef"],
   create: (props, host) =>
     createAutocomplete(props, { field: fieldAround(host) }) as Combobox<string>,
   changes: {

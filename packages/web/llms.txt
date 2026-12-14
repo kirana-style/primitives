@@ -219,6 +219,7 @@ Properties only:
 
 - `filter`: Whether a suggestion is shown for what was typed; `null` shows every one.
 - `items`: The suggestions as data, for a `Collection` to draw: a list of them with their labels, groups of them (`{ value, items }`, `value` the group's name), or the labels by value. The autocomplete filters them by what is typed (not with `mode: "none"`), and the `Collection` draws what is left.
+- `actionsRef`: Where the autocomplete puts its handle for a caller outside its parts (`AutocompleteActions`): `current` holds it while the autocomplete is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 
@@ -1039,6 +1040,7 @@ Properties only:
 - `filter`: Whether an item is shown for what was typed. Default: its label holds the text, without regard to case. `null`: every item is shown, and the caller draws the ones it wants (or gives the `items` it wants, when they are loaded for what was typed).
 - `itemToStringLabel`: For values that are objects: the text the input shows for one, and what an item drawn with no text of its own is filtered by. Without it, an object's own `label` names it, then the label `items` gives it, then the item's text in the markup.
 - `itemToStringValue`: For values that are objects: the text the form is sent for one. Without it, the `value` of an object shaped `{ value, label }` is sent, and any other object as JSON.
+- `actionsRef`: Where the combobox puts its handle for a caller outside its parts (`ComboboxActions`): `current` holds it while the combobox is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 

@@ -11,10 +11,11 @@ import type {
   ComboboxValuesChangeReason,
 } from "@kirana-ui/core/reasons"
 import { createAutocomplete } from "@kirana-ui/core/autocomplete"
-import type { AutocompleteProps } from "@kirana-ui/core/autocomplete"
+import type { AutocompleteActions, AutocompleteProps } from "@kirana-ui/core/autocomplete"
 import { createCombobox } from "@kirana-ui/core/combobox"
 import type {
   Combobox as Controller,
+  ComboboxActions,
   ComboboxEntry,
   ComboboxGroup,
   ComboboxItemOptions,
@@ -128,6 +129,10 @@ const Root = defineComponent({
     defaultInputValue: String,
     open: optional(Boolean),
     defaultOpen: Boolean,
+    actionsRef: {
+      type: Object as PropType<{ current: ComboboxActions | null }>,
+      default: undefined as unknown,
+    },
     disabled: Boolean,
     readOnly: Boolean,
     required: Boolean,
@@ -182,6 +187,7 @@ const Root = defineComponent({
         defaultInputValue: props.defaultInputValue,
         open: props.open,
         defaultOpen: props.defaultOpen,
+        actionsRef: props.actionsRef as ComboboxProps["actionsRef"],
         disabled: props.disabled,
         readOnly: props.readOnly,
         required: props.required,
@@ -422,6 +428,10 @@ const AutocompleteRoot = defineComponent({
     defaultValue: String,
     open: optional(Boolean),
     defaultOpen: Boolean,
+    actionsRef: {
+      type: Object as PropType<{ current: AutocompleteActions | null }>,
+      default: undefined as unknown,
+    },
     mode: String as PropType<AutocompleteProps["mode"]>,
     filter: {
       type: null as unknown as PropType<AutocompleteProps["filter"]>,
@@ -457,6 +467,7 @@ const AutocompleteRoot = defineComponent({
         defaultValue: props.defaultValue,
         open: props.open,
         defaultOpen: props.defaultOpen,
+        actionsRef: props.actionsRef as AutocompleteProps["actionsRef"],
         mode: props.mode,
         filter: props.filter,
         openOnInputClick: props.openOnInputClick,

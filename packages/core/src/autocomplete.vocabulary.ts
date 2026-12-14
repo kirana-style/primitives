@@ -46,6 +46,7 @@ export const autocompleteVocabulary = defineComponent({
           "focus-out",
           "escape-key",
           "outside-press",
+          "imperative-action",
         ],
       },
       onHighlightedValueChange: root.callbacks.onHighlightedValueChange,

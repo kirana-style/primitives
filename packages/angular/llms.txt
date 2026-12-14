@@ -804,7 +804,7 @@ What `act`, `undo` and `redo` resolve with, and what `history` lists:
     - `level?: number`: A node of a tree below the top: its depth, from 1.
     - `open?: boolean`: A branch of a tree: whether it is open.
     - `cells?: readonly string[]`: A row of a data grid: what each of its cells says, in the page's order.
-    - `disabled?: boolean`: A choice that cannot be chosen, nor taken away: a disabled row of a data grid.
+    - `disabled?: boolean`: A choice that cannot be chosen, nor taken away: a disabled option, radio, tab, node of a tree or row of a data grid. A step that would do either fails.
 
 For a model, and for a browser's own agent:
 

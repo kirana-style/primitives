@@ -253,7 +253,8 @@ its range or step does not hold the value asked for, and so does a spin button's
 Time Field's part, typed as a person types it). The thumbs of a range named by their group
 are told apart by their place (`"Price, 1 of 2"`). A list of several values (a listbox, a
 select with `multiple`, a tree) says `values` and takes a list in `setValue`; a closed
-select's are known once its list has been read. A tree is one component: its shown nodes
+select's are known once its list has been read. In `items`, a choice with `disabled: true` can
+be neither chosen nor taken away: a step that would is refused. A tree is one component: its shown nodes
 are its `items` (with `level` below the top and `open` for a branch), and `setValue`,
 `open` and `close` take a node's name. So is a data grid: its rows are its `items`, each with
 its `cells`, named by its row header or its first cell that says something; `setValue` takes

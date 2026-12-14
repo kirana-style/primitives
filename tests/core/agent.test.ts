@@ -2410,6 +2410,63 @@ describe("the agent bridge, held to what a person can do", () => {
     expect(values("Files")).toEqual(["Archive", "Notes"])
   })
 
+  it("says which choices of a list, a group, tabs and a tree cannot be chosen", async () => {
+    const root = mount(`
+      <div role="listbox" aria-label="Toppings">
+        <div role="option" aria-selected="true">Olives</div>
+        <div role="option" aria-selected="false" aria-disabled="true">Capers</div>
+      </div>
+      <div role="radiogroup" aria-label="Tier">
+        <button role="radio" aria-checked="true">Gold</button>
+        <button role="radio" aria-checked="false" data-disabled="">Lead</button>
+      </div>
+      <div role="tablist" aria-label="Ledger">
+        <button role="tab" aria-selected="true">Payroll</button>
+        <button role="tab" aria-selected="false" disabled>Bonuses</button>
+      </div>
+      <div role="tree" aria-label="Files">
+        <div role="treeitem" aria-selected="false" aria-level="1">Notes</div>
+        <div role="treeitem" aria-selected="false" aria-level="1" aria-disabled="true">Archive</div>
+      </div>`)
+    const agent = createAgent({ root })
+    expect(agent.snapshot().map((each) => each.items)).toEqual([
+      [
+        { value: "Olives", label: "Olives" },
+        { value: "Capers", label: "Capers", disabled: true },
+      ],
+      [
+        { value: "Gold", label: "Gold" },
+        { value: "Lead", label: "Lead", disabled: true },
+      ],
+      [
+        { value: "Payroll", label: "Payroll" },
+        { value: "Bonuses", label: "Bonuses", disabled: true },
+      ],
+      [
+        { value: "Notes", label: "Notes" },
+        { value: "Archive", label: "Archive", disabled: true },
+      ],
+    ])
+    // It is in the page as it stands: let through, the choice no longer says so, and is heard.
+    const heard: string[] = []
+    onTestFinished(
+      agent.subscribe((changed) => void heard.push(...changed.map((each) => each.label!)))
+    )
+    root.querySelector("[data-disabled]")!.removeAttribute("data-disabled")
+    await expect.poll(() => heard).toEqual(["Tier"])
+    expect(agent.snapshot()[1]!.items![1]).toEqual({ value: "Lead", label: "Lead" })
+  })
+
+  it("says which options of a closed select cannot be chosen, asked for its choices", async () => {
+    const { agent, find } = page()
+    find('[data-v="Europe"]').setAttribute("aria-disabled", "true")
+    const [region] = await agent.query({ within: "Region" })
+    expect(region!.items).toEqual([
+      { value: "Asia", label: "Asia" },
+      { value: "Europe", label: "Europe", disabled: true },
+    ])
+  })
+
   it("refuses a radio or a tab that a person cannot choose", async () => {
     const root = mount(`
       <div class="group" aria-label="Tier">

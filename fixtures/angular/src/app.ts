@@ -3033,6 +3033,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           [kpId]="'ac1'"
           [name]="'place'"
           (valueChanged)="place.set('' + $event.value)"
+          (highlightedValueChanged)="ac1Lit.set($any($event.value))"
         >
           <input kpComboboxInput aria-label="Place" data-testid="ac1-input" />
           <ng-template kpComboboxPortal>
@@ -3055,6 +3056,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           </ng-template>
         </ng-container>
         <output data-testid="ac1-output">{{ place() }}</output>
+        <output data-testid="ac1-lit">{{ ac1Lit() ?? "none" }}</output>
         <ng-container kpSelect [kpId]="'s4'" [defaultValue]="'Row 1'">
           <button kpSelectTrigger data-testid="s4-trigger">
             <span kpSelectValue data-testid="s4-value"></span>
@@ -5040,6 +5042,7 @@ export class App {
     rejected.map((each) => `${each.file.name}:${each.reasons.join("+")}`).join(",")
   protected readonly qty = signal("5")
   protected readonly place = signal("")
+  protected readonly ac1Lit = signal<string | null>(null)
   protected readonly named = signal("")
   protected readonly did = signal("none")
   protected readonly cm2Lit = signal<string | null>("beta")

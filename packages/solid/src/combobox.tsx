@@ -1,6 +1,7 @@
 import { within } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import type {
+  AutocompleteHighlightedValueChangeReason,
   AutocompleteOpenChangeReason,
   AutocompleteValueChangeReason,
   ComboboxHighlightedValueChangeReason,
@@ -386,10 +387,16 @@ function AutocompleteRoot(props: AutocompleteRootProps): JSX.Element {
     form: props.form,
     virtualized: props.virtualized,
     autoHighlight: props.autoHighlight,
+    highlightedValue: props.highlightedValue,
+    defaultHighlightedValue: props.defaultHighlightedValue,
     onValueChange: (value: string, details: ChangeDetails<AutocompleteValueChangeReason>) =>
       props.onValueChange?.(value, details),
     onOpenChange: (open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) =>
       props.onOpenChange?.(open, details),
+    onHighlightedValueChange: (
+      value: string | null,
+      details: ChangeDetails<AutocompleteHighlightedValueChangeReason>
+    ) => props.onHighlightedValueChange?.(value, details),
   }))
   return <Context value={made}>{props.children}</Context>
 }

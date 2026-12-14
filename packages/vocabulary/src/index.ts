@@ -5473,6 +5473,15 @@ export const vocabulary = {
                 "outside-press"
               ],
               "cancelable": true
+            },
+            "onHighlightedValueChange": {
+              "reasons": [
+                "list-navigation",
+                "item-hover",
+                "input-change",
+                "none"
+              ],
+              "cancelable": true
             }
           }
         },

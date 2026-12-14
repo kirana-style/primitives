@@ -135,12 +135,12 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   readonly autoHighlight = input(false, { transform: booleanAttribute })
   /**
    * The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`);
-   * `null` for none. Not with `kpAutocomplete`.
+   * `null` for none. With `kpAutocomplete`, the suggestion's.
    */
   readonly highlightedValue = model<Value | null | undefined>(undefined)
   /**
    * The item the list is on the first time it opens with nothing typed, when the caller does
-   * not hold `highlightedValue`; `null` for none. Not with `kpAutocomplete`.
+   * not hold `highlightedValue`; `null` for none.
    */
   readonly defaultHighlightedValue = input<Value | null>()
   /** For values that are objects: the text the input shows for one, and what is filtered. */
@@ -298,6 +298,10 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
               form: own.form,
               virtualized: own.virtualized,
               autoHighlight: own.autoHighlight,
+              highlightedValue: own.highlightedValue as string | null | undefined,
+              defaultHighlightedValue: own.defaultHighlightedValue as string | null | undefined,
+              onHighlightedValueChange:
+                own.onHighlightedValueChange as AutocompleteProps["onHighlightedValueChange"],
             }
           }),
           around

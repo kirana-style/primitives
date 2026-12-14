@@ -90,9 +90,9 @@ from one core. The package for a framework is all a project installs.
    Combobox's list in `value`, One-Time Code's `validationType` and `onValueComplete`, a
    toast's `timeout`. The older names still work, are marked `@deprecated` (an editor strikes
    them through) and are not in `llms.txt`: never write them. One is not Base UI's: the item
-   a Combobox or a Command has highlighted is `highlightedValue` (with
+   a Combobox, an Autocomplete or a Command has highlighted is `highlightedValue` (with
    `defaultHighlightedValue` and `onHighlightedValueChange`, told `null` for none), where Base
-   UI's Combobox has `onItemHighlighted`; preview the item the reader is on from it.
+   UI's first two have `onItemHighlighted`; preview the item the reader is on from it.
    Every date in and out is an ISO string (`2026-03-14`), whatever `calendarSystem` lays it
    out in. A month picker's month is its first day (`2026-03-01`), and a year picker's year
    its first day too (`2026-01-01`): a calendar's `month` takes either as it is, so either

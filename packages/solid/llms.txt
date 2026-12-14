@@ -42,6 +42,7 @@ The named types the props below mention, each with the entry of this package it 
 - `AlertDialogOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "close-press" | "escape-key" | "imperative-action"`. Why an alert dialog's `onOpenChange` is told.
 - `Align` (`@kirana-ui/solid`): `"start" | "center" | "end"`. Where along its side a popup is: at the anchor's start, its centre or its end.
 - `Anchor` (`@kirana-ui/solid`): `Element | VirtualElement`. What a popup is placed against: an element, or a place in the viewport that is none.
+- `AutocompleteHighlightedValueChangeReason` (`@kirana-ui/solid`): `"list-navigation" | "item-hover" | "input-change" | "none"`. Why an autocomplete's `onHighlightedValueChange` is told.
 - `AutocompleteOpenChangeReason` (`@kirana-ui/solid`): `"trigger-press" | "input-change" | "list-navigation" | "item-press" | "input-submit" | "focus-out" | "escape-key" | "outside-press"`. Why an autocomplete's `onOpenChange` is told.
 - `AutocompleteValueChangeReason` (`@kirana-ui/solid`): `"input-change" | "item-press" | "input-submit" | "input-blur" | "clear-press" | "form-reset"`. Why an autocomplete's `onValueChange` is told.
 - `CalendarDay` (`@kirana-ui/solid`): A day in the grid of a month shown.
@@ -1041,6 +1042,9 @@ Props of its root:
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
 - `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
 - `autoHighlight?: boolean`: The first suggestion for what was typed is highlighted as one types, so Enter takes it. Off by default: no suggestion is highlighted for having been typed at, and Enter is the form's, with the text as typed, until an arrow or the pointer has gone to one.
+- `highlightedValue?: string | null`: The highlighted suggestion's value: the one Enter takes, what a page previews as the reader goes through the list. `null`: none is. Given, it is the caller's, shown while the list is open: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
+- `defaultHighlightedValue?: string | null`: The suggestion the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none. Read once.
+- `onHighlightedValueChange?: ( value: string | null, details: ChangeDetails<AutocompleteHighlightedValueChangeReason> ) => void`: Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer (`"item-hover"`), what is typed, which puts it on the first suggestion still shown with `autoHighlight` (`"input-change"`), or anything else, such as the list closing or the highlighted suggestion leaving the page (`"none"`). Told `null` when none is highlighted, as when the list closes. `details.cancel()` keeps a move of the keys or the pointer from happening.
 
 Each part, and its own props:
 

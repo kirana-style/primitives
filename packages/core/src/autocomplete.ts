@@ -2,7 +2,11 @@ import { createCombobox } from "./combobox.ts"
 import type { Combobox, ComboboxProps } from "./combobox.ts"
 import type { Field } from "./field.ts"
 import type { ChangeDetails } from "./part.ts"
-import type { AutocompleteOpenChangeReason, AutocompleteValueChangeReason } from "./reasons.ts"
+import type {
+  AutocompleteHighlightedValueChangeReason,
+  AutocompleteOpenChangeReason,
+  AutocompleteValueChangeReason,
+} from "./reasons.ts"
 import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import type { ListCollection } from "./services/list.ts"
@@ -70,6 +74,32 @@ export interface AutocompleteProps {
    * form's, with the text as typed, until an arrow or the pointer has gone to one.
    */
   autoHighlight?: boolean | undefined
+  /**
+   * The highlighted suggestion's value: the one Enter takes, what a page previews as the reader
+   * goes through the list. `null`: none is. Given, it is the caller's, shown while the list is
+   * open: the keys, the pointer and what is typed only ask for a change, which the caller is
+   * told of and writes back.
+   */
+  highlightedValue?: string | null | undefined
+  /**
+   * The suggestion the list is on the first time it opens with nothing typed, when the caller
+   * does not hold `highlightedValue`; `null` for none. Read once.
+   */
+  defaultHighlightedValue?: string | null | undefined
+  /**
+   * Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer
+   * (`"item-hover"`), what is typed, which puts it on the first suggestion still shown with
+   * `autoHighlight` (`"input-change"`), or anything else, such as the list closing or the
+   * highlighted suggestion leaving the page (`"none"`). Told `null` when none is highlighted, as
+   * when the list closes. `details.cancel()` keeps a move of the keys or the pointer from
+   * happening.
+   */
+  onHighlightedValueChange?:
+    | ((
+        value: string | null,
+        details: ChangeDetails<AutocompleteHighlightedValueChangeReason>
+      ) => void)
+    | undefined
 }
 
 /** An autocomplete's parts are a combobox's: its input, its list, its items. */
@@ -111,6 +141,10 @@ export function createAutocomplete(
       form: own.form,
       virtualized: own.virtualized,
       autoHighlight: own.autoHighlight,
+      highlightedValue: own.highlightedValue,
+      defaultHighlightedValue: own.defaultHighlightedValue,
+      onHighlightedValueChange: (value, by) =>
+        props.peek().onHighlightedValueChange?.(value as string | null, by),
     }
   })
   const combobox = createCombobox(given, {

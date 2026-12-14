@@ -4505,6 +4505,8 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       (await attribute("ac1-input", "aria-activedescendant")) === null,
       "none is taken until an arrow goes to one"
     )
+    const previewed = () => id("ac1-lit").textContent()
+    expect((await previewed()) === "none", "and the caller hears of none")
     await snapshot("an autocomplete suggesting")
     await key("ArrowDown")
     await key("ArrowDown")
@@ -4512,10 +4514,12 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       (await attribute("ac1-input", "aria-activedescendant")) === "ac1-Osaka",
       "the arrows go through them"
     )
+    expect((await previewed()) === "Osaka", "the caller hearing which one they are on")
     await key("Enter")
     await until(() => present("ac1-popup"), false, "Enter takes the one the arrows are on")
     expect((await id("ac1-input").inputValue()) === "Osaka", "and writes it into the input")
     expect((await id("ac1-output").textContent()) === "Osaka", "which the caller hears")
+    expect((await previewed()) === "none", "and that none is highlighted, closed")
     await page.keyboard.type("x")
     await until(() => present("ac1-empty"), true, "with nothing to suggest, it says so")
     await key("Escape")

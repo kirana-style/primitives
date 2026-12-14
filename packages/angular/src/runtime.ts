@@ -552,7 +552,8 @@ export const KP_PORTAL_CONTAINER = new InjectionToken<() => HTMLElement | null |
 /**
  * For a structural directive (`*kpCollapsiblePanel`): its template is in the page only while
  * `show` holds, so a closed panel is really gone, its content with it. `part` goes on the
- * template's element. With `portal`, the template is drawn in a container at the end of the page.
+ * template's element. With `portal`, the template is drawn in a container at the end of the page;
+ * with `into`, as children of the element that gives, which is elsewhere in the page.
  * Returns a function to call in `ngOnInit`.
  */
 export function presentWhile(

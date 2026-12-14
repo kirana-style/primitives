@@ -139,6 +139,7 @@ export interface PositionOptions {
   anchor?: AnchorOption
 }
 
+/** Where a popup goes unless told: under its anchor and centred on it, with no gap. */
 export const POSITION_DEFAULTS: PositionOptions = {
   side: "bottom",
   align: "center",

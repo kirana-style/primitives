@@ -28,7 +28,8 @@ const optionalNumber = (value: unknown) => (value == null ? undefined : numberAt
 
 /**
  * On the element that holds the items. `[(value)]` is how much is given, from 0 to `count`. It
- * draws the hidden input a form reads, as its last child.
+ * draws the hidden input a form reads, as its last child. `state()` is its state, for the template
+ * (`#stars="kpRating"`, `stars.state().readonly`).
  */
 @Directive({ selector: "[kpRating]", exportAs: "kpRating" })
 export class KpRating implements OnInit {

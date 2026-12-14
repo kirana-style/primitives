@@ -41,10 +41,16 @@ export const calendarVocabulary = defineComponent({
   heading: { inside: "months", description: "Names the month shown. Read out when it changes." },
   previous: {
     inside: "root",
-    description: "Shows the month before.",
+    description:
+      "Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled.",
     states: { disabled: DISABLED },
   },
-  next: { inside: "root", description: "Shows the month after.", states: { disabled: DISABLED } },
+  next: {
+    inside: "root",
+    description:
+      "Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled.",
+    states: { disabled: DISABLED },
+  },
   grid: {
     inside: "months",
     description:

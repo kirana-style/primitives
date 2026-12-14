@@ -24,7 +24,8 @@ import { KpIds, hostPart, inputsSignal, mounted, onServer, ownText, statePart } 
 
 /**
  * On the element that holds the editable's parts. `[(value)]` is the text, `[(editing)]` whether
- * it is being edited. With a name, its input is what a form reads.
+ * it is being edited. With a name, its input is what a form reads. `state()` is its state, for the
+ * template (`#title="kpEditable"`, `title.state().editing`).
  */
 @Directive({ selector: "[kpEditable]", exportAs: "kpEditable" })
 export class KpEditable implements OnInit {

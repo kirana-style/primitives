@@ -420,7 +420,7 @@ The named types the props below mention, each with the entry of this package it 
 - `YearPickerYear` (`@kirana-ui/vue`): A year in the grid of the page shown.
     - `year: IsoDate`: Its first day.
     - `index: number`: Its place on the page, from 0.
-    - `label: string`: The year as the locale writes it (`"2026"`), as a cell writes it.
+    - `label: string`: The year as the locale writes it (`"2026"`): what the design draws in its button.
 
 ## Reasons
 
@@ -620,7 +620,7 @@ and gives (`Agent`):
 - `snapshot(): AgentComponent[]`: The components in the page now.
 - `act(request: AgentRequest, options?: { signal?: AbortSignal }): Promise<AgentResult>`: Runs steps in order, each through its component's own handlers. The first that fails ends it, unless `continueOnFailure`: then each step runs, and one that fails is in `steps` with its `error`. A `signal` that aborts stops it before its next step either way, and ends a wait for `allow` or `confirm`; it may be given beside the steps too, as another library's bridge that composes this one gives it.
 - `stage(request: AgentRequest): Promise<AgentStaged>`: Runs steps as `act` does, to show a suggestion in the controls themselves: nothing joins `history()` until `keep()`, and `revert()` takes it all back.
-- `query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>`: Finds components by their label (`text`) or kind, or with `within` the choices of one list, which it opens to read when they are not in the page.
+- `query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>`: Finds components by their label (`text`) or kind, or with `within` the choices of one list, which it opens to read when they are not in the page. Asked with nothing, it gives every component there is: `limit` is a snapshot's.
 - `subscribe(listener: (changed: AgentComponent[], changes: AgentEvent[]) => void): () => void`: Hears the components that changed, a moment after they do, and each change apart: which state, from what, to what, and what made it. Returns the stop.
 - `record(): () => void`: Starts keeping what a person and the page change too, each with its source, beside what the agent does. Changes to one control close together are one. Returns the stop.
 - `history(): AgentChange[]`: What was changed, the oldest first: the agent's through `act`, and from `record()` on, everyone's.
@@ -711,6 +711,8 @@ A call of `snapshot`, `query` or `act` as `onToolCall` hears it, from your agent
 - `error?: string`: What went wrong, with `phase: "error"`.
 
 A step finds its component by its `ref`; else by its label, whole; else by a label that has every word of the name; else by the text beside it in its row; else by the name of one choice in a `radio-group`, `tree` (a node that is shown) or `tabs` (the step is then that choice); else by its kind, where the page has one of that kind. A name two components answer to fails the step with both. `press` on a name that is in no open part of the page looks in each closed menu, as far as `allow` lets it open one.
+
+Of the actions listed next, `choose` on a `combobox` types the choice's name and presses it; on a `trigger-menu` it presses a suggestion of the list that is open, and is among its actions only while one is (`insert` types the trigger and presses one at once). `sort` may be given the column alone: its header is then pressed once, which sorts by it, or turns the way it goes where the rows are sorted by it already.
 
 The kinds of component it reads, what each is found by, and the actions each takes (a step's `action`; `setValue`, `setChecked` and `choose` take the value as `args[0]`):
 
@@ -820,6 +822,84 @@ Its other types:
     - `value: Value`
     - `reason: string`
     - `source: ChangeDetails["source"]`
+
+## Building a component of your own
+
+The services the library's own components are made of, from `@kirana-ui/core/authoring`: add `@kirana-ui/core` to the project for them, at this package's version. Signals, `bindable`, `details`, `flag`, `mergeProps` and `bind` are in `@kirana-ui/core`; what draws a part on an element is in `@kirana-ui/vue/runtime`. A component is a controller, `createX(props, around?)`, that gives its signals, its parts (`{ props, attach }`) and `mount()`.
+
+- `defineComponent(definition: T)`: A component's parts as data: what each is, the states and variables it writes, and where it goes. Returns it as given, typed by what it says: `known(definition)` then holds a page to it.
+- `handleOf(state: ReadonlySignal<State>)`: A handle's `state` and `subscribe`, read from a signal of the component's state.
+- `holdHandle(ref: () => { current: Held | null } | undefined, held: Held)`: Puts a component's handle in its caller's `actionsRef` while the component is in the page, and takes it back as it leaves; one given later, or replaced, is followed. Returns the stop.
+- `ANCHORED`: What a placed popup is measured by, as a part's `variables`: `--anchor-width` and the others.
+- `CHECKED`: `data-checked` and `data-unchecked`.
+- `DISABLED`: `data-disabled`.
+- `EITHER_CHECKED`: `checked` and `unchecked` never hold together.
+- `EITHER_FRAME`: A popup's: open or closed, and one frame of a transition or the other.
+- `EITHER_OPEN`: `open` and `closed` never hold together; nor do the two frames of a transition.
+- `OPEN`: `data-open` and `data-closed`.
+- `PLACEMENT`: Where a popup lies against its anchor: `data-side`, `data-align`.
+- `TRANSITION`: `OPEN`, with the first style of an entrance and an exit's: `data-starting-style`, `data-ending-style`.
+- `state(attribute: string, description: string)`: A state an attribute marks by being present.
+- `valued(attribute: string, values: Values, description: string)`: A state an attribute carries as one of several values.
+- `createPresence(open: ReadonlySignal<boolean>, hooks: PresenceHooks = {})`: Mounts an element for its entrance and keeps it for its exit, with Base UI's two frames: `data-starting-style` while the entrance has not begun, `data-ending-style` through the exit. So a design animates with plain CSS transitions, which reverse when interrupted, and keyframe animations work too: the exit ends when the element's own animations have all finished, and at once when it has none. No step waits for an animation frame. The starting style is computed by reading the style while the attribute is on the element, and the exit's animations are read when the ending attribute lands (a mutation observer), so a page that draws no frames behaves the same.
+- `whenSettled(target: HTMLElement, then: () => void)`: Calls `then` once the element's own motion has finished, and at once when it has none. Only what ends, on the page's clock: a scroll-driven animation and an endless one never do.
+- `whenWritten(element: HTMLElement, attribute: string, present: boolean, then: () => void)`: Calls `then` once `attribute` is on the element (or off it), which is when the framework has written the state the core just set. At once when it is so already.
+- `createPanelPresence(open: ReadonlySignal<boolean>, prefix: string)`: The presence of a panel that opens by growing: a collapsible's, an accordion's. Its content's size is on the element as `<prefix>-height` and `<prefix>-width` while it opens or closes, for a transition to run between it and nothing, and `auto` once it is open, so it follows its content.
+- `createPopup(options: PopupOptions)`: What every popup does, once: it is in the page while open and through its exit; it takes its place in the stack of open popups, where Escape closes the top one and a press outside closes what it is outside of; focus moves in and goes back; a modal one blocks the page; and it is placed against its trigger. A dialog, a popover, a tooltip, a select and a menu differ only in the options they give. A popup is live only while it is open. As it starts to close it leaves the stack, gives focus back and lets the page go, and is inert through its exit: a key or a press meant for what is under it reaches that, not a popup on its way out.
+- `lockPage(element: HTMLElement)`: A modal popup's hold on the page: its scroll, until the popup has left.
+- `popupFocus(initial?: FocusScopeOptions["initial"], trap?: () => boolean)`: A popup's focus: it moves in as the popup opens (`"none"`: the component moves it itself, a moment later) and goes back as it closes, to the trigger; if that is gone, to what had focus before; if that is gone too, to the popup this one was opened from. A modal popup keeps Tab inside and makes the page around it inert. `trap` keeps Tab inside one that is not modal: the page around it stays live.
+- `layerBelow(element: HTMLElement)`: The popup under `element`'s own in the stack: what it was opened from.
+- `layersAbove(element: HTMLElement, kind: string)`: How many layers of this kind are open above `element`'s own.
+- `layersChanged`: Changes whenever a layer opens or closes: read it to follow the stack.
+- `layersFrom(element: HTMLElement)`: The popups opened from inside `element`, and from inside those: what is its own though it is drawn elsewhere in the page. A popup is opened from where its trigger is.
+- `pushLayer(layer: Layer)`: Puts an open popup on the stack: Escape closes the top one, and a press outside closes each it is outside of, down to the first modal one. Returns the way off the stack.
+- `focusScope(container: HTMLElement, options: FocusScopeOptions = {})`: Moves focus into `container`, optionally keeps it there, and gives it back.
+- `isolate(element: HTMLElement, keep: () => readonly (Element | null | undefined)[] = () => [])`: Makes everything outside `element` inert: no pointer, no focus, hidden from assistive technology. Modality without touching `pointer-events` on the page. Layers opened later (they are added to the page after this one) are not touched.
+- `tabbables(container: HTMLElement)`: What Tab would stop at inside an element, in the page's order: drawn, and not inert.
+- `lockScroll(document: Document)`: Stops the page scrolling while a modal layer is open. Counted: the last unlock restores.
+- `POSITION_DEFAULTS`: Where a popup goes unless told: under its anchor and centred on it, with no gap.
+- `createPlacement(defaults: Partial<PositionOptions> | (() => Partial<PositionOptions>) = {}, direction?: ReadonlySignal<Direction>)`: A place against a trigger, with a kind's own defaults under what its positioner asks for. The defaults may be read from signals: a menu in a bar that is a column opens beside its trigger. `direction` is the provider's the component is inside, when it is inside one: what a logical side is read in.
+- `createPosition(options: ReadonlySignal<PositionOptions>, direction?: ReadonlySignal<Direction>)`: Places a popup's positioner with Floating UI and writes Base UI's geometry on it: `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, `--transform-origin`, and the position itself. These are the only inline styles the library writes. The side and alignment are state, for the parts' `data-side` and `data-align`. A logical side is read in `direction` (a provider's) when it is given, and in the direction the anchor is laid out in otherwise.
+- `pointAnchor(read: () => { x: number; y: number }, from?: Element)`: A point of the viewport as an anchor; `from` is the element it was pressed in.
+- `clearGeometry(element: HTMLElement, name: string)`: Takes a style property the core set off `element`, and stops keeping it there.
+- `setGeometry(element: HTMLElement, name: string, value: string)`: Sets a style property the core owns on `element`, and keeps it there.
+- `createHover(config: { open: ReadonlySignal<boolean> setOpen(open: boolean, details: ChangeDetails): void options(): HoverOptions trigger(): HTMLElement | undefined popup(): HTMLElement | undefined })`: A popup that opens when the pointer rests on its trigger or the keyboard focuses it: a tooltip, a hover card. The pointer may travel from the trigger to the popup without closing it: the popup stays while the pointer is on either, or in the strip between them.
+- `createSafeArea()`: The way from a trigger to its popup. A pointer going to the popup crosses what lies between the two (a menu's rows, the gap under a navigation's trigger, the trigger beside it); none of it may take the pointer for its own, or the popup closes under it. The way is the triangle from where the pointer left the trigger to the popup's near edge, kept while the pointer keeps moving in it.
+- `createList(config: { /** What matches a row's element inside the list (`[role="option"]`). */ selector: string /** Whether a step past an end goes round to the other. Read at each step. */ loop?: () => boolean /** * Focus stays where it is (a combobox's input) and the highlight alone moves; the element * that has focus names the highlighted row with `aria-activedescendant`. */ virtual?: boolean /** * Moving by place, for a list of which only some rows are in the page (`byPlace` from * `list-places.ts`). Given, not built in: a list that is never virtualized does not carry it. */ places?: ListPlaces })`: Moving through a list of rows with the pointer and the keyboard: a select's options, a menu's items. The rows are read from the page, in its order, when a key needs them: nothing is registered in an order a framework chooses, and nothing re-renders for a row to be known. Rows that are disabled are passed over. Focus is real: the highlighted row has it. A screen reader on a phone does not follow `aria-activedescendant`, and one on a desktop stops echoing what is typed once it is set.
+- `pointerMoved(event: PointerEvent)`: Whether a pointer move over a row is the pointer moving: it has gone somewhere since a row last answered, or since the last press or key. Asked first by a row, before anything that would let the move pass: the asking is what settles it.
+- `byPlace(read: () => ListCollection | undefined)`: Moves a list by place instead of by element, for one of which only some rows are in the page: given to `createList` as `places`. `read` gives the whole collection.
+- `createPlaces({ guess }: { guess: boolean })`: The places of repeated parts, as Base UI counts them: the page's order once the parts are in it. A server has no page, so with `guess` a part's place until then is the order its key was first asked for, which is the order a server writes a list drawn in order. Keys are kept, not calls counted: a framework that makes a part twice (React's StrictMode) asks with the same key.
+- `createTypeahead()`: Finding a row by typing its name, as a native `<select>` and a menu do. Letters typed close together make a word, matched against the start of each label without regard to case. A first letter looks after the current row, so the row it is on is not found again; the same letter repeated walks through the rows that start with it; a longer word stays on the current row while it still matches.
+- `printable(event: KeyboardEvent)`: Whether a key press is a character to search with: not Space, not a shortcut.
+- `textOf(element: Element)`: An element's text as a person reads it: without what is `hidden`, and without what is hidden from assistive technology (`aria-hidden`), such as a shortcut drawn beside a row's name. It is what typing searches, and what a trigger shows for the row once it is chosen.
+- `caretRect(field: TextField, offset: number)`: Where the caret is drawn when it stands at `offset` in a field's text (before the character there), in the viewport: a rectangle as tall as the text's line and of no width. `null` while the field is not in the page. Measured on a copy of the field's text laid out the same way, out of view and taken out at once, since a text field says where its text is to no script; the field's own scroll is taken off.
+- `replaceText(field: TextField, start: number, end: number, text: string)`: Puts `text` in place of what lies between `start` and `end` of a field's text, as typing it would: by the browser's own editing, so the field hears `input` as from a key (a framework that holds the value is told, as of anything typed) and undo takes it back. Where the browser does not edit for a script, the text is set and `input` told by hand. Focus goes to the field, if it is not there, and the caret ends after the text.
+- `createRoving()`: Arrow-key navigation over a set of elements: a tab list, a radio group, an accordion's triggers. The set is the elements that registered, not a selector, so the same component nested inside itself keeps its own; their order is the page's, read when a key needs it. Left and right follow the reading direction: the provider's, or where the element is.
+- `createTabStop()`: Keeps a set of elements one stop for Tab: the one focus was last on, or the first.
+- `stepTo(length: number, index: number, step: Step, loop: boolean)`: Where a step lands in a list of `length` rows, from the row at `index` (`-1` for none). Past an end it wraps when `loop` is set and stays on the end otherwise.
+- `createGridFocus(options: GridFocusOptions = {})`: Arrow keys over a grid's cells, in two directions, as the WAI-ARIA grid pattern moves them. One cell has focus; the caller decides which one is the stop for Tab.
+- `createFormControl(reset: Reset, settle?: () => void)`: What a control that is not a native one owes the form around it: back to its first value when the form is reset, and disabled while a `<fieldset disabled>` holds it. A control with several elements in the form (a range's thumbs, a group's radios) attaches each, and hears one reset. `settle` runs a task later, when the native controls are back at their defaults: where a control checks that its native inputs say what it does.
+- `formOf(control: Element)`: The form a control belongs to: around it, or the one its `form` attribute names.
+- `inDisabledFieldset(element: Element)`: Whether a `<fieldset disabled>` around the element disables it, as it does a native control: any ancestor fieldset counts, but for what is inside that fieldset's first `<legend>`.
+- `onFormReset(control: HTMLElement, reset: Reset)`: Tells a control that its form is being reset, as a native one is told. `reset` runs at the end of the event's way up, after every listener that could cancel it and before the browser puts the native controls back, so what it writes on a native input is what the browser then reads. The control is one a form knows (an `<input>`, a `<button>`), in the form or naming it with `form`.
+- `restInputs(first: HTMLElement, read: () => { /** Every value after the first. */ rest: readonly unknown[] name: string | undefined form: string | undefined disabled: boolean })`: A control of several values in a form sends one hidden input for each. The first is the control's own part, which its adapter draws (with nothing chosen it has no name, so nothing is sent); the rest are the core's to draw, after it, for as long as the first is in the page. `read` is followed: what it reads decides when they are drawn again.
+- `itemsOf(items: ItemLabels<Value> | undefined)`: The values with their labels as a list, in the order they were given.
+- `labelIn(items: ItemLabels<Value> | undefined, value: Value)`: The label given for a value, if one was.
+- `carryDirection(popup: HTMLElement, from: Element | Direction)`: Gives a popup that was moved out of its place (to the end of `<body>`) the reading direction of where it came from, as a `dir` attribute: the `dir` on a part of the page does not reach it there. `from` is the element it came from, or the direction its provider states. Nothing is written when the two agree, or when the popup has a `dir` of its own. Returns the removal.
+- `directionOf(element: Element, given?: ReadonlySignal<Direction>)`: The reading direction a component works in: what its provider states, and with no provider the direction the element is laid out in, which follows the nearest `dir`.
+- `COLOR_FORMATS`: Every way a colour is written, in the order a format control goes through them.
+- `cssColor(color: Hsva, opaque = false)`: A colour for a style: `rgb()` with its alpha, or without it when `opaque`.
+- `formatColor(color: Hsva, format: ColorFormat, alpha = false)`: A colour as text. With `alpha`, the alpha is always written (`#rrggbbaa`, `rgba()`, `hsla()`), so a value keeps one length; without it, never.
+- `hslToHsv({ h, s, l, a }: Hsla, keep?: Hsva)`: HSV from HSL, which always names a hue. Black takes `keep`'s saturation.
+- `hslToRgb(hsl: Hsla)`: RGB from HSL.
+- `hsvToHsl({ h, s, v, a }: Hsva)`: HSL from HSV: the hue is kept, on grey and black too.
+- `hsvToRgb({ h, s, v, a }: Hsva)`: RGB from HSV, each from 0 to 255 and not rounded.
+- `hueColor(hue: number)`: The pure colour of a hue, at full saturation and brightness: what a colour area is painted from.
+- `namesHue(text: string)`: Whether a colour's text names its hue itself (`hsl()`), which RGB cannot for a grey.
+- `parseColor(text: string, keep?: Hsva)`: A colour from its text: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()`, with commas or with spaces and a slash. `null` when the text is none of those. A grey or black takes the hue and saturation of `keep`, where its text does not name them.
+- `rgbToHsl(rgb: Rgba, keep?: Hsva)`: HSL from RGB. A grey takes `keep`'s hue, as `rgbToHsv` gives it.
+- `rgbToHsv({ r, g, b, a }: Rgba, keep?: Hsva)`: HSV from RGB. A grey takes `keep`'s hue, and black its saturation too: RGB says nothing of either.
+- `sameColor(one: Hsva, other: Hsva)`: Whether two colours are drawn the same: their channels and alpha, each to a byte.
 
 ## Using it
 
@@ -1310,9 +1390,9 @@ Attributes and CSS variables, by part:
 - root: The calendar.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
-- previous: Shows the month before.
+- previous: Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled.
     - `data-disabled`: Present when it is disabled.
-- next: Shows the month after.
+- next: Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled.
     - `data-disabled`: Present when it is disabled.
 - cell: A day's cell.
     - `data-selected`: Present on a chosen day, on every day of a chosen range, and on each day of a list. Also on a copy of one (a day of the month before or after, shown in its own month too), which is drawn as the day is but has no aria-selected.
@@ -1378,7 +1458,7 @@ Each part, and its own props:
 - `<Carousel.Indicator>` draws a `<button>`.
     - `index: number`: Required. The slide it goes to, from 0.
 
-To move it from outside its parts, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: CarouselActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing`, with `canPrevious()` and `canNext()` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`) is the root's slot state (`CarouselState`). Its slides are counted in the page a moment after it is there: until then, and on a server, `count` is the root's `count` (0 without it), `atStart` says whether `index` is 0, and `atEnd` whether it is the last of `count`, so a page a server draws gives the root `count` and each slide its `index`, and a counter drawn from the state ("1 of 3") reads the same before and after hydration. Once the view is in the page, `atStart` and `atEnd` say where its scroll is, and `count` the slides in it. `canPrevious` and `canNext` say whether Previous and Next go anywhere: always with `loop`, which goes round from either end, else `!atStart` and `!atEnd`; Previous and Next are disabled while they do not, and the actions' `canPrevious()` and `canNext()` read them.
+To move it from outside its parts, hold the root's actions (`actionsRef`, in "Using it"): `const actions: { current: CarouselActions | null } = { current: null }`, given as `:actions-ref="actions"`, then `actions.current?.goTo(2)`, `goToNext()`, `goToPrevious()`, and `play()` or `stop()` for a caller who does not hold `playing`, with `canPrevious()` and `canNext()` (`CarouselActions`, under "Types"). What it is at (`index`, `count`, `atStart`, `atEnd`, `playing`, `canPrevious`, `canNext`) is the root's slot state (`CarouselState`). Its slides are counted in the page a moment after it is there: until then, and on a server, `count` is the root's `count` (0 without it), `atStart` says whether `index` is 0, and `atEnd` whether it is the last of `count`, so a page a server draws gives the root `count` and each slide its `index`, and a counter drawn from the state ("1 of 3") reads the same before and after hydration. Once the view is in the page, `atStart` and `atEnd` say where its scroll is, and `count` the slides in it. `canPrevious` and `canNext` say whether Previous and Next go anywhere: always with `loop`, which goes round from either end, else `!atStart` and `!atEnd`; Previous and Next are disabled while they do not, and the actions' `canPrevious()` and `canNext()` read them.
 
 The viewport is a tab stop (`tabindex="0"`): Tab reaches it between the slides' own controls and the buttons, which name it with `aria-controls`. Focused, the arrows, Home and End go a slide (the carousel takes them with `preventDefault`, so a key handler of the design's own skips an event whose `defaultPrevented` is set), and Page Up, Page Down and Space scroll it as the browser does, the carousel then naming the slide it came to rest on. The library draws no outline: give the viewport a `:focus-visible` style.
 
@@ -2234,7 +2314,7 @@ Props of its root:
 - `selectionMode?: DataGridSelectionMode`: Whether rows can be chosen: none, one, or several. Default `none`.
 - `selectedValue?: readonly Value[]`: `v-model:selectedValue`. The values of the chosen rows.
 - `defaultSelectedValue?: readonly Value[]`: The rows chosen at first, when the caller does not hold `selectedValue`. Read once.
-- `sort?: DataGridSort | null`: `v-model:sort`. The column the rows are sorted by, and which way; `null` for none.
+- `sort?: DataGridSort | null`: `v-model:sort`. The column the rows are sorted by, and which way; `null` for none: `{ column, direction }`, the `column` its header was given and `"ascending"` or `"descending"`. The type is `DataGridSort`, of the package's root.
 - `defaultSort?: DataGridSort | null`: The sort at first, when the caller does not hold `sort`. Read once.
 - `pageSize?: number`: How many rows Page Up and Page Down move focus by. Default 10.
 - `@selected-change: (value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) => void`: Heard as rows are about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
@@ -2266,12 +2346,12 @@ Attributes and CSS variables, by part:
     - `data-sort-direction="ascending | descending"`: Which way the rows are sorted by this column, on the column sorted by.
 - cell: One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.
     - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
-- selectAll: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time.
+- selectAll: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all" where it has no `aria-label` of its own.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-disabled`: Present when it chooses nothing.
     - `data-indeterminate`: Present while some rows are chosen and not all.
-- selectRow: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen.
+- selectRow: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row" where it has no `aria-label` of its own: name each after its row (`aria-label="Select Report.pdf"`), or every row's is read the same.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-disabled`: Present when it chooses nothing.
@@ -2469,9 +2549,9 @@ Attributes and CSS variables, by part:
 - calendar: The calendar.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
-- previous: Shows the month before.
+- previous: Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled.
     - `data-disabled`: Present when it is disabled.
-- next: Shows the month after.
+- next: Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled.
     - `data-disabled`: Present when it is disabled.
 - cell: A day's cell.
     - `data-selected`: Present on a chosen day, on every day of a chosen range, and on each day of a list. Also on a copy of one (a day of the month before or after, shown in its own month too), which is drawn as the day is but has no aria-selected.
@@ -3445,7 +3525,7 @@ Props of its root:
 - `scrollMargin?: number`: The space kept above an item it brings to the top (a turn added as an anchor, `scrollToItem`), in pixels, as CSS's `scroll-margin-top`. Default: 0.
 - `peek?: number`: How much of the item before an anchored turn stays in view above it, in pixels, so the new turn is read with what came before it. Default: 64.
 - `keepPlace?: boolean`: Whether the reader's place is kept when items are put above what they read (the history loaded): the item they were reading stays where it was on the screen. Default: true. It reads the items (`Item` parts), so a conversation with none is left as the browser has it.
-- `actionsRef?: { current: MessageScrollerActions | null }`: An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`, `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
+- `actionsRef?: { current: MessageScrollerActions | null }`: An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`, `scrollToTop`, `scrollToBottom`, with `state()` and `subscribe(listener)`, as every handle has) while its viewport is in the page, and to `null` after.
 - `@at-bottom-change: ( atBottom: boolean, details: ChangeNotice<MessageScrollerAtBottomChangeReason> ) => void`: It came to the end, or left it.
 - `@at-top-change: (atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) => void`: It came to the first message, or left it.
 - `@current-item-change: ( value: string | null, details: ChangeNotice<MessageScrollerCurrentItemChangeReason> ) => void`: The reader came into another turn: its `value`, or `null` above the first.
@@ -3606,7 +3686,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- previous: Shows the year before.
+- previous: Shows the year before. A button is `disabled` when every month of that year is out of reach: before `min`, or the picker disabled.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -3615,7 +3695,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- next: Shows the year after.
+- next: Shows the year after. A button is `disabled` when every month of that year is out of reach: after `max`, or the picker disabled.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -3647,7 +3727,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- month: The button for a month.
+- month: The button for a month. It writes no text: draw the month's `label` in it.
     - `data-selected`: Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys).
     - `data-today`: Present on the month today is in.
     - `data-disabled`: Present on a month out of reach: before `min`, after `max`, or every month while it is disabled.
@@ -4441,7 +4521,7 @@ Props of its root:
 
 - `orientation?: Orientation`: Whether the panels are side by side (the default) or one over the other.
 - `defaultLayout?: Readonly<Record<string, ResizableSize>>`: The panels' sizes to begin with, by each panel's id (the layout the group reported, kept and given back). It wins over a panel's own `defaultSize`. Read once; a panel added later that it names begins at its size too.
-- `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
+- `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`, with `state()` and `subscribe(listener)`, as every handle has) while the group is in the page, and `null` after.
 - `keyboardStep?: number`: How far an arrow key moves a handle, in hundredths of the group. Default: 10.
 - `disabled?: boolean`: Disabled: the handles cannot be dragged or moved with the keyboard.
 - `@sizes-change: (sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) => void`: The panels are about to be resized: each one's share, in order. `details.cancel()` keeps them as they were.
@@ -4611,7 +4691,7 @@ Attributes and CSS variables, by part:
     - `data-invalid`: Inside a Field: present while the value is wrong.
     - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
     - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
-- indicator: The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
+- indicator: The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. The browser paints what is placed so over the items' text: give each item `position: relative`, and it is painted over the indicator. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing.
     - `data-orientation="horizontal | vertical"`: Whether its items are in a row or a column.
     - `data-activation-direction="left | right | up | down | none"`: Where the newly chosen item is on the screen from the one before, for an indicator that slides: `none` until the choice first moves from one item to another, so a design leaves its transition off then.
     - `--checked-item-left`: The chosen item's distance from the root's left edge.
@@ -5181,18 +5261,18 @@ Attributes and CSS variables, by part:
 
 - root: Groups the tabs and their panels.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
 - list: The row of tabs. The arrows move between them.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
 - tab: A button that shows its panel.
     - `data-active`: Present on the tab whose panel is shown.
     - `data-disabled`: Present when it is disabled.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
-- indicator: A mark for the active tab: it carries that tab's position and size.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
+- indicator: A mark for the active tab: it carries that tab's position and size, for a design to place it `absolute` by them. One with a background is painted over the tabs' text unless each tab has `position: relative`.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
     - `--active-tab-left`: The active tab's distance from the list's left edge.
     - `--active-tab-right`: The active tab's distance from the list's right edge.
     - `--active-tab-top`: The active tab's distance from the list's top edge.
@@ -5203,7 +5283,7 @@ Attributes and CSS variables, by part:
     - `data-hidden`: Present while its tab is not the active one.
     - `data-index`: The panel's place among the panels in the page, from 0, once it is in the page.
     - `data-orientation="horizontal | vertical"`: The way the tabs are laid out.
-    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides.
+    - `data-activation-direction="left | right | up | down | none"`: Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then.
     - `data-starting-style`: Present for the first style of its entrance: what it animates in from.
     - `data-ending-style`: Present through its exit: what it animates out to. It leaves the page when the motion ends.
 
@@ -6024,7 +6104,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- previous: Shows the page before.
+- previous: Shows the page before. A button is `disabled` when every year of that page is out of reach: before `min`, or the picker disabled.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -6033,7 +6113,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- next: Shows the page after.
+- next: Shows the page after. A button is `disabled` when every year of that page is out of reach: after `max`, or the picker disabled.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when its value cannot be changed.
     - `data-touched`: Inside a Field: present once focus has left the control.
@@ -6065,7 +6145,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- year: The button for a year.
+- year: The button for a year. It writes no text: draw the year's `label` in it.
     - `data-selected`: Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys).
     - `data-today`: Present on the year today is in.
     - `data-disabled`: Present on a year out of reach: before `min`, after `max`, or every year while it is disabled.

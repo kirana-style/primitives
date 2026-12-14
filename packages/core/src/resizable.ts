@@ -89,7 +89,8 @@ export interface ResizableProps {
   defaultLayout?: Readonly<Record<string, ResizableSize>> | undefined
   /**
    * An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`,
-   * `isCollapsed`, `getLayout`, `setLayout`) while the group is in the page, and `null` after.
+   * `isCollapsed`, `getLayout`, `setLayout`, with `state()` and `subscribe(listener)`, as every
+   * handle has) while the group is in the page, and `null` after.
    */
   actionsRef?: { current: ResizableActions | null } | undefined
   /** How far an arrow key moves a handle, in hundredths of the group. Default: 10. */

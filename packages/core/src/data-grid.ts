@@ -38,7 +38,11 @@ export interface DataGridProps<Value = unknown> {
   onSelectedChange?:
     | ((value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) => void)
     | undefined
-  /** The column the rows are sorted by, and which way; `null` for none. */
+  /**
+   * The column the rows are sorted by, and which way; `null` for none: `{ column, direction }`,
+   * the `column` its header was given and `"ascending"` or `"descending"`. The type is
+   * `DataGridSort`, of the package's root.
+   */
   sort?: DataGridSort | null | undefined
   /** The sort at first, when the caller does not hold `sort`. Read once. */
   defaultSort?: DataGridSort | null | undefined

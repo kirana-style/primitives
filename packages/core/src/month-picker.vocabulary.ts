@@ -51,13 +51,15 @@ export const monthPickerVocabulary = defineComponent({
   },
   previous: {
     inside: "root",
-    description: "Shows the year before.",
+    description:
+      "Shows the year before. A button is `disabled` when every month of that year is out of reach: before `min`, or the picker disabled.",
     states: PART,
     exclusive: EITHER_VALID,
   },
   next: {
     inside: "root",
-    description: "Shows the year after.",
+    description:
+      "Shows the year after. A button is `disabled` when every month of that year is out of reach: after `max`, or the picker disabled.",
     states: PART,
     exclusive: EITHER_VALID,
   },
@@ -82,7 +84,7 @@ export const monthPickerVocabulary = defineComponent({
   },
   month: {
     inside: "cell",
-    description: "The button for a month.",
+    description: "The button for a month. It writes no text: draw the month's `label` in it.",
     states: MONTH,
     exclusive: EITHER_VALID,
   },

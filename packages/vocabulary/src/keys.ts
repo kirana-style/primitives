@@ -2879,7 +2879,7 @@ export const DataGrid = {
     /** Present on the cell focus is on, or in, while it is in the grid. */
     highlighted: "[data-highlighted]",
   },
-  /** A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. */
+  /** A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all" where it has no `aria-label` of its own. */
   SelectAll: {
     /** Present when it is checked. */
     checked: "[data-checked]",
@@ -2890,7 +2890,7 @@ export const DataGrid = {
     /** Present while some rows are chosen and not all. */
     indeterminate: "[data-indeterminate]",
   },
-  /** A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. */
+  /** A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row" where it has no `aria-label` of its own: name each after its row (`aria-label="Select Report.pdf"`), or every row's is read the same. */
   SelectRow: {
     /** Present when it is checked. */
     checked: "[data-checked]",
@@ -3577,12 +3577,12 @@ export const DatePicker = {
   /** Names the month shown. Read out when it changes. */
   Heading: {
   },
-  /** Shows the month before. */
+  /** Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled. */
   Previous: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
   },
-  /** Shows the month after. */
+  /** Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled. */
   Next: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -3686,7 +3686,7 @@ export const YearPicker = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** Shows the page before. */
+  /** Shows the page before. A button is `disabled` when every year of that page is out of reach: before `min`, or the picker disabled. */
   Previous: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -3705,7 +3705,7 @@ export const YearPicker = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** Shows the page after. */
+  /** Shows the page after. A button is `disabled` when every year of that page is out of reach: after `max`, or the picker disabled. */
   Next: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -3775,7 +3775,7 @@ export const YearPicker = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** The button for a year. */
+  /** The button for a year. It writes no text: draw the year's `label` in it. */
   Year: {
     /** Present on the chosen year, and on every year of a chosen range (or of one being chosen, as far as the pointer or the keys). */
     selected: "[data-selected]",
@@ -3823,12 +3823,12 @@ export const Calendar = {
   /** Names the month shown. Read out when it changes. */
   Heading: {
   },
-  /** Shows the month before. */
+  /** Shows the month before. A button is `disabled` when every day before the months shown is out of reach: before `min`, or the calendar disabled. */
   Previous: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
   },
-  /** Shows the month after. */
+  /** Shows the month after. A button is `disabled` when every day after the months shown is out of reach: after `max`, or the calendar disabled. */
   Next: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -3923,7 +3923,7 @@ export const MonthPicker = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** Shows the year before. */
+  /** Shows the year before. A button is `disabled` when every month of that year is out of reach: before `min`, or the picker disabled. */
   Previous: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -3942,7 +3942,7 @@ export const MonthPicker = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** Shows the year after. */
+  /** Shows the year after. A button is `disabled` when every month of that year is out of reach: after `max`, or the picker disabled. */
   Next: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -4012,7 +4012,7 @@ export const MonthPicker = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** The button for a month. */
+  /** The button for a month. It writes no text: draw the month's `label` in it. */
   Month: {
     /** Present on the chosen month, and on every month of a chosen range (or of one being chosen, as far as the pointer or the keys). */
     selected: "[data-selected]",
@@ -4569,7 +4569,7 @@ export const SegmentedControl = {
       none: "[data-activation-direction=\"none\"]",
     },
   },
-  /** The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing. */
+  /** The mark behind the chosen item: it carries that item's place and size, measured from the root's padding box, for a design to place it `absolute` by them and slide it. The browser paints what is placed so over the items' text: give each item `position: relative`, and it is painted over the indicator. With nothing chosen, and on a page a server drew until it is measured, the variables are unset, so an indicator sized by them draws nothing. */
   Indicator: {
     /** Whether its items are in a row or a column. */
     orientation: {
@@ -5245,7 +5245,7 @@ export const Tabs = {
       horizontal: "[data-orientation=\"horizontal\"]",
       vertical: "[data-orientation=\"vertical\"]",
     },
-    /** Where the newly active tab is from the one before, for a panel or a mark that slides. */
+    /** Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. */
     activationDirection: {
       left: "[data-activation-direction=\"left\"]",
       right: "[data-activation-direction=\"right\"]",
@@ -5261,7 +5261,7 @@ export const Tabs = {
       horizontal: "[data-orientation=\"horizontal\"]",
       vertical: "[data-orientation=\"vertical\"]",
     },
-    /** Where the newly active tab is from the one before, for a panel or a mark that slides. */
+    /** Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. */
     activationDirection: {
       left: "[data-activation-direction=\"left\"]",
       right: "[data-activation-direction=\"right\"]",
@@ -5281,7 +5281,7 @@ export const Tabs = {
       horizontal: "[data-orientation=\"horizontal\"]",
       vertical: "[data-orientation=\"vertical\"]",
     },
-    /** Where the newly active tab is from the one before, for a panel or a mark that slides. */
+    /** Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. */
     activationDirection: {
       left: "[data-activation-direction=\"left\"]",
       right: "[data-activation-direction=\"right\"]",
@@ -5290,14 +5290,14 @@ export const Tabs = {
       none: "[data-activation-direction=\"none\"]",
     },
   },
-  /** A mark for the active tab: it carries that tab's position and size. */
+  /** A mark for the active tab: it carries that tab's position and size, for a design to place it `absolute` by them. One with a background is painted over the tabs' text unless each tab has `position: relative`. */
   Indicator: {
     /** The way the tabs are laid out. */
     orientation: {
       horizontal: "[data-orientation=\"horizontal\"]",
       vertical: "[data-orientation=\"vertical\"]",
     },
-    /** Where the newly active tab is from the one before, for a panel or a mark that slides. */
+    /** Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. */
     activationDirection: {
       left: "[data-activation-direction=\"left\"]",
       right: "[data-activation-direction=\"right\"]",
@@ -5317,7 +5317,7 @@ export const Tabs = {
       horizontal: "[data-orientation=\"horizontal\"]",
       vertical: "[data-orientation=\"vertical\"]",
     },
-    /** Where the newly active tab is from the one before, for a panel or a mark that slides. */
+    /** Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then. */
     activationDirection: {
       left: "[data-activation-direction=\"left\"]",
       right: "[data-activation-direction=\"right\"]",

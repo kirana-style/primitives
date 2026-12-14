@@ -10,7 +10,7 @@ const ORIENTATION = valued(
 const DIRECTION = valued(
   "data-activation-direction",
   ["left", "right", "up", "down", "none"],
-  "Where the newly active tab is from the one before, for a panel or a mark that slides."
+  "Where the newly active tab is from the one before, for a panel or a mark that slides: `none` until the active tab first moves, so a design leaves its transition off then."
 )
 
 // The component's parts as data, apart from its controller: a page that uses the component does
@@ -42,7 +42,8 @@ export const tabsVocabulary = defineComponent({
   indicator: {
     inside: "list",
     optional: true,
-    description: "A mark for the active tab: it carries that tab's position and size.",
+    description:
+      "A mark for the active tab: it carries that tab's position and size, for a design to place it `absolute` by them. One with a background is painted over the tabs' text unless each tab has `position: relative`.",
     states: { orientation: ORIENTATION, activationDirection: DIRECTION },
     variables: {
       "--active-tab-left": "The active tab's distance from the list's left edge.",

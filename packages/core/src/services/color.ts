@@ -38,6 +38,7 @@ export interface Hsva {
 /** How a colour is written: `#rrggbb`, `rgb(…)` or `hsl(…)`. */
 export type ColorFormat = "hex" | "rgb" | "hsl"
 
+/** Every way a colour is written, in the order a format control goes through them. */
 export const COLOR_FORMATS: readonly ColorFormat[] = ["hex", "rgb", "hsl"]
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
@@ -48,6 +49,7 @@ function circle(hue: number): number {
   return ((hue % 360) + 360) % 360
 }
 
+/** RGB from HSV, each from 0 to 255 and not rounded. */
 export function hsvToRgb({ h, s, v, a }: Hsva): Rgba {
   const sat = s / 100
   const val = v / 100
@@ -81,6 +83,7 @@ export function rgbToHsv({ r, g, b, a }: Rgba, keep?: Hsva): Hsva {
   return { h, s, v, a }
 }
 
+/** HSL from HSV: the hue is kept, on grey and black too. */
 export function hsvToHsl({ h, s, v, a }: Hsva): Hsla {
   const val = v / 100
   const l = val * (1 - s / 200)
@@ -96,7 +99,9 @@ export function hslToHsv({ h, s, l, a }: Hsla, keep?: Hsva): Hsva {
   return { h: circle(h), s: sat * 100, v: v * 100, a }
 }
 
+/** HSL from RGB. A grey takes `keep`'s hue, as `rgbToHsv` gives it. */
 export const rgbToHsl = (rgb: Rgba, keep?: Hsva): Hsla => hsvToHsl(rgbToHsv(rgb, keep))
+/** RGB from HSL. */
 export const hslToRgb = (hsl: Hsla): Rgba => hsvToRgb(hslToHsv(hsl))
 
 // A number as CSS writes one, with a unit or none. Its digits before the point and after it

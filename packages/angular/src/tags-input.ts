@@ -41,6 +41,7 @@ const optionalBoolean = (value: unknown) => (value == null ? undefined : boolean
 /**
  * On the element that holds the tags' parts. `[(value)]` is the tags, in order. It draws the
  * hidden input a form reads as its last child; with a name, each tag is submitted under it.
+ * `state()` is its state, for the template (`#tags="kpTagsInput"`, `tags.state().empty`).
  */
 @Directive({ selector: "[kpTagsInput]", exportAs: "kpTagsInput" })
 export class KpTagsInput implements OnInit {

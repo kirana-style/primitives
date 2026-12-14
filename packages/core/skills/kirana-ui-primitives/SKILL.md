@@ -63,7 +63,8 @@ from one core. The package for a framework is all a project installs.
    - a mark that moves to what is chosen is placed by the design from the variables it is
      given: a tabs' indicator from `--active-tab-left`, `-width` … (measured in its list), a
      segmented control's from `--checked-item-left`, `-top`, `-width`, `-height` (in its
-     root). Give the box it is in `position: relative` and the mark `position: absolute`, and
+     root). Give the box it is in `position: relative` and the mark `position: absolute`; give
+     each tab or item `position: relative` too, or the mark is painted over its text; and
      leave its transition off while `data-activation-direction="none"`, so it does not slide in
      where it first lands. A segmented control is a radio group (one value, a form's, a
      Field's): use it for a few choices drawn as joined buttons, and Tabs where each choice
@@ -209,7 +210,8 @@ framework: a design system passes `delay` on its own tooltip root (`hostInputs` 
 
 Use the library's own services rather than writing focus, dismissal or form handling again:
 `@kirana-ui/core/authoring` (presence, popups, placement, lists, roving focus, a grid's
-cells by row and by column, typeahead, form controls, direction, `defineComponent`) and the adapter's runtime: the `runtime` entry
+cells by row and by column, typeahead, form controls, direction, `defineComponent`; each is listed
+in `llms.txt`, "Building a component of your own") and the adapter's runtime: the `runtime` entry
 of every package but Angular's (`@kirana-ui/react/runtime`, `@kirana-ui/web/runtime` …), and
 Angular's one entry, `@kirana-ui/angular`. A component of your own
 is built on the core itself: add `@kirana-ui/core` to the project's dependencies for it, at

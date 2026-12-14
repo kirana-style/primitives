@@ -12,9 +12,15 @@ import type { PositionOptions } from "./services/position.ts"
 
 export interface HoverPopupProps {
   id: string
-  /** Whether it is open, when the caller holds it. */
+  /**
+   * Whether it is open, when the caller holds it. One the caller opens is asked to close by the
+   * pointer once it has come to it and left, not by its moves elsewhere.
+   */
   open?: boolean | undefined
-  /** Whether it starts open, when the caller does not hold `open`. Read once. */
+  /**
+   * Whether it starts open, when the caller does not hold `open`. Read once. It stays until
+   * Escape or a press on its trigger, or until the pointer has come to it and left.
+   */
   defaultOpen?: boolean | undefined
   /** Heard as it is about to open or close: `details.cancel()` keeps it as it was. */
   onOpenChange?:

@@ -63,8 +63,11 @@ export function createHover(config: {
   let opening: ReturnType<typeof setTimeout> | undefined
   let closing: ReturnType<typeof setTimeout> | undefined
   let focused = false
-  // Opened by its caller, and the pointer has not come to it since: until it does, the pointer
-  // moving elsewhere is not leaving it.
+  // The pointer or the keyboard's focus asked for it to open.
+  let asked = false
+  // Opened by its caller (its handle, `open`, `defaultOpen`), or kept open by them, and the
+  // pointer has not come to it since: until it does, the pointer moving elsewhere is not
+  // leaving it.
   let called = false
 
   const clear = () => {
@@ -78,7 +81,10 @@ export function createHover(config: {
   function open(why: Instant, by: ChangeDetails) {
     clear()
     instant.set(why)
+    asked = true
     config.setOpen(true, by)
+    // Refused: the next opening says for itself who asked.
+    if (by.canceled) asked = false
     current = self
   }
 
@@ -89,6 +95,13 @@ export function createHover(config: {
     instant.set(why)
     config.setOpen(false, by)
     closedAt = performance.now()
+  }
+
+  /** Closes it as the pointer leaves. */
+  function leave(event: PointerEvent) {
+    close(undefined, details("trigger-hover", event))
+    // A caller who keeps it open is asked once, and again when the pointer has come back.
+    called = config.open.peek()
   }
 
   /** Whether the pointer is on the trigger, the popup, or the strip between the two. */
@@ -164,13 +177,13 @@ export function createHover(config: {
       clear()
       instant.set(undefined)
       config.setOpen(true, by)
-      called = !by.canceled
     },
     hide: (by) => close(undefined, by),
     start() {
       let unwatch: (() => void) | undefined
       const stop = effect(() => {
-        if (!config.open.get()) return void (called = false)
+        if (!config.open.get()) return void (asked = called = false)
+        called = !asked
         const document = config.trigger()?.ownerDocument
         if (!document) return
         const onMove = (event: PointerEvent) => {
@@ -185,10 +198,10 @@ export function createHover(config: {
           }
           if (closing || called) return
           const wait = config.options().closeDelay
-          if (wait === 0) return close(undefined, details("trigger-hover", event))
+          if (wait === 0) return leave(event)
           closing = setTimeout(() => {
             closing = undefined
-            close(undefined, details("trigger-hover", event))
+            leave(event)
           }, wait)
         }
         document.addEventListener("pointermove", onMove)

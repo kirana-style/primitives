@@ -375,6 +375,10 @@ const EVERY = KINDS.map(([, selector]) => selector).join(", ")
 
 const plain = (text: string) =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase()
+
+/** A word begins a sentence: "A slider", "An input". */
+const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "An" : "A"} ${word}`
+
 const textOf = (element: Element | null | undefined) =>
   (element?.textContent ?? "").replace(/\s+/g, " ").trim()
 /** A text as its words: what a name is matched by. */
@@ -1817,7 +1821,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
         const kind = own.find((each) => element.matches(each.selector))
         // What it does at once is the agent's: its own handlers hear an agent.
         if (kind) return await asAgent(() => kind.perform(element, action, args))
-        throw new Error(`A ${component} has no action "${action}"`)
+        throw new Error(`${withArticle(component)} has no action "${action}"`)
       }
     }
   }
@@ -2221,7 +2225,9 @@ export function createAgent(given: AgentOptions = {}): Agent {
   async function run(
     { steps, signal, continueOnFailure = false }: AgentRequest,
     keep: ((entry: Entry) => void) | undefined,
-    undoes?: Entry
+    undoes?: Entry,
+    /** What a failure calls the control, where a step of the bridge's own names it by `ref`. */
+    named = undoes?.before.label
   ): Promise<AgentResult> {
     const done: AgentStepResult[] = []
     const failed: string[] = []
@@ -2259,7 +2265,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
               ? `${now.label ?? now.ref} is disabled`
               : now.readOnly
                 ? `${now.label ?? now.ref} is read only`
-                : `A ${now.component} has no action "${name}" now: ${now.actions.join(", ")}`
+                : `${withArticle(now.component)} has no action "${name}" now: ${now.actions.join(", ")}`
           )
         }
         check(element, now.component, name, args)
@@ -2375,7 +2381,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
         if (turnedDown) throw new Error(turnedDown)
         if (short) throw new Error(short)
       } catch (error) {
-        const said = `Step ${at + 1} (${step.ref}): ${(error as Error).message}`
+        const said = `Step ${at + 1} (${named ?? step.ref}): ${(error as Error).message}`
         failed.push(said)
         // A stop is never gone past: it is the caller's, or a person's, and ends every step.
         if (!continueOnFailure || signal?.aborted)
@@ -2412,7 +2418,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
 
   async function takeBack(entry: Entry, signal: AbortSignal): Promise<AgentResult> {
     const step = toward(entry.ref, entry.before, entry.after)
-    if (!step) return { ok: false, steps: [], error: `A ${entry.action} cannot be taken back` }
+    if (!step)
+      return { ok: false, steps: [], error: `${withArticle(entry.action)} cannot be taken back` }
     const result = await run({ steps: [step], signal }, undefined, entry)
     if (result.ok) {
       entry.undone = true
@@ -2423,8 +2430,9 @@ export function createAgent(given: AgentOptions = {}): Agent {
 
   async function again(entry: Entry, signal: AbortSignal): Promise<AgentResult> {
     const step = entry.step ?? (entry.after && toward(entry.ref, entry.after, entry.before))
-    if (!step) return { ok: false, steps: [], error: `A ${entry.action} cannot be done again` }
-    const result = await run({ steps: [step], signal }, undefined)
+    if (!step)
+      return { ok: false, steps: [], error: `${withArticle(entry.action)} cannot be done again` }
+    const result = await run({ steps: [step], signal }, undefined, undefined, entry.before.label)
     if (result.ok) {
       entry.undone = false
       takenBack.splice(takenBack.indexOf(entry), 1)

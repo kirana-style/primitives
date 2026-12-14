@@ -21,6 +21,7 @@ export const Form = /* @__PURE__ */ component(
     onClearErrors,
     onFormSubmit,
     validationMode,
+    actionsRef,
     ...rest
   }: FormProps): ReactElement {
     const controller = useController(createForm, {
@@ -28,6 +29,7 @@ export const Form = /* @__PURE__ */ component(
       onClearErrors,
       onFormSubmit,
       validationMode,
+      actionsRef,
     })
     return (
       <FormContext.Provider value={controller}>

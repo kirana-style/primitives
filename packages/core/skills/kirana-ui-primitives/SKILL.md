@@ -102,7 +102,10 @@ from one core. The package for a framework is all a project installs.
    picker can choose what a calendar shows.
 5. A control with a `name` is submitted with its form and follows the form's reset. Wrap it
    in `Field` for a label, a description and validation. `readOnly` and `keepMounted` are
-   props of the parts `llms.txt` lists them for, and of no others.
+   props of the parts `llms.txt` lists them for, and of no others. To check before a submit (a
+   wizard's next page, a save button), hold the form's or the field's handle (`actionsRef`):
+   `validate()` shows what is wrong and gives whether all is right, and `state()` says it
+   (`valid`, `errors`, `dirty`).
 6. A trigger menu (the `@` and `/` list of a text field) holds no text: the field is
    `TriggerMenu.Input` on an `<input>` or `TriggerMenu.Textarea` on a `<textarea>`, and its
    text is the framework's own (`value`, `v-model`, `bind:value`), which hears the chosen

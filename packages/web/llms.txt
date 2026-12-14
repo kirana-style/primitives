@@ -1978,7 +1978,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/field"
 ```
 
-`<kui-field>` around `kui-part="root"`, a `label`, a `control` (an input, a textarea or a select), a `description` and an `error`, which is in the page while something is wrong and says what, unless the page gave it something to say (`kui-match="valueMissing"` for one finding of the browser's, `kui-match` alone for always). `name`, `disabled`, `invalid`, `validation-mode`, `validation-debounce-time`; `validate` as a property.
+`<kui-field>` around `kui-part="root"`, a `label`, a `control` (an input, a textarea or a select), a `description` and an `error`, which is in the page while something is wrong and says what, unless the page gave it something to say (`kui-match="valueMissing"` for one finding of the browser's, `kui-match` alone for always). `name`, `disabled`, `invalid`, `validation-mode`, `validation-debounce-time`; `validate` and `actionsRef` (its handle, a `FieldActions`) as properties.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1992,6 +1992,7 @@ Attributes of the element (each also a property, in camel case):
 Properties only:
 
 - `validate`: The field's own check, after the browser's: a message or several when the value is wrong, `null` when it is right. It may answer later, with a promise.
+- `actionsRef`: Where the field puts its handle for a caller outside its parts (`FieldActions`): `current` holds it while the field is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
@@ -2253,7 +2254,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/form"
 ```
 
-`<kui-form>` around a `kui-part="root"` form. Its fields are checked when it is submitted; valid, it tells `form-submit` with their values and the page is not left. `validation-mode`; `errors` (from outside the page, by field name) as a property; it tells `clear-errors`.
+`<kui-form>` around a `kui-part="root"` form. Its fields are checked when it is submitted; valid, it tells `form-submit` with their values and the page is not left. `validation-mode`; `errors` (from outside the page, by field name) and `actionsRef` (its handle, a `FormActions`) as properties; it tells `clear-errors`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2262,6 +2263,7 @@ Attributes of the element (each also a property, in camel case):
 Properties only:
 
 - `errors`: Errors from outside the page (a server's), by field name. A field shows its own until its value changes.
+- `actionsRef`: Where the form puts its handle for a caller outside its fields (`FormActions`): `current` holds it while the form is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 

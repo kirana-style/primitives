@@ -173,6 +173,10 @@ The named types the props below mention, each with the entry of this package it 
 - `DrawerSnapPointChangeReason` (`@kirana-ui/solid`): `"swipe"`. Why a drawer's `onSnapPointChange` is told.
 - `EditableEditingChangeReason` (`@kirana-ui/solid`): `"focus" | "preview-press" | "trigger-press" | "enter-key" | "escape-key" | "blur" | "submit-press" | "cancel-press" | "form-reset"`. Why an editable's `onEditingChange` is told.
 - `EditableValueChangeReason` (`@kirana-ui/solid`): `"enter-key" | "blur" | "submit-press" | "form-reset"`. Why an editable's `onValueChange` is told.
+- `FieldActions` (`@kirana-ui/solid`): What a caller does to a field from outside its parts, and how it reads and follows it.
+    - `validate(): boolean | Promise<boolean>`: Checks the value now, whatever `validationMode` says, and shows what is wrong, as a submit of its form does. Gives whether the value is right, or a promise of it while the field's own `validate` is yet to answer. Focus stays where it is. A disabled field is not checked, and is right.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `FieldValidity` (`@kirana-ui/solid`): What a field knows of its control's value once it has been checked.
     - `valid: boolean | null`: `null` until the value has been checked.
     - `errors: readonly string[]`: What is wrong, one message each.
@@ -187,6 +191,10 @@ The named types the props below mention, each with the entry of this package it 
     - `file: File`
     - `index: number`
 - `FileUploadFilesChangeReason` (`@kirana-ui/solid`): `"pick" | "drop" | "paste" | "item-remove-press" | "clear-press" | "form-reset"`. Why a file upload's `onFilesChange` is told.
+- `FormActions` (`@kirana-ui/solid`): What a caller does to a form from outside its fields, and how it reads and follows it.
+    - `validate(name?: string): boolean | Promise<boolean>`: Checks every field now, or only those of this `name`, and shows what is wrong. Gives whether they are right, or a promise of it while a field's own `validate` is yet to answer. Unlike a submit, it sends nothing and moves focus nowhere.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
 - `FormErrors` (`@kirana-ui/solid`): `Record<string, string | readonly string[]>`. A form's errors as a server sends them: each field's name with its message, or messages.
 - `FormSubmitReason` (`@kirana-ui/solid`): `"submit"`. Why a form's `onFormSubmit` is told.
 - `FormValues` (`@kirana-ui/solid`): `Record<string, FormDataEntryValue | FormDataEntryValue[]>`. A form's values by field name, as `FormData` holds them: a list where a name is there more than once.
@@ -563,6 +571,8 @@ What the entries export beside the components, their parts' props types and the 
 - `DialogState`, from `@kirana-ui/solid`: What a dialog is now, as its handle's `state()` says it.
 - `Direction`, from `@kirana-ui/solid`: The reading direction: left to right, or right to left.
 - `DismissalReason`, from `@kirana-ui/solid`: A reason that means a person dismissed something: Escape, a press outside, focus leaving, a swipe.
+- `FieldState`, from `@kirana-ui/solid`: What a field is now, as its handle's `state()` says it.
+- `FormState`, from `@kirana-ui/solid`: What a form is now, its disabled fields left out, as its handle's `state()` says it.
 - `Handle`, from `@kirana-ui/solid`: What every `actionsRef` handle gives beside its component's own actions: the component's state now, and a way to follow it from outside its parts.
 - `HoverPopupState`, from `@kirana-ui/solid`: What a tooltip or a hover card is now, as its handle's `state()` says it.
 - `isDismissal(reason: string)`, from `@kirana-ui/solid`: Whether a change's reason means a person dismissed something rather than chose something in it: Escape, a press outside, focus leaving, a swipe away. A Close button, an item chosen and a trigger pressed again are choices. For "Discard changes?": `if (!open && isDismissal(details.reason) && dirty) details.cancel()`.
@@ -2911,6 +2921,7 @@ Props of its root:
 - `validate?: ( value: string ) => string | readonly string[] | null | Promise<string | readonly string[] | null>`: The field's own check, after the browser's: a message or several when the value is wrong, `null` when it is right. It may answer later, with a promise.
 - `validationMode?: ValidationMode`: When the value is checked; the form's by default, else `"onSubmit"`.
 - `validationDebounceTime?: number`: With `"onChange"`, how long the value must rest before it is checked, in milliseconds. Default `0`.
+- `actionsRef?: { current: FieldActions | null }`: Where the field puts its handle for a caller outside its parts (`FieldActions`): `current` holds it while the field is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `id?: string`: What the ids of its parts are made from, not the root's own: the label is `<id>-label`, the control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A control given an id of its own keeps it.
 
 Each part, and its own props:
@@ -3165,6 +3176,7 @@ Props:
 - `onClearErrors?: (errors: FormErrors) => void`: A field's value changed while it showed an error from `errors`: what is left of them.
 - `onFormSubmit?: (values: FormValues, details: ChangeNotice<FormSubmitReason>) => void`: Every field is valid. Given this, the page is not left: the values come as an object. Without it, the form submits as a form does.
 - `validationMode?: ValidationMode`: When the form's fields check their values, unless a field says otherwise. Default `"onSubmit"`.
+- `actionsRef?: { current: FormActions | null }`: Where the form puts its handle for a caller outside its fields (`FormActions`): `current` holds it while the form is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 `<Form>` draws a `<form>`. The form. A submit checks every field in it and stops, with focus on the first that is invalid.
 

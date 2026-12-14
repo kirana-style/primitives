@@ -1,7 +1,7 @@
 import type { Fieldset } from "./fieldset.ts"
 import type { Form, ValidationMode } from "./form.ts"
-import { defaultId, flag } from "./part.ts"
-import type { Part } from "./part.ts"
+import { defaultId, flag, handleOf, holdHandle, sameProps } from "./part.ts"
+import type { Handle, Part } from "./part.ts"
 import { batch, computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { onFormReset } from "./services/form-control.ts"
@@ -58,6 +58,44 @@ export interface FieldProps {
   validationMode?: ValidationMode | undefined
   /** With `"onChange"`, how long the value must rest before it is checked, in milliseconds. */
   validationDebounceTime?: number | undefined
+  /**
+   * Where the field puts its handle for a caller outside its parts (`FieldActions`): `current`
+   * holds it while the field is in the page, and is `null` once it is gone. React's `useRef`, or
+   * a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: FieldActions | null } | undefined
+}
+
+/** What a field is now, as its handle's `state()` says it. */
+export interface FieldState {
+  /**
+   * Whether its value is right: `null` until it has been checked, and `false` too for an error
+   * known from elsewhere (`invalid`, the form's `errors`).
+   */
+  readonly valid: boolean | null
+  /** What is wrong, one message each: the form's errors for the field, else its own. */
+  readonly errors: readonly string[]
+  /** Whether its control has had focus and lost it. */
+  readonly touched: boolean
+  /** Whether its value is not the one it began with. */
+  readonly dirty: boolean
+  /** Whether it has a value. */
+  readonly filled: boolean
+  /** Whether its control has focus. */
+  readonly focused: boolean
+  /** Whether it is disabled, by itself or by the fieldset around it. */
+  readonly disabled: boolean
+}
+
+/** What a caller does to a field from outside its parts, and how it reads and follows it. */
+export interface FieldActions extends Handle<FieldState> {
+  /**
+   * Checks the value now, whatever `validationMode` says, and shows what is wrong, as a submit
+   * of its form does. Gives whether the value is right, or a promise of it while the field's own
+   * `validate` is yet to answer. Focus stays where it is. A disabled field is not checked, and
+   * is right.
+   */
+  validate(): boolean | Promise<boolean>
 }
 
 /** A control that is not a native one, as it joins a field: a checkbox, a select, a slider. */
@@ -224,10 +262,28 @@ export function createField(
       (outside ? outside.get().length > 0 : false) ||
       validity.get().valid === false
   )
-  const errors = computed(() => {
-    const given = outside?.get() ?? []
-    return given.length > 0 ? given : validity.get().errors
-  })
+  const errors = computed<readonly string[]>(
+    () => {
+      const given = outside?.get() ?? []
+      return given.length > 0 ? given : validity.get().errors
+    },
+    // Checked again and wrong in the same way, nothing has changed.
+    (a, b) => a.length === b.length && a.every((each, index) => each === b[index])
+  )
+
+  // What its handle says it is, and what its form's is made of.
+  const now = computed<FieldState>(
+    () => ({
+      valid: invalid.get() ? false : validity.get().valid,
+      errors: errors.get(),
+      touched: touched.get(),
+      dirty: dirty.get(),
+      filled: filled.get(),
+      focused: focused.get(),
+      disabled: disabled.get(),
+    }),
+    (a, b) => sameProps({ ...a }, { ...b })
+  )
 
   let subject: Checked | undefined
   // A control that is not native has no element the label is `for`: a press on the label goes to it.
@@ -351,6 +407,8 @@ export function createField(
       element: checked.element,
       focus: () => checked.focus(),
       validate,
+      name: () => props.get().name,
+      state: now,
     })
     return () => {
       leave?.()
@@ -418,7 +476,13 @@ export function createField(
         },
       }
     },
-    mount: () => () => clearTimeout(timer),
+    mount() {
+      const release = holdHandle(() => props.get().actionsRef, { validate, ...handleOf(now) })
+      return () => {
+        release()
+        clearTimeout(timer)
+      }
+    },
     root: { props: computed(state), attach: () => NOTHING },
     label: {
       props: computed(() => ({

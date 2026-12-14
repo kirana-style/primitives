@@ -52,6 +52,7 @@ function Root({
   validate,
   validationMode,
   validationDebounceTime,
+  actionsRef,
   id,
   ...rest
 }: RootProps): ReactElement {
@@ -68,6 +69,7 @@ function Root({
     validate,
     validationMode,
     validationDebounceTime,
+    actionsRef,
     id,
   })
   return (

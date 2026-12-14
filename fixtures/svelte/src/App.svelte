@@ -17,6 +17,8 @@
     ChangeDetails,
     MenuActions,
     SortableListMessage,
+    FieldActions,
+    FormActions,
     SortableListMove,
     DataGridSort,
     TriggerMenuChangeDetails,
@@ -226,6 +228,23 @@
   }
   let stepped = $state("0")
   let titled = $state("Apollo")
+  // A form and one of its fields checked and followed from outside, through their handles.
+  const fieldHandle: { current: FieldActions | null } = { current: null }
+  let fieldTold = $state("")
+  const moveField = () => {
+    const handle = fieldHandle.current
+    if (!handle) return
+    handle.subscribe((state) => void (fieldTold = `${state.valid}, ${state.errors.length}, ${state.dirty}`))
+    void handle.validate()
+  }
+  const formHandle: { current: FormActions | null } = { current: null }
+  let formTold = $state("")
+  const moveForm = () => {
+    const handle = formHandle.current
+    if (!handle) return
+    handle.subscribe((state) => void (formTold = `${state.valid}, ${Object.keys(state.errors).join(" ") || "none"}, ${state.dirty}`))
+    void handle.validate()
+  }
   let revealed = $state("false")
   // The tagging section's callers.
   let tagged = $state("red,green")
@@ -2914,6 +2933,27 @@
       <Field.Error data-testid="fd3-error" />
       <Field.Error match="valueMissing" data-testid="fd3-missing" />
     </Field.Root>
+  </section>
+
+  <section data-fixture="field-handles">
+    <div>
+      <button type="button" data-testid="fd9-move" onclick={moveField}>Check the email</button>
+      <output data-testid="fd9-state">{fieldTold}</output>
+      <button type="button" data-testid="fm9-move" onclick={moveForm}>Check the form</button>
+      <output data-testid="fm9-state">{formTold}</output>
+    </div>
+    <Form actionsRef={formHandle} aria-label="Outside" data-testid="fm9">
+      <Field.Root id="fd9-email" name="email" actionsRef={fieldHandle} data-testid="fd9-email">
+        <Field.Label>Email</Field.Label>
+        <Field.Control required data-testid="fd9-email-control" />
+        <Field.Error data-testid="fd9-email-error" />
+      </Field.Root>
+      <Field.Root id="fd9-city" name="city" data-testid="fd9-city">
+        <Field.Label>City</Field.Label>
+        <Field.Control required data-testid="fd9-city-control" />
+        <Field.Error data-testid="fd9-city-error" />
+      </Field.Root>
+    </Form>
   </section>
   <section data-fixture="field-controls">
     <Form onFormSubmit={(values: unknown) => (sent2 = JSON.stringify(values))} data-testid="f2">

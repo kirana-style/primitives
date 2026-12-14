@@ -10,12 +10,13 @@
   import type { FormProps } from "./types.ts"
 
   // A `<form>` whose fields say what is wrong; `onFormSubmit` takes the values once all are valid.
-  let { errors, onClearErrors, onFormSubmit, validationMode, ...rest }: FormProps = $props()
+  let { errors, onClearErrors, onFormSubmit, validationMode, actionsRef, ...rest }: FormProps = $props()
 
   const made = provide(
     controller(createForm, () => ({
       errors,
       validationMode,
+      actionsRef,
       // Only when the caller takes the values: without it the form submits as a form does.
       onFormSubmit: onFormSubmit
         ? (values: FormValues, details: ChangeNotice<FormSubmitReason>) => onFormSubmit?.(values, details)

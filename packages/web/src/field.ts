@@ -11,7 +11,8 @@ import type { ElementOf } from "./runtime.ts"
  * select), a `description` and an `error`, which is in the page while something is wrong and
  * says what, unless the page gave it something to say (`kui-match="valueMissing"` for one
  * finding of the browser's, `kui-match` alone for always). `name`, `disabled`, `invalid`,
- * `validation-mode`, `validation-debounce-time`; `validate` as a property.
+ * `validation-mode`, `validation-debounce-time`; `validate` and `actionsRef` (its handle, a
+ * `FieldActions`) as properties.
  */
 export const tag = defineElement<FieldProps, Field>({
   tag: "kui-field",
@@ -22,7 +23,7 @@ export const tag = defineElement<FieldProps, Field>({
     "validation-mode": "string",
     "validation-debounce-time": "number",
   },
-  properties: ["validate"],
+  properties: ["validate", "actionsRef"],
   create: (props, host) =>
     createField(props, {
       form: controllerAround<Form>(host, "kui-form"),

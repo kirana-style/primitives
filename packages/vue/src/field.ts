@@ -1,6 +1,6 @@
 import type { ReadonlySignal } from "@kirana-ui/core"
 import { createField } from "@kirana-ui/core/field"
-import type { FieldProps, FieldValidity, ValidityKey } from "@kirana-ui/core/field"
+import type { FieldActions, FieldProps, FieldValidity, ValidityKey } from "@kirana-ui/core/field"
 import { defineComponent, h, onBeforeUnmount, onMounted, useId } from "vue"
 import type { PropType } from "vue"
 
@@ -36,6 +36,10 @@ const Root = defineComponent({
     validate: Function as PropType<FieldProps["validate"]>,
     validationMode: String as PropType<FieldProps["validationMode"]>,
     validationDebounceTime: Number,
+    actionsRef: {
+      type: Object as PropType<{ current: FieldActions | null }>,
+      default: undefined as unknown,
+    },
     id: String,
   },
   setup(props, { attrs, slots }) {
@@ -44,7 +48,11 @@ const Root = defineComponent({
     scope.provide(
       controller(
         (source: ReadonlySignal<FieldProps>) => createField(source, around),
-        () => ({ ...props, id: props.id ?? generated })
+        () => ({
+          ...props,
+          actionsRef: props.actionsRef as FieldProps["actionsRef"],
+          id: props.id ?? generated,
+        })
       )
     )
     return () => h(RootElement, attrs, slots)

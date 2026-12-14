@@ -1,5 +1,5 @@
 import { createForm } from "@kirana-ui/core/form"
-import type { Form as Controller, FormProps as CoreProps } from "@kirana-ui/core/form"
+import type { Form as Controller, FormProps as CoreProps, FormActions } from "@kirana-ui/core/form"
 import { defineComponent, h, inject, provide } from "vue"
 import type { InjectionKey, PropType } from "vue"
 
@@ -26,6 +26,10 @@ export const Form = defineComponent({
   props: {
     errors: Object as PropType<CoreProps["errors"]>,
     validationMode: String as PropType<CoreProps["validationMode"]>,
+    actionsRef: {
+      type: Object as PropType<{ current: FormActions | null }>,
+      default: undefined as unknown,
+    },
     // Listeners as props, so the form knows whether anyone takes the values.
     onFormSubmit: Function as PropType<CoreProps["onFormSubmit"]>,
     onClearErrors: Function as PropType<CoreProps["onClearErrors"]>,
@@ -33,7 +37,10 @@ export const Form = defineComponent({
   setup(props, { attrs, slots }) {
     provide(
       KEY,
-      controller(createForm, () => ({ ...props }))
+      controller(createForm, () => ({
+        ...props,
+        actionsRef: props.actionsRef as CoreProps["actionsRef"],
+      }))
     )
     return () => h(Element, attrs, slots)
   },

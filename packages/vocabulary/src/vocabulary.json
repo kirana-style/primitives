@@ -2873,7 +2873,8 @@
                 "trigger-focus",
                 "trigger-press",
                 "sibling-open",
-                "escape-key"
+                "escape-key",
+                "imperative-action"
               ],
               "cancelable": true
             }
@@ -16411,7 +16412,8 @@
                 "trigger-focus",
                 "trigger-press",
                 "sibling-open",
-                "escape-key"
+                "escape-key",
+                "imperative-action"
               ],
               "cancelable": true
             }

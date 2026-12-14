@@ -14,7 +14,7 @@ import { defined } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
 import type { HoverCardOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createHoverCard } from "@kirana-ui/core/hover-card"
-import type { HoverPopup } from "@kirana-ui/core/hover-card"
+import type { HoverPopup, HoverPopupActions } from "@kirana-ui/core/hover-card"
 
 import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
 
@@ -28,6 +28,11 @@ export class KpHoverCard implements OnInit {
     transform: numberAttribute,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
+  /**
+   * Where the hover card puts its handle (`HoverPopupActions`): `current` holds it while the
+   * hover card is in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: HoverPopupActions | null }>()
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
   readonly openChanged = output<{
@@ -44,6 +49,7 @@ export class KpHoverCard implements OnInit {
     delay: this.delay(),
     closeDelay: this.closeDelay(),
     disabled: this.disabled(),
+    actionsRef: this.actionsRef(),
     onOpenChange: (open: boolean, details: ChangeDetails<HoverCardOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {

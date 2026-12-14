@@ -1,8 +1,9 @@
 import type { ChangeDetails, PartState, ReadonlySignal } from "@kirana-ui/core"
-import type { HoverPopup, HoverPopupProps } from "@kirana-ui/core/tooltip"
+import type { HoverPopup, HoverPopupActions, HoverPopupProps } from "@kirana-ui/core/tooltip"
 import { defined } from "@kirana-ui/core"
 import type { HoverPopupOpenChangeReason } from "@kirana-ui/core/reasons"
 import { defineComponent, h, useId, watchEffect } from "vue"
+import type { PropType } from "vue"
 
 import { positionerComponent } from "./popover.ts"
 import { context, controller, optional, partComponent, portalComponent } from "./runtime.ts"
@@ -45,6 +46,10 @@ export function hoverPopup<
       delay: Number,
       closeDelay: Number,
       disabled: Boolean,
+      actionsRef: {
+        type: Object as PropType<{ current: HoverPopupActions | null }>,
+        default: undefined as unknown,
+      },
       id: String,
     },
     emits: ["update:open", "openChange"],
@@ -58,6 +63,7 @@ export function hoverPopup<
           delay: props.delay,
           closeDelay: props.closeDelay,
           disabled: props.disabled,
+          actionsRef: props.actionsRef as HoverPopupProps["actionsRef"],
           onOpenChange(open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) {
             emit("openChange", open, details)
             if (!details.canceled) emit("update:open", open)

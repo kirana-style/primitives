@@ -186,6 +186,7 @@ export type {
 } from "@kirana-ui/core/combobox"
 export type { SliderChangeDetails, SliderTold, SliderValue } from "@kirana-ui/core/slider"
 export type { ImageStatus } from "@kirana-ui/core/avatar"
+export type { HoverPopupActions, HoverPopupState } from "@kirana-ui/core/tooltip"
 export type { CarouselActions, CarouselAutoplay, CarouselState } from "@kirana-ui/core/carousel"
 export type {
   MessageScrollerActions,

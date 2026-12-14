@@ -307,6 +307,40 @@
           </kui-tooltip>
           <button data-testid="h3-remove">Remove</button>
         </section>
+
+        <section data-fixture="hover-handles">
+          <div>
+            <button type="button" data-testid="tt9-move">Show the tooltip</button>
+            <output data-testid="tt9-state"></output>
+            <button type="button" data-testid="hc9-move">Show the card</button>
+            <output data-testid="hc9-state"></output>
+          </div>
+          <div>
+            <kui-tooltip kui-id="tt9">
+              <button kui-part="trigger" data-testid="tt9-trigger">Copy</button>
+              <div kui-part="portal">
+                <div kui-part="positioner" kui-side-offset="8" data-testid="tt9-positioner">
+                  <div kui-part="popup" class="tip" data-testid="tt9-popup">Copied</div>
+                </div>
+              </div>
+            </kui-tooltip>
+          </div>
+          <div>
+            <kui-hover-card kui-id="hc9">
+              <a kui-part="trigger" href="#kirana" data-testid="hc9-trigger">Kirana</a>
+              <div kui-part="portal">
+                <div
+                  kui-part="positioner"
+                  kui-side="bottom"
+                  kui-side-offset="8"
+                  data-testid="hc9-positioner"
+                >
+                  <div kui-part="popup" class="tip" data-testid="hc9-popup">Styles, compiled.</div>
+                </div>
+              </div>
+            </kui-hover-card>
+          </div>
+        </section>
         <section data-fixture="simple">
           <kui-button>
             <button kui-part="root" data-testid="b1">Count 0</button>

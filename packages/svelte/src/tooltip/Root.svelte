@@ -14,6 +14,7 @@
     delay,
     closeDelay,
     disabled,
+    actionsRef,
     id,
     children,
   }: RootProps = $props()
@@ -32,6 +33,7 @@
       delay,
       closeDelay,
       disabled,
+      actionsRef,
       onOpenChange: change,
     }))
   )

@@ -2,7 +2,12 @@ import { createHoverPopup } from "./hover-popup.ts"
 import type { HoverPopup, HoverPopupProps } from "./hover-popup.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 
-export type { HoverPopup, HoverPopupProps } from "./hover-popup.ts"
+export type {
+  HoverPopup,
+  HoverPopupActions,
+  HoverPopupProps,
+  HoverPopupState,
+} from "./hover-popup.ts"
 
 /** `delay` defaults to 600 milliseconds, `closeDelay` to 300. */
 export type HoverCardProps = HoverPopupProps

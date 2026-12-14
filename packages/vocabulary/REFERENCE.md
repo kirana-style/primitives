@@ -1013,7 +1013,7 @@ Holds the card: whether it is open. It draws no element.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onOpenChange` | `trigger-hover`, `trigger-focus`, `trigger-press`, `sibling-open`, `escape-key` |
+| `onOpenChange` | `trigger-hover`, `trigger-focus`, `trigger-press`, `sibling-open`, `escape-key`, `imperative-action` |
 
 ### HoverCard.Trigger
 
@@ -5545,7 +5545,7 @@ Holds the tooltip: whether it is open. It draws no element.
 
 | Callback | Told, with `details.reason` |
 | --- | --- |
-| `onOpenChange` | `trigger-hover`, `trigger-focus`, `trigger-press`, `sibling-open`, `escape-key` |
+| `onOpenChange` | `trigger-hover`, `trigger-focus`, `trigger-press`, `sibling-open`, `escape-key`, `imperative-action` |
 
 ### Tooltip.Trigger
 

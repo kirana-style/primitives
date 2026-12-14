@@ -25,6 +25,13 @@ export interface Hover {
    * no longer the pointer's. A wait that has not ended is forgotten.
    */
   forget(): void
+  /**
+   * Opens the popup for its caller, with no wait. The pointer is elsewhere, so its moves do not
+   * close it: it stays until `hide`, or until the pointer has come to it and left.
+   */
+  show(by: ChangeDetails): void
+  /** Closes it for its caller. A wait that has not ended is forgotten. */
+  hide(by: ChangeDetails): void
 }
 
 // One popup closing makes the next open at once, for a moment: a person reading a row of them
@@ -56,6 +63,9 @@ export function createHover(config: {
   let opening: ReturnType<typeof setTimeout> | undefined
   let closing: ReturnType<typeof setTimeout> | undefined
   let focused = false
+  // Opened by its caller, and the pointer has not come to it since: until it does, the pointer
+  // moving elsewhere is not leaving it.
+  let called = false
 
   const clear = () => {
     clearTimeout(opening)
@@ -123,6 +133,8 @@ export function createHover(config: {
         }, wait)
       },
       onPointerLeave() {
+        // It was on the trigger as the caller opened the popup: it has come, and is leaving.
+        called = false
         // Before it opened: the pointer only passed over.
         clearTimeout(opening)
         opening = undefined
@@ -147,20 +159,31 @@ export function createHover(config: {
       clear()
       if (current === self) current = undefined
     },
+    show(by) {
+      if (config.open.peek()) return
+      clear()
+      instant.set(undefined)
+      config.setOpen(true, by)
+      called = !by.canceled
+    },
+    hide: (by) => close(undefined, by),
     start() {
       let unwatch: (() => void) | undefined
       const stop = effect(() => {
-        if (!config.open.get()) return
+        if (!config.open.get()) return void (called = false)
         const document = config.trigger()?.ownerDocument
         if (!document) return
         const onMove = (event: PointerEvent) => {
           if (focused) return
           if (over(event.clientX, event.clientY)) {
+            // From here on it is the pointer's, as one it opened.
+            if (called) current = self
+            called = false
             clearTimeout(closing)
             closing = undefined
             return
           }
-          if (closing) return
+          if (closing || called) return
           const wait = config.options().closeDelay
           if (wait === 0) return close(undefined, details("trigger-hover", event))
           closing = setTimeout(() => {

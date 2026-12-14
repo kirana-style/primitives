@@ -38,7 +38,7 @@ An agent's skill is in the package: `node_modules/@kirana-ui/web/skills/kirana-u
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
-- `<kui-alert-dialog>`, `<kui-carousel>`, `<kui-dialog>`, `<kui-drawer>`, `<kui-message-scroller>`, `<kui-resizable>` and `<kui-select>` can also be moved from outside their parts. Each takes the property `actionsRef`, an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What each one's actions are is its type (`DialogActions`, `CarouselActions`, `MessageScrollerActions`, `ResizableActions` and `SelectActions`, from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`). A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop.
+- An element that lists `actionsRef` among its properties can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. The property is an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What its actions are is its type, which the property's own line names or the element's name gives (`CarouselActions`), from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`. A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop.
 
 ### For a design system
 
@@ -2280,7 +2280,7 @@ This part writes no state attribute or CSS variable of its own: `root`.
 import "@kirana-ui/web/hover-card"
 ```
 
-`<kui-hover-card>` around a `kui-part="trigger"` link and a `portal` with a `positioner` around the `popup`, which the pointer may enter. `open`, `default-open`, `delay`, `close-delay`, `disabled`; it tells `open-change`.
+`<kui-hover-card>` around a `kui-part="trigger"` link and a `portal` with a `positioner` around the `popup`, which the pointer may enter. `open`, `default-open`, `delay`, `close-delay`, `disabled`, and `actionsRef` as a property (its handle, a `HoverPopupActions`); it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2289,6 +2289,10 @@ Attributes of the element (each also a property, in camel case):
 - `delay` (number): How long the pointer rests on the trigger before the popup opens, in milliseconds.
 - `close-delay` (number): How long after the pointer leaves the popup closes, in milliseconds.
 - `disabled` (boolean): Disabled: the pointer and focus do not open it.
+
+Properties only:
+
+- `actionsRef`: Where it puts its handle for a caller outside its parts (`HoverPopupActions`): `current` holds it while the component is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 
@@ -4895,7 +4899,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/tooltip"
 ```
 
-`<kui-tooltip>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which may hold an `arrow`. `open`, `default-open`, `delay`, `close-delay`, `disabled`; it tells `open-change`.
+`<kui-tooltip>` around a `kui-part="trigger"` and a `portal` with a `positioner` (its `kui-side` and the like) around the `popup`, which may hold an `arrow`. `open`, `default-open`, `delay`, `close-delay`, `disabled`, and `actionsRef` as a property (its handle, a `HoverPopupActions`); it tells `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -4904,6 +4908,10 @@ Attributes of the element (each also a property, in camel case):
 - `delay` (number): How long the pointer rests on the trigger before the popup opens, in milliseconds.
 - `close-delay` (number): How long after the pointer leaves the popup closes, in milliseconds.
 - `disabled` (boolean): Disabled: the pointer and focus do not open it.
+
+Properties only:
+
+- `actionsRef`: Where it puts its handle for a caller outside its parts (`HoverPopupActions`): `current` holds it while the component is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 
 Events:
 

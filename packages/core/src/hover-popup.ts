@@ -1,6 +1,6 @@
 import { bindable } from "./bindable.ts"
-import { flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { details, flag, handleOf, holdHandle } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
 import type { HoverPopupOpenChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
@@ -26,6 +26,33 @@ export interface HoverPopupProps {
   closeDelay?: number | undefined
   /** Disabled: the pointer and focus do not open it. */
   disabled?: boolean | undefined
+  /**
+   * Where it puts its handle for a caller outside its parts (`HoverPopupActions`): `current`
+   * holds it while the component is in the page, and is `null` once it is gone. React's
+   * `useRef`, or a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: HoverPopupActions | null } | undefined
+}
+
+/** What a tooltip or a hover card is now, as its handle's `state()` says it. */
+export interface HoverPopupState {
+  /** Whether it is open: from the moment it is asked to open until it is asked to close. */
+  readonly open: boolean
+}
+
+/**
+ * What a caller does to a tooltip or a hover card from outside its parts, and how it reads and
+ * follows it. Each change is told to `onOpenChange` with `details.reason`
+ * `"imperative-action"`, and may be refused there.
+ */
+export interface HoverPopupActions extends Handle<HoverPopupState> {
+  /**
+   * Opens it at its trigger with no wait, a disabled one too. It stays until `close()`, Escape
+   * or a press on its trigger, or until the pointer has come to it and left.
+   */
+  open(): void
+  /** Closes it with no wait. One the pointer is resting to open does not open. */
+  close(): void
 }
 
 export interface HoverPopup {
@@ -97,6 +124,16 @@ export function createHoverPopup(
     popup: () => element,
   })
 
+  const state = computed<HoverPopupState>(
+    () => ({ open: open.get() }),
+    (a, b) => a.open === b.open
+  )
+  const actions: HoverPopupActions = {
+    open: () => hover.show(details("imperative-action")),
+    close: () => hover.hide(details("imperative-action")),
+    ...handleOf(state),
+  }
+
   return {
     open,
     mounted: popup.mounted,
@@ -104,7 +141,11 @@ export function createHoverPopup(
     positioning: placement.positioning,
     timing,
     mount() {
-      const stops = [popup.start(), hover.start()]
+      const stops = [
+        popup.start(),
+        hover.start(),
+        holdHandle(() => props.get().actionsRef, actions),
+      ]
       return () => {
         for (const stop of stops) stop()
       }

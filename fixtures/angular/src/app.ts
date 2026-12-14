@@ -371,6 +371,7 @@ import {
 import type {
   MessageScrollerActions,
   CarouselActions,
+  HoverPopupActions,
   CarouselState,
   DialogActions,
   SelectActions,
@@ -1212,6 +1213,44 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           </ng-container>
         }
         <button data-testid="h3-remove" (click)="tipKept.set(false)">Remove</button>
+      </section>
+
+      <section data-fixture="hover-handles">
+        <div>
+          <button type="button" data-testid="tt9-move" (click)="moveTooltip()">
+            Show the tooltip
+          </button>
+          <output data-testid="tt9-state">{{ tooltipTold() }}</output>
+          <button type="button" data-testid="hc9-move" (click)="moveHoverCard()">
+            Show the card
+          </button>
+          <output data-testid="hc9-state">{{ hoverCardTold() }}</output>
+        </div>
+        <div>
+          <ng-container kpTooltip [kpId]="'tt9'" [actionsRef]="tooltipHandle">
+            <button kpTooltipTrigger data-testid="tt9-trigger">Copy</button>
+            <ng-template kpTooltipPortal>
+              <div kpTooltipPositioner [sideOffset]="8" data-testid="tt9-positioner">
+                <div kpTooltipPopup class="tip" data-testid="tt9-popup">Copied</div>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
+        <div>
+          <ng-container kpHoverCard [kpId]="'hc9'" [actionsRef]="hoverCardHandle">
+            <a kpHoverCardTrigger href="#kirana" data-testid="hc9-trigger">Kirana</a>
+            <ng-template kpHoverCardPortal>
+              <div
+                kpHoverCardPositioner
+                [side]="'bottom'"
+                [sideOffset]="8"
+                data-testid="hc9-positioner"
+              >
+                <div kpHoverCardPopup class="tip" data-testid="hc9-popup">Styles, compiled.</div>
+              </div>
+            </ng-template>
+          </ng-container>
+        </div>
       </section>
 
       <section data-fixture="simple">
@@ -4973,6 +5012,23 @@ export class App {
   // A range a preset gives, and a date field typed in a calendar of eras.
   protected readonly presetWeek = { start: "2026-03-09", end: "2026-03-15" }
   protected readonly japanese = new JapaneseCalendar()
+  // A tooltip and a hover card moved and followed from outside their parts, through their handles.
+  protected readonly tooltipHandle: { current: HoverPopupActions | null } = { current: null }
+  protected readonly tooltipTold = signal("")
+  protected moveTooltip(): void {
+    const handle = this.tooltipHandle.current
+    if (!handle) return
+    handle.subscribe((state) => this.tooltipTold.set(state.open ? "open" : "closed"))
+    handle.open()
+  }
+  protected readonly hoverCardHandle: { current: HoverPopupActions | null } = { current: null }
+  protected readonly hoverCardTold = signal("")
+  protected moveHoverCard(): void {
+    const handle = this.hoverCardHandle.current
+    if (!handle) return
+    handle.subscribe((state) => this.hoverCardTold.set(state.open ? "open" : "closed"))
+    handle.open()
+  }
   protected readonly paged = signal("1")
   protected readonly stars = signal("2")
   protected readonly stepped = signal("0")

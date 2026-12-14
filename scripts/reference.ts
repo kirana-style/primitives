@@ -1167,12 +1167,16 @@ function renamed(declaration: TS.Declaration, checker: TS.TypeChecker): TS.Decla
 }
 
 const member = (node: TS.Node) =>
-  oneLine(node.getText())
+  onOneLine(node)
     .replace(/[;,]$/, "")
     .replace(/^readonly /, "")
     .replace(/: \| /, ": ")
     // An optional member's `| undefined` says nothing more; a required one's does.
     .replace(/^(\w+\?:.*) \| undefined$/, "$1")
+
+/** A node as it is written, on one line: a comment inside it would run on with the code. */
+const onOneLine = (node: TS.Node) =>
+  node.getText().includes("/*") ? plainly(node) : oneLine(node.getText())
 
 /** What a named type of this repository is, from where it is declared. */
 export function describe(named: Named): Described | undefined {
@@ -1233,6 +1237,60 @@ export function describe(named: Named): Described | undefined {
   return { ...base, text: oneLine(declaration.type.getText()).replace(/^\| /, "") }
 }
 
+/** The function a declaration is, or holds: `function x() {}`, `const x = () => {}`. */
+function callableOf(declaration: TS.Declaration | undefined) {
+  if (!declaration) return undefined
+  if (ts.isFunctionDeclaration(declaration)) return declaration
+  const held = ts.isVariableDeclaration(declaration) ? declaration.initializer : undefined
+  return held && (ts.isArrowFunction(held) || ts.isFunctionExpression(held)) ? held : undefined
+}
+
+const uncommented = ts.createPrinter({ removeComments: true })
+
+/** A node on one line without the comments in it, the members of an object apart by `;`. */
+const plainly = (node: TS.Node) =>
+  oneLine(uncommented.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile())).replace(
+    /; \}/g,
+    " }"
+  )
+
+/**
+ * A function as whoever calls it reads it: what it takes and gives, with the options written in
+ * its own signature apart when they carry comments (`config`, then each of its members), and the
+ * types it names.
+ */
+export function callOf(
+  program: TS.Program,
+  file: string,
+  name: string
+): { signature: string; options: { text: string; doc: string }[]; mentions: Named[] } | undefined {
+  const checker = program.getTypeChecker()
+  const callable = callableOf(exported(program, file, name)?.declarations?.[0])
+  if (!callable) return undefined
+  const options: { text: string; doc: string }[] = []
+  const mentions: Named[] = []
+  const takes = callable.parameters.map((each) => {
+    mentioned(each.type, checker, mentions)
+    const members =
+      each.type && ts.isTypeLiteralNode(each.type)
+        ? each.type.members.map((one) => ({
+            text: plainly(one).replace(/;$/, ""),
+            doc: one.name ? docOf(checker.getSymbolAtLocation(one.name), checker) : "",
+          }))
+        : []
+    if (!members.some((one) => one.doc)) return plainly(each)
+    options.push(...members)
+    return plainly(each.name)
+  })
+  mentioned(callable.type, checker, mentions)
+  const gives = callable.type ? plainly(callable.type) : "void"
+  return {
+    signature: `(${takes.join(", ")})${gives === "void" ? "" : `: ${gives}`}`,
+    options,
+    mentions,
+  }
+}
+
 /** A named export's own comment and what kind of thing it is, for a list of what an entry gives. */
 export function exportedAs(
   program: TS.Program,
@@ -1253,23 +1311,13 @@ export function exportedAs(
           ? "type"
           : "value"
   let signature = ""
-  const callable =
-    declaration && ts.isFunctionDeclaration(declaration)
-      ? declaration
-      : declaration &&
-          ts.isVariableDeclaration(declaration) &&
-          declaration.initializer &&
-          (ts.isArrowFunction(declaration.initializer) ||
-            ts.isFunctionExpression(declaration.initializer))
-        ? declaration.initializer
-        : undefined
+  const callable = callableOf(declaration)
   if (callable) {
-    signature = `(${callable.parameters.map((each) => oneLine(each.getText())).join(", ")})`
+    signature = `(${callable.parameters.map(onOneLine).join(", ")})`
   } else if (declaration && ts.isVariableDeclaration(declaration) && declaration.type) {
     // A constant typed as a function: `createToaster: <Content>(options?) => Toaster<Content>`.
     const type = declaration.type
-    if (ts.isFunctionTypeNode(type))
-      signature = `(${type.parameters.map((each) => oneLine(each.getText())).join(", ")})`
+    if (ts.isFunctionTypeNode(type)) signature = `(${type.parameters.map(onOneLine).join(", ")})`
   }
   let doc = docOf(symbol, checker)
   // A type that only renames another of this repository's says what that one says.

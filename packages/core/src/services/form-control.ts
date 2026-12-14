@@ -1,7 +1,8 @@
 import { signal } from "../reactivity.ts"
 import type { ReadonlySignal } from "../reactivity.ts"
 
-type Reset = (event: Event) => void
+/** What a control does as its form is reset, told by the `reset` event. */
+export type Reset = (event: Event) => void
 
 interface Listener {
   readonly control: HTMLElement

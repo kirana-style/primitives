@@ -35,6 +35,7 @@ import { tree, unplaced as unplacedIn, webSpelling } from "./anatomy.ts"
 import type { Branch } from "./anatomy.ts"
 import {
   ROOT,
+  callOf,
   camel,
   declaredIn,
   describe,
@@ -637,11 +638,16 @@ function importable(adapter: string, name: string, files?: string[]): string | u
   return undefined
 }
 
-/** The "Types" section: every named type the props mention, and those they mention in turn. */
+/**
+ * The "Types" section: every named type the props mention, and those they mention in turn. With
+ * `services`, the types the services take and give, from their own entry, but for those the
+ * section has.
+ */
 function typesSection(
   adapter: string,
   mentioned: Named[],
-  problems: Problem[]
+  problems: Problem[],
+  services?: { known: Set<string> }
 ): { lines: string[]; names: Set<string> } {
   const described = new Map<string, Described>()
   const queue = [...mentioned]
@@ -672,10 +678,25 @@ function typesSection(
     queue.push(...found.mentions)
   }
   const out: string[] = []
+  // A service's type: from the services' own entry, or the root's, which is then said.
+  const serviceType = (name: string) =>
+    ["./authoring", "."].find((entry) => exportsIn("core").get(entry)!.has(name))
   for (const each of [...described.values()].sort((a, b) => a.name.localeCompare(b.name))) {
-    const from = importable(adapter, each.name, each.files)
+    if (services?.known.has(each.name)) continue
+    const from = !services
+      ? importable(adapter, each.name, each.files)
+      : serviceType(each.name) === "."
+        ? "@kirana-ui/core"
+        : undefined
+    // The rule: what a service names is imported from the core's public entries.
+    if (services && !serviceType(each.name))
+      problems.push({
+        rule: "types",
+        adapter,
+        said: `${each.name} (${each.file}) is named by a service and exported by neither @kirana-ui/core/authoring nor @kirana-ui/core`,
+      })
     // The rule: a type a prop names is imported from this package, the one a project installs.
-    if (!from?.startsWith(`@kirana-ui/${adapter}`))
+    if (!services && !from?.startsWith(`@kirana-ui/${adapter}`))
       problems.push({
         rule: "types",
         adapter,
@@ -762,6 +783,24 @@ function authoringNames(): string[] {
   )
 }
 
+/** The services as lines: what each takes and gives, with the options it writes out under it. */
+function servicesOf(adapter: string, problems: Problem[]): { lines: string[]; mentions: Named[] } {
+  const entry = entries("core").get("./authoring")!
+  const mentions: Named[] = []
+  const lines = authoringNames().flatMap((name) => {
+    const call = callOf(programOf("core"), entry, name)
+    const line = exportLine("core", "./authoring", name, problems, adapter, call?.signature)
+    mentions.push(...(call?.mentions ?? []))
+    return [
+      line,
+      ...(call?.options ?? []).map(
+        (each) => `    - \`${each.text}\`${each.doc ? `: ${each.doc}` : ""}`
+      ),
+    ]
+  })
+  return { lines, mentions }
+}
+
 /** An interface of the core as lines: each member as written, with its comment. */
 function membersOf(entry: string, name: string): string[] {
   const program = programOf("core")
@@ -817,7 +856,8 @@ function exportLine(
   entry: string,
   name: string,
   problems: Problem[],
-  adapter: string
+  adapter: string,
+  called?: string
 ): string {
   const found = exportedAs(programOf(packageName), entries(packageName).get(entry)!, name)
   const doc = found?.doc || (packageName === "svelte" ? svelteDoc(entry, name) : "")
@@ -827,7 +867,7 @@ function exportLine(
       adapter,
       said: `${name} of @kirana-ui/${packageName}${entry.slice(1)} has no comment`,
     })
-  const signature = found?.signature ? `${name}${found.signature}` : name
+  const signature = `${name}${called ?? found?.signature ?? ""}`
   return `- \`${signature}\`${doc ? `: ${doc}` : ""}`
 }
 
@@ -1839,6 +1879,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
   const also = alsoExported(adapter, own, used, every, problems, mentioned)
   const agent = `@kirana-ui/${adapter}/agent`
   const testing = `@kirana-ui/${adapter}/testing`
+  const services = servicesOf(adapter, problems)
   const out: string[] = [
     `# @kirana-ui/${adapter}`,
     "",
@@ -1982,7 +2023,11 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     "",
     `The services the library's own components are made of, from \`@kirana-ui/core/authoring\`: add \`@kirana-ui/core\` to the project for them, at this package's version. Signals, \`bindable\`, \`details\`, \`flag\`, \`mergeProps\` and \`bind\` are in \`@kirana-ui/core\`; ${adapter === "angular" ? "what makes a directive of a part (`hostPart`, `statePart`, `inputsSignal`) is in `@kirana-ui/angular`" : `what draws a part on an element is in \`@kirana-ui/${adapter}/runtime\``}. A component is a controller, \`createX(props, around?)\`, that gives its signals, its parts (\`{ props, attach }\`) and \`mount()\`.`,
     "",
-    ...authoringNames().map((each) => exportLine("core", "./authoring", each, problems, adapter)),
+    ...services.lines,
+    "",
+    'The types they name, from the same entry unless it says another (the rest are under "Types"):',
+    "",
+    "SERVICES",
     "",
     "## Using it",
     "",
@@ -2005,9 +2050,11 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     ...sections,
   ]
   const types = typesSection(adapter, mentioned, problems)
+  const serviceTypes = typesSection(adapter, services.mentions, problems, { known: types.names })
   const text = `${out
     .join("\n")
     .replace("\nTYPES\n", () => `\n${types.lines.join("\n")}\n`)
+    .replace("\nSERVICES\n", () => `\n${serviceTypes.lines.join("\n")}\n`)
     .replace(
       "\nALSO\n",
       () =>

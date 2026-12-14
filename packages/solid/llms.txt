@@ -861,9 +861,9 @@ Its other types:
 
 The services the library's own components are made of, from `@kirana-ui/core/authoring`: add `@kirana-ui/core` to the project for them, at this package's version. Signals, `bindable`, `details`, `flag`, `mergeProps` and `bind` are in `@kirana-ui/core`; what draws a part on an element is in `@kirana-ui/solid/runtime`. A component is a controller, `createX(props, around?)`, that gives its signals, its parts (`{ props, attach }`) and `mount()`.
 
-- `defineComponent(definition: T)`: A component's parts as data: what each is, the states and variables it writes, and where it goes. Returns it as given, typed by what it says: `known(definition)` then holds a page to it.
-- `handleOf(state: ReadonlySignal<State>)`: A handle's `state` and `subscribe`, read from a signal of the component's state.
-- `holdHandle(ref: () => { current: Held | null } | undefined, held: Held)`: Puts a component's handle in its caller's `actionsRef` while the component is in the page, and takes it back as it leaves; one given later, or replaced, is followed. Returns the stop.
+- `defineComponent(definition: T): T`: A component's parts as data: what each is, the states and variables it writes, and where it goes. Returns it as given, typed by what it says: `known(definition)` then holds a page to it.
+- `handleOf(state: ReadonlySignal<State>): Handle<State>`: A handle's `state` and `subscribe`, read from a signal of the component's state.
+- `holdHandle(ref: () => { current: Held | null } | undefined, held: Held): () => void`: Puts a component's handle in its caller's `actionsRef` while the component is in the page, and takes it back as it leaves; one given later, or replaced, is followed. Returns the stop.
 - `ANCHORED`: What a placed popup is measured by, as a part's `variables`: `--anchor-width` and the others.
 - `CHECKED`: `data-checked` and `data-unchecked`.
 - `DISABLED`: `data-disabled`.
@@ -873,67 +873,285 @@ The services the library's own components are made of, from `@kirana-ui/core/aut
 - `OPEN`: `data-open` and `data-closed`.
 - `PLACEMENT`: Where a popup lies against its anchor: `data-side`, `data-align`.
 - `TRANSITION`: `OPEN`, with the first style of an entrance and an exit's: `data-starting-style`, `data-ending-style`.
-- `state(attribute: string, description: string)`: A state an attribute marks by being present.
-- `valued(attribute: string, values: Values, description: string)`: A state an attribute carries as one of several values.
-- `createPresence(open: ReadonlySignal<boolean>, hooks: PresenceHooks = {})`: Mounts an element for its entrance and keeps it for its exit, with Base UI's two frames: `data-starting-style` while the entrance has not begun, `data-ending-style` through the exit. So a design animates with plain CSS transitions, which reverse when interrupted, and keyframe animations work too: the exit ends when the element's own animations have all finished, and at once when it has none. No step waits for an animation frame. The starting style is computed by reading the style while the attribute is on the element, and the exit's animations are read when the ending attribute lands (a mutation observer), so a page that draws no frames behaves the same.
+- `state(attribute: string, description: string): StateDefinition`: A state an attribute marks by being present.
+- `valued(attribute: string, values: Values, description: string): StateDefinition & { values: Values }`: A state an attribute carries as one of several values.
+- `createPresence(open: ReadonlySignal<boolean>, hooks: PresenceHooks = {}): Presence`: Mounts an element for its entrance and keeps it for its exit, with Base UI's two frames: `data-starting-style` while the entrance has not begun, `data-ending-style` through the exit. So a design animates with plain CSS transitions, which reverse when interrupted, and keyframe animations work too: the exit ends when the element's own animations have all finished, and at once when it has none. No step waits for an animation frame. The starting style is computed by reading the style while the attribute is on the element, and the exit's animations are read when the ending attribute lands (a mutation observer), so a page that draws no frames behaves the same.
 - `whenSettled(target: HTMLElement, then: () => void)`: Calls `then` once the element's own motion has finished, and at once when it has none. Only what ends, on the page's clock: a scroll-driven animation and an endless one never do.
 - `whenWritten(element: HTMLElement, attribute: string, present: boolean, then: () => void)`: Calls `then` once `attribute` is on the element (or off it), which is when the framework has written the state the core just set. At once when it is so already.
-- `createPanelPresence(open: ReadonlySignal<boolean>, prefix: string)`: The presence of a panel that opens by growing: a collapsible's, an accordion's. Its content's size is on the element as `<prefix>-height` and `<prefix>-width` while it opens or closes, for a transition to run between it and nothing, and `auto` once it is open, so it follows its content.
-- `createPopup(options: PopupOptions)`: What every popup does, once: it is in the page while open and through its exit; it takes its place in the stack of open popups, where Escape closes the top one and a press outside closes what it is outside of; focus moves in and goes back; a modal one blocks the page; and it is placed against its trigger. A dialog, a popover, a tooltip, a select and a menu differ only in the options they give. A popup is live only while it is open. As it starts to close it leaves the stack, gives focus back and lets the page go, and is inert through its exit: a key or a press meant for what is under it reaches that, not a popup on its way out.
-- `lockPage(element: HTMLElement)`: A modal popup's hold on the page: its scroll, until the popup has left.
-- `popupFocus(initial?: FocusScopeOptions["initial"], trap?: () => boolean)`: A popup's focus: it moves in as the popup opens (`"none"`: the component moves it itself, a moment later) and goes back as it closes, to the trigger; if that is gone, to what had focus before; if that is gone too, to the popup this one was opened from. A modal popup keeps Tab inside and makes the page around it inert. `trap` keeps Tab inside one that is not modal: the page around it stays live.
-- `layerBelow(element: HTMLElement)`: The popup under `element`'s own in the stack: what it was opened from.
-- `layersAbove(element: HTMLElement, kind: string)`: How many layers of this kind are open above `element`'s own.
+- `createPanelPresence(open: ReadonlySignal<boolean>, prefix: string): Presence`: The presence of a panel that opens by growing: a collapsible's, an accordion's. Its content's size is on the element as `<prefix>-height` and `<prefix>-width` while it opens or closes, for a transition to run between it and nothing, and `auto` once it is open, so it follows its content.
+- `createPopup(options: PopupOptions): Popup`: What every popup does, once: it is in the page while open and through its exit; it takes its place in the stack of open popups, where Escape closes the top one and a press outside closes what it is outside of; focus moves in and goes back; a modal one blocks the page; and it is placed against its trigger. A dialog, a popover, a tooltip, a select and a menu differ only in the options they give. A popup is live only while it is open. As it starts to close it leaves the stack, gives focus back and lets the page go, and is inert through its exit: a key or a press meant for what is under it reaches that, not a popup on its way out.
+- `lockPage(element: HTMLElement): (() => void)`: A modal popup's hold on the page: its scroll, until the popup has left.
+- `popupFocus(initial?: FocusScopeOptions["initial"], trap?: () => boolean): PopupFocus`: A popup's focus: it moves in as the popup opens (`"none"`: the component moves it itself, a moment later) and goes back as it closes, to the trigger; if that is gone, to what had focus before; if that is gone too, to the popup this one was opened from. A modal popup keeps Tab inside and makes the page around it inert. `trap` keeps Tab inside one that is not modal: the page around it stays live.
+- `layerBelow(element: HTMLElement): HTMLElement | undefined`: The popup under `element`'s own in the stack: what it was opened from.
+- `layersAbove(element: HTMLElement, kind: string): number`: How many layers of this kind are open above `element`'s own.
 - `layersChanged`: Changes whenever a layer opens or closes: read it to follow the stack.
-- `layersFrom(element: HTMLElement)`: The popups opened from inside `element`, and from inside those: what is its own though it is drawn elsewhere in the page. A popup is opened from where its trigger is.
-- `pushLayer(layer: Layer)`: Puts an open popup on the stack: Escape closes the top one, and a press outside closes each it is outside of, down to the first modal one. Returns the way off the stack.
-- `focusScope(container: HTMLElement, options: FocusScopeOptions = {})`: Moves focus into `container`, optionally keeps it there, and gives it back.
-- `isolate(element: HTMLElement, keep: () => readonly (Element | null | undefined)[] = () => [])`: Makes everything outside `element` inert: no pointer, no focus, hidden from assistive technology. Modality without touching `pointer-events` on the page. Layers opened later (they are added to the page after this one) are not touched.
-- `tabbables(container: HTMLElement)`: What Tab would stop at inside an element, in the page's order: drawn, and not inert.
-- `lockScroll(document: Document)`: Stops the page scrolling while a modal layer is open. Counted: the last unlock restores.
+- `layersFrom(element: HTMLElement): HTMLElement[]`: The popups opened from inside `element`, and from inside those: what is its own though it is drawn elsewhere in the page. A popup is opened from where its trigger is.
+- `pushLayer(layer: Layer): () => void`: Puts an open popup on the stack: Escape closes the top one, and a press outside closes each it is outside of, down to the first modal one. Returns the way off the stack.
+- `focusScope(container: HTMLElement, options: FocusScopeOptions = {}): () => void`: Moves focus into `container`, optionally keeps it there, and gives it back.
+- `isolate(element: HTMLElement, keep: () => readonly (Element | null | undefined)[] = () => []): () => void`: Makes everything outside `element` inert: no pointer, no focus, hidden from assistive technology. Modality without touching `pointer-events` on the page. Layers opened later (they are added to the page after this one) are not touched.
+- `tabbables(container: HTMLElement): HTMLElement[]`: What Tab would stop at inside an element, in the page's order: drawn, and not inert.
+- `lockScroll(document: Document): () => void`: Stops the page scrolling while a modal layer is open. Counted: the last unlock restores.
 - `POSITION_DEFAULTS`: Where a popup goes unless told: under its anchor and centred on it, with no gap.
-- `createPlacement(defaults: Partial<PositionOptions> | (() => Partial<PositionOptions>) = {}, direction?: ReadonlySignal<Direction>)`: A place against a trigger, with a kind's own defaults under what its positioner asks for. The defaults may be read from signals: a menu in a bar that is a column opens beside its trigger. `direction` is the provider's the component is inside, when it is inside one: what a logical side is read in.
-- `createPosition(options: ReadonlySignal<PositionOptions>, direction?: ReadonlySignal<Direction>)`: Places a popup's positioner with Floating UI and writes Base UI's geometry on it: `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, `--transform-origin`, and the position itself. These are the only inline styles the library writes. The side and alignment are state, for the parts' `data-side` and `data-align`. A logical side is read in `direction` (a provider's) when it is given, and in the direction the anchor is laid out in otherwise.
-- `pointAnchor(read: () => { x: number; y: number }, from?: Element)`: A point of the viewport as an anchor; `from` is the element it was pressed in.
+- `createPlacement(defaults: Partial<PositionOptions> | (() => Partial<PositionOptions>) = {}, direction?: ReadonlySignal<Direction>): PopupPlacement`: A place against a trigger, with a kind's own defaults under what its positioner asks for. The defaults may be read from signals: a menu in a bar that is a column opens beside its trigger. `direction` is the provider's the component is inside, when it is inside one: what a logical side is read in.
+- `createPosition(options: ReadonlySignal<PositionOptions>, direction?: ReadonlySignal<Direction>): Position`: Places a popup's positioner with Floating UI and writes Base UI's geometry on it: `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, `--transform-origin`, and the position itself. These are the only inline styles the library writes. The side and alignment are state, for the parts' `data-side` and `data-align`. A logical side is read in `direction` (a provider's) when it is given, and in the direction the anchor is laid out in otherwise.
+- `pointAnchor(read: () => { x: number; y: number }, from?: Element): Anchor`: A point of the viewport as an anchor; `from` is the element it was pressed in.
 - `clearGeometry(element: HTMLElement, name: string)`: Takes a style property the core set off `element`, and stops keeping it there.
 - `setGeometry(element: HTMLElement, name: string, value: string)`: Sets a style property the core owns on `element`, and keeps it there.
-- `createHover(config: { open: ReadonlySignal<boolean> setOpen(open: boolean, details: ChangeDetails): void options(): HoverOptions trigger(): HTMLElement | undefined popup(): HTMLElement | undefined })`: A popup that opens when the pointer rests on its trigger or the keyboard focuses it: a tooltip, a hover card. The pointer may travel from the trigger to the popup without closing it: the popup stays while the pointer is on either, or in the strip between them.
-- `createSafeArea()`: The way from a trigger to its popup. A pointer going to the popup crosses what lies between the two (a menu's rows, the gap under a navigation's trigger, the trigger beside it); none of it may take the pointer for its own, or the popup closes under it. The way is the triangle from where the pointer left the trigger to the popup's near edge, kept while the pointer keeps moving in it.
-- `createList(config: { /** What matches a row's element inside the list (`[role="option"]`). */ selector: string /** Whether a step past an end goes round to the other. Read at each step. */ loop?: () => boolean /** * Focus stays where it is (a combobox's input) and the highlight alone moves; the element * that has focus names the highlighted row with `aria-activedescendant`. */ virtual?: boolean /** * Moving by place, for a list of which only some rows are in the page (`byPlace` from * `list-places.ts`). Given, not built in: a list that is never virtualized does not carry it. */ places?: ListPlaces })`: Moving through a list of rows with the pointer and the keyboard: a select's options, a menu's items. The rows are read from the page, in its order, when a key needs them: nothing is registered in an order a framework chooses, and nothing re-renders for a row to be known. Rows that are disabled are passed over. Focus is real: the highlighted row has it. A screen reader on a phone does not follow `aria-activedescendant`, and one on a desktop stops echoing what is typed once it is set.
-- `pointerMoved(event: PointerEvent)`: Whether a pointer move over a row is the pointer moving: it has gone somewhere since a row last answered, or since the last press or key. Asked first by a row, before anything that would let the move pass: the asking is what settles it.
-- `byPlace(read: () => ListCollection | undefined)`: Moves a list by place instead of by element, for one of which only some rows are in the page: given to `createList` as `places`. `read` gives the whole collection.
-- `createPlaces({ guess }: { guess: boolean })`: The places of repeated parts, as Base UI counts them: the page's order once the parts are in it. A server has no page, so with `guess` a part's place until then is the order its key was first asked for, which is the order a server writes a list drawn in order. Keys are kept, not calls counted: a framework that makes a part twice (React's StrictMode) asks with the same key.
-- `createTypeahead()`: Finding a row by typing its name, as a native `<select>` and a menu do. Letters typed close together make a word, matched against the start of each label without regard to case. A first letter looks after the current row, so the row it is on is not found again; the same letter repeated walks through the rows that start with it; a longer word stays on the current row while it still matches.
-- `printable(event: KeyboardEvent)`: Whether a key press is a character to search with: not Space, not a shortcut.
-- `textOf(element: Element)`: An element's text as a person reads it: without what is `hidden`, and without what is hidden from assistive technology (`aria-hidden`), such as a shortcut drawn beside a row's name. It is what typing searches, and what a trigger shows for the row once it is chosen.
-- `caretRect(field: TextField, offset: number)`: Where the caret is drawn when it stands at `offset` in a field's text (before the character there), in the viewport: a rectangle as tall as the text's line and of no width. `null` while the field is not in the page. Measured on a copy of the field's text laid out the same way, out of view and taken out at once, since a text field says where its text is to no script; the field's own scroll is taken off.
+- `createHover(config: { open: ReadonlySignal<boolean>; setOpen(open: boolean, details: ChangeDetails): void; options(): HoverOptions; trigger(): HTMLElement | undefined; popup(): HTMLElement | undefined }): Hover`: A popup that opens when the pointer rests on its trigger or the keyboard focuses it: a tooltip, a hover card. The pointer may travel from the trigger to the popup without closing it: the popup stays while the pointer is on either, or in the strip between them.
+- `createSafeArea(): SafeArea`: The way from a trigger to its popup. A pointer going to the popup crosses what lies between the two (a menu's rows, the gap under a navigation's trigger, the trigger beside it); none of it may take the pointer for its own, or the popup closes under it. The way is the triangle from where the pointer left the trigger to the popup's near edge, kept while the pointer keeps moving in it.
+- `createList(config): List`: Moving through a list of rows with the pointer and the keyboard: a select's options, a menu's items. The rows are read from the page, in its order, when a key needs them: nothing is registered in an order a framework chooses, and nothing re-renders for a row to be known. Rows that are disabled are passed over. Focus is real: the highlighted row has it. A screen reader on a phone does not follow `aria-activedescendant`, and one on a desktop stops echoing what is typed once it is set.
+    - `selector: string`: What matches a row's element inside the list (`[role="option"]`).
+    - `loop?: () => boolean`: Whether a step past an end goes round to the other. Read at each step.
+    - `virtual?: boolean`: Focus stays where it is (a combobox's input) and the highlight alone moves; the element that has focus names the highlighted row with `aria-activedescendant`.
+    - `places?: ListPlaces`: Moving by place, for a list of which only some rows are in the page (`byPlace` from `list-places.ts`). Given, not built in: a list that is never virtualized does not carry it.
+- `pointerMoved(event: PointerEvent): boolean`: Whether a pointer move over a row is the pointer moving: it has gone somewhere since a row last answered, or since the last press or key. Asked first by a row, before anything that would let the move pass: the asking is what settles it.
+- `byPlace(read: () => ListCollection | undefined): ListPlaces`: Moves a list by place instead of by element, for one of which only some rows are in the page: given to `createList` as `places`. `read` gives the whole collection.
+- `createPlaces({ guess }: { guess: boolean }): Places<Key>`: The places of repeated parts, as Base UI counts them: the page's order once the parts are in it. A server has no page, so with `guess` a part's place until then is the order its key was first asked for, which is the order a server writes a list drawn in order. Keys are kept, not calls counted: a framework that makes a part twice (React's StrictMode) asks with the same key.
+- `createTypeahead(): Typeahead`: Finding a row by typing its name, as a native `<select>` and a menu do. Letters typed close together make a word, matched against the start of each label without regard to case. A first letter looks after the current row, so the row it is on is not found again; the same letter repeated walks through the rows that start with it; a longer word stays on the current row while it still matches.
+- `printable(event: KeyboardEvent): boolean`: Whether a key press is a character to search with: not Space, not a shortcut.
+- `textOf(element: Element): string`: An element's text as a person reads it: without what is `hidden`, and without what is hidden from assistive technology (`aria-hidden`), such as a shortcut drawn beside a row's name. It is what typing searches, and what a trigger shows for the row once it is chosen.
+- `caretRect(field: TextField, offset: number): DOMRect | null`: Where the caret is drawn when it stands at `offset` in a field's text (before the character there), in the viewport: a rectangle as tall as the text's line and of no width. `null` while the field is not in the page. Measured on a copy of the field's text laid out the same way, out of view and taken out at once, since a text field says where its text is to no script; the field's own scroll is taken off.
 - `replaceText(field: TextField, start: number, end: number, text: string)`: Puts `text` in place of what lies between `start` and `end` of a field's text, as typing it would: by the browser's own editing, so the field hears `input` as from a key (a framework that holds the value is told, as of anything typed) and undo takes it back. Where the browser does not edit for a script, the text is set and `input` told by hand. Focus goes to the field, if it is not there, and the caret ends after the text.
-- `createRoving()`: Arrow-key navigation over a set of elements: a tab list, a radio group, an accordion's triggers. The set is the elements that registered, not a selector, so the same component nested inside itself keeps its own; their order is the page's, read when a key needs it. Left and right follow the reading direction: the provider's, or where the element is.
-- `createTabStop()`: Keeps a set of elements one stop for Tab: the one focus was last on, or the first.
-- `stepTo(length: number, index: number, step: Step, loop: boolean)`: Where a step lands in a list of `length` rows, from the row at `index` (`-1` for none). Past an end it wraps when `loop` is set and stays on the end otherwise.
-- `createGridFocus(options: GridFocusOptions = {})`: Arrow keys over a grid's cells, in two directions, as the WAI-ARIA grid pattern moves them. One cell has focus; the caller decides which one is the stop for Tab.
-- `createFormControl(reset: Reset, settle?: () => void)`: What a control that is not a native one owes the form around it: back to its first value when the form is reset, and disabled while a `<fieldset disabled>` holds it. A control with several elements in the form (a range's thumbs, a group's radios) attaches each, and hears one reset. `settle` runs a task later, when the native controls are back at their defaults: where a control checks that its native inputs say what it does.
-- `formOf(control: Element)`: The form a control belongs to: around it, or the one its `form` attribute names.
-- `inDisabledFieldset(element: Element)`: Whether a `<fieldset disabled>` around the element disables it, as it does a native control: any ancestor fieldset counts, but for what is inside that fieldset's first `<legend>`.
-- `onFormReset(control: HTMLElement, reset: Reset)`: Tells a control that its form is being reset, as a native one is told. `reset` runs at the end of the event's way up, after every listener that could cancel it and before the browser puts the native controls back, so what it writes on a native input is what the browser then reads. The control is one a form knows (an `<input>`, a `<button>`), in the form or naming it with `form`.
-- `restInputs(first: HTMLElement, read: () => { /** Every value after the first. */ rest: readonly unknown[] name: string | undefined form: string | undefined disabled: boolean })`: A control of several values in a form sends one hidden input for each. The first is the control's own part, which its adapter draws (with nothing chosen it has no name, so nothing is sent); the rest are the core's to draw, after it, for as long as the first is in the page. `read` is followed: what it reads decides when they are drawn again.
-- `itemsOf(items: ItemLabels<Value> | undefined)`: The values with their labels as a list, in the order they were given.
-- `labelIn(items: ItemLabels<Value> | undefined, value: Value)`: The label given for a value, if one was.
-- `carryDirection(popup: HTMLElement, from: Element | Direction)`: Gives a popup that was moved out of its place (to the end of `<body>`) the reading direction of where it came from, as a `dir` attribute: the `dir` on a part of the page does not reach it there. `from` is the element it came from, or the direction its provider states. Nothing is written when the two agree, or when the popup has a `dir` of its own. Returns the removal.
-- `directionOf(element: Element, given?: ReadonlySignal<Direction>)`: The reading direction a component works in: what its provider states, and with no provider the direction the element is laid out in, which follows the nearest `dir`.
+- `createRoving(): Roving`: Arrow-key navigation over a set of elements: a tab list, a radio group, an accordion's triggers. The set is the elements that registered, not a selector, so the same component nested inside itself keeps its own; their order is the page's, read when a key needs it. Left and right follow the reading direction: the provider's, or where the element is.
+- `createTabStop(): TabStop`: Keeps a set of elements one stop for Tab: the one focus was last on, or the first.
+- `stepTo(length: number, index: number, step: Step, loop: boolean): number`: Where a step lands in a list of `length` rows, from the row at `index` (`-1` for none). Past an end it wraps when `loop` is set and stays on the end otherwise.
+- `createGridFocus(options: GridFocusOptions = {}): GridFocus`: Arrow keys over a grid's cells, in two directions, as the WAI-ARIA grid pattern moves them. One cell has focus; the caller decides which one is the stop for Tab.
+- `createFormControl(reset: Reset, settle?: () => void): FormControl`: What a control that is not a native one owes the form around it: back to its first value when the form is reset, and disabled while a `<fieldset disabled>` holds it. A control with several elements in the form (a range's thumbs, a group's radios) attaches each, and hears one reset. `settle` runs a task later, when the native controls are back at their defaults: where a control checks that its native inputs say what it does.
+- `formOf(control: Element): HTMLFormElement | null`: The form a control belongs to: around it, or the one its `form` attribute names.
+- `inDisabledFieldset(element: Element): boolean`: Whether a `<fieldset disabled>` around the element disables it, as it does a native control: any ancestor fieldset counts, but for what is inside that fieldset's first `<legend>`.
+- `onFormReset(control: HTMLElement, reset: Reset): () => void`: Tells a control that its form is being reset, as a native one is told. `reset` runs at the end of the event's way up, after every listener that could cancel it and before the browser puts the native controls back, so what it writes on a native input is what the browser then reads. The control is one a form knows (an `<input>`, a `<button>`), in the form or naming it with `form`.
+- `restInputs(first: HTMLElement, read: () => { rest: readonly unknown[]; name: string | undefined; form: string | undefined; disabled: boolean }): () => void`: A control of several values in a form sends one hidden input for each. The first is the control's own part, which its adapter draws (with nothing chosen it has no name, so nothing is sent); the rest are the core's to draw, after it, for as long as the first is in the page. `read` is followed: what it reads decides when they are drawn again.
+- `itemsOf(items: ItemLabels<Value> | undefined): Listed<Value>`: The values with their labels as a list, in the order they were given.
+- `labelIn(items: ItemLabels<Value> | undefined, value: Value): string | undefined`: The label given for a value, if one was.
+- `carryDirection(popup: HTMLElement, from: Element | Direction): () => void`: Gives a popup that was moved out of its place (to the end of `<body>`) the reading direction of where it came from, as a `dir` attribute: the `dir` on a part of the page does not reach it there. `from` is the element it came from, or the direction its provider states. Nothing is written when the two agree, or when the popup has a `dir` of its own. Returns the removal.
+- `directionOf(element: Element, given?: ReadonlySignal<Direction>): Direction`: The reading direction a component works in: what its provider states, and with no provider the direction the element is laid out in, which follows the nearest `dir`.
 - `COLOR_FORMATS`: Every way a colour is written, in the order a format control goes through them.
-- `cssColor(color: Hsva, opaque = false)`: A colour for a style: `rgb()` with its alpha, or without it when `opaque`.
-- `formatColor(color: Hsva, format: ColorFormat, alpha = false)`: A colour as text. With `alpha`, the alpha is always written (`#rrggbbaa`, `rgba()`, `hsla()`), so a value keeps one length; without it, never.
-- `hslToHsv({ h, s, l, a }: Hsla, keep?: Hsva)`: HSV from HSL, which always names a hue. Black takes `keep`'s saturation.
-- `hslToRgb(hsl: Hsla)`: RGB from HSL.
-- `hsvToHsl({ h, s, v, a }: Hsva)`: HSL from HSV: the hue is kept, on grey and black too.
-- `hsvToRgb({ h, s, v, a }: Hsva)`: RGB from HSV, each from 0 to 255 and not rounded.
-- `hueColor(hue: number)`: The pure colour of a hue, at full saturation and brightness: what a colour area is painted from.
-- `namesHue(text: string)`: Whether a colour's text names its hue itself (`hsl()`), which RGB cannot for a grey.
-- `parseColor(text: string, keep?: Hsva)`: A colour from its text: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()`, with commas or with spaces and a slash. `null` when the text is none of those. A grey or black takes the hue and saturation of `keep`, where its text does not name them.
-- `rgbToHsl(rgb: Rgba, keep?: Hsva)`: HSL from RGB. A grey takes `keep`'s hue, as `rgbToHsv` gives it.
-- `rgbToHsv({ r, g, b, a }: Rgba, keep?: Hsva)`: HSV from RGB. A grey takes `keep`'s hue, and black its saturation too: RGB says nothing of either.
-- `sameColor(one: Hsva, other: Hsva)`: Whether two colours are drawn the same: their channels and alpha, each to a byte.
+- `cssColor(color: Hsva, opaque = false): string`: A colour for a style: `rgb()` with its alpha, or without it when `opaque`.
+- `formatColor(color: Hsva, format: ColorFormat, alpha = false): string`: A colour as text. With `alpha`, the alpha is always written (`#rrggbbaa`, `rgba()`, `hsla()`), so a value keeps one length; without it, never.
+- `hslToHsv({ h, s, l, a }: Hsla, keep?: Hsva): Hsva`: HSV from HSL, which always names a hue. Black takes `keep`'s saturation.
+- `hslToRgb(hsl: Hsla): Rgba`: RGB from HSL.
+- `hsvToHsl({ h, s, v, a }: Hsva): Hsla`: HSL from HSV: the hue is kept, on grey and black too.
+- `hsvToRgb({ h, s, v, a }: Hsva): Rgba`: RGB from HSV, each from 0 to 255 and not rounded.
+- `hueColor(hue: number): string`: The pure colour of a hue, at full saturation and brightness: what a colour area is painted from.
+- `namesHue(text: string): boolean`: Whether a colour's text names its hue itself (`hsl()`), which RGB cannot for a grey.
+- `parseColor(text: string, keep?: Hsva): Hsva | null`: A colour from its text: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `hsla()`, with commas or with spaces and a slash. `null` when the text is none of those. A grey or black takes the hue and saturation of `keep`, where its text does not name them.
+- `rgbToHsl(rgb: Rgba, keep?: Hsva): Hsla`: HSL from RGB. A grey takes `keep`'s hue, as `rgbToHsv` gives it.
+- `rgbToHsv({ r, g, b, a }: Rgba, keep?: Hsva): Hsva`: HSV from RGB. A grey takes `keep`'s hue, and black its saturation too: RGB says nothing of either.
+- `sameColor(one: Hsva, other: Hsva): boolean`: Whether two colours are drawn the same: their channels and alpha, each to a byte.
+
+The types they name, from the same entry unless it says another (the rest are under "Types"):
+
+- `AnchorOption`: `Anchor | null | undefined | (() => Anchor | null | undefined)`. A positioner's own anchor: an element, a place in the viewport (`getBoundingClientRect`), or a function that gives one, asked each time the popup is placed. `null`, `undefined` or a function that gives neither: the popup's own anchor, its trigger.
+- `Bindable<T, Reason extends string = string>` (`@kirana-ui/core`): A value that is the caller's while they give one and the part's own otherwise, as a signal that is asked to change.
+    - `set(value: T, details: ChangeDetails<Reason>): void`: Asks for a new value: the caller's `onChange` hears it, and may cancel it.
+    - `get(): T`: The value, tracked by the computed or effect that reads it.
+    - `peek(): T`: The value, untracked.
+    - `subscribe(listener: () => void): () => void`: Calls `listener` after each change (not at once). Returns the unsubscribe.
+- `Direction`: `"ltr" | "rtl"`. The reading direction: left to right, or right to left.
+- `FocusScopeOptions`
+    - `trap?: boolean`: Keeps Tab inside the container.
+    - `initial?: "first" | "container" | "none" | (() => HTMLElement | null | undefined)`: What takes focus on entry: the first tabbable (default), the container, an element, or `"none"` when the caller moves it itself.
+    - `restore?: () => HTMLElement | null`: What takes focus back on exit, before what had it when the scope began.
+    - `fallback?: () => HTMLElement | null`: Where focus goes when neither is in the page any more.
+    - `within?: () => readonly Element[]`: Elements that count as inside though they are elsewhere in the page: what was opened from it.
+- `FormControl`
+    - `disabled: ReadonlySignal<boolean>`: Whether a `<fieldset disabled>` around the control disables it.
+    - `attach(element: HTMLElement): () => void`: For the element a form knows the control by: its hidden input, its button.
+- `GridFocus`: Moving through the cells of a grid by row and by column. The set is the cells that registered, not a selector, so a grid drawn inside one of its own cells keeps its own; their rows and their order are the page's, read when a key needs them.
+    - `register(cell: HTMLElement): () => void`: Adds a cell to the set the keys move between. Returns the removal.
+    - `cellOf(target: EventTarget | null): HTMLElement | undefined`: The cell an element stands in: itself, or the nearest registered cell around it, short of another grid inside this one.
+    - `rows(): HTMLElement[][]`: The cells that can take focus, row by row, in the page's order, read now.
+    - `target(event: KeyboardEvent, from: HTMLElement): HTMLElement | undefined`: Where a key moves focus from the cell it was pressed in: an arrow a cell along (left and right turned where the text runs right to left), Home and End to the row's ends, with Ctrl (⌘) to the grid's, Page Up and Page Down by `pageSize` rows. At an edge it is the cell itself: focus stays. `undefined` for any other key.
+    - `move(event: KeyboardEvent): HTMLElement | undefined`: Moves focus for one of those keys pressed on a cell, and says where it went; `undefined` for any other key, and for a key pressed in a control a cell holds, which is the control's.
+- `GridFocusOptions`
+    - `root?: () => HTMLElement`: The grid's element, while it is in the page: where a cell's search stops.
+    - `direction?: ReadonlySignal<Direction>`: What a direction provider states; the cell's own direction without one.
+    - `pageSize?: () => number`: How many rows Page Up and Page Down move. Read at each key; 10 when left out.
+- `Handle<State>`: What every `actionsRef` handle gives beside its component's own actions: the component's state now, and a way to follow it from outside its parts.
+    - `state(): State`: The component's state now: the same object until something in it changes.
+    - `subscribe(listener: (state: State) => void): () => void`: Calls `listener` with the state each time it changes, never with the state it has at the call. Returns the stop: call it when the page no longer follows the component.
+- `Hover`
+    - `instant: ReadonlySignal<Instant>`
+    - `handlers(): Record<string, (event: never) => void>`: The trigger's handlers.
+    - `start(): () => void`: Follows the pointer while the popup is open. Returns the stop.
+    - `forget(): void`: Lets the popup go without closing it: it was opened or kept another way (a press), and is no longer the pointer's. A wait that has not ended is forgotten.
+    - `show(by: ChangeDetails): void`: Opens the popup for its caller, with no wait. The pointer is elsewhere, so its moves do not close it: it stays until `hide`, or until the pointer has come to it and left.
+    - `hide(by: ChangeDetails): void`: Closes it for its caller. A wait that has not ended is forgotten.
+- `HoverOptions`
+    - `delay: number`: How long the pointer rests on the trigger before the popup opens, in milliseconds.
+    - `closeDelay: number`: How long after the pointer leaves the popup closes, in milliseconds.
+    - `disabled: boolean`
+- `Hsla`: Hue from 0 to 360, saturation and lightness from 0 to 100, alpha from 0 to 1.
+    - `h: number`
+    - `s: number`
+    - `l: number`
+    - `a: number`
+- `Instant`: `"delay" | "focus" | "dismiss" | undefined`. Why a popup opened or closed without its usual wait, for a design that skips the motion then.
+- `ItemLabels<Value = unknown>`: `readonly { value: Value; label: string }[] | Readonly<Record<string, string>>`. The labels of a control's values, as its caller gives them: a list of values with their labels, or, for values that are text, the labels by value (`{ apple: "Apple" }`).
+- `Layer`: The stack of open popups. One `keydown` and one `pointerdown` listener for the whole page, present only while something is open: Escape closes the top layer, a press outside closes every layer it is outside of, down to the first modal one.
+    - `element: HTMLElement`
+    - `kind: string`: What the layer is (`"dialog"`, `"popover"`, `"select"`), for a part counting its own kind.
+    - `branches?: () => readonly (Element | null | undefined)[]`: Elements that count as inside though they are elsewhere in the page: the trigger.
+    - `modal?: boolean`: Blocks what is under it: a press outside goes no further down the stack.
+    - `swallow?: () => boolean`: A press outside closes it and does nothing else: what was pressed does not hear it. For a popup that holds the page without making it inert (a modal menu, whose trigger stays live).
+    - `onEscape?(event: KeyboardEvent): void`
+    - `onOutsidePress?(event: PointerEvent): void`
+- `List`
+    - `highlighted: ReadonlySignal<ListRow | undefined>`
+    - `row(options?: () => ListRowOptions, name?: (element: HTMLElement) => string): ListRow`: A row, made before its element is known. `name` reads the row's name from its element when no `label` is given (the element's text without it).
+    - `rowOf(element: Element | null | undefined): ListRow | undefined`: The row an element is, if it is one of this list's.
+    - `attach(element: HTMLElement): () => void`: For the `attach` of the element the rows are inside.
+    - `rows(): ListRow[]`: The rows that can be highlighted, in the page's order, read now.
+    - `highlight(row: ListRow | undefined, focus?: boolean): void`: Puts the highlight on a row, or on none. With `focus`, focus goes with it: to the row, or to the list itself for none.
+    - `move(step: Step): void`: Moves the highlight and focus a step from where it is.
+    - `goto(index: number): void`: With a collection: the highlight goes to the row at `index`, which is brought into the page if it is not there, and takes focus once it is.
+    - `typing(): boolean`: Whether a name is being typed: Space is then part of the name ("New file"), not a press of the highlighted row.
+    - `place(index: number | undefined): Record<string, string | undefined>`: With a collection: what a row at `index` says of its place, for assistive technology.
+    - `collection(): ListCollection | undefined`: The collection, while there is one.
+    - `holding(): boolean`: With a collection: whether the list is holding focus for a row that is being brought into the page. Focus on the list is then its own doing, not someone arriving.
+    - `key(event: KeyboardEvent): boolean`: The keys a list answers: the arrows along it, Home, End, and letters that name a row. Says whether the key was one of them.
+- `Listed<Value>`: `readonly { value: Value; label: string }[]`. The values with their labels, as a list.
+- `ListHost`: What moving by place needs of the list it is given to.
+    - `highlight(row: ListRow | undefined, focus?: boolean): void`: Puts the highlight on a row, or on none; with `focus`, focus goes with it.
+    - `highlighted(): ListRow | undefined`
+    - `element(): HTMLElement | undefined`: The list's own element, while it is in the page.
+    - `virtual: boolean`: Whether focus stays where it is and only the highlight moves.
+    - `loop(): boolean`
+- `ListPlaces`: Moving through a list by place, for one of which only some rows are in the page. Given to a list (`createList({ places })`) by the components that can be virtualized; a list that never is (a menu) does not carry it.
+    - `collection(): ListCollection | undefined`
+    - `host(list: ListHost): void`: Called once by the list it is given to.
+    - `move(step: Step): boolean`: Takes a step; says whether there was a collection to take it in.
+    - `type(key: string, typeahead: Typeahead, at?: number): boolean`: Finds a row by a typed key, pressed at `at`; says whether there was a collection to look in.
+    - `goto(index: number): void`
+    - `holding(): boolean`
+    - `place(index: number | undefined): Record<string, string | undefined>`
+    - `attached(row: ListRow, index: number | undefined): void`: A row with a place is in the page.
+    - `detached(row: ListRow, index: number | undefined, had: boolean): void`: A row has left the page; `had` says it had the highlight.
+    - `highlighted(row: ListRow): void`: The highlight went to a row some other way: by the pointer, by a press.
+    - `reset(): void`
+- `ListRow`: One row of a list: an option, a menu's item.
+    - `active: ReadonlySignal<boolean>`: Whether the pointer or the keyboard is on it.
+    - `element(): HTMLElement | undefined`: Its element, while it is in the page.
+    - `disabled(): boolean`
+    - `label(): string`: Its name, read from the page as it is now.
+    - `attach(element: HTMLElement): () => void`: For the row's `attach`.
+- `ListRowOptions`
+    - `disabled?: boolean`
+    - `label?: string`: What typing matches; the row's text when left out.
+    - `hidden?: boolean`: Not shown (filtered out): the keys pass it over as if it were not there.
+    - `index?: number`: Its place among all the rows, when only some are in the page (`collection`).
+- `Part` (`@kirana-ui/core`): One part of a component as the core gives it: the props for its element, and the DOM work that starts once the element is in the page.
+    - `props: ReadonlySignal<PartProps>`: The part's props, the same object until one of them changes.
+    - `attach(element: HTMLElement): () => void`: DOM work for the part's element (focus, measures, layers). Returns the cleanup.
+- `PartProps` (`@kirana-ui/core`): `Record<string, unknown>`. What a part puts on its element, in one neutral shape every adapter maps to its framework: attributes by their HTML names (`tabindex`, `aria-expanded`, `data-open`), where `undefined` leaves the attribute out and a boolean state is `""` or absent, never `"false"`; handlers by camel-cased event names (`onClick`, `onKeyDown`); and, for the few parts whose value is a length (a progress bar's indicator), a `style` of that geometry, which a server can render. Geometry that is measured is not here: the service that measures it writes it on the element.
+- `Places<Key>`: Where each of a component's repeated parts stands among the others, from 0: an accordion's items, a tab list's panels. Each is known by a key (its value, or an id its framework made).
+    - `place(key: Key): number | undefined`: Its place, read as a signal: among the parts in the page, by the page's order, once its element is in it. Until then, with `guess`, the place it was first asked for in, among the others asked for and those in the page; without, `undefined`.
+    - `ask(key: Key): void`: The part is made: with `guess`, its place until it is in the page follows from when.
+    - `join(key: Key, element: HTMLElement): () => void`: Its element is in the page. Returns the leave.
+- `Popup`
+    - `open: ReadonlySignal<boolean>`
+    - `mounted: ReadonlySignal<boolean>`: Whether the popup is in the page: while open, and through its exit.
+    - `status: ReadonlySignal<TransitionStatus>`
+    - `start(): () => void`: Starts following `open`; a controller's `mount()` calls it.
+    - `trigger(): HTMLElement | undefined`: The trigger, while it is in the page.
+    - `attachTrigger(element: HTMLElement): () => void`: For the trigger's `attach`: where the popup is placed, and where focus goes back.
+    - `attachBackdrop(element: HTMLElement): () => void`: For a backdrop's `attach`: it is the popup's own, and stays live under a modal one.
+    - `attach(element: HTMLElement): () => void`: For the popup's `attach`: its presence, its place in the stack, focus and modality.
+    - `expanded(popupId: string): Record<string, string | undefined>`: What a trigger says of its popup: whether it is open, and which element it is.
+    - `state(): Record<string, "" | undefined>`: Open or closed, and the first and last frames of the way between: for the popup and what moves with it.
+    - `placed(): Record<string, string | undefined>`: The side and alignment it was placed on, once it is.
+    - `hidden(): Record<string, "" | undefined>`: Whether its anchor is out of view, for a part that says so beside its positioner.
+    - `positioner: Part`: The element that is placed against the trigger.
+    - `arrow: Part`: An element that points at the trigger, placed along the popup's edge.
+- `PopupContext`: What a popup's focus is told: whether the popup is modal, and its other elements.
+    - `modal: boolean`
+    - `trigger(): HTMLElement | undefined`
+    - `backdrop(): HTMLElement | undefined`
+- `PopupFocus`: `(element: HTMLElement, context: PopupContext) => () => void`. Takes focus for an open popup's element; returns how it is given back.
+- `PopupOptions`
+    - `open: Bindable<boolean>`
+    - `setOpen(open: boolean, details: ChangeDetails): void`: How the popup closes itself: the controller's own `setOpen`, which may refuse.
+    - `kind: string`: What it is (`"dialog"`, `"popover"`, `"select"`, `"tooltip"`), for a part counting its own kind.
+    - `modal?: () => boolean`: Blocks what is behind it: the page inert, its scroll locked, Tab kept inside. Read as it opens.
+    - `outsidePress?: (event: PointerEvent) => boolean`: Whether a press outside closes it. Default: it does. Asked at each press.
+    - `focus?: PopupFocus`: What focus does while the popup is open (`popupFocus` from `popup-focus.ts`): it moves in, goes back as the popup closes, and a modal popup keeps it and blocks the page. Left out, focus stays where it is (a tooltip). Given, not made here: a popup that leaves focus alone does not carry the code.
+    - `swallow?: () => boolean`: Holds the page without making it inert: a press outside closes the popup and reaches nothing, and `hold` applies. For a menu, whose trigger must stay live. Read as it opens.
+    - `branches?: () => readonly (Element | null | undefined)[]`: Elements that count as inside it beside its trigger: a second button that opens it.
+    - `hold?: (element: HTMLElement) => () => void`: What a modal popup holds for as long as it is in the page, its exit included (`lockPage`).
+    - `placement?: PopupPlacement`: Placed against its trigger (`createPlacement`). Given, not made here: a popup that is not placed, a dialog, does not carry the positioning code.
+    - `anchor?: () => Anchor`: What it is placed against, when that is not its trigger: a point, for a context menu. Asked each time the popup is placed; with nothing given back, the trigger. A positioner's own `anchor` comes before both.
+    - `following?: ReadonlySignal<boolean>`: While its place is kept up with its trigger: while it is open, when left out. A popup that places itself another way, once placed, says when.
+    - `mode?: ReadonlySignal<unknown>`: What it is open as, for a popup that can change while it is open (a popover the pointer opened, once it is pressed). When it changes the popup lets go of what it holds and takes hold again: `modal` and `focus` are asked once more, and so is `hold`.
+    - `size?: PopupSize`: Follows the open popup's size (`popupSize` from `popup-size.ts`): `--positioner-width` and `--positioner-height` on its positioner, and the popup's own when asked. Given, not made here: a popup whose size is not followed does not carry the code.
+- `PopupPlacement`: A popup's place: the service, and where its positioner part's adapter writes its own props.
+    - `position: Position`
+    - `positioning: Signal<Partial<PositionOptions>>`
+- `PopupSize`: `( popup: HTMLElement, positioner: () => HTMLElement | undefined, open: () => boolean ) => { measure(): void; reset(): void; stop(): void }`. Follows an open popup's size, for a design that animates it: `--positioner-width` and `--positioner-height` on the positioner, and `--popup-width` and `--popup-height` on the popup when it is asked for. Given to `createPopup`, which measures as the popup opens; while `open` says it is, a change of what the popup holds measures it again.
+- `Position`
+    - `side: ReadonlySignal<Side>`: The side the popup ended on, which a flip can change.
+    - `align: ReadonlySignal<Align>`
+    - `placed: ReadonlySignal<boolean>`: Whether the first placement has been written.
+    - `uncentered: ReadonlySignal<boolean>`: Whether the arrow could not sit at the anchor's centre: the popup was pushed along its edge.
+    - `anchorHidden: ReadonlySignal<boolean>`: Whether the anchor is out of view: scrolled away, clipped by a box around it, or not drawn.
+    - `attach( positioner: HTMLElement, anchor: Anchor | (() => Anchor | undefined), following?: ReadonlySignal<boolean> ): () => void`: Places `positioner` against `anchor` and keeps it placed, while `following` holds (always, when left out): a popup on its way out stays where it was. The anchor may be a function, asked each time the popup is placed; the options' own `anchor` comes before it. Returns the stop.
+    - `refresh(): void`: Places it again now: its anchor is a point that moved, or another element.
+    - `arrow(element: HTMLElement): () => void`: An element that points at the anchor. It is placed along the popup's edge (`left` or `top`); which edge it sits on is the design's, from `data-side`. Returns the removal.
+- `PositionOptions`: How a popup is placed against its anchor: what every positioner takes.
+    - `side: Side`: The side of the anchor the popup is on. `inline-start` and `inline-end` follow the reading direction the popup is placed in, and `data-side` then says the side in the same words.
+    - `align: Align`: Where along that side the popup is: at the anchor's start, its centre or its end.
+    - `sideOffset: number | OffsetFunction`: The gap between the anchor and the popup, measured without any arrow: a number of pixels, or a function of what was measured (`({ side, align, anchor, positioner }) => number`).
+    - `alignOffset: number | OffsetFunction`: How far the popup is moved along the side from where `align` puts it: a number of pixels, or a function of what was measured (`({ side, align, anchor, positioner }) => number`).
+    - `collisionPadding: CollisionPadding`: Kept between the popup and the edges it is held inside: one number, or one for each side (`{ top, right, bottom, left }`, a side left out is 0).
+    - `collisionBoundary?: CollisionBoundary`: What the popup is held inside: an element, several, or a rectangle of the viewport. Left out or `"clipping-ancestors"`: the ancestors that clip it, and the viewport.
+    - `collisionAvoidance?: CollisionAvoidance`: What the popup does when it does not fit: `side` and `align` each `"flip"`, `"shift"` or `"none"`, and `fallbackAxisSide`. Left out: it flips to the opposite side and is moved along its side.
+    - `sticky: boolean`: Keeps the popup in view once its anchor has been scrolled out of it. Otherwise the popup leaves with its anchor.
+    - `arrowPadding: number`: Kept between an arrow and the ends of the popup's edge, so the arrow does not stand on a rounded corner.
+    - `positionMethod: "absolute" | "fixed"`: The CSS `position` the positioner is given: `"absolute"` or `"fixed"`.
+    - `anchor?: AnchorOption`: What the popup is placed against, when that is not its trigger. It may change while the popup is open: the popup then follows the new one.
+- `Presence`
+    - `mounted: ReadonlySignal<boolean>`: Whether the element is in the page. It stays `true` through the exit's motion.
+    - `status: ReadonlySignal<TransitionStatus>`: `"starting"` for the first style of an entrance, `"ending"` through an exit.
+    - `attach(element: HTMLElement): () => void`: Follows the element from the moment it is in the page. Returns the cleanup.
+    - `start(): () => void`: Starts following `open`. Returns the stop.
+- `PresenceHooks`
+    - `onEnter?(element: HTMLElement): void`: The element is in the page with its starting style, before the entrance runs.
+    - `onEntered?(element: HTMLElement): void`: The entrance's motion has finished.
+    - `onExit?(element: HTMLElement): void`: The exit is about to start: the last moment the element has its open style.
+- `Reset`: `(event: Event) => void`. What a control does as its form is reset, told by the `reset` event.
+- `Rgba`: Red, green and blue from 0 to 255, alpha from 0 to 1.
+    - `r: number`
+    - `g: number`
+    - `b: number`
+    - `a: number`
+- `Roving`
+    - `register(element: HTMLElement): () => void`: Adds an element to the set the arrows move between. Returns the removal.
+    - `enabled(): HTMLElement[]`: The elements that can take focus, in document order.
+    - `move(event: KeyboardEvent, options: { orientation: Orientation | "both"; loop?: boolean; direction?: ReadonlySignal<Direction> | undefined }): HTMLElement | undefined`: Moves focus for an arrow key, Home or End, and says where it went; `undefined` when the key is not one of them or focus is not on one of the set.
+- `SafeArea`
+    - `leave(x: number, y: number): void`: The pointer left the trigger here, on its way to the popup.
+    - `holds(x: number, y: number, box: DOMRect): boolean`: Whether a point is on the way from where the pointer left to `box`.
+    - `clear(): void`
+- `Signal<T>` (`@kirana-ui/core`): A value that is read and written, and that tells when it changes.
+    - `set(value: T): void`
+    - `get(): T`: The value, tracked by the computed or effect that reads it.
+    - `peek(): T`: The value, untracked.
+    - `subscribe(listener: () => void): () => void`: Calls `listener` after each change (not at once). Returns the unsubscribe.
+- `StateDefinition`: A state of a part in the vocabulary: the attribute that marks it, and what it means.
+    - `attribute: string`
+    - `values?: readonly string[]`: The values the attribute takes; absent for a state the attribute marks by being present.
+    - `description: string`
+- `Step`: `1 | -1 | "first" | "last"`
+- `TabStop`: A set of elements that is one stop for Tab: the arrows move inside it.
+    - `roving: Roving`
+    - `join(element: HTMLElement): () => void`: Adds an element. Returns the removal.
+    - `tabindex(element: HTMLElement | undefined): "0" | "-1"`: An element's `tabindex`: the one focus was last on can take it; before there is one, any can, since a server cannot know which is first.
+    - `focused(element: HTMLElement): void`
+- `TextField`: `HTMLInputElement | HTMLTextAreaElement`. A field a person types text into.
+- `TransitionStatus`: `"starting" | "ending" | undefined`
+- `Typeahead`
+    - `match<Candidate extends { label: string }>( key: string, candidates: readonly Candidate[], current: number, at?: number ): Candidate | undefined`: Adds a typed character and answers the candidate it names, if one does. `current` is the index of the candidate the search starts from (the highlighted row, the chosen value), `-1` for none. `at` is when the key was pressed (the event's `timeStamp`): letters are a word by when they were pressed, not by when the page got to them. Without it, now.
+    - `reset(): void`: Forgets what was typed.
+    - `typing(at?: number): boolean`: Whether a word is being typed: the next key, a space too, goes on with it. `at` is when that key was pressed; without it, now.
 
 ## Using it
 

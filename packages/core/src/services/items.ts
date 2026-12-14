@@ -6,7 +6,8 @@ export type ItemLabels<Value = unknown> =
   | readonly { value: Value; label: string }[]
   | Readonly<Record<string, string>>
 
-type Listed<Value> = readonly { value: Value; label: string }[]
+/** The values with their labels, as a list. */
+export type Listed<Value> = readonly { value: Value; label: string }[]
 
 const NONE: readonly never[] = []
 const isList = <Value>(items: ItemLabels<Value>): items is Listed<Value> => Array.isArray(items)

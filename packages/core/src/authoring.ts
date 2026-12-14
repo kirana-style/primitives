@@ -46,6 +46,7 @@ export { createPanelPresence } from "./services/panel.ts"
 // and back, a modal one's hold on the page, and its place against its trigger.
 export { createPopup } from "./services/popup.ts"
 export type { Popup, PopupContext, PopupFocus, PopupOptions } from "./services/popup.ts"
+export type { PopupSize } from "./services/popup-size.ts"
 export { lockPage, popupFocus } from "./services/popup-focus.ts"
 export { layerBelow, layersAbove, layersChanged, layersFrom, pushLayer } from "./services/layers.ts"
 export type { Layer } from "./services/layers.ts"
@@ -80,14 +81,16 @@ export { clearGeometry, setGeometry } from "./services/geometry.ts"
 
 // A popup the pointer opens: delays, the strip a pointer may cross, one open at a time.
 export { createHover } from "./services/hover.ts"
-export type { Hover, HoverOptions } from "./services/hover.ts"
+export type { Hover, HoverOptions, Instant } from "./services/hover.ts"
 export { createSafeArea } from "./services/safe-area.ts"
+export type { SafeArea } from "./services/safe-area.ts"
 
 // Moving through rows with the pointer and the keys: a menu's items, a select's options.
 export { createList, pointerMoved } from "./services/list.ts"
 export type { List, ListCollection, ListRow, ListRowOptions } from "./services/list.ts"
 // For a list of which only some rows are in the page.
 export { byPlace } from "./services/list-places.ts"
+export type { ListHost, ListPlaces } from "./services/list-places.ts"
 export { createPlaces } from "./services/places.ts"
 export type { Places } from "./services/places.ts"
 export { createTypeahead, printable, textOf } from "./services/typeahead.ts"
@@ -112,12 +115,12 @@ export {
   inDisabledFieldset,
   onFormReset,
 } from "./services/form-control.ts"
-export type { FormControl } from "./services/form-control.ts"
+export type { FormControl, Reset } from "./services/form-control.ts"
 // A control of several values: a hidden input for each value after the first.
 export { restInputs } from "./services/hidden-inputs.ts"
 // The labels a caller gives for a control's values: a list, or labels by value.
 export { itemsOf, labelIn } from "./services/items.ts"
-export type { ItemLabels } from "./services/items.ts"
+export type { ItemLabels, Listed } from "./services/items.ts"
 
 // The reading direction: a provider's where there is one, the element's own otherwise.
 export { carryDirection, directionOf } from "./direction.ts"

@@ -143,6 +143,7 @@ export type { DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
 export type { FieldValidity, ValidityKey } from "@kirana-ui/core/field"
 export type { FormErrors, FormValues, ValidationMode } from "@kirana-ui/core/form"
 export type { PaginationEntry } from "@kirana-ui/core/pagination"
+export type { PopoverActions, PopoverState } from "@kirana-ui/core/popover"
 export type { TagsInputEntry } from "@kirana-ui/core/tags-input"
 export type {
   HourCycle,

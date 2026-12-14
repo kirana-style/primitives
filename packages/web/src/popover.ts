@@ -20,11 +20,13 @@ const modalOf = (given: unknown): PopoverProps["modal"] =>
  * placed against, when that is not the trigger) around the `popup`, which may hold an `arrow`,
  * a `title`, a `description` and a `close` button; the portal may hold a `backdrop` too. The
  * trigger takes `kui-open-on-hover`, with `kui-delay` and `kui-close-delay`. `open`,
- * `default-open`, `modal` (there, or `"trap-focus"`); it tells `open-change`.
+ * `default-open`, `modal` (there, or `"trap-focus"`), and `actionsRef` as a property (its
+ * handle, a `PopoverActions`); it tells `open-change`.
  */
 export const tag = defineElement<PopoverProps, Popover>({
   tag: "kui-popover",
   props: { open: "boolean", "default-open": "boolean", modal: "string" },
+  properties: ["actionsRef"],
   create: (props) =>
     createPopover(
       computed(() => {

@@ -14,7 +14,7 @@ import { defined } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
 import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createPopover } from "@kirana-ui/core/popover"
-import type { Popover } from "@kirana-ui/core/popover"
+import type { Popover, PopoverActions } from "@kirana-ui/core/popover"
 
 import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
 
@@ -33,6 +33,11 @@ export class KpPopover implements OnInit {
    * scrolled. A popover the pointer opened holds nothing until it is pressed. Read as it opens.
    */
   readonly modal = input<boolean | "trap-focus", unknown>(false, { transform: modalAttribute })
+  /**
+   * Where the popover puts its handle (`PopoverActions`): `current` holds it while the popover is
+   * in the page, and is `null` once it is gone.
+   */
+  readonly actionsRef = input<{ current: PopoverActions | null }>()
   readonly kpId = input<string>()
   readonly openChanged = output<{
     open: boolean
@@ -46,6 +51,7 @@ export class KpPopover implements OnInit {
     open: this.open(),
     defaultOpen: this.defaultOpen(),
     modal: this.modal(),
+    actionsRef: this.actionsRef(),
     onOpenChange: (open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => {
       this.openChanged.emit({ open, details })
       if (!details.canceled) {

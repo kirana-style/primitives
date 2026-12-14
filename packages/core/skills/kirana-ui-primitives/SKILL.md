@@ -109,12 +109,12 @@ from one core. The package for a framework is all a project installs.
    item's text as it hears a key, since the core writes it through the field's own editing
    (and undo takes it back). Give an item or a `Group` the `trigger` it answers, or every
    trigger lists it. It opens only for a trigger typed: set no text to open it.
-7. Some roots are also moved and followed from outside their parts: a carousel (`goTo`,
-   `goToNext`, `play` …), a message scroller (`scrollToItem`, `scrollToBottom` …), a resizable
-   group (`collapse`, `expand`, `resize` by a panel's id), a dialog, an alert dialog and a
-   drawer (`open`, `close`) and a select (`open`, `close`). Each takes `actionsRef`, an object
-   whose `current` it fills with its handle while it is in the page and sets back to `null`
-   when it leaves: React's `useRef(null)`, a plain `{ current: null }` elsewhere
+7. A root that lists `actionsRef` among its props is also moved and followed from outside its
+   parts: what opens takes `open` and `close`, a carousel `goTo`, `goToNext`, `play` …, a
+   message scroller `scrollToItem`, `scrollToBottom` …, a resizable group `collapse`, `expand`
+   and `resize` by a panel's id. `actionsRef` is an object whose `current` the root fills with
+   its handle while it is in the page and sets back to `null` when it leaves: React's
+   `useRef(null)`, a plain `{ current: null }` elsewhere
    (`[actionsRef]` on Angular, the `actionsRef` property of the custom element). Read
    `current` in a handler or an effect, never while drawing. A change an action makes reaches
    the same callbacks, with `details.reason === "imperative-action"`. Every handle also has

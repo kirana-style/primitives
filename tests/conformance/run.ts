@@ -40,6 +40,7 @@ const WEB = [
   "field",
   "hover",
   "popover",
+  "popover-handle",
   "listbox",
   "toolbar",
   "scroll-area",
@@ -1898,6 +1899,22 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       !(await present("p1-popup")),
       "the trigger toggles: one press closes, not close-and-reopen"
     )
+  },
+
+  async "popover-handle"({ page, snapshot, id, focused }) {
+    const told = (wanted: string) =>
+      page.waitForFunction(
+        (text) => document.querySelector('[data-testid="p9-state"]')?.textContent === text,
+        wanted
+      )
+    await id("p9-move").click()
+    await told("open")
+    await snapshot("a popover opened by its handle")
+    expect((await focused()) === "p9-close", "focus goes into it, as from its trigger")
+    await id("p9-close").click()
+    await told("closed")
+    await snapshot("closed by a person, which its handle follows")
+    expect((await focused()) === "p9-trigger", "focus goes to its trigger")
   },
 
   async control({ page, snapshot, id, focused }) {

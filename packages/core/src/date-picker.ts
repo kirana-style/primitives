@@ -182,11 +182,12 @@ export function createDatePicker(
       id,
       open: props.get().open,
       defaultOpen: props.peek().defaultOpen,
-      // Its own reasons, and the day pressed that closes it.
-      onOpenChange: (next: boolean, by: ChangeDetails<DatePickerOpenChangeReason>) => {
+      // Its own reasons, and the day pressed that closes it. It gives its popover no
+      // `actionsRef`, so a handle's reason is not among them.
+      onOpenChange: (next: boolean, by: ChangeDetails) => {
         // Nothing to pick while it cannot be changed.
         if (next && (props.peek().disabled || props.peek().readOnly)) return by.cancel()
-        props.peek().onOpenChange?.(next, by)
+        props.peek().onOpenChange?.(next, by as ChangeDetails<DatePickerOpenChangeReason>)
       },
     }))
   )

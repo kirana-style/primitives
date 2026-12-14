@@ -373,6 +373,7 @@ import type {
   CarouselActions,
   CarouselState,
   DialogActions,
+  PopoverActions,
   SelectActions,
   DateRange,
   FileRejection,
@@ -1346,6 +1347,25 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
                 <h2 kpPopoverTitle>Notifications</h2>
                 <p kpPopoverDescription>You are all caught up.</p>
                 <button kpPopoverClose data-testid="p1-close">Close</button>
+              </div>
+            </div>
+          </ng-template>
+        </ng-container>
+      </section>
+
+      <section data-fixture="popover-handle">
+        <div>
+          <button type="button" data-testid="p9-move" (click)="movePopover()">
+            Open from outside
+          </button>
+          <output data-testid="p9-state">{{ popoverTold() }}</output>
+        </div>
+        <ng-container kpPopover [kpId]="'p9'" [actionsRef]="popoverHandle">
+          <button kpPopoverTrigger data-testid="p9-trigger">Details</button>
+          <ng-template kpPopoverPortal>
+            <div kpPopoverPositioner [sideOffset]="8" data-testid="p9-positioner">
+              <div kpPopoverPopup class="popup" aria-label="Details" data-testid="p9-popup">
+                <button kpPopoverClose data-testid="p9-close">Close</button>
               </div>
             </div>
           </ng-template>
@@ -4966,6 +4986,15 @@ export class App {
   protected ways(state: CarouselState): string {
     const both = state.canPrevious && state.canNext ? " and " : ""
     return `${state.canPrevious ? "back" : ""}${both}${state.canNext ? "on" : ""}`
+  }
+  // A popover moved and followed from outside its parts, through its handle.
+  protected readonly popoverHandle: { current: PopoverActions | null } = { current: null }
+  protected readonly popoverTold = signal("")
+  protected movePopover(): void {
+    const handle = this.popoverHandle.current
+    if (!handle) return
+    handle.subscribe((state) => this.popoverTold.set(state.open ? "open" : "closed"))
+    handle.open()
   }
   protected readonly toastAction = signal("")
   protected readonly drawn = signal("closed")

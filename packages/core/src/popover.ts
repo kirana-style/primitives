@@ -1,6 +1,6 @@
 import { bindable } from "./bindable.ts"
-import { details, flag } from "./part.ts"
-import type { ChangeDetails, Part } from "./part.ts"
+import { details, flag, handleOf, holdHandle } from "./part.ts"
+import type { ChangeDetails, Handle, Part } from "./part.ts"
 import type { PopoverOpenChangeReason } from "./reasons.ts"
 import { batch, computed, effect, signal } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
@@ -30,6 +30,33 @@ export interface PopoverProps {
    * scrolled. A popover the pointer opened holds nothing until it is pressed. Read as it opens.
    */
   modal?: boolean | "trap-focus" | undefined
+  /**
+   * Where the popover puts its handle for a caller outside its parts (`PopoverActions`):
+   * `current` holds it while the popover is in the page, and is `null` once it is gone. React's
+   * `useRef`, or a plain `{ current: null }` on every other framework.
+   */
+  actionsRef?: { current: PopoverActions | null } | undefined
+}
+
+/** What a popover is now, as its handle's `state()` says it. */
+export interface PopoverState {
+  /** Whether it is open: from the moment it is asked to open until it is asked to close. */
+  readonly open: boolean
+}
+
+/**
+ * What a caller does to a popover from outside its parts, and how it reads and follows it. Each
+ * change is told to `onOpenChange` with `details.reason` `"imperative-action"`, and may be
+ * refused there.
+ */
+export interface PopoverActions extends Handle<PopoverState> {
+  /**
+   * Opens it at its trigger, as a press on the trigger does: focus goes in. One the pointer
+   * opened stays, as if pressed.
+   */
+  open(): void
+  /** Closes it, as a close button does. */
+  close(): void
 }
 
 /** What a popover's trigger takes of its own. */
@@ -139,6 +166,20 @@ export function createPopover(props: ReadonlySignal<PopoverProps>): Popover {
   // has its own rule.
   const { onPointerEnter, onPointerLeave } = hover.handlers()
 
+  const state = computed<PopoverState>(
+    () => ({ open: open.get() }),
+    (a, b) => a.open === b.open
+  )
+  const actions: PopoverActions = {
+    open() {
+      // The pointer may have opened it: from here on it is not the pointer's to close.
+      hovered.set(false)
+      if (!open.peek()) setOpen(true, details("imperative-action"))
+    },
+    close: () => setOpen(false, details("imperative-action")),
+    ...handleOf(state),
+  }
+
   return {
     open,
     mounted: popup.mounted,
@@ -157,6 +198,7 @@ export function createPopover(props: ReadonlySignal<PopoverProps>): Popover {
         effect(() => {
           if (!(open.get() && hovered.get())) hover.forget()
         }),
+        holdHandle(() => props.get().actionsRef, actions),
       ]
       return () => {
         for (const stop of stops) stop()

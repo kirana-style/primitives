@@ -3175,8 +3175,9 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect(!(await present("sa1-corner")), "content that shrinks takes them away")
 
     // A row of pictures that load late, as shadcn/ui's horizontal example draws it: no content
-    // part, the horizontal scrollbar inside the viewport, padding on the area. The viewport
-    // keeps its size as the pictures arrive; the thumb must follow the row all the same.
+    // part, the horizontal scrollbar inside the viewport, padding on the area. The viewport and
+    // the row keep their size as the pictures arrive, and only what overflows the row grows;
+    // the thumb must follow it all the same.
     const thumbAgainstArithmetic = () =>
       page.evaluate(() => {
         const view = document.querySelector<HTMLElement>('[data-testid="sa2-view"]')!

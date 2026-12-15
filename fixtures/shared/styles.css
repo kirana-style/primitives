@@ -193,7 +193,8 @@ section[data-fixture="combobox-data"] {
   background: #ccc;
 }
 /* A row of pictures that load late, in an area with padding, as shadcn/ui's horizontal example:
-   the viewport keeps its size as the row grows. A picture not yet given its address takes no
+   the row is as wide as the viewport and its pictures overflow it as they arrive, so neither
+   changes size, only what overflows the row. A picture not yet given its address takes no
    room, in every browser. */
 .scroll-wide {
   box-sizing: border-box;
@@ -205,12 +206,12 @@ section[data-fixture="combobox-data"] {
 .scroll-pictures {
   display: flex;
   gap: 8px;
-  width: max-content;
 }
 /* Three of them and two gaps fit the area while no picture has loaded: a server cannot know
    that anything overflows, so the page at rest has nothing to scroll. */
 .scroll-figure {
   display: flex;
+  flex-shrink: 0;
   min-width: 60px;
   height: 40px;
 }

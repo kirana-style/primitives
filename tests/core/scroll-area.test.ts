@@ -165,6 +165,25 @@ describe("a scroll area", () => {
     await expect.poll(() => box(find(root, "horizontal-thumb")).width).toBeCloseTo(50, 1)
   })
 
+  it("measures again when a picture that loads late overflows a row that keeps its size", async () => {
+    // A row as wide as the viewport, its pictures past its edge: no size changes as they
+    // arrive, the row's included, and only what overflows it is wider.
+    const { root, content } = area(100, 40, { wrapped: false })
+    content.style.display = "flex"
+    const picture = document.createElement("img")
+    picture.alt = ""
+    picture.style.cssText = "display: block; flex: none; height: 40px"
+    content.append(picture)
+    await drawn()
+    expect(root.querySelector("#horizontal")).toBe(null)
+    picture.src =
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='40'%3E%3C/svg%3E"
+    await expect.poll(() => root.querySelector("#horizontal")).not.toBe(null)
+    expect(content.getBoundingClientRect().width).toBe(100)
+    // A quarter is seen: a quarter of the track.
+    await expect.poll(() => box(find(root, "horizontal-thumb")).width).toBeCloseTo(25, 1)
+  })
+
   it("measures what is put into it later, with no content part", async () => {
     const { root, view } = area(100, 100, { wrapped: false })
     await drawn()

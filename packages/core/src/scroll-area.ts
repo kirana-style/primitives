@@ -26,9 +26,10 @@ export interface ScrollArea {
   readonly viewport: Part
   /**
    * A box around what is scrolled, as wide as what it holds. Not needed for what is measured:
-   * the viewport's children are watched in any case. It is for content whose own box does not
-   * follow what is in it (a block narrower than a wide table it holds, or bare text), which
-   * it wraps in a box that does.
+   * the viewport's children are watched in any case, and a picture or a frame that loads
+   * anywhere inside it is measured again. It is for content whose own box does not follow what
+   * is in it (a block narrower than a wide table it holds, or bare text), which it wraps in a
+   * box that does.
    */
   readonly content: Part
   /**
@@ -457,7 +458,12 @@ export function createScrollArea(
           typeof MutationObserver === "undefined" ? undefined : new MutationObserver(follow)
         children?.observe(element, { childList: true })
         follow()
+        // A picture or a frame deeper down that widens only what overflows a child, which keeps
+        // its own size: no size is reported, and its load says it. `load` does not bubble, so it
+        // is heard on its way down.
+        element.addEventListener("load", measure, true)
         return () => {
+          element.removeEventListener("load", measure, true)
           children?.disconnect()
           for (const stop of held.values()) stop()
           unwatch()

@@ -1061,6 +1061,12 @@ note. Three places hold them:
   the fixture's design system (`kuiDrawer`, `kuiContextMenu`, `kuiAutocomplete` draw `dw2`,
   `cm9` and `ac9`, compared with the other adapters' in the `sheets`, `menu-handle` and
   `combobox-handle` scenarios) and `ngc` over it.
+- **Angular: one root for two components takes the other's inputs in silence.** The other
+  adapters have a drawer's root apart from a dialog's, so a drawer's prop on a dialog is a
+  type error there; `KpDialog` is both, and `swipeDirection` or `snapPoints` with `kpDrawer`
+  forgotten compiled and did nothing. In development the root names such inputs in the
+  console, and what makes it a drawer. `isDevMode()`, so a production page says nothing. Held
+  by `scripts/consume.ts`, which renders the packed package in development.
 - **Angular: hosts inside hosts gave one input in the order they were called.** The last
   `hostInputs` call won, `undefined` included, so an outer host that meant "nothing to say"
   wiped the inner one's default. Angular makes a host directive before the directive that

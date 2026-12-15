@@ -1377,6 +1377,13 @@ note. Three places hold them:
   fresh date whenever focus moved, so every week was laid out again for every arrow key,
   and a test's click landed on a button that had just been replaced. A computed of an
   object is given what "the same" means.
+- **A computed is told of a change only while an effect reads it.** The rest of the time it asks
+  what it read, at its next read, whether that has changed. If a list told every row that had
+  read it, it would hold a row's computeds for as long as it is in the page, after the row has
+  left. So nothing that makes a computed disposes of it, and a controller's own registers are
+  what is left to watch: what `attach` or `mount` adds to a `Map` or a list, its cleanup takes
+  out (`packages/core/src/memory.test.ts`, which collects the garbage and counts what is held;
+  `reactivity.test.ts`, "a computed no effect reads").
 - **A day that cannot be chosen is still reached.** `aria-disabled`, not `disabled`: the
   arrows would fall into the hole a disabled button leaves. A test's own click waits for
   such a day to be "enabled"; it presses with `element.click()`.

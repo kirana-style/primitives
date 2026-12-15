@@ -677,10 +677,12 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
       const stops = [layer.start(), holdHandle(() => props.get().actionsRef, actions)]
       if (bar) {
         stops.push(
-          // One menu of a bar is open at a time.
+          bar.made(member),
+          // One menu of a bar is open at a time, and one that has left is not.
           effect(() => {
-            const on = open.get()
-            untracked(() => (on ? bar.opened(member) : bar.closed(member)))
+            if (!open.get()) return
+            untracked(() => bar.opened(member))
+            return () => untracked(() => bar.closed(member))
           })
         )
       }

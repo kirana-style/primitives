@@ -993,6 +993,25 @@ describe("a menubar", () => {
     ])
   })
 
+  it("forgets a menu that has left: it is not the first of the ones made after it, nor open", async () => {
+    const root = mount(BAR)
+    const made = createMenubar(signal({ id: "bar" }))
+    const add = (id: string) => {
+      const each = createMenu(signal<MenuProps>({ id }), { menubar: made })
+      const leave = [each.mount(), bind(find(root, id), each.trigger)]
+      return { each, leave: () => leave.reverse().forEach((stop) => stop()) }
+    }
+    const gone = [add("one"), add("two")]
+    find(root, "one-trigger").click()
+    expect(gone[0]!.each.open.peek()).toBe(true)
+    expect(made.root.props.peek()["data-has-submenu-open"]).toBe("")
+    for (const each of gone) each.leave()
+    expect(made.root.props.peek()["data-has-submenu-open"]).toBeUndefined()
+    // Drawn before it is in the page, as the others were: it is the bar's stop for Tab.
+    const next = createMenu(signal<MenuProps>({ id: "three" }), { menubar: made })
+    expect(next.trigger.props.peek().tabindex).toBe("0")
+  })
+
   it("opens a menu with ArrowDown, and an arrow across opens the next in its place", async () => {
     const root = mount(BAR)
     const { menus } = bar(root)

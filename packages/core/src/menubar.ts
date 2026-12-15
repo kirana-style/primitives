@@ -45,8 +45,11 @@ export interface MenubarLink {
   /** Whether its menus hold the page while open. */
   modal(): boolean
   readonly vertical: ReadonlySignal<boolean>
-  /** For a menu as it is made: the bar knows its menus in that order before they are in a page. */
-  made(member: MenubarMember): void
+  /**
+   * For a menu as it is made, and as it mounts: the bar knows its menus in that order before they
+   * are in a page. Returns the bar's forgetting of it.
+   */
+  made(member: MenubarMember): () => void
   /** For a menu's trigger: it joins the bar's row. Returns the leaving. */
   join(trigger: HTMLElement, member: MenubarMember): () => void
   /**
@@ -140,7 +143,9 @@ export function createMenubar(
       modal: () => Boolean(props.peek().modal),
       vertical,
       made(member) {
-        if (!made.some((each) => each.id === member.id)) made.push(member)
+        const at = () => made.findIndex((each) => each.id === member.id)
+        if (at() < 0) made.push(member)
+        return () => void (at() >= 0 && made.splice(at(), 1))
       },
       join(trigger, member) {
         members.set(trigger, member)

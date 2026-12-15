@@ -922,7 +922,7 @@ The services the library's own components are made of, from `@kirana-ui/core/aut
 - `caretRect(field: TextField, offset: number): DOMRect | null`: Where the caret is drawn when it stands at `offset` in a field's text (before the character there), in the viewport: a rectangle as tall as the text's line and of no width. `null` while the field is not in the page. Measured on a copy of the field's text laid out the same way, out of view and taken out at once, since a text field says where its text is to no script; the field's own scroll is taken off.
 - `replaceText(field: TextField, start: number, end: number, text: string)`: Puts `text` in place of what lies between `start` and `end` of a field's text, as typing it would: by the browser's own editing, so the field hears `input` as from a key (a framework that holds the value is told, as of anything typed) and undo takes it back. Where the browser does not edit for a script, the text is set and `input` told by hand. Focus goes to the field, if it is not there, and the caret ends after the text.
 - `createRoving(): Roving`: Arrow-key navigation over a set of elements: a tab list, a radio group, an accordion's triggers. The set is the elements that registered, not a selector, so the same component nested inside itself keeps its own; their order is the page's, read when a key needs it. Left and right follow the reading direction: the provider's, or where the element is.
-- `createTabStop(): TabStop`: Keeps a set of elements one stop for Tab: the one focus was last on, or the first.
+- `createTabStop(): TabStop`: Keeps a set of elements one stop for Tab: the one focus was last on, or the first that can take focus.
 - `stepTo(length: number, index: number, step: Step, loop: boolean): number`: Where a step lands in a list of `length` rows, from the row at `index` (`-1` for none). Past an end it wraps when `loop` is set and stays on the end otherwise.
 - `createGridFocus(options: GridFocusOptions = {}): GridFocus`: Arrow keys over a grid's cells, in two directions, as the WAI-ARIA grid pattern moves them. One cell has focus; the caller decides which one is the stop for Tab.
 - `createFormControl(reset: Reset, settle?: () => void): FormControl`: What a control that is not a native one owes the form around it: back to its first value when the form is reset, and disabled while a `<fieldset disabled>` holds it. A control with several elements in the form (a range's thumbs, a group's radios) attaches each, and hears one reset. `settle` runs a task later, when the native controls are back at their defaults: where a control checks that its native inputs say what it does.
@@ -1152,9 +1152,13 @@ The types they name, from the same entry unless it says another (the rest are un
 - `Step`: `1 | -1 | "first" | "last"`
 - `TabStop`: A set of elements that is one stop for Tab: the arrows move inside it.
     - `roving: Roving`
-    - `join(element: HTMLElement): () => void`: Adds an element. Returns the removal.
-    - `tabindex(element: HTMLElement | undefined): "0" | "-1"`: An element's `tabindex`: the one focus was last on can take it; before there is one, any can, since a server cannot know which is first.
-    - `focused(element: HTMLElement): void`
+    - `item(disabled?: () => boolean): TabStopItem`: An element of the set, made with the part that draws it, before its element is known: until one of the set is in a page (on a server, and as a page hydrates), the stop is the first item made that can take focus, so what a server writes is the page at rest. `disabled` says when it cannot take focus; it is read where a `tabindex` is asked, so what it reads is followed.
+    - `join(element: HTMLElement): () => void`: Adds an element that was made with no `item`. Returns the removal.
+    - `tabindex(element: HTMLElement | undefined): "0" | "-1"`: An element's `tabindex`: the set is one stop for Tab. The element focus was last on; before there is one, or once it has left the page, the first that can take focus, in the page's order once one of the set is in it, and before that in the order the items were made. An element the set does not have yet (`undefined`) is no stop while the set knows another, and is one while it knows none: a set made with no `item` cannot say on a server which is first.
+    - `focused(element: HTMLElement): void`: For an element of the set as it takes focus: it is the stop from then on.
+- `TabStopItem`: An element of a `TabStop`, known from when the part that draws it is made.
+    - `tabindex(): "0" | "-1"`: Its `tabindex`: `"0"` while Tab stops on it. Followed by the computed that reads it.
+    - `join(element: HTMLElement): () => void`: Adds its element, once it is in the page. Returns the removal.
 - `TextField`: `HTMLInputElement | HTMLTextAreaElement`. A field a person types text into.
 - `TransitionStatus`: `"starting" | "ending" | undefined`
 - `Typeahead`

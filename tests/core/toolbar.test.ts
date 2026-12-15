@@ -6,7 +6,7 @@ import { signal } from "../../packages/core/src/reactivity.ts"
 import { createToggleGroup } from "../../packages/core/src/toggle-group.ts"
 import type { ToggleGroupProps } from "../../packages/core/src/toggle-group.ts"
 import { createToggle } from "../../packages/core/src/toggle.ts"
-import type { ToggleProps } from "../../packages/core/src/toggle.ts"
+import type { Toggle, ToggleProps } from "../../packages/core/src/toggle.ts"
 import { createToolbar } from "../../packages/core/src/toolbar.ts"
 import type { ToolbarProps } from "../../packages/core/src/toolbar.ts"
 import { find, focused, mount } from "./page.ts"
@@ -70,6 +70,67 @@ describe("a toggle group", () => {
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
     // Back in at the toggle focus was last on.
     expect(focused()).toBe("under")
+  })
+
+  it("is one stop for Tab from the start: back from what follows it, its first toggle", async () => {
+    const { root } = group()
+    const stops = () =>
+      ["bold", "italic", "off", "under"].map((id) => find(root, id).getAttribute("tabindex"))
+    expect(stops()).toEqual(["0", "-1", "-1", "-1"])
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(stops()).toEqual(["0", "-1", "-1", "-1"])
+    find(root, "after").focus()
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    expect(focused()).toBe("bold")
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    expect(focused()).toBe("before")
+  })
+
+  it("stops on the first toggle that can take focus: by the order they were made before they are in a page, then by the page's", async () => {
+    const root = mount(GROUP)
+    const made = createToggleGroup(signal<ToggleGroupProps<string>>({}))
+    const ids = ["bold", "italic", "off", "under"]
+    // The first is disabled: the stop is the next. What a server writes, with no page to read:
+    // each toggle as it is drawn, before the toggles after it are made.
+    const given = ids.map((id) => signal<ToggleProps>({ value: id, disabled: id === "bold" }))
+    const toggles: Toggle[] = []
+    const written: unknown[] = []
+    for (const props of given) {
+      const toggle = createToggle(props, { group: made })
+      toggles.push(toggle)
+      written.push(toggle.root.props.peek().tabindex)
+    }
+    expect(written).toEqual(["-1", "0", "-1", "-1"])
+    const stops = () => toggles.map((each) => each.root.props.peek().tabindex)
+    expect(stops()).toEqual(["-1", "0", "-1", "-1"])
+    onTestFinished(bind(find(root, "group"), made.root))
+    // Attached in another order than the page's: the page's is what counts once they are in it.
+    const unbind = [3, 2, 1, 0].map((at) => bind(find(root, ids[at]!), toggles[at]!.root))
+    onTestFinished(() => {
+      for (const each of unbind) each()
+    })
+    await new Promise((resolve) => setTimeout(resolve))
+    const drawn = () => ids.map((id) => find(root, id).getAttribute("tabindex"))
+    expect(drawn()).toEqual(["-1", "0", "-1", "-1"])
+    // Focus on another: it is the stop.
+    find(root, "under").focus()
+    expect(drawn()).toEqual(["-1", "-1", "-1", "0"])
+    // It leaves the page: the first that can take focus is the stop again.
+    unbind[0]!()
+    find(root, "under").remove()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(ids.slice(0, 3).map((id) => find(root, id).getAttribute("tabindex"))).toEqual([
+      "-1",
+      "0",
+      "-1",
+    ])
+    // The first is enabled: it is the stop.
+    given[0]!.set({ value: "bold" })
+    expect(ids.slice(0, 3).map((id) => find(root, id).getAttribute("tabindex"))).toEqual([
+      "0",
+      "-1",
+      "-1",
+    ])
   })
 
   it("holds one pressed toggle, or none", async () => {
@@ -253,6 +314,42 @@ describe("a toolbar", () => {
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
     expect(focused()).toBe("zoom")
     expect(find(root, "line").getAttribute("aria-orientation")).toBe("vertical")
+  })
+
+  it("is one stop for Tab from the start: back from what follows it, its first item", async () => {
+    const { root } = toolbar()
+    const ids = ["save", "gone", "link", "zoom", "b", "i", "alone"]
+    const stops = () => ids.map((id) => find(root, id).getAttribute("tabindex"))
+    expect(stops()).toEqual(["0", "-1", "-1", "-1", "-1", "-1", "-1"])
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(stops()).toEqual(["0", "-1", "-1", "-1", "-1", "-1", "-1"])
+    find(root, "after").focus()
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    expect(focused()).toBe("save")
+  })
+
+  it("stops on the first item that can take focus, as a server makes them", () => {
+    const made = createToolbar(signal({}))
+    // Disabled the element's own way, the first cannot take focus; disabled and still
+    // focusable, as Base UI's are by default, the second can.
+    const parts = [
+      made.button(() => ({ disabled: true, focusableWhenDisabled: false })),
+      made.button(() => ({ disabled: true })),
+      made.link(),
+      made.input(),
+    ]
+    expect(parts.map((part) => part.props.peek().tabindex)).toEqual(["-1", "0", "-1", "-1"])
+    // A toggle group's toggles in it are the toolbar's: the first of them, when nothing before
+    // them can take focus.
+    const bar = createToolbar(signal({ disabled: true }))
+    const marks = createToggleGroup(signal<ToggleGroupProps<string>>({}), { toolbar: bar })
+    const written = [
+      bar.button(() => ({ focusableWhenDisabled: false })).props.peek().tabindex,
+      createToggle(signal({ value: "b" }), { group: marks }).root.props.peek().tabindex,
+      bar.link().props.peek().tabindex,
+    ]
+    // The toolbar is disabled: the toggle is too, and the link keeps focus.
+    expect(written).toEqual(["-1", "-1", "0"])
   })
 
   it("an input keeps its arrows until the caret is at an end", async () => {

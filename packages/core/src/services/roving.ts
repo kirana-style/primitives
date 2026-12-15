@@ -39,6 +39,23 @@ export function stepTo(length: number, index: number, step: Step, loop: boolean)
   return Math.min(length - 1, Math.max(0, index + step))
 }
 
+/** Sorts elements in the page's order. */
+function inPageOrder(a: Element, b: Element): number {
+  return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+}
+
+/**
+ * Whether an element of a set can take focus: it is in the page and not disabled. A disabled
+ * toolbar control that keeps focus (`aria-disabled` with `data-focusable`) still can.
+ */
+function takesFocus(element: HTMLElement): boolean {
+  return (
+    element.isConnected &&
+    !element.hasAttribute("disabled") &&
+    (element.getAttribute("aria-disabled") !== "true" || element.hasAttribute("data-focusable"))
+  )
+}
+
 /**
  * Arrow-key navigation over a set of elements: a tab list, a radio group, an accordion's
  * triggers. The set is the elements that registered, not a selector, so the same component
@@ -49,15 +66,7 @@ export function createRoving(): Roving {
   const set = new Set<HTMLElement>()
 
   function enabled() {
-    return [...set]
-      .filter(
-        (each) =>
-          each.isConnected &&
-          !each.hasAttribute("disabled") &&
-          // A disabled toolbar control that keeps focus (`data-focusable`) is still reached.
-          (each.getAttribute("aria-disabled") !== "true" || each.hasAttribute("data-focusable"))
-      )
-      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+    return [...set].filter(takesFocus).sort(inPageOrder)
   }
 
   return {
@@ -95,36 +104,116 @@ export function createRoving(): Roving {
   }
 }
 
+/** An element of a `TabStop`, known from when the part that draws it is made. */
+export interface TabStopItem {
+  /** Its `tabindex`: `"0"` while Tab stops on it. Followed by the computed that reads it. */
+  tabindex(): "0" | "-1"
+  /** Adds its element, once it is in the page. Returns the removal. */
+  join(element: HTMLElement): () => void
+}
+
 /** A set of elements that is one stop for Tab: the arrows move inside it. */
 export interface TabStop {
   readonly roving: Roving
-  /** Adds an element. Returns the removal. */
+  /**
+   * An element of the set, made with the part that draws it, before its element is known: until
+   * one of the set is in a page (on a server, and as a page hydrates), the stop is the first
+   * item made that can take focus, so what a server writes is the page at rest. `disabled` says
+   * when it cannot take focus; it is read where a `tabindex` is asked, so what it reads is
+   * followed.
+   */
+  item(disabled?: () => boolean): TabStopItem
+  /** Adds an element that was made with no `item`. Returns the removal. */
   join(element: HTMLElement): () => void
   /**
-   * An element's `tabindex`: the one focus was last on can take it; before there is one, any
-   * can, since a server cannot know which is first.
+   * An element's `tabindex`: the set is one stop for Tab. The element focus was last on; before
+   * there is one, or once it has left the page, the first that can take focus, in the page's
+   * order once one of the set is in it, and before that in the order the items were made. An
+   * element the set does not have yet (`undefined`) is no stop while the set knows another, and
+   * is one while it knows none: a set made with no `item` cannot say on a server which is first.
    */
   tabindex(element: HTMLElement | undefined): "0" | "-1"
+  /** For an element of the set as it takes focus: it is the stop from then on. */
   focused(element: HTMLElement): void
 }
 
-/** Keeps a set of elements one stop for Tab: the one focus was last on, or the first. */
+/** An element of the set as it knows it: an item, or an element that joined with none. */
+interface Entry {
+  element: HTMLElement | undefined
+  /** Whether it can take focus. */
+  takes(): boolean
+}
+
+/**
+ * Keeps a set of elements one stop for Tab: the one focus was last on, or the first that can
+ * take focus.
+ */
 export function createTabStop(): TabStop {
   const roving = createRoving()
   const active = signal<HTMLElement | undefined>(undefined)
+  // The items as they were made, until their element leaves the page: the order a server knows.
+  // A framework that makes a part twice (React's StrictMode) makes the second just after the one
+  // it keeps, and the same, so it is never the first that can take focus before its twin.
+  const made: Entry[] = []
+  // The elements of the set, each with what it joined as.
+  const placed = new Map<HTMLElement, Entry>()
+  // Bumped once elements have joined or left: which one comes first is read from the page again.
+  const structure = signal(0)
+  let queued = false
+  const changed = () => {
+    if (queued) return
+    queued = true
+    queueMicrotask(() => {
+      queued = false
+      structure.set(structure.peek() + 1)
+    })
+  }
+  // The entry that is the stop while focus has not been on one. Asked by each element as it is
+  // drawn, not kept: on a server an element is drawn before the items after it are made.
+  const first = () => {
+    structure.get()
+    const inPage = [...placed.keys()]
+      .filter((element) => element.isConnected)
+      .sort(inPageOrder)
+      .map((element) => placed.get(element)!)
+    return (inPage.length > 0 ? inPage : made).find((entry) => entry.takes())
+  }
+  // An element's `tabindex`, and the entry it is in the set as (none while it is not in it).
+  const answer = (element: HTMLElement | undefined, entry: Entry | undefined) => {
+    const on = active.get()
+    if (on !== undefined) return on === element ? "0" : "-1"
+    const stop = first()
+    if (entry) return stop === entry ? "0" : "-1"
+    // Not in the set: a stop only while the set knows none of its elements.
+    return placed.size > 0 || made.length > 0 ? "-1" : "0"
+  }
+  const enter = (element: HTMLElement, entry: Entry) => {
+    entry.element = element
+    placed.set(element, entry)
+    const leave = roving.register(element)
+    changed()
+    return () => {
+      leave()
+      placed.delete(element)
+      entry.element = undefined
+      const at = made.indexOf(entry)
+      if (at !== -1) made.splice(at, 1)
+      if (active.peek() === element) active.set(undefined)
+      changed()
+    }
+  }
   return {
     roving,
-    join(element) {
-      const leave = roving.register(element)
-      return () => {
-        leave()
-        if (active.peek() === element) active.set(undefined)
+    item(disabled = () => false) {
+      const entry: Entry = { element: undefined, takes: () => !disabled() }
+      made.push(entry)
+      return {
+        tabindex: () => answer(entry.element, entry),
+        join: (element) => enter(element, entry),
       }
     },
-    tabindex(element) {
-      const on = active.get()
-      return on === undefined || on === element ? "0" : "-1"
-    },
+    join: (element) => enter(element, { element, takes: () => takesFocus(element) }),
+    tabindex: (element) => answer(element, element && placed.get(element)),
     focused: (element) => active.set(element),
   }
 }

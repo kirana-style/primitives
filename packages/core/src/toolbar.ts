@@ -1,7 +1,7 @@
 import type { DirectionAround } from "./direction.ts"
 import { flag } from "./part.ts"
 import type { Part, PartProps } from "./part.ts"
-import { computed, signal } from "./reactivity.ts"
+import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import { createTabStop } from "./services/roving.ts"
 import type { Orientation, TabStop } from "./services/roving.ts"
@@ -113,7 +113,11 @@ export function createToolbar(
     extra: (blocked: boolean) => PartProps,
     options: () => ToolbarItemOptions
   ): Part {
-    const element = signal<HTMLElement | undefined>(undefined)
+    // Disabled the element's own way, it cannot take focus: the stop is another.
+    const at = stop.item(
+      () =>
+        (Boolean(options().disabled) || within.get()) && !(options().focusableWhenDisabled ?? true)
+    )
     return {
       props: computed(() => {
         const off = Boolean(options().disabled) || within.get()
@@ -127,7 +131,7 @@ export function createToolbar(
         return {
           ...extra(off && !focusable),
           "aria-disabled": held ? "true" : undefined,
-          tabindex: stop.tabindex(element.get()),
+          tabindex: at.tabindex(),
           "data-orientation": orientation.get(),
           "data-disabled": flag(off),
           "data-focusable": flag(focusable),
@@ -140,14 +144,7 @@ export function createToolbar(
           },
         }
       }),
-      attach(target) {
-        element.set(target)
-        const leave = stop.join(target)
-        return () => {
-          leave()
-          element.set(undefined)
-        }
-      },
+      attach: (target) => at.join(target),
     }
   }
 

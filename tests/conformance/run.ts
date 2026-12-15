@@ -474,6 +474,27 @@ async function keepsItself(target: Locator, act: () => Promise<unknown>) {
   expect(active, "and focus is still on it")
 }
 
+// The toolbar section's sets that are one stop for Tab, and which of them is the stop at rest: the
+// first that can take focus (a toggle group's toggles in a toolbar are the toolbar's).
+const TAB_STOPS: readonly (readonly [ids: readonly string[], expected: string, said: string])[] = [
+  [
+    ["tg1-left", "tg1-centre", "tg1-justify", "tg1-right"],
+    "0 -1 -1 -1",
+    "a toggle group is one stop for Tab from the start",
+  ],
+  [["tg2-kept", "tg2-own"], "0 -1", "a toggle with no value is one of its group's stops"],
+  [
+    ["tb1-save", "tb1-gone", "tb1-link", "tb1-zoom", "tb1-bold", "tb1-italic", "tb1-pin"],
+    "0 -1 -1 -1 -1 -1 -1",
+    "a toolbar is one stop for Tab from the start, its toggle group's toggles with it",
+  ],
+  [
+    ["tb2-first", "tb2-cut", "tb2-help", "tb2-mark", "tb2-last"],
+    "0 -1 -1 -1 -1",
+    "and so is one with a disabled group",
+  ],
+]
+
 const scenarios: Record<string, (run: Run) => Promise<void>> = {
   async collapsible({ page, snapshot, id, present, attribute }) {
     await snapshot("at rest")
@@ -3012,6 +3033,12 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       await settled(page)
     }
     const output = () => id("tg1-output").textContent()
+    const stops = async (ids: readonly string[]) =>
+      (await Promise.all(ids.map((each) => attribute(each, "tabindex")))).join(" ")
+    // One stop for Tab from the start, as Base UI's: the first that can take focus.
+    for (const [ids, expected, said] of TAB_STOPS) {
+      expect((await stops(ids)) === expected, said)
+    }
     expect((await attribute("tg1", "role")) === "group", "a toggle group is a group")
     expect((await attribute("tg1-left", "aria-pressed")) === "true", "its value is pressed")
 
@@ -7126,6 +7153,22 @@ for (const engine of engines) {
         if (!subject.second && unnumbered !== "20% 50% 80%") {
           failed++
           log(`FAIL  ${label}  the server placed each thumb of a range, got "${unnumbered}"`)
+        }
+        // A toolbar and a toggle group are one stop for Tab in what the server sent, as at rest.
+        for (const [ids, expected, said] of TAB_STOPS) {
+          const written = await page.evaluate(
+            (list) =>
+              list
+                .map((each) =>
+                  document.querySelector(`[data-testid="${each}"]`)?.getAttribute("tabindex")
+                )
+                .join(" "),
+            ids
+          )
+          if (!subject.second && written !== expected) {
+            failed++
+            log(`FAIL  ${label}  as the server sent it, ${said}: got "${written}"`)
+          }
         }
         // And what a scroll area's scrollbars are placed against is said before any script.
         const against = await page.evaluate(

@@ -118,7 +118,7 @@
   "core/switch": 3000,
   "react/switch": 5700,
   "core/tabs": 4150,
-  "react/tabs": 6650,
+  "react/tabs": 7000,
   "core/toggle": 1750,
   "react/toggle": 4000,
   "core/toggle-group": 2100,

@@ -1121,7 +1121,7 @@ The types they name, from the same entry unless it says another (the rest are un
     - `mounted: ReadonlySignal<boolean>`: Whether the element is in the page. It stays `true` through the exit's motion.
     - `status: ReadonlySignal<TransitionStatus>`: `"starting"` for the first style of an entrance, `"ending"` through an exit.
     - `attach(element: HTMLElement): () => void`: Follows the element from the moment it is in the page. Returns the cleanup.
-    - `start(): () => void`: Starts following `open`. Returns the stop.
+    - `start(): () => void`: Starts following `open`. Returns the stop. What `open` says when it starts is taken at once: a change made between being made and being started shows the element, or takes it away, with no entrance and no exit.
 - `PresenceHooks`
     - `onEnter?(element: HTMLElement): void`: The element is in the page with its starting style, before the entrance runs.
     - `onEntered?(element: HTMLElement): void`: The entrance's motion has finished.

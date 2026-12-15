@@ -45,6 +45,17 @@ note. Three places hold them:
   value and a button's direction follow their attributes").
 - **State is never taken from an ancestor of the same kind.** A tab set inside another's panel
   has its own value. The conformance page nests one for this.
+- **What comes and goes takes its state as it is when it starts.** A presence took `mounted`
+  from `open` as it was made, and `start()` let its effect's first run pass, so a change
+  between the two was lost: Angular makes a part in `ngOnInit` and starts it after the render,
+  and a menu's checkbox item checked in between said `aria-checked="true"` and never drew its
+  mark. At its first run `start()` takes `open` as it is then: what changed before it started
+  is shown or gone at once, with no entrance and no exit, as one that began so (a panel kept
+  in the page follows its content); one stopped during a transition and handed back goes on
+  with it. Held by `tests/core/presence.test.ts` ("is shown at once when it was opened before
+  it started", "is gone at once when it was closed before it started", "stays when it was
+  opened again while stopped in its exit", "kept in the page and opened before it started")
+  and `tests/core/menu.test.ts` ("draws the check mark of an item checked after it was made").
 
 ## Attributes
 

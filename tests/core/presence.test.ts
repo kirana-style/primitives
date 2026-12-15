@@ -11,12 +11,14 @@ import { mount, style } from "./page.ts"
 
 /**
  * What an adapter does with a presence, in plain DOM: the element is in the page while
- * `mounted`, and carries the two style attributes as the status says.
+ * `mounted`, and carries the two style attributes as the status says. Started at once, or by
+ * the test (`later`), as a framework starts a part once it has drawn the page.
  */
 function panel(
   initial: boolean,
   make: (open: ReturnType<typeof signal<boolean>>) => Presence,
-  content = "Panel"
+  content = "Panel",
+  { later = false }: { later?: boolean } = {}
 ) {
   const root = mount("")
   const open = signal(initial)
@@ -46,13 +48,15 @@ function panel(
       }
     })
   })
-  const stop = presence.start()
+  const stops: (() => void)[] = []
+  const start = () => void stops.push(presence.start())
+  if (!later) start()
   onTestFinished(() => {
-    stop()
+    for (const stop of stops) stop()
     stopDrawing()
     unbind?.()
   })
-  return { open, presence, element: () => root.querySelector<HTMLElement>(".panel") }
+  return { open, presence, start, element: () => root.querySelector<HTMLElement>(".panel") }
 }
 
 const plain = (hooks?: PresenceHooks) => (open: ReturnType<typeof signal<boolean>>) =>
@@ -180,6 +184,85 @@ describe("presence", () => {
     await expect.poll(() => presence.mounted.peek()).toBe(false)
     expect(entered).toEqual([])
   })
+
+  it("is shown at once when it was opened before it started, with no entrance", async () => {
+    style(FADE)
+    const entered: string[] = []
+    const { open, presence, start, element } = panel(
+      false,
+      plain({ onEnter: () => void entered.push("enter") }),
+      "Panel",
+      { later: true }
+    )
+    // A framework that makes a part, hands it a value, and starts it once the page is drawn.
+    open.set(true)
+    expect(presence.mounted.peek()).toBe(false)
+    start()
+    expect(presence.mounted.peek()).toBe(true)
+    expect(presence.status.peek()).toBeUndefined()
+    expect(element()?.hasAttribute("data-starting-style")).toBe(false)
+    await written()
+    expect(entered).toEqual([])
+    // And it follows `open` from then on, as any.
+    open.set(false)
+    expect(presence.status.peek()).toBe("ending")
+    await expect.poll(() => presence.mounted.peek()).toBe(false)
+  })
+
+  it("is gone at once when it was closed before it started, with no exit", async () => {
+    style(FADE)
+    const exits: string[] = []
+    const { open, presence, start, element } = panel(
+      true,
+      plain({ onExit: () => void exits.push("exit") }),
+      "Panel",
+      { later: true }
+    )
+    expect(element()).not.toBeNull()
+    open.set(false)
+    start()
+    expect(presence.mounted.peek()).toBe(false)
+    expect(presence.status.peek()).toBeUndefined()
+    expect(element()).toBeNull()
+    expect(exits).toEqual([])
+  })
+
+  it("lets an exit go on when it is stopped and started again", async () => {
+    style(FADE)
+    const exits: string[] = []
+    const { open, presence, start, element } = panel(
+      true,
+      plain({ onExit: () => void exits.push("exit") }),
+      "Panel",
+      { later: true }
+    )
+    const stop = presence.start()
+    open.set(false)
+    expect(presence.status.peek()).toBe("ending")
+    // Taken away and handed straight back, as a framework may do with what a part runs.
+    stop()
+    start()
+    expect(presence.status.peek()).toBe("ending")
+    expect(element()?.hasAttribute("data-ending-style")).toBe(true)
+    await expect.poll(() => presence.mounted.peek()).toBe(false)
+    expect(exits).toEqual(["exit"])
+  })
+
+  it("stays when it was opened again while stopped in its exit", async () => {
+    style(FADE)
+    const { open, presence, start, element } = panel(true, plain(), "Panel", { later: true })
+    const stop = presence.start()
+    open.set(false)
+    const target = element()
+    stop()
+    open.set(true)
+    start()
+    expect(presence.status.peek()).toBeUndefined()
+    await written()
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    expect(presence.mounted.peek()).toBe(true)
+    expect(element()).toBe(target)
+  })
 })
 
 describe("a panel that opens by growing", () => {
@@ -203,6 +286,22 @@ describe("a panel that opens by growing", () => {
     expect(target.style.getPropertyValue("--panel-height")).toBe("120px")
     expect(target.getBoundingClientRect().height).toBeLessThan(120)
     await expect.poll(() => target.style.getPropertyValue("--panel-height")).toBe("auto")
+    expect(target.getBoundingClientRect().height).toBe(120)
+  })
+
+  it("kept in the page and opened before it started, follows its content", () => {
+    style(GROW)
+    // Kept in the page while closed (`keepMounted`): attached before it starts.
+    const root = mount(`<div class="panel" hidden>${CONTENT}</div>`)
+    const target = root.querySelector<HTMLElement>(".panel")!
+    const open = signal(false)
+    const presence = grow(open)
+    onTestFinished(presence.attach(target))
+    open.set(true)
+    target.hidden = false
+    onTestFinished(presence.start())
+    expect(presence.mounted.peek()).toBe(true)
+    expect(target.style.getPropertyValue("--panel-height")).toBe("auto")
     expect(target.getBoundingClientRect().height).toBe(120)
   })
 

@@ -12,7 +12,11 @@ export interface Presence {
   readonly status: ReadonlySignal<TransitionStatus>
   /** Follows the element from the moment it is in the page. Returns the cleanup. */
   attach(element: HTMLElement): () => void
-  /** Starts following `open`. Returns the stop. */
+  /**
+   * Starts following `open`. Returns the stop. What `open` says when it starts is taken at once:
+   * a change made between being made and being started shows the element, or takes it away,
+   * with no entrance and no exit.
+   */
   start(): () => void
 }
 
@@ -87,11 +91,22 @@ export function createPresence(open: ReadonlySignal<boolean>, hooks: PresenceHoo
       let first = true
       return effect(() => {
         const next = open.get()
-        if (first) {
-          first = false
-          return
-        }
         untracked(() => {
+          if (first) {
+            first = false
+            // Where it was going as it was made, or as it was last stopped.
+            const shown = mounted.peek() && status.peek() !== "ending"
+            if (next === shown) return
+            // Changed before it was started: shown or gone at once, as one that began so, with
+            // no entrance and no exit.
+            if (status.peek() === undefined) {
+              ++run
+              mounted.set(next)
+              if (next && element) hooks.onEntered?.(element)
+              return
+            }
+            // Stopped during a transition and asked the other way since: as any change.
+          }
           const token = ++run
           if (next) {
             if (mounted.peek()) {

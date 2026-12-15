@@ -235,6 +235,31 @@ const page = await renderApplication(
 assert.match(page, /aria-expanded="true"/)
 assert.match(page, /Content/)
 
+// In development a dialog given a drawer's inputs says so, once and by their names; a drawer,
+// and a dialog given none, say nothing.
+const said = []
+const warn = console.warn
+console.warn = (...given) => void said.push(given.join(" "))
+const Dialogs = Component({
+  selector: "app-root",
+  imports: [kp.KpDialog],
+  template:
+    '<div kpDialog swipeDirection="left" [defaultSnapPoint]="1"></div>' +
+    '<div kpDrawer swipeDirection="left" [defaultSnapPoint]="1"></div><div kpDialog></div>',
+})(class {})
+await renderApplication(
+  (context) =>
+    bootstrapApplication(
+      Dialogs,
+      { providers: [provideZonelessChangeDetection(), provideServerRendering()] },
+      context
+    ),
+  { document: "<html><body><app-root></app-root></body></html>", url: "/" }
+)
+console.warn = warn
+assert.equal(said.length, 1, "one dialog was given a drawer's inputs: " + said.join(" | "))
+assert.match(said[0], /.swipeDirection., .defaultSnapPoint. given to a dialog that is not a drawer/)
+
 const { vocabulary } = await import("@kirana-ui/vocabulary")
 assert.ok(vocabulary.components.collapsible, "the vocabulary has the collapsible")
 console.log(

@@ -4,6 +4,7 @@ import {
   forwardRef,
   inject,
   input,
+  isDevMode,
   model,
   output,
 } from "@angular/core"
@@ -24,12 +25,29 @@ import type { Dialog, DialogActions } from "@kirana-ui/core/dialog"
 import { KP_DIRECTION } from "./direction-token"
 import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
 
+/** What only a drawer reads: on a dialog these inputs do nothing. */
+const DRAWER_ONLY = ["swipeDirection", "snapPoints", "snapPoint", "defaultSnapPoint"] as const
+
+/**
+ * Says, in development, that a dialog was given a drawer's inputs: one directive is the root of
+ * both, so Angular's compiler takes them on either, and a drawer whose `kpDrawer` was forgotten
+ * is a plain dialog.
+ */
+function sayDrawerOnly(given: { [name in (typeof DRAWER_ONLY)[number]]?: unknown }): void {
+  const idle = DRAWER_ONLY.filter((name) => given[name] !== undefined)
+  if (idle.length === 0) return
+  console.warn(
+    `Kirana Primitives: ${idle.map((name) => `\`${name}\``).join(", ")} given to a dialog that is not a drawer, where nothing reads it. For a drawer write \`kpDrawer\` in place of \`kpDialog\`, or give it from the directive that hosts it: \`hostInputs(KpDialog, { kpDrawer: () => true })\`.`
+  )
+}
+
 /**
  * On any element, or on `<ng-container>` to draw none. `kpDrawer` in place of `kpDialog` is a
  * dialog that comes from an edge and is dragged back to it (`swipeDirection`): its parts are a
  * dialog's (`kpDialogPopup` …). A design system's directive that hosts `KpDialog` makes it a
- * drawer with `hostInputs(KpDialog, { kpDrawer: () => true })`. An alert dialog has a root of
- * its own, `kpAlertDialog`.
+ * drawer with `hostInputs(KpDialog, { kpDrawer: () => true })`. A drawer's inputs on a dialog
+ * do nothing, and the console says so in development. An alert dialog has a root of its own,
+ * `kpAlertDialog`.
  */
 @Directive({ selector: "[kpDialog],[kpDrawer]", exportAs: "kpDialog" })
 export class KpDialog implements OnInit {
@@ -144,6 +162,7 @@ export class KpDialog implements OnInit {
   ngOnInit(): void {
     const around = { direction: this.around?.direction }
     const props = this.props()
+    if (isDevMode() && !props.peek().kpDrawer) sayDrawerOnly(props.peek())
     this.controller = props.peek().kpDrawer
       ? createDrawer(props, around)
       : createDialog(props, around)

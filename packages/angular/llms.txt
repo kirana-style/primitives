@@ -1213,6 +1213,7 @@ The types they name, from the same entry unless it says another (the rest are un
 - A structural directive's own value is written after its name, and its other inputs after a semicolon: `*kpTabsPanel="'account'; keepMounted: true"`.
 - A select's value written structurally draws its own content with what is chosen: `<span *kpSelectValue="let shown">{{ shown.label }}</span>` (`shown.value`, `shown.label`; with `multiple`, `shown.values` and `shown.labels`, in the items' order).
 - A positioner's `[anchor]` is an element (a template variable, `#box`), an `ElementRef`, an object with `getBoundingClientRect`, or a function that gives one of those (a `viewChild` signal).
+- A directive with a type parameter (`Generic:` on its line below) is typed by what its template binds, under strict templates. One input decides the type, and every other that holds a value is checked against it: `[items]` for a combobox and a select (`[(value)]` where there are none), `[(value)]` or `[value]` for any other root, `[defaultValue]` too where the value is a list, and `[mode]` for a calendar and the pickers. Angular's compiler gives every input a template leaves out `any`, so where nothing decides it `Value` is `any` (a combobox or a select with neither items nor a value, tabs or a radio group with only `[defaultValue]`) or `unknown` (a list with neither), and `$event.value` goes unchecked: bind what decides it, or give the handler's parameter its type (`(valueChanged)="choose($event.value)"` with `choose(plan: Plan | null)`).
 - Angular 20 and later, with signals; it renders on a server and hydrates.
 - What the other frameworks call `PortalProvider` and `DirectionProvider` are the directives `kpPortalProvider` (`[container]`) and `kpDirection` here, and `useDirection` is `injectDirection()`.
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
@@ -1426,7 +1427,7 @@ kpAutocomplete
 
 Props of its root:
 
-- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen. With `kpAutocomplete`, the input's text.
+- `[(value)]: (Multiple extends true ? readonly Value[] : NonNullable<Value> | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen. With `kpAutocomplete`, the input's text.
 - `defaultValue?: NoInfer<Multiple extends true ? readonly Value[] : Value | null>`: The text it starts with, when the caller does not hold `value`. Read once.
 - `[(open)]: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
@@ -1434,17 +1435,17 @@ Props of its root:
 - `readOnly?: boolean`: Its value can be read and not changed: the list still opens and can be gone through, but no press and no Enter chooses, nothing typed is taken, and its clear and chip buttons do nothing. Its value is still submitted.
 - `name?: string`: The input's name in the form around it.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `items?: readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[] | Readonly<Record<string, string>>`: The values with their labels: a list of them, groups of them (`{ value, items }`), or the labels by value. With a `*kpComboboxCollection` it is the list itself: the combobox filters it, and the collection draws what is left.
+- `items?: readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[] | Readonly<Record<string, string>>`: The values with their labels: a list of them, groups of them (`{ value, items }`), or the labels by value. With a `*kpComboboxCollection` it is the list itself: the combobox filters it, and the collection draws what is left. In a template they type the value (`Value`), and every other input that holds one is checked against them.
 - `filter?: ((label: string, query: string) => boolean) | null`: Whether an item is shown for what was typed; `null` shows every item.
 - `required?: boolean`: In a field, "none" is then wrong.
 - `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
 - `autoHighlight?: boolean`: The first item shown for what was typed is highlighted as one types, so Enter chooses it. Off by default.
-- `[(highlightedValue)]: Value | null`: The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`); `null` for none. With `kpAutocomplete`, the suggestion's.
-- `defaultHighlightedValue?: Value | null`: The item the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none.
+- `[(highlightedValue)]: NoInfer<Value> | null`: The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`); `null` for none. With `kpAutocomplete`, the suggestion's.
+- `defaultHighlightedValue?: NoInfer<Value> | null`: The item the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none.
 - `mode?: "list" | "both" | "inline" | "none"`: With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"` and `"inline"` write the rest of the first that begins with what is typed into the input.
-- `actionsRef?: { current: ComboboxActions<Value> | null } | { current: AutocompleteActions | null }`: Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once it is gone.
+- `actionsRef?: { current: ComboboxActions<NoInfer<Value>> | null } | { current: AutocompleteActions | null }`: Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once it is gone.
 - `openOnInputClick?: boolean`: With `kpAutocomplete`: a press on the input opens the list.
-- `(valueChanged): { value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null // An autocomplete's value is its text, told for its own reasons. details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
+- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null // An autocomplete's value is its text, told for its own reasons. details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
 - `(openChanged): { open: boolean details: ChangeDetails<ComboboxOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
 - `(highlightedValueChanged): { value: Value | null details: ChangeDetails<ComboboxHighlightedValueChangeReason> }`: The highlight moved: told `null` when no item is highlighted, as when the list closes.
 
@@ -2215,7 +2216,7 @@ kpCombobox
 Props of its root:
 
 - `kpAutocomplete?: boolean`: Whether it is an autocomplete: set by the `kpAutocomplete` attribute, and given by a directive that hosts it (`hostInputs(KpCombobox, { kpAutocomplete: () => true })`), which has no attribute of its own to write. Read once, as it is made.
-- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen. With `kpAutocomplete`, the input's text.
+- `[(value)]: (Multiple extends true ? readonly Value[] : NonNullable<Value> | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen. With `kpAutocomplete`, the input's text.
 - `defaultValue?: NoInfer<Multiple extends true ? readonly Value[] : Value | null>`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
 - `[(inputValue)]: string`: What the input says, `[(inputValue)]`. With `kpAutocomplete` the text is `[(value)]`.
 - `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once.
@@ -2225,23 +2226,23 @@ Props of its root:
 - `readOnly?: boolean`: Its value can be read and not changed: the list still opens and can be gone through, but no press and no Enter chooses, nothing typed is taken, and its clear and chip buttons do nothing. Its value is still submitted.
 - `name?: string`: With a name, the value is submitted with the form around it.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `items?: readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[] | Readonly<Record<string, string>>`: The values with their labels: a list of them, groups of them (`{ value, items }`), or the labels by value. With a `*kpComboboxCollection` it is the list itself: the combobox filters it, and the collection draws what is left.
+- `items?: readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[] | Readonly<Record<string, string>>`: The values with their labels: a list of them, groups of them (`{ value, items }`), or the labels by value. With a `*kpComboboxCollection` it is the list itself: the combobox filters it, and the collection draws what is left. In a template they type the value (`Value`), and every other input that holds one is checked against them.
 - `filter?: ((label: string, query: string) => boolean) | null`: Whether an item is shown for what was typed; `null` shows every item.
 - `required?: boolean`: In a field, "none" is then wrong.
-- `multiple?: Multiple`: Several values, each shown as a chip: `value` and `valueChanged` then hold a list. Bound to `true` (`[multiple]="true"`), it types them so. The bare attribute, or a bound boolean, works the same, and then `value` takes either and `valueChanged` is typed as one value: Angular's compiler gives a type parameter it cannot infer `any`, so only a literal `true` says it.
+- `multiple?: Multiple`: Several values, each shown as a chip: `value` and `valueChanged` then hold a list. Bound to `true` (`[multiple]="true"`), it types them so. The bare attribute, or a bound boolean, works the same, and types them as either a list or one value, since the template does not say which; left out, they are typed as one value.
 - `inline?: boolean`: The list is always in the page, with no popup: a command palette.
 - `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
 - `presentation?: Presentation`: How the list opens: `"sheet"` from the bottom edge, modal, with a backdrop, the input then in the popup; `"auto"` a sheet on a narrow touch screen. Default `"popup"`.
 - `sheetBelow?: number`: With `presentation="auto"`: the viewport's width under which a coarse pointer opens a sheet. Default 640.
 - `autoHighlight?: boolean`: The first item shown for what was typed is highlighted as one types, so Enter chooses it. Off by default.
-- `[(highlightedValue)]: Value | null`: The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`); `null` for none. With `kpAutocomplete`, the suggestion's.
-- `defaultHighlightedValue?: Value | null`: The item the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none.
-- `itemToStringLabel?: (value: Value) => string`: For values that are objects: the text the input shows for one, and what is filtered.
-- `itemToStringValue?: (value: Value) => string`: For values that are objects: the text the form is sent for one.
+- `[(highlightedValue)]: NoInfer<Value> | null`: The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`); `null` for none. With `kpAutocomplete`, the suggestion's.
+- `defaultHighlightedValue?: NoInfer<Value> | null`: The item the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none.
+- `itemToStringLabel?: NoInfer<(value: Value) => string>`: For values that are objects: the text the input shows for one, and what is filtered.
+- `itemToStringValue?: NoInfer<(value: Value) => string>`: For values that are objects: the text the form is sent for one.
 - `mode?: "list" | "both" | "inline" | "none"`: With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"` and `"inline"` write the rest of the first that begins with what is typed into the input.
-- `actionsRef?: { current: ComboboxActions<Value> | null } | { current: AutocompleteActions | null }`: Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once it is gone.
+- `actionsRef?: { current: ComboboxActions<NoInfer<Value>> | null } | { current: AutocompleteActions | null }`: Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once it is gone.
 - `openOnInputClick?: boolean`: With `kpAutocomplete`: a press on the input opens the list.
-- `(valueChanged): { value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null // An autocomplete's value is its text, told for its own reasons. details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
+- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null // An autocomplete's value is its text, told for its own reasons. details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
 - `(inputValueChanged): { value: string details: ChangeDetails<ComboboxInputValueChangeReason> }`: Heard as the input's text is about to change; `details.cancel()` keeps it as it was.
 - `(openChanged): { open: boolean details: ChangeDetails<ComboboxOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
 - `(highlightedValueChanged): { value: Value | null details: ChangeDetails<ComboboxHighlightedValueChangeReason> }`: The highlight moved: told `null` when no item is highlighted, as when the list closes.
@@ -4101,7 +4102,7 @@ Props of its root:
 - `delay?: number`: How long the pointer rests on a trigger before its content shows, in milliseconds. Default `50`.
 - `closeDelay?: number`: How long after the pointer leaves the content goes, in milliseconds. A pointer on its way from the trigger to the popup has not left. Default `50`.
 - `orientation?: Orientation`: Whether the triggers are laid out across (the default) or down: the arrows that move between them follow.
-- `actionsRef?: { current: NavigationMenuActions<Value> | null }`: Where the menu puts its handle (`NavigationMenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
+- `actionsRef?: { current: NavigationMenuActions<NoInfer<Value>> | null }`: Where the menu puts its handle (`NavigationMenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
 - `(valueChanged): { value: Value | null details: ChangeDetails<NavigationMenuValueChangeReason> }`: Heard as another item's content is about to show, or none: `details.cancel()` keeps the value as it was.
 
 Each part, and its own props:
@@ -5068,7 +5069,7 @@ kpSelect
 
 Props of its root:
 
-- `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen.
+- `[(value)]: (Multiple extends true ? readonly Value[] : NonNullable<Value> | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen.
 - `defaultValue?: NoInfer<Multiple extends true ? readonly Value[] : Value | null>`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
 - `[(open)]: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.
@@ -5077,15 +5078,15 @@ Props of its root:
 - `required?: boolean`: In a field, "none" is then wrong.
 - `name?: string`: With a name, the value is submitted with the form around it.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `items?: ItemLabels<Value>`: The values' labels: a list of values with their labels, or the labels by value.
-- `multiple?: Multiple`: Several values: `value` and `valueChanged` then hold a list. Bound to `true` (`[multiple]="true"`), it types them so. The bare attribute, or a bound boolean, works the same, and then `value` takes either and `valueChanged` is typed as one value: Angular's compiler gives a type parameter it cannot infer `any`, so only a literal `true` says it.
+- `items?: ItemLabels<Value>`: The values' labels: a list of values with their labels, or the labels by value. In a template a list types the value (`Value`), and every other input that holds one is checked against it.
+- `multiple?: Multiple`: Several values: `value` and `valueChanged` then hold a list. Bound to `true` (`[multiple]="true"`), it types them so. The bare attribute, or a bound boolean, works the same, and types them as either a list or one value, since the template does not say which; left out, they are typed as one value.
 - `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
 - `presentation?: Presentation`: How the list opens: `"sheet"` from the bottom edge, modal, with a backdrop; `"auto"` a sheet on a narrow touch screen. Default `"popup"`.
 - `sheetBelow?: number`: With `presentation="auto"`: the viewport's width under which a coarse pointer opens a sheet. Default 640.
-- `itemToStringLabel?: (value: Value) => string`: For values that are objects: the text the trigger shows for one, and what typing matches.
-- `itemToStringValue?: (value: Value) => string`: For values that are objects: the text the form is sent for one.
-- `actionsRef?: { current: SelectActions<Value> | null }`: Where the select puts its handle (`SelectActions`): `current` holds it while the select is in the page, and is `null` once it is gone.
-- `(valueChanged): { value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null details: ChangeDetails<SelectValueChangeReason> }`: Heard as a value is about to be chosen (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
+- `itemToStringLabel?: NoInfer<(value: Value) => string>`: For values that are objects: the text the trigger shows for one, and what typing matches.
+- `itemToStringValue?: NoInfer<(value: Value) => string>`: For values that are objects: the text the form is sent for one.
+- `actionsRef?: { current: SelectActions<NoInfer<Value>> | null }`: Where the select puts its handle (`SelectActions`): `current` holds it while the select is in the page, and is `null` once it is gone.
+- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null details: ChangeDetails<SelectValueChangeReason> }`: Heard as a value is about to be chosen (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
 - `(openChanged): { open: boolean; details: ChangeDetails<SelectOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:

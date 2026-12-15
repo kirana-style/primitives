@@ -67,9 +67,11 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
    * The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen
    * values, in the order they were chosen. With `kpAutocomplete`, the input's text.
    */
-  readonly value = model<(Multiple extends true ? readonly Value[] : Value | null) | undefined>(
-    undefined
-  )
+  // `NonNullable` makes what a template binds here a weaker guess at `Value` than `[items]`: the
+  // compiler gives each input a template leaves out `any`, which counts here only with no items.
+  readonly value = model<
+    (Multiple extends true ? readonly Value[] : NonNullable<Value> | null) | undefined
+  >(undefined)
   readonly defaultValue = input<NoInfer<Multiple extends true ? readonly Value[] : Value | null>>()
   /** What the input says, `[(inputValue)]`. With `kpAutocomplete` the text is `[(value)]`. */
   readonly inputValue = model<string | undefined>(undefined)
@@ -90,7 +92,8 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   /**
    * The values with their labels: a list of them, groups of them (`{ value, items }`), or the
    * labels by value. With a `*kpComboboxCollection` it is the list itself: the combobox
-   * filters it, and the collection draws what is left.
+   * filters it, and the collection draws what is left. In a template they type the value
+   * (`Value`), and every other input that holds one is checked against them.
    */
   readonly items = input<ComboboxProps<Value>["items"]>()
   /** Whether an item is shown for what was typed; `null` shows every item. */
@@ -100,9 +103,8 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   /**
    * Several values, each shown as a chip: `value` and `valueChanged` then hold a list. Bound
    * to `true` (`[multiple]="true"`), it types them so. The bare attribute, or a bound boolean,
-   * works the same, and then `value` takes either and `valueChanged` is typed as one value:
-   * Angular's compiler gives a type parameter it cannot infer `any`, so only a literal `true`
-   * says it.
+   * works the same, and types them as either a list or one value, since the template does not
+   * say which; left out, they are typed as one value.
    */
   readonly multiple = input<Multiple | undefined, Multiple | "" | undefined>(undefined, {
     transform: booleanAttribute as (given: Multiple | "" | undefined) => Multiple,
@@ -111,12 +113,12 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
    * With `multiple`: the chosen values.
    * @deprecated Use `[(value)]`, which holds the list with `multiple` and wins when both are given.
    */
-  readonly values = model<readonly Value[] | undefined>(undefined)
+  readonly values = model<NoInfer<readonly Value[]> | undefined>(undefined)
   /**
    * With `multiple`: the values it starts with.
    * @deprecated Use `[defaultValue]`, which holds the list with `multiple` and wins.
    */
-  readonly defaultValues = input<readonly Value[]>()
+  readonly defaultValues = input<NoInfer<readonly Value[]>>()
   /**
    * With `multiple`: heard as a value is about to be added or taken away.
    * @deprecated Use `(valueChanged)`, told the list with `multiple`. Both are emitted.
@@ -145,16 +147,16 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
    * The highlighted item's value, the caller's while it binds it (`[(highlightedValue)]`);
    * `null` for none. With `kpAutocomplete`, the suggestion's.
    */
-  readonly highlightedValue = model<Value | null | undefined>(undefined)
+  readonly highlightedValue = model<NoInfer<Value> | null | undefined>(undefined)
   /**
    * The item the list is on the first time it opens with nothing typed, when the caller does
    * not hold `highlightedValue`; `null` for none.
    */
-  readonly defaultHighlightedValue = input<Value | null>()
+  readonly defaultHighlightedValue = input<NoInfer<Value> | null>()
   /** For values that are objects: the text the input shows for one, and what is filtered. */
-  readonly itemToStringLabel = input<(value: Value) => string>()
+  readonly itemToStringLabel = input<NoInfer<(value: Value) => string>>()
   /** For values that are objects: the text the form is sent for one. */
-  readonly itemToStringValue = input<(value: Value) => string>()
+  readonly itemToStringValue = input<NoInfer<(value: Value) => string>>()
   /**
    * With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"`
    * and `"inline"` write the rest of the first that begins with what is typed into the input.
@@ -166,13 +168,13 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
    * it is gone.
    */
   readonly actionsRef = input<
-    { current: ComboboxActions<Value> | null } | { current: AutocompleteActions | null }
+    { current: ComboboxActions<NoInfer<Value>> | null } | { current: AutocompleteActions | null }
   >()
   /** With `kpAutocomplete`: a press on the input opens the list. */
   readonly openOnInputClick = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()
   readonly valueChanged = output<{
-    value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null
+    value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null
     // An autocomplete's value is its text, told for its own reasons.
     details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason>
   }>()
@@ -231,11 +233,11 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
       details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason>
     ) => {
       this.valueChanged.emit({
-        value: value as true extends Multiple
-          ? false extends Multiple
-            ? Value | null
-            : Value[]
-          : Value | null,
+        value: value as unknown extends Multiple
+          ? Value | null
+          : Multiple extends true
+            ? Value[]
+            : Value | null,
         details,
       })
       // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it;
@@ -250,7 +252,10 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
       if (details.canceled) return
       // Written back to what the caller holds: the older `values` only when it holds that alone.
       if (list && this.values() !== undefined && this.value() === undefined) this.values.set(list)
-      else this.value.set(value as Multiple extends true ? readonly Value[] : Value | null)
+      else
+        this.value.set(
+          value as Multiple extends true ? readonly Value[] : NonNullable<Value> | null
+        )
       this.props.sync()
     },
     onInputValueChange: (value: string, details: ChangeDetails<ComboboxInputValueChangeReason>) => {

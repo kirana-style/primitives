@@ -1262,6 +1262,23 @@ describe("a menu, in Base UI's words", () => {
     expect(checkbox.indicator.mounted.peek()).toBe(true)
     expect(checkbox.indicator.props.peek()["data-starting-style"]).toBe("")
   })
+
+  it("draws the check mark of an item checked after it was made and before its mark started", () => {
+    const root = mount(`<div id="item">Wrap</div>`)
+    const made = createMenu(signal<MenuProps>({ id: "m" }))
+    // A framework that makes the parts, hands the item its value, and starts them once the page
+    // is drawn: the value lands between the two.
+    const given = signal<{ checked?: boolean }>({ checked: false })
+    const checkbox = made.checkboxItem(given)
+    given.set({ checked: true })
+    const stops = [bind(find(root, "item"), checkbox.part), checkbox.indicator.mount()]
+    onTestFinished(() => {
+      for (const stop of stops.reverse()) stop()
+    })
+    expect(find(root, "item").getAttribute("aria-checked")).toBe("true")
+    expect(checkbox.indicator.mounted.peek()).toBe(true)
+    expect(checkbox.indicator.props.peek()["data-starting-style"]).toBeUndefined()
+  })
 })
 
 describe("a menubar, in Base UI's words", () => {

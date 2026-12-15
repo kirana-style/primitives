@@ -26,6 +26,7 @@ import {
   KpRadioGroup,
   KpScrollArea,
   KpScrollAreaScrollbar,
+  KpSegmentedControl,
   KpSelect,
   KpSelectValue,
   KpSlider,
@@ -199,6 +200,119 @@ export class TypedUsages {
   protected known<Value>(value: 0 extends 1 & Value ? never : Value): Value {
     return value
   }
+}
+
+/** `Actual` when it is exactly `Expected`, and `never` otherwise, which no value is. */
+type Exactly<Actual, Expected> =
+  (<T>() => T extends Actual ? 1 : 2) extends <T>() => T extends Expected ? 1 : 2 ? Actual : never
+
+/**
+ * Never drawn: what a template's change tells, held to its exact type. Each event goes to a
+ * method that takes only that type, which `any`, `unknown` and another type all fail (a
+ * handler taking `Told<string>` above takes `any` too). Angular's compiler gives every input an
+ * element leaves out `any`, and one `any` that reaches a type parameter made it `any`: a
+ * combobox or a select typed by its items, with its value left out, was untyped.
+ */
+@Component({
+  selector: "typed-exactly",
+  imports: [
+    KpAccordion,
+    KpCombobox,
+    KpListbox,
+    KpMenu,
+    KpMenuPopup,
+    KpMenuRadioGroup,
+    KpNavigationMenu,
+    KpRadioGroup,
+    KpSegmentedControl,
+    KpSelect,
+    KpSlider,
+    KpTabs,
+    KpToggleGroup,
+  ],
+  template: `
+    <!-- A combobox and a select are typed by their items, whatever else is left out. -->
+    <ng-container
+      kpCombobox
+      [items]="plans"
+      (valueChanged)="one($event.value)"
+      (highlightedValueChanged)="one($event.value)"
+    />
+    <ng-container kpCombobox [items]="plans" [(value)]="plan" [(highlightedValue)]="plan" />
+    <ng-container
+      kpCombobox
+      [items]="plans"
+      [multiple]="true"
+      (valueChanged)="list($event.value)"
+    />
+    <ng-container kpSelect [items]="plans" (valueChanged)="one($event.value)" />
+    <ng-container kpSelect [items]="plans" [multiple]="true" (valueChanged)="list($event.value)" />
+    <!-- The bare attribute does not say whether the value is a list. -->
+    <ng-container kpCombobox [items]="plans" multiple (valueChanged)="either($event.value)" />
+    <ng-container kpSelect [items]="plans" multiple (valueChanged)="either($event.value)" />
+    <!-- With no items, by the value bound. -->
+    <ng-container kpCombobox [(value)]="plan" (valueChanged)="one($event.value)" />
+    <ng-container kpSelect [(value)]="plan" (valueChanged)="one($event.value)" />
+    <ng-container
+      kpSelect
+      [multiple]="true"
+      [(value)]="chosen"
+      (valueChanged)="list($event.value)"
+    />
+
+    <!-- One value, typed by the value bound. -->
+    <div kpRadioGroup [(value)]="plan" (valueChanged)="one($event.value)"></div>
+    <div kpSegmentedControl [(value)]="plan" (valueChanged)="one($event.value)"></div>
+    <nav kpNavigationMenu [(value)]="plan" (valueChanged)="one($event.value)"></nav>
+    <div kpTabs [(value)]="tab" (valueChanged)="text($event.value)"></div>
+    <div kpMenu>
+      <div *kpMenuPopup>
+        <div kpMenuRadioGroup [(value)]="tab" (valueChanged)="text($event.value)"></div>
+      </div>
+    </div>
+    <div kpSlider [(value)]="level" (valueChanged)="count($event.value)"></div>
+    <!-- A list, typed by the value or its default. -->
+    <div kpToggleGroup [(value)]="chosen" (valueChanged)="list($event.value)"></div>
+    <div kpToggleGroup [defaultValue]="chosen()" (valueChanged)="list($event.value)"></div>
+    <div kpAccordion [(value)]="chosen" (valueChanged)="list($event.value)"></div>
+    <div kpListbox [(value)]="chosen" (valueChanged)="list($event.value)"></div>
+  `,
+})
+export class TypedExactly {
+  protected readonly plans = [{ value: "pro", label: "Pro" }]
+  protected readonly plan = signal<string | null>(null)
+  protected readonly chosen = signal<string[]>([])
+  protected readonly tab = signal("pro")
+  protected readonly level = signal(40)
+
+  protected one<T>(value: Exactly<T, string | null>): void {
+    void value
+  }
+  protected list<T>(value: Exactly<T, string[]>): void {
+    void value
+  }
+  protected either<T>(value: Exactly<T, string | string[] | null>): void {
+    void value
+  }
+  protected text<T>(value: Exactly<T, string>): void {
+    void value
+  }
+  protected count<T>(value: Exactly<T, number>): void {
+    void value
+  }
+}
+
+/**
+ * Never called: a value of a type the caller does not know, written to the primitives' models as
+ * a directive hosting them writes it. A value typed through `NonNullable` still takes it.
+ */
+export function writtenByAHost<Value>(
+  combobox: KpCombobox<unknown, boolean>,
+  select: KpSelect,
+  value: Value | null
+): void {
+  combobox.value.set(value)
+  select.value.set(value)
 }
 
 /*

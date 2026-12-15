@@ -763,14 +763,23 @@ note. Three places hold them:
   compiler does not follow a constant (`NG1010`), and only the fixture's build says so.
 - **Solid and Svelte** attach children around their parent in an order of their own: a list
   reads its rows in the page's order at use time, never the order they registered in.
-- **Angular's template checker gives a directive's type parameter it cannot infer `any`**, not
-  its default. A select's value typed `[Multiple] extends [true] ? Value[] : Value | null` took
-  `any` for a select with no `[multiple]` and typed every one-value select's change as a list;
-  inferring `Value` through that type also took the whole list for `Value`. The value is typed
-  `Multiple extends true ? readonly Value[] : Value | null` (inferred from the binding, either
-  shape when `Multiple` is `any`) and the change `true extends Multiple ? (false extends
-  Multiple ? one : list) : one`, which is one value for `any`. Held by
-  `fixtures/angular/src/typed.ts`, which the fixture's build type-checks with `ngc`.
+- **Angular's template checker calls a directive's type constructor with every input, and
+  gives each one the element leaves out `any`.** An `any` that reaches a type parameter
+  directly (an input typed `Value | null`) makes the parameter `any`; one that reaches it only
+  inside a list, an object or a function gives nothing; a parameter nothing reaches takes its
+  default. So a combobox or a select with `[items]` bound was `KpCombobox<any, any>`, its
+  `(valueChanged)` and `(highlightedValueChanged)` untyped, because `value` and the highlight
+  were left out. One input decides each type parameter and every other that holds it is
+  `NoInfer`: a combobox's and a select's items, and their value only where there are no items
+  (read through `NonNullable<Value>`, which TypeScript ranks below the items' match, so the
+  `any` of a value left out counts only where no items are bound); any other root's value, or
+  where it is a list its value or its default, which a left-out `any` cannot reach inside the
+  list. `Multiple` is `any` where `multiple` is left out, told by `unknown extends Multiple`
+  (`0 extends 1 & Multiple` is decided as false for a parameter constrained to `boolean`):
+  one value then, a list for `true`, either for the bare attribute. Held by
+  `fixtures/angular/src/typed.ts` (`TypedExactly`, each event handed to a method that takes
+  only its exact type, which `any`, `unknown` and a wrong type fail), which the fixture's
+  build type-checks with `ngc`.
 - **A part counted from the page has no place on a server.** A carousel's slide or a step with
   no `index` is placed by where its element is, read once it is in the page: a server draws it
   as no place (no `data-current`, a step's trigger with no id), and the page then marks it. A

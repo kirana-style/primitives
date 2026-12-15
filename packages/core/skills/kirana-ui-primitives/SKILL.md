@@ -141,7 +141,9 @@ that has a `disabled` of its own (a button, an input) takes what that element ta
 `""` is present. Angular's parts are directives on your own
 elements (`<button kpDialogTrigger>`), bound with `[(value)]`, with `[kpId]` for an id, and
 a part that comes and goes is structural (`*kpDialogPortal`, `*kpTabsPanel`: the list is in
-`llms.txt`); custom elements name each part with `kui-part` inside `<kui-dialog>`.
+`llms.txt`); a root's value is typed by what its template binds (a combobox's and a select's
+by `[items]`; `llms.txt` says which input decides it, and where nothing does it is `any`);
+custom elements name each part with `kui-part` inside `<kui-dialog>`.
 
 Composing a part with another element: with React's `render={<a … />}` and Vue's `as-child`
 the element's own props lie over the props given to the part, and the part's own (role,

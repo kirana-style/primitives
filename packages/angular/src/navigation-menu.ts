@@ -24,7 +24,7 @@ export class KpNavigationMenu<Value = unknown> implements OnInit {
    * Where the menu puts its handle (`NavigationMenuActions`): `current` holds it while the menu
    * is in the page, and is `null` once it is gone.
    */
-  readonly actionsRef = input<{ current: NavigationMenuActions<Value> | null }>()
+  readonly actionsRef = input<{ current: NavigationMenuActions<NoInfer<Value>> | null }>()
   readonly kpId = input<string>()
   readonly valueChanged = output<{
     value: Value | null

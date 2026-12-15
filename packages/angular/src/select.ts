@@ -56,9 +56,11 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
    * The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen
    * values, in the order they were chosen.
    */
-  readonly value = model<(Multiple extends true ? readonly Value[] : Value | null) | undefined>(
-    undefined
-  )
+  // `NonNullable` makes what a template binds here a weaker guess at `Value` than `[items]`: the
+  // compiler gives each input a template leaves out `any`, which counts here only with no items.
+  readonly value = model<
+    (Multiple extends true ? readonly Value[] : NonNullable<Value> | null) | undefined
+  >(undefined)
   readonly defaultValue = input<NoInfer<Multiple extends true ? readonly Value[] : Value | null>>()
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
@@ -69,13 +71,17 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
   readonly name = input<string>()
   /** The id of the form the control belongs to, when it is not inside it. */
   readonly form = input<string>()
-  /** The values' labels: a list of values with their labels, or the labels by value. */
+  /**
+   * The values' labels: a list of values with their labels, or the labels by value. In a
+   * template a list types the value (`Value`), and every other input that holds one is checked
+   * against it.
+   */
   readonly items = input<ItemLabels<Value>>()
   /**
    * Several values: `value` and `valueChanged` then hold a list. Bound to `true`
    * (`[multiple]="true"`), it types them so. The bare attribute, or a bound boolean, works the
-   * same, and then `value` takes either and `valueChanged` is typed as one value: Angular's
-   * compiler gives a type parameter it cannot infer `any`, so only a literal `true` says it.
+   * same, and types them as either a list or one value, since the template does not say which;
+   * left out, they are typed as one value.
    */
   readonly multiple = input<Multiple | undefined, Multiple | "" | undefined>(undefined, {
     transform: booleanAttribute as (given: Multiple | "" | undefined) => Multiple,
@@ -84,12 +90,12 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
    * With `multiple`: the chosen values.
    * @deprecated Use `[(value)]`, which holds the list with `multiple` and wins when both are given.
    */
-  readonly values = model<readonly Value[] | undefined>(undefined)
+  readonly values = model<NoInfer<readonly Value[]> | undefined>(undefined)
   /**
    * With `multiple`: the values it starts with.
    * @deprecated Use `[defaultValue]`, which holds the list with `multiple` and wins.
    */
-  readonly defaultValues = input<readonly Value[]>()
+  readonly defaultValues = input<NoInfer<readonly Value[]>>()
   /**
    * With `multiple`: heard as a value is about to be added or taken away.
    * @deprecated Use `(valueChanged)`, told the list with `multiple`. Both are emitted.
@@ -108,17 +114,17 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
   /** With `presentation="auto"`: the viewport's width under which a coarse pointer opens a sheet. Default 640. */
   readonly sheetBelow = input<number>()
   /** For values that are objects: the text the trigger shows for one, and what typing matches. */
-  readonly itemToStringLabel = input<(value: Value) => string>()
+  readonly itemToStringLabel = input<NoInfer<(value: Value) => string>>()
   /** For values that are objects: the text the form is sent for one. */
-  readonly itemToStringValue = input<(value: Value) => string>()
+  readonly itemToStringValue = input<NoInfer<(value: Value) => string>>()
   /**
    * Where the select puts its handle (`SelectActions`): `current` holds it while the select is
    * in the page, and is `null` once it is gone.
    */
-  readonly actionsRef = input<{ current: SelectActions<Value> | null }>()
+  readonly actionsRef = input<{ current: SelectActions<NoInfer<Value>> | null }>()
   readonly kpId = input<string>()
   readonly valueChanged = output<{
-    value: true extends Multiple ? (false extends Multiple ? Value | null : Value[]) : Value | null
+    value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null
     details: ChangeDetails<SelectValueChangeReason>
   }>()
   readonly openChanged = output<{ open: boolean; details: ChangeDetails<SelectOpenChangeReason> }>()
@@ -154,11 +160,11 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
       details: ChangeDetails<SelectValueChangeReason>
     ) => {
       this.valueChanged.emit({
-        value: value as true extends Multiple
-          ? false extends Multiple
-            ? Value | null
-            : Value[]
-          : Value | null,
+        value: value as unknown extends Multiple
+          ? Value | null
+          : Multiple extends true
+            ? Value[]
+            : Value | null,
         details,
       })
       // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it;
@@ -173,7 +179,10 @@ export class KpSelect<Value = unknown, Multiple extends boolean = false> impleme
       if (details.canceled) return
       // Written back to what the caller holds: the older `values` only when it holds that alone.
       if (list && this.values() !== undefined && this.value() === undefined) this.values.set(list)
-      else this.value.set(value as Multiple extends true ? readonly Value[] : Value | null)
+      else
+        this.value.set(
+          value as Multiple extends true ? readonly Value[] : NonNullable<Value> | null
+        )
       this.props.sync()
     },
     onOpenChange: (open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => {

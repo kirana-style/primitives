@@ -2454,8 +2454,9 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("cm1-area").click({ button: "right", position: { x: 40, y: 30 } })
     await snapshot("open at the pointer")
     expect(await present("cm1-popup"), "a secondary press opens the menu")
-    // The positioner asks for 4 px along its side, as shadcn/ui's does: off the point, as Base UI.
-    expect(await near(44, 30), "where the pointer is, moved along by its offset")
+    // The positioner asks for 4 px along its side, as shadcn/ui's does, and for no side: 5 px up
+    // from the pointer, as Base UI's.
+    expect(await near(44, 25), "where the pointer is, moved along by its offset, and up by its own")
     expect((await attribute("cm1-popup", "role")) === "menu", "it is a menu")
     expect((await attribute("cm1-popup", "aria-labelledby")) === null, "named by no trigger")
     expect((await attribute("cm1-area", "data-popup-open")) === "", "the area shows it is open")
@@ -2467,7 +2468,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("cm1-area").click({ button: "right", position: { x: 150, y: 60 } })
     await snapshot("moved to a second press")
     expect(await present("cm1-popup"), "a second press leaves it open")
-    expect(await near(154, 60), "and moves it there")
+    expect(await near(154, 55), "and moves it there")
 
     await key("End")
     await key("Enter")
@@ -5350,7 +5351,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
         document.querySelector(`[data-testid="${testid}"]`)!.getBoundingClientRect()
       const area = box("cm9-area")
       const popup = box("cm9-popup")
-      return [area.left + area.width / 2 - popup.left, area.top + area.height / 2 - popup.top]
+      // A context menu's corner is 2 px along and 5 px up from where it opens.
+      return [
+        area.left + area.width / 2 + 2 - popup.left,
+        area.top + area.height / 2 - 5 - popup.top,
+      ]
     })
     expect(
       apart.every((each) => Math.abs(each) <= 1),

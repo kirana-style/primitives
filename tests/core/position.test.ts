@@ -314,6 +314,33 @@ describe("positioning", () => {
     await expect.poll(() => box(positioner).left).toBe(96)
   })
 
+  it("is moved over a point where it does not fit, and goes to the other side only when asked, as Base UI's context menu", async () => {
+    const root = mount(`<div id="positioner"><div style="width: 120px; height: 40px"></div></div>`)
+    const { clientWidth: wide, clientHeight: high } = document.documentElement
+    const point = { x: wide - 30, y: high - 10 }
+    const options = signal<PositionOptions>({ ...POSITION_DEFAULTS, align: "start" })
+    const position = createPosition(options)
+    const positioner = find(root, "positioner")
+    onTestFinished(
+      position.attach(
+        positioner,
+        pointAnchor(() => point)
+      )
+    )
+    const at = () => [box(positioner).left, box(positioner).top]
+    // Under the point there is no room: up over it, 5 px from the edge, still the bottom side.
+    // Along, its end is at the point in place of its start.
+    await expect.poll(at).toEqual([point.x - 120, high - 45])
+    expect(position.side.peek()).toBe("bottom")
+    // Beside it there is none either: back over it.
+    options.set({ ...options.peek(), side: "right" })
+    await expect.poll(at).toEqual([wide - 125, point.y - 40])
+    expect(position.side.peek()).toBe("right")
+    options.set({ ...options.peek(), side: "bottom", collisionAvoidance: { side: "flip" } })
+    await expect.poll(at).toEqual([point.x - 120, point.y - 40])
+    expect(position.side.peek()).toBe("top")
+  })
+
   it("asks a function that gave nothing once more: its element may arrive a moment later", async () => {
     const root = mount(`
       <button id="anchor" style="position: fixed; left: 100px; top: 100px; width: 80px; height: 20px; padding: 0; border: 0">A</button>

@@ -777,16 +777,41 @@ describe("a context menu", () => {
     expect(popup()!.hasAttribute("aria-labelledby")).toBe(false)
     expect(area.hasAttribute("data-popup-open")).toBe(true)
     expect(area.hasAttribute("aria-haspopup")).toBe(false)
+    // Its corner a little off the pointer, as Base UI's: 2 px along and 5 px up.
     await expect
       .poll(() => Math.round(popup()!.getBoundingClientRect().left))
-      .toBe(Math.round(box.left + 40))
-    expect(Math.round(popup()!.getBoundingClientRect().top)).toBe(Math.round(box.top + 30))
+      .toBe(Math.round(box.left + 42))
+    expect(Math.round(popup()!.getBoundingClientRect().top)).toBe(Math.round(box.top + 25))
     await press("ArrowDown")
     expect(focused()).toBe("copy")
     await press("Escape")
     // No trigger to go back to: what had focus before has it again.
     expect(focused()).toBe("before")
     expect(reasons).toEqual(["trigger-press", "escape-key"])
+  })
+
+  it("is off the pointer by what its positioner says, and by Base UI's 2 and -5 only with no side", async () => {
+    const root = mount(AREA)
+    const { made, popup } = context(root)
+    const area = find(root, "area")
+    const box = area.getBoundingClientRect()
+    secondary(area, box.left + 40, box.top + 30)
+    await settled()
+    const at = () => {
+      const { left, top } = popup()!.getBoundingClientRect()
+      return [Math.round(left - box.left) - 40, Math.round(top - box.top) - 30]
+    }
+    const width = Math.round(popup()!.getBoundingClientRect().width)
+    await expect.poll(at).toEqual([2, -5])
+    made.positioning.set({ alignOffset: 4 })
+    await expect.poll(at).toEqual([4, -5])
+    made.positioning.set({ side: "bottom" })
+    await expect.poll(at).toEqual([0, 0])
+    made.positioning.set({ side: "right", alignOffset: 4 })
+    await expect.poll(at).toEqual([0, 4])
+    made.positioning.set({ align: "center" })
+    await expect.poll(() => at()[1]).toBe(0)
+    expect(Math.abs(at()[0]! + width / 2)).toBeLessThanOrEqual(1)
   })
 
   it("moves to a second press while it is open", async () => {
@@ -798,7 +823,7 @@ describe("a context menu", () => {
     await settled()
     await expect
       .poll(() => Math.round(popup()!.getBoundingClientRect().left))
-      .toBe(Math.round(box.left + 10))
+      .toBe(Math.round(box.left + 12))
     // A real press this time: its pointer-down is outside the popup, and does not close it.
     await userEvent.click(area, { button: "right", position: { x: 120, y: 90 } })
     expect(made.open.peek()).toBe(true)
@@ -807,8 +832,8 @@ describe("a context menu", () => {
     expect(focused()).toBe("c-popup")
     await expect
       .poll(() => Math.round(popup()!.getBoundingClientRect().left))
-      .toBe(Math.round(box.left + 120))
-    expect(Math.round(popup()!.getBoundingClientRect().top)).toBe(Math.round(box.top + 90))
+      .toBe(Math.round(box.left + 122))
+    expect(Math.round(popup()!.getBoundingClientRect().top)).toBe(Math.round(box.top + 85))
   })
 
   it("leaves the browser's own menu alone while it is disabled", () => {
@@ -1178,13 +1203,14 @@ describe("a menu's handle", () => {
     handle.open()
     await settled()
     expect(focused()).toBe("c-popup")
-    await expect.poll(at).toEqual([150, 100])
+    // Off the point as it is off a pointer: 2 px along and 5 px up.
+    await expect.poll(at).toEqual([152, 95])
     // Open already, it stays where it is, and goes where it is told.
     handle.open()
     await settled()
-    expect(at()).toEqual([150, 100])
+    expect(at()).toEqual([152, 95])
     handle.open({ x: box.left + 20, y: box.top + 30 })
-    await expect.poll(at).toEqual([20, 30])
+    await expect.poll(at).toEqual([22, 25])
     handle.close()
     expect(reasons).toEqual(["imperative-action", "imperative-action"])
   })

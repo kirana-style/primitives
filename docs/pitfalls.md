@@ -345,6 +345,15 @@ note. Three places hold them:
   along. A popup at a point (`pointAnchor`) is not held, as Base UI holds no context menu.
   Held by `tests/core/position.test.ts` ("is moved off a point by an offset along its side")
   and the `context-menu` scenario, whose positioner asks for 4 px.
+- **Nor has it a side to flip to.** A menu opened by a press near the page's edge went to the
+  other side of the pointer, where Base UI's is moved over it. A popup at a point is moved
+  over the point both ways and keeps its side; `collisionAvoidance={{ side: "flip" }}` sends it
+  across. And with no `side` asked for a context menu opens 2 px along and 5 px up from the
+  pointer, as Base UI's, in place of exactly at it: the default is the context menu's alone,
+  and any `side`, or `align: "center"`, leaves it out. Measured beside Base UI 1.9.0 in the
+  middle of the page and at its edges, both reading directions. Held by
+  `tests/core/position.test.ts` ("is moved over a point where it does not fit") and
+  `tests/core/menu.test.ts` ("is off the pointer by what its positioner says").
 - **A context menu is named by its caller.** It has no trigger to be `aria-labelledby`, and
   a reference to an id that is not in the page is a fault: give the popup an `aria-label`.
 - **A touch screen may not send `contextmenu`** for a finger that rests. The area times the

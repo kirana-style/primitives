@@ -151,15 +151,24 @@ export const POSITION_DEFAULTS: PositionOptions = {
   positionMethod: "absolute",
 }
 
-/** A point of the viewport as an anchor; `from` is the element it was pressed in. */
+/** The anchors `pointAnchor` made: places with no size for a popup to stay beside. */
+const points = new WeakSet<Anchor>()
+
+/**
+ * A point of the viewport as an anchor; `from` is the element it was pressed in. A popup placed
+ * at a point is not kept beside it when it is moved to stay in view, as Base UI keeps no
+ * context menu, so an offset along its side (`alignOffset`) moves it off the point.
+ */
 export function pointAnchor(read: () => { x: number; y: number }, from?: Element): Anchor {
-  return {
+  const anchor: Anchor = {
     getBoundingClientRect() {
       const { x, y } = read()
       return new DOMRect(x, y, 0, 0)
     },
     ...(from ? { contextElement: from } : {}),
   }
+  points.add(anchor)
+  return anchor
 }
 
 export interface Position {
@@ -387,21 +396,24 @@ export function createPosition(
         const gap = (wide: number | OffsetFunction, state: MiddlewareState) =>
           typeof wide === "function" ? wide(measured(state)) : wide
         // Kept in view only while its anchor is: past that it leaves with it, by half an
-        // arrow and the padding, so an arrow still points at something. `sticky` keeps it.
-        const limiter = wanted.sticky
-          ? {}
-          : {
-              limiter: limitShift((state) => {
-                if (!pointer) return {}
-                const box = pointer.getBoundingClientRect()
-                const upright = /^(top|bottom)/.test(state.placement)
-                return {
-                  offset: upright
-                    ? (box.width + padding.left + padding.right) / 2
-                    : (box.height + padding.top + padding.bottom) / 2,
-                }
-              }),
-            }
+        // arrow and the padding, so an arrow still points at something. `sticky` keeps it. A
+        // point has no size to stay beside: held to it, a popup could never be moved off it
+        // along its side, not even by an `alignOffset`.
+        const limiter =
+          wanted.sticky || points.has(anchor)
+            ? {}
+            : {
+                limiter: limitShift((state) => {
+                  if (!pointer) return {}
+                  const box = pointer.getBoundingClientRect()
+                  const upright = /^(top|bottom)/.test(state.placement)
+                  return {
+                    offset: upright
+                      ? (box.width + padding.left + padding.right) / 2
+                      : (box.height + padding.top + padding.bottom) / 2,
+                  }
+                }),
+              }
         const avoid = wanted.collisionAvoidance
         let avoiding: (Middleware | null)[]
         if (!avoid) {

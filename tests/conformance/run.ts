@@ -2433,7 +2433,8 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("cm1-area").click({ button: "right", position: { x: 40, y: 30 } })
     await snapshot("open at the pointer")
     expect(await present("cm1-popup"), "a secondary press opens the menu")
-    expect(await near(40, 30), "where the pointer is")
+    // The positioner asks for 4 px along its side, as shadcn/ui's does: off the point, as Base UI.
+    expect(await near(44, 30), "where the pointer is, moved along by its offset")
     expect((await attribute("cm1-popup", "role")) === "menu", "it is a menu")
     expect((await attribute("cm1-popup", "aria-labelledby")) === null, "named by no trigger")
     expect((await attribute("cm1-area", "data-popup-open")) === "", "the area shows it is open")
@@ -2445,7 +2446,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("cm1-area").click({ button: "right", position: { x: 150, y: 60 } })
     await snapshot("moved to a second press")
     expect(await present("cm1-popup"), "a second press leaves it open")
-    expect(await near(150, 60), "and moves it there")
+    expect(await near(154, 60), "and moves it there")
 
     await key("End")
     await key("Enter")

@@ -1379,7 +1379,7 @@ const stageWords = (step: SortableListMessage) =>
       <ContextMenu.Root id="cm1">
         <ContextMenu.Trigger class="area" data-testid="cm1-area"> Press here </ContextMenu.Trigger>
         <ContextMenu.Portal>
-          <ContextMenu.Positioner data-testid="cm1-positioner">
+          <ContextMenu.Positioner :align-offset="4" data-testid="cm1-positioner">
             <ContextMenu.Popup class="popup" aria-label="Actions" data-testid="cm1-popup">
               <ContextMenu.Item class="item" data-testid="cm1-copy" @click="picked = 'cm1-copy'">
                 Copy

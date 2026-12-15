@@ -1239,6 +1239,7 @@ The types they name, from the same entry unless it says another (the rest are un
 - A part that comes and goes is structural (`*kpDialogPortal`), and an attribute cannot put a structural directive around its own element: draw it in a component's template around `<ng-content />`. `@Component({ selector: "[uiDialogContent]", imports: [KpDialogPortal, KpDialogBackdrop, KpDialogPopup], template: `<ng-template kpDialogPortal><div kpDialogBackdrop></div><div kpDialogPopup><ng-content /></div></ng-template>` })`. A part given to it (`<h2 uiDialogTitle>`) is made where it is written, so it finds its root there, inside the design system's `[uiDialog]`, not where it is drawn: the title labels the popup.
 - `hostInputs(directive, given)` gives a primitive the design system hosts its inputs, where its callers do not: call it in the hosting directive's constructor or a field initialiser, with each value a function read like a signal, so one worked out from the design system's own inputs follows them: `hostInputs(KpTooltip, { delay: () => 0, disabled: computed(() => !this.collapsed()) })`, `hostInputs(KpCommand, { filter: computed(() => (this.shouldFilter() ? undefined : null)) })`, `hostInputs(KpTooltipPositioner, { sideOffset: () => 4 })`. An input the element binds, one the host exposes and its caller writes, wins over what is given. It is typed against the primitive's inputs (`HostInputs<KpTooltip>`, `InputsOf<KpTooltip>`), and an input that does not reach the component (a structural directive's own value, a trigger's own waits) throws when the primitive starts. No subclass of a primitive is needed for any of this.
 - A model is given as any input is: `hostInputs(KpOtp, { value: this.code })` holds the primitive's value for it, and what is typed is told through the primitive's `valueChange`, which the host exposes to hear it. A value of `undefined` gives nothing: the primitive's own input stands, so a model given `undefined` is the primitive's to hold, as if no host had named it.
+- A root whose kind is an attribute takes it as an input of the same name too, since a host directive has no attribute of its own to write: `kpDrawer` on `KpDialog`, `kpContextMenu` on `KpMenu`, `kpAutocomplete` on `KpCombobox`. A design system's drawer gives it: `@Directive({ selector: "[uiDrawer]", hostDirectives: [{ directive: KpDialog, inputs: ["open", "swipeDirection"] }] }) class UiDrawer { constructor() { hostInputs(KpDialog, { kpDrawer: () => true }) } }`; a context menu `hostInputs(KpMenu, { kpContextMenu: () => true })`, an autocomplete `hostInputs(KpCombobox, { kpAutocomplete: () => true })`. Without it the root is a plain dialog, menu or combobox, whatever else it is given: a drawer's `swipeDirection` and `snapPoints` do nothing, and a context menu does not open at the pointer. It is read once, as the root is made.
 - A required input (`input.required`) is one Angular makes every host expose (`inputs: ["value"]`) and every caller then bind, so `hostInputs` cannot give it: what is bound on the element wins. The required ones name the part itself, where nothing honest could stand in: an item's `value` in a select, a listbox, a combobox, a radio group, a segmented control, a menu's radio group and tabs (`kpTabsPanel` too), a combobox chip's `value` (what its remove button takes away), the `value` of a progress bar and a meter, a toast's `toast` and its viewport's `toaster`, a pagination's `count`, and the `index`, `date`, `weekday`, `segment` and `page` of a part drawn for each place (a slot, a slide, a day, an entry). Expose each and let the design system's caller bind it, as `kuiComboboxItem` exposes `value`; a command item's `value` is not required, since its `label` or its text stands for it, so a host may give it.
 - Hosts inside hosts (`kuiPin` hosting `kuiCode` hosting `KpOtp`) may each give the same input: the outermost wins, since Angular makes a host directive before the directive that hosts it, and an outer host that gives `undefined` leaves the input to the one inside it. An outer host cannot expose again what the inner one exposes (Angular exposes a host directive's own inputs only): it takes such an input itself and gives it, `hostInputs(KpOtp, { kpId: this.kpId, length: this.length })`. Two directives side by side on one element that give the same input to a primitive one of them hosts follow the order of the template's `imports`, which nothing on the element shows: give each input from one of them. One primitive hosted twice on one element is refused by Angular in development.
 - Tooltips need no provider: one is open at a time across the page, and while one shows the next opens without its wait, by themselves. A tooltip waits 600 ms before it opens (a hover card 600 ms, and 300 ms before it closes). A design system whose tooltips open at once gives `delay` to the tooltip it hosts: `hostInputs(KpTooltip, { delay: () => 0 })`, exposing `delay` so a caller can still set it.
@@ -1445,7 +1446,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `[kpAutocomplete]` is `KpCombobox`. `exportAs: "kpCombobox"`. Generic: `<Value = unknown, Multiple extends boolean = false>`. `kpAutocomplete` is a combobox whose text is the value: `[(value)]` is the text, and the list only suggests. Its parts are the combobox's directives. Its props are above.
+- `[kpAutocomplete]` is `KpCombobox`. `exportAs: "kpCombobox"`. Generic: `<Value = unknown, Multiple extends boolean = false>`. `kpAutocomplete` is a combobox whose text is the value: `[(value)]` is the text, and the list only suggests. Its parts are the combobox's directives. A design system's directive that hosts `KpCombobox` makes it an autocomplete with `hostInputs(KpCombobox, { kpAutocomplete: () => true })`. Its props are above.
 - `input[kpComboboxInput]` is `KpComboboxInput`. `<input kpComboboxInput>`: what is typed filters the list, which is placed against it.
 - `[kpComboboxTrigger]` is `KpComboboxTrigger`.
 - `[kpComboboxClear]` is `KpComboboxClear`. Structural: written `*kpComboboxClear`. `<button *kpComboboxClear>`: empties the input and the value; in the page while there is something to clear.
@@ -2209,6 +2210,7 @@ kpCombobox
 
 Props of its root:
 
+- `kpAutocomplete?: boolean`: Whether it is an autocomplete: set by the `kpAutocomplete` attribute, and given by a directive that hosts it (`hostInputs(KpCombobox, { kpAutocomplete: () => true })`), which has no attribute of its own to write. Read once, as it is made.
 - `[(value)]: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen values, in the order they were chosen. With `kpAutocomplete`, the input's text.
 - `defaultValue?: NoInfer<Multiple extends true ? readonly Value[] : Value | null>`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
 - `[(inputValue)]: string`: What the input says, `[(inputValue)]`. With `kpAutocomplete` the text is `[(value)]`.
@@ -2242,7 +2244,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `[kpCombobox]` is `KpCombobox`. `exportAs: "kpCombobox"`. Generic: `<Value = unknown, Multiple extends boolean = false>`. `kpAutocomplete` is a combobox whose text is the value: `[(value)]` is the text, and the list only suggests. Its parts are the combobox's directives. Its props are above.
+- `[kpCombobox]` is `KpCombobox`. `exportAs: "kpCombobox"`. Generic: `<Value = unknown, Multiple extends boolean = false>`. `kpAutocomplete` is a combobox whose text is the value: `[(value)]` is the text, and the list only suggests. Its parts are the combobox's directives. A design system's directive that hosts `KpCombobox` makes it an autocomplete with `hostInputs(KpCombobox, { kpAutocomplete: () => true })`. Its props are above.
 - `input[kpComboboxInput]` is `KpComboboxInput`. `<input kpComboboxInput>`: what is typed filters the list, which is placed against it.
 - `[kpComboboxTrigger]` is `KpComboboxTrigger`.
 - `[kpComboboxValue]` is `KpComboboxValue`. Structural or not: written `*kpComboboxValue`, or as an attribute, `kpComboboxValue`. Its template's `let` (any name) is given a `ComboboxShown`. `<span kpComboboxValue [placeholder]="'Pick one'">` says the chosen value's label, or its placeholder while nothing is chosen; with `multiple`, the chosen labels with commas between. An element with content of its own says that instead. `<ng-container *kpComboboxValue="let shown">` draws its own content instead, with what is chosen: `shown.value` and `shown.label`, with `multiple` `shown.values` and `shown.labels`, in the order they were chosen. For a button that is the combobox, its input inside the popup.
@@ -2468,6 +2470,7 @@ kpContextMenu
 
 Props of its root:
 
+- `kpContextMenu?: boolean`: Whether it is a context menu: set by the `kpContextMenu` attribute, and given by a directive that hosts it (`hostInputs(KpMenu, { kpContextMenu: () => true })`), which has no attribute of its own to write. Read once, as it is made.
 - `[(open)]: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
@@ -2478,7 +2481,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `[kpContextMenu]` is `KpMenu`. `exportAs: "kpMenu"`. `kpContextMenu` in place of `kpMenu` is a menu for an area of the page, opened at the pointer: its trigger is `kpContextMenuTrigger`, its other parts the menu's. Its props are above.
+- `[kpContextMenu]` is `KpMenu`. `exportAs: "kpMenu"`. `kpContextMenu` in place of `kpMenu` is a menu for an area of the page, opened at the pointer: its trigger is `kpContextMenuTrigger`, its other parts the menu's. A design system's directive that hosts `KpMenu` makes it a context menu with `hostInputs(KpMenu, { kpContextMenu: () => true })`. Its props are above.
 - `[kpContextMenuTrigger]` is `KpContextMenuTrigger`. The area a secondary press, or a long press on a touch screen, opens a `kpContextMenu` in.
 - `[kpMenuPortal]` is `KpMenuPortal`. Structural: written `*kpMenuPortal`. Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names.
 - `[kpMenuPositioner]` is `KpMenuPositioner`. Takes the positioner options ("Positioner options", above).
@@ -2907,6 +2910,7 @@ kpDialog
 
 Props of its root:
 
+- `kpDrawer?: boolean`: Whether it is a drawer: set by the `kpDrawer` attribute, and given by a directive that hosts it (`hostInputs(KpDialog, { kpDrawer: () => true })`), which has no attribute of its own to write. Read once, as it is made.
 - `[(open)]: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `modal?: boolean`: Blocks the page behind it and traps focus. Default `true`.
@@ -2921,7 +2925,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `[kpDialog]` is `KpDialog`. `exportAs: "kpDialog"`. On any element, or on `<ng-container>` to draw none. `kpDrawer` in place of `kpDialog` is a dialog that comes from an edge and is dragged back to it (`swipeDirection`): its parts are a dialog's (`kpDialogPopup` …). An alert dialog has a root of its own, `kpAlertDialog`. Its props are above.
+- `[kpDialog]` is `KpDialog`. `exportAs: "kpDialog"`. On any element, or on `<ng-container>` to draw none. `kpDrawer` in place of `kpDialog` is a dialog that comes from an edge and is dragged back to it (`swipeDirection`): its parts are a dialog's (`kpDialogPopup` …). A design system's directive that hosts `KpDialog` makes it a drawer with `hostInputs(KpDialog, { kpDrawer: () => true })`. An alert dialog has a root of its own, `kpAlertDialog`. Its props are above.
 - `[kpDialogTrigger]` is `KpDialogTrigger`.
     - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `[kpDialogPortal]` is `KpDialogPortal`. Structural: written `*kpDialogPortal`. `<ng-template kpDialogPortal>` or `*kpDialogPortal`: its content at the end of the page while open.
@@ -2986,6 +2990,7 @@ kpDrawer
 
 Props of its root:
 
+- `kpDrawer?: boolean`: Whether it is a drawer: set by the `kpDrawer` attribute, and given by a directive that hosts it (`hostInputs(KpDialog, { kpDrawer: () => true })`), which has no attribute of its own to write. Read once, as it is made.
 - `[(open)]: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `modal?: boolean`: Blocks the page behind it and traps focus. Default `true`.
@@ -3000,7 +3005,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `[kpDrawer]` is `KpDialog`. `exportAs: "kpDialog"`. On any element, or on `<ng-container>` to draw none. `kpDrawer` in place of `kpDialog` is a dialog that comes from an edge and is dragged back to it (`swipeDirection`): its parts are a dialog's (`kpDialogPopup` …). An alert dialog has a root of its own, `kpAlertDialog`. Its props are above.
+- `[kpDrawer]` is `KpDialog`. `exportAs: "kpDialog"`. On any element, or on `<ng-container>` to draw none. `kpDrawer` in place of `kpDialog` is a dialog that comes from an edge and is dragged back to it (`swipeDirection`): its parts are a dialog's (`kpDialogPopup` …). A design system's directive that hosts `KpDialog` makes it a drawer with `hostInputs(KpDialog, { kpDrawer: () => true })`. An alert dialog has a root of its own, `kpAlertDialog`. Its props are above.
 - `[kpDialogTrigger]` is `KpDialogTrigger`.
     - `disabled?: boolean`: It cannot be pressed: the button is disabled, and says so (`data-disabled`).
 - `[kpDialogPortal]` is `KpDialogPortal`. Structural: written `*kpDialogPortal`. `<ng-template kpDialogPortal>` or `*kpDialogPortal`: its content at the end of the page while open.
@@ -3662,6 +3667,7 @@ kpMenu
 
 Props of its root:
 
+- `kpContextMenu?: boolean`: Whether it is a context menu: set by the `kpContextMenu` attribute, and given by a directive that hosts it (`hostInputs(KpMenu, { kpContextMenu: () => true })`), which has no attribute of its own to write. Read once, as it is made.
 - `[(open)]: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `disabled?: boolean`: The trigger cannot be pressed; a submenu's is passed over.
@@ -3672,7 +3678,7 @@ Props of its root:
 
 Each part, and its own props:
 
-- `[kpMenu]` is `KpMenu`. `exportAs: "kpMenu"`. `kpContextMenu` in place of `kpMenu` is a menu for an area of the page, opened at the pointer: its trigger is `kpContextMenuTrigger`, its other parts the menu's. Its props are above.
+- `[kpMenu]` is `KpMenu`. `exportAs: "kpMenu"`. `kpContextMenu` in place of `kpMenu` is a menu for an area of the page, opened at the pointer: its trigger is `kpContextMenuTrigger`, its other parts the menu's. A design system's directive that hosts `KpMenu` makes it a context menu with `hostInputs(KpMenu, { kpContextMenu: () => true })`. Its props are above.
 - `[kpMenuTrigger]` is `KpMenuTrigger`.
 - `[kpMenuPortal]` is `KpMenuPortal`. Structural: written `*kpMenuPortal`. Draws what it holds at the end of `<body>`, or in the container a `PortalProvider` names.
 - `[kpMenuPositioner]` is `KpMenuPositioner`. Takes the positioner options ("Positioner options", above).

@@ -1,6 +1,5 @@
 import {
   Directive,
-  HostAttributeToken,
   InjectionToken,
   booleanAttribute,
   forwardRef,
@@ -64,11 +63,15 @@ abstract class MenuRoot implements OnInit {
   controller!: Menu
   protected abstract readonly parent: { controller: Menu } | null
   protected readonly bar: { controller: Menubar } | null = null
-  protected readonly context: boolean = false
+  /** Whether it is a context menu, read with its inputs: a host may give it. */
+  protected contextMenu(): boolean | undefined {
+    return undefined
+  }
   private readonly around = inject(KP_DIRECTION, { optional: true })
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    kpContextMenu: this.contextMenu(),
     open: this.open(),
     defaultOpen: this.defaultOpen(),
     disabled: this.disabled(),
@@ -91,11 +94,14 @@ abstract class MenuRoot implements OnInit {
   }
 
   ngOnInit(): void {
-    this.controller = createMenu(this.props(), {
+    const props = this.props()
+    const context = Boolean(props.peek().kpContextMenu)
+    this.controller = createMenu(props, {
       parent: this.parent?.controller,
       direction: this.around?.direction,
-      menubar: this.bar?.controller,
-      context: this.context,
+      // A context menu inside a bar is not one of the bar's menus.
+      menubar: context ? undefined : this.bar?.controller,
+      context,
     })
     this.mount(this.controller)
   }
@@ -103,7 +109,9 @@ abstract class MenuRoot implements OnInit {
 
 /**
  * `kpContextMenu` in place of `kpMenu` is a menu for an area of the page, opened at the
- * pointer: its trigger is `kpContextMenuTrigger`, its other parts the menu's.
+ * pointer: its trigger is `kpContextMenuTrigger`, its other parts the menu's. A design
+ * system's directive that hosts `KpMenu` makes it a context menu with
+ * `hostInputs(KpMenu, { kpContextMenu: () => true })`.
  */
 @Directive({
   selector: "[kpMenu],[kpContextMenu]",
@@ -115,12 +123,17 @@ abstract class MenuRoot implements OnInit {
   ],
 })
 export class KpMenu extends MenuRoot {
+  /**
+   * Whether it is a context menu: set by the `kpContextMenu` attribute, and given by a
+   * directive that hosts it (`hostInputs(KpMenu, { kpContextMenu: () => true })`), which has no
+   * attribute of its own to write. Read once, as it is made.
+   */
+  readonly kpContextMenu = input(false, { transform: booleanAttribute })
   protected readonly parent = null
-  protected override readonly context =
-    inject(new HostAttributeToken("kpContextMenu"), { optional: true }) !== null
-  protected override readonly bar = this.context
-    ? null
-    : inject(KP_MENUBAR, { optional: true, skipSelf: true })
+  protected override readonly bar = inject(KP_MENUBAR, { optional: true, skipSelf: true })
+  protected override contextMenu(): boolean {
+    return this.kpContextMenu()
+  }
 }
 
 /** A row of menus that work as one. Each `kpMenu` inside it is one of its items. */

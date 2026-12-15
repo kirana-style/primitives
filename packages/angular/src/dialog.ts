@@ -1,6 +1,5 @@
 import {
   Directive,
-  HostAttributeToken,
   booleanAttribute,
   forwardRef,
   inject,
@@ -28,10 +27,18 @@ import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
 /**
  * On any element, or on `<ng-container>` to draw none. `kpDrawer` in place of `kpDialog` is a
  * dialog that comes from an edge and is dragged back to it (`swipeDirection`): its parts are a
- * dialog's (`kpDialogPopup` …). An alert dialog has a root of its own, `kpAlertDialog`.
+ * dialog's (`kpDialogPopup` …). A design system's directive that hosts `KpDialog` makes it a
+ * drawer with `hostInputs(KpDialog, { kpDrawer: () => true })`. An alert dialog has a root of
+ * its own, `kpAlertDialog`.
  */
 @Directive({ selector: "[kpDialog],[kpDrawer]", exportAs: "kpDialog" })
 export class KpDialog implements OnInit {
+  /**
+   * Whether it is a drawer: set by the `kpDrawer` attribute, and given by a directive that
+   * hosts it (`hostInputs(KpDialog, { kpDrawer: () => true })`), which has no attribute of its
+   * own to write. Read once, as it is made.
+   */
+  readonly kpDrawer = input(false, { transform: booleanAttribute })
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
   /** Blocks the page behind it and traps focus. Default `true`. */
@@ -90,11 +97,11 @@ export class KpDialog implements OnInit {
   }>()
 
   controller!: Dialog
-  private readonly drawer = inject(new HostAttributeToken("kpDrawer"), { optional: true }) !== null
   private readonly around = inject(KP_DIRECTION, { optional: true })
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    kpDrawer: this.kpDrawer(),
     actionsRef: this.actionsRef(),
     open: this.open(),
     defaultOpen: this.defaultOpen(),
@@ -136,9 +143,10 @@ export class KpDialog implements OnInit {
 
   ngOnInit(): void {
     const around = { direction: this.around?.direction }
-    this.controller = this.drawer
-      ? createDrawer(this.props(), around)
-      : createDialog(this.props(), around)
+    const props = this.props()
+    this.controller = props.peek().kpDrawer
+      ? createDrawer(props, around)
+      : createDialog(props, around)
     this.mount(this.controller)
   }
 }

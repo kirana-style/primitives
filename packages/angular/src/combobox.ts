@@ -2,7 +2,6 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
-  HostAttributeToken,
   TemplateRef,
   ViewContainerRef,
   booleanAttribute,
@@ -52,10 +51,18 @@ import {
 
 /**
  * `kpAutocomplete` is a combobox whose text is the value: `[(value)]` is the text, and the
- * list only suggests. Its parts are the combobox's directives.
+ * list only suggests. Its parts are the combobox's directives. A design system's directive
+ * that hosts `KpCombobox` makes it an autocomplete with
+ * `hostInputs(KpCombobox, { kpAutocomplete: () => true })`.
  */
 @Directive({ selector: "[kpCombobox],[kpAutocomplete]", exportAs: "kpCombobox" })
 export class KpCombobox<Value = unknown, Multiple extends boolean = false> implements OnInit {
+  /**
+   * Whether it is an autocomplete: set by the `kpAutocomplete` attribute, and given by a
+   * directive that hosts it (`hostInputs(KpCombobox, { kpAutocomplete: () => true })`), which
+   * has no attribute of its own to write. Read once, as it is made.
+   */
+  readonly kpAutocomplete = input(false, { transform: booleanAttribute })
   /**
    * The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen
    * values, in the order they were chosen. With `kpAutocomplete`, the input's text.
@@ -185,13 +192,12 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   }>()
 
   controller!: Combobox<Value>
-  private readonly autocomplete =
-    inject(new HostAttributeToken("kpAutocomplete"), { optional: true }) !== null
   private readonly field = inject(KP_FIELD, { optional: true })
   private readonly direction = inject(KP_DIRECTION, { optional: true })
   private readonly generated = inject(KpIds).make()
   private readonly props = inputsSignal(this, () => ({
     id: this.kpId() ?? this.generated,
+    kpAutocomplete: this.kpAutocomplete(),
     value: this.value(),
     defaultValue: this.defaultValue(),
     inputValue: this.inputValue(),
@@ -284,7 +290,7 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   ngOnInit(): void {
     const around = { field: this.field?.controller, direction: this.direction?.direction }
     const props = this.props()
-    this.controller = this.autocomplete
+    this.controller = props.peek().kpAutocomplete
       ? // An autocomplete's value is its text: `Value` is a string there.
         (createAutocomplete(
           computed<AutocompleteProps>(() => {

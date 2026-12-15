@@ -998,6 +998,16 @@ note. Three places hold them:
   required: a command item given no `value` is named by its `label`, or its text, on every
   adapter. Held by `tests/core/command.test.ts`, the `command` scenario (`cm1-copy` has no
   value) and `ngc` over `typed.ts` (`kuiCommandItem` gives `value` without exposing it).
+- **Angular: a host directive has no attribute of its own.** A dialog, a menu and a combobox
+  read which kind they were (a drawer, a context menu, an autocomplete) from an attribute on
+  the element (`kpDrawer`), and a design system's directive that hosts the root writes none
+  that the root can read: its drawer was a plain dialog, its `swipeDirection` taken and
+  ignored, and its context menu opened in the page's corner, with nothing said. The kind is
+  an input of the attribute's name, which the attribute sets and a host gives
+  (`hostInputs(KpDialog, { kpDrawer: () => true })`), read once as the root is made. Held by
+  the fixture's design system (`kuiDrawer`, `kuiContextMenu`, `kuiAutocomplete` draw `dw2`,
+  `cm9` and `ac9`, compared with the other adapters' in the `sheets`, `menu-handle` and
+  `combobox-handle` scenarios) and `ngc` over it.
 - **Angular: hosts inside hosts gave one input in the order they were called.** The last
   `hostInputs` call won, `undefined` included, so an outer host that meant "nothing to say"
   wiped the inner one's default. Angular makes a host directive before the directive that

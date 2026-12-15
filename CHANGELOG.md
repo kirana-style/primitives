@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.4.6](https://github.com/kirana-style/primitives/compare/v0.4.5...v0.4.6) (2026-12-15)
+
+
+### Bug fixes
+
+* a context menu opens where base ui's does, at an edge too ([#162](https://github.com/kirana-style/primitives/issues/162)) ([5308132](https://github.com/kirana-style/primitives/commit/5308132ee5fdfac1969d14bf3a7e7c62d5462f56))
+* a context menu takes its align offset at the pointer ([#158](https://github.com/kirana-style/primitives/issues/158)) ([9855903](https://github.com/kirana-style/primitives/commit/98559031956beb3d15cba96344d0c0c995c5de5d))
+* a list and a menubar let go of the parts that have left them ([#166](https://github.com/kirana-style/primitives/issues/166)) ([604fb95](https://github.com/kirana-style/primitives/commit/604fb951b2feed4a96406bf43295bc03c657a6e2))
+* a menubar is one stop for tab from the start ([#157](https://github.com/kirana-style/primitives/issues/157)) ([0c3c3f3](https://github.com/kirana-style/primitives/commit/0c3c3f3da7cbf3163335608a795b24cb1a89b8a6))
+* a scroll area measures again when a picture in it loads ([#156](https://github.com/kirana-style/primitives/issues/156)) ([e01b3c1](https://github.com/kirana-style/primitives/commit/e01b3c1e8153a6e9bc237d6b95c5df6230bdc946))
+* a toast's and a drawer's swipe variables are 0px at rest ([#155](https://github.com/kirana-style/primitives/issues/155)) ([d904a9a](https://github.com/kirana-style/primitives/commit/d904a9a80d8f62c6e3868691cf08543ebbe478c8))
+* a toolbar and a toggle group are one stop for tab from the start ([#160](https://github.com/kirana-style/primitives/issues/160)) ([2eb3a7f](https://github.com/kirana-style/primitives/commit/2eb3a7f01ae7514d0b20acae099663dbcb10aa7c))
+* an align offset counts from the end for a popup aligned to its end ([#163](https://github.com/kirana-style/primitives/issues/163)) ([493bcf6](https://github.com/kirana-style/primitives/commit/493bcf60934da62b279e1a45140cf8f5b4e18b9e))
+* angular says when a dialog is given a drawer's inputs ([#165](https://github.com/kirana-style/primitives/issues/165)) ([019a8a0](https://github.com/kirana-style/primitives/commit/019a8a08f40fdd2f32ecd6243395a4b4205c0ca5))
+* angular's combobox and select are typed by their items ([#161](https://github.com/kirana-style/primitives/issues/161)) ([885c4ca](https://github.com/kirana-style/primitives/commit/885c4ca9d91cae497cb141d06cc1584bccd5be58))
+* angular's drawer, context menu and autocomplete can be hosted ([#153](https://github.com/kirana-style/primitives/issues/153)) ([cf07586](https://github.com/kirana-style/primitives/commit/cf07586bd54429844e863cba0da18a8aa17bfd31))
+* what comes and goes takes its state as it is when it starts ([#154](https://github.com/kirana-style/primitives/issues/154)) ([6c6dd39](https://github.com/kirana-style/primitives/commit/6c6dd39ae18a2f1cdea1344f71573e26f851a49d))
+
+
+### Documentation
+
+* each package has its page on npm, and the readme is current ([#164](https://github.com/kirana-style/primitives/issues/164)) ([3c73beb](https://github.com/kirana-style/primitives/commit/3c73beb399199d9482155546eb973772e37c660a))
+
 ## [0.4.5](https://github.com/kirana-style/primitives/compare/v0.4.4...v0.4.5) (2026-12-14)
 
 

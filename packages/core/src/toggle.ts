@@ -2,7 +2,7 @@ import { bindable } from "./bindable.ts"
 import { details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import type { TogglePressedChangeReason } from "./reasons.ts"
-import { computed, signal } from "./reactivity.ts"
+import { computed } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
 import type { TabStop } from "./services/roving.ts"
 
@@ -78,7 +78,8 @@ export function createToggle(
       Boolean(group?.disabled.get()) ||
       Boolean(around.toolbar?.disabled.get())
   )
-  const element = signal<HTMLElement | undefined>(undefined)
+  // One stop for Tab with the others of its group or toolbar, known from now: a server writes it.
+  const at = stop?.item(() => disabled.get())
   const setPressed = (next: boolean, by: ChangeDetails<TogglePressedChangeReason>) => {
     if (disabled.peek()) return
     if (group && props.peek().value !== undefined) {
@@ -97,8 +98,7 @@ export function createToggle(
         type: "button",
         "aria-pressed": String(pressed.get()),
         disabled: flag(disabled.get()),
-        // One stop for Tab with the others of its group or toolbar.
-        ...(stop ? { tabindex: stop.tabindex(element.get()) } : {}),
+        ...(at ? { tabindex: at.tabindex() } : {}),
         "data-pressed": flag(pressed.get()),
         "data-disabled": flag(disabled.get()),
         onClick: (event: Event) => setPressed(!pressed.peek(), details("press", event)),
@@ -106,15 +106,7 @@ export function createToggle(
           ? { onFocus: (event: FocusEvent) => stop.focused(event.currentTarget as HTMLElement) }
           : {}),
       })),
-      attach(target) {
-        if (!stop) return NOTHING
-        element.set(target)
-        const leave = stop.join(target)
-        return () => {
-          leave()
-          element.set(undefined)
-        }
-      },
+      attach: (target) => (at ? at.join(target) : NOTHING),
     },
   }
 }

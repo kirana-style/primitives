@@ -357,9 +357,9 @@ note. Three places hold them:
   sends it across to the next menu. A key a row answered is `defaultPrevented` by the time
   the menu hears it.
 - **A bar is one stop for Tab from the start, and a server knows its menus only as they were
-  made.** Every trigger could take focus until one had had it, so Tab went through the bar
-  menu by menu, and Shift+Tab from what follows it landed on its last menu, where Base UI's
-  bar and the WAI-ARIA pattern have one stop. The stop is the trigger focus was last on;
+  made.** Every trigger could take focus until one had had it, so Shift+Tab from what
+  follows the bar landed on its last menu, where Base UI's bar and the WAI-ARIA pattern go to
+  the first, and a server wrote every menu a stop. The stop is the trigger focus was last on;
   before there is one, or once it has left the page, the first that can take focus, in the
   page's order once a trigger is in it, and before that (on a server, and as the page
   hydrates) in the order the menus were made, one for each id, as a tree's first node is.
@@ -451,9 +451,19 @@ note. Three places hold them:
 
 ## Toolbars, toggle groups and scroll areas
 
-- **One stop for Tab, and a server cannot know which element is first.** Until focus has
-  been in a toolbar or a toggle group every item can take it; after, only the one it was last
-  on (`createTabStop`).
+- **A toolbar and a toggle group are one stop for Tab from the start, and a server knows their
+  items only as they were made.** Every item could take focus until one had had it, so
+  Shift+Tab from what follows a toolbar landed on its last item, where Base UI's toolbar and
+  toggle group and the WAI-ARIA toolbar pattern go to the first, and a server wrote every item
+  a stop. `createTabStop` keeps the rule for both, and for a component of an author's own: the
+  stop is the element focus was last on; before there is one, or once it has left the page,
+  the first that can take focus (a toolbar's control disabled the element's own way cannot, one
+  that keeps focus while disabled can), in the page's order once one is in it, and before that
+  (on a server, and as the page hydrates) in the order the items were made (`stop.item()`, as
+  each part is made). Held by `tests/core/toolbar.test.ts` ("is one stop for Tab from the
+  start", "stops on the first toggle that can take focus", "stops on the first item that can
+  take focus, as a server makes them"), `tests/core/roving.test.ts` ("one stop for Tab") and
+  the `toolbar` scenario, which reads each set's stops at rest and in what every server sent.
 - **A toggle group in a toolbar is the toolbar's.** It has no stop and no arrows of its own:
   two rovings, one inside the other, each answer the same key.
 - **A text input in a toolbar keeps its arrows** until the caret is at that end of its text.

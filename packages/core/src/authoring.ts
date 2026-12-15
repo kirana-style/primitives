@@ -103,7 +103,7 @@ export type { TextField } from "./services/caret.ts"
 
 // Arrow keys over a set of elements that is one stop for Tab: tabs, radios, a toolbar.
 export { createRoving, createTabStop, stepTo } from "./services/roving.ts"
-export type { Orientation, Roving, Step, TabStop } from "./services/roving.ts"
+export type { Orientation, Roving, Step, TabStop, TabStopItem } from "./services/roving.ts"
 // Arrow keys over the cells of a grid, by row and by column.
 export { createGridFocus } from "./services/grid-focus.ts"
 export type { GridFocus, GridFocusOptions } from "./services/grid-focus.ts"

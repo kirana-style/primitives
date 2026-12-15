@@ -14406,7 +14406,7 @@ export const vocabulary = {
           "callbacks": {}
         },
         "content": {
-          "description": "A box around what is scrolled, as wide as what it holds. Not needed to measure: the viewport's children are watched as they are. For content whose own box does not grow with what is in it (a block holding a wider table, or bare text).",
+          "description": "A box around what is scrolled, as wide as what it holds. Not needed to measure: the viewport's children are watched as they are, and a picture or a frame that loads anywhere inside it is measured again. For content whose own box does not grow with what is in it (a block holding a wider table, or bare text).",
           "states": {
             "hasOverflowX": {
               "attribute": "data-has-overflow-x",

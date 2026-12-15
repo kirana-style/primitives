@@ -505,6 +505,14 @@ note. Three places hold them:
   again when what it holds grows late, with no content part", "measures what is put into it
   later, with no content part") and the conformance run's `scroll-area` scenario (pictures
   loaded late, the thumb against the arithmetic).
+- **What overflows a child grows with no size changing at all.** A row as wide as the
+  viewport, its pictures past its edge (shadcn/ui's horizontal example, `flex gap-4` with
+  figures that do not shrink), keeps its size as they load: the viewport's `scrollWidth` went
+  from 425 to 932 and nothing watched said so, so the thumb kept the length it had until the
+  first scroll. A `load` inside the viewport, heard on its way down since it does not bubble,
+  measures again: pictures and frames. Held by `tests/core/scroll-area.test.ts` ("measures
+  again when a picture that loads late overflows a row that keeps its size") and the
+  `scroll-area` scenario, whose row of pictures is laid out so.
 
 ## Data grid
 

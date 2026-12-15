@@ -12,6 +12,7 @@ import {
 } from "@angular/core"
 import type { OnDestroy } from "@angular/core"
 import {
+  KpCombobox,
   KpDialog,
   KpDialogBackdrop,
   KpDialogClose,
@@ -19,6 +20,7 @@ import {
   KpDialogPortal,
   KpDialogTitle,
   KpDialogTrigger,
+  KpMenu,
   KpOtp,
   KpTooltip,
   KpTooltipPositioner,
@@ -97,6 +99,45 @@ export class KuiDialogTitle {}
 /** What closes it. */
 @Directive({ selector: "[kuiDialogClose]", hostDirectives: [KpDialogClose] })
 export class KuiDialogClose {}
+
+/**
+ * A drawer: the primitive's dialog, told that it is a drawer. A host directive has no attribute
+ * of its own to say so (`kpDrawer`): the design system gives the input of that name. Its callers
+ * say where it rests.
+ */
+@Directive({
+  selector: "[kuiDrawer]",
+  hostDirectives: [
+    { directive: KpDialog, inputs: ["kpId", "snapPoints"], outputs: ["snapPointChanged"] },
+  ],
+})
+export class KuiDrawer {
+  constructor() {
+    hostInputs(KpDialog, { kpDrawer: () => true })
+  }
+}
+
+/** A context menu: the primitive's menu, told that it opens at the pointer. */
+@Directive({
+  selector: "[kuiContextMenu]",
+  hostDirectives: [{ directive: KpMenu, inputs: ["kpId", "actionsRef"] }],
+})
+export class KuiContextMenu {
+  constructor() {
+    hostInputs(KpMenu, { kpContextMenu: () => true })
+  }
+}
+
+/** An autocomplete: the primitive's combobox, told that its text is its value. */
+@Directive({
+  selector: "[kuiAutocomplete]",
+  hostDirectives: [{ directive: KpCombobox, inputs: ["kpId", "actionsRef"] }],
+})
+export class KuiAutocomplete {
+  constructor() {
+    hostInputs(KpCombobox, { kpAutocomplete: () => true })
+  }
+}
 
 /**
  * A tooltip that opens at once, as the design system decides, and that its caller turns off

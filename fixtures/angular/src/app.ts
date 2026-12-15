@@ -396,13 +396,16 @@ import type {
 } from "@kirana-ui/angular"
 
 import {
+  KuiAutocomplete,
   KuiCode,
+  KuiContextMenu,
   KuiPin,
   KuiDialog,
   KuiDialogClose,
   KuiDialogContent,
   KuiDialogTitle,
   KuiDialogTrigger,
+  KuiDrawer,
   KuiMark,
   KuiReach,
   KuiTooltip,
@@ -464,7 +467,9 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
 @Component({
   selector: "app-root",
   imports: [
+    KuiAutocomplete,
     KuiCode,
+    KuiContextMenu,
     KuiReach,
     KuiPin,
     KuiDialog,
@@ -472,6 +477,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
     KuiDialogContent,
     KuiDialogTitle,
     KuiDialogTrigger,
+    KuiDrawer,
     KuiMark,
     KuiTooltip,
     KuiTooltipPositioner,
@@ -1728,7 +1734,8 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             </div>
           </ng-template>
         </ng-container>
-        <ng-container kpContextMenu [kpId]="'cm9'" [actionsRef]="contextMenuHandle">
+        <!-- A design system's context menu: the kind is given to the menu it hosts. -->
+        <ng-container kuiContextMenu [kpId]="'cm9'" [actionsRef]="contextMenuHandle">
           <div kpContextMenuTrigger class="area" data-testid="cm9-area">Press here</div>
           <ng-template kpMenuPortal>
             <div kpMenuPositioner data-testid="cm9-positioner">
@@ -1945,7 +1952,8 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           </ng-container>
         </div>
         <div>
-          <ng-container kpAutocomplete [kpId]="'ac9'" [actionsRef]="autocompleteHandle">
+          <!-- A design system's autocomplete: the kind is given to the combobox it hosts. -->
+          <ng-container kuiAutocomplete [kpId]="'ac9'" [actionsRef]="autocompleteHandle">
             <input kpComboboxInput aria-label="Any fruit" data-testid="ac9-input" />
             <ng-template kpComboboxPortal>
               <div kpComboboxPositioner [sideOffset]="4" data-testid="ac9-positioner">
@@ -2673,8 +2681,9 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           </ng-template>
         </ng-container>
         <output data-testid="dw1-output">{{ drawn() }}</output>
+        <!-- A design system's drawer: the kind is given to the dialog it hosts. -->
         <ng-container
-          kpDrawer
+          kuiDrawer
           [kpId]="'dw2'"
           [snapPoints]="[0.5, 1]"
           (snapPointChanged)="rests.set('' + $event.snapPoint)"

@@ -281,6 +281,17 @@ interface NgNode {
   [key: string]: unknown
 }
 
+/** Every attribute a directive can be written as (`kpDialog`, `kpDrawer`), by its class. */
+async function selectorsByClass(): Promise<Map<string, string[]>> {
+  const found = new Map<string, string[]>()
+  for (const component of (await reference("angular")).components.values())
+    for (const part of component.parts) {
+      const all = [...part.directive!.selector.matchAll(/\[(\w+)\]/g)].map((each) => each[1]!)
+      found.set(part.directive!.name, all)
+    }
+  return found
+}
+
 /** The attribute a directive is written as (`[kpTooltip]` is `kpTooltip`), by its class. */
 async function attributesByClass(): Promise<Map<string, string>> {
   const found = new Map<string, string>()
@@ -307,6 +318,7 @@ async function designSystem(
   const found = new Map<string, string[]>()
   const path = "fixtures/angular/src/design-system.ts"
   const byClass = await attributesByClass()
+  const writtenAs = await selectorsByClass()
   const source = ts.createSourceFile(path, text(path), 99, true)
   const wrapping = (nodes: NgNode[], chain: string[]): string[] | undefined => {
     for (const node of nodes) {
@@ -357,9 +369,20 @@ async function designSystem(
         const template = property("template")
         if (template && ts.isNoSubstitutionTemplateLiteral(template))
           chain.push(...(wrapping(parseTemplate(template.text, path).nodes, []) ?? []))
+        const decorated = node.parent?.parent?.parent
+        // A host that gives the root it hosts the input one of its attributes sets
+        // (`hostInputs(KpMenu, { kpContextMenu: () => true })`) stands for that attribute: a host
+        // directive has no attribute of its own to write.
+        if (decorated && ts.isClassDeclaration(decorated)) {
+          const body = decorated.getText(source)
+          for (const call of body.matchAll(/hostInputs\((\w+),\s*\{([^}]*)\}/g)) {
+            const at = chain.indexOf(byClass.get(call[1]!) ?? "")
+            for (const key of call[2]!.matchAll(/(\w+)\s*:/g))
+              if (at >= 0 && writtenAs.get(call[1]!)?.includes(key[1]!)) chain[at] = key[1]!
+          }
+        }
         if (chain.length > 0) {
           found.set(attribute, chain)
-          const decorated = node.parent?.parent?.parent
           if (decorated && ts.isClassDeclaration(decorated) && decorated.name)
             byOwnClass.set(decorated.name.text, chain)
         }

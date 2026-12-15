@@ -302,6 +302,8 @@ for (const [adapter, given] of Object.entries(shapes)) {
 const ONE_DIALOG = "one directive is the root of a dialog and a drawer: its inputs are both's"
 const ONE_COMBOBOX =
   "one directive is the root of a combobox and an autocomplete: its inputs are both's"
+const KIND =
+  "which of two components a root is, written as its attribute (`kpDrawer`), is an input of that name too: a directive that hosts the root has no attribute of its own, and gives it (`hostInputs`)"
 const OWN_VALUE =
   "the directive's own value: a structural directive is given what it needs after its name"
 const MODEL =
@@ -442,6 +444,12 @@ const PROPS: Record<string, PropIdiom> = {
       "Autocomplete.Root.itemToStringValue": ONE_COMBOBOX,
       "Autocomplete.Root.presentation": ONE_COMBOBOX,
       "Autocomplete.Root.sheetBelow": ONE_COMBOBOX,
+      "Dialog.Root.kpDrawer": KIND,
+      "Drawer.Root.kpDrawer": KIND,
+      "Combobox.Root.kpAutocomplete": KIND,
+      "Autocomplete.Root.kpAutocomplete": KIND,
+      "Menu.Root.kpContextMenu": KIND,
+      "ContextMenu.Root.kpContextMenu": KIND,
     },
     open: {
       "*.Clear.keepMounted": KEPT,

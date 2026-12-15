@@ -3807,6 +3807,14 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       (await attribute("ts1-toast-1", "aria-describedby")) === "ts1-toast-1-description",
       "and described by what it says"
     )
+    const moved = await id("ts1-toast-1").evaluate((each) =>
+      ["x", "y"]
+        .map((axis) =>
+          (each as HTMLElement).style.getPropertyValue(`--toast-swipe-movement-${axis}`)
+        )
+        .join(" ")
+    )
+    expect(moved === "0px 0px", `at rest it says it has not been dragged, as Base UI (${moved})`)
     await snapshot("a toast")
     await id("ts1-add").click()
     await settled(page)
@@ -4003,13 +4011,18 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       "dragged down to close"
     )
     expect((await focused()) === "dw1-apply", "focus goes to its first control, as a dialog's does")
+    expect((await moved()) === "0px", "at rest it says it has not been dragged, as Base UI")
+    const progress = await id("dw1-backdrop").evaluate((element) =>
+      element.style.getPropertyValue("--drawer-swipe-progress")
+    )
+    expect(progress === "0", `and its backdrop says nothing of it has been (${progress})`)
     await snapshot("a drawer open")
     await drag(30, async () => {
       expect((await attribute("dw1-popup", "data-swiping")) === "", "a drag is said while it lasts")
       expect((await moved()) === "30px", `and how far it has gone (${await moved()})`)
     })
     expect(await present("dw1-popup"), "let go early, it stays")
-    expect((await moved()) === "", "back where it was")
+    expect((await moved()) === "0px", "back where it was")
     expect((await output()) === "open", "and nothing was said to have closed")
     await drag(90, async () => {})
     await until(() => present("dw1-popup"), false, "dragged far enough, it closes")
@@ -4017,7 +4030,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await focused()) === "dw1-trigger", "and focus goes back to what opened it")
     await id("dw1-trigger").click()
     await settled(page)
-    expect((await moved()) === "", "opened again, it begins where it lies")
+    expect((await moved()) === "0px", "opened again, it begins where it lies")
     await page.mouse.click(20, 20)
     await until(() => present("dw1-popup"), false, "a press on what is behind closes it")
     expect((await output()) === "outside-press", "as a press outside")

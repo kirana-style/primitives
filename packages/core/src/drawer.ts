@@ -58,9 +58,9 @@ const stack = signal<readonly HTMLElement[]>([])
  * A dialog that comes from an edge and is dragged back to it. Everything a dialog does, it
  * does: the same focus (its first tabbable element), the same press outside on its backdrop,
  * the same stack. The drag only says how far it has gone (`--drawer-swipe-movement-x/y`,
- * `--drawer-swipe-progress`), and a snap point how far from whole it rests
- * (`--drawer-snap-point-offset`); moving the drawer by them is the design's, so nothing is
- * written that a design has to beat.
+ * `--drawer-swipe-progress`, `0px` and `0` at rest), and a snap point how far from whole it
+ * rests (`--drawer-snap-point-offset`); moving the drawer by them is the design's, so nothing
+ * is written that a design has to beat.
  */
 export function createDrawer(
   props: ReadonlySignal<DrawerProps>,
@@ -125,6 +125,7 @@ export function createDrawer(
       dialog.setOpen(false, by)
       return !by.canceled
     },
+    still: true,
   })
   const { swiping, dismissed } = swipe
   const own = signal<HTMLElement | undefined>(undefined)

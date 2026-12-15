@@ -4150,9 +4150,9 @@ The layer over the page behind the dialog.
 
 | Variable | Holds |
 | --- | --- |
-| `--drawer-swipe-movement-x` | How far it has been dragged across. |
-| `--drawer-swipe-movement-y` | How far it has been dragged up or down. |
-| `--drawer-swipe-progress` | How far it has been dragged, of its own size: 0 to 1. |
+| `--drawer-swipe-movement-x` | How far it has been dragged across: 0px at rest. |
+| `--drawer-swipe-movement-y` | How far it has been dragged up or down: 0px at rest. |
+| `--drawer-swipe-progress` | How far it has been dragged, of its own size: 0 to 1, and 0 at rest. |
 | `--drawer-snap-point-offset` | How far from whole it rests, towards the edge it closes at: the share it hides times its length, so 0px only while it rests whole (at a snap point of 1, or with none given). |
 | `--drawer-swipe-strength` | Always 1: the backdrop takes the design's own time to leave, however the drawer was thrown. |
 | `--drawer-height` | While the drawer is dragged: the height of the drawer in front. |
@@ -4179,9 +4179,9 @@ The drawer. A design moves it by what it says of the drag, and gives it `touch-a
 | Variable | Holds |
 | --- | --- |
 | `--nested-dialogs` | How many dialogs are open above this one. |
-| `--drawer-swipe-movement-x` | How far it has been dragged across. |
-| `--drawer-swipe-movement-y` | How far it has been dragged up or down. |
-| `--drawer-swipe-progress` | How far it has been dragged, of its own size: 0 to 1. |
+| `--drawer-swipe-movement-x` | How far it has been dragged across: 0px at rest. |
+| `--drawer-swipe-movement-y` | How far it has been dragged up or down: 0px at rest. |
+| `--drawer-swipe-progress` | How far it has been dragged, of its own size: 0 to 1, and 0 at rest. |
 | `--drawer-snap-point-offset` | How far from whole it rests, towards the edge it closes at: the share it hides times its length, so 0px only while it rests whole (at a snap point of 1, or with none given). |
 | `--drawer-height` | Its height. |
 | `--nested-drawers` | How many drawers are open over it. |
@@ -4411,8 +4411,8 @@ One toast.
 | `--toast-index` | Its place in the stack: 0 for the newest. |
 | `--toast-height` | Its height. |
 | `--toast-offset-y` | The height of the toasts in front of it. |
-| `--toast-swipe-movement-x` | How far it has been dragged across. |
-| `--toast-swipe-movement-y` | How far it has been dragged up or down. |
+| `--toast-swipe-movement-x` | How far it has been dragged across: 0px at rest. |
+| `--toast-swipe-movement-y` | How far it has been dragged up or down: 0px at rest. |
 
 | Callback | Told, with `details.reason` |
 | --- | --- |

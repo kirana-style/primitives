@@ -472,7 +472,7 @@ describe("toasts in the page", () => {
     await wait(150)
     pointer(toast, "pointerup", 100 + TOAST_SWIPE - 10)
     expect(toast.hasAttribute("data-swiping")).toBe(false)
-    expect(toast.style.getPropertyValue("--toast-swipe-movement-x")).toBe("")
+    expect(toast.style.getPropertyValue("--toast-swipe-movement-x")).toBe("0px")
     // The other way is no drag at all.
     pointer(toast, "pointerdown", 100)
     pointer(toast, "pointermove", 20)
@@ -559,6 +559,23 @@ describe("a toast dragged away", () => {
     toast.style.getPropertyValue("--toast-swipe-movement-y"),
   ]
 
+  it("says it has gone nowhere while at rest, as Base UI does, so a transform reading it holds", async () => {
+    const { toaster, of } = toasts({}, { swipeDirection: "right" })
+    const id = toaster.add({ title: "One" })
+    await entered(of(id))
+    expect(movement(of(id))).toEqual(["0px", "0px"])
+    // As Base UI's own example and shadcn/ui's move a toast: invalid, it would compute to none.
+    of(id).style.transform =
+      "translateX(var(--toast-swipe-movement-x)) translateY(var(--toast-swipe-movement-y))"
+    expect(getComputedStyle(of(id)).transform).toBe("matrix(1, 0, 0, 1, 0, 0)")
+    // A drag the browser takes away puts it back where it lay.
+    drag(of(id), [[130, 100]])
+    expect(movement(of(id))).toEqual(["30px", "0px"])
+    pointer(of(id), "pointercancel", 130, 100)
+    expect(movement(of(id))).toEqual(["0px", "0px"])
+    expect(of(id).hasAttribute("data-swiping")).toBe(false)
+  })
+
   it("goes either of two ways, down or right, by the first axis it moves along", async () => {
     const { toaster, ids, of } = toasts({}, { swipeDirection: ["down", "right"] })
     const down = toaster.add({ title: "Down" })
@@ -620,7 +637,7 @@ describe("a toast dragged away", () => {
     await wait(150)
     pointer(of(id), "pointerup", 100 + TOAST_FLICK + 10, 100)
     expect(why).toEqual([])
-    expect(movement(of(id))).toEqual(["", ""])
+    expect(movement(of(id))).toEqual(["0px", "0px"])
     // A flick: well short of the distance, let go while it moves.
     drag(of(id), [[100 + TOAST_FLICK + 10, 100]])
     pointer(of(id), "pointerup", 100 + TOAST_FLICK + 10, 100)

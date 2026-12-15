@@ -5,9 +5,9 @@ import { state, valued } from "./states.ts"
 const SWIPING = state("data-swiping", "Present while the drawer is dragged.")
 const SWIPE_DISMISS = state("data-swipe-dismiss", "Present once a drag has closed it.")
 const MOVED = {
-  "--drawer-swipe-movement-x": "How far it has been dragged across.",
-  "--drawer-swipe-movement-y": "How far it has been dragged up or down.",
-  "--drawer-swipe-progress": "How far it has been dragged, of its own size: 0 to 1.",
+  "--drawer-swipe-movement-x": "How far it has been dragged across: 0px at rest.",
+  "--drawer-swipe-movement-y": "How far it has been dragged up or down: 0px at rest.",
+  "--drawer-swipe-progress": "How far it has been dragged, of its own size: 0 to 1, and 0 at rest.",
   "--drawer-snap-point-offset":
     "How far from whole it rests, towards the edge it closes at: the share it hides times its length, so 0px only while it rests whole (at a snap point of 1, or with none given).",
 }

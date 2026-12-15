@@ -42,6 +42,12 @@ export interface SwipeOptions {
   settle(share: number, by: ChangeDetails<"swipe">): void
   /** Let go past the smallest of them: it closes. Says whether it did. */
   close(by: ChangeDetails<"swipe">): boolean
+  /**
+   * Whether the drag's variables are written at rest too, as nothing dragged (`0px`, `0`), so a
+   * design that reads them is valid before a drag: a drawer's are, as Base UI's. Left out, they
+   * are on the elements only while a drag says something.
+   */
+  still?: boolean | undefined
 }
 
 export interface Swipe {
@@ -129,12 +135,21 @@ export function createSwipe(options: SwipeOptions): Swipe {
     }
   }
 
-  function clear() {
-    for (const each of written()) {
-      clearGeometry(each, "--drawer-swipe-movement-x")
-      clearGeometry(each, "--drawer-swipe-movement-y")
-      clearGeometry(each, "--drawer-swipe-progress")
+  /** Back to nothing dragged: the variables at rest, or none. */
+  function settled(element: HTMLElement) {
+    if (options.still) {
+      setGeometry(element, "--drawer-swipe-movement-x", "0px")
+      setGeometry(element, "--drawer-swipe-movement-y", "0px")
+      setGeometry(element, "--drawer-swipe-progress", "0")
+      return
     }
+    clearGeometry(element, "--drawer-swipe-movement-x")
+    clearGeometry(element, "--drawer-swipe-movement-y")
+    clearGeometry(element, "--drawer-swipe-progress")
+  }
+
+  function clear() {
+    for (const each of written()) settled(each)
   }
 
   // A drag has just ended: the click the browser makes of it is not a press.
@@ -253,6 +268,7 @@ export function createSwipe(options: SwipeOptions): Swipe {
     },
     attach(element) {
       popup = element
+      if (options.still) settled(element)
       // Before anything inside hears it, a framework's own listeners included.
       const pressed = (event: Event) => {
         if (!dragged) return
@@ -269,6 +285,7 @@ export function createSwipe(options: SwipeOptions): Swipe {
     },
     also(element) {
       backdrop = element
+      if (options.still) settled(element)
       return () => {
         if (backdrop === element) backdrop = undefined
       }

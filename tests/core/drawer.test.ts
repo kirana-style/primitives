@@ -107,15 +107,34 @@ describe("a drawer", () => {
     pointer(sheet, "pointerup", 100, 130)
   })
 
+  it("says it has gone nowhere while at rest, on itself and its backdrop, as Base UI does", async () => {
+    const { sheet, backdrop, movement } = drawer()
+    await settled()
+    for (const each of [sheet, backdrop]) {
+      expect([movement("x", each), movement("y", each)]).toEqual(["0px", "0px"])
+      expect(each.style.getPropertyValue("--drawer-swipe-progress")).toBe("0")
+    }
+    // A transform that reads them with no fallback, as shadcn/ui's drawer does, holds at rest.
+    sheet.style.transform = "translateY(var(--drawer-swipe-movement-y))"
+    expect(getComputedStyle(sheet).transform).toBe("matrix(1, 0, 0, 1, 0, 0)")
+    // A drag the browser takes away puts it back at rest.
+    await pull(sheet, { y: 30 }, false)
+    expect(movement("y")).toBe("30px")
+    pointer(sheet, "pointercancel", 100, 130)
+    expect(movement("y")).toBe("0px")
+    expect(movement("y", backdrop)).toBe("0px")
+    expect(backdrop.style.getPropertyValue("--drawer-swipe-progress")).toBe("0")
+  })
+
   it("springs back from a short drag, and from one the other way", async () => {
     const { sheet, made, why, movement } = drawer()
     await settled()
     await pull(sheet, { y: 200 * DRAWER_CLOSE - 10 })
     expect(made.open.peek()).toBe(true)
     expect(sheet.hasAttribute("data-swiping")).toBe(false)
-    expect(movement("y")).toBe("")
+    expect(movement("y")).toBe("0px")
     await pull(sheet, { y: -120 })
-    expect(movement("y")).toBe("")
+    expect(movement("y")).toBe("0px")
     expect(why).toEqual([])
   })
 
@@ -245,7 +264,7 @@ describe("a drawer", () => {
     await settled()
     await pull(sheet, { y: 120 })
     expect(made.open.peek()).toBe(true)
-    expect(movement("y")).toBe("")
+    expect(movement("y")).toBe("0px")
   })
 
   it("goes the way it is told", async () => {
@@ -301,7 +320,7 @@ describe("a drawer", () => {
     await expect.poll(() => made.mounted.peek()).toBe(false)
     find(root, "trigger").click()
     expect(made.open.peek()).toBe(true)
-    expect(movement("y")).toBe("")
+    expect(movement("y")).toBe("0px")
   })
 
   describe("with places to rest", () => {
@@ -349,7 +368,7 @@ describe("a drawer", () => {
       await pull(sheet, { y: -100 })
       expect(made.snapPoint.peek()).toBe(1)
       expect(rests(sheet)).toBe("0px")
-      expect(movement("y")).toBe("")
+      expect(movement("y")).toBe("0px")
       await pull(sheet, { y: 40 })
       expect(made.snapPoint.peek()).toBe(1)
       await pull(sheet, { y: 70 })
@@ -425,7 +444,7 @@ describe("a drawer", () => {
       await settled()
       await pull(refused.sheet, { y: -100 })
       expect(refused.made.snapPoint.peek()).toBe(0.4)
-      expect(refused.movement("y")).toBe("")
+      expect(refused.movement("y")).toBe("0px")
     })
 
     it("rests at the nearest of its places when it is given one that is none", async () => {

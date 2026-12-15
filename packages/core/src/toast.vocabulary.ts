@@ -40,8 +40,8 @@ export const toastVocabulary = defineComponent({
       "--toast-index": "Its place in the stack: 0 for the newest.",
       "--toast-height": "Its height.",
       "--toast-offset-y": "The height of the toasts in front of it.",
-      "--toast-swipe-movement-x": "How far it has been dragged across.",
-      "--toast-swipe-movement-y": "How far it has been dragged up or down.",
+      "--toast-swipe-movement-x": "How far it has been dragged across: 0px at rest.",
+      "--toast-swipe-movement-y": "How far it has been dragged up or down: 0px at rest.",
     },
     callbacks: {
       onClose: {

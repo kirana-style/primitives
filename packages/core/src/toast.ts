@@ -338,6 +338,15 @@ const acrossOf = (way: Way) => way === "left" || way === "right"
 const signOf = (way: Way) => (way === "left" || way === "up" ? -1 : 1)
 const NONE = () => NOTHING
 
+/**
+ * A toast not dragged: how far it has been is `0px` each way, as Base UI writes it, so a
+ * transform that reads it is valid at rest.
+ */
+function still(element: HTMLElement) {
+  setGeometry(element, "--toast-swipe-movement-x", "0px")
+  setGeometry(element, "--toast-swipe-movement-y", "0px")
+}
+
 type Way = "left" | "right" | "up" | "down"
 
 /** A viewport as its toaster knows it, once it is mounted. */
@@ -560,18 +569,20 @@ export function createToast<Content = string>(
                 swiped.set(ended.way)
                 return close("swipe", event)
               }
-              const element = event.currentTarget as HTMLElement
-              clearGeometry(element, "--toast-swipe-movement-x")
-              clearGeometry(element, "--toast-swipe-movement-y")
+              still(event.currentTarget as HTMLElement)
             },
-            onPointerCancel() {
+            onPointerCancel(event: PointerEvent) {
+              const ended = drag
               drag = undefined
               swiping.set(false)
+              // Taken from it: back where it lay.
+              if (ended) still(event.currentTarget as HTMLElement)
             },
           }
         }),
         attach(element) {
           elements.set(toastId, element)
+          still(element)
           // Computes its first style, so what follows is a transition from it.
           void element.ownerDocument.defaultView?.getComputedStyle(element).opacity
           starting.set(false)

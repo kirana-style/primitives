@@ -1266,7 +1266,15 @@ note. Three places hold them:
 - **A drag says how far; the design moves the thing.** The drawer writes
   `--drawer-swipe-movement-x/y` and `--drawer-swipe-progress` and never a `transform`, so a
   design never needs `!important`. How far stays written through a swipe's exit, so the
-  drawer leaves from where it was let go, and is cleared when it opens again.
+  drawer leaves from where it was let go, and is back to nothing when it opens again.
+- **A variable a design reads has a value at rest.** A toast's `--toast-swipe-movement-x/y`
+  were on it only while it was dragged, where Base UI writes `0px` from the start: a transform
+  that reads them with no fallback (Base UI's own example, shadcn/ui's stack) was invalid at
+  rest and computed to `none`, so three toasts lay flat on one another. A toast says `0px`
+  each way, and a drawer `0px` and a progress of `0` on itself and its backdrop, whenever
+  nothing drags them (after a drag that springs back, or that the browser cancels, too). Held
+  by `tests/core/toast.test.ts` ("says it has gone nowhere while at rest"),
+  `tests/core/drawer.test.ts` (the same) and the `toast` and `sheets` scenarios.
 - **The click a drag ends with is stopped in the capture phase, on the element**: a
   framework that listens at the root never hears it, so a button a drag ends on is not
   pressed in any adapter.

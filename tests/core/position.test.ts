@@ -285,6 +285,28 @@ describe("positioning", () => {
     expect(positioner.style.getPropertyValue("--anchor-width")).toBe("80px")
   })
 
+  it("counts an offset along its side from the end it is aligned to, as Base UI does", async () => {
+    const { options, positioner, anchor, placed } = page("left: 150px; top: 100px", {
+      align: "start",
+      alignOffset: 8,
+    })
+    await placed()
+    const start = () => box(positioner).left - box(anchor).left
+    const end = () => box(anchor).right - box(positioner).right
+    expect(start()).toBe(8)
+    // Aligned to its end: a positive offset comes in from that end, a negative one goes past it.
+    options.set({ ...options.peek(), align: "end" })
+    await expect.poll(end).toBe(8)
+    options.set({ ...options.peek(), alignOffset: -8 })
+    await expect.poll(end).toBe(-8)
+    // Beside its anchor the end is the bottom, and an offset given as a function is the same.
+    options.set({ ...options.peek(), side: "right", alignOffset: () => 6 })
+    await expect.poll(() => box(anchor).bottom - box(positioner).bottom).toBe(6)
+    // Centred there is no end to count from: along the side.
+    options.set({ ...options.peek(), side: "bottom", align: "center", alignOffset: 8 })
+    await expect.poll(start).toBe(-12)
+  })
+
   it("is moved off a point by an offset along its side, as Base UI moves a context menu", async () => {
     const root = mount(`<div id="positioner"><div style="width: 120px; height: 40px"></div></div>`)
     const options = signal<PositionOptions>({

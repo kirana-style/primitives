@@ -256,13 +256,16 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
   // Where a context menu was asked for, in the viewport, and the area it was asked in.
   let point = { x: 0, y: 0 }
   let area: HTMLElement | undefined
-  const placement = createPlacement(
-    () =>
-      // A submenu opens beside its trigger, on the side the text runs to (`data-side` says
-      // `inline-end`, or `inline-start` once flipped). As does a menu of a bar that is a column.
-      parent || bar?.vertical.get() ? { side: "inline-end", align: "start" } : { align: "start" },
-    around.direction
-  )
+  const placement = createPlacement((given) => {
+    // A submenu opens beside its trigger, on the side the text runs to (`data-side` says
+    // `inline-end`, or `inline-start` once flipped). As does a menu of a bar that is a column.
+    if (parent || bar?.vertical.get()) return { side: "inline-end", align: "start" }
+    // With no side asked for, a context menu's corner is a little off the pointer, as Base
+    // UI's: its first row is under it, and the pointer is inside the popup.
+    if (around.context && !given.side && given.align !== "center")
+      return { align: "start", sideOffset: -5, alignOffset: 2 }
+    return { align: "start" }
+  }, around.direction)
   const layer = createPopup({
     open,
     setOpen,

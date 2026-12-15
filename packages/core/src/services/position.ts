@@ -117,7 +117,8 @@ export interface PositionOptions {
   /**
    * What the popup does when it does not fit: `side` and `align` each `"flip"`, `"shift"` or
    * `"none"`, and `fallbackAxisSide`. Left out: it flips to the opposite side and is moved
-   * along its side.
+   * along its side. A context menu is moved over the pointer instead, and flips to the opposite
+   * side only with `side: "flip"`.
    */
   collisionAvoidance?: CollisionAvoidance | undefined
   /**
@@ -156,8 +157,9 @@ const points = new WeakSet<Anchor>()
 
 /**
  * A point of the viewport as an anchor; `from` is the element it was pressed in. A popup placed
- * at a point is not kept beside it when it is moved to stay in view, as Base UI keeps no
- * context menu, so an offset along its side (`alignOffset`) moves it off the point.
+ * at a point is not kept beside it, as Base UI keeps no context menu: an offset along its side
+ * (`alignOffset`) moves it off the point, and where it does not fit it is moved over the point
+ * to stay in view, or to the other side when `collisionAvoidance` asks for `side: "flip"`.
  */
 export function pointAnchor(read: () => { x: number; y: number }, from?: Element): Anchor {
   const anchor: Anchor = {
@@ -395,12 +397,16 @@ export function createPosition(
         }
         const gap = (wide: number | OffsetFunction, state: MiddlewareState) =>
           typeof wide === "function" ? wide(measured(state)) : wide
+        const avoid = wanted.collisionAvoidance
+        // A point has no size to stay beside: a popup at one is moved over it, whichever way it
+        // does not fit, and goes to the other side only where `side: "flip"` asks for it.
+        const over = points.has(anchor) && avoid?.side !== "flip"
         // Kept in view only while its anchor is: past that it leaves with it, by half an
-        // arrow and the padding, so an arrow still points at something. `sticky` keeps it. A
-        // point has no size to stay beside: held to it, a popup could never be moved off it
-        // along its side, not even by an `alignOffset`.
+        // arrow and the padding, so an arrow still points at something. `sticky` keeps it. Held
+        // to a point, a popup could never be moved off it along its side, not even by an
+        // `alignOffset`.
         const limiter =
-          wanted.sticky || points.has(anchor)
+          wanted.sticky || over
             ? {}
             : {
                 limiter: limitShift((state) => {
@@ -414,20 +420,23 @@ export function createPosition(
                   }
                 }),
               }
-        const avoid = wanted.collisionAvoidance
         let avoiding: (Middleware | null)[]
-        if (!avoid) {
+        if (!avoid && !over) {
           // Nothing said: to the opposite side, then along its own.
           avoiding = [flip(held), shift({ ...held, crossAxis: wanted.sticky, ...limiter })]
         } else {
-          const { side: across = "flip", align: along = "flip", fallbackAxisSide = "end" } = avoid
+          const {
+            side: across = "flip",
+            align: along = "flip",
+            fallbackAxisSide = avoid ? "end" : "none",
+          } = avoid ?? {}
           const still = along === "none" && across !== "shift"
           const turned =
             across === "none"
               ? null
               : flip({
                   ...held,
-                  mainAxis: across === "flip",
+                  mainAxis: !over && across === "flip",
                   crossAxis: along === "flip" ? "alignment" : false,
                   fallbackAxisSideDirection: fallbackAxisSide,
                 })
@@ -436,7 +445,7 @@ export function createPosition(
             : shift({
                 ...held,
                 mainAxis: along !== "none",
-                crossAxis: wanted.sticky || across === "shift",
+                crossAxis: wanted.sticky || over || across === "shift",
                 ...limiter,
               })
           // Moved first where moving is what was asked for, or there is no start or end to swap.
@@ -569,18 +578,24 @@ export interface PopupPlacement {
 
 /**
  * A place against a trigger, with a kind's own defaults under what its positioner asks for. The
- * defaults may be read from signals: a menu in a bar that is a column opens beside its trigger.
+ * defaults may be read from signals (a menu in a bar that is a column opens beside its trigger)
+ * and may depend on what was asked (a context menu's offsets are its own with no `side`).
  * `direction` is the provider's the component is inside, when it is inside one: what a logical
  * side is read in.
  */
 export function createPlacement(
-  defaults: Partial<PositionOptions> | (() => Partial<PositionOptions>) = {},
+  defaults:
+    | Partial<PositionOptions>
+    | ((given: Partial<PositionOptions>) => Partial<PositionOptions>) = {},
   direction?: ReadonlySignal<Direction>
 ): PopupPlacement {
   const positioning = signal<Partial<PositionOptions>>({})
   const own = typeof defaults === "function" ? defaults : () => defaults
   const position = createPosition(
-    computed(() => ({ ...POSITION_DEFAULTS, ...own(), ...positioning.get() }), sameOptions),
+    computed(() => {
+      const given = positioning.get()
+      return { ...POSITION_DEFAULTS, ...own(given), ...given }
+    }, sameOptions),
     direction
   )
   return { position, positioning }

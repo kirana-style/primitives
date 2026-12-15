@@ -1216,13 +1216,12 @@ function argument(text: string, from: number): string {
  * the condition as the core writes it. A term that is not here fails `--check`, so the words
  * follow the function.
  */
-const WHEN: Record<string, string> = {
-  parent: "a submenu",
-  "bar?.vertical.get()": "a menu in a vertical menubar",
-}
+const WHEN: Record<string, string> = {}
 
 /** A component whose placement the core works out step by step, in words. */
 const PLACED: Record<string, string> = {
+  "menu.ts":
+    '`{ align: "start" }`, with `{ sideOffset: -5, alignOffset: 2 }` for a context menu given no `side` and not centred, and `{ side: "inline-end", align: "start" }` for a submenu or for a menu in a vertical menubar',
   "tour.ts":
     "the shared defaults, under the `side` and `align` of the step shown; a step with no target is placed in the middle of the viewport whatever they say",
 }

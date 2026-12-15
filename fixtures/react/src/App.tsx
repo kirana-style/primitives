@@ -1535,7 +1535,7 @@ export function App() {
             Press here
           </ContextMenu.Trigger>
           <ContextMenu.Portal>
-            <ContextMenu.Positioner data-testid="cm1-positioner">
+            <ContextMenu.Positioner alignOffset={4} data-testid="cm1-positioner">
               <ContextMenu.Popup className="popup" aria-label="Actions" data-testid="cm1-popup">
                 <ContextMenu.Item
                   className="item"

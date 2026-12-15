@@ -1,7 +1,11 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 
 import { signal } from "../../packages/core/src/reactivity.ts"
-import { POSITION_DEFAULTS, createPosition } from "../../packages/core/src/services/position.ts"
+import {
+  POSITION_DEFAULTS,
+  createPosition,
+  pointAnchor,
+} from "../../packages/core/src/services/position.ts"
 import type { PositionOptions } from "../../packages/core/src/services/position.ts"
 import { find, mount } from "./page.ts"
 
@@ -279,6 +283,35 @@ describe("positioning", () => {
     await expect.poll(() => box(positioner).top).toBe(120)
     expect(box(positioner).left).toBe(box(anchor).left)
     expect(positioner.style.getPropertyValue("--anchor-width")).toBe("80px")
+  })
+
+  it("is moved off a point by an offset along its side, as Base UI moves a context menu", async () => {
+    const root = mount(`<div id="positioner"><div style="width: 120px; height: 40px"></div></div>`)
+    const options = signal<PositionOptions>({
+      ...POSITION_DEFAULTS,
+      side: "right",
+      align: "start",
+      alignOffset: 4,
+    })
+    const position = createPosition(options)
+    const positioner = find(root, "positioner")
+    onTestFinished(
+      position.attach(
+        positioner,
+        pointAnchor(() => ({ x: 100, y: 100 }))
+      )
+    )
+    await expect.poll(() => position.placed.peek()).toBe(true)
+    // Beside the point, 4 px down its side: Base UI's menu at a right press.
+    expect(box(positioner).left).toBe(100)
+    expect(box(positioner).top).toBe(104)
+    // Under it, 4 px along.
+    options.set({ ...options.peek(), side: "bottom" })
+    await expect.poll(() => box(positioner).left).toBe(104)
+    expect(box(positioner).top).toBe(100)
+    // And the other way, as any offset.
+    options.set({ ...options.peek(), alignOffset: -4 })
+    await expect.poll(() => box(positioner).left).toBe(96)
   })
 
   it("asks a function that gave nothing once more: its element may arrive a moment later", async () => {

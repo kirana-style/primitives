@@ -1690,7 +1690,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
         <ng-container kpContextMenu [kpId]="'cm1'">
           <div kpContextMenuTrigger class="area" data-testid="cm1-area">Press here</div>
           <ng-template kpMenuPortal>
-            <div kpMenuPositioner data-testid="cm1-positioner">
+            <div kpMenuPositioner [alignOffset]="4" data-testid="cm1-positioner">
               <div kpMenuPopup class="popup" aria-label="Actions" data-testid="cm1-popup">
                 <div
                   kpMenuItem

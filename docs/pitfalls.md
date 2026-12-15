@@ -338,6 +338,13 @@ note. Three places hold them:
   caller who holds `open` answers, and the menu ended closed on some frameworks. The press
   is not an outside press: the menu stays open, moves, and takes focus back (the press took
   it to the page). A plain press in the area still closes it.
+- **A point has no size to stay beside.** A popup moved to stay in view is held beside its
+  anchor (Base UI's `limitShift`), so it leaves with an anchor scrolled away. Against a point
+  that hold took back any offset along the side that moved the popup's start past the point:
+  a context menu asked for `alignOffset={4}` opened at the pointer, where Base UI's opens 4 px
+  along. A popup at a point (`pointAnchor`) is not held, as Base UI holds no context menu.
+  Held by `tests/core/position.test.ts` ("is moved off a point by an offset along its side")
+  and the `context-menu` scenario, whose positioner asks for 4 px.
 - **A context menu is named by its caller.** It has no trigger to be `aria-labelledby`, and
   a reference to an id that is not in the page is a fault: give the popup an `aria-label`.
 - **A touch screen may not send `contextmenu`** for a finger that rests. The area times the

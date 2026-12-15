@@ -4,16 +4,45 @@ Headless components for React, Vue, Svelte, Solid and Angular, and as custom ele
 is no framework: one framework-free core that holds every behaviour, and a thin adapter per
 framework that renders it in that framework's idiom.
 
-> **Status: before 1.0.** On npm as `@kirana-ui/*`, one version for every package. Sixty-five components on every adapter:
-> Accordion, Alert Dialog, Autocomplete, Autosize (a text area), Avatar, Button, Calendar, Carousel, Checkbox, Checkbox Group, Collapsible, Color Picker, Combobox, Command, Context Menu, Data Grid, Date Field, Date Picker, Dialog, Drawer, Editable, Field, Fieldset, File Upload, Form, Hover Card, Input, Label, Listbox, Menu, Menubar, Message Scroller, Meter, Month Picker, Navigation Menu, Number Field, One-Time Code (`Otp`), Pagination, Password Input,
-> Popover, Progress, QR Code, Radio Group, Rating, Resizable, Select, Scroll Area, Segmented Control, Separator, Slider, Sortable List, Steps, Switch, Tabs, Tags Input, Time Field, Toast, Toggle, Toggle Group, Toolbar, Tooltip, Tour, Tree, Trigger Menu (the `@` and `/` popup of a text field), Year Picker; and the
-> Direction provider. The API will change.
+> **Status: before 1.0.** On npm as `@kirana-ui/*`, one version for every package. The API may still
+> change between versions.
+
+[Documentation](https://ui.kirana-style.workers.dev/docs/primitives) · [Get started](https://ui.kirana-style.workers.dev/docs/primitives/installation) ·
+[Changelog](CHANGELOG.md)
 
 Install the package for your framework, which brings the core with it:
 
 ```bash
-npm install @kirana-ui/react   # or @kirana-ui/vue, @kirana-ui/svelte, @kirana-ui/solid, @kirana-ui/angular, @kirana-ui/web
+npm install @kirana-ui/react
 ```
+
+| Package              | For                           |
+| -------------------- | ----------------------------- |
+| `@kirana-ui/react`   | React 18 or 19                |
+| `@kirana-ui/vue`     | Vue 3.5 or later              |
+| `@kirana-ui/svelte`  | Svelte 5.29 or later          |
+| `@kirana-ui/solid`   | Solid 2                       |
+| `@kirana-ui/angular` | Angular 20 or later           |
+| `@kirana-ui/web`     | no framework: custom elements |
+
+## Components
+
+Sixty-five, the same on every adapter:
+
+| Kind             | Components                                                                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Popups           | Alert Dialog, Context Menu, Dialog, Drawer, Hover Card, Menu, Menubar, Navigation Menu, Popover, Toast, Tooltip, Tour, Trigger Menu (the `@` and `/` list of a text field) |
+| Choosing         | Autocomplete, Checkbox, Checkbox Group, Combobox, Command, Listbox, Radio Group, Rating, Segmented Control, Select, Slider, Switch, Toggle, Toggle Group                   |
+| Text and numbers | Autosize (a text area that grows), Editable, Input, Number Field, One-Time Code (`Otp`), Password Input, Tags Input                                                        |
+| Dates and times  | Calendar, Date Field, Date Picker, Month Picker, Time Field, Year Picker                                                                                                   |
+| Forms            | Button, Color Picker, Field, Fieldset, File Upload, Form, Label                                                                                                            |
+| Lists and data   | Data Grid, Message Scroller, Pagination, Sortable List, Tree                                                                                                               |
+| Layout           | Accordion, Carousel, Collapsible, Resizable, Scroll Area, Separator, Steps, Tabs, Toolbar                                                                                  |
+| Showing          | Avatar, Meter, Progress, QR Code                                                                                                                                           |
+
+A Direction provider says the reading direction where no page can be asked.
+
+## What it is
 
 - **The same on every framework.** One set of scenarios runs on every adapter in a real browser,
   and the DOM of every state is compared across them: the same attributes, the same variables,
@@ -21,7 +50,7 @@ npm install @kirana-ui/react   # or @kirana-ui/vue, @kirana-ui/svelte, @kirana-u
 - **No styles, no lock-in.** Every state is a data attribute (`data-open`, `data-highlighted`,
   `data-starting-style`), every measure a CSS variable (`--anchor-width`,
   `--collapsible-panel-height`). Style it with plain CSS, Tailwind, Kirana or anything else. The
-  vocabulary follows Base UI's, and is published as data (`packages/core/src/vocabulary.ts`).
+  vocabulary follows Base UI's, and is published as data (`@kirana-ui/vocabulary`).
 - **Motion is CSS.** A panel or popup enters from its `data-starting-style` and leaves through its
   `data-ending-style`, so a design animates with transitions that reverse mid-flight. A closed
   panel leaves the page.
@@ -70,9 +99,10 @@ npm install @kirana-ui/react   # or @kirana-ui/vue, @kirana-ui/svelte, @kirana-u
   message) is written once as a `<template kui-each="weeks">` and stamped for each entry.
   The conformance run plays them, and compares their DOM with the frameworks' state by state,
   in every scenario but these: a part drawn as another element (`composition`), a design
-  system's own parts (`design`), the direction provider (`direction`), a virtualized list
-  (`virtual`), a portal's container (`container`), and the second page (`ids`, `open-popup`,
-  `late`). `WEB` in `tests/conformance/run.ts` lists what they play.
+  system's own parts (`design`), the direction provider (`direction`), handles read from
+  another component (`handles`), a virtualized list (`virtual`), a portal's container
+  (`container`), and the second page (`ids`, `open-popup`, `late`). `WEB` in
+  `tests/conformance/run.ts` lists what they play.
 - **Small.** The core has one dependency (`@floating-ui/dom`), and the calendar, the month
   picker and the year picker a second of their own (`@internationalized/date`): a page that
   draws none of them carries none of it.
@@ -111,7 +141,7 @@ collapsible.panel.attach(el) // DOM work for the element; returns the cleanup
 An adapter reads `props` into its framework and calls `attach` when the element exists:
 
 ```tsx
-// React
+// React: import { Collapsible } from "@kirana-ui/react/collapsible"
 <Collapsible.Root>
   <Collapsible.Trigger>Details</Collapsible.Trigger>
   <Collapsible.Panel className="panel">…</Collapsible.Panel>
@@ -119,7 +149,7 @@ An adapter reads `props` into its framework and calls `attach` when the element 
 ```
 
 ```vue
-<!-- Vue -->
+<!-- Vue: import { Collapsible } from "@kirana-ui/vue/collapsible" -->
 <Collapsible.Root>
   <Collapsible.Trigger>Details</Collapsible.Trigger>
   <Collapsible.Panel class="panel">…</Collapsible.Panel>
@@ -127,7 +157,7 @@ An adapter reads `props` into its framework and calls `attach` when the element 
 ```
 
 ```svelte
-<!-- Svelte -->
+<!-- Svelte: import { Collapsible } from "@kirana-ui/svelte/collapsible" -->
 <Collapsible.Root>
   <Collapsible.Trigger>Details</Collapsible.Trigger>
   <Collapsible.Panel class="panel">…</Collapsible.Panel>
@@ -135,7 +165,7 @@ An adapter reads `props` into its framework and calls `attach` when the element 
 ```
 
 ```html
-<!-- Angular -->
+<!-- Angular: KpCollapsible, KpCollapsibleTrigger and KpCollapsiblePanel from "@kirana-ui/angular" -->
 <div kpCollapsible>
   <button kpCollapsibleTrigger>Details</button>
   <div *kpCollapsiblePanel class="panel">…</div>
@@ -160,9 +190,11 @@ design system's own element gets the same composition from `@kirana-ui/react/use
 `@kirana-ui/svelte/primitive` and `@kirana-ui/solid/primitive` (`Primitive`, `mergeProps`);
 each adapter's `llms.txt` states the rule in full.
 
-Three roots are also moved from outside their parts: a carousel, a message scroller and a
-resizable group take `actionsRef`, an object whose `current` they fill with their actions
-(`goTo`, `scrollToItem`, `collapse` …) while they are in the page.
+Many roots can also be moved from outside their parts: a dialog opened by a key of the page's, a
+carousel sent to a slide, a resizable panel collapsed. Such a root takes `actionsRef`, an object
+whose `current` it fills, while it is in the page, with its actions (`open`, `goTo`,
+`collapse` …) and with its state, which a caller reads (`state()`) and follows (`subscribe()`).
+Each adapter's `llms.txt` says which roots take one.
 
 What a part keeps in its element goes with it to the caller's: a control's hidden input,
 and the text a part writes (a meter's value, a select's chosen label). React's and Vue's
@@ -197,7 +229,7 @@ The toolchain is Vite+ (`vp`) with Bun as the package manager.
 vp install            # first, and after bun.lock changes
 vp run check          # format, lint with types, type check; warnings fail
 vp run types          # Vue's and Svelte's templates: vue-tsc and svelte-check
-vp run test           # the core's reactivity; the React adapter on the server
+vp run test           # what needs no browser: the core's reactivity, the types, each adapter on a server
 vp run browser        # the core's services with no framework, in Chromium and Firefox (BROWSERS=… for others)
 vp run vocabulary     # packages/vocabulary from the core's part definitions
 vp run build          # each adapter's fixture, with its server-rendered page

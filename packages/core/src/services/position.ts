@@ -100,8 +100,9 @@ export interface PositionOptions {
    */
   sideOffset: number | OffsetFunction
   /**
-   * How far the popup is moved along the side from where `align` puts it: a number of pixels,
-   * or a function of what was measured (`({ side, align, anchor, positioner }) => number`).
+   * How far the popup is moved along the side from where `align` puts it, counted from its end
+   * when it is aligned to its `"end"`: a number of pixels, or a function of what was measured
+   * (`({ side, align, anchor, positioner }) => number`).
    */
   alignOffset: number | OffsetFunction
   /**
@@ -458,10 +459,16 @@ export function createPosition(
           placement: placement(physical(wanted.side, rtl), wanted.align),
           strategy: wanted.positionMethod,
           middleware: [
-            offset((state) => ({
-              mainAxis: gap(wanted.sideOffset, state),
-              crossAxis: gap(wanted.alignOffset, state),
-            })),
+            offset((state) => {
+              const along = gap(wanted.alignOffset, state)
+              // `alignmentAxis` counts from the end for a popup aligned to its end, where it was
+              // asked to be or where a flip put it; `crossAxis` is for a centred one.
+              return {
+                mainAxis: gap(wanted.sideOffset, state),
+                crossAxis: along,
+                alignmentAxis: along,
+              }
+            }),
             ...avoiding,
             size({
               ...held,

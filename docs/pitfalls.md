@@ -338,6 +338,12 @@ note. Three places hold them:
   caller who holds `open` answers, and the menu ended closed on some frameworks. The press
   is not an outside press: the menu stays open, moves, and takes focus back (the press took
   it to the page). A plain press in the area still closes it.
+- **An offset along the side counts from the end a popup is aligned to.** `alignOffset` was
+  given to Floating UI as `crossAxis` alone, which counts from the start whatever the popup is
+  aligned to: with `align="end"`, or where a flip had swapped start and end, `alignOffset={-8}`
+  moved the popup in by 8 px where Base UI's goes 8 px past the end. It is given as
+  `alignmentAxis` too, as Base UI does. Held by `tests/core/position.test.ts` ("counts an
+  offset along its side from the end it is aligned to").
 - **A point has no size to stay beside.** A popup moved to stay in view is held beside its
   anchor (Base UI's `limitShift`), so it leaves with an anchor scrolled away. Against a point
   that hold took back any offset along the side that moved the popup's start past the point:

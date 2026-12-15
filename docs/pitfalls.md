@@ -349,8 +349,16 @@ note. Three places hold them:
   trigger opens with it, a submenu closes with the other, and only an item that does neither
   sends it across to the next menu. A key a row answered is `defaultPrevented` by the time
   the menu hears it.
-- **A bar is one stop for Tab, and a server cannot know which trigger is first.** Until
-  focus has been in the bar every trigger can take it; after, only the one it was last on.
+- **A bar is one stop for Tab from the start, and a server knows its menus only as they were
+  made.** Every trigger could take focus until one had had it, so Tab went through the bar
+  menu by menu, and Shift+Tab from what follows it landed on its last menu, where Base UI's
+  bar and the WAI-ARIA pattern have one stop. The stop is the trigger focus was last on;
+  before there is one, or once it has left the page, the first that can take focus, in the
+  page's order once a trigger is in it, and before that (on a server, and as the page
+  hydrates) in the order the menus were made, one for each id, as a tree's first node is.
+  Held by `tests/core/menu.test.ts` ("is one stop for Tab from the start", "stops on the
+  first menu that can take focus") and the `menubar` scenario, whose server render is
+  compared with the page at rest.
 - **White space between a row's parts is drawn by some frameworks and not others.** A row is
   a flex box, or its parts are elements with nothing between them.
 - **A day drawn in two months is one day.** With several months side by side, the days that
@@ -438,7 +446,7 @@ note. Three places hold them:
 
 - **One stop for Tab, and a server cannot know which element is first.** Until focus has
   been in a toolbar or a toggle group every item can take it; after, only the one it was last
-  on (`createTabStop`, the same rule as the menubar's).
+  on (`createTabStop`).
 - **A toggle group in a toolbar is the toolbar's.** It has no stop and no arrows of its own:
   two rovings, one inside the other, each answer the same key.
 - **A text input in a toolbar keeps its arrows** until the caret is at that end of its text.

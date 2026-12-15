@@ -29,6 +29,10 @@ export interface MenubarProps {
 
 /** A menu of the bar, as the bar knows it. */
 export interface MenubarMember {
+  /** The menu's id: how the bar knows it before its trigger is in a page. */
+  readonly id: string
+  /** Whether it is disabled: its trigger then cannot take focus. */
+  readonly disabled: ReadonlySignal<boolean>
   readonly open: ReadonlySignal<boolean>
   /** Opens it with focus on its first or last item, or on the menu itself. */
   openFor(where: "first" | "last" | "popup", details: ChangeDetails): void
@@ -41,10 +45,16 @@ export interface MenubarLink {
   /** Whether its menus hold the page while open. */
   modal(): boolean
   readonly vertical: ReadonlySignal<boolean>
+  /** For a menu as it is made: the bar knows its menus in that order before they are in a page. */
+  made(member: MenubarMember): void
   /** For a menu's trigger: it joins the bar's row. Returns the leaving. */
   join(trigger: HTMLElement, member: MenubarMember): () => void
-  /** The bar is one stop for Tab: the trigger focus was last on, or any before there is one. */
-  tabindex(trigger: HTMLElement | undefined): "0" | "-1"
+  /**
+   * A menu's trigger's `tabindex`: the bar is one stop for Tab. The trigger focus was last on;
+   * before there is one, or once it has left the page, the first that can take focus, in the
+   * page's order, or in the order the menus were made before any is in a page (on a server).
+   */
+  tabindex(member: MenubarMember): "0" | "-1"
   focused(trigger: HTMLElement): void
   /** The arrows, Home and End along the bar's triggers. Says whether the key was one. */
   key(event: KeyboardEvent): boolean
@@ -76,6 +86,33 @@ export function createMenubar(
   const roving = createRoving()
   const members = new Map<HTMLElement, MenubarMember>()
   const active = signal<HTMLElement | undefined>(undefined)
+  // The menus as they were made, one for each id: a framework may make one twice.
+  const made: MenubarMember[] = []
+  // Bumped once triggers have joined or left: which one comes first is read from the page again.
+  const structure = signal(0)
+  let queued = false
+  const changed = () => {
+    if (queued) return
+    queued = true
+    queueMicrotask(() => {
+      queued = false
+      structure.set(structure.peek() + 1)
+    })
+  }
+  // The menu whose trigger is the stop for Tab while focus has not been on one: the first that
+  // can take focus, in the page's order once a trigger is in it, in the order they were made
+  // before (a server's, which has no page to read). Asked by each trigger as it is drawn, not
+  // kept: on a server a trigger is drawn before the menus after it are made.
+  const first = () => {
+    structure.get()
+    const placed = [...members]
+      .filter(([trigger]) => trigger.isConnected)
+      .sort(([a], [b]) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+      )
+      .map(([, member]) => member)
+    return (placed.length > 0 ? placed : made).find((each) => !each.disabled.get())?.id
+  }
   let current: MenubarMember | undefined
   const disabled = computed(() => Boolean(props.get().disabled))
   const loop = () => props.peek().loopFocus ?? props.peek().loop ?? true
@@ -102,19 +139,25 @@ export function createMenubar(
       disabled,
       modal: () => Boolean(props.peek().modal),
       vertical,
+      made(member) {
+        if (!made.some((each) => each.id === member.id)) made.push(member)
+      },
       join(trigger, member) {
         members.set(trigger, member)
         const leave = roving.register(trigger)
+        changed()
         return () => {
           leave()
           members.delete(trigger)
+          changed()
           if (active.peek() === trigger) active.set(undefined)
           if (current === member) current = undefined
         }
       },
-      tabindex(trigger) {
+      tabindex(member) {
         const on = active.get()
-        return on === undefined || on === trigger ? "0" : "-1"
+        if (on !== undefined) return members.get(on) === member ? "0" : "-1"
+        return first() === member.id ? "0" : "-1"
       },
       focused: (trigger) => active.set(trigger),
       key: (event) =>

@@ -256,8 +256,6 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
   // Where a context menu was asked for, in the viewport, and the area it was asked in.
   let point = { x: 0, y: 0 }
   let area: HTMLElement | undefined
-  // A bar's trigger, as state: whether Tab stops on it follows which one focus was last on.
-  const barTrigger = signal<HTMLElement | undefined>(undefined)
   const placement = createPlacement(
     () =>
       // A submenu opens beside its trigger, on the side the text runs to (`data-side` says
@@ -348,10 +346,13 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
     },
   }
   const member: MenubarMember = {
+    id,
+    disabled,
     open,
     openFor,
     close: (by) => link.closeAll(by),
   }
+  bar?.made(member)
 
   /** Whether a pointer move over one of this menu's rows is a pointer going to its submenu. */
   const passing = (event: PointerEvent) =>
@@ -413,7 +414,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
     disabled: flag(disabled.get()),
     "data-disabled": flag(disabled.get()),
     // In a bar it is one of the bar's items, and the bar is one stop for Tab.
-    ...(bar ? { role: "menuitem", tabindex: bar.tabindex(barTrigger.get()) } : {}),
+    ...(bar ? { role: "menuitem", tabindex: bar.tabindex(member) } : {}),
     // A mouse opens it as the button goes down, so one press can open it, travel to an item
     // and choose it by letting go. A finger opens it with the click: its press may be a scroll.
     onPointerDown(event: PointerEvent) {
@@ -718,10 +719,7 @@ export function createMenu(props: ReadonlySignal<MenuProps>, around: MenuAround 
       attach(element) {
         trigger = element
         const stops = [layer.attachTrigger(element)]
-        if (bar) {
-          barTrigger.set(element)
-          stops.push(bar.join(element, member), () => barTrigger.set(undefined))
-        }
+        if (bar) stops.push(bar.join(element, member))
         if (triggerRow) stops.push(triggerRow.attach(element))
         return () => {
           for (const stop of stops.reverse()) stop()

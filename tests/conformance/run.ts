@@ -5343,7 +5343,9 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await attribute("mb1", "role")) === "menubar", "the bar is a menubar")
     expect((await attribute("mb1-file", "role")) === "menuitem", "a menu's trigger is its item")
     expect((await attribute("mb1-file", "aria-haspopup")) === "menu", "that has a menu")
-    expect((await attribute("mb1-help", "tabindex")) === "0", "before focus, any can take it")
+    expect((await attribute("mb1-file", "tabindex")) === "0", "before focus, the first menu")
+    expect((await attribute("mb1-edit", "tabindex")) === "-1", "is the bar's one stop for Tab")
+    expect((await attribute("mb1-help", "tabindex")) === "-1", "and the last is none")
 
     await id("mb1-file").focus()
     await key("ArrowRight")

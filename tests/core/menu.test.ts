@@ -896,9 +896,9 @@ describe("a menubar", () => {
     expect(find(root, "bar").getAttribute("role")).toBe("menubar")
     expect(one.getAttribute("role")).toBe("menuitem")
     expect(one.getAttribute("aria-haspopup")).toBe("menu")
-    // Before focus has been in it, any trigger can take it.
+    // Before focus has been in it, its first menu is its one stop.
     expect(one.getAttribute("tabindex")).toBe("0")
-    expect(find(root, "three-trigger").getAttribute("tabindex")).toBe("0")
+    expect(find(root, "three-trigger").getAttribute("tabindex")).toBe("-1")
     one.focus()
     expect(find(root, "three-trigger").getAttribute("tabindex")).toBe("-1")
     await press("ArrowRight")
@@ -914,6 +914,58 @@ describe("a menubar", () => {
     expect(one.getAttribute("tabindex")).toBe("-1")
     await press("Tab")
     expect(focused()).toBe("after")
+  })
+
+  it("is one stop for Tab from the start: back from what follows it, its first menu", async () => {
+    const root = mount(BAR)
+    bar(root)
+    expect(
+      ["one", "two", "off", "three"].map((id) =>
+        find(root, `${id}-trigger`).getAttribute("tabindex")
+      )
+    ).toEqual(["0", "-1", "-1", "-1"])
+    find(root, "after").focus()
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    expect(focused()).toBe("one-trigger")
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
+    expect(focused()).toBe("before")
+  })
+
+  it("stops on the first menu that can take focus: by the order they were made before they are in a page, then by the page's", async () => {
+    const root = mount(BAR)
+    const made = createMenubar(signal({ id: "bar" }))
+    const ids = ["one", "two", "off", "three"]
+    const elements = ids.map((id) => find(root, id))
+    // The first is disabled: the stop is the next. What a server writes, with no page to read:
+    // each trigger as it is drawn, before the menus after it are made.
+    const menus: Menu[] = []
+    const written: unknown[] = []
+    for (const id of ids) {
+      const each = createMenu(signal<MenuProps>({ id, disabled: id === "one" }), { menubar: made })
+      menus.push(each)
+      written.push(each.trigger.props.peek().tabindex)
+    }
+    expect(written).toEqual(["-1", "0", "-1", "-1"])
+    const stops = () => menus.map((each) => each.trigger.props.peek().tabindex)
+    expect(stops()).toEqual(["-1", "0", "-1", "-1"])
+    const unbind = menus.map((each, at) => bind(elements[at]!, each.trigger))
+    onTestFinished(() => {
+      for (const each of unbind) each()
+    })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(elements.map((each) => each.getAttribute("tabindex"))).toEqual(["-1", "0", "-1", "-1"])
+    // Focus on another: it is the stop.
+    elements[3]!.focus()
+    expect(elements.map((each) => each.getAttribute("tabindex"))).toEqual(["-1", "-1", "-1", "0"])
+    // It leaves the page: the first that can take focus is the stop again.
+    unbind[3]!()
+    elements[3]!.remove()
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(elements.slice(0, 3).map((each) => each.getAttribute("tabindex"))).toEqual([
+      "-1",
+      "0",
+      "-1",
+    ])
   })
 
   it("opens a menu with ArrowDown, and an arrow across opens the next in its place", async () => {

@@ -141,6 +141,9 @@ function finish(
   shipped: string[],
   extra: Partial<Manifest> = {}
 ): string {
+  // Its page on npm: a package with no README has an empty one.
+  if (!existsSync(path.join(root, "packages", name, "README.md")))
+    throw new Error(`packages/${name} has no README.md, which is its page on npm`)
   for (const file of ["README.md", "REFERENCE.md", "llms.txt"]) {
     const from = path.join(root, "packages", name, file)
     if (existsSync(from)) cpSync(from, path.join(stage, file))

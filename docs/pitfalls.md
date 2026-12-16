@@ -1687,6 +1687,18 @@ note. Three places hold them:
   back the copy, and `seek(0)` went to the wrong value. While a step, a menu opened to find an
   item or a list opened to read it is moving a control, the page is compared once, at its end,
   as the agent's ("keeps a step that takes many events once while recording").
+- **A control that is hidden can still change.** A modal dialog hides the page behind it, so the
+  bridge lists none of it, and the recorder compared what the bridge lists: a control behind the
+  dialog was forgotten, and with nothing to compare it with, what changed it there, or as the
+  dialog closed, was in no history. `undoSource("agent")` then wrote over what a person had just
+  typed. A control that was shown is followed for as long as it is in the page: read while it is
+  hidden, so that a change is told when it is made and by who made it (compared only once shown,
+  the press that closes the dialog would be what made it), and let go as it leaves. A tree or a
+  grid is read there by what is hidden inside it alone, or it would hold no node and no row and
+  seem to have changed. `snapshot`, `query` and a step that asks for a control by its name still
+  find nothing a modal hides ("keeps what a person changes as a modal closes", "keeps what the
+  page changes behind a modal", "lists nothing a modal hides", "lets go of a control that leaves
+  the page behind a modal").
 - **The way back is not the step that was allowed.** `undo` asks the policy about the step
   that restores what a control held, `setChecked` with the old value after a `toggle`, so a
   policy that listed what the agent may do refused every undo of it. The step is still asked

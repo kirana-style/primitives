@@ -19,12 +19,14 @@ import { createDataGrid } from "../../packages/core/src/data-grid.ts"
 import type { DataGridProps, DataGridSort } from "../../packages/core/src/data-grid.ts"
 import { createDateField } from "../../packages/core/src/date-field.ts"
 import type { DateField } from "../../packages/core/src/date-field.ts"
+import { createDialog } from "../../packages/core/src/dialog.ts"
+import type { DialogProps } from "../../packages/core/src/dialog.ts"
 import { createInput } from "../../packages/core/src/input.ts"
 import { createListbox } from "../../packages/core/src/listbox.ts"
 import type { ListboxProps } from "../../packages/core/src/listbox.ts"
 import { createPasswordInput } from "../../packages/core/src/password-input.ts"
 import { createRadioGroup } from "../../packages/core/src/radio-group.ts"
-import { effect, signal } from "../../packages/core/src/reactivity.ts"
+import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
 import { createResizable } from "../../packages/core/src/resizable.ts"
 import type { ResizableProps } from "../../packages/core/src/resizable.ts"
 import { createSegmentedControl } from "../../packages/core/src/segmented-control.ts"
@@ -1657,6 +1659,266 @@ function pieces(made: DateField | TimeField, label: string) {
   }
   return root
 }
+
+/** A page with a modal dialog over it, which is in the page while it is mounted. */
+function modal(html: string) {
+  const root = mount(
+    `<div class="under"><button class="opener">Settings</button>${html}</div><div class="over"></div>`
+  )
+  const find = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(name)!
+  const made = createDialog(signal<DialogProps>({ id: "md" }))
+  onTestFinished(bind(find(".opener"), made.trigger))
+  let undo = () => {}
+  const stop = effect(() => {
+    const mounted = made.mounted.get()
+    untracked(() => {
+      undo()
+      find(".over").innerHTML = mounted
+        ? `<div class="popup" aria-label="Settings"><button class="done">Done</button></div>`
+        : ""
+      const undone = mounted
+        ? [bind(find(".popup"), made.popup), bind(find(".done"), made.close)]
+        : []
+      undo = () => undone.forEach((each) => each())
+    })
+  })
+  onTestFinished(() => {
+    stop()
+    undo()
+  })
+  onTestFinished(made.mount())
+  const press = (name: string) =>
+    find(name).dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }))
+  /** The dialog opened by a person, and the page behind it hidden. */
+  const open = async () => {
+    press(".opener")
+    await wait()
+    expect(find(".under").hasAttribute("inert")).toBe(true)
+  }
+  const type = (name: string, text: string) => {
+    const input = find<HTMLInputElement>(name)
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: text.at(-1)!, bubbles: true }))
+    input.value = text
+    input.dispatchEvent(new InputEvent("input", { bubbles: true }))
+  }
+  const agent = createAgent({ root })
+  const said = () => agent.history().map((each) => [each.source, each.text])
+  return { root, find, agent, press, open, type, said }
+}
+
+describe("the agent bridge, behind a modal", () => {
+  const NAME = `<input id="name" aria-label="Project name" value="Apollo" />`
+  const BOLD = `<button class="bold" aria-label="Bold" aria-pressed="false"></button>`
+  const TREE = `<div class="tree" role="tree" aria-label="Files">
+      <div role="treeitem" aria-level="1" aria-selected="true" aria-expanded="false">src
+        <div role="group" hidden><div role="treeitem" aria-level="2" aria-selected="false">a.ts</div></div>
+      </div>
+      <div class="docs" role="treeitem" aria-level="1" aria-selected="false">docs</div>
+    </div>`
+  const GRID = `<div class="grid" role="grid" aria-label="Runs">
+      <div role="row"><div role="columnheader" aria-sort="ascending">Name</div></div>
+      <div role="row" aria-selected="true"><div role="gridcell">Build</div></div>
+      <div role="row" aria-selected="false"><div role="gridcell">Test</div></div>
+    </div>`
+
+  it("keeps what a person changes as a modal closes, and leaves it as they left it", async () => {
+    const { agent, find, open, press, type, said } = modal(NAME)
+    onTestFinished(
+      bind(find("#name"), createInput(signal({ onValueChange: recorder<string>().listen })).input)
+    )
+    onTestFinished(agent.record())
+    await agent.act({ steps: [{ ref: "Project name", action: "setValue", args: ["Atlas"] }] })
+    await open()
+    press(".done")
+    // At once: the page was last compared with the dialog open over the field.
+    type("#name", "Orion")
+    await wait()
+    expect(find(".under").hasAttribute("inert")).toBe(false)
+    expect(said().at(-1)).toEqual(["keyboard", 'A person set Project name to "Orion"'])
+    const back = await agent.undoSource("agent")
+    expect(find<HTMLInputElement>("#name").value).toBe("Orion")
+    expect(back.error).toContain("left: Project name")
+  })
+
+  it("leaves what a person changed when recording began with the modal open", async () => {
+    const { agent, find, open, press, type } = modal(NAME)
+    await agent.act({ steps: [{ ref: "Project name", action: "setValue", args: ["Atlas"] }] })
+    await open()
+    onTestFinished(agent.record())
+    press(".done")
+    type("#name", "Orion")
+    await wait()
+    await agent.undoSource("agent")
+    expect(find<HTMLInputElement>("#name").value).toBe("Orion")
+  })
+
+  it("keeps what the page changes behind a modal, once and as the page's", async () => {
+    const { agent, find, open, press, said } = modal(BOLD)
+    const heard: AgentEvent[] = []
+    onTestFinished(agent.subscribe((_changed, changes) => void heard.push(...changes)))
+    onTestFinished(agent.record())
+    await open()
+    find(".bold").setAttribute("aria-pressed", "true")
+    await wait()
+    // The page is compared again and again while the dialog is open, and as it closes.
+    for (const at of ["1", "2"]) {
+      find(".under").dataset.at = at
+      await wait()
+    }
+    press(".done")
+    await wait()
+    expect(said()).toEqual([
+      ["mouse", "A person opened Settings"],
+      ["programmatic", "The page turned Bold on"],
+      ["mouse", "A person closed Settings"],
+    ])
+    expect(heard.filter((each) => each.label === "Bold")).toEqual([
+      expect.objectContaining({ key: "checked", value: true, source: "programmatic" }),
+    ])
+  })
+
+  it("keeps the agent's own step once when what it opened hides the control", async () => {
+    const { agent, find, press, said } = modal(BOLD)
+    const bold = find(".bold")
+    bold.addEventListener("click", () =>
+      bold.setAttribute("aria-pressed", String(bold.getAttribute("aria-pressed") !== "true"))
+    )
+    onTestFinished(agent.record())
+    await agent.act({
+      steps: [
+        { ref: "Bold", action: "setChecked", args: [true] },
+        { ref: "Settings", action: "open" },
+      ],
+    })
+    await wait()
+    expect(find(".under").hasAttribute("inert")).toBe(true)
+    expect(said()).toEqual([
+      ["agent", "The agent turned Bold on"],
+      ["agent", "The agent opened Settings"],
+    ])
+    press(".done")
+    await wait()
+    expect(said().slice(2)).toEqual([["mouse", "A person closed Settings"]])
+    // The dialog a person closed since is left closed, and what came before it is taken back.
+    const back = await agent.undoSource("agent")
+    expect(back.error).toContain("left: Settings")
+    expect(bold.getAttribute("aria-pressed")).toBe("false")
+  })
+
+  it("lists nothing a modal hides, though it keeps what changes there", async () => {
+    const { agent, find, open, said } = modal(BOLD + GRID)
+    onTestFinished(agent.record())
+    const runs = agent.snapshot().find((each) => each.label === "Runs")!
+    expect(runs.items).toHaveLength(2)
+    await open()
+    find(".bold").setAttribute("aria-pressed", "true")
+    await wait()
+    expect(said().at(-1)).toEqual(["programmatic", "The page turned Bold on"])
+    expect(agent.snapshot().map((each) => each.label)).toEqual(["Settings", "Done"])
+    expect(await agent.query({ text: "Bold" })).toEqual([])
+    expect((await agent.query({ within: runs.ref }))[0]!.items).toEqual([])
+    const asked = await agent.act({ steps: [{ ref: "Bold", action: "toggle" }] })
+    expect(asked.error).toContain('Nothing is called "Bold"')
+    expect(find(".bold").getAttribute("aria-pressed")).toBe("true")
+  })
+
+  it("says nothing of a control that a modal hid and that did not change", async () => {
+    const { agent, find, open, press, said } = modal(NAME + BOLD + TREE + GRID)
+    const heard: string[] = []
+    const again = new Set<string | undefined>()
+    onTestFinished(
+      agent.subscribe((changed, changes) => {
+        heard.push(...changes.map((each) => `${each.label} ${each.key}`))
+        for (const each of changed) again.add(each.label)
+      })
+    )
+    onTestFinished(agent.record())
+    await open()
+    find(".under").dataset.at = "1"
+    await wait()
+    again.clear()
+    press(".done")
+    await wait()
+    expect(said().map(([, text]) => text)).toEqual([
+      "A person opened Settings",
+      "A person closed Settings",
+    ])
+    expect(heard).toEqual(["Settings open", "Settings open"])
+    // Shown again, each is told, with no change of its own.
+    expect([...again]).toEqual(["Settings", "Project name", "Bold", "Files", "Runs"])
+    // A tree and a grid are read there as they are read shown: by their nodes and rows.
+    await open()
+    find(".docs").setAttribute("aria-selected", "true")
+    find(".tree [aria-selected]").setAttribute("aria-selected", "false")
+    const [build, test] = find(".grid").querySelectorAll("[aria-selected]")
+    build!.setAttribute("aria-selected", "false")
+    test!.setAttribute("aria-selected", "true")
+    await wait()
+    expect(said().slice(3)).toEqual([
+      ["programmatic", 'The page set Files to "docs"'],
+      ["programmatic", 'The page set Runs to "Test"'],
+    ])
+  })
+
+  it("lets go of a control that leaves the page behind a modal", async () => {
+    const STARS = `<div class="stars" data-stars="3" aria-label="Rating"></div>`
+    const { root, find, open, press } = modal(BOLD + STARS)
+    let reads: Element[] = []
+    const agent = createAgent({
+      root,
+      kinds: [
+        {
+          component: "stars",
+          selector: "[data-stars]",
+          read(element) {
+            reads.push(element)
+            return { value: Number(element.getAttribute("data-stars")), actions: ["setValue"] }
+          },
+          perform: () => undefined,
+        },
+      ],
+    })
+    onTestFinished(agent.record())
+    await open()
+    const stars = find(".stars")
+    /** Whether the bridge still reads an element when the page is compared. */
+    const followed = async (element: Element, at: string) => {
+      reads = []
+      find(".under").dataset.at = at
+      await wait()
+      return reads.includes(element)
+    }
+    expect(await followed(stars, "1")).toBe(true)
+    stars.remove()
+    expect(await followed(stars, "2")).toBe(false)
+    // One drawn anew by the same name, holding something else: it did not change.
+    find(".under").insertAdjacentHTML("beforeend", STARS.replace("3", "5"))
+    await wait()
+    press(".done")
+    await wait()
+    expect(agent.snapshot().find((each) => each.label === "Rating")?.value).toBe(5)
+    expect(agent.history().map((each) => each.text)).toEqual([
+      "A person opened Settings",
+      "A person closed Settings",
+    ])
+  })
+
+  it("follows a control in a closed panel, and none the page has marked as not to be seen", async () => {
+    const { agent, find, said } = modal(
+      `<div class="panel">${BOLD}</div><div class="mine">${NAME}</div>`
+    )
+    onTestFinished(agent.record())
+    find(".panel").hidden = true
+    find(".mine").setAttribute("data-agent-hidden", "")
+    await wait()
+    find(".bold").setAttribute("aria-pressed", "true")
+    find<HTMLInputElement>("#name").value = "Secret plan"
+    await wait()
+    find(".panel").hidden = false
+    await wait()
+    expect(said()).toEqual([["programmatic", "The page turned Bold on"]])
+  })
+})
 
 describe("the agent bridge, on more kinds", () => {
   it("reads a select of several values once its list is read, and sets them", async () => {

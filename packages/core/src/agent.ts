@@ -312,12 +312,15 @@ export interface Agent {
   query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>
   /**
    * Hears the components that changed, a moment after they do, and each change apart: which
-   * state, from what, to what, and what made it. Returns the stop.
+   * state, from what, to what, and what made it. One that was shown and is only hidden now, by
+   * a modal dialog over it or a closed panel around it, is heard too, though `snapshot` leaves
+   * it out. Returns the stop.
    */
   subscribe(listener: (changed: AgentComponent[], changes: AgentEvent[]) => void): () => void
   /**
    * Starts keeping what a person and the page change too, each with its source, beside what
-   * the agent does. Changes to one control close together are one. Returns the stop.
+   * the agent does, a control that a modal dialog hides meanwhile among them. Changes to one
+   * control close together are one. Returns the stop.
    */
   record(): () => void
   /**
@@ -574,8 +577,18 @@ const nodesOf = (tree: Element) =>
     (each) => each.closest('[role="tree"]') === tree
   )
 
+/**
+ * Whether a part of a control is hidden. `behind` is for a control that is itself hidden (a modal
+ * is over it): only what hides the part inside the control counts then.
+ */
+function hides(part: Element, control: Element, behind: boolean): boolean {
+  const by = part.closest(HIDDEN)
+  return by !== null && !(behind && (by === control || !control.contains(by)))
+}
+
 /** The nodes a person sees: not those inside a closed branch. */
-const shownNodes = (tree: Element) => nodesOf(tree).filter((each) => !each.closest(HIDDEN))
+const shownNodes = (tree: Element, behind = false) =>
+  nodesOf(tree).filter((each) => !hides(each, tree, behind))
 
 /** Whether a node of a tree is open; `undefined` for a leaf. */
 const branchOpen = (node: Element) => {
@@ -615,9 +628,10 @@ const isHandle = (element: Element) =>
     ?.matches('[role="listitem"]:is([role="list"][data-orientation] > *)') === true
 
 /** A data grid's own rows, in the page's order: not those of a grid inside one of its cells. */
-const rowsOf = (grid: Element) =>
+const rowsOf = (grid: Element, behind: boolean) =>
   [...grid.querySelectorAll('[role="row"]')].filter(
-    (each) => each.closest('[role="grid"], [role="treegrid"]') === grid && !each.closest(HIDDEN)
+    (each) =>
+      each.closest('[role="grid"], [role="treegrid"]') === grid && !hides(each, grid, behind)
   )
 
 /** A row's own cells, in the page's order. */
@@ -627,12 +641,14 @@ const cellsOf = (row: Element) =>
   )
 
 /** A data grid's rows of data: a header's row holds column headers alone. */
-const dataRows = (grid: Element) =>
-  rowsOf(grid).filter((row) => cellsOf(row).some((cell) => !cell.matches('[role="columnheader"]')))
+const dataRows = (grid: Element, behind = false) =>
+  rowsOf(grid, behind).filter((row) =>
+    cellsOf(row).some((cell) => !cell.matches('[role="columnheader"]'))
+  )
 
 /** A data grid's column headers, in the page's order. */
-const headersOf = (grid: Element) =>
-  rowsOf(grid).flatMap((row) =>
+const headersOf = (grid: Element, behind = false) =>
+  rowsOf(grid, behind).flatMap((row) =>
     cellsOf(row).filter((cell) => cell.matches('[role="columnheader"]'))
   )
 
@@ -809,7 +825,8 @@ export function createAgent(given: AgentOptions = {}): Agent {
   // What a select of several values held as a step opened it to change it: the step's before.
   const prior = new WeakMap<Element, readonly string[]>()
   const own = given.kinds ?? []
-  const every = [EVERY, ...own.map((each) => each.selector)].join(", ")
+  const mine = own.map((each) => each.selector).join(", ")
+  const every = mine ? `${EVERY}, ${mine}` : EVERY
 
   const kindOf = (element: Element) =>
     own.find((each) => element.matches(each.selector))?.component ??
@@ -857,28 +874,29 @@ export function createAgent(given: AgentOptions = {}): Agent {
       ...(place !== root && (place as Element).matches(every) ? [place as Element] : []),
       ...place.querySelectorAll(every),
     ])
-    const mine = own.map((each) => each.selector).join(", ")
-    return all.filter((element) => {
-      if (element.closest(HIDDEN)) return false
-      // A radio, a tab, an option and a node of a tree are their group's; a part's own buttons
-      // its component's.
-      if (element.matches('[role="radio"], [role="tab"], [role="option"], [role="treeitem"]'))
-        return false
-      // A sortable list's handles are its own: it is moved as a whole.
-      if (isHandle(element)) return false
-      // A list a select or a combobox opens is that component's: open, by what points at it,
-      // and kept in the page while closed, by saying so.
-      if (
-        element.matches('[role="listbox"]') &&
-        (element.hasAttribute("data-closed") ||
-          (element.id !== "" &&
-            page.querySelector(`[aria-controls~="${CSS.escape(element.id)}"]`) !== null))
-      )
-        return false
-      // What is inside a component of your own kind is that component's.
-      if (mine && element.parentElement?.closest(mine)) return false
-      return true
-    })
+    return all.filter((element) => !element.closest(HIDDEN) && itself(element))
+  }
+
+  /** Whether an element a kind fits is a component itself, and not a part of another. */
+  function itself(element: Element): boolean {
+    // A radio, a tab, an option and a node of a tree are their group's; a part's own buttons
+    // its component's.
+    if (element.matches('[role="radio"], [role="tab"], [role="option"], [role="treeitem"]'))
+      return false
+    // A sortable list's handles are its own: it is moved as a whole.
+    if (isHandle(element)) return false
+    // A list a select or a combobox opens is that component's: open, by what points at it,
+    // and kept in the page while closed, by saying so.
+    if (
+      element.matches('[role="listbox"]') &&
+      (element.hasAttribute("data-closed") ||
+        (element.id !== "" &&
+          page.querySelector(`[aria-controls~="${CSS.escape(element.id)}"]`) !== null))
+    )
+      return false
+    // What is inside a component of your own kind is that component's.
+    if (mine && element.parentElement?.closest(mine)) return false
+    return true
   }
 
   /**
@@ -891,16 +909,19 @@ export function createAgent(given: AgentOptions = {}): Agent {
     return { ...all, value: (element as HTMLInputElement | HTMLTextAreaElement).value }
   }
 
-  /** What is read of an element, less what its page marked as not to be read back. */
-  function read(element: Element): AgentComponent {
-    const all = readAll(element)
+  /**
+   * What is read of an element, less what its page marked as not to be read back. `behind` reads
+   * one that is hidden as it would be read shown.
+   */
+  function read(element: Element, behind = false): AgentComponent {
+    const all = readAll(element, behind)
     if (!marked(element)) return all
     // Its name and what it can be asked stay: an agent may set what it was told, unread.
     const { items: _items, checked: _checked, values: _values, ...rest } = all
     return rest.value === undefined || rest.value === "" ? rest : { ...rest, value: REDACTED }
   }
 
-  function readAll(element: Element): AgentComponent {
+  function readAll(element: Element, behind = false): AgentComponent {
     const component = kindOf(element) ?? "button"
     const disabled = off(element)
     const label = nameOf(element)
@@ -1020,7 +1041,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
           .filter((each) => each.getAttribute("aria-selected") === "true")
           .map((each) => nameOf(each) ?? "")
         const several = element.getAttribute("aria-multiselectable") === "true"
-        const items = shownNodes(element).map((each): AgentItem => {
+        const items = shownNodes(element, behind).map((each): AgentItem => {
           const name = nameOf(each) ?? ""
           const level = Number(each.getAttribute("aria-level"))
           const open = branchOpen(each)
@@ -1046,7 +1067,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
         }
       }
       case "grid": {
-        const rows = dataRows(element)
+        const rows = dataRows(element, behind)
         const chosen = rows
           .filter((each) => each.getAttribute("aria-selected") === "true")
           .map(rowName)
@@ -1060,7 +1081,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
             ...marks(row),
           }
         })
-        const headers = headersOf(element)
+        const headers = headersOf(element, behind)
         const columns = headers.map((header): AgentColumn => {
           const sort = sortOf(header)
           return {
@@ -1156,7 +1177,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
     }
   }
 
-  const everything = () => found().map(read)
+  const everything = () => found().map((each) => read(each))
 
   function snapshot(): AgentComponent[] {
     const all = everything()
@@ -1990,7 +2011,9 @@ export function createAgent(given: AgentOptions = {}): Agent {
   // While the bridge itself is moving a control (a step, a menu opened to find an item, a list
   // opened to read it), what changes is that step's: compared once, at its end, as the agent's.
   let busy = 0
+  // What each control last said, and the refs of those that were hidden then.
   let watched: Map<string, AgentComponent> | undefined
+  let unseen = new Set<string>()
   let observer: MutationObserver | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   // When the page was last compared, and the last thing a person did to it.
@@ -2058,6 +2081,32 @@ export function createAgent(given: AgentOptions = {}): Agent {
     add({ ref: is.ref, action, args, source, before: was, after: is, undone: false, at })
   }
 
+  /**
+   * What the controls say now: those shown, and of `seen` (refs the bridge gave), those that are
+   * in the page and only hidden, by a modal over them or a closed panel around them. Their values
+   * can still change, and one that was let go while hidden would have nothing to be compared with
+   * once shown again: what changed it meanwhile, or as the modal closed, would be lost. They are
+   * read to be compared and never listed; what the page marked since as not to be seen is not read.
+   */
+  function survey(seen: Iterable<string>) {
+    const says = new Map(everything().map((each) => [each.ref, each]))
+    const hidden = new Set<string>()
+    for (const ref of seen) {
+      const element = says.has(ref) ? undefined : elements.get(ref)?.deref()
+      if (
+        element?.isConnected &&
+        element.closest(HIDDEN) &&
+        !element.closest("[data-agent-hidden]") &&
+        element.matches(every) &&
+        itself(element)
+      ) {
+        says.set(ref, read(element, true))
+        hidden.add(ref)
+      }
+    }
+    return { says, hidden }
+  }
+
   /** Compares the page with what it was: tells the listeners, and keeps what others changed. */
   function settle(source?: ChangeSource): void {
     clearTimeout(timer)
@@ -2065,16 +2114,18 @@ export function createAgent(given: AgentOptions = {}): Agent {
     // A step that takes many events (a slider's keys, a framework's answer to each) is not
     // a person's change, nor a second one of the agent's: its own end compares it.
     if (busy > 0 && !source) return
-    const now = everything()
+    const { says, hidden } = survey(watched.keys())
     const by = maker(source)
     settledAt = performance.now()
     const changed: AgentComponent[] = []
     const events: AgentEvent[] = []
-    for (const each of now) {
+    for (const each of says.values()) {
       const was = watched.get(each.ref)
-      if (was && JSON.stringify(was) === JSON.stringify(each)) continue
+      const same = was && JSON.stringify(was) === JSON.stringify(each)
+      // One that is shown again is told, changed or not, as one new to the page is.
+      if (same && (hidden.has(each.ref) || !unseen.has(each.ref))) continue
       changed.push(each)
-      if (!was) continue
+      if (!was || same) continue
       for (const state of KEYS) {
         if (JSON.stringify(was[state]) === JSON.stringify(each[state])) continue
         events.push({
@@ -2090,13 +2141,17 @@ export function createAgent(given: AgentOptions = {}): Agent {
       // The agent's own steps are kept where they are run.
       if (recording > 0 && !source) note(was, each, by.source)
     }
-    watched = new Map(now.map((each) => [each.ref, each]))
+    watched = says
+    unseen = hidden
     if (changed.length > 0) for (const listener of listeners) listener(changed, events)
   }
 
   function watch(): () => void {
     if (watching++ === 0) {
-      watched = new Map(everything().map((each) => [each.ref, each]))
+      // All it ever read: a modal may be open already, over a control the agent has changed.
+      const { says, hidden } = survey(elements.keys())
+      watched = says
+      unseen = hidden
       settledAt = performance.now()
       observer = new MutationObserver(look)
       // The whole page: what the root opened is drawn outside it.

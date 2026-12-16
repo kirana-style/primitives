@@ -1699,6 +1699,15 @@ note. Three places hold them:
   find nothing a modal hides ("keeps what a person changes as a modal closes", "keeps what the
   page changes behind a modal", "lists nothing a modal hides", "lets go of a control that leaves
   the page behind a modal").
+- **A `ref` outlives what it was given for.** A step that names a control looks among those an
+  agent is shown, but a `ref` led straight to its element: with a modal dialog open, its question
+  not answered, an agent could still set the form behind it, and press what the page had marked
+  `data-agent-hidden` since. A step of an agent's (`act`, `stage`) and a `query` within a control
+  are refused on one that is hidden ("refuses a step on what a modal hides, though the agent held
+  its ref", "leaves alone what the page has marked since as not to be seen"). Two things are not
+  that: what opened the dialog, which still closes it ("closes a modal by what opened it, and not
+  from under another"), and the way back, `undo` and the rest, which the page's own code calls and
+  which reaches the trigger of the dialog it closes ("takes back a change to what a modal hides").
 - **The way back is not the step that was allowed.** `undo` asks the policy about the step
   that restores what a control held, `setChecked` with the old value after a `toggle`, so a
   policy that listed what the agent may do refused every undo of it. The step is still asked

@@ -86,7 +86,7 @@ export interface AgentRequest {
 
 /** One thing an agent asks of one component. */
 export interface AgentStep {
-  /** A component's `ref`, or its label. */
+  /** A component's `ref`, or its label. One that is hidden now, behind a modal, is refused. */
   ref: string
   action: string
   args?: readonly unknown[]
@@ -307,7 +307,7 @@ export interface Agent {
   /**
    * Finds components by their label (`text`) or kind, or with `within` the choices of one
    * list, which it opens to read when they are not in the page. Asked with nothing, it gives
-   * every component there is: `limit` is a snapshot's.
+   * every component there is: `limit` is a snapshot's. A `within` that is hidden now is refused.
    */
   query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>
   /**
@@ -1269,6 +1269,30 @@ export function createAgent(given: AgentOptions = {}): Agent {
     const kinded = one(all.filter((each) => kindOf(each) === kind))
     if (kinded) return { element: kinded }
     throw new Error(`Nothing is called "${name}"`)
+  }
+
+  /**
+   * Whether a control is hidden, by a modal over it, a closed panel around it or the page's own
+   * mark. What it opened may be what covers it, and is still its: a dialog is closed by its
+   * trigger, a select's list drawn as a sheet is chosen from.
+   */
+  function covered(element: Element): boolean {
+    if (!element.closest(HIDDEN)) return false
+    if (element.closest("[data-agent-hidden]")) return true
+    const opened =
+      element.getAttribute("aria-expanded") === "true" &&
+      page.getElementById(element.getAttribute("aria-controls") ?? "")
+    return !opened || opened.closest(HIDDEN) !== null
+  }
+
+  /**
+   * Refuses a control an agent is not shown. By its name it finds none; a `ref` it was given
+   * before still leads to one, and nothing under a question put to a person may move until they
+   * answer. One that an earlier step is about to show again is waited for.
+   */
+  async function inSight(element: Element, name: string): Promise<void> {
+    if (await until(() => !covered(element), 300)) return
+    throw new Error(`${nameOf(element) ?? name} is hidden now: snapshot lists what is shown`)
   }
 
   /** Waits for something a step made happen: a list drawn, a popup gone. */
@@ -2301,6 +2325,9 @@ export function createAgent(given: AgentOptions = {}): Agent {
           target = { element: item }
         }
         const { element } = target
+        // What an agent asks for is kept (`act`, `stage`). The way back, which the page's own code
+        // calls, reaches a hidden control too: the trigger of the dialog it closes is one.
+        if (keep) await inSight(element, step.ref)
         // Named by one of its choices: the step is that choice.
         const chosen =
           target.item !== undefined &&
@@ -2595,6 +2622,7 @@ export function createAgent(given: AgentOptions = {}): Agent {
     if (signal?.aborted) throw new Error("Stopped")
     if (request.within !== undefined) {
       const { element } = resolve(request.within)
+      await inSight(element, request.within)
       const now = read(element)
       // Marked as not to be read back: listed as `snapshot` lists it, no choices, nothing opened.
       if (marked(element)) return [now]

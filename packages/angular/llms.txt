@@ -699,7 +699,7 @@ and gives (`Agent`):
 - `snapshot(): AgentComponent[]`: The components in the page now.
 - `act(request: AgentRequest, options?: { signal?: AbortSignal }): Promise<AgentResult>`: Runs steps in order, each through its component's own handlers. The first that fails ends it, unless `continueOnFailure`: then each step runs, and one that fails is in `steps` with its `error`. A `signal` that aborts stops it before its next step either way, and ends a wait for `allow` or `confirm`; it may be given beside the steps too, as another library's bridge that composes this one gives it.
 - `stage(request: AgentRequest): Promise<AgentStaged>`: Runs steps as `act` does, to show a suggestion in the controls themselves: nothing joins `history()` until `keep()`, and `revert()` takes it all back.
-- `query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>`: Finds components by their label (`text`) or kind, or with `within` the choices of one list, which it opens to read when they are not in the page. Asked with nothing, it gives every component there is: `limit` is a snapshot's.
+- `query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>`: Finds components by their label (`text`) or kind, or with `within` the choices of one list, which it opens to read when they are not in the page. Asked with nothing, it gives every component there is: `limit` is a snapshot's. A `within` that is hidden now is refused.
 - `subscribe(listener: (changed: AgentComponent[], changes: AgentEvent[]) => void): () => void`: Hears the components that changed, a moment after they do, and each change apart: which state, from what, to what, and what made it. One that was shown and is only hidden now, by a modal dialog over it or a closed panel around it, is heard too, though `snapshot` leaves it out. Returns the stop.
 - `record(): () => void`: Starts keeping what a person and the page change too, each with its source, beside what the agent does, a control that a modal dialog hides meanwhile among them. Changes to one control close together are one. Returns the stop.
 - `history(): AgentChange[]`: What was changed, the oldest first: the agent's through `act`, and from `record()` on, everyone's.
@@ -729,7 +729,7 @@ A component in a snapshot (`AgentComponent`):
 
 A step (`AgentStep`) and what `allow` and `confirm` are asked about (`AgentAction`, the step with these beside):
 
-- `ref: string`: A component's `ref`, or its label.
+- `ref: string`: A component's `ref`, or its label. One that is hidden now, behind a modal, is refused.
 - `action: string`
 - `args?: readonly unknown[]`
 - `component: string`

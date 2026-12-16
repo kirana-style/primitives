@@ -1816,10 +1816,109 @@ describe("the agent bridge, behind a modal", () => {
     expect(said().at(-1)).toEqual(["programmatic", "The page turned Bold on"])
     expect(agent.snapshot().map((each) => each.label)).toEqual(["Settings", "Done"])
     expect(await agent.query({ text: "Bold" })).toEqual([])
-    expect((await agent.query({ within: runs.ref }))[0]!.items).toEqual([])
+    await expect(agent.query({ within: runs.ref })).rejects.toThrow("Runs is hidden now")
     const asked = await agent.act({ steps: [{ ref: "Bold", action: "toggle" }] })
     expect(asked.error).toContain('Nothing is called "Bold"')
     expect(find(".bold").getAttribute("aria-pressed")).toBe("true")
+  })
+
+  it("refuses a step on what a modal hides, though the agent held its ref", async () => {
+    const { agent, find, open, press } = modal(NAME + BOLD + TREE)
+    const heard = recorder<string>()
+    onTestFinished(bind(find("#name"), createInput(signal({ onValueChange: heard.listen })).input))
+    const ref = (label: string) => agent.snapshot().find((each) => each.label === label)!.ref
+    const [name, tree] = [ref("Project name"), ref("Files")]
+    await open()
+    const result = await agent.act({
+      steps: [
+        { ref: name, action: "setValue", args: ["Atlas"] },
+        { ref: tree, action: "setValue", args: ["docs"] },
+        { ref: "Done", action: "press" },
+      ],
+      continueOnFailure: true,
+    })
+    expect(result.error).toBe(
+      `Step 1 (${name}): Project name is hidden now: snapshot lists what is shown\n` +
+        `Step 2 (${tree}): Files is hidden now: snapshot lists what is shown`
+    )
+    expect(find<HTMLInputElement>("#name").value).toBe("Apollo")
+    // A suggestion is an agent's step too.
+    press(".opener")
+    await wait()
+    const staged = await agent.stage({
+      steps: [{ ref: name, action: "setValue", args: ["Atlas"] }],
+    })
+    expect(staged.ok).toBe(false)
+    expect(find<HTMLInputElement>("#name").value).toBe("Apollo")
+  })
+
+  it("takes a step on what a modal hid once an earlier one has closed it", async () => {
+    const { agent, find, open } = modal(BOLD)
+    const bold = find(".bold")
+    bold.addEventListener("click", () => bold.setAttribute("aria-pressed", "true"))
+    const { ref } = agent.snapshot().find((each) => each.label === "Bold")!
+    await open()
+    const result = await agent.act({
+      steps: [
+        { ref: "Done", action: "press" },
+        { ref, action: "toggle" },
+      ],
+    })
+    expect(result.error).toBeUndefined()
+    expect(bold.getAttribute("aria-pressed")).toBe("true")
+  })
+
+  it("closes a modal by what opened it, and not from under another", async () => {
+    const { root, agent, find } = modal("")
+    const { ref } = agent.snapshot().find((each) => each.label === "Settings")!
+    await agent.act({ steps: [{ ref, action: "open" }] })
+    expect(find(".under").hasAttribute("inert")).toBe(true)
+    // Another one over it hides the dialog this one opened.
+    find(".over").setAttribute("inert", "")
+    const under = await agent.act({ steps: [{ ref, action: "close" }] })
+    expect(under.error).toContain("Settings is hidden now")
+    expect(root.querySelector(".popup")).not.toBeNull()
+    find(".over").removeAttribute("inert")
+    expect((await agent.act({ steps: [{ ref, action: "close" }] })).error).toBeUndefined()
+    await wait()
+    expect(find(".under").hasAttribute("inert")).toBe(false)
+  })
+
+  it("takes back a change to what a modal hides, for the page's own code", async () => {
+    const { agent, find, open } = modal(BOLD)
+    const bold = find(".bold")
+    bold.addEventListener("click", () =>
+      bold.setAttribute("aria-pressed", String(bold.getAttribute("aria-pressed") !== "true"))
+    )
+    await agent.act({ steps: [{ ref: "Bold", action: "setChecked", args: [true] }] })
+    await open()
+    expect((await agent.undo()).error).toBeUndefined()
+    expect(bold.getAttribute("aria-pressed")).toBe("false")
+    expect((await agent.redo()).error).toBeUndefined()
+    expect(bold.getAttribute("aria-pressed")).toBe("true")
+  })
+
+  it("leaves alone what the page has marked since as not to be seen", async () => {
+    const root = mount(`
+      <div class="stop"><button aria-label="Stop">Stop</button></div>
+      <div class="pick">
+        <button aria-label="City" role="combobox" aria-haspopup="listbox"
+          aria-expanded="true" aria-controls="cities">Oslo</button>
+      </div>
+      <div id="cities" role="listbox"><div role="option" aria-selected="true">Oslo</div></div>`)
+    let pressed = 0
+    for (const each of root.querySelectorAll("button"))
+      each.addEventListener("click", () => pressed++)
+    const agent = createAgent({ root })
+    const refs = agent.snapshot().map((each) => each.ref)
+    for (const each of root.querySelectorAll(".stop, .pick"))
+      each.setAttribute("data-agent-hidden", "")
+    for (const ref of refs) {
+      expect((await agent.act({ steps: [{ ref, action: "press" }] })).error).toContain("is hidden")
+      await expect(agent.query({ within: ref })).rejects.toThrow("is hidden now")
+    }
+    expect(refs).toHaveLength(2)
+    expect(pressed).toBe(0)
   })
 
   it("says nothing of a control that a modal hid and that did not change", async () => {

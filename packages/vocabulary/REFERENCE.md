@@ -5210,7 +5210,7 @@ The whole range.
 
 ### Slider.Indicator
 
-The filled part: up to the thumb, or from the first thumb to the last. Its place and length are written on it inline, and a design does not set these: `position: relative`, `inset-inline-start` and `width`, with `height: inherit` (on a vertical slider, `position: absolute`, `bottom` and `height`, with `width: inherit`).
+The filled part: up to the thumb, from the track's start or from the slider's `origin`, or from the first thumb to the last. Its place and length are written on it inline, and a design does not set these: `position: relative`, `inset-inline-start` and `width`, with `height: inherit` (on a vertical slider, `position: absolute`, `bottom` and `height`, with `width: inherit`).
 
 | Attribute | When |
 | --- | --- |
@@ -5227,8 +5227,8 @@ The filled part: up to the thumb, or from the first thumb to the last. Its place
 
 | Variable | Holds |
 | --- | --- |
-| `--start-position` | With thumbs that stay inside the control: where the filled part starts, or with one thumb where it ends. |
-| `--relative-size` | With thumbs that stay inside the control and a range: the filled part's length. |
+| `--start-position` | With thumbs that stay inside the control: where the filled part starts, or with one thumb and no `origin` where it ends. |
+| `--relative-size` | With thumbs that stay inside the control, and a range or an `origin`: the filled part's length. |
 
 ### Slider.Thumb
 

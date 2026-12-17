@@ -4512,6 +4512,27 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
     await snapshot("a slider whose thumb stays inside, at its most")
 
+    // From 0 of -20 to 80, a fifth of the way along: the filled part follows the thumb over it.
+    const zero = control.right - control.left - (high.right - high.left)
+    const from0 = (await box("sl6-control")).left + (high.right - high.left) / 2 + zero / 5
+    const middle = ({ left, right }: { left: number; right: number }) => (left + right) / 2
+    const filled = await box("sl6-fill")
+    expect(
+      Math.abs(filled.left - from0) < 0.5 &&
+        Math.abs(filled.right - middle(await box("sl6-thumb"))) < 0.5,
+      `a slider with an origin is filled from it to its thumb (${filled.left - from0})`
+    )
+    await id("sl6-thumb").focus()
+    await page.keyboard.press("Home")
+    await settled(page)
+    const below = await box("sl6-fill")
+    expect(
+      Math.abs(below.right - from0) < 0.5 &&
+        Math.abs(below.left - middle(await box("sl6-thumb"))) < 0.5,
+      `and from its thumb to it, with the thumb on the other side (${below.right - from0})`
+    )
+    await snapshot("a slider filled from its origin, its thumb below it")
+
     expect((await id("s3-value").textContent()) === "Cherry", "a select shows its value")
     await id("s3-trigger").click()
     await settled(page)

@@ -3201,6 +3201,28 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             </div>
           </div>
         </div>
+        <div
+          kpSlider
+          [kpId]="'sl6'"
+          [min]="-20"
+          [max]="80"
+          [origin]="0"
+          [defaultValue]="30"
+          [thumbAlignment]="'edge'"
+          data-testid="sl6"
+        >
+          <div kpSliderControl class="slider" data-testid="sl6-control">
+            <div kpSliderTrack class="slider-track">
+              <div kpSliderIndicator class="fill" data-testid="sl6-fill"></div>
+              <div
+                kpSliderThumb
+                class="thumb thumb-inside"
+                aria-label="Balance"
+                data-testid="sl6-thumb"
+              ></div>
+            </div>
+          </div>
+        </div>
         <ng-container kpSelect [kpId]="'s3'" [defaultValue]="'Cherry'">
           <button kpSelectTrigger class="select-trigger" data-testid="s3-trigger">
             <span kpSelectValue data-testid="s3-value"></span>

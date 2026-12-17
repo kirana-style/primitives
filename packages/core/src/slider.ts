@@ -70,6 +70,12 @@ export interface SliderProps<Value extends SliderValue = SliderValue> {
    * it stays inside. `"edge-client-only"` is the same here: nothing waits for the browser.
    */
   thumbAlignment?: "center" | "edge" | "edge-client-only" | undefined
+  /**
+   * The value one thumb's filled part starts at, on whichever side of it the thumb is: 0 for a
+   * balance from -50 to 50. Default `min`. It is held to the range, and a range's filled part,
+   * which runs between its thumbs, does not read it.
+   */
+  origin?: number | undefined
   /** Disabled: it cannot be changed. */
   disabled?: boolean | undefined
   /**
@@ -105,7 +111,7 @@ export interface Slider {
   /** What a pointer presses and drags on: it holds the track and the thumbs. */
   readonly control: Part
   readonly track: Part
-  /** The filled part of the track: up to the thumb, or between the first and the last. */
+  /** The filled part of the track: from `origin` to the thumb, or from the first to the last. */
   readonly indicator: Part
   /**
    * A thumb, by the index of its value. A thumb that was given none is asked for by a key (an
@@ -675,15 +681,27 @@ export function createSlider<Value extends SliderValue = SliderValue>(
         // The value as a length, which a server can write. With thumbs that stay inside it
         // ends at a thumb's centre, which is measured: until then, the value's share, which
         // is under the thumb wherever the thumb is.
-        const at = (index: number) =>
-          (inset.get() ? centre(share(list[index]!), index) : undefined) ?? share(list[index]!)
-        const start = list.length > 1 ? at(0) : 0
-        const end = list.length > 0 ? at(last) : 0
+        const at = (each: number, index: number) =>
+          (inset.get() ? centre(share(each), index) : undefined) ?? share(each)
+        const { origin } = props.get()
+        // One thumb's filled part starts where its track does, unless it has an origin. With
+        // one, it has two ends to write, as a range's has.
+        const ends = list.length > 1 || (list.length > 0 && origin !== undefined)
+        let start = list.length > 1 ? at(list[0]!, 0) : 0
+        let end = list.length > 0 ? at(list[last]!, last) : 0
+        if (list.length === 1 && origin !== undefined) {
+          const { min, max } = range.get()
+          // Where the thumb's centre is at that value, so nothing is filled when it is there.
+          // At an end of the range, the track's own end.
+          const begin = origin <= min ? 0 : origin >= max ? 100 : at(origin, 0)
+          start = Math.min(begin, end)
+          end = Math.max(begin, end)
+        }
         const sized = inset.get() && sizes.get() !== undefined
-        const from = sized && list.length > 1 ? "var(--start-position)" : `${start}%`
+        const from = sized && ends ? "var(--start-position)" : `${start}%`
         const length = !sized
           ? `${end - start}%`
-          : list.length > 1
+          : ends
             ? "var(--relative-size)"
             : "var(--start-position)"
         const style: PartStyle =
@@ -691,8 +709,8 @@ export function createSlider<Value extends SliderValue = SliderValue>(
             ? { position: "absolute", bottom: from, height: length, width: "inherit" }
             : { position: "relative", "inset-inline-start": from, width: length, height: "inherit" }
         if (sized) {
-          style["--start-position"] = `${list.length > 1 ? start : end}%`
-          if (list.length > 1) style["--relative-size"] = `${end - start}%`
+          style["--start-position"] = `${ends ? start : end}%`
+          if (ends) style["--relative-size"] = `${end - start}%`
         }
         return { ...state(), style }
       }),

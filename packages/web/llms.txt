@@ -4085,7 +4085,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/slider"
 ```
 
-`<kui-slider>` around `kui-part="root"`, a `value` (which says the value as it is written), a `control` with its `track`, `indicator` and a `thumb` for each value, in the values' order (or each with its `kui-index`). A thumb draws the hidden input a form reads. `value` and `default-value` (a range with a comma), `min`, `max`, `step`, `large-step`, `min-steps-between-values`, `thumb-alignment`, `orientation`, `disabled`, `read-only`, `name`, `form`, `locale`; it tells `value-change` and `value-committed`.
+`<kui-slider>` around `kui-part="root"`, a `value` (which says the value as it is written), a `control` with its `track`, `indicator` and a `thumb` for each value, in the values' order (or each with its `kui-index`). A thumb draws the hidden input a form reads. `value` and `default-value` (a range with a comma), `min`, `max`, `step`, `large-step`, `min-steps-between-values`, `thumb-alignment`, `origin`, `orientation`, `disabled`, `read-only`, `name`, `form`, `locale`; it tells `value-change` and `value-committed`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -4097,6 +4097,7 @@ Attributes of the element (each also a property, in camel case):
 - `large-step` (number): What Page Up, Page Down and an arrow with Shift move by. Default 10.
 - `min-steps-between-values` (number): How many steps two thumbs of a range stay apart. Default 0.
 - `thumb-alignment` (string): Where a thumb is at the ends of its range. `"center"` (the default): its centre on the control's edge, so half of it lies outside. `"edge"`: its edge on the control's edge, so it stays inside. `"edge-client-only"` is the same here: nothing waits for the browser.
+- `origin` (number): The value one thumb's filled part starts at, on whichever side of it the thumb is: 0 for a balance from -50 to 50. Default `min`. It is held to the range, and a range's filled part, which runs between its thumbs, does not read it.
 - `orientation` (string): Whether the track lies across (the default) or stands upright: a press and a drag follow it. The arrows do not: Up and the reading direction's forward raise a thumb either way, Down and back lower it.
 - `disabled` (boolean): Disabled: it cannot be changed.
 - `read-only` (boolean): Shown as it is, focusable, not changeable: no key and no pointer moves a thumb, and its value is still submitted with the form.
@@ -4181,7 +4182,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- indicator: The filled part: up to the thumb, or from the first thumb to the last. Its place and length are written on it inline, and a design does not set these: `position: relative`, `inset-inline-start` and `width`, with `height: inherit` (on a vertical slider, `position: absolute`, `bottom` and `height`, with `width: inherit`).
+- indicator: The filled part: up to the thumb, from the track's start or from the slider's `origin`, or from the first thumb to the last. Its place and length are written on it inline, and a design does not set these: `position: relative`, `inset-inline-start` and `width`, with `height: inherit` (on a vertical slider, `position: absolute`, `bottom` and `height`, with `width: inherit`).
     - `data-orientation="horizontal | vertical"`: The way the track runs.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
@@ -4192,8 +4193,8 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-    - `--start-position`: With thumbs that stay inside the control: where the filled part starts, or with one thumb where it ends.
-    - `--relative-size`: With thumbs that stay inside the control and a range: the filled part's length.
+    - `--start-position`: With thumbs that stay inside the control: where the filled part starts, or with one thumb and no `origin` where it ends.
+    - `--relative-size`: With thumbs that stay inside the control, and a range or an `origin`: the filled part's length.
 - thumb: What is dragged, and what the keyboard moves: a slider to assistive technology. Its place on the track is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` at its value's place and `top: 50%` (on a vertical slider, `bottom` and `left: 50%`), and a `translate` that centres it there (with `thumbAlignment: "edge"`, one that keeps it inside). The track needs `position: relative`. It holds a hidden input, which a form reads. A thumb that is given no `index` is the value at its place among the slider's thumbs, in the order they are written.
     - `data-orientation="horizontal | vertical"`: The way the track runs.
     - `data-disabled`: Present when it is disabled.

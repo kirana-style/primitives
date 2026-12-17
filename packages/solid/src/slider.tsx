@@ -52,6 +52,7 @@ function Root<Value extends SliderValue = number>(props: RootProps<Value>): JSX.
     "largeStep",
     "minStepsBetweenValues",
     "thumbAlignment",
+    "origin",
     "orientation",
     "disabled",
     "readOnly",

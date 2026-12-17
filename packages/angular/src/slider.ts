@@ -40,6 +40,11 @@ export class KpSlider<Value extends SliderValue = SliderValue> implements OnInit
   readonly minStepsBetweenValues = input(undefined, { transform: optionalNumber })
   /** `"edge"` keeps a thumb inside the control at the ends of its range. */
   readonly thumbAlignment = input<"center" | "edge" | "edge-client-only">()
+  /**
+   * The value one thumb's filled part starts at, on whichever side of it the thumb is: 0 for a
+   * balance from -50 to 50. Default `min`. A range's filled part does not read it.
+   */
+  readonly origin = input(undefined, { transform: optionalNumber })
   readonly orientation = input<"horizontal" | "vertical">()
   readonly disabled = input(false, { transform: booleanAttribute })
   /** Shown as it is, focusable, not changeable; its value is still submitted. */
@@ -76,6 +81,7 @@ export class KpSlider<Value extends SliderValue = SliderValue> implements OnInit
     largeStep: this.largeStep(),
     minStepsBetweenValues: this.minStepsBetweenValues(),
     thumbAlignment: this.thumbAlignment(),
+    origin: this.origin(),
     orientation: this.orientation(),
     disabled: this.disabled(),
     readOnly: this.readOnly(),

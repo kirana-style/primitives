@@ -118,6 +118,74 @@ describe("a slider whose thumbs stay inside", () => {
   })
 })
 
+describe("a slider filled from an origin", () => {
+  /** Where the filled part starts and how long it is, to a hundredth of a pixel. */
+  const filled = ({ fill, box }: Pick<ReturnType<typeof slider>, "fill" | "box">) => {
+    const { left, width } = box(fill)
+    return [Math.round(left * 100) / 100, Math.round(width * 100) / 100]
+  }
+
+  it("is filled from the origin to the thumb, on whichever side the thumb is", () => {
+    const made = slider({ min: -20, max: 80, origin: 0, defaultValue: 30 })
+    // 0 is a fifth of the way along 200, and 30 halfway.
+    expect(filled(made)).toEqual([40, 60])
+    made.props.set({ ...made.props.peek(), value: -20 })
+    expect(filled(made)).toEqual([0, 40])
+    made.props.set({ ...made.props.peek(), value: 0 })
+    expect(filled(made)).toEqual([40, 0])
+  })
+
+  it("meets the thumb's centre where the thumb stays inside, and the track at its ends", () => {
+    const made = slider({ origin: 25, defaultValue: 25, thumbAlignment: "edge" })
+    // The centre travels from 10 to 190: at 25 it is at 55, and nothing is filled.
+    expect(filled(made)).toEqual([55, 0])
+    made.props.set({ ...made.props.peek(), value: 100 })
+    expect(filled(made)).toEqual([55, 135])
+    made.props.set({ ...made.props.peek(), value: 0 })
+    expect(filled(made)).toEqual([10, 45])
+    made.props.set({ ...made.props.peek(), origin: 100, value: 50 })
+    expect(filled(made)).toEqual([100, 100])
+    made.props.set({ ...made.props.peek(), origin: 0 })
+    expect(filled(made)).toEqual([0, 100])
+  })
+
+  it("is filled from the start again once it has none", () => {
+    const made = slider({ origin: 50, defaultValue: 75, thumbAlignment: "edge" })
+    expect(made.fill.style.getPropertyValue("--relative-size")).not.toBe("")
+    made.props.set({ ...made.props.peek(), origin: undefined })
+    expect(filled(made)).toEqual([0, 145])
+    expect(made.fill.style.getPropertyValue("--relative-size")).toBe("")
+  })
+
+  it("holds an origin outside the range to it", () => {
+    const made = slider({ min: 10, max: 60, origin: 0, defaultValue: 35 })
+    expect(filled(made)).toEqual([0, 100])
+    made.props.set({ ...made.props.peek(), origin: 99 })
+    expect(filled(made)).toEqual([100, 100])
+  })
+
+  it("runs from the other side in a page read right to left, and up a track that stands", () => {
+    document.documentElement.dir = "rtl"
+    onTestFinished(() => document.documentElement.removeAttribute("dir"))
+    expect(filled(slider({ origin: 50, defaultValue: 75 }))).toEqual([50, 50])
+    const { fill, box } = slider({ origin: 50, defaultValue: 75, orientation: "vertical" })
+    expect(box(fill).top).toBe(50)
+    expect(box(fill).bottom).toBe(100)
+  })
+
+  it("is not read by a range, filled between its thumbs", () => {
+    expect(filled(slider({ origin: 50, defaultValue: [60, 80] }))).toEqual([120, 40])
+  })
+
+  it("is in the same place on a server", () => {
+    const made = createSlider(signal<SliderProps>({ id: "s", value: 25, origin: 50 }))
+    expect(made.indicator.props.peek().style).toMatchObject({
+      "inset-inline-start": "25%",
+      width: "25%",
+    })
+  })
+})
+
 /** A control 200 wide with a thumb for each name, each asked for by its name and no index. */
 function unnumbered(given: Partial<SliderProps>, names: string[]) {
   style(`

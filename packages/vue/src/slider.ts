@@ -69,6 +69,7 @@ const Root = defineComponent({
     largeStep: Number,
     minStepsBetweenValues: Number,
     thumbAlignment: String as PropType<SliderProps["thumbAlignment"]>,
+    origin: Number,
     orientation: String as PropType<"horizontal" | "vertical">,
     disabled: Boolean,
     readOnly: Boolean,

@@ -5081,7 +5081,7 @@ export const Slider = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** The filled part: up to the thumb, or from the first thumb to the last. Its place and length are written on it inline, and a design does not set these: `position: relative`, `inset-inline-start` and `width`, with `height: inherit` (on a vertical slider, `position: absolute`, `bottom` and `height`, with `width: inherit`). */
+  /** The filled part: up to the thumb, from the track's start or from the slider's `origin`, or from the first thumb to the last. Its place and length are written on it inline, and a design does not set these: `position: relative`, `inset-inline-start` and `width`, with `height: inherit` (on a vertical slider, `position: absolute`, `bottom` and `height`, with `width: inherit`). */
   Indicator: {
     /** The way the track runs. */
     orientation: {

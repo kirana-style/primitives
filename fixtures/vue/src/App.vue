@@ -2639,6 +2639,22 @@ const stageWords = (step: SortableListMessage) =>
           </Slider.Track>
         </Slider.Control>
       </Slider.Root>
+      <Slider.Root
+        id="sl6"
+        :min="-20"
+        :max="80"
+        :origin="0"
+        :default-value="30"
+        thumb-alignment="edge"
+        data-testid="sl6"
+      >
+        <Slider.Control class="slider" data-testid="sl6-control">
+          <Slider.Track class="slider-track">
+            <Slider.Indicator class="fill" data-testid="sl6-fill" />
+            <Slider.Thumb class="thumb thumb-inside" aria-label="Balance" data-testid="sl6-thumb" />
+          </Slider.Track>
+        </Slider.Control>
+      </Slider.Root>
       <Select.Root id="s3" default-value="Cherry">
         <Select.Trigger class="select-trigger" data-testid="s3-trigger">
           <Select.Value data-testid="s3-value" />

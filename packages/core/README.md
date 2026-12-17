@@ -20,7 +20,7 @@ makes one end to end.
 
 ## Where to read on
 
-- [The documentation](https://ui.kirana-style.workers.dev/docs/primitives).
+- [The documentation](https://ui.kirana.style/docs/primitives).
 - `CHANGELOG.md` in this package: what changed in each version.
 - [The repository](https://github.com/kirana-style/primitives), where [issues](https://github.com/kirana-style/primitives/issues) go.
 

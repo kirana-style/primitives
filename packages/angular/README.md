@@ -54,7 +54,7 @@ Each part is a directive on your own element, all of them from the package root.
 
 ## Where to read on
 
-- [The documentation](https://ui.kirana-style.workers.dev/docs/primitives): getting started, styling, animation, forms, and a page
+- [The documentation](https://ui.kirana.style/docs/primitives): getting started, styling, animation, forms, and a page
   for each component with a live example.
 - `llms.txt` in this package: every component, part, prop, attribute and CSS variable of this
   version, for a model to read; and a skill for a coding agent in `skills/`.

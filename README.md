@@ -7,7 +7,7 @@ framework that renders it in that framework's idiom.
 > **Status: before 1.0.** On npm as `@kirana-ui/*`, one version for every package. The API may still
 > change between versions.
 
-[Documentation](https://ui.kirana-style.workers.dev/docs/primitives) · [Get started](https://ui.kirana-style.workers.dev/docs/primitives/installation) ·
+[Documentation](https://ui.kirana.style/docs/primitives) · [Get started](https://ui.kirana.style/docs/primitives/installation) ·
 [Changelog](CHANGELOG.md)
 
 Install the package for your framework, which brings the core with it:

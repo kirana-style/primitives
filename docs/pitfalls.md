@@ -1128,6 +1128,12 @@ note. Three places hold them:
   `tests/core/popup.test.ts`.
 - **A popup kept in the page while closed does nothing**: it is not in the stack and takes no
   focus until it opens.
+- **A popup open before its trigger is drawn is placed against the trigger when it comes.** A
+  popup open from the start, whose trigger a framework draws after it or which waits for its
+  data, was placed once against nothing, at the page's corner, and stayed there: the trigger
+  was kept as it attached, and nothing asked for a placement. Attaching a trigger now places
+  an open popup again. Held by `tests/core/popup.test.ts` ("a popup open before what it is
+  placed against is drawn": a popover, a menu, a select, a tooltip, and a combobox's input).
 - **Focus goes back along a chain, read as the popup closes**: the trigger; if it is gone or
   hidden, what had focus before; if that is gone too, the popup this one was opened from. A
   row that opens a dialog and is removed by what the dialog does is the usual case.

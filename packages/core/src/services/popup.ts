@@ -185,6 +185,9 @@ export function createPopup(options: PopupOptions): Popup {
     trigger: () => trigger,
     attachTrigger(element) {
       trigger = element
+      // Open before its trigger was drawn (open from the start, a trigger drawn later): it is
+      // placed against the trigger now. Closed, nothing is placed.
+      position?.refresh()
       return () => {
         if (trigger === element) trigger = undefined
       }

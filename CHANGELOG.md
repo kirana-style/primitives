@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.4.7](https://github.com/kirana-style/primitives/compare/v0.4.6...v0.4.7) (2026-12-19)
+
+
+### Features
+
+* a slider filled from an origin ([#172](https://github.com/kirana-style/primitives/issues/172)) ([bb9b701](https://github.com/kirana-style/primitives/commit/bb9b70188148182934df83d9da62d06bd61895ef))
+
+
+### Bug fixes
+
+* an agent leaves alone what a modal dialog hides, by its ref too ([#169](https://github.com/kirana-style/primitives/issues/169)) ([ca8d5e7](https://github.com/kirana-style/primitives/commit/ca8d5e79ff9aad256d38cf918c7f6100de557a23))
+* an open popup is placed against a trigger drawn after it ([#174](https://github.com/kirana-style/primitives/issues/174)) ([57314a3](https://github.com/kirana-style/primitives/commit/57314a33680e111b4a34b9eeb119e1abb5bf425b))
+* the agent bridge records a change made behind a modal dialog ([#167](https://github.com/kirana-style/primitives/issues/167)) ([386e01d](https://github.com/kirana-style/primitives/commit/386e01dbe4392cc4612b40ef8f4675a2ef83b503))
+
+
+### Documentation
+
+* the readmes link to the site's own domain ([#173](https://github.com/kirana-style/primitives/issues/173)) ([f50c99a](https://github.com/kirana-style/primitives/commit/f50c99a170a794cdeb34c8afddeebb66c0349fdc))
+
+
+### Dependencies
+
+* bump the minor-and-patch group with 18 updates ([#171](https://github.com/kirana-style/primitives/issues/171)) ([22e9b8d](https://github.com/kirana-style/primitives/commit/22e9b8d391023cc8cf6d51ac718d896b5b13a255))
+
 ## [0.4.6](https://github.com/kirana-style/primitives/compare/v0.4.5...v0.4.6) (2026-12-15)
 
 

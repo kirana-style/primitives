@@ -6,9 +6,19 @@ import { bindable } from "../../packages/core/src/bindable.ts"
 import { details } from "../../packages/core/src/part.ts"
 import type { ChangeDetails, Part } from "../../packages/core/src/part.ts"
 import { computed, effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
+import { createCombobox } from "../../packages/core/src/combobox.ts"
+import type { ComboboxProps } from "../../packages/core/src/combobox.ts"
+import { createMenu } from "../../packages/core/src/menu.ts"
+import type { MenuProps } from "../../packages/core/src/menu.ts"
+import { createPopover } from "../../packages/core/src/popover.ts"
+import type { PopoverProps } from "../../packages/core/src/popover.ts"
+import { createSelect } from "../../packages/core/src/select.ts"
+import type { SelectProps } from "../../packages/core/src/select.ts"
 import { lockPage, popupFocus } from "../../packages/core/src/services/popup-focus.ts"
 import { createPopup } from "../../packages/core/src/services/popup.ts"
 import type { PopupOptions } from "../../packages/core/src/services/popup.ts"
+import { createTooltip } from "../../packages/core/src/tooltip.ts"
+import type { TooltipProps } from "../../packages/core/src/tooltip.ts"
 import { find, focused, mount, style } from "./page.ts"
 
 /**
@@ -296,5 +306,82 @@ describe("a modal popup", () => {
     find(root, "text").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
     expect(over.open.peek()).toBe(true)
     expect(under.open.peek()).toBe(true)
+  })
+})
+
+/** A popup placed against its trigger: what a component gives an adapter to draw one. */
+interface Placed {
+  positioner: Part
+  popup: Part
+  mount(): () => void
+  setOpen(open: boolean, details: ChangeDetails): void
+}
+
+/**
+ * Draws `made` open, then, once it has been placed against nothing, the element it is placed
+ * against (`later`, its trigger unless said), at 300..400 × 200..230. Answers the popup, which
+ * is 120 × 60.
+ */
+async function drawnLater<Made extends Placed>(
+  made: Made,
+  later: (made: Made) => Part,
+  tag: "button" | "input" = "button"
+): Promise<HTMLElement> {
+  const root = mount(
+    `<div id="late-positioner"><div id="late-popup" style="width: 120px; height: 60px">P</div></div>`
+  )
+  // Found before they are bound: a part that writes `id` renames its element.
+  const positioner = find(root, "late-positioner")
+  const drawn = find(root, "late-popup")
+  const stops = [bind(positioner, made.positioner), bind(drawn, made.popup), made.mount()]
+  onTestFinished(() => {
+    made.setOpen(false, details("test"))
+    for (const stop of stops.reverse()) stop()
+  })
+  // Its first placement, with nothing to be placed against, is done by then.
+  await new Promise((resolve) => setTimeout(resolve))
+  const element = document.createElement(tag)
+  element.style.cssText =
+    "position: fixed; left: 300px; top: 200px; width: 100px; height: 30px; box-sizing: border-box"
+  root.prepend(element)
+  stops.push(bind(element, later(made)))
+  return drawn
+}
+
+const top = (element: HTMLElement) => Math.round(element.getBoundingClientRect().top)
+
+describe("a popup open before what it is placed against is drawn", () => {
+  // Open from the start, the trigger drawn after the popup: a framework that draws the popup
+  // first, a trigger that waits for its data. It is placed under the trigger once it comes.
+  it("a popover", async () => {
+    const made = createPopover(signal<PopoverProps>({ id: "late", defaultOpen: true }))
+    const placed = await drawnLater(made, (each) => each.trigger)
+    await expect.poll(() => top(placed)).toBe(230)
+  })
+
+  it("a menu", async () => {
+    const made = createMenu(signal<MenuProps>({ id: "late", defaultOpen: true }))
+    const placed = await drawnLater(made, (each) => each.trigger)
+    await expect.poll(() => top(placed)).toBe(230)
+  })
+
+  it("a select", async () => {
+    const made = createSelect(signal<SelectProps<string>>({ id: "late", defaultOpen: true }))
+    made.alignItemWithTrigger.set(false)
+    const placed = await drawnLater(made, (each) => each.trigger)
+    await expect.poll(() => top(placed)).toBe(230)
+  })
+
+  it("a tooltip", async () => {
+    const made = createTooltip(signal<TooltipProps>({ id: "late", defaultOpen: true }))
+    const placed = await drawnLater(made, (each) => each.trigger)
+    // Over its trigger, which is a tooltip's side.
+    await expect.poll(() => top(placed)).toBe(140)
+  })
+
+  it("a combobox, placed against its input", async () => {
+    const made = createCombobox(signal<ComboboxProps<string>>({ id: "late", defaultOpen: true }))
+    const placed = await drawnLater(made, (each) => each.input, "input")
+    await expect.poll(() => top(placed)).toBe(230)
   })
 })

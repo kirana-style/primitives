@@ -149,6 +149,64 @@ describe("list navigation", () => {
     expect(window.scrollY).toBe(0)
   })
 
+  it("shows a row whole in a box drawn smaller than it is laid out, as far as at rest", async () => {
+    // A popup that comes in scaled from 95%, held there, and the box that scrolls inside it:
+    // five rows and a little, in a box whose height is not a whole number of pixels.
+    const forty = Array.from(
+      { length: 40 },
+      (_each, at) =>
+        `<div id="r${at}" role="option" tabindex="-1" style="height: 20px">Row ${at}</div>`
+    )
+    const root = mount(
+      `<div id="popup" style="transform: scale(0.95); transform-origin: 20% 70%">
+        <div id="box" tabindex="-1" style="height: 100.5px; overflow: auto; border: 3px solid">
+          ${forty.join("")}
+        </div>
+      </div>`
+    )
+    const popup = find(root, "popup")
+    const box = find(root, "box")
+    const made = createList({ selector: '[role="option"]' })
+    for (const each of box.children) made.row().attach(each as HTMLElement)
+    made.attach(box)
+    box.addEventListener("keydown", (event) => made.key(event))
+    box.focus()
+    // Where the row lies inside the box's border, measured at rest: how far its top is below
+    // the top, and its bottom above the bottom. Whole in view is to within a pixel: the box's
+    // client height is a whole number, which an engine may round up from the 100.5 it shows.
+    const lies = (id: string) => {
+      popup.style.transform = ""
+      const around = box.getBoundingClientRect()
+      const at = find(root, id).getBoundingClientRect()
+      popup.style.transform = "scale(0.95)"
+      return { top: at.top - (around.top + 3), bottom: around.bottom - 3 - at.bottom }
+    }
+    for (let at = 0; at < 12; at++) {
+      await press("ArrowDown")
+      expect(focused()).toBe(`r${at}`)
+      const { top, bottom } = lies(`r${at}`)
+      expect(top, `r${at}`).toBeGreaterThanOrEqual(-1)
+      expect(bottom, `r${at}`).toBeGreaterThanOrEqual(-1)
+    }
+    // Far from where it was measured, each end is reached as a box at its own size reaches it.
+    await press("End")
+    expect(lies("r39").bottom).toBeGreaterThanOrEqual(-1)
+    expect(lies("r39").bottom).toBeLessThanOrEqual(1)
+    await press("Home")
+    expect(lies("r0").top).toBeGreaterThanOrEqual(-1)
+    expect(lies("r0").top).toBeLessThanOrEqual(1)
+    // And up past the top, from a row far down.
+    made.highlight(made.rows()[25], true)
+    expect(lies("r25").bottom).toBeLessThanOrEqual(1)
+    for (let at = 24; at >= 16; at--) {
+      await press("ArrowUp")
+      expect(focused()).toBe(`r${at}`)
+      const { top, bottom } = lies(`r${at}`)
+      expect(top, `r${at}`).toBeGreaterThanOrEqual(-1)
+      expect(bottom, `r${at}`).toBeGreaterThanOrEqual(-1)
+    }
+  })
+
   it("a pointer at rest is not a pointer moving, whatever comes to lie under it", () => {
     list()
     const move = (x: number, y: number, at: "screen" | "client" = "screen") => {

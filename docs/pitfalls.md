@@ -239,6 +239,14 @@ note. Three places hold them:
   places, not elements: End asks the virtualizer for the last row, the list itself holds
   focus while it is drawn, and the row takes focus as it arrives. Each row says its place
   (`aria-setsize`, `aria-posinset`): assistive technology cannot count what is not there.
+- **A list that highlights a row by itself gives way while a place is held.** A command
+  highlights its first shown item whenever no other is. A key that asks the virtualizer for a
+  row not drawn yet leaves nothing highlighted until it arrives, and in that moment the first
+  row took the highlight and the input named it. While the list holds a place (the keys' row
+  on its way, or the highlighted row scrolled out of the page), the command highlights
+  nothing by itself and tells nothing; the row is told as it arrives, with the key's reason.
+  Held by `tests/core/virtualized.test.ts` ("goes by place to rows that are not drawn, which
+  take the highlight as they come").
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.

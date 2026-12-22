@@ -1200,6 +1200,7 @@ The types they name, from the same entry unless it says another (the rest are un
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
+- A long list draws only the rows in view, with a virtualizer of the page's own: Listbox, Select, Combobox, Autocomplete and Command take `virtualized` on the root, a `ListCollection` of every row (`count`, `label(index)` for typing, `disabled(index)`, `indexOf(value)` for where a list opens, and `scrollToIndex(index)`, the virtualizer's own scroll), and each item drawn takes its `index`. The items go where the anatomy puts them, in an element of the page's own as tall as every row. The keys then move by place: a row that is not drawn is asked for and takes the highlight as it arrives, and each row says `aria-setsize` and `aria-posinset`. A combobox, an autocomplete and a command filter nothing then: the collection is what is left, so a long command menu is a Command whose collection the page filters by the text `onInputValueChange` tells it.
 - `PortalProvider` (`container`) says where the popups inside it are drawn, in place of the end of `<body>`: a shadow root's host, a full-screen element.
 - An agent can read and use a page built with these: `createAgent()` from `@kirana-ui/vue/agent` gives `snapshot()`, `act({ steps })`, `query()`, `history()`, `undo()` and `redo()`; what it changes reaches the same callbacks with `details.source === "agent"`. "Agent", above, has the whole of it.
 
@@ -2365,6 +2366,7 @@ Props of its root:
 - `loop?: boolean`: Whether a step past an end of the list goes round to the other.
 - `disabled?: boolean`: Disabled: nothing can be typed or chosen.
 - `autoHighlight?: boolean`: Whether the first item shown is highlighted from the start and again whenever the text changes, so Enter does it with no arrow key first, as a command palette is used. Default: `true`. With `false`, nothing is highlighted until the input has focus or an arrow or the pointer moves to an item.
+- `virtualized?: ListCollection`: Every row, when only some are in the page (a virtualizer draws the ones in view). The keys then move by place, and each item is given its `index`. The caller filters: the collection is what is left, every item, group and line drawn is shown whatever is typed, and the list is `empty` when the collection's `count` is 0.
 - `@input-value-change: (value: string, details: ChangeDetails<"input-change">) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
 - `@highlighted-value-change: (value: string | null, details: ChangeDetails<"item-hover" | "list-navigation" | "input-change" | "input-focus">) => void`: Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer (`"item-hover"`), focus coming to the input with nothing highlighted (`"input-focus"`), or what is typed, which puts it on the first item still shown (`"input-change"`). Told `null` when no item is highlighted. `details.cancel()` keeps a move of the keys or the pointer from happening.
 - `@select: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void`: An item was chosen: its value. Heard after the item's own `@select`.
@@ -2383,6 +2385,7 @@ Each part, and its own props:
     - `label?: string`: What is filtered; the item's text when left out.
     - `keywords?: readonly string[]`: Other words the item answers to.
     - `alwaysRender?: boolean`: Shown whatever is typed: the filter does not hide it. It is not a match, so the list is still `empty` while it is the only item shown.
+    - `index?: number`: Its place among all the rows, in a virtualized list.
     - `value?: string`: What `@select` is told when this item is chosen; its `label`, or its text, when left out.
     - `@select: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void`: This item was chosen: told what the root's `@select` is told, before it.
 - `<Command.Separator>` draws a `<div>`. A line between groups. Hidden while something is typed.

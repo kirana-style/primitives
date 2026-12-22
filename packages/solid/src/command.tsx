@@ -1,4 +1,4 @@
-import type { ChangeDetails, ChangeNotice, StateOf } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, ListCollection, StateOf } from "@kirana-ui/core"
 import type {
   CommandHighlightedValueChangeReason,
   CommandInputValueChangeReason,
@@ -50,6 +50,11 @@ export type RootProps = PartComponentProps<
     /** Whether the first item shown is highlighted from the start. Default: `true`. */
     autoHighlight?: boolean
     disabled?: boolean
+    /**
+     * Every row, when only some are in the page: each item is then given its `index`, and the
+     * caller filters.
+     */
+    virtualized?: ListCollection
     id?: string
   }
 >
@@ -67,6 +72,7 @@ function Root(props: RootProps): JSX.Element {
     "loop",
     "autoHighlight",
     "disabled",
+    "virtualized",
     "id",
   ])
   const generated = createUniqueId()
@@ -80,6 +86,7 @@ function Root(props: RootProps): JSX.Element {
     loop: local.loop,
     autoHighlight: local.autoHighlight,
     disabled: local.disabled,
+    virtualized: local.virtualized,
     onInputValueChange: (value: string, details: ChangeDetails<CommandInputValueChangeReason>) =>
       local.onInputValueChange?.(value, details),
     onSelect: (value: string, details: ChangeNotice<CommandItemSelectReason>) =>
@@ -123,6 +130,8 @@ export type ItemProps = PartComponentProps<
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
     onSelect?: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void
     id?: string
+    /** Its place among all the rows, in a virtualized list. */
+    index?: number
   }
 >
 export type SeparatorProps = PartComponentProps<
@@ -176,6 +185,7 @@ function Item(props: ItemProps): JSX.Element {
     "alwaysRender",
     "onSelect",
     "id",
+    "index",
   ])
   const generated = createUniqueId()
   const options = toSignal(() => ({
@@ -184,6 +194,7 @@ function Item(props: ItemProps): JSX.Element {
     keywords: local.keywords,
     alwaysRender: local.alwaysRender,
     onSelect: local.onSelect,
+    index: local.index,
     id: local.id ?? generated,
   }))
   const part = useCommand().item(

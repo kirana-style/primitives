@@ -132,6 +132,15 @@ from one core. The package for a framework is all a project installs.
    time; a control a cell holds is reached with Enter or F2 and left with Escape, and Tab
    leaves the grid past such controls, whatever their `tabindex`. Rows are chosen with
    `selectionMode`; `SelectAll` and `SelectRow` are the checkboxes for it.
+9. A long list draws only the rows in view, with a virtualizer of the page's own (on every
+   framework; the custom elements take none): a Listbox, a Select, a Combobox, an
+   Autocomplete or a Command takes `virtualized` on its root, a `ListCollection` of every row
+   (`count`, `label(index)`, `disabled(index)`, `indexOf(value)`, `scrollToIndex(index)`),
+   and each item drawn takes its `index`, in an element of the page's own as tall as every
+   row, where the anatomy puts the items. The keys move by place and ask for a row that is
+   not drawn. A combobox, an autocomplete and a command then filter nothing: a long command
+   menu is a `Command` whose collection the page filters by the text `onInputValueChange`
+   tells it.
 
 Per framework: React takes `render` for another element; Vue takes `as` / `as-child`, binds
 with `v-model:value` and names props in kebab case; Svelte takes a `child` snippet and

@@ -242,6 +242,21 @@ note. Three places hold them:
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.
+- **A highlight taken away takes its place with it.** Over a collection the list keeps the
+  place the keys went to, and the row drawn there takes the highlight as it comes into the
+  page. A combobox that took its highlight away as one typed kept the place: the caller's
+  filtered collection drew another item at it, that item was highlighted, and Enter chose it
+  (thirteen arrows, then `999`, and the thirteenth of the nineteen rows left was on); in a
+  palette the next arrow went on from the old place. Closing wrote the input back, the caller
+  gave every item again, and the row at the old place was on when the list opened. The
+  combobox now forgets the place wherever it takes the highlight away itself (`clear` in
+  `combobox.ts`: typing, closing, opening on nothing), so nothing is highlighted and the next
+  arrow goes to the first row, as in a list whose rows are all drawn; with `autoHighlight`
+  the first row the caller gives is. No fixture virtualizes a combobox, and the fault was the
+  core's alone. Held by `tests/core/virtualized.test.ts` ("typing forgets the place the arrows
+  were on", "in a palette, typing forgets the place too", "opened again by typing, or by an
+  arrow, starts from the first row", "asked to, typing highlights the first row the caller
+  gives", and the autocomplete's "Enter keeps the text as typed").
 - **Letters are one word by when they were pressed, not by when the page got to them.** The
   pause that ends a word was measured between the handling of two keys. A page that takes longer
   than the pause to draw a letter (ten thousand rows, a slow machine) then cut a name typed

@@ -53,7 +53,9 @@ from one core. The package for a framework is all a project installs.
    - an entrance starts from `[data-starting-style]`, an exit ends at
      `[data-ending-style]`: write the hidden style under both and add a `transition`;
    - a placed popup's measures are on its positioner: `--anchor-width`, `--available-height`,
-     `--transform-origin`.
+     `--transform-origin`, written once it is placed, a moment after it opens. Give a
+     `max-height` that reads `--available-height` a fallback (`var(--available-height, 100dvh)`),
+     or a virtualizer that measures the list as it is drawn draws every row;
    - a part `llms.txt` says is hidden at times (an editable's preview while editing, a step's
      content, a filtered item) has the `hidden` attribute then: a `display` set on it shows it
      all the time, so set it under `:not([hidden])`;

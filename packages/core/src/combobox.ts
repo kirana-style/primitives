@@ -170,7 +170,8 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
    * (`{ apple: "Apple" }`). The input shows a value by its label from here before the list has
    * ever been opened. With the items written in the markup that is all it is for. With a
    * `Collection` it is the list itself: the combobox filters it by what is typed, and the
-   * `Collection` draws what is left.
+   * `Collection` draws what is left. With `virtualized` it only names the values: the caller
+   * filters, and draws the rows in view.
    */
   items?:
     | readonly ComboboxItemData<Value>[]
@@ -229,6 +230,9 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
   /**
    * Every row, when only some are in the page (a virtualizer draws the ones in view). The
    * caller then filters: the collection is what is left, and each item is given its `index`.
+   * The combobox filters nothing, and `items` beside it only names the values (the input's
+   * text for a chosen one whose row is not drawn). Draw the rows in view without a
+   * `Collection`, which draws every item `items` leaves.
    */
   virtualized?: ListCollection | undefined
   /**
@@ -680,11 +684,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     const label = labelOf(one)
     return { value: one, label, values: [one], labels: [label] }
   })
-  const list = createList({
-    selector: '[role="option"]',
-    virtual: true,
-    places: byPlace(() => props.peek().virtualized),
-  })
+  const places = byPlace(() => props.peek().virtualized)
+  const list = createList({ selector: '[role="option"]', virtual: true, places })
   const rows = new Map<Value, ListRow>()
   const shown = new Set<Shown>()
   const registered = signal(0)
@@ -841,6 +842,19 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
       quiet--
     }
     lit = valueOf(list.highlighted.peek())
+  }
+
+  /**
+   * Takes the highlight away, and the place it was on. Over a collection the list keeps the
+   * place the keys went to: kept, the row the caller's next collection draws there would take
+   * the highlight as it came into the page, and the next arrow would go on from it. Nothing is
+   * highlighted, and the next arrow goes to the first row, as in a list whose rows are all
+   * drawn. A key's move still waiting for its row is given up with it.
+   */
+  function clear() {
+    places.reset()
+    late = undefined
+    list.highlight(undefined)
   }
 
   /**
@@ -1099,7 +1113,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     opening = undefined
     // Typed at, nothing is highlighted unless asked to; a suggestion, only for text.
     awaited = false
-    if (!auto() || (free && text.trim() === "")) return list.highlight(undefined)
+    if (!auto() || (free && text.trim() === "")) return clear()
     // Drawn from data, the items for this text are not in the page yet.
     if (fromData) return ((awaited = true), arrive())
     if (list.collection()) list.move("first")
@@ -1125,7 +1139,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
       const every = list.collection()
       if (every) {
         const at = start === null ? -1 : (every.indexOf?.(start) ?? -1)
-        return at >= 0 ? list.goto(at) : list.highlight(undefined)
+        return at >= 0 ? list.goto(at) : clear()
       }
       const row = start === null ? undefined : rows.get(start)
       return list.highlight(row && list.rows().includes(row) ? row : undefined, true)
@@ -1140,7 +1154,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
       return
     }
     // Typed at, and not asked to highlight: nothing is.
-    if (typed.peek() && !first) return list.highlight(undefined)
+    if (typed.peek() && !first) return clear()
     const every = list.collection()
     if (every) {
       const one = value.peek()
@@ -1672,7 +1686,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
             if (!open.get()) {
               landed = false
               awaited = false
-              return untracked(() => list.highlight(undefined))
+              return untracked(clear)
             }
             if (landed || unplaced()) return
             queueMicrotask(() => {

@@ -1,6 +1,6 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
+import type { ChangeDetails, ChangeNotice, ListCollection } from "@kirana-ui/core"
 import type {
   CommandHighlightedValueChangeReason,
   CommandInputValueChangeReason,
@@ -27,6 +27,8 @@ export class KpCommand implements OnInit {
     transform: booleanAttribute,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
+  /** Every row, when only some are in the page: each item is then given its `index`. */
+  readonly virtualized = input<ListCollection>()
   readonly kpId = input<string>()
   readonly inputValueChanged = output<{
     value: string
@@ -55,6 +57,7 @@ export class KpCommand implements OnInit {
     loop: this.loop(),
     autoHighlight: this.autoHighlight(),
     disabled: this.disabled(),
+    virtualized: this.virtualized(),
     onInputValueChange: (value: string, details: ChangeDetails<CommandInputValueChangeReason>) => {
       this.inputValueChanged.emit({ value, details })
       if (details.canceled) return
@@ -175,6 +178,8 @@ export class KpCommandItem implements OnInit {
   readonly keywords = input<readonly string[]>()
   /** Shown whatever is typed. It is not a match: the list is still empty while it alone is. */
   readonly alwaysRender = input(false, { transform: booleanAttribute })
+  /** Its place among all the rows, in a virtualized list. */
+  readonly index = input<number>()
   readonly kpId = input<string>()
   /** This item was chosen: told what the root's `itemSelected` is told, before it. */
   readonly itemSelected = output<{
@@ -193,6 +198,7 @@ export class KpCommandItem implements OnInit {
     alwaysRender: this.alwaysRender(),
     onSelect: (value: string, details: ChangeNotice<CommandItemSelectReason>) =>
       this.itemSelected.emit({ value, details }),
+    index: this.index(),
     id: this.kpId() ?? this.generated,
   }))
 

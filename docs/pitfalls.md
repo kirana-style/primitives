@@ -239,6 +239,14 @@ note. Three places hold them:
   places, not elements: End asks the virtualizer for the last row, the list itself holds
   focus while it is drawn, and the row takes focus as it arrives. Each row says its place
   (`aria-setsize`, `aria-posinset`): assistive technology cannot count what is not there.
+- **A list that highlights a row by itself gives way while a place is held.** A command
+  highlights its first shown item whenever no other is. A key that asks the virtualizer for a
+  row not drawn yet leaves nothing highlighted until it arrives, and in that moment the first
+  row took the highlight and the input named it. While the list holds a place (the keys' row
+  on its way, or the highlighted row scrolled out of the page), the command highlights
+  nothing by itself and tells nothing; the row is told as it arrives, with the key's reason.
+  Held by `tests/core/virtualized.test.ts` ("goes by place to rows that are not drawn, which
+  take the highlight as they come").
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.
@@ -266,6 +274,21 @@ note. Three places hold them:
   from it, and nothing pulls the scroll back. Held by `tests/core/virtualized.test.ts` ("keeps
   the row it went to when the list shrinks around it with nothing scrolled", "leaves a list
   scrolled away from its row where it was put, and the keys go on from the row").
+- **A highlight taken away takes its place with it.** Over a collection the list keeps the
+  place the keys went to, and the row drawn there takes the highlight as it comes into the
+  page. A combobox that took its highlight away as one typed kept the place: the caller's
+  filtered collection drew another item at it, that item was highlighted, and Enter chose it
+  (thirteen arrows, then `999`, and the thirteenth of the nineteen rows left was on); in a
+  palette the next arrow went on from the old place. Closing wrote the input back, the caller
+  gave every item again, and the row at the old place was on when the list opened. The
+  combobox now forgets the place wherever it takes the highlight away itself (`clear` in
+  `combobox.ts`: typing, closing, opening on nothing), so nothing is highlighted and the next
+  arrow goes to the first row, as in a list whose rows are all drawn; with `autoHighlight`
+  the first row the caller gives is. No fixture virtualizes a combobox, and the fault was the
+  core's alone. Held by `tests/core/virtualized.test.ts` ("typing forgets the place the arrows
+  were on", "in a palette, typing forgets the place too", "opened again by typing, or by an
+  arrow, starts from the first row", "asked to, typing highlights the first row the caller
+  gives", and the autocomplete's "Enter keeps the text as typed").
 - **Letters are one word by when they were pressed, not by when the page got to them.** The
   pause that ends a word was measured between the handling of two keys. A page that takes longer
   than the pause to draw a letter (ten thousand rows, a slow machine) then cut a name typed
@@ -1468,6 +1491,22 @@ note. Three places hold them:
   attached a moment later. Its rectangles are divided by its drawn size over its laid-out
   size. Nothing is written to undo the transform for the measure: that starts the design's
   transition over (`select.test.ts`, "is measured as it lies").
+- **A list scrolls in its own pixels, not the screen's.** A row was brought into view by
+  measuring it and its box on the screen, where a transform scales both, and the box's scroll
+  counts in its own pixels. In a popup that comes in scaled from 95%, a select of 200 items
+  opened on the 150th scrolled a twentieth short and left it below the list's end, and each key
+  past the bottom left the row cut by a twentieth of the list's height: Select, Combobox,
+  Listbox, Menu, Command, Tree and the trigger menu all highlight through that one place. What
+  the screen measures is now divided by the scale the box is drawn at, its drawn height over
+  its laid-out height, which the select's place over its trigger reads the same way
+  (`services/scale.ts`). A laid-out height is a whole number of pixels, so that scale is near:
+  a row far away is reached a few pixels out, and measured once more where it then is. A
+  translate moves no distance; a rotation and a scale on the rows alone are not undone, and a
+  box drawn at no size (an entrance from 0) has nothing to measure. Held by
+  `tests/core/list.test.ts` ("shows a row whole in a box drawn smaller than it is laid out, as
+  far as at rest") and `tests/core/select.test.ts` ("a select's list that comes in scaled":
+  "opens with its chosen item whole in view, as far down as at rest", "keeps the highlighted
+  item whole in view as the keys go past its bottom and its top").
 - **A placement that answers late must not move what is no longer followed.** Positioning
   resolves in a promise; a popup that has taken its place another way since (a select over
   its trigger) drops the answer.

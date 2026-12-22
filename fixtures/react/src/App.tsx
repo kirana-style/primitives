@@ -208,17 +208,25 @@ const VCOUNT = 10_000
 const firstRow = (top: number) => Math.max(0, Math.floor(top / VROW) - 1)
 const rowsFrom = (first: number) =>
   Array.from({ length: 13 }, (_, at) => first + at).filter((each) => each < VCOUNT)
+// Brings a row into the window the element `id` scrolls, as a virtualizer's own scroll does.
+const scrollToRow = (id: string, index: number) => {
+  const list = document.getElementById(id)!
+  const top = index * VROW
+  if (top < list.scrollTop) list.scrollTop = top
+  else if (top + VROW > list.scrollTop + list.clientHeight)
+    list.scrollTop = top + VROW - list.clientHeight
+}
 const ROWS = {
   count: VCOUNT,
   label: (index: number) => `Row ${index}`,
   indexOf: (value: unknown) => value as number,
-  scrollToIndex(index: number) {
-    const list = document.getElementById("vl1")!
-    const top = index * VROW
-    if (top < list.scrollTop) list.scrollTop = top
-    else if (top + VROW > list.scrollTop + list.clientHeight)
-      list.scrollTop = top + VROW - list.clientHeight
-  },
+  scrollToIndex: (index: number) => scrollToRow("vl1", index),
+}
+// The same ten thousand as commands, in the command list's own window.
+const RUNS = {
+  count: VCOUNT,
+  label: (index: number) => `Row ${index}`,
+  scrollToIndex: (index: number) => scrollToRow("vc1-list", index),
 }
 const COMMANDS = ["New", "Open", "Print"]
 // The triggers of the trigger menu over a text area: people after `@`, commands after `/`.
@@ -557,6 +565,8 @@ export function App() {
   // The turn the reader is in, as a control beside the conversation reads it.
   const [turn, setTurn] = useState("none")
   const [first, setFirst] = useState(0)
+  const [runFirst, setRunFirst] = useState(0)
+  const [runRan, setRunRan] = useState("none")
   const [ran, setRan] = useState("none")
   const [tags, setTags] = useState<string[]>(["New"])
   const [align, setAlign] = useState<string[]>(["left"])
@@ -2155,6 +2165,40 @@ export function App() {
           </Combobox.Popup>
         </Combobox.Root>
         <output data-testid="cp1-output">{ran}</output>
+        <Command.Root
+          id="vc1"
+          loop
+          virtualized={RUNS}
+          className="command"
+          data-testid="vc1"
+          onSelect={(next: string) => setRunRan(next)}
+        >
+          <Command.Input aria-label="Run" data-testid="vc1-input" />
+          <Command.List
+            className="virtual"
+            aria-label="Runs"
+            data-testid="vc1-list"
+            onScroll={(event: { currentTarget: HTMLElement }) =>
+              setRunFirst(firstRow(event.currentTarget.scrollTop))
+            }
+          >
+            <div className="virtual-space">
+              {rowsFrom(runFirst).map((each) => (
+                <Command.Item
+                  key={each}
+                  index={each}
+                  id={`vc1-${each}`}
+                  className="item virtual-row"
+                  style={{ top: `${each * VROW}px` }}
+                  data-testid={`vc1-${each}`}
+                >
+                  {`Row ${each}`}
+                </Command.Item>
+              ))}
+            </div>
+          </Command.List>
+        </Command.Root>
+        <output data-testid="vc1-output">{runRan}</output>
         <Field.Root id="fcb" name="city" data-testid="fcb">
           <Field.Label data-testid="fcb-label">City</Field.Label>
           <Combobox.Root id="fcbc" required autoHighlight>

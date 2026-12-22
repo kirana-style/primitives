@@ -74,7 +74,12 @@ export interface AutocompleteProps {
   name?: string | undefined
   /** The id of the form the control belongs to, when it is not inside it. */
   form?: string | undefined
-  /** Every row, when only some are in the page: each item is then given its `index`. */
+  /**
+   * Every row, when only some are in the page (a virtualizer draws the ones in view): each item
+   * is then given its `index`. The caller filters (the collection is what is left) and draws the
+   * rows in view. Leave out `items`: they are for a `Collection`, which draws every suggestion
+   * left, not the ones in view.
+   */
   virtualized?: ListCollection | undefined
   /**
    * The first suggestion for what was typed is highlighted as one types, so Enter takes it.

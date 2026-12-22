@@ -168,17 +168,25 @@
   const firstRow = (top: number) => Math.max(0, Math.floor(top / VROW) - 1)
   const rowsFrom = (first: number) =>
     Array.from({ length: 13 }, (_, at) => first + at).filter((each) => each < VCOUNT)
+  // Brings a row into the window the element `id` scrolls, as a virtualizer's own scroll does.
+  const scrollToRow = (id: string, index: number) => {
+    const list = document.getElementById(id)!
+    const top = index * VROW
+    if (top < list.scrollTop) list.scrollTop = top
+    else if (top + VROW > list.scrollTop + list.clientHeight)
+      list.scrollTop = top + VROW - list.clientHeight
+  }
   const ROWS = {
     count: VCOUNT,
     label: (index: number) => `Row ${index}`,
     indexOf: (value: unknown) => value as number,
-    scrollToIndex(index: number) {
-      const list = document.getElementById("vl1")!
-      const top = index * VROW
-      if (top < list.scrollTop) list.scrollTop = top
-      else if (top + VROW > list.scrollTop + list.clientHeight)
-        list.scrollTop = top + VROW - list.clientHeight
-    },
+    scrollToIndex: (index: number) => scrollToRow("vl1", index),
+  }
+  // The same ten thousand as commands, in the command list's own window.
+  const RUNS = {
+    count: VCOUNT,
+    label: (index: number) => `Row ${index}`,
+    scrollToIndex: (index: number) => scrollToRow("vc1-list", index),
   }
   const COMMANDS = ["New", "Open", "Print"]
   const PLACES = ["Oslo", "Osaka", "Paris"]
@@ -483,6 +491,8 @@
   // A page's toasts are made once: a long time, so a test reads them.
   const toaster = createToaster({ timeout: 600_000 })
   let first = $state(0)
+  let runFirst = $state(0)
+  let runRan = $state("none")
   let ran = $state<unknown>("none")
   let tags = $state<readonly unknown[] | undefined>(["New"])
   let align = $state<readonly unknown[] | undefined>(["left"])
@@ -1844,6 +1854,38 @@
       </Combobox.Popup>
     </Combobox.Root>
     <output data-testid="cp1-output">{ran}</output>
+    <Command.Root
+      id="vc1"
+      loop
+      virtualized={RUNS}
+      class="command"
+      data-testid="vc1"
+      onSelect={(next: string) => (runRan = next)}
+    >
+      <Command.Input aria-label="Run" data-testid="vc1-input" />
+      <Command.List
+        class="virtual"
+        aria-label="Runs"
+        data-testid="vc1-list"
+        onscroll={(event: { currentTarget: HTMLElement }) =>
+          (runFirst = firstRow(event.currentTarget.scrollTop))}
+      >
+        <div class="virtual-space">
+          {#each rowsFrom(runFirst) as each (each)}
+            <Command.Item
+              index={each}
+              id={`vc1-${each}`}
+              class="item virtual-row"
+              style={`top: ${each * VROW}px`}
+              data-testid={`vc1-${each}`}
+            >
+              {`Row ${each}`}
+            </Command.Item>
+          {/each}
+        </div>
+      </Command.List>
+    </Command.Root>
+    <output data-testid="vc1-output">{runRan}</output>
     <Field.Root id="fcb" name="city" data-testid="fcb">
       <Field.Label data-testid="fcb-label">City</Field.Label>
       <Combobox.Root id="fcbc" required autoHighlight>

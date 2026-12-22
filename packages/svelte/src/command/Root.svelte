@@ -20,6 +20,7 @@
     loop,
     autoHighlight,
     disabled,
+    virtualized,
     id,
     ...rest
   }: RootProps = $props()
@@ -46,6 +47,7 @@
       loop,
       autoHighlight,
       disabled,
+      virtualized,
       onInputValueChange: changeInput,
       onHighlightedValueChange: changeHighlight,
       onSelect: (value: string, by: ChangeNotice<CommandItemSelectReason>) => onSelect?.(value, by),

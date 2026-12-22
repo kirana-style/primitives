@@ -53,7 +53,8 @@ export const ANCHORED = {
   "--anchor-width": "The anchor's width.",
   "--anchor-height": "The anchor's height.",
   "--available-width": "The width between the anchor and the edge of the viewport.",
-  "--available-height": "The height between the anchor and the edge of the viewport.",
+  "--available-height":
+    "The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.",
   "--transform-origin": "The point of the popup nearest its anchor, to scale from.",
 }
 

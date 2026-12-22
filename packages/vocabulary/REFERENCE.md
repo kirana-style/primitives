@@ -474,7 +474,7 @@ Places the list against the input: against the chips' box when the input is in o
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 
 ### Combobox.Popup
@@ -647,7 +647,7 @@ Places the menu against its trigger. It carries the geometry.
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 | `--positioner-width` | The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size. |
 | `--positioner-height` | The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size. |
@@ -1044,7 +1044,7 @@ Places the popup against the trigger. It carries the geometry.
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 | `--positioner-width` | The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size. |
 | `--positioner-height` | The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size. |
@@ -1186,7 +1186,7 @@ Places the menu against its trigger. It carries the geometry.
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 | `--positioner-width` | The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size. |
 | `--positioner-height` | The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size. |
@@ -1477,7 +1477,7 @@ Places the popup against the open item's trigger. It carries the geometry.
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 | `--positioner-width` | The open content's width, measured as the popup's is. |
 | `--positioner-height` | The open content's height, measured as the popup's is. |
@@ -1987,7 +1987,7 @@ Places the list against the input: against the chips' box when the input is in o
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 
 ### Autocomplete.Popup
@@ -3330,7 +3330,7 @@ Places the popup against the step's target, or in the middle of the viewport for
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 
 ### Tour.Popup
@@ -3456,7 +3456,7 @@ Places the list under the trigger that was typed, where the caret stood before i
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 
 ### TriggerMenu.Popup
@@ -3595,7 +3595,7 @@ Places the popup against the trigger. It carries the geometry.
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 | `--positioner-width` | The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size. |
 | `--positioner-height` | The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size. |
@@ -4527,7 +4527,7 @@ Places the popup against the trigger. It carries the geometry.
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 | `--positioner-width` | The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size. |
 | `--positioner-height` | The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size. |
@@ -5025,7 +5025,7 @@ Places the list against the trigger. It carries the geometry. As a sheet it is n
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 
 ### Select.ScrollUpArrow
@@ -5578,7 +5578,7 @@ Places the popup against the trigger. It carries the geometry.
 | `--anchor-width` | The anchor's width. |
 | `--anchor-height` | The anchor's height. |
 | `--available-width` | The width between the anchor and the edge of the viewport. |
-| `--available-height` | The height between the anchor and the edge of the viewport. |
+| `--available-height` | The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`. |
 | `--transform-origin` | The point of the popup nearest its anchor, to scale from. |
 | `--positioner-width` | The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size. |
 | `--positioner-height` | The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size. |

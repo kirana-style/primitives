@@ -318,7 +318,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - popup: The list of items. With a `list` inside, what holds it: a dialog around an input and the list. As a sheet, a design moves it by what it says of the drag, and gives it `touch-action: none` where a finger drags it.
     - `data-open`: Present when it is open.
@@ -1036,7 +1036,7 @@ Attributes of the element (each also a property, in camel case):
 
 Properties only:
 
-- `items`: The values with their labels: a list of them, groups of them (`{ value, items }`, `value` the group's name), or, for values that are text, the labels by value (`{ apple: "Apple" }`). The input shows a value by its label from here before the list has ever been opened. With the items written in the markup that is all it is for. With a `Collection` it is the list itself: the combobox filters it by what is typed, and the `Collection` draws what is left.
+- `items`: The values with their labels: a list of them, groups of them (`{ value, items }`, `value` the group's name), or, for values that are text, the labels by value (`{ apple: "Apple" }`). The input shows a value by its label from here before the list has ever been opened. With the items written in the markup that is all it is for. With a `Collection` it is the list itself: the combobox filters it by what is typed, and the `Collection` draws what is left. With `virtualized` it only names the values: the caller filters, and draws the rows in view.
 - `filter`: Whether an item is shown for what was typed. Default: its label holds the text, without regard to case. `null`: every item is shown, and the caller draws the ones it wants (or gives the `items` it wants, when they are loaded for what was typed).
 - `itemToStringLabel`: For values that are objects: the text the input shows for one, and what an item drawn with no text of its own is filtered by. Without it, an object's own `label` names it, then the label `items` gives it, then the item's text in the markup.
 - `itemToStringValue`: For values that are objects: the text the form is sent for one. Without it, the `value` of an object shaped `{ value, label }` is sent, and any other object as JSON.
@@ -1160,7 +1160,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - popup: The list of items. With a `list` inside, what holds it: a dialog around an input and the list. As a sheet, a design moves it by what it says of the drag, and gives it `touch-action: none` where a finger drags it.
     - `data-open`: Present when it is open.
@@ -1336,7 +1336,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -1637,7 +1637,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -2340,7 +2340,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -2551,7 +2551,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -2990,7 +2990,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The open content's width, measured as the popup's is.
     - `--positioner-height`: The open content's height, measured as the popup's is.
@@ -3422,7 +3422,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -4013,7 +4013,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - scroll-up-arrow: In the page while there is more of the list above: it scrolls the list while the pointer moves over it.
     - `data-direction="up | down"`: The way it scrolls the list.
@@ -4974,7 +4974,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -5073,7 +5073,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - popup: The step itself: a dialog that stays in the page from the first step to the last, and moves.
     - `data-open`: Present when it is open.
@@ -5244,7 +5244,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - popup: The list of items, a listbox. A press in it keeps focus and the caret in the field.
     - `data-open`: Present when it is open.

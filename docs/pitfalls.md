@@ -247,6 +247,18 @@ note. Three places hold them:
   nothing by itself and tells nothing; the row is told as it arrives, with the key's reason.
   Held by `tests/core/virtualized.test.ts` ("goes by place to rows that are not drawn, which
   take the highlight as they come").
+- **A row's place is its `index` as it is now, not as it was drawn.** The list read a row's
+  `index` once, as it attached. A caller who filters keeps a row its filter does not take away,
+  as a framework keeps a keyed row, and gives it another `index`: the list kept it at its old
+  place, the keys went to places where nothing was, and in a combobox of ten thousand rows the
+  second arrow after typing highlighted nothing. A row now follows its `index` while it is in
+  the page (an effect in the row's `attach`, on the options its `aria-posinset` is read from,
+  so no adapter passes anything). The highlighted row takes its place along. A row that comes
+  to the place the keys are going to takes the highlight only while no row has it, and is
+  handed it as the row that had it leaves: frameworks get to their rows in orders of their own,
+  and end the same. Held by `tests/core/virtualized.test.ts` ("a row its caller's filter keeps
+  and moves", each test in two orders) and, for rows kept by place and given another value,
+  "rows kept by place, given another value by the filter".
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.

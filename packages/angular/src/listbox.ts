@@ -65,7 +65,10 @@ export class KpListboxItem implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   /** What typing matches; the item's text when left out. */
   readonly label = input<string>()
-  /** Its place among all the rows, in a virtualized list. */
+  /**
+   * Its place among all the rows, in a virtualized list. Followed while the row is in the
+   * page: a row its caller's filter keeps and moves answers to its new place.
+   */
   readonly index = input<number>()
   readonly root = inject(KpListbox)
   private readonly put = hostPart()

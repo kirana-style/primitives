@@ -70,7 +70,10 @@ export type ItemProps = PartAttributes<
     label?: string | undefined
     /** The item's id: the input names the highlighted item by it. One is made when left out. */
     id?: string | undefined
-    /** Its place among all the rows, in a virtualized list. */
+    /**
+     * Its place among all the rows, in a virtualized list. Followed while the row is in the
+     * page: a row its caller's filter keeps and moves answers to its new place.
+     */
     index?: number | undefined
   }
 >

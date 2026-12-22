@@ -1034,8 +1034,8 @@ The types they name, from the same entry unless it says another (the rest are un
     - `goto(index: number): void`
     - `holding(): boolean`
     - `place(index: number | undefined): Record<string, string | undefined>`
-    - `attached(row: ListRow, index: number | undefined): void`: A row with a place is in the page.
-    - `detached(row: ListRow, index: number | undefined, had: boolean): void`: A row has left the page; `had` says it had the highlight.
+    - `attached(row: ListRow, index: number | undefined): void`: A row with a place is in the page. A row in the page that moves is told `detached` from the place it had, with `had` false, then `attached` at its new one.
+    - `detached(row: ListRow, index: number | undefined, had: boolean): void`: A row has left the page or its place; `had` says it left the page with the highlight.
     - `highlighted(row: ListRow): void`: The highlight went to a row some other way: by the pointer, by a press.
     - `reset(): void`
 - `ListRow`: One row of a list: an option, a menu's item.
@@ -1048,7 +1048,7 @@ The types they name, from the same entry unless it says another (the rest are un
     - `disabled?: boolean`
     - `label?: string`: What typing matches; the row's text when left out.
     - `hidden?: boolean`: Not shown (filtered out): the keys pass it over as if it were not there.
-    - `index?: number`: Its place among all the rows, when only some are in the page (`collection`).
+    - `index?: number`: Its place among all the rows, when only some are in the page (`collection`). Followed while the row is in the page: a row its caller's filter keeps and moves answers to its new place.
 - `Part` (`@kirana-ui/core`): One part of a component as the core gives it: the props for its element, and the DOM work that starts once the element is in the page.
     - `props: ReadonlySignal<PartProps>`: The part's props, the same object until one of them changes.
     - `attach(element: HTMLElement): () => void`: DOM work for the part's element (focus, measures, layers). Returns the cleanup.
@@ -1427,7 +1427,7 @@ Each part, and its own props:
     - `value: unknown`: Required. What the combobox's value is while this item is chosen.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What is filtered and what the input shows; the item's text when left out.
-    - `index?: number`: Its place among all the rows, in a virtualized list.
+    - `index?: number`: Its place among all the rows, in a virtualized list. Followed while the row is in the page: a row its caller's filter keeps and moves answers to its new place.
 - `<Autocomplete.Empty>` draws a `<div>`. Drawn while no item is shown for what was typed.
 - `<Autocomplete.Status>` draws a `<div>`. Says how the list stands ("3 results", "Loading") to software that reads the page, as its text changes. Keep it in the page and change what it holds: inside the popup, or beside the input.
 
@@ -2239,7 +2239,7 @@ Each part, and its own props:
     - `value: unknown`: Required. What the combobox's value is while this item is chosen.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What is filtered and what the input shows; the item's text when left out.
-    - `index?: number`: Its place among all the rows, in a virtualized list.
+    - `index?: number`: Its place among all the rows, in a virtualized list. Followed while the row is in the page: a row its caller's filter keeps and moves answers to its new place.
 - `<Combobox.ItemIndicator>` draws a `<span>`.
     - `keepMounted?: boolean`: Keeps the mark in the page while its item is not chosen.
 - `<Combobox.Empty>` draws a `<div>`. Drawn while no item is shown for what was typed.
@@ -3591,7 +3591,7 @@ Each part, and its own props:
 - `<Listbox.Item>` draws a `<div>`.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
-    - `index?: number`: Its place among all the rows, in a virtualized list.
+    - `index?: number`: Its place among all the rows, in a virtualized list. Followed while the row is in the page: a row its caller's filter keeps and moves answers to its new place.
     - `value: unknown`: Required. What is in the listbox's value while this item is chosen.
 - `<Listbox.ItemIndicator>` draws a `<span>`.
     - `keepMounted?: boolean`: Keeps the mark in the page while its item is not chosen.
@@ -5090,7 +5090,7 @@ Each part, and its own props:
 - `<Select.Item>` draws a `<div>`.
     - `disabled?: boolean`: Disables this item: it cannot be chosen, and the arrows pass over it.
     - `label?: string`: What typeahead matches and the trigger shows; the item's text when left out.
-    - `index?: number`: Its place among all the rows, in a virtualized list.
+    - `index?: number`: Its place among all the rows, in a virtualized list. Followed while the row is in the page: a row its caller's filter keeps and moves answers to its new place.
     - `value: unknown`: Required. What the select's value is while this item is chosen.
 - `<Select.ItemText>` draws a `<span>`. The item's name: what the trigger shows once it is chosen.
 - `<Select.ItemIndicator>` draws a `<span>`.

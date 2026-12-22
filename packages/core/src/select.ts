@@ -148,7 +148,10 @@ export interface SelectItemOptions {
   disabled?: boolean
   /** What typeahead matches and the trigger shows; the item's text when left out. */
   label?: string
-  /** Its place among all the rows, in a virtualized list. */
+  /**
+   * Its place among all the rows, in a virtualized list. Followed while the row is in the
+   * page: a row its caller's filter keeps and moves answers to its new place.
+   */
   index?: number
 }
 

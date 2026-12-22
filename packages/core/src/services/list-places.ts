@@ -32,9 +32,12 @@ export interface ListPlaces {
   goto(index: number): void
   holding(): boolean
   place(index: number | undefined): Record<string, string | undefined>
-  /** A row with a place is in the page. */
+  /**
+   * A row with a place is in the page. A row in the page that moves is told `detached` from
+   * the place it had, with `had` false, then `attached` at its new one.
+   */
   attached(row: ListRow, index: number | undefined): void
-  /** A row has left the page; `had` says it had the highlight. */
+  /** A row has left the page or its place; `had` says it left the page with the highlight. */
   detached(row: ListRow, index: number | undefined, had: boolean): void
   /** The highlight went to a row some other way: by the pointer, by a press. */
   highlighted(row: ListRow): void
@@ -150,18 +153,26 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
     attached(row, index) {
       if (index === undefined || !read()) return
       drawn.set(index, row)
-      // The row the keys asked for, now in the page.
-      if (index === wanted && list.highlighted() !== row) arrive(row)
+      // The highlight is on the row: moved by its caller's filter, it takes the place along.
+      if (list.highlighted() === row) wanted = index
+      // The row the keys asked for, now in the page. Not while another row has the highlight:
+      // that one is still at this place, about to move away or to leave.
+      else if (index === wanted && !list.highlighted()) arrive(row)
     },
     detached(row, index, had) {
       if (index === undefined) return
       if (drawn.get(index) === row) drawn.delete(index)
+      if (!had) return
+      // Another row came to its place before it left (a filter that took it away, or rows kept
+      // by place and given another value): that row takes the highlight, as one arriving does.
+      const there = index === wanted ? drawn.get(index) : undefined
+      if (there) return arrive(there)
       // Scrolled out of the page, it had focus: the list takes it, so the keys go on from
       // the same place.
       const element = list.element()
-      if (had && !list.virtual && element?.isConnected) element.focus({ preventScroll: true })
+      if (!list.virtual && element?.isConnected) element.focus({ preventScroll: true })
       const kept = scrolls
-      if (!had || index !== wanted || !kept) return
+      if (index !== wanted || !kept) return
       // The row the list is settling on has left the page. Looked at once the page has drawn:
       // still the row it is going to, still not in the page, and nothing around it scrolled,
       // the virtualizer drew another window by itself, and is asked for the row again.

@@ -100,7 +100,7 @@ A Direction provider says the reading direction where no page can be asked.
   The conformance run plays them, and compares their DOM with the frameworks' state by state,
   in every scenario but these: a part drawn as another element (`composition`), a design
   system's own parts (`design`), the direction provider (`direction`), handles read from
-  another component (`handles`), a virtualized list (`virtual`), a portal's container
+  another component (`handles`), virtualized lists (`virtual`, `command-virtual`), a portal's container
   (`container`), and the second page (`ids`, `open-popup`, `late`). `WEB` in
   `tests/conformance/run.ts` lists what they play.
 - **Small.** The core has one dependency (`@floating-ui/dom`), and the calendar, the month

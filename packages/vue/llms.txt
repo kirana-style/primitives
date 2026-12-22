@@ -906,7 +906,7 @@ The services the library's own components are made of, from `@kirana-ui/core/aut
 - `lockScroll(document: Document): () => void`: Stops the page scrolling while a modal layer is open. Counted: the last unlock restores.
 - `POSITION_DEFAULTS`: Where a popup goes unless told: under its anchor and centred on it, with no gap.
 - `createPlacement(defaults: Partial<PositionOptions> | ((given: Partial<PositionOptions>) => Partial<PositionOptions>) = {}, direction?: ReadonlySignal<Direction>): PopupPlacement`: A place against a trigger, with a kind's own defaults under what its positioner asks for. The defaults may be read from signals (a menu in a bar that is a column opens beside its trigger) and may depend on what was asked (a context menu's offsets are its own with no `side`). `direction` is the provider's the component is inside, when it is inside one: what a logical side is read in.
-- `createPosition(options: ReadonlySignal<PositionOptions>, direction?: ReadonlySignal<Direction>): Position`: Places a popup's positioner with Floating UI and writes Base UI's geometry on it: `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, `--transform-origin`, and the position itself. These are the only inline styles the library writes. The side and alignment are state, for the parts' `data-side` and `data-align`. A logical side is read in `direction` (a provider's) when it is given, and in the direction the anchor is laid out in otherwise.
+- `createPosition(options: ReadonlySignal<PositionOptions>, direction?: ReadonlySignal<Direction>): Position`: Places a popup's positioner with Floating UI and writes Base UI's geometry on it: `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`, `--transform-origin`, and the position itself. These are the only inline styles the library writes. The variables are written as a placement resolves, the first a few microtasks after the positioner attaches with its popup open: before the first paint, but after whatever runs in the same task. The side and alignment are state, for the parts' `data-side` and `data-align`. A logical side is read in `direction` (a provider's) when it is given, and in the direction the anchor is laid out in otherwise.
 - `pointAnchor(read: () => { x: number; y: number }, from?: Element): Anchor`: A point of the viewport as an anchor; `from` is the element it was pressed in. A popup placed at a point is not kept beside it, as Base UI keeps no context menu: an offset along its side (`alignOffset`) moves it off the point, and where it does not fit it is moved over the point to stay in view, or to the other side when `collisionAvoidance` asks for `side: "flip"`.
 - `clearGeometry(element: HTMLElement, name: string)`: Takes a style property the core set off `element`, and stops keeping it there.
 - `setGeometry(element: HTMLElement, name: string, value: string)`: Sets a style property the core owns on `element`, and keeps it there.
@@ -1187,7 +1187,7 @@ The types they name, from the same entry unless it says another (the rest are un
 - Each part's props are a type of the same entry, named for the part alone, without the component's name, and its events another: `Tabs.Root`'s are `RootProps` and `RootEmits`, `Tabs.Tab`'s `TabProps` (`import type { RootProps, RootEmits, TabProps } from "@kirana-ui/vue/tabs"`); a component of one part names them for itself (`ButtonProps`). A part also takes `as`, `as-child` and the attributes of the element it draws.
 - Each component's "Anatomy" is where its parts go: a part is written inside the part it is indented under, with elements of your own between them where the design needs any. `(optional)` marks a wrapper that may be left out, what it holds then written where the wrapper would be; `(repeated)` a part written once for each entry (an item, a tab, a toast), or any number of times; `(as above)` a part drawn in full where it first appears. It is the library's own data (`inside`, `optional` and `repeated` on each part of `@kirana-ui/vocabulary`), held against the pages the library is tested with: write a part nowhere else.
 - These parts draw no element, and take no attributes: every `Portal` (what is inside is drawn at the end of `<body>`), `AlertDialog.Root`, `Autocomplete.Root`, `Autocomplete.Collection`, `Calendar.Months`, `Calendar.Weekdays`, `Calendar.Weeks`, `Combobox.Root`, `Combobox.Value`, `Combobox.Collection`, `ContextMenu.Root`, `ContextMenu.SubmenuRoot`, `DateField.Segments`, `DatePicker.Root`, `DatePicker.Segments`, `DatePicker.Months`, `DatePicker.Weekdays`, `DatePicker.Weeks`, `Dialog.Root`, `Drawer.Root`, `Field.Validity`, `FileUpload.Items`, `HoverCard.Root`, `Menu.Root`, `Menu.SubmenuRoot`, `MonthPicker.Rows`, `Pagination.Items`, `Popover.Root`, `Rating.Items`, `Select.Root`, `SortableList.Root`, `TagsInput.Items`, `TimeField.Segments`, `Toast.List`, `Tooltip.Root`, `Tour.Root`, `TriggerMenu.Root` and `YearPicker.Rows`. Every other part draws the element named for it below.
-- A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip`, `Tour` and `TriggerMenu` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
+- A popup is drawn in a portal at the end of `<body>`. In `Autocomplete`, `Combobox`, `ContextMenu`, `DatePicker`, `HoverCard`, `Menu`, `NavigationMenu`, `Popover`, `Select`, `Tooltip`, `Tour` and `TriggerMenu` it is `Portal` > `Positioner` > `Popup`: the `Positioner` places it against its trigger and carries `--anchor-width`, `--available-height`, `--transform-origin` and `data-side`, written once the popup is placed, a moment after it opens and before it is painted. A `max-height` that reads only `--available-height` has no limit before then, and a virtualizer that measures its list as it is drawn then draws every row: give it a fallback, `var(--available-height, 100dvh)`. `AlertDialog`, `Dialog` and `Drawer` have no `Positioner`: there it is `Portal` > `Backdrop` and `Popup`, and the design places the popup. A dialog and an alert dialog may put the `Popup` in a `Viewport`, the box a long one scrolls in.
 - Every `Positioner` takes the same options (`side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding`, `collisionBoundary`, `collisionAvoidance`, `sticky`, `arrowPadding`, `positionMethod`, `anchor`), listed once under "Positioner options" with their defaults. An anchor may change while the popup is open, and the popup follows.
 - Every change callback of a value the component holds is `(value, details)`: `details.reason`, `details.event`, `details.source` (mouse, touch, pen, keyboard, virtual, programmatic, agent), and `details.cancel()` to keep the value as it was (`@checked-change`, `@editing-change`, `@expanded-change`, `@files-change`, `@format-change`, `@highlighted-value-change`, `@index-change`, `@input-value-change`, `@layout-change`, `@month-change`, `@move`, `@open-change`, `@page-change`, `@playing-change`, `@pressed-change`, `@select`, `@selected-change`, `@sizes-change`, `@snap-point-change`, `@sort-change`, `@step-change`, `@value-change`, `@visible-change` and `@year-change`). These carry `details` too, but are told, not asked (the change is made already, or nothing waits on the answer), so `details.cancel()` does nothing: `@at-bottom-change`, `@at-top-change`, `@current-item-change`, `@items-in-view-change`, `@query-change`, `@resize`, `@select` of `Command`, `@value-change` of `Input` and `PasswordInput`, `@value-committed`, `@value-complete` and `onFormSubmit`. A callback that reports something that happened takes only that, and cannot be refused: `@files-reject`, `@hover-change`, `@loading-status-change`, `@value-invalid` and `onClearErrors`.
 - `details` is typed with the reasons its callback is told: `ChangeDetails<DialogOpenChangeReason>`, each callback's union named under "Types" (`<Component><Callback>Reason`) and every reason said under "Reasons"; the same lists are data in `@kirana-ui/vocabulary` (each part's `callbacks`, and `reasons`). A callback told of a change that is made already has a `ChangeNotice`, whose `cancel()` does nothing. `isDismissal(details.reason)` says whether a person put something away (Escape, a press outside, focus leaving, a swipe) rather than chose something in it: `if (!open && isDismissal(details.reason) && dirty) details.cancel()`. A handler typed `(value, details: ChangeDetails)` fits every callback.
@@ -1200,6 +1200,7 @@ The types they name, from the same entry unless it says another (the rest are un
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
+- A long list draws only the rows in view, with a virtualizer of the page's own: Listbox, Select, Combobox, Autocomplete and Command take `virtualized` on the root, a `ListCollection` of every row (`count`, `label(index)` for typing, `disabled(index)`, `indexOf(value)` for where a list opens, and `scrollToIndex(index)`, the virtualizer's own scroll), and each item drawn takes its `index`. The items go where the anatomy puts them, in an element of the page's own as tall as every row. The keys then move by place: a row that is not drawn is asked for and takes the highlight as it arrives, and each row says `aria-setsize` and `aria-posinset`. A combobox, an autocomplete and a command filter nothing then: the collection is what is left, so a long command menu is a Command whose collection the page filters by the text `onInputValueChange` tells it.
 - `PortalProvider` (`container`) says where the popups inside it are drawn, in place of the end of `<body>`: a shadow root's host, a full-screen element.
 - An agent can read and use a page built with these: `createAgent()` from `@kirana-ui/vue/agent` gives `snapshot()`, `act({ steps })`, `query()`, `history()`, `undo()` and `redo()`; what it changes reaches the same callbacks with `details.source === "agent"`. "Agent", above, has the whole of it.
 
@@ -1400,7 +1401,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, leaving it empty is then invalid.
 - `name?: string`: The input's name in the form around it.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
+- `virtualized?: ListCollection`: Every row, when only some are in the page (a virtualizer draws the ones in view): each item is then given its `index`. The caller filters (the collection is what is left) and draws the rows in view. Leave out `items`: they are for a `Collection`, which draws every suggestion left, not the ones in view.
 - `autoHighlight?: boolean`: The first suggestion for what was typed is highlighted as one types, so Enter takes it. Off by default: no suggestion is highlighted for having been typed at, and Enter is the form's, with the text as typed, until an arrow or the pointer has gone to one.
 - `highlightedValue?: string | null`: `v-model:highlightedValue`. The highlighted suggestion's value: the one Enter takes, what a page previews as the reader goes through the list. `null`: none is. Given, it is the caller's, shown while the list is open: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
 - `defaultHighlightedValue?: string | null`: The suggestion the list is on the first time it opens with nothing typed, when the caller does not hold `highlightedValue`; `null` for none. Read once.
@@ -1476,7 +1477,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - popup: The list of items. With a `list` inside, what holds it: a dialog around an input and the list. As a sheet, a design moves it by what it says of the drag, and gives it `touch-action: none` where a finger drags it.
     - `data-open`: Present when it is open.
@@ -2191,13 +2192,13 @@ Props of its root:
 - `readOnly?: boolean`: Its value can be read and not changed. The list still opens and can be gone through, by the pointer and the arrows, but no press and no Enter chooses; nothing typed is taken, and its clear and chip buttons do nothing. It keeps focus, and its value is still submitted.
 - `name?: string`: With a name, the value is submitted with the form around it.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `items?: readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[] | Readonly<Record<string, string>>`: The values with their labels: a list of them, groups of them (`{ value, items }`, `value` the group's name), or, for values that are text, the labels by value (`{ apple: "Apple" }`). The input shows a value by its label from here before the list has ever been opened. With the items written in the markup that is all it is for. With a `Collection` it is the list itself: the combobox filters it by what is typed, and the `Collection` draws what is left.
+- `items?: readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[] | Readonly<Record<string, string>>`: The values with their labels: a list of them, groups of them (`{ value, items }`, `value` the group's name), or, for values that are text, the labels by value (`{ apple: "Apple" }`). The input shows a value by its label from here before the list has ever been opened. With the items written in the markup that is all it is for. With a `Collection` it is the list itself: the combobox filters it by what is typed, and the `Collection` draws what is left. With `virtualized` it only names the values: the caller filters, and draws the rows in view.
 - `itemToStringLabel?: (value: Value) => string`: For values that are objects: the text the input shows for one, and what an item drawn with no text of its own is filtered by. Without it, an object's own `label` names it, then the label `items` gives it, then the item's text in the markup.
 - `itemToStringValue?: (value: Value) => string`: For values that are objects: the text the form is sent for one. Without it, the `value` of an object shaped `{ value, label }` is sent, and any other object as JSON.
 - `filter?: ((label: string, query: string) => boolean) | null`: Whether an item is shown for what was typed. Default: its label holds the text, without regard to case. `null`: every item is shown, and the caller draws the ones it wants (or gives the `items` it wants, when they are loaded for what was typed).
 - `required?: boolean`: In a field, "none" is then wrong.
 - `inline?: boolean`: The list is always in the page, under the input, with no popup: a command palette. An item chosen is told to the caller, and the input keeps what was typed.
-- `virtualized?: ListCollection`: Every row, when only some are in the page (a virtualizer draws the ones in view). The caller then filters: the collection is what is left, and each item is given its `index`.
+- `virtualized?: ListCollection`: Every row, when only some are in the page (a virtualizer draws the ones in view). The caller then filters: the collection is what is left, and each item is given its `index`. The combobox filters nothing, and `items` beside it only names the values (the input's text for a chosen one whose row is not drawn). Draw the rows in view without a `Collection`, which draws every item `items` leaves.
 - `autoHighlight?: boolean`: The first item shown for what was typed is highlighted as one types, so Enter chooses it. Off by default: typing then highlights nothing, and Enter chooses once an arrow or the pointer has gone to an item. Either way a list opened with nothing typed is on its chosen item, if it has one.
 - `highlightedValue?: Value | null`: `v-model:highlightedValue`. The highlighted item's value: the one Enter chooses, what a page previews as the reader goes through the list. `null`: none is. Given, it is the caller's, shown while the list is open: the keys, the pointer and what is typed only ask for a change, which the caller is told of and writes back.
 - `defaultHighlightedValue?: Value | null`: The item the list is on the first time it opens with nothing typed, in place of the chosen one, when the caller does not hold `highlightedValue`; `null` for none. With `inline`, the item highlighted from the start. Read once.
@@ -2294,7 +2295,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - popup: The list of items. With a `list` inside, what holds it: a dialog around an input and the list. As a sheet, a design moves it by what it says of the drag, and gives it `touch-action: none` where a finger drags it.
     - `data-open`: Present when it is open.
@@ -2365,6 +2366,7 @@ Props of its root:
 - `loop?: boolean`: Whether a step past an end of the list goes round to the other.
 - `disabled?: boolean`: Disabled: nothing can be typed or chosen.
 - `autoHighlight?: boolean`: Whether the first item shown is highlighted from the start and again whenever the text changes, so Enter does it with no arrow key first, as a command palette is used. Default: `true`. With `false`, nothing is highlighted until the input has focus or an arrow or the pointer moves to an item.
+- `virtualized?: ListCollection`: Every row, when only some are in the page (a virtualizer draws the ones in view). The keys then move by place, and each item is given its `index`. The caller filters: the collection is what is left, every item, group and line drawn is shown whatever is typed, and the list is `empty` when the collection's `count` is 0.
 - `@input-value-change: (value: string, details: ChangeDetails<"input-change">) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
 - `@highlighted-value-change: (value: string | null, details: ChangeDetails<"item-hover" | "list-navigation" | "input-change" | "input-focus">) => void`: Heard as the highlight moves: an arrow (`details.reason` `"list-navigation"`), the pointer (`"item-hover"`), focus coming to the input with nothing highlighted (`"input-focus"`), or what is typed, which puts it on the first item still shown (`"input-change"`). Told `null` when no item is highlighted. `details.cancel()` keeps a move of the keys or the pointer from happening.
 - `@select: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void`: An item was chosen: its value. Heard after the item's own `@select`.
@@ -2383,6 +2385,7 @@ Each part, and its own props:
     - `label?: string`: What is filtered; the item's text when left out.
     - `keywords?: readonly string[]`: Other words the item answers to.
     - `alwaysRender?: boolean`: Shown whatever is typed: the filter does not hide it. It is not a match, so the list is still `empty` while it is the only item shown.
+    - `index?: number`: Its place among all the rows, in a virtualized list.
     - `value?: string`: What `@select` is told when this item is chosen; its `label`, or its text, when left out.
     - `@select: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void`: This item was chosen: told what the root's `@select` is told, before it.
 - `<Command.Separator>` draws a `<div>`. A line between groups. Hidden while something is typed.
@@ -2508,7 +2511,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -2808,7 +2811,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -3476,7 +3479,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -3702,7 +3705,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -4116,7 +4119,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The open content's width, measured as the popup's is.
     - `--positioner-height`: The open content's height, measured as the popup's is.
@@ -4529,7 +4532,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -5115,7 +5118,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - scrollUpArrow: In the page while there is more of the list above: it scrolls the list while the pointer moves over it.
     - `data-direction="up | down"`: The way it scrolls the list.
@@ -6021,7 +6024,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
     - `--positioner-width`: The popup's width, as its content lays it out: a design gives the positioner `width: var(--positioner-width)` to animate a change of size.
     - `--positioner-height`: The popup's height, as its content lays it out: a design gives the positioner `height: var(--positioner-height)` to animate a change of size.
@@ -6116,7 +6119,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - popup: The step itself: a dialog that stays in the page from the first step to the last, and moves.
     - `data-open`: Present when it is open.
@@ -6294,7 +6297,7 @@ Attributes and CSS variables, by part:
     - `--anchor-width`: The anchor's width.
     - `--anchor-height`: The anchor's height.
     - `--available-width`: The width between the anchor and the edge of the viewport.
-    - `--available-height`: The height between the anchor and the edge of the viewport.
+    - `--available-height`: The height between the anchor and the edge of the viewport. Written once the popup is placed, a moment after it opens and before it is painted: what measures the popup before then (a virtualizer, as its list is drawn) finds no limit in a `max-height` that reads only this, so give it a fallback, `var(--available-height, 100dvh)`.
     - `--transform-origin`: The point of the popup nearest its anchor, to scale from.
 - popup: The list of items, a listbox. A press in it keeps focus and the caret in the field.
     - `data-open`: Present when it is open.

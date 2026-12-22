@@ -118,6 +118,27 @@ describe("a select's list over its trigger", () => {
     expect(positioner.style.position).toBe("absolute")
   })
 
+  it("beside its trigger, opens with its chosen item in view in the room it is placed in", async () => {
+    // Before it is placed the list is as tall as its forty items; placed, it has room for
+    // about a dozen, and the chosen one is the thirty-first.
+    const { root, trigger, popup, placed } = select({
+      top: MID,
+      align: false,
+      count: 40,
+      value: "v30",
+    })
+    trigger.click()
+    await placed()
+    const row = root.querySelector<HTMLElement>('[data-v="v30"]')!
+    await expect.poll(() => document.activeElement).toBe(row)
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(popup.clientHeight).toBeLessThan(popup.scrollHeight)
+    const at = row.getBoundingClientRect()
+    const box = popup.getBoundingClientRect()
+    expect(at.top).toBeGreaterThanOrEqual(box.top - 1)
+    expect(at.bottom).toBeLessThanOrEqual(box.bottom + 1)
+  })
+
   it("puts the chosen item's text on the text its trigger shows", async () => {
     const { trigger, shown, positioner, text, middle } = select({ top: MID })
     trigger.click()
@@ -408,6 +429,67 @@ describe("a select's list over its trigger, in a page that scrolls", () => {
     await expect.poll(() => made.open.peek()).toBe(false)
     expect(reasons.at(-1)).toBe("close: ancestor-scroll")
     expect(held()).toBe(false)
+  })
+})
+
+describe("a select's list that comes in scaled", () => {
+  /**
+   * A select beside its trigger whose list holds ten rows and a half (a height that is not a
+   * whole number of pixels) and is drawn at 95%, as a design's entrance starts it: held there,
+   * every row is brought into view while it is drawn so.
+   */
+  function scaled(value: string) {
+    style(`.popup { max-height: 316.4px; }`)
+    const made = select({ top: 40, count: 200, value, align: false, capped: false })
+    made.popup.style.transform = "scale(0.95)"
+    return made
+  }
+
+  /**
+   * Where an item lies in what the list shows, inside its 1px border, measured at rest, as the
+   * entrance leaves it: how far its top is below the top, and its bottom above the bottom. Whole
+   * in view is to within a pixel: the list's client height is a whole number, which WebKit
+   * rounds up from the 314.4 the list shows.
+   */
+  function lies(popup: HTMLElement, item: string) {
+    const transform = popup.style.transform
+    popup.style.transform = ""
+    const box = popup.getBoundingClientRect()
+    const row = popup.querySelector(`[data-v="${item}"]`)!.getBoundingClientRect()
+    popup.style.transform = transform
+    return { top: row.top - (box.top + 1), bottom: box.bottom - 1 - row.bottom }
+  }
+
+  it("opens with its chosen item whole in view, as far down as at rest", async () => {
+    const { trigger, popup, placed } = scaled("v150")
+    trigger.click()
+    await placed()
+    await expect.poll(() => document.activeElement?.getAttribute("data-v")).toBe("v150")
+    const { top, bottom } = lies(popup, "v150")
+    expect(top).toBeGreaterThanOrEqual(-1)
+    expect(bottom).toBeGreaterThanOrEqual(-1)
+    // Its bottom on the list's: scrolled as far as a list drawn at its own size is.
+    expect(bottom).toBeLessThanOrEqual(1)
+  })
+
+  it("keeps the highlighted item whole in view as the keys go past its bottom and its top", async () => {
+    const { trigger, popup, placed } = scaled("v0")
+    trigger.click()
+    await placed()
+    await expect.poll(() => document.activeElement?.getAttribute("data-v")).toBe("v0")
+    for (let at = 1; at <= 14; at++) {
+      await press("ArrowDown")
+      const { top, bottom } = lies(popup, `v${at}`)
+      expect(top, `v${at}`).toBeGreaterThanOrEqual(-1)
+      expect(bottom, `v${at}`).toBeGreaterThanOrEqual(-1)
+    }
+    expect(popup.scrollTop).toBeGreaterThan(0)
+    for (let at = 13; at >= 0; at--) {
+      await press("ArrowUp")
+      const { top, bottom } = lies(popup, `v${at}`)
+      expect(top, `v${at}`).toBeGreaterThanOrEqual(-1)
+      expect(bottom, `v${at}`).toBeGreaterThanOrEqual(-1)
+    }
   })
 })
 

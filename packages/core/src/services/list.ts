@@ -3,6 +3,7 @@ import type { ReadonlySignal, Signal } from "../reactivity.ts"
 import { stepTo } from "./roving.ts"
 import type { Step } from "./roving.ts"
 import type { ListPlaces } from "./list-places.ts"
+import { drawnScale } from "./scale.ts"
 import { createTypeahead, printable, textOf } from "./typeahead.ts"
 
 export interface ListRowOptions {
@@ -154,6 +155,37 @@ export function pointerMoved(event: PointerEvent): boolean {
 }
 
 /**
+ * How far a row's top and its bottom lie past the top and the bottom of what its box shows
+ * (inside its border), in the box's own pixels, which its scroll counts in: below 0 above an
+ * edge, above 0 below it. A box can be drawn smaller than it is laid out (a popup that comes in
+ * scaled from 95%), so what the screen measures is divided by the scale it is drawn at.
+ */
+function past(box: HTMLElement, row: HTMLElement): [top: number, bottom: number, scale: number] {
+  const around = box.getBoundingClientRect()
+  const at = row.getBoundingClientRect()
+  const { down } = drawnScale(box, around)
+  const top = (at.top - around.top) / down - box.clientTop
+  return [top, top + at.height / down - box.clientHeight, down]
+}
+
+/**
+ * Scrolls a box by as little as shows the whole row: a row above comes to the top, one below to
+ * the bottom.
+ */
+function showIn(box: HTMLElement, row: HTMLElement) {
+  const [top, bottom, scale] = past(box, row)
+  if (top >= 0 && bottom <= 0) return
+  const edge = top < 0 ? 0 : 1
+  box.scrollTop += edge ? bottom : top
+  // The scale is read from a whole-pixel height, so a row far away is reached a few pixels out:
+  // measured again where it now is, what is left is put right, unless it is under the half
+  // pixel a scroll rounds away.
+  if (scale === 1) return
+  const rest = past(box, row)[edge]
+  if (Math.abs(rest) > 0.5) box.scrollTop += rest
+}
+
+/**
  * Moving through a list of rows with the pointer and the keyboard: a select's options, a menu's
  * items. The rows are read from the page, in its order, when a key needs them: nothing is
  * registered in an order a framework chooses, and nothing re-renders for a row to be known.
@@ -223,16 +255,7 @@ export function createList(config: {
     for (let box = row.parentElement; box; box = box.parentElement) {
       if (box.scrollHeight > box.clientHeight) {
         const overflow = getComputedStyle(box).overflowY
-        if (overflow === "auto" || overflow === "scroll") {
-          const around = box.getBoundingClientRect()
-          const at = row.getBoundingClientRect()
-          // Inside the box's border: where its content is drawn.
-          const top = around.top + box.clientTop
-          const bottom = top + box.clientHeight
-          if (at.top < top) box.scrollTop -= top - at.top
-          else if (at.bottom > bottom) box.scrollTop += at.bottom - bottom
-          return
-        }
+        if (overflow === "auto" || overflow === "scroll") return showIn(box, row)
       }
       // The list, or what places it: nothing further out is the list's to scroll.
       if (box === list?.parentElement) return

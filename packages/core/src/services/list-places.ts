@@ -44,6 +44,15 @@ export interface ListPlaces {
   reset(): void
 }
 
+/** Each box around an element, out to the page's own, and how far it is scrolled. */
+function scrollsAround(element: HTMLElement | undefined): (readonly [Element, number])[] {
+  const found: (readonly [Element, number])[] = []
+  for (let box = element?.parentElement; box; box = box.parentElement) {
+    found.push([box, box.scrollTop])
+  }
+  return found
+}
+
 /**
  * Moves a list by place instead of by element, for one of which only some rows are in the page:
  * given to `createList` as `places`. `read` gives the whole collection.
@@ -53,6 +62,20 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
   // The place the highlight is on or going to, and the rows in the page.
   let wanted = -1
   const drawn = new Map<number, ListRow>()
+  // Whether the keys or the opening asked for that place and the list is still settling on it.
+  // Once the row is in the page a virtualizer can still draw another window by itself (around
+  // a list that shrank, or the window it kept from a list before): the row is then asked for
+  // once more. Settled once it has been, once anything around the row has scrolled (a person's
+  // scroll is never pulled back), or once the highlight has gone elsewhere.
+  let asked = false
+  // How far each box around the row was scrolled as it arrived, while it is settling.
+  let scrolls: (readonly [Element, number])[] | undefined
+
+  /** The row the list is going to is in the page: it takes the highlight and focus. */
+  function arrive(row: ListRow) {
+    list.highlight(row, true)
+    scrolls = asked ? scrollsAround(row.element()) : undefined
+  }
 
   /** The place a step lands on among all the rows, past the disabled; -1 when there is none. */
   function after(all: ListCollection, step: Step): number {
@@ -83,8 +106,10 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
     const all = read()
     if (!all || index < 0 || index >= all.count) return
     wanted = index
+    asked = true
+    scrolls = undefined
     const row = drawn.get(index)
-    if (row) return list.highlight(row, true)
+    if (row) return arrive(row)
     // Not in the page: the list itself holds focus while the row is brought in, so the next
     // key is still heard; the row takes the highlight and focus as it is drawn.
     list.highlight(undefined)
@@ -132,7 +157,7 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
       if (list.highlighted() === row) wanted = index
       // The row the keys asked for, now in the page. Not while another row has the highlight:
       // that one is still at this place, about to move away or to leave.
-      else if (index === wanted && !list.highlighted()) list.highlight(row, true)
+      else if (index === wanted && !list.highlighted()) arrive(row)
     },
     detached(row, index, had) {
       if (index === undefined) return
@@ -141,16 +166,39 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
       // Another row came to its place before it left (a filter that took it away, or rows kept
       // by place and given another value): that row takes the highlight, as one arriving does.
       const there = index === wanted ? drawn.get(index) : undefined
-      if (there) return list.highlight(there, true)
+      if (there) return arrive(there)
       // Scrolled out of the page, it had focus: the list takes it, so the keys go on from
       // the same place.
       const element = list.element()
       if (!list.virtual && element?.isConnected) element.focus({ preventScroll: true })
+      const kept = scrolls
+      if (index !== wanted || !kept) return
+      // The row the list is settling on has left the page. Looked at once the page has drawn:
+      // still the row it is going to, still not in the page, and nothing around it scrolled,
+      // the virtualizer drew another window by itself, and is asked for the row again.
+      queueMicrotask(() => {
+        if (scrolls !== kept || wanted !== index || drawn.has(index)) return
+        asked = false
+        scrolls = undefined
+        if (!list.element()?.isConnected) return
+        if (kept.some(([box, top]) => box.scrollTop !== top)) return
+        read()?.scrollToIndex(index)
+      })
     },
     highlighted(row) {
       if (!read()) return
-      for (const [index, each] of drawn) if (each === row) wanted = index
+      for (const [index, each] of drawn) {
+        if (each !== row || index === wanted) continue
+        // Elsewhere than the list was going: by the pointer, by a press.
+        wanted = index
+        asked = false
+        scrolls = undefined
+      }
     },
-    reset: () => void (wanted = -1),
+    reset() {
+      wanted = -1
+      asked = false
+      scrolls = undefined
+    },
   }
 }

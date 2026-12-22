@@ -43,6 +43,8 @@ export type ItemProps = PartAttributes<
     onSelect?: ((value: string, details: ChangeNotice<CommandItemSelectReason>) => void) | undefined
     /** The item's id: the input names the highlighted item by it. One is made when left out. */
     id?: string | undefined
+    /** Its place among all the rows, in a virtualized list. */
+    index?: number | undefined
   }
 >
 

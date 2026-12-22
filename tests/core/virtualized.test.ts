@@ -1,17 +1,21 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
+import { createAutocomplete } from "../../packages/core/src/autocomplete.ts"
+import type { AutocompleteProps } from "../../packages/core/src/autocomplete.ts"
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCombobox } from "../../packages/core/src/combobox.ts"
-import type { ComboboxProps } from "../../packages/core/src/combobox.ts"
+import type { Combobox, ComboboxProps } from "../../packages/core/src/combobox.ts"
+import { createCommand } from "../../packages/core/src/command.ts"
+import type { CommandProps } from "../../packages/core/src/command.ts"
 import { createListbox } from "../../packages/core/src/listbox.ts"
 import type { ListboxProps } from "../../packages/core/src/listbox.ts"
-import { signal } from "../../packages/core/src/reactivity.ts"
+import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
 import type { ReadonlySignal, Signal } from "../../packages/core/src/reactivity.ts"
 import { createSelect } from "../../packages/core/src/select.ts"
 import type { SelectProps } from "../../packages/core/src/select.ts"
 import type { ListCollection } from "../../packages/core/src/services/list.ts"
-import { find, focused, mount } from "./page.ts"
+import { find, focused, mount, style } from "./page.ts"
 
 const COUNT = 10_000
 const SEEN = 12
@@ -48,6 +52,115 @@ function windowed(draw: (index: number, element: HTMLElement) => () => void, hos
       queueMicrotask(paint)
     },
   }
+}
+
+const ROW = 20
+const OVER = 2
+
+/**
+ * A virtualizer as a library keeps one: rows `ROW` tall at their places in a box that scrolls,
+ * those in view and `OVER` past each end drawn, drawn again a moment after the box scrolls or
+ * changes size. Made with its list, it measures the box as it starts, before the popup is placed:
+ * a list whose height waits for its place draws more rows first and fewer after. One that
+ * `outlives` its list (held around the popup) starts each new list on the window it last had,
+ * and learns where the new box is scrolled once it has measured it.
+ */
+function virtualizer(draw: (index: number, element: HTMLElement) => () => void, outlives = false) {
+  let box: HTMLElement | undefined
+  let spacer: HTMLElement | undefined
+  let offset = 0
+  let height = 0
+  let pending = false
+  const rows = new Map<number, { element: HTMLElement; undo: () => void }>()
+  const paint = () => {
+    if (!spacer) return
+    const first = Math.max(0, Math.floor(offset / ROW) - OVER)
+    const last = Math.min(COUNT - 1, Math.ceil((offset + height) / ROW) - 1 + OVER)
+    for (const [index, row] of rows) {
+      if (index >= first && index <= last) continue
+      rows.delete(index)
+      row.undo()
+      row.element.remove()
+    }
+    for (let index = first; index <= last; index++) {
+      if (rows.has(index)) continue
+      const element = document.createElement("div")
+      element.id = `r${index}`
+      element.textContent = name(index)
+      element.style.cssText = `position: absolute; inset-inline: 0; top: ${index * ROW}px; height: ${ROW}px`
+      // In the page's order, and no row that is there moved: a row moved loses focus.
+      let next: HTMLElement | null = null
+      for (const [at, row] of rows) {
+        if (at > index && (!next || at < Number(next.id.slice(1)))) next = row.element
+      }
+      spacer.insertBefore(element, next)
+      rows.set(index, { element, undo: draw(index, element) })
+    }
+  }
+  const later = () => {
+    if (pending) return
+    pending = true
+    queueMicrotask(() => {
+      pending = false
+      paint()
+    })
+  }
+  return {
+    /** Draws into a list's box, as long as it is in the page. */
+    into(element: HTMLElement): () => void {
+      box = element
+      spacer = document.createElement("div")
+      spacer.style.cssText = `position: relative; height: ${COUNT * ROW}px`
+      element.append(spacer)
+      if (!outlives) {
+        offset = element.scrollTop
+        height = element.clientHeight
+      }
+      let measured = false
+      const observer = new ResizeObserver(() => {
+        height = element.clientHeight
+        // Kept from its last list until now: where this one is scrolled.
+        if (!measured) offset = element.scrollTop
+        measured = true
+        later()
+      })
+      observer.observe(element)
+      const scrolled = () => {
+        offset = element.scrollTop
+        later()
+      }
+      element.addEventListener("scroll", scrolled)
+      paint()
+      return () => {
+        observer.disconnect()
+        element.removeEventListener("scroll", scrolled)
+        for (const row of rows.values()) row.undo()
+        rows.clear()
+        spacer?.remove()
+        spacer = box = undefined
+      }
+    },
+    scrollToIndex(index: number) {
+      if (!box) return
+      const top = index * ROW
+      if (top < box.scrollTop) box.scrollTop = top
+      else if (top + ROW > box.scrollTop + box.clientHeight) {
+        box.scrollTop = top + ROW - box.clientHeight
+      }
+      offset = box.scrollTop
+      later()
+    },
+    /** Whether it has drawn for its box as the box is now: measured, scrolled, painted. */
+    steady: () =>
+      Boolean(box) && !pending && height === box!.clientHeight && offset === box!.scrollTop,
+  }
+}
+
+/** Whether a row is wholly inside the box it scrolls in, to the pixel. */
+function inView(row: HTMLElement, box: HTMLElement): boolean {
+  const at = row.getBoundingClientRect()
+  const around = box.getBoundingClientRect()
+  return at.top >= around.top - 1 && at.bottom <= around.bottom + 1
 }
 
 const press = (key: string) => userEvent.keyboard(key.length === 1 ? key : `{${key}}`)
@@ -146,6 +259,124 @@ function byValue(
       paint()
     },
   }
+}
+
+// What a caller filters: ten thousand items, counted from 1 as a person counts them.
+const ITEMS = Array.from({ length: COUNT }, (_, at) => `Item ${at + 1}`)
+const idOf = (item: string) => item.replace(" ", "-")
+
+/**
+ * A caller that filters what it gives a combobox: told the text, it makes the collection of the
+ * items that hold it and gives it a moment later, as a framework draws, and its virtualizer
+ * draws a window of them, moved back to fit when there are fewer.
+ */
+function filtering(
+  host: HTMLElement,
+  draw: (item: string, index: number, element: HTMLElement) => () => void
+) {
+  let items = ITEMS
+  let start = 0
+  let undo: (() => void)[] = []
+  const paint = () => {
+    for (const each of undo) each()
+    undo = []
+    for (const each of host.querySelectorAll("div")) each.remove()
+    start = Math.max(0, Math.min(start, items.length - SEEN))
+    for (let index = start; index < Math.min(items.length, start + SEEN); index++) {
+      const item = items[index]!
+      const element = document.createElement("div")
+      element.id = idOf(item)
+      element.textContent = item
+      host.append(element)
+      undo.push(draw(item, index, element))
+    }
+  }
+  const collection = (): ListCollection => {
+    const now = items
+    return {
+      count: now.length,
+      label: (index) => now[index]!,
+      scrollToIndex(index) {
+        if (index >= start && index < start + SEEN) return
+        start = Math.max(0, Math.min(now.length - SEEN, index - 2))
+        queueMicrotask(paint)
+      },
+    }
+  }
+  onTestFinished(() => {
+    for (const each of undo) each()
+  })
+  return {
+    collection,
+    paint,
+    /** Heard as the text changes: what is left is given a moment later. */
+    filter(text: string, give: (next: ListCollection) => void) {
+      queueMicrotask(() => {
+        items = ITEMS.filter((each) => each.includes(text))
+        give(collection())
+        paint()
+      })
+    },
+  }
+}
+
+/**
+ * A combobox or an autocomplete over the items a caller filters, its list drawn. `make` is
+ * given the first collection, and what to call with the text as it is told.
+ */
+function filtered(
+  make: (
+    first: ListCollection,
+    told: (text: string, give: (next: ListCollection) => void) => void
+  ) => Combobox
+) {
+  const root = mount(`<input id="input" /><div id="list"></div>`)
+  const input = find<HTMLInputElement>(root, "input")
+  const host = find(root, "list")
+  const rows = filtering(host, (item, index, element) =>
+    bind(
+      element,
+      made.item(item, () => ({ id: idOf(item), index }))
+    )
+  )
+  const made = make(rows.collection(), rows.filter)
+  onTestFinished(made.mount())
+  onTestFinished(bind(input, made.input))
+  onTestFinished(bind(host, made.popup))
+  rows.paint()
+  /** The highlighted row: what the input names, the rows that say so, and its place. */
+  const lit = () => {
+    const named = input.getAttribute("aria-activedescendant")
+    const marked = [...host.querySelectorAll("[data-highlighted]")].map((each) => each.id)
+    return { named, marked, place: named ? find(host, named).getAttribute("aria-posinset") : null }
+  }
+  return { input, made, lit }
+}
+
+/** A combobox whose caller filters from `onInputValueChange`. */
+const combobox = (given: Partial<ComboboxProps<string>> = {}) =>
+  filtered((virtualized, told) => {
+    const props = signal<ComboboxProps<string>>({
+      id: "c",
+      virtualized,
+      onInputValueChange: (text) =>
+        told(text, (next) => props.set({ ...props.peek(), virtualized: next })),
+      ...given,
+    })
+    return createCombobox(props)
+  })
+
+const NOTHING_LIT = { named: null, marked: [], place: null }
+const litOn = (item: string, place: number) => ({
+  named: idOf(item),
+  marked: [idOf(item)],
+  place: String(place),
+})
+
+/** Arrows down `times`, the first opening the list where it is not always there. */
+async function arrows(times: number) {
+  for (let step = 0; step < times; step++) await press("ArrowDown")
+  await settled()
 }
 
 function listbox(given: Partial<ListboxProps<number>> = {}) {
@@ -281,6 +512,214 @@ describe("a combobox over a collection", () => {
     expect(root.querySelectorAll("[hidden]").length).toBe(0)
     expect(made.empty.peek()).toBe(false)
   })
+
+  it("typing forgets the place the arrows were on: nothing is highlighted, and the next arrow goes to the first", async () => {
+    const { input, made, lit } = combobox()
+    input.focus()
+    // The first opens the list, on nothing.
+    await arrows(14)
+    expect(lit()).toEqual(litOn("Item 13", 13))
+    // The caller's collection is now the nineteen items that hold it. The thirteenth of them
+    // is not what the arrows were on.
+    await userEvent.keyboard("999")
+    await settled()
+    expect(lit()).toEqual(NOTHING_LIT)
+    // Nothing to choose.
+    await press("Enter")
+    expect(made.value.peek()).toBe(null)
+    await arrows(1)
+    expect(lit()).toEqual(litOn("Item 999", 1))
+  })
+
+  it("asked to, typing highlights the first row the caller gives", async () => {
+    const { input, made, lit } = combobox({ autoHighlight: true })
+    input.focus()
+    await arrows(14)
+    expect(lit()).toEqual(litOn("Item 13", 13))
+    await userEvent.keyboard("999")
+    await settled()
+    expect(lit()).toEqual(litOn("Item 999", 1))
+    await arrows(1)
+    expect(lit()).toEqual(litOn("Item 1999", 2))
+    await press("Enter")
+    expect(made.value.peek()).toBe("Item 1999")
+  })
+
+  it("in a palette, typing forgets the place too", async () => {
+    const { input, lit } = combobox({ inline: true })
+    input.focus()
+    await arrows(20)
+    expect(lit()).toEqual(litOn("Item 20", 20))
+    await userEvent.keyboard("99")
+    await settled()
+    expect(lit()).toEqual(NOTHING_LIT)
+    await arrows(1)
+    expect(lit()).toEqual(litOn("Item 99", 1))
+  })
+
+  it("opened again by typing, or by an arrow, starts from the first row", async () => {
+    const { input, made, lit } = combobox()
+    input.focus()
+    await arrows(14)
+    // The list stays in the page while it is closed, its rows drawn.
+    await press("Escape")
+    await settled()
+    expect(made.open.peek()).toBe(false)
+    await userEvent.keyboard("9")
+    await settled()
+    expect(made.open.peek()).toBe(true)
+    expect(lit()).toEqual(NOTHING_LIT)
+    await arrows(1)
+    expect(lit()).toEqual(litOn("Item 9", 1))
+    await arrows(12)
+    // Closed, the input goes back to what is chosen (nothing), and the caller to every item.
+    await press("Escape")
+    await settled()
+    expect(input.value).toBe("")
+    await arrows(1)
+    expect(made.open.peek()).toBe(true)
+    expect(lit()).toEqual(NOTHING_LIT)
+    await arrows(1)
+    expect(lit()).toEqual(litOn("Item 1", 1))
+  })
+})
+
+describe("an autocomplete over a collection", () => {
+  it("typing forgets the place the arrows were on: Enter keeps the text as typed", async () => {
+    const { input, made, lit } = filtered((virtualized, told) => {
+      const props = signal<AutocompleteProps>({
+        id: "a",
+        virtualized,
+        onValueChange: (text) =>
+          told(text, (next) => props.set({ ...props.peek(), virtualized: next })),
+      })
+      return createAutocomplete(props)
+    })
+    input.focus()
+    await arrows(14)
+    expect(lit()).toEqual(litOn("Item 13", 13))
+    await userEvent.keyboard("999")
+    await settled()
+    expect(lit()).toEqual(NOTHING_LIT)
+    // No suggestion is on: Enter keeps what was typed and closes the list.
+    await press("Enter")
+    await settled()
+    expect(input.value).toBe("999")
+    expect(made.open.peek()).toBe(false)
+    await arrows(2)
+    expect(lit()).toEqual(litOn("Item 999", 1))
+  })
+})
+
+describe("a command over a collection", () => {
+  function palette(given: Partial<CommandProps> = {}) {
+    const root = mount(`<input id="input" /><div id="line"></div><div id="list"></div>`)
+    const host = find(root, "list")
+    const chosen: string[] = []
+    const told: string[] = []
+    const collection: ListCollection = {
+      count: COUNT,
+      label: name,
+      scrollToIndex: (index) => rows.scrollToIndex(index),
+    }
+    const props = signal<CommandProps>({
+      id: "m",
+      virtualized: collection,
+      onSelect: (value) => void chosen.push(value),
+      onHighlightedValueChange: (value, by) => void told.push(`${value} ${by.reason}`),
+      ...given,
+    })
+    const made = createCommand(props)
+    // Given no value: each is named by its text, "Row 12".
+    const rows = windowed(
+      (index, element) =>
+        bind(
+          element,
+          made.item(undefined, () => ({ id: `m-${index}`, index }))
+        ),
+      host
+    )
+    onTestFinished(bind(find(root, "line"), made.separator()))
+    onTestFinished(bind(find(root, "input"), made.input))
+    onTestFinished(bind(host, made.list))
+    const input = find<HTMLInputElement>(root, "input")
+    const active = () => input.getAttribute("aria-activedescendant")
+    return { root, props, made, input, active, chosen, told }
+  }
+
+  it("goes by place to rows that are not drawn, which take the highlight as they come", async () => {
+    const { root, input, active, chosen, told } = palette({ loop: true })
+    // The first place is highlighted from the start, and says where it is among them all.
+    expect(find(root, "m-0").hasAttribute("data-highlighted")).toBe(true)
+    expect(find(root, "m-0").getAttribute("aria-setsize")).toBe(String(COUNT))
+    expect(find(root, "m-0").getAttribute("aria-posinset")).toBe("1")
+    input.focus()
+    await settled()
+    expect(active()).toBe("m-0")
+    for (let step = 1; step < SEEN; step++) await press("ArrowDown")
+    // While the next row is brought in, no other row is highlighted (not the first, which a
+    // command highlights by itself when nothing else is): only the row that arrives.
+    const lit: string[] = []
+    const watch = new MutationObserver((records) => {
+      for (const each of records) {
+        const element = each.target as HTMLElement
+        if (each.oldValue === null && element.hasAttribute("data-highlighted")) lit.push(element.id)
+      }
+    })
+    watch.observe(root, {
+      subtree: true,
+      attributeFilter: ["data-highlighted"],
+      attributeOldValue: true,
+    })
+    await press("ArrowDown")
+    await settled()
+    watch.disconnect()
+    expect(lit).toEqual([`m-${SEEN}`])
+    // Past the last row drawn: the virtualizer was asked for it, and it came highlighted.
+    expect(active()).toBe(`m-${SEEN}`)
+    expect(find(root, `m-${SEEN}`).hasAttribute("data-highlighted")).toBe(true)
+    expect(find(root, `m-${SEEN}`).getAttribute("aria-posinset")).toBe(String(SEEN + 1))
+    expect(root.querySelector("#m-0")).toBe(null)
+    // Each step told once, the last as its row arrived: nothing else was highlighted meanwhile.
+    expect(told).toEqual(Array.from({ length: SEEN }, (_, at) => `Row ${at + 1} list-navigation`))
+    // Back past the first, round to the last of them all.
+    for (let step = 0; step <= SEEN; step++) await press("ArrowUp")
+    await settled()
+    expect(active()).toBe(`m-${COUNT - 1}`)
+    expect(find(root, `m-${COUNT - 1}`).getAttribute("aria-posinset")).toBe(String(COUNT))
+    expect(told.at(-1)).toBe(`Row ${COUNT - 1} list-navigation`)
+    await press("Enter")
+    expect(chosen).toEqual([`Row ${COUNT - 1}`])
+    await press("ArrowDown")
+    await settled()
+    expect(active()).toBe("m-0")
+    // Focus never left the input.
+    expect(focused()).toBe("input")
+  })
+
+  it("filters nothing itself: the caller draws what is left, and the first is highlighted", async () => {
+    const { root, props, made, input, active, told } = palette()
+    input.focus()
+    await settled()
+    await press("End")
+    // The input's own End: the caret's, not the list's.
+    expect(active()).toBe("m-0")
+    for (let step = 0; step < SEEN + 3; step++) await press("ArrowDown")
+    await settled()
+    expect(active()).toBe(`m-${SEEN + 3}`)
+    await userEvent.keyboard("zz")
+    await settled()
+    // Every row drawn is shown, and the line between groups stays: what is left is the caller's.
+    expect(root.querySelectorAll("[hidden]").length).toBe(0)
+    expect(made.empty.peek()).toBe(false)
+    // What is typed puts the highlight on the first place, brought back into the page.
+    expect(active()).toBe("m-0")
+    expect(find(root, "m-0").hasAttribute("data-highlighted")).toBe(true)
+    expect(told.at(-1)).toBe("Row 0 input-change")
+    // A collection with nothing left is empty.
+    props.set({ ...props.peek(), virtualized: { count: 0, scrollToIndex: () => {} } })
+    expect(made.empty.peek()).toBe(true)
+  })
 })
 
 describe("a select over a collection", () => {
@@ -366,6 +805,235 @@ describe("a select over a collection", () => {
     expect(focused()).toBe(`r${COUNT - 1}`)
     await press("Enter")
     expect(made.shown.peek().values).toEqual([4000, 4001, 7000, COUNT - 1])
+  })
+})
+
+/**
+ * A select over the collection, beside its trigger near the viewport's foot: its list is in the
+ * page while it is open, as a portal draws it, and is as tall as the room it is placed in
+ * (`--available-height`), the viewport before that. The list's rows are drawn by `virtualizer`.
+ */
+function placedSelect(given: { chosen: number; outlives?: boolean }) {
+  style(`
+    #trigger { position: fixed; inset-inline-start: 20px; top: ${window.innerHeight - 160}px; width: 160px; height: 30px; }
+    .list { box-sizing: border-box; width: 200px; max-height: var(--available-height, 100dvh); overflow-y: auto; font: 14px/20px sans-serif; }`)
+  const root = mount(`<button id="trigger">Pick</button>`)
+  const trigger = find(root, "trigger")
+  const collection: ListCollection = {
+    count: COUNT,
+    label: name,
+    indexOf: (value) => value as number,
+    scrollToIndex: (index) => rows.scrollToIndex(index),
+  }
+  const made = createSelect(
+    signal<SelectProps<number>>({ id: "s", defaultValue: given.chosen, virtualized: collection })
+  )
+  // Below its trigger whatever the room: the room there is what it is placed in.
+  made.positioning.set({ collisionAvoidance: { side: "none" } })
+  const rows = virtualizer(
+    (index, element) =>
+      bind(
+        element,
+        made.item(index, () => ({ index }))
+      ),
+    given.outlives
+  )
+  let list: HTMLElement | undefined
+  let undo: (() => void)[] = []
+  const stops = [
+    made.mount(),
+    bind(trigger, made.trigger),
+    effect(() => {
+      const mounted = made.mounted.get()
+      untracked(() => {
+        if (mounted && !list) {
+          const positioner = document.createElement("div")
+          list = document.createElement("div")
+          list.className = "list"
+          positioner.append(list)
+          root.append(positioner)
+          // As React attaches them: the rows, the list, then what places it.
+          undo = [
+            () => positioner.remove(),
+            rows.into(list),
+            bind(list, made.popup),
+            bind(positioner, made.positioner),
+          ]
+        } else if (!mounted && list) {
+          for (const each of undo.reverse()) each()
+          undo = []
+          list = undefined
+        }
+      })
+    }),
+  ]
+  onTestFinished(() => {
+    for (const each of undo.reverse()) each()
+    for (const stop of stops.reverse()) stop()
+  })
+  /** Waits until the list is placed and its rows are drawn for the room and scroll it has. */
+  const steady = async () => {
+    const placed = () =>
+      Boolean(list?.parentElement?.style.getPropertyValue("--available-height")) && rows.steady()
+    await expect.poll(placed).toBe(true)
+    await settled()
+    await expect.poll(placed).toBe(true)
+  }
+  return {
+    made,
+    trigger,
+    steady,
+    list: () => list!,
+    row: (index: number) => find(root, `r${index}`),
+  }
+}
+
+describe("a select over a collection, placed in less room than it first has", () => {
+  it("opens again on its chosen row when its list draws more rows before it is placed than after", async () => {
+    const { made, trigger, steady, list, row } = placedSelect({ chosen: 0 })
+    trigger.click()
+    await steady()
+    await userEvent.keyboard("row 25")
+    await steady()
+    expect(focused()).toBe("r25")
+    await press("Enter")
+    expect(made.value.peek()).toBe(25)
+    expect(made.open.peek()).toBe(false)
+    // Before it is placed, the list is the viewport's height and row 25 is drawn; placed, it
+    // has room for a few rows.
+    trigger.click()
+    await steady()
+    expect(focused()).toBe("r25")
+    expect(row(25).hasAttribute("data-highlighted")).toBe(true)
+    expect(inView(row(25), list())).toBe(true)
+  })
+
+  it("opens again on its chosen row when its virtualizer first draws the window it last had", async () => {
+    const { made, trigger, steady, list, row } = placedSelect({ chosen: 0, outlives: true })
+    trigger.click()
+    await steady()
+    await userEvent.keyboard("row 4000")
+    await steady()
+    expect(focused()).toBe("r4000")
+    await press("Enter")
+    expect(made.value.peek()).toBe(4000)
+    // Twice: each opening is drawn first with the rows the last one showed, row 4000 among
+    // them, in a new list that is at its top.
+    for (let opening = 0; opening < 2; opening++) {
+      trigger.click()
+      await steady()
+      expect(focused()).toBe("r4000")
+      expect(row(4000).hasAttribute("data-highlighted")).toBe(true)
+      expect(inView(row(4000), list())).toBe(true)
+      await press("Escape")
+      expect(made.open.peek()).toBe(false)
+    }
+  })
+
+  it("keeps the row it went to when the list shrinks around it with nothing scrolled", async () => {
+    const { trigger, steady, list, row } = placedSelect({ chosen: 25 })
+    trigger.click()
+    await steady()
+    expect(focused()).toBe("r25")
+    // The trigger grows into the room below it: the list is placed in less, and the rows at
+    // its foot are no longer drawn.
+    trigger.style.height = "90px"
+    await steady()
+    expect(focused()).toBe("r25")
+    expect(row(25).hasAttribute("data-highlighted")).toBe(true)
+    expect(inView(row(25), list())).toBe(true)
+  })
+
+  it("leaves a list scrolled away from its row where it was put, and the keys go on from the row", async () => {
+    const { trigger, steady, list, row } = placedSelect({ chosen: 25 })
+    trigger.click()
+    await steady()
+    expect(focused()).toBe("r25")
+    // As a wheel scrolls it: the row leaves the page, and is not asked for again.
+    list().scrollTop = 0
+    await steady()
+    await settled()
+    expect(list().scrollTop).toBe(0)
+    expect(document.querySelector("#r25")).toBe(null)
+    expect(focused()).toBe("s-popup")
+    await press("ArrowDown")
+    await steady()
+    expect(focused()).toBe("r26")
+    expect(inView(row(26), list())).toBe(true)
+  })
+})
+
+describe("a combobox over a collection, placed in less room than it first has", () => {
+  it("opens on its chosen row", async () => {
+    style(`
+      #input { position: fixed; inset-inline-start: 20px; top: ${window.innerHeight - 160}px; width: 160px; height: 30px; box-sizing: border-box; }
+      .list { box-sizing: border-box; width: 200px; max-height: var(--available-height, 100dvh); overflow-y: auto; font: 14px/20px sans-serif; }`)
+    const root = mount(`<input id="input" />`)
+    const input = find<HTMLInputElement>(root, "input")
+    const collection: ListCollection = {
+      count: COUNT,
+      label: name,
+      indexOf: (value) => value as number,
+      scrollToIndex: (index) => rows.scrollToIndex(index),
+    }
+    const made = createCombobox(
+      signal<ComboboxProps<number>>({ id: "c", defaultValue: 25, virtualized: collection })
+    )
+    made.positioning.set({ collisionAvoidance: { side: "none" } })
+    const rows = virtualizer((index, element) =>
+      bind(
+        element,
+        made.item(index, () => ({ id: `c-${index}`, index }))
+      )
+    )
+    let list: HTMLElement | undefined
+    let undo: (() => void)[] = []
+    const stops = [
+      made.mount(),
+      bind(input, made.input),
+      effect(() => {
+        const mounted = made.mounted.get()
+        untracked(() => {
+          if (mounted && !list) {
+            const positioner = document.createElement("div")
+            list = document.createElement("div")
+            list.className = "list"
+            positioner.append(list)
+            root.append(positioner)
+            undo = [
+              () => positioner.remove(),
+              rows.into(list),
+              bind(list, made.popup),
+              bind(positioner, made.positioner),
+            ]
+          } else if (!mounted && list) {
+            for (const each of undo.reverse()) each()
+            undo = []
+            list = undefined
+          }
+        })
+      }),
+    ]
+    onTestFinished(() => {
+      for (const each of undo.reverse()) each()
+      for (const stop of stops.reverse()) stop()
+    })
+    const placed = () =>
+      Boolean(list?.parentElement?.style.getPropertyValue("--available-height")) && rows.steady()
+    input.focus()
+    // Twice: each opening is placed in the same small room.
+    for (let opening = 0; opening < 2; opening++) {
+      await press("ArrowDown")
+      await expect.poll(placed).toBe(true)
+      await settled()
+      await expect.poll(placed).toBe(true)
+      expect(focused()).toBe("input")
+      expect(input.getAttribute("aria-activedescendant")).toBe("c-25")
+      expect(find(root, "c-25").hasAttribute("data-highlighted")).toBe(true)
+      expect(inView(find(root, "c-25"), list!)).toBe(true)
+      await press("Escape")
+      expect(made.open.peek()).toBe(false)
+    }
   })
 })
 

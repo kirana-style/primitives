@@ -283,7 +283,10 @@ const ORIGIN: Record<PhysicalSide, (x: string, y: string) => string> = {
  * Places a popup's positioner with Floating UI and writes Base UI's geometry on it:
  * `--anchor-width`, `--anchor-height`, `--available-width`, `--available-height`,
  * `--transform-origin`, and the position itself. These are the only inline styles the library
- * writes. The side and alignment are state, for the parts' `data-side` and `data-align`.
+ * writes. The variables are written as a placement resolves, the first a few microtasks after
+ * the positioner attaches with its popup open: before the first paint, but after whatever runs
+ * in the same task. The side and alignment are state, for the parts' `data-side` and
+ * `data-align`.
  *
  * A logical side is read in `direction` (a provider's) when it is given, and in the direction
  * the anchor is laid out in otherwise.

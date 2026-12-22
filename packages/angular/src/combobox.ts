@@ -92,7 +92,8 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   /**
    * The values with their labels: a list of them, groups of them (`{ value, items }`), or the
    * labels by value. With a `*kpComboboxCollection` it is the list itself: the combobox
-   * filters it, and the collection draws what is left. In a template they type the value
+   * filters it, and the collection draws what is left. With `virtualized` they only name the
+   * values: the caller filters, and draws the rows in view. In a template they type the value
    * (`Value`), and every other input that holds one is checked against them.
    */
   readonly items = input<ComboboxProps<Value>["items"]>()
@@ -129,7 +130,12 @@ export class KpCombobox<Value = unknown, Multiple extends boolean = false> imple
   }>()
   /** The list is always in the page, with no popup: a command palette. */
   readonly inline = input(false, { transform: booleanAttribute })
-  /** Every row, when only some are in the page: each item is then given its `index`. */
+  /**
+   * Every row, when only some are in the page (a virtualizer draws the ones in view): each item
+   * is then given its `index`. The caller then filters (the collection is what is left) and
+   * draws the rows in view, without a `*kpComboboxCollection`, which draws every item `items`
+   * leaves.
+   */
   readonly virtualized = input<ListCollection>()
   /**
    * How the list opens: `"sheet"` from the bottom edge, modal, with a backdrop, the input then

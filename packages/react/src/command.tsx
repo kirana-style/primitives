@@ -45,6 +45,7 @@ function Root({
   loop,
   autoHighlight,
   disabled,
+  virtualized,
   id,
   ...rest
 }: RootProps): ReactElement {
@@ -60,6 +61,7 @@ function Root({
     loop,
     autoHighlight,
     disabled,
+    virtualized,
     id,
   })
   return (
@@ -134,6 +136,8 @@ export type ItemProps = PartComponentProps<
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
     onSelect?: (value: string, details: ChangeDetails) => void
     id?: string
+    /** Its place among all the rows, in a virtualized list. */
+    index?: number
   }
 >
 
@@ -145,6 +149,7 @@ function Item({
   alwaysRender,
   onSelect,
   id,
+  index,
   ...props
 }: ItemProps): ReactElement {
   const controller = useCommand("Item")
@@ -156,6 +161,7 @@ function Item({
     keywords,
     alwaysRender,
     onSelect,
+    index,
     id: id ?? generated,
   })
   const part = useMemo(

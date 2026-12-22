@@ -1,4 +1,5 @@
 import { clearGeometry, setGeometry } from "./geometry.ts"
+import { drawnScale } from "./scale.ts"
 
 // How near an end of its scroll a list is taken to be at it, in pixels.
 const NEAR = 1
@@ -92,8 +93,7 @@ export function createItemAlignment(): ItemAlignment {
           // a list that comes in scaled is measured scaled, and nothing is written to undo
           // that, which would start the design's transition over.
           const drawn = popup.getBoundingClientRect()
-          const across = drawn.width / popup.offsetWidth || 1
-          const down = drawn.height / popup.offsetHeight || 1
+          const { across, down } = drawnScale(popup, drawn)
           const inside = popup.offsetParent === positioner
           const fromLeft = (inside ? popup.offsetLeft : 0) - drawn.left / across
           const fromTop = (inside ? popup.offsetTop : 0) - drawn.top / down

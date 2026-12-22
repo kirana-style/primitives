@@ -1452,6 +1452,22 @@ note. Three places hold them:
   attached a moment later. Its rectangles are divided by its drawn size over its laid-out
   size. Nothing is written to undo the transform for the measure: that starts the design's
   transition over (`select.test.ts`, "is measured as it lies").
+- **A list scrolls in its own pixels, not the screen's.** A row was brought into view by
+  measuring it and its box on the screen, where a transform scales both, and the box's scroll
+  counts in its own pixels. In a popup that comes in scaled from 95%, a select of 200 items
+  opened on the 150th scrolled a twentieth short and left it below the list's end, and each key
+  past the bottom left the row cut by a twentieth of the list's height: Select, Combobox,
+  Listbox, Menu, Command, Tree and the trigger menu all highlight through that one place. What
+  the screen measures is now divided by the scale the box is drawn at, its drawn height over
+  its laid-out height, which the select's place over its trigger reads the same way
+  (`services/scale.ts`). A laid-out height is a whole number of pixels, so that scale is near:
+  a row far away is reached a few pixels out, and measured once more where it then is. A
+  translate moves no distance; a rotation and a scale on the rows alone are not undone, and a
+  box drawn at no size (an entrance from 0) has nothing to measure. Held by
+  `tests/core/list.test.ts` ("shows a row whole in a box drawn smaller than it is laid out, as
+  far as at rest") and `tests/core/select.test.ts` ("a select's list that comes in scaled":
+  "opens with its chosen item whole in view, as far down as at rest", "keeps the highlighted
+  item whole in view as the keys go past its bottom and its top").
 - **A placement that answers late must not move what is no longer followed.** Positioning
   resolves in a promise; a popup that has taken its place another way since (a select over
   its trigger) drops the answer.

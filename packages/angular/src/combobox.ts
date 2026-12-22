@@ -472,7 +472,10 @@ export class KpComboboxItem implements OnInit {
   /** What is filtered and what the input shows; the item's text when left out. */
   readonly label = input<string>()
   readonly kpId = input<string>()
-  /** Its place among all the rows, in a virtualized list. */
+  /**
+   * Its place among all the rows, in a virtualized list. Followed while the row is in the
+   * page: a row its caller's filter keeps and moves answers to its new place.
+   */
   readonly index = input<number>()
   readonly root = inject(KpCombobox)
   private readonly within = inject(KpComboboxGroup, { optional: true })

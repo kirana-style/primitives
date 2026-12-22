@@ -3,9 +3,11 @@ import { userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCombobox } from "../../packages/core/src/combobox.ts"
+import type { ComboboxProps } from "../../packages/core/src/combobox.ts"
 import { createListbox } from "../../packages/core/src/listbox.ts"
 import type { ListboxProps } from "../../packages/core/src/listbox.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
+import type { ReadonlySignal, Signal } from "../../packages/core/src/reactivity.ts"
 import { createSelect } from "../../packages/core/src/select.ts"
 import type { SelectProps } from "../../packages/core/src/select.ts"
 import type { ListCollection } from "../../packages/core/src/services/list.ts"
@@ -50,6 +52,101 @@ function windowed(draw: (index: number, element: HTMLElement) => () => void, hos
 
 const press = (key: string) => userEvent.keyboard(key.length === 1 ? key : `{${key}}`)
 const settled = () => new Promise((resolve) => setTimeout(resolve, 10))
+const presses = async (key: string, times: number) => {
+  for (let each = 0; each < times; each++) await press(key)
+}
+
+/** Every value, and a caller's filter: the rows whose name holds a "1". */
+const ALL = Array.from({ length: COUNT }, (_, value) => value)
+const ones = (value: number) => name(value).includes("1")
+
+/**
+ * The order a framework gets to its rows in when its caller filters: through the page in its
+ * order, the rows that left let go of last (React lets go of an element a moment later), or the
+ * rows that left first and then the rest from the end.
+ */
+const ORDERS = [
+  { order: "in the page's order", backwards: false },
+  { order: "from the end", backwards: true },
+]
+
+/**
+ * A caller's rows kept by value, as a framework keeps a keyed list: a row that stays in the
+ * window keeps its element, and the framework gives it its new place (`index`, a prop of the
+ * row) when the caller's filter moves it. `filter` draws the rows a caller keeps, from the top;
+ * nothing is drawn until it is first called.
+ */
+function byValue(
+  draw: (value: number, element: HTMLElement, index: ReadonlySignal<number>) => () => void,
+  host: HTMLElement,
+  backwards: boolean
+) {
+  let shown = ALL
+  let start = 0
+  const kept = new Map<number, { element: HTMLElement; index: Signal<number>; undo: () => void }>()
+  const paint = () => {
+    const window = shown.slice(start, start + SEEN)
+    const leaving = [...kept].filter(([value]) => !window.includes(value))
+    for (const [value, row] of leaving) {
+      row.element.remove()
+      kept.delete(value)
+    }
+    // The rows that come are put among those that stay, which are never moved: a framework
+    // that moved the element with focus would take focus away.
+    const fresh = new Set<number>()
+    let before: HTMLElement | undefined
+    for (const value of window) {
+      const row = kept.get(value)
+      if (row) {
+        before = row.element
+        continue
+      }
+      const element = document.createElement("div")
+      element.id = `r${value}`
+      element.textContent = name(value)
+      if (before) before.after(element)
+      else host.prepend(element)
+      before = element
+      kept.set(value, { element, index: signal(-1), undo: () => {} })
+      fresh.add(value)
+    }
+    const letGo = () => {
+      for (const [, row] of leaving) row.undo()
+    }
+    if (backwards) letGo()
+    const places = window.map((value, at) => [value, start + at] as const)
+    for (const [value, place] of backwards ? places.reverse() : places) {
+      const row = kept.get(value)!
+      row.index.set(place)
+      if (fresh.has(value)) row.undo = draw(value, row.element, row.index)
+    }
+    if (!backwards) letGo()
+  }
+  onTestFinished(() => {
+    for (const [, row] of kept) row.undo()
+  })
+  const collection = (): ListCollection => {
+    const now = shown
+    return {
+      count: now.length,
+      label: (index) => name(now[index]!),
+      indexOf: (value) => now.indexOf(value as number),
+      scrollToIndex(index) {
+        if (index >= start && index < start + SEEN) return
+        start = Math.max(0, Math.min(now.length - SEEN, index - 2))
+        queueMicrotask(paint)
+      },
+    }
+  }
+  return {
+    collection,
+    filter(keep: (value: number) => boolean) {
+      shown = ALL.filter(keep)
+      start = 0
+      paint()
+    },
+  }
+}
 
 function listbox(given: Partial<ListboxProps<number>> = {}) {
   const root = mount(`<button id="before">Before</button><div id="list"></div>`)
@@ -270,4 +367,253 @@ describe("a select over a collection", () => {
     await press("Enter")
     expect(made.shown.peek().values).toEqual([4000, 4001, 7000, COUNT - 1])
   })
+})
+
+describe("a row its caller's filter keeps and moves", () => {
+  function listboxByValue(backwards: boolean) {
+    const root = mount(`<button id="before">Before</button><div id="list"></div>`)
+    const host = find(root, "list")
+    const rows = byValue(
+      (value, element, index) =>
+        bind(
+          element,
+          made.item(value, () => ({ index: index.get() }))
+        ),
+      host,
+      backwards
+    )
+    const props = signal<ListboxProps<number>>({ id: "list", virtualized: rows.collection() })
+    const made = createListbox(props)
+    rows.filter(() => true)
+    onTestFinished(bind(host, made.root))
+    return {
+      root,
+      // The caller draws its rows, then gives the list the collection they are of.
+      filter(keep: (value: number) => boolean) {
+        rows.filter(keep)
+        props.set({ ...props.peek(), virtualized: rows.collection() })
+      },
+    }
+  }
+
+  function comboboxByValue(backwards: boolean) {
+    const root = mount(`<input id="input" /><div id="list"></div>`)
+    const host = find(root, "list")
+    const rows = byValue(
+      (value, element, index) =>
+        bind(
+          element,
+          made.item(value, () => ({ id: `c-${value}`, index: index.get() }))
+        ),
+      host,
+      backwards
+    )
+    const filter = (keep: (value: number) => boolean) => {
+      rows.filter(keep)
+      props.set({ ...props.peek(), virtualized: rows.collection() })
+    }
+    const props = signal<ComboboxProps<number>>({
+      id: "c",
+      inline: true,
+      virtualized: rows.collection(),
+      // The caller filters by what is typed, and draws a moment later.
+      onInputValueChange: (text) =>
+        queueMicrotask(() => filter((value) => name(value).toLowerCase().includes(text))),
+    })
+    const made = createCombobox(props)
+    rows.filter(() => true)
+    const input = find(root, "input")
+    onTestFinished(bind(input, made.input))
+    onTestFinished(bind(host, made.popup))
+    return { root, input, filter, named: () => input.getAttribute("aria-activedescendant") }
+  }
+
+  for (const { order, backwards } of ORDERS) {
+    it(`a listbox: the row the keys are on keeps them as the filter moves it, and the arrows go on from its new place (${order})`, async () => {
+      const { root, filter } = listboxByValue(backwards)
+      find(root, "before").focus()
+      await press("Tab")
+      await presses("ArrowDown", 10)
+      expect(focused()).toBe("r10")
+      // "Row 10" is the second row with a "1" in it, and "Row 19" comes to its place.
+      filter(ones)
+      await settled()
+      expect(focused()).toBe("r10")
+      expect(find(root, "r10").hasAttribute("data-highlighted")).toBe(true)
+      expect(find(root, "r19").hasAttribute("data-highlighted")).toBe(false)
+      expect(find(root, "r10").getAttribute("aria-posinset")).toBe("2")
+      await press("ArrowDown")
+      expect(focused()).toBe("r11")
+      expect(find(root, "r11").getAttribute("aria-posinset")).toBe("3")
+      // A row drawn for the filter.
+      await press("ArrowDown")
+      expect(focused()).toBe("r12")
+      await presses("ArrowUp", 3)
+      expect(focused()).toBe("r1")
+      expect(find(root, "r1").getAttribute("aria-posinset")).toBe("1")
+    })
+
+    it(`a listbox: the row that comes to the place of one the filter took away takes the keys (${order})`, async () => {
+      const { root, filter } = listboxByValue(backwards)
+      find(root, "before").focus()
+      await press("Tab")
+      await presses("ArrowDown", 5)
+      expect(focused()).toBe("r5")
+      // "Row 5" has no "1"; the sixth row that has one is "Row 14".
+      filter(ones)
+      await settled()
+      expect(focused()).toBe("r14")
+      expect(find(root, "r14").getAttribute("aria-posinset")).toBe("6")
+      await press("ArrowDown")
+      expect(focused()).toBe("r15")
+    })
+
+    it(`a combobox: the highlighted row keeps the highlight as the filter moves it, and the arrows go on from its new place (${order})`, async () => {
+      const { root, input, filter, named } = comboboxByValue(backwards)
+      input.focus()
+      await presses("ArrowDown", 11)
+      expect(named()).toBe("c-10")
+      filter(ones)
+      await settled()
+      expect(named()).toBe("c-10")
+      expect(find(root, "c-10").hasAttribute("data-highlighted")).toBe(true)
+      expect(find(root, "c-19").hasAttribute("data-highlighted")).toBe(false)
+      expect(find(root, "c-10").getAttribute("aria-posinset")).toBe("2")
+      await press("ArrowDown")
+      expect(named()).toBe("c-11")
+      await presses("ArrowUp", 2)
+      expect(named()).toBe("c-1")
+      expect(focused()).toBe("input")
+    })
+
+    // Focus stays in the input, so nothing is blurred as the row's element goes: the row that
+    // came to its place first is handed the highlight as the row leaves.
+    it(`a combobox: the row that comes to the place of the highlighted one the filter took away is highlighted (${order})`, async () => {
+      const { root, input, filter, named } = comboboxByValue(backwards)
+      input.focus()
+      await presses("ArrowDown", 6)
+      expect(named()).toBe("c-5")
+      filter(ones)
+      await settled()
+      expect(named()).toBe("c-14")
+      expect(find(root, "c-14").hasAttribute("data-highlighted")).toBe(true)
+      await press("ArrowDown")
+      expect(named()).toBe("c-15")
+    })
+  }
+
+  it("a combobox: what is typed moves the rows it keeps, and the arrows go one place at a time through them", async () => {
+    const { root, named } = comboboxByValue(false)
+    await userEvent.click(find(root, "input"))
+    await userEvent.keyboard("1")
+    await settled()
+    await press("ArrowDown")
+    expect(named()).toBe("c-1")
+    await press("ArrowDown")
+    expect(named()).toBe("c-10")
+    await press("ArrowDown")
+    expect(named()).toBe("c-11")
+    expect(find(root, "c-11").getAttribute("aria-posinset")).toBe("3")
+    // A row drawn for what was typed.
+    await press("ArrowDown")
+    expect(named()).toBe("c-12")
+  })
+})
+
+/**
+ * A caller's rows kept by place, as a virtualizer keys them unless told otherwise: the element
+ * at a place stays, and when the filter puts another row there the framework lets go of the old
+ * row's part and binds the new row's to the same element (React makes a part for each value).
+ * `backwards` binds the new one before letting go of the old.
+ */
+function byPlaceKept(
+  draw: (value: number, place: number, element: HTMLElement) => () => void,
+  host: HTMLElement,
+  backwards: boolean
+) {
+  let shown = ALL
+  const drawn: { element: HTMLElement; value: number; undo: () => void }[] = []
+  const paint = () => {
+    for (let place = 0; place < SEEN; place++) {
+      const value = shown[place]!
+      const row = drawn[place]
+      if (!row) {
+        const element = document.createElement("div")
+        element.id = `p${place}`
+        element.textContent = name(value)
+        host.append(element)
+        drawn[place] = { element, value, undo: draw(value, place, element) }
+        continue
+      }
+      if (row.value === value) continue
+      row.element.textContent = name(value)
+      const before = row.undo
+      if (!backwards) before()
+      row.undo = draw(value, place, row.element)
+      if (backwards) before()
+      row.value = value
+    }
+  }
+  onTestFinished(() => {
+    for (const row of drawn) row.undo()
+  })
+  return {
+    collection: (): ListCollection => {
+      const now = shown
+      return {
+        count: now.length,
+        label: (index) => name(now[index]!),
+        indexOf: (value) => now.indexOf(value as number),
+        // The tests stay inside the rows drawn first.
+        scrollToIndex: () => {},
+      }
+    },
+    filter(keep: (value: number) => boolean) {
+      shown = ALL.filter(keep)
+      paint()
+    },
+  }
+}
+
+describe("rows kept by place, given another value by the filter", () => {
+  for (const { order, backwards } of [
+    { order: "the old row let go of first", backwards: false },
+    { order: "the new row bound first", backwards: true },
+  ]) {
+    it(`a listbox goes on by place: the row a filter puts where the keys were takes them (${order})`, async () => {
+      const root = mount(`<button id="before">Before</button><div id="list"></div>`)
+      const host = find(root, "list")
+      const rows = byPlaceKept(
+        (value, place, element) =>
+          bind(
+            element,
+            made.item(value, () => ({ index: place }))
+          ),
+        host,
+        backwards
+      )
+      const props = signal<ListboxProps<number>>({ id: "list", virtualized: rows.collection() })
+      const made = createListbox(props)
+      rows.filter(() => true)
+      onTestFinished(bind(host, made.root))
+      find(root, "before").focus()
+      await press("Tab")
+      await presses("ArrowDown", 10)
+      expect(focused()).toBe("p10")
+      rows.filter(ones)
+      props.set({ ...props.peek(), virtualized: rows.collection() })
+      await settled()
+      // The eleventh row with a "1" in it.
+      expect(focused()).toBe("p10")
+      expect(find(root, "p10").textContent).toBe("Row 19")
+      expect(find(root, "p10").hasAttribute("data-highlighted")).toBe(true)
+      await press("ArrowUp")
+      expect(focused()).toBe("p9")
+      await press(" ")
+      expect(made.value.peek()).toEqual([18])
+      await presses("ArrowUp", 9)
+      expect(focused()).toBe("p0")
+      expect(find(root, "p0").textContent).toBe("Row 1")
+    })
+  }
 })

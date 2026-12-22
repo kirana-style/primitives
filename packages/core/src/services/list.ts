@@ -1,4 +1,4 @@
-import { batch, signal } from "../reactivity.ts"
+import { batch, effect, signal, untracked } from "../reactivity.ts"
 import type { ReadonlySignal, Signal } from "../reactivity.ts"
 import { stepTo } from "./roving.ts"
 import type { Step } from "./roving.ts"
@@ -11,7 +11,10 @@ export interface ListRowOptions {
   label?: string | undefined
   /** Not shown (filtered out): the keys pass it over as if it were not there. */
   hidden?: boolean | undefined
-  /** Its place among all the rows, when only some are in the page (`collection`). */
+  /**
+   * Its place among all the rows, when only some are in the page (`collection`). Followed while
+   * the row is in the page: a row its caller's filter keeps and moves answers to its new place.
+   */
   index?: number | undefined
 }
 
@@ -286,9 +289,22 @@ export function createList(config: {
         attach(element) {
           own = element
           entries.set(element, entry)
-          const index = places?.collection() ? options().index : undefined
-          places?.attached(entry, index)
+          let index: number | undefined
+          // Its place follows its `index` for as long as it is in the page: a caller who filters
+          // keeps a row, as a framework keeps a keyed one, and gives it another place.
+          const follow =
+            places &&
+            effect(() => {
+              const next = places.collection() ? options().index : undefined
+              if (next === index) return
+              untracked(() => {
+                places.detached(entry, index, false)
+                index = next
+                places.attached(entry, next)
+              })
+            })
           return () => {
+            follow?.()
             if (own !== element) return
             own = undefined
             entries.delete(element)

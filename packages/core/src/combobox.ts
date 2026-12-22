@@ -295,7 +295,10 @@ export interface ComboboxItemOptions {
   disabled?: boolean | undefined
   /** What is filtered and what the input shows; the item's text when left out. */
   label?: string | undefined
-  /** Its place among all the rows, in a virtualized list. */
+  /**
+   * Its place among all the rows, in a virtualized list. Followed while the row is in the
+   * page: a row its caller's filter keeps and moves answers to its new place.
+   */
   index?: number | undefined
 }
 

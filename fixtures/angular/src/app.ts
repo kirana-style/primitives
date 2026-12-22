@@ -2272,6 +2272,40 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           </div>
         </ng-container>
         <output data-testid="cp1-output">{{ ran() }}</output>
+        <div
+          kpCommand
+          [kpId]="'vc1'"
+          [loop]="true"
+          [virtualized]="runs"
+          class="command"
+          data-testid="vc1"
+          (itemSelected)="runRan.set($event.value)"
+        >
+          <input kpCommandInput aria-label="Run" data-testid="vc1-input" />
+          <div
+            kpCommandList
+            class="virtual"
+            aria-label="Runs"
+            data-testid="vc1-list"
+            (scroll)="runFirst.set(firstRow($any($event.currentTarget).scrollTop))"
+          >
+            <div class="virtual-space">
+              @for (each of rowsFrom(runFirst()); track each) {
+                <div
+                  kpCommandItem
+                  [index]="each"
+                  [kpId]="'vc1-' + each"
+                  class="item virtual-row"
+                  [style.top.px]="each * 24"
+                  [attr.data-testid]="'vc1-' + each"
+                >
+                  {{ "Row " + each }}
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        <output data-testid="vc1-output">{{ runRan() }}</output>
         <div kpField [kpId]="'fcb'" [name]="'city'" data-testid="fcb">
           <label kpFieldLabel data-testid="fcb-label">City</label>
           <ng-container kpCombobox [kpId]="'fcbc'" [required]="true" [autoHighlight]="true">
@@ -5597,18 +5631,28 @@ export class App {
   protected readonly firstRow = (top: number) => Math.max(0, Math.floor(top / 24) - 1)
   protected readonly rowsFrom = (first: number) =>
     Array.from({ length: 13 }, (_, at) => first + at).filter((each) => each < 10_000)
+  // Brings a row into the window the element `id` scrolls, as a virtualizer's own scroll does.
+  private readonly scrollToRow = (id: string, index: number) => {
+    const list = document.getElementById(id)!
+    const top = index * 24
+    if (top < list.scrollTop) list.scrollTop = top
+    else if (top + 24 > list.scrollTop + list.clientHeight)
+      list.scrollTop = top + 24 - list.clientHeight
+  }
   protected readonly rows = {
     count: 10_000,
     label: (index: number) => `Row ${index}`,
     indexOf: (value: unknown) => value as number,
-    scrollToIndex(index: number) {
-      const list = document.getElementById("vl1")!
-      const top = index * 24
-      if (top < list.scrollTop) list.scrollTop = top
-      else if (top + 24 > list.scrollTop + list.clientHeight)
-        list.scrollTop = top + 24 - list.clientHeight
-    },
+    scrollToIndex: (index: number) => this.scrollToRow("vl1", index),
   }
+  // The same ten thousand as commands, in the command list's own window.
+  protected readonly runs = {
+    count: 10_000,
+    label: (index: number) => `Row ${index}`,
+    scrollToIndex: (index: number) => this.scrollToRow("vc1-list", index),
+  }
+  protected readonly runFirst = signal(0)
+  protected readonly runRan = signal("none")
   protected readonly sections = ["one", "two", "three", "four"]
 
   protected press(event: Event): void {

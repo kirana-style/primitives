@@ -3490,6 +3490,74 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await sent()) === "", "with none chosen, nothing is sent")
   },
 
+  // A command list over ten thousand rows, of which the caller draws a window.
+  async "command-virtual"({ page, snapshot, id, present, attribute, focused }) {
+    const key = async (name: string) => {
+      await page.keyboard.press(name)
+      await settled(page)
+    }
+    const drawn = () =>
+      page.evaluate(
+        () => document.querySelectorAll('[data-testid="vc1-list"] [role="option"]').length
+      )
+    const active = () => attribute("vc1-input", "aria-activedescendant")
+    // A row the keys asked for takes the highlight as it is drawn; what a framework draws for
+    // it comes with its next render, which under load is not at once.
+    const until = async (testid: string) => {
+      await page.waitForFunction(
+        (wanted) =>
+          document.querySelector(`[data-testid="${wanted}"]`)?.hasAttribute("data-highlighted"),
+        testid
+      )
+      await settled(page)
+    }
+    await id("vc1").scrollIntoViewIfNeeded()
+    const scrolled = await page.evaluate(() => window.scrollY)
+    expect((await drawn()) <= 13, "a window of the ten thousand rows is in the page")
+    expect(
+      (await attribute("vc1-3", "aria-setsize")) === "10000",
+      "each row says how many there are"
+    )
+    expect((await attribute("vc1-3", "aria-posinset")) === "4", "and its place among them")
+    expect(
+      (await attribute("vc1-0", "data-highlighted")) === "",
+      "the first place is highlighted from the start"
+    )
+
+    await id("vc1-input").focus()
+    await settled(page)
+    expect((await active()) === "vc1-0", "the input names it once it has focus")
+    await key("ArrowUp")
+    await until("vc1-9999")
+    await snapshot("the last of ten thousand commands")
+    expect((await active()) === "vc1-9999", "a step back from the first goes round to the last")
+    expect((await drawn()) <= 13, "which is brought in, and still only a window is drawn")
+    expect(!(await present("vc1-0")), "the first rows have gone")
+    expect((await focused()) === "vc1-input", "focus stays in the input")
+    expect(
+      (await attribute("vc1-9999", "aria-posinset")) === "10000",
+      "the row says its place among them all"
+    )
+    await key("ArrowUp")
+    expect((await active()) === "vc1-9998", "the arrows go on from there")
+    await key("Enter")
+    expect((await id("vc1-output").textContent()) === "Row 9998", "Enter runs it")
+
+    await page.keyboard.type("zz")
+    await until("vc1-0")
+    await snapshot("typed at, over ten thousand")
+    expect(
+      (await page.evaluate(
+        () => document.querySelectorAll('[data-testid="vc1-list"] [hidden]').length
+      )) === 0,
+      "the caller filters: every row drawn is shown"
+    )
+    expect((await active()) === "vc1-0", "what is typed puts the highlight on the first place")
+    await key("ArrowDown")
+    expect((await active()) === "vc1-1", "and the arrows go on from it")
+    expect((await page.evaluate(() => window.scrollY)) === scrolled, "the page has not moved")
+  },
+
   async widgets({ page, snapshot, id, attribute, focused }) {
     const key = async (name: string) => {
       await page.keyboard.press(name)

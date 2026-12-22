@@ -13,6 +13,7 @@
     alwaysRender,
     onSelect,
     id,
+    index,
     ...rest
   }: ItemProps = $props()
   const generated = $props.id()
@@ -22,6 +23,7 @@
     keywords,
     alwaysRender,
     onSelect,
+    index,
     id: id ?? generated,
   }))
   // An item is its value for as long as it is in the page.

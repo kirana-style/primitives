@@ -305,6 +305,7 @@ const SHARED = [
   'A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser\'s `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.',
   "A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.",
   "A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.",
+  "A long list draws only the rows in view, with a virtualizer of the page's own: Listbox, Select, Combobox, Autocomplete and Command take `virtualized` on the root, a `ListCollection` of every row (`count`, `label(index)` for typing, `disabled(index)`, `indexOf(value)` for where a list opens, and `scrollToIndex(index)`, the virtualizer's own scroll), and each item drawn takes its `index`. The items go where the anatomy puts them, in an element of the page's own as tall as every row. The keys then move by place: a row that is not drawn is asked for and takes the highlight as it arrives, and each row says `aria-setsize` and `aria-posinset`. A combobox, an autocomplete and a command filter nothing then: the collection is what is left, so a long command menu is a Command whose collection the page filters by the text `onInputValueChange` tells it.",
   "`PortalProvider` (`container`) says where the popups inside it are drawn, in place of the end of `<body>`: a shadow root's host, a full-screen element.",
 ]
 
@@ -2250,7 +2251,10 @@ async function web(problems: Problem[]): Promise<string> {
     "",
     ...WEB.map((each) => `- ${each}`),
     `- ${ANATOMY} There the first line is the custom element, which holds a root that draws nothing; a \`<template kui-each>\` is a list; a \`<kui-menu>\` inside a menu's popup is its submenu.`,
-    ...SHARED.filter((each) => !each.startsWith("`PortalProvider`")).map((each) => `- ${each}`),
+    // The custom elements take no portal provider, and no list of theirs takes a virtualizer.
+    ...SHARED.filter((each) => !/^(`PortalProvider`|A long list)/.test(each)).map(
+      (each) => `- ${each}`
+    ),
     `- ${WEB_ACTIONS}`,
     "",
     "### For a design system",

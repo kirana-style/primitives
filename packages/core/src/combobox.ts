@@ -170,7 +170,8 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
    * (`{ apple: "Apple" }`). The input shows a value by its label from here before the list has
    * ever been opened. With the items written in the markup that is all it is for. With a
    * `Collection` it is the list itself: the combobox filters it by what is typed, and the
-   * `Collection` draws what is left.
+   * `Collection` draws what is left. With `virtualized` it only names the values: the caller
+   * filters, and draws the rows in view.
    */
   items?:
     | readonly ComboboxItemData<Value>[]
@@ -229,6 +230,9 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
   /**
    * Every row, when only some are in the page (a virtualizer draws the ones in view). The
    * caller then filters: the collection is what is left, and each item is given its `index`.
+   * The combobox filters nothing, and `items` beside it only names the values (the input's
+   * text for a chosen one whose row is not drawn). Draw the rows in view without a
+   * `Collection`, which draws every item `items` leaves.
    */
   virtualized?: ListCollection | undefined
   /**

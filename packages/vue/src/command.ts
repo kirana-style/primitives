@@ -59,6 +59,7 @@ const Root = defineComponent({
     loop: Boolean,
     autoHighlight: optional(Boolean),
     disabled: Boolean,
+    virtualized: Object as PropType<CommandProps["virtualized"]>,
     id: String,
   },
   emits: [
@@ -81,6 +82,7 @@ const Root = defineComponent({
         loop: props.loop,
         autoHighlight: props.autoHighlight,
         disabled: props.disabled,
+        virtualized: props.virtualized,
         onInputValueChange(value: string, details: ChangeDetails<CommandInputValueChangeReason>) {
           emit("inputValueChange", value, details)
           if (!details.canceled) emit("update:inputValue", value)
@@ -168,6 +170,7 @@ const Item = defineComponent({
     label: String,
     keywords: Array as PropType<readonly string[]>,
     alwaysRender: Boolean,
+    index: Number,
     id: String,
   },
   emits: ["select"],
@@ -181,6 +184,7 @@ const Item = defineComponent({
       keywords: props.keywords,
       alwaysRender: props.alwaysRender,
       onSelect,
+      index: props.index,
       id: props.id ?? generated,
     }))
     const part = scope.use().item(props.value, () => options.get(), inject(GROUP, undefined))

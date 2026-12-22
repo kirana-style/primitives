@@ -6,6 +6,8 @@ import type { AutocompleteProps } from "../../packages/core/src/autocomplete.ts"
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCombobox } from "../../packages/core/src/combobox.ts"
 import type { Combobox, ComboboxProps } from "../../packages/core/src/combobox.ts"
+import { createCommand } from "../../packages/core/src/command.ts"
+import type { CommandProps } from "../../packages/core/src/command.ts"
 import { createListbox } from "../../packages/core/src/listbox.ts"
 import type { ListboxProps } from "../../packages/core/src/listbox.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
@@ -401,6 +403,117 @@ describe("an autocomplete over a collection", () => {
     expect(made.open.peek()).toBe(false)
     await arrows(2)
     expect(lit()).toEqual(litOn("Item 999", 1))
+  })
+})
+
+describe("a command over a collection", () => {
+  function palette(given: Partial<CommandProps> = {}) {
+    const root = mount(`<input id="input" /><div id="line"></div><div id="list"></div>`)
+    const host = find(root, "list")
+    const chosen: string[] = []
+    const told: string[] = []
+    const collection: ListCollection = {
+      count: COUNT,
+      label: name,
+      scrollToIndex: (index) => rows.scrollToIndex(index),
+    }
+    const props = signal<CommandProps>({
+      id: "m",
+      virtualized: collection,
+      onSelect: (value) => void chosen.push(value),
+      onHighlightedValueChange: (value, by) => void told.push(`${value} ${by.reason}`),
+      ...given,
+    })
+    const made = createCommand(props)
+    // Given no value: each is named by its text, "Row 12".
+    const rows = windowed(
+      (index, element) =>
+        bind(
+          element,
+          made.item(undefined, () => ({ id: `m-${index}`, index }))
+        ),
+      host
+    )
+    onTestFinished(bind(find(root, "line"), made.separator()))
+    onTestFinished(bind(find(root, "input"), made.input))
+    onTestFinished(bind(host, made.list))
+    const input = find<HTMLInputElement>(root, "input")
+    const active = () => input.getAttribute("aria-activedescendant")
+    return { root, props, made, input, active, chosen, told }
+  }
+
+  it("goes by place to rows that are not drawn, which take the highlight as they come", async () => {
+    const { root, input, active, chosen, told } = palette({ loop: true })
+    // The first place is highlighted from the start, and says where it is among them all.
+    expect(find(root, "m-0").hasAttribute("data-highlighted")).toBe(true)
+    expect(find(root, "m-0").getAttribute("aria-setsize")).toBe(String(COUNT))
+    expect(find(root, "m-0").getAttribute("aria-posinset")).toBe("1")
+    input.focus()
+    await settled()
+    expect(active()).toBe("m-0")
+    for (let step = 1; step < SEEN; step++) await press("ArrowDown")
+    // While the next row is brought in, no other row is highlighted (not the first, which a
+    // command highlights by itself when nothing else is): only the row that arrives.
+    const lit: string[] = []
+    const watch = new MutationObserver((records) => {
+      for (const each of records) {
+        const element = each.target as HTMLElement
+        if (each.oldValue === null && element.hasAttribute("data-highlighted")) lit.push(element.id)
+      }
+    })
+    watch.observe(root, {
+      subtree: true,
+      attributeFilter: ["data-highlighted"],
+      attributeOldValue: true,
+    })
+    await press("ArrowDown")
+    await settled()
+    watch.disconnect()
+    expect(lit).toEqual([`m-${SEEN}`])
+    // Past the last row drawn: the virtualizer was asked for it, and it came highlighted.
+    expect(active()).toBe(`m-${SEEN}`)
+    expect(find(root, `m-${SEEN}`).hasAttribute("data-highlighted")).toBe(true)
+    expect(find(root, `m-${SEEN}`).getAttribute("aria-posinset")).toBe(String(SEEN + 1))
+    expect(root.querySelector("#m-0")).toBe(null)
+    // Each step told once, the last as its row arrived: nothing else was highlighted meanwhile.
+    expect(told).toEqual(Array.from({ length: SEEN }, (_, at) => `Row ${at + 1} list-navigation`))
+    // Back past the first, round to the last of them all.
+    for (let step = 0; step <= SEEN; step++) await press("ArrowUp")
+    await settled()
+    expect(active()).toBe(`m-${COUNT - 1}`)
+    expect(find(root, `m-${COUNT - 1}`).getAttribute("aria-posinset")).toBe(String(COUNT))
+    expect(told.at(-1)).toBe(`Row ${COUNT - 1} list-navigation`)
+    await press("Enter")
+    expect(chosen).toEqual([`Row ${COUNT - 1}`])
+    await press("ArrowDown")
+    await settled()
+    expect(active()).toBe("m-0")
+    // Focus never left the input.
+    expect(focused()).toBe("input")
+  })
+
+  it("filters nothing itself: the caller draws what is left, and the first is highlighted", async () => {
+    const { root, props, made, input, active, told } = palette()
+    input.focus()
+    await settled()
+    await press("End")
+    // The input's own End: the caret's, not the list's.
+    expect(active()).toBe("m-0")
+    for (let step = 0; step < SEEN + 3; step++) await press("ArrowDown")
+    await settled()
+    expect(active()).toBe(`m-${SEEN + 3}`)
+    await userEvent.keyboard("zz")
+    await settled()
+    // Every row drawn is shown, and the line between groups stays: what is left is the caller's.
+    expect(root.querySelectorAll("[hidden]").length).toBe(0)
+    expect(made.empty.peek()).toBe(false)
+    // What is typed puts the highlight on the first place, brought back into the page.
+    expect(active()).toBe("m-0")
+    expect(find(root, "m-0").hasAttribute("data-highlighted")).toBe(true)
+    expect(told.at(-1)).toBe("Row 0 input-change")
+    // A collection with nothing left is empty.
+    props.set({ ...props.peek(), virtualized: { count: 0, scrollToIndex: () => {} } })
+    expect(made.empty.peek()).toBe(true)
   })
 })
 

@@ -7,10 +7,11 @@ import type {
   CommandItemSelectReason,
   CommandSelectReason,
 } from "./reasons.ts"
-import { computed, effect, signal, untracked } from "./reactivity.ts"
+import { batch, computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal } from "./reactivity.ts"
+import { byPlace } from "./services/list-places.ts"
 import { createList, pointerMoved } from "./services/list.ts"
-import type { ListRow } from "./services/list.ts"
+import type { ListCollection, ListRow } from "./services/list.ts"
 import { stepTo } from "./services/roving.ts"
 import { textOf } from "./services/typeahead.ts"
 
@@ -67,6 +68,13 @@ export interface CommandProps {
    * pointer moves to an item.
    */
   autoHighlight?: boolean | undefined
+  /**
+   * Every row, when only some are in the page (a virtualizer draws the ones in view). The keys
+   * then move by place, and each item is given its `index`. The caller filters: the collection
+   * is what is left, every item, group and line drawn is shown whatever is typed, and the list
+   * is `empty` when the collection's `count` is 0.
+   */
+  virtualized?: ListCollection | undefined
 }
 
 export interface CommandItemOptions {
@@ -83,6 +91,8 @@ export interface CommandItemOptions {
    * still `empty` while it is the only item shown.
    */
   alwaysRender?: boolean | undefined
+  /** Its place among all the rows, in a virtualized list. */
+  index?: number | undefined
   /**
    * This item was chosen: pressed, or Enter while it was highlighted. Told what the root's
    * `onSelect` is told, and heard before it.
@@ -132,6 +142,12 @@ const holds = (label: string, query: string, keywords: readonly string[]) => {
   )
 }
 
+// The first place a highlight can go, among every row of a collection; -1 when there is none.
+function firstPlace(every: ListCollection): number {
+  for (let index = 0; index < every.count; index++) if (!every.disabled?.(index)) return index
+  return -1
+}
+
 interface Shown {
   readonly shown: ReadonlySignal<boolean>
 }
@@ -165,7 +181,14 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
     selector: '[role="option"]',
     virtual: true,
     loop: () => Boolean(props.peek().loop),
+    places: byPlace(() => props.peek().virtualized),
   })
+  // Every row, when a virtualizer draws only some: the caller has filtered it.
+  const collection = computed(() => props.get().virtualized)
+  // Whether the list holds a place whose row is not in the page: one the keys asked the
+  // virtualizer for, or the highlighted row scrolled away. Nothing else is highlighted then.
+  const awaiting = signal(false)
+  const hold = () => awaiting.set(list.holding())
   const shown = new Set<Shown>()
   const registered = signal(0)
   // Whether the list is in a page: a server draws a list before its items, and cannot say
@@ -173,6 +196,8 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
   const listed = signal(false)
   const empty = computed(() => {
     if (!listed.get()) return false
+    const every = collection.get()
+    if (every) return every.count === 0
     registered.get()
     for (const each of shown) if (each.shown.get()) return false
     return true
@@ -190,8 +215,18 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
   // set, so it is the first of what the page holds now, whenever the rows the text leaves come
   // in, and a server draws it as the page then does.
   const first = computed((): Made | undefined => {
-    if (!auto() || disabled.get() || list.highlighted.get()) return undefined
+    if (!auto() || disabled.get() || list.highlighted.get() || awaiting.get()) return undefined
     registered.get()
+    const every = collection.get()
+    if (every) {
+      // By place: the item at the first place, while it is drawn.
+      const at = firstPlace(every)
+      const there = (record: Made | undefined) =>
+        record?.options().index === at && !record.options().disabled
+      // In a page, among the rows drawn: an item made and never drawn is no row.
+      const among = listed.get() ? list.rows().map((row) => byRow.get(row)) : [...made]
+      return among.find(there)
+    }
     // Every item's `shown` is read, so a change to any of them comes back here.
     let found: Made | undefined
     for (const each of made) if (each.shown.get() && !each.options().disabled) found ??= each
@@ -252,6 +287,8 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
   // follow the caller is not told back.
   let told: string | null = null
   let quiet = false
+  // A key's move to a row the virtualizer has yet to draw: told as that row arrives.
+  let late: ChangeDetails<CommandHighlightedValueChangeReason> | undefined
   // Puts the list's own highlight on the row shown, or the caller's: no one moved it, so the
   // caller is not told. What the list then keeps by itself is where it is now.
   const follow = (row: ListRow | undefined, focus = false) => {
@@ -276,8 +313,34 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
       if (by.canceled) return
     }
     told = next
+    late = undefined
     opening.set(undefined)
     list.highlight(row, focus)
+  }
+  // A move by place, in a collection: the row may not be drawn yet. One that is drawn is told at
+  // once, and put back where refused. One that is not is asked of the virtualizer: nothing is
+  // highlighted while it comes, and the move is told as it arrives.
+  const placed = (by: ChangeDetails<CommandHighlightedValueChangeReason>, move: () => void) => {
+    const before = list.highlighted.peek()
+    const was = highlightedValue.peek()
+    quiet = true
+    try {
+      batch(() => {
+        opening.set(undefined)
+        move()
+        hold()
+        late = awaiting.peek() ? by : undefined
+        const after = list.highlighted.peek()
+        if (!after || after === before) return
+        const next = named(byRow.get(after))
+        if (next === was) return
+        props.peek().onHighlightedValueChange?.(next, by)
+        // Decided by what was asked, not by reading the value back.
+        if (by.canceled) list.highlight(before)
+      })
+    } finally {
+      quiet = false
+    }
   }
   // Whether focus is in the input: the item shown highlighted is named to a reader then. At
   // rest it is not, so the input a server draws, before any item is made, says the same.
@@ -325,10 +388,12 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         // The first command is the one Enter does, once the palette is being used.
         onFocus(event: FocusEvent) {
           focused.set(true)
-          if (list.highlighted.peek()) return
+          if (list.highlighted.peek() || awaiting.peek()) return
           const lit = current.peek()
+          const by = details("input-focus", event)
           if (lit) follow(lit.row, true)
-          else moveTo(list.rows()[0], details("input-focus", event), true)
+          else if (list.collection()) placed(by, () => list.move("first"))
+          else moveTo(list.rows()[0], by, true)
         },
         onBlur: () => focused.set(false),
         onInput(event: Event) {
@@ -342,13 +407,16 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
             settle()
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault()
+            const step = event.key === "ArrowDown" ? 1 : -1
+            const by = details("list-navigation", event)
+            // Among every row, by place: the next may not be drawn yet.
+            if (list.collection()) return placed(by, () => list.move(step))
             const all = list.rows()
             if (all.length === 0) return
-            const step = event.key === "ArrowDown" ? 1 : -1
             const at = all.indexOf(list.highlighted.peek()!)
             // With no row highlighted, a step back starts from the end.
             const index = stepTo(all.length, at, at < 0 && step === -1 ? "last" : step, loop())
-            return moveTo(all[index], details("list-navigation", event), true)
+            return moveTo(all[index], by, true)
           }
           if (event.key === "Enter" && !event.isComposing) {
             // The highlighted item's own press, which a caller's handler on it hears too.
@@ -382,7 +450,11 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
       })),
       attach(element) {
         // The list first: once it is in the page, the first item is read from it.
-        const stops = [list.attach(element), () => listed.set(false)]
+        const stops = [
+          list.attach(element),
+          // Out of the page, the list holds no place.
+          () => batch(() => (listed.set(false), awaiting.set(false))),
+        ]
         listed.set(true)
         // What the list holds as it is first drawn is where it starts, not a change: the rows a
         // framework attaches in the same task are not told.
@@ -390,19 +462,25 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         queueMicrotask(() => (begun = true))
         told = highlightedValue.peek()
         stops.push(
-          // Once the highlight has moved, the item asked for at the start is not asked for.
+          // Once the highlight has moved, the item asked for at the start is not asked for, and
+          // the place that was held has its row.
           effect(() => {
-            if (list.highlighted.get()) untracked(() => opening.set(undefined))
+            if (list.highlighted.get())
+              untracked(() => batch(() => (opening.set(undefined), hold())))
           }),
           // A highlight that moves with no one moving it (what is typed puts it on the first
-          // item shown, a row that leaves takes it away) is told as it moves.
+          // item shown, a row that leaves takes it away, a row the keys asked for arrives) is
+          // told as it moves. Not while a place is held: its row is told as it comes.
           effect(() => {
             const next = named(kept.get())
+            const waiting = awaiting.get()
             untracked(() => {
-              if (next === told) return
+              if (waiting || next === told) return
               told = next
+              const by = late ?? details("input-change")
+              late = undefined
               if (quiet || !begun || (held() && next === given())) return
-              props.peek().onHighlightedValueChange?.(next, details("input-change"))
+              props.peek().onHighlightedValueChange?.(next, by)
             })
           }),
           // As what is typed changes, the highlight is on the first item still shown. Followed
@@ -414,14 +492,18 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
               if (text === asked) return
               asked = text
               opening.set(undefined)
+              late = undefined
+              // In a collection, the first place of what the caller leaves, brought into the
+              // page if it is not there: the caller filters, and draws the rows later.
+              if (list.collection()) batch(() => (list.move("first"), hold()))
               // With `autoHighlight`, the first shown is highlighted by itself once the page
               // holds what is left: a caller drawing the rows from data draws them later.
-              if (auto()) list.highlight(undefined)
+              else if (auto()) list.highlight(undefined)
               else list.highlight(list.rows()[0], true)
               // A caller who holds the highlight is asked for the first shown, even where the
               // list had it there already.
               const next = named(kept.peek())
-              if (held() && next !== given() && next === told)
+              if (held() && !awaiting.peek() && next !== given() && next === told)
                 props.peek().onHighlightedValueChange?.(next, details("input-change"))
             })
           })
@@ -471,7 +553,8 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
       return {
         props: computed(() => ({
           role: "separator",
-          hidden: flag(inputValue.get() !== "" && !always()),
+          // What the caller of a collection draws is what is left.
+          hidden: flag(inputValue.get() !== "" && !always() && !collection.get()),
         })),
         attach: () => NOTHING,
       }
@@ -483,13 +566,15 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         disabled: options().disabled,
         label: options().label,
         hidden: !visible.peek(),
+        index: options().index,
       }))
       // Whether it answers what is typed.
       const matched: ReadonlySignal<boolean> = computed(() => {
         drawn.get()
         const text = inputValue.get()
         const filter = props.get().filter
-        if (filter === null || text === "") return true
+        // In a collection the caller has filtered: every row drawn is shown.
+        if (filter === null || text === "" || collection.get()) return true
         const element = row.element()
         return (filter ?? holds)(
           options().label ?? (element ? textOf(element) : (value ?? "")),
@@ -517,6 +602,8 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
             // Nothing stays chosen: "selected" is the one the keys are on.
             "aria-selected": String(lit.get()),
             "aria-disabled": off ? "true" : undefined,
+            // Its place among them all, said again when the collection changes.
+            ...(collection.get() ? list.place(options().index) : undefined),
             hidden: flag(!visible.get()),
             "data-highlighted": flag(lit.get()),
             "data-disabled": flag(off),
@@ -548,7 +635,9 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
             if (element.isConnected) drawn.set(drawn.peek() + 1)
           })
           return () => {
-            detach()
+            // The highlighted row leaving a collection's page keeps its place: nothing else is
+            // highlighted while it is away.
+            batch(() => (detach(), hold()))
             made.delete(record)
             byRow.delete(row)
             shown.delete(counted)

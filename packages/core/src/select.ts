@@ -381,6 +381,11 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
     // Over its trigger, its place is its own: the usual one would take it back.
     following: computed(() => open.get() && !aligned.get()),
   })
+  /**
+   * Whether the list is yet to be placed beside its trigger: its positioner is in the page and
+   * has not written where it goes, so the room the list has is not known.
+   */
+  const unplaced = () => positioned.get() && !sheet.on.get() && !placement.position.placed.get()
 
   const isSelected = keyed(value as ReadonlySignal<Value | null>)
   const among = new Map<Value, ReadonlySignal<boolean>>()
@@ -484,6 +489,40 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
 
   // For choosing by a letter while the list is closed: the open list has its own.
   const typeahead = createTypeahead()
+
+  // Each opening: whether its items have attached around the list, and whether the list has
+  // opened on what is chosen.
+  let itemsIn = false
+  let landed = false
+
+  /**
+   * Opens the list on what is chosen, once each time it opens: the chosen row takes the
+   * highlight and focus, or the list itself does. With several values, the first of them in the
+   * items' order; where only some rows are in the page, by its place. Not before the items are
+   * in the page, nor, beside its trigger, before the list is placed: its height is the room it
+   * is placed in (a design's `--available-height`), and a row brought into view before that was
+   * brought into a list that then shrank (and a virtualizer that drew it for the taller list
+   * took it away again).
+   */
+  function land() {
+    if (landed || !itemsIn || !popup || !open.peek() || untracked(unplaced)) return
+    landed = true
+    arrange()
+    const all = multiple ? inOrder(values.peek()) : [value.peek()]
+    const every = list.collection()
+    const at = every?.indexOf
+      ? all.reduce<number>((least, each) => {
+          const place = each === null ? -1 : every.indexOf!(each)
+          return place >= 0 && (least < 0 || place < least) ? place : least
+        }, -1)
+      : -1
+    // The chosen row may not be in the page: it is asked for by its place.
+    if (at >= 0) return list.goto(at)
+    const row = all
+      .map((each) => (each === null ? undefined : rows.get(each)))
+      .find((each) => each?.element() && !each.disabled())
+    list.highlight(row, true)
+  }
 
   function setOpen(next: boolean, by: ChangeDetails<SelectOpenChangeReason>) {
     if (disabled.peek()) return
@@ -731,8 +770,13 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
             untracked(() => {
               // Closing, it stays where it is through its exit.
               if (!isOpen) return void (reopened = true)
-              // Placed, its room is known: whether there is more of the list than shows.
-              if (ready) seen()
+              // Placed, its room is known: whether there is more of the list than shows, and
+              // where it opens. Before it is laid over its trigger, which puts the chosen item
+              // where the trigger's text is.
+              if (ready) {
+                seen()
+                land()
+              }
               // Kept in the page and opened again: placed afresh, its trigger may have moved.
               if (!wanted || reopened) {
                 reopened = false
@@ -805,34 +849,22 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
         }
         // A scroll does not come up from the list inside: heard on its way down.
         element.addEventListener("scroll", scrolled, true)
+        // Its items are yet to attach around it, even when it is open already.
+        itemsIn = landed = false
         const stops = [
           () => element.removeEventListener("scroll", scrolled, true),
           sheet.swipe.attach(element),
           list.attach(element),
           layer.attach(element),
           // Each time it opens: the items attach around the list, in an order each framework
-          // chooses. Once all have, the chosen one takes focus, or the list itself. Unless it
-          // closed in the meantime.
+          // chooses. Once all have, it opens on what is chosen, unless it is still to be placed
+          // (the positioner does that as it places it). Unless it closed in the meantime.
           effect(() => {
-            if (!open.get()) return
+            if (!open.get()) return void (itemsIn = landed = false)
             queueMicrotask(() => {
               if (popup !== element || !open.peek()) return
-              arrange()
-              // With several values, the first of them in the items' order.
-              const all = multiple ? inOrder(values.peek()) : [value.peek()]
-              const every = list.collection()
-              const at = every?.indexOf
-                ? all.reduce<number>((least, each) => {
-                    const place = each === null ? -1 : every.indexOf!(each)
-                    return place >= 0 && (least < 0 || place < least) ? place : least
-                  }, -1)
-                : -1
-              // The chosen row may not be in the page: it is asked for by its place.
-              if (at >= 0) return list.goto(at)
-              const row = all
-                .map((each) => (each === null ? undefined : rows.get(each)))
-                .find((each) => each?.element() && !each.disabled())
-              list.highlight(row, true)
+              itemsIn = true
+              land()
             })
           }),
         ]

@@ -118,6 +118,27 @@ describe("a select's list over its trigger", () => {
     expect(positioner.style.position).toBe("absolute")
   })
 
+  it("beside its trigger, opens with its chosen item in view in the room it is placed in", async () => {
+    // Before it is placed the list is as tall as its forty items; placed, it has room for
+    // about a dozen, and the chosen one is the thirty-first.
+    const { root, trigger, popup, placed } = select({
+      top: MID,
+      align: false,
+      count: 40,
+      value: "v30",
+    })
+    trigger.click()
+    await placed()
+    const row = root.querySelector<HTMLElement>('[data-v="v30"]')!
+    await expect.poll(() => document.activeElement).toBe(row)
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(popup.clientHeight).toBeLessThan(popup.scrollHeight)
+    const at = row.getBoundingClientRect()
+    const box = popup.getBoundingClientRect()
+    expect(at.top).toBeGreaterThanOrEqual(box.top - 1)
+    expect(at.bottom).toBeLessThanOrEqual(box.bottom + 1)
+  })
+
   it("puts the chosen item's text on the text its trigger shows", async () => {
     const { trigger, shown, positioner, text, middle } = select({ top: MID })
     trigger.click()

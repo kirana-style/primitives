@@ -711,6 +711,11 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     layer.mounted.get() && positioned.get() && !sheet.on.get()
       ? placement.position.side.get()
       : undefined
+  /**
+   * Whether the list is yet to be placed beside what opened it: its positioner is in the page
+   * and has not written where it goes, so the room the list has is not known.
+   */
+  const unplaced = () => positioned.get() && !sheet.on.get() && !placement.position.placed.get()
   // Whether there is anything to clear, as Base UI's clear button says it: what was typed, for
   // one that holds text alone; else what is chosen.
   const clearVisible = computed(() =>
@@ -1664,6 +1669,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
         popup = element
         listed.set(true)
         sort()
+        // Whether this opening has put the highlight where the list opens.
+        let landed = false
         const stops = [
           // Taken out of the page, the list holds no highlight, and a caller was told so.
           () => (lit = null),
@@ -1671,16 +1678,22 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
           sheet.swipe.attach(element),
           list.attach(element),
           inline ? NOTHING : layer.attach(element),
-          // Each time it opens, once its items are in the page.
+          // Each time it opens, once its items are in the page and, placed beside what opened
+          // it, once it is placed: its height is the room it is placed in, and an item brought
+          // into view before that was brought into a list that then shrank.
           effect(() => {
             if (inline) return
             if (!open.get()) {
+              landed = false
               awaited = false
               return untracked(clear)
             }
+            if (landed || unplaced()) return
             queueMicrotask(() => {
-              if (popup === element && open.peek())
-                onItsOwn(typed.peek() ? "input-change" : "none", land)
+              // A positioner that attached after the popup (React's order) places it first.
+              if (landed || popup !== element || !open.peek() || untracked(unplaced)) return
+              landed = true
+              onItsOwn(typed.peek() ? "input-change" : "none", land)
             })
           }),
           // And as what is typed changes, on the first item still shown. Followed here, not

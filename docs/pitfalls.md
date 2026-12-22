@@ -250,6 +250,30 @@ note. Three places hold them:
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.
+- **A list opens on what is chosen once it is placed.** A select and a combobox put the
+  highlight on the chosen row a moment after they opened, before the positioner had written
+  `--available-height`: a list whose height reads it was still as tall as the viewport (a
+  design's fallback) or as all its rows, so the row was brought into view in a list that then
+  shrank. Without a collection the chosen item ended below the list's end. With one, the
+  virtualizer had drawn the row for the taller list (or from the window it kept from the list
+  before) and took it away once the list was placed; the list held focus for it and nothing
+  asked for it again, so it opened at its top with nothing highlighted. A list placed beside
+  what opened it now opens on what is chosen once it is placed; a select laid over its trigger
+  still does so before it is laid there, which puts the chosen item where the trigger's text
+  is. Held by `tests/core/virtualized.test.ts` ("opens again on its chosen row when its list
+  draws more rows before it is placed than after", "opens again on its chosen row when its
+  virtualizer first draws the window it last had", the combobox's "opens on its chosen row")
+  and `tests/core/select.test.ts` ("beside its trigger, opens with its chosen item in view in
+  the room it is placed in").
+- **A row a virtualizer takes away by itself is asked for again; a row a person scrolled away
+  is not.** Once the row the keys or the opening asked for is in the page, a virtualizer can
+  still draw another window without it: around a list that shrank, or the window it kept from a
+  list before. While the list settles on that row, a row that leaves with nothing around it
+  scrolled since it arrived is asked for once more (`scrollToIndex`). Anything scrolled (the
+  list by a wheel, the page) settles it: the list keeps focus for the row and the keys go on
+  from it, and nothing pulls the scroll back. Held by `tests/core/virtualized.test.ts` ("keeps
+  the row it went to when the list shrinks around it with nothing scrolled", "leaves a list
+  scrolled away from its row where it was put, and the keys go on from the row").
 - **A highlight taken away takes its place with it.** Over a collection the list keeps the
   place the keys went to, and the row drawn there takes the highlight as it comes into the
   page. A combobox that took its highlight away as one typed kept the place: the caller's

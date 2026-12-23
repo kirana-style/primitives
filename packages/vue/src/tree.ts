@@ -7,7 +7,15 @@ import { defineComponent, h, inject, onBeforeUnmount, onMounted, provide, useId 
 import type { InjectionKey, PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  context,
+  controller,
+  fromSignal,
+  optional,
+  ownValue,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   PartComponent,
   PartComponentProps,
@@ -66,14 +74,15 @@ const Root = defineComponent({
   emits: ["update:expandedValue", "expandedChange", "update:selectedValue", "selectedChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createTree, { direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
-        expandedValue: props.expandedValue,
-        defaultExpandedValue: props.defaultExpandedValue,
+        expandedValue: ownValue(props.expandedValue),
+        defaultExpandedValue: ownValue(props.defaultExpandedValue),
         selectionMode: props.selectionMode,
-        selectedValue: props.selectedValue,
-        defaultSelectedValue: props.defaultSelectedValue,
+        selectedValue: ownValue(props.selectedValue),
+        defaultSelectedValue: ownValue(props.defaultSelectedValue),
         expandOnClick: props.expandOnClick,
         onExpandedChange(value: unknown[], details: ChangeDetails<TreeExpandedChangeReason>) {
           emit("expandedChange", value, details)
@@ -125,8 +134,9 @@ const Item = defineComponent({
       label: props.label,
       level,
     }))
-    // A node is its value for as long as it is in the page.
-    const item = scope.use().item(props.value, () => defined(options.get()))
+    // A node is its value (the caller's object, never Vue's proxy of it) for as long as it is in
+    // the page.
+    const item = scope.use().item(ownValue(props.value), () => defined(options.get()))
     provide(ITEM, item)
     provide(LEVEL, level)
     let stop: (() => void) | undefined

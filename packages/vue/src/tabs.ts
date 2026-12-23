@@ -19,6 +19,7 @@ import {
   controller,
   fromSignal,
   optional,
+  ownValue,
   partComponent,
   toSignal,
 } from "./runtime.ts"
@@ -62,11 +63,12 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const direction = useDirectionAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createTabs, { direction }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         orientation: props.orientation,
         onValueChange(value: unknown, details: ChangeDetails<TabsValueChangeReason>) {
           emit("valueChange", value, details)
@@ -116,8 +118,9 @@ const Tab = defineComponent({
   props: { value: { type: ANY, required: true }, disabled: optional(BOOLEAN_ATTRIBUTE) },
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: booleanAttribute(props.disabled) }))
-    // A tab is its value for as long as it is in the page.
-    const part = scope.use().tab(props.value, () => defined(options.get()))
+    // A tab is its value (the caller's object, never Vue's proxy of it) for as long as it is in
+    // the page.
+    const part = scope.use().tab(ownValue(props.value), () => defined(options.get()))
     const Element = partComponent("TabsTabElement", "button", () => part)
     return () => h(Element, attrs, slots)
   },
@@ -136,7 +139,7 @@ const Panel = defineComponent({
   inheritAttrs: false,
   props: { value: { type: ANY, required: true }, keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const panel = scope.use().panel(props.value)
+    const panel = scope.use().panel(ownValue(props.value))
     let stop: (() => void) | undefined
     onMounted(() => {
       stop = panel.mount()

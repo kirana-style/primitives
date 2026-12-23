@@ -12,7 +12,15 @@ import type { InjectionKey, PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import { useFieldAround } from "./field-context.ts"
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  context,
+  controller,
+  fromSignal,
+  optional,
+  ownValue,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   Changes,
   PartComponent,
@@ -58,11 +66,12 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createRadioGroup, { field, direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         disabled: props.disabled,
         readOnly: props.readOnly,
         required: props.required,
@@ -94,8 +103,9 @@ const Item = defineComponent({
     id: String,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value for as long as it is in the page.
-    const value = props.value
+    // An item is its value (the caller's object, never Vue's proxy of it) for as long as it is
+    // in the page.
+    const value = ownValue(props.value)
     const options = toSignal(() => ({ disabled: props.disabled, id: props.id }))
     const read = () => defined(options.get())
     const group = scope.use()

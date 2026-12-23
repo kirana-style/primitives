@@ -35,6 +35,8 @@ import {
   controller,
   fromSignal,
   optional,
+  ownItems,
+  ownValue,
   partComponent,
   portalComponent,
   toSignal,
@@ -130,12 +132,13 @@ const Root = defineComponent({
   setup(props, { slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value, and each in `items`, is handed on as the caller's object, never Vue's proxy.
     const made = scope.provide(
       controller(within(createSelect, { field }), () => ({
         id: props.id ?? generated,
         actionsRef: props.actionsRef as SelectProps["actionsRef"],
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         open: props.open,
         defaultOpen: props.defaultOpen,
         disabled: props.disabled,
@@ -143,10 +146,10 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        items: props.items,
+        items: ownItems(props.items),
         multiple: props.multiple,
-        values: props.values,
-        defaultValues: props.defaultValues,
+        values: ownValue(props.values),
+        defaultValues: ownValue(props.defaultValues),
         virtualized: props.virtualized,
         presentation: props.presentation,
         sheetBelow: props.sheetBelow,
@@ -225,8 +228,9 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value for as long as it is in the page.
-    const value = props.value
+    // An item is its value (the caller's object, never Vue's proxy of it) for as long as it is
+    // in the page.
+    const value = ownValue(props.value)
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,

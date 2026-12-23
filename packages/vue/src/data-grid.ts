@@ -15,7 +15,7 @@ import { defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { context, controller, optional, partComponent, toSignal } from "./runtime.ts"
+import { context, controller, optional, ownValue, partComponent, toSignal } from "./runtime.ts"
 import type {
   PartComponent,
   PartComponentProps,
@@ -65,12 +65,13 @@ const Root = defineComponent({
   emits: ["update:selectedValue", "selectedChange", "update:sort", "sortChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createDataGrid, { direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
         selectionMode: props.selectionMode,
-        selectedValue: props.selectedValue,
-        defaultSelectedValue: props.defaultSelectedValue,
+        selectedValue: ownValue(props.selectedValue),
+        defaultSelectedValue: ownValue(props.defaultSelectedValue),
         sort: props.sort,
         defaultSort: props.defaultSort,
         pageSize: props.pageSize,
@@ -107,8 +108,9 @@ const Row = defineComponent({
   },
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: props.disabled }))
-    // A row is its value for as long as it is in the page.
-    const row = scope.use().row(props.value, () => defined(options.get()))
+    // A row is its value (the caller's object, never Vue's proxy of it) for as long as it is in
+    // the page.
+    const row = scope.use().row(ownValue(props.value), () => defined(options.get()))
     provide(ROW, row)
     const Element = partComponent("DataGridRowElement", "tr", () => row.root)
     return () => h(Element, attrs, slots)

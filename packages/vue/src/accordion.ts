@@ -12,7 +12,15 @@ import { defineComponent, h, inject, onBeforeUnmount, onMounted, provide, useId 
 import type { InjectionKey, PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  context,
+  controller,
+  fromSignal,
+  optional,
+  ownValue,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   Changes,
   PartComponent,
@@ -68,11 +76,12 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const direction = useDirectionAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createAccordion, { direction }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         multiple: props.multiple,
         disabled: props.disabled,
         orientation: props.orientation,
@@ -103,10 +112,13 @@ const Item = defineComponent({
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: props.disabled }))
     const generated = useId()
-    // An item is its value for as long as it is in the page.
+    // An item is its value (the caller's object, never Vue's proxy of it) for as long as it is
+    // in the page.
     const item = scope
       .use()
-      .item(props.value === undefined ? generated : props.value, () => defined(options.get()))
+      .item(props.value === undefined ? generated : ownValue(props.value), () =>
+        defined(options.get())
+      )
     provide(ITEM, item)
     let stop: (() => void) | undefined
     onMounted(() => {

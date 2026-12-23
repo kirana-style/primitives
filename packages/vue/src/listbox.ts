@@ -11,7 +11,15 @@ import type {
 import { defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps } from "vue"
 
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  context,
+  controller,
+  fromSignal,
+  optional,
+  ownValue,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   Changes,
   PartComponent,
@@ -58,11 +66,12 @@ const Root = defineComponent({
   emits: ["update:value", "valueChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(createListbox, () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         multiple: props.multiple,
         disabled: props.disabled,
         loop: props.loop,
@@ -96,8 +105,9 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value for as long as it is in the page.
-    const value = props.value
+    // An item is its value (the caller's object, never Vue's proxy of it) for as long as it is
+    // in the page.
+    const value = ownValue(props.value)
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,

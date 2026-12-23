@@ -217,8 +217,22 @@ note. Three places hold them:
   plain object written to a `$bindable()` prop (or to a bound `$state`) as a proxy of it, and a
   Vue `ref` keeps one as a reactive proxy: the highlight a combobox of objects was told came
   back as an object no item is, so none was shown and Enter chose nothing. Svelte's root hands
-  the core the item it wrote while the prop is still the proxy it made of it; Vue's passes the
-  prop through `toRaw`. Held by the `combobox-data` scenario (`cd3`, a city chosen by Enter).
+  the core the item it wrote while the prop is still the proxy it made of it. On Vue the chosen
+  value went the same way on every root whose value can be an object: held in a `ref`, a
+  combobox, a select, a listbox, a radio group, a segmented control, a tab set, an accordion, a
+  toggle group, a menu's radio group, a tree, a data grid and a navigation menu showed nothing
+  chosen once a row was (no `aria-selected`, no `aria-checked`), and a virtualized list's
+  `indexOf` was asked for the proxy and gave -1. A reactive list hands each of its rows on as a
+  proxy too, so an item's `value` can be one as well, and the core would then hold proxies on
+  one side and objects on the other. Every value a Vue root or item hands the core goes through
+  `ownValue` (`packages/vue/src/runtime.ts`: `toRaw`, a list's entries too), a root's `items`
+  through `ownItems`, and a navigation menu's `open` action through a stand-in for the caller's
+  `actionsRef`: the core holds the objects themselves and tells the caller them, never a proxy,
+  however the caller holds its rows and its value. Held by `packages/vue/test/values.test.ts`
+  (each of those roots with its value held by no one, by a `ref` and by a `shallowRef`, its rows
+  the caller's own objects or a reactive list, and a proxy its caller sets itself; `items` made
+  from a reactive list; a virtualized combobox, select and listbox asked for the row itself)
+  and the `combobox-data` scenario (`cd3`, a city chosen by Enter).
 - **A command item that always renders is shown, not matched.** It stays whatever is typed,
   keeps its group shown and is reached by the keys, but the list is `empty` while it is the
   only item shown, so "Nothing found" and a kept "Create" row stand together. Held by

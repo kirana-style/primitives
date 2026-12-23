@@ -15,12 +15,14 @@ import {
   defineComponent,
   h,
   inject,
+  isProxy,
   onBeforeUnmount,
   onMounted,
   onScopeDispose,
   provide,
   queuePostFlushCb,
   shallowRef,
+  toRaw,
   watchEffect,
 } from "vue"
 import type {
@@ -64,6 +66,75 @@ export function toSignal<T extends Record<string, unknown>>(read: () => T): Read
   const source = signal(read(), sameProps as (a: T, b: T) => boolean)
   watchEffect(() => source.set(read()), { flush: "sync" })
   return source
+}
+
+/** Whether two lists hold the same entries, in the same order. */
+const sameEntries = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.length === b.length && a.every((each, at) => each === b[at])
+
+// Each list `ownValue` made of a list whose entries were proxies, by that list.
+const ownLists = new WeakMap<readonly unknown[], readonly unknown[]>()
+
+/**
+ * A value as the core is given it: the caller's own object, never Vue's proxy of it. A `ref`,
+ * a `reactive` and a reactive list hand an object on as a reactive proxy of it, and the core
+ * compares values by identity: handed the proxy, a root would show nothing chosen, an item
+ * would not be the value that names it, and a virtualized list's `indexOf` would be asked for
+ * the proxy, which is no row. A list is handed on with its entries the objects themselves, the
+ * same list for as long as its entries stay. Every value a root or an item hands the core goes
+ * through it, so the core, and the caller after it, is told the objects themselves.
+ */
+export function ownValue<T>(value: T): T {
+  if (typeof value !== "object" || value === null) return value
+  const raw = toRaw(value)
+  if (!Array.isArray(raw) || !raw.some((each) => isProxy(each))) return raw
+  const entries = raw.map((each: unknown) => toRaw(each))
+  const before = ownLists.get(raw)
+  if (before && sameEntries(before, entries)) return before as T
+  ownLists.set(raw, entries)
+  return entries as T
+}
+
+type Entry = Record<string, unknown> & { items?: unknown }
+
+/** Everything `items` holds, read through: each entry and what is in it, a group's entries too. */
+function contents(list: readonly unknown[]): unknown[] {
+  return list.flatMap((each) => {
+    const entry = toRaw(each) as Entry
+    const inside = Array.isArray(entry.items) ? contents(toRaw(entry.items)) : []
+    return [each, ...Object.values(entry), ...inside]
+  })
+}
+
+/** An entry of `items` with its value the object itself, a group's entries the same. */
+function ownEntry(each: unknown): unknown {
+  const entry = toRaw(each) as Entry
+  if (Array.isArray(entry.items)) return { ...entry, items: toRaw(entry.items).map(ownEntry) }
+  return { ...entry, value: toRaw(entry.value) }
+}
+
+// Each `items` `ownItems` made of a list that held proxies: what it held then, and what was made.
+const ownEntries = new WeakMap<
+  readonly unknown[],
+  { from: readonly unknown[]; made: readonly unknown[] }
+>()
+
+/**
+ * A root's `items` (values with their labels, or groups of them) as the core is given them:
+ * each value in them the object itself, as `ownValue` gives a value, so the value chosen is
+ * found among them. The list itself when nothing in it is a proxy, and the same list for as
+ * long as what it holds stays; labels by text are handed on as they are.
+ */
+export function ownItems<T>(items: T): T {
+  const list = toRaw(items)
+  if (!Array.isArray(list)) return list
+  const from = contents(list)
+  if (!from.some((each) => isProxy(each))) return list as T
+  const before = ownEntries.get(list)
+  if (before && sameEntries(before.from, from)) return before.made as T
+  const made = list.map(ownEntry)
+  ownEntries.set(list, { from, made })
+  return made as T
 }
 
 /** A component's controller, made once, following its props. */

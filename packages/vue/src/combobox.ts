@@ -22,7 +22,7 @@ import type {
   ComboboxProps,
   ComboboxShown,
 } from "@kirana-ui/core/combobox"
-import { defineComponent, Fragment, h, inject, provide, toRaw, useId } from "vue"
+import { defineComponent, Fragment, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -33,6 +33,8 @@ import {
   controller,
   fromSignal,
   optional,
+  ownItems,
+  ownValue,
   partComponent,
   portalComponent,
   toSignal,
@@ -178,11 +180,12 @@ const Root = defineComponent({
   setup(props, { slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value, and each in `items`, is handed on as the caller's object, never Vue's proxy.
     const made = scope.provide(
       controller(within(createCombobox, { field, direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         inputValue: props.inputValue,
         defaultInputValue: props.defaultInputValue,
         open: props.open,
@@ -192,19 +195,18 @@ const Root = defineComponent({
         readOnly: props.readOnly,
         required: props.required,
         multiple: props.multiple,
-        values: props.values,
-        defaultValues: props.defaultValues,
+        values: ownValue(props.values),
+        defaultValues: ownValue(props.defaultValues),
         inline: props.inline,
         virtualized: props.virtualized,
         presentation: props.presentation,
         sheetBelow: props.sheetBelow,
         autoHighlight: props.autoHighlight,
-        // A caller's `ref` keeps an object as a reactive proxy of it, which is not the item.
-        highlightedValue: toRaw(props.highlightedValue),
-        defaultHighlightedValue: props.defaultHighlightedValue,
+        highlightedValue: ownValue(props.highlightedValue),
+        defaultHighlightedValue: ownValue(props.defaultHighlightedValue),
         name: props.name,
         form: props.form,
-        items: props.items,
+        items: ownItems(props.items),
         filter: props.filter,
         itemToStringLabel: props.itemToStringLabel as ComboboxProps["itemToStringLabel"],
         itemToStringValue: props.itemToStringValue as ComboboxProps["itemToStringValue"],
@@ -259,8 +261,9 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value for as long as it is in the page.
-    const value = props.value
+    // An item is its value (the caller's object, never Vue's proxy of it) for as long as it is
+    // in the page.
+    const value = ownValue(props.value)
     const generated = useId()
     const options = toSignal(() => ({
       disabled: props.disabled,
@@ -329,8 +332,9 @@ const Chip = defineComponent({
   inheritAttrs: false,
   props: { value: { type: ANY, required: true } },
   setup(props, { attrs, slots }) {
-    // A chip is its value for as long as it is in the page.
-    const value = props.value
+    // A chip is its value (the caller's object, never Vue's proxy of it) for as long as it is in
+    // the page.
+    const value = ownValue(props.value)
     provide(CHIP, value)
     const part = scope.use().chip(value)
     const Element = partComponent("ComboboxChipElement", "span", () => part)

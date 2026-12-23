@@ -6,6 +6,7 @@ import type { Command, CommandGroup, CommandProps } from "@kirana-ui/core/comman
 import { indexed, list, once } from "./around.ts"
 import { defineElement, partAround } from "./runtime.ts"
 import type { ElementOf } from "./runtime.ts"
+import { following, together, valued } from "./valued.ts"
 
 const groups = new WeakMap<HTMLElement, CommandGroup>()
 let made = 0
@@ -59,27 +60,27 @@ export const tag = defineElement<CommandProps, Command>({
     item(controller, element) {
       const id = element.getAttribute("kui-id") ?? `kui-command-item-${++made}`
       const place = indexed(element)
-      const part = controller.item(
-        element.getAttribute("kui-value") ?? undefined,
-        () => ({
-          id,
-          ...place.index(),
-          ...(element.hasAttribute("kui-disabled") ? { disabled: true } : {}),
-          ...(element.hasAttribute("kui-label")
-            ? { label: element.getAttribute("kui-label")! }
-            : {}),
-          ...(element.hasAttribute("kui-keywords")
-            ? { keywords: list(element.getAttribute("kui-keywords"))! }
-            : {}),
-          alwaysRender: element.hasAttribute("kui-always-render"),
-          onSelect(value: string, details: ChangeNotice<CommandItemSelectReason>) {
-            // On the item alone: the command's own `select` is told next, from its element.
-            element.dispatchEvent(new CustomEvent("select", { detail: { value, details } }))
-          },
-        }),
-        groupOf(controller, element.parentElement && partAround(element.parentElement, "group"))
+      const group = groupOf(
+        controller,
+        element.parentElement && partAround(element.parentElement, "group")
       )
-      return { part, mount: place.mount }
+      const options = () => ({
+        id,
+        ...place.index(),
+        ...(element.hasAttribute("kui-disabled") ? { disabled: true } : {}),
+        ...(element.hasAttribute("kui-label") ? { label: element.getAttribute("kui-label")! } : {}),
+        ...(element.hasAttribute("kui-keywords")
+          ? { keywords: list(element.getAttribute("kui-keywords"))! }
+          : {}),
+        alwaysRender: element.hasAttribute("kui-always-render"),
+        onSelect(value: string, details: ChangeNotice<CommandItemSelectReason>) {
+          // On the item alone: the command's own `select` is told next, from its element.
+          element.dispatchEvent(new CustomEvent("select", { detail: { value, details } }))
+        },
+      })
+      // With no value, it is named by its label or its text.
+      const item = valued(element, "item", (value) => controller.item(value, options, group))
+      return { part: following(item.made), mount: together(item.mount, place.mount) }
     },
     separator: (controller, element) =>
       controller.separator(() => element.hasAttribute("kui-always-render")),

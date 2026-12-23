@@ -2149,6 +2149,27 @@ note. Three places hold them:
   positioner takes that no attribute can say is a property of the custom element
   (`positioning`), read as the popup comes into the page (`web.test.ts`, "a popover: what
   its positioner, its trigger and its root are asked").
+- **A custom element's item follows its `kui-value` as it follows its `kui-index`.** The
+  listbox's, the select's, the combobox's (the autocomplete's too), the command's and a menu's
+  radio items read `kui-value` once, as they were attached. A page that keeps its rows by place
+  (a virtualizer that writes into each element the row now at its place, a page that draws again
+  in place) gave an element another value, and the list went on answering for the first: past
+  the window, a press chose "11" on the row that said "Row 15". An item, and the parts made
+  from its value (its text, its indicator), are made again as the attribute changes, and the
+  element moves from the old part to the new one, the old one letting go first, as on every
+  other adapter (`valued`, `following` and `present` in `packages/web/src/valued.ts`). Two more
+  things it took. The value is heard before the place, whichever the page writes first (its
+  observer is made first and hears `kui-index` too): a row given a value and a place at once
+  otherwise took the highlight's place along to its new one as the row it was, and the
+  highlight went one row on each time the page moved its rows by one. And a part taken off puts
+  back its element's attributes as they were when it was put on, the page's `kui-value` and
+  `kui-index` among them: a select closed after its rows were given other values opened again
+  on the first ones, so the item writes them back as the page last wrote them. Held by
+  `tests/core/web-item-value.test.ts`: each list's items given other values, then highlighted,
+  chosen and told, a select and a combobox opened again after it, and a listbox and a combobox
+  whose rows are kept by place, with the value or the place written first. A list that is not
+  virtualized keeps no place: its highlighted row given another value lets the highlight go, as
+  a row that leaves does.
 - **A property set before its element is defined hides the element's own.** A page that sets
   a list's `virtualized` (or any prop) before the element's entry is imported writes a plain
   property on an element that is not one of the tag's yet. Once the tag is defined, that

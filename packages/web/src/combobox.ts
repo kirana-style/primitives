@@ -9,10 +9,11 @@ import type {
 } from "@kirana-ui/core/combobox"
 import { createCombobox } from "@kirana-ui/core/combobox"
 
-import { fieldAround, indexed, itemOptions, list, once, positioner, valueOf } from "./around.ts"
+import { fieldAround, indexed, itemOptions, list, once, positioner } from "./around.ts"
 import type { Placed } from "./around.ts"
 import { defineElement, entryAround, partAround } from "./runtime.ts"
 import type { Drawn, Each, ElementOf } from "./runtime.ts"
+import { following, present, together, valued } from "./valued.ts"
 
 type Props = Omit<
   ComboboxProps<string, boolean>,
@@ -70,14 +71,18 @@ export const PARTS: Parts = {
       return entry?.type === "item" && entry.disabled ? { disabled: true } : {}
     }
     const place = indexed(element)
-    return {
-      part: controller.item(
-        valueOf(element),
+    const group = groupOf(
+      controller,
+      element.parentElement && partAround(element.parentElement, "group")
+    )
+    const item = valued(element, "item", (value = "") =>
+      controller.item(
+        value,
         () => ({ ...itemOptions(element)(), ...off(), ...place.index(), id }),
-        groupOf(controller, element.parentElement && partAround(element.parentElement, "group"))
-      ),
-      mount: place.mount,
-    }
+        group
+      )
+    )
+    return { part: following(item.made), mount: together(item.mount, place.mount) }
   },
   chips: (controller) => controller.chips,
   chip(controller, element) {
@@ -90,8 +95,9 @@ export const PARTS: Parts = {
   },
   "item-indicator"(controller, element) {
     // In the page while chosen, and through its exit.
-    const mark = controller.itemIndicator(valueOf(partAround(element, "item")))
-    return { part: mark, mounted: mark.mounted, mount: mark.mount }
+    const item = valued(element, "item", (value = "") => controller.itemIndicator(value))
+    const mark = present(item.made)
+    return { part: mark, mounted: mark.mounted, mount: together(item.mount, mark.mount) }
   },
 }
 

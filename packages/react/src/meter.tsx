@@ -12,7 +12,7 @@ type Parts = Vocabulary["meter"]
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<MeterProps, "id"> & { id?: string }
+  Omit<MeterProps, "id"> & { id?: string | undefined }
 >
 export type TrackProps = PartComponentProps<"div", StateOf<Parts["track"]>>
 export type IndicatorProps = PartComponentProps<"div", StateOf<Parts["indicator"]>>

@@ -97,25 +97,13 @@ function anchorOf(given: unknown): PositionOptions["anchor"] {
   return elementOf(named) ?? undefined
 }
 
+/** Where a positioner's popup goes: each option left out, or `undefined`, for its default. */
+type Placement = {
+  [Option in keyof Omit<PositionOptions, "anchor">]?: PositionOptions[Option] | undefined
+}
+
 /** A positioner's own props: where its popup goes, and what it is placed against. */
-export interface PositionerProps
-  extends
-    Partial<
-      Pick<
-        PositionOptions,
-        | "side"
-        | "align"
-        | "sideOffset"
-        | "alignOffset"
-        | "collisionPadding"
-        | "collisionBoundary"
-        | "collisionAvoidance"
-        | "sticky"
-        | "arrowPadding"
-        | "positionMethod"
-      >
-    >,
-    PartComponentProps {
+export interface PositionerProps extends Placement, PartComponentProps {
   /**
    * What the popup is placed against, when that is not its trigger. It may change while the
    * popup is open: the popup follows.

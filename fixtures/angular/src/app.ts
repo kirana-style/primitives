@@ -5501,7 +5501,7 @@ export class App {
   }
 
   /** Where the conversation is, as a control beside it reads it. */
-  protected where(state: { atTop?: boolean; atBottom?: boolean }): string {
+  protected where(state: { atTop?: boolean | undefined; atBottom?: boolean | undefined }): string {
     if (state.atTop && state.atBottom) return "both"
     return state.atTop ? "top" : state.atBottom ? "bottom" : "middle"
   }

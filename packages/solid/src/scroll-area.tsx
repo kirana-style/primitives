@@ -36,7 +36,7 @@ function Root(props: RootProps): JSX.Element {
 export type ScrollbarProps = PartComponentProps<
   "div",
   StateOf<Parts["scrollbar"]>,
-  { orientation?: Orientation; keepMounted?: boolean }
+  { orientation?: Orientation | undefined; keepMounted?: boolean | undefined }
 >
 
 /** `orientation` is which way it scrolls (`vertical` by default). */

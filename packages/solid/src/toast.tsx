@@ -53,12 +53,12 @@ export type ViewportProps = PartComponentProps<
   StateOf<Parts["viewport"]>,
   {
     toaster: Toaster
-    label?: string
-    hotkey?: string
+    label?: string | undefined
+    hotkey?: string | undefined
     swipeDirection?: ToastProps["swipeDirection"]
-    placement?: string
-    fallback?: boolean
-    id?: string
+    placement?: string | undefined
+    fallback?: boolean | undefined
+    id?: string | undefined
   }
 >
 

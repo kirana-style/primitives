@@ -14,7 +14,7 @@ import type { PartComponentProps } from "./runtime.tsx"
 export type MenubarProps = PartComponentProps<
   "div",
   StateOf<Vocabulary["menubar"]["root"]>,
-  Omit<CoreProps, "id"> & { id?: string }
+  Omit<CoreProps, "id"> & { id?: string | undefined }
 >
 
 /** A row of menus that work as one. Each `<Menu.Root>` inside it is one of its items. */

@@ -25,7 +25,7 @@ function useRating(): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<RatingProps, "id"> & { id?: string }
+  Omit<RatingProps, "id"> & { id?: string | undefined }
 >
 
 function Root(props: RootProps): JSX.Element {

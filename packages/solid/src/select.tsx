@@ -52,7 +52,7 @@ export type RootProps<Value = unknown, Multiple extends boolean | undefined = fa
 > & {
   /** Several values: `value`, `defaultValue` and `onValueChange` then hold a list. Read once. */
   multiple?: Multiple | undefined
-  id?: string
+  id?: string | undefined
   children?: JSX.Element
 }
 
@@ -115,7 +115,7 @@ const Portal = (props: PortalProps) => (
 export type PositionerProps = PartComponentProps<
   "div",
   StateOf<Parts["positioner"]>,
-  PositionerOptions & { alignItemWithTrigger?: boolean }
+  PositionerOptions & { alignItemWithTrigger?: boolean | undefined }
 >
 
 /**
@@ -145,7 +145,7 @@ export type ValueProps<Chosen = unknown> = PartComponentProps<
   "span",
   StateOf<Parts["value"]>,
   {
-    placeholder?: string
+    placeholder?: string | undefined
     children?:
       | JSX.Element
       | ((
@@ -190,9 +190,9 @@ export type ItemProps = PartComponentProps<
   StateOf<Parts["item"]>,
   {
     value: unknown
-    disabled?: boolean
-    label?: string
-    index?: number
+    disabled?: boolean | undefined
+    label?: string | undefined
+    index?: number | undefined
   }
 >
 
@@ -232,7 +232,7 @@ function ItemText(props: ItemTextProps): JSX.Element {
 export type ItemIndicatorProps = PartComponentProps<
   "span",
   StateOf<Parts["itemIndicator"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
@@ -255,7 +255,11 @@ function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
 
 const GroupContext = createContext<SelectGroup | null>(null)
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 /** Items that belong together, named by their `<Select.GroupLabel>`. */
 function Group(props: GroupProps): JSX.Element {

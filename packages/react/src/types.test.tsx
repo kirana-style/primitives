@@ -6,6 +6,8 @@ import { useRef, useState } from "react"
 import type { ComponentProps, MouseEvent, ReactElement, Ref } from "react"
 import { describe, expect, expectTypeOf, it } from "vite-plus/test"
 
+import type { Named, OptionIsOn, PartRefusals } from "../../../tests/types/optional.ts"
+
 import type { PanelProps as AccordionPanelProps } from "./accordion.tsx"
 import type { RootProps as CheckboxRootProps } from "./checkbox.tsx"
 import type { PopupProps, TriggerProps } from "./dialog.tsx"
@@ -350,5 +352,14 @@ describe("every part's props type", () => {
       for (const each of wanted) if (!names.has(each)) missing.push(`${file}: ${each}`)
     }
     expect(missing).toEqual([])
+  })
+})
+
+describe("every optional prop", () => {
+  it("takes `undefined` given outright, as a component passing its own on gives it", () => {
+    // Under `exactOptionalPropertyTypes`, which the repository's checks turn on.
+    expectTypeOf<OptionIsOn>().toEqualTypeOf<true>()
+    const none: Named<PartRefusals<typeof all>> = {}
+    expectTypeOf(none).toEqualTypeOf<{}>()
   })
 })

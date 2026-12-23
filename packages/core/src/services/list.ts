@@ -27,10 +27,10 @@ export interface ListCollection {
   /** How many rows there are, drawn or not. */
   count: number
   /** A row's name by its place: what typing matches. Without it, typing finds nothing. */
-  label?(index: number): string
-  disabled?(index: number): boolean
+  label?: ((index: number) => string) | undefined
+  disabled?: ((index: number) => boolean) | undefined
   /** The place of a value, or -1: where a list opens on what is chosen. */
-  indexOf?(value: unknown): number
+  indexOf?: ((value: unknown) => number) | undefined
   /** Brings a row into the page: the virtualizer's own scroll. */
   scrollToIndex(index: number): void
 }
@@ -211,17 +211,17 @@ export function createList(config: {
   /** What matches a row's element inside the list (`[role="option"]`). */
   selector: string
   /** Whether a step past an end goes round to the other. Read at each step. */
-  loop?: () => boolean
+  loop?: (() => boolean) | undefined
   /**
    * Focus stays where it is (a combobox's input) and the highlight alone moves; the element
    * that has focus names the highlighted row with `aria-activedescendant`.
    */
-  virtual?: boolean
+  virtual?: boolean | undefined
   /**
    * Moving by place, for a list of which only some rows are in the page (`byPlace` from
    * `list-places.ts`). Given, not built in: a list that is never virtualized does not carry it.
    */
-  places?: ListPlaces
+  places?: ListPlaces | undefined
 }): List {
   const entries = new WeakMap<Element, Entry>()
   const highlighted = signal<ListRow | undefined>(undefined)

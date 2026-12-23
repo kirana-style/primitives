@@ -13,6 +13,7 @@ import {
   inputsSignal,
   mounted,
   mountedAtOnce,
+  optionalBoolean,
   presentWhile,
   remade,
 } from "./runtime"
@@ -25,13 +26,13 @@ export class KpAccordion<Value = unknown> implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly orientation = input<Orientation>()
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
   readonly valueChanged = output<{
@@ -136,7 +137,7 @@ export class KpAccordionPanel implements OnInit {
    * Its options: `{ keepMounted: true }` keeps the panel in the page, hidden, while its item is
    * closed.
    */
-  readonly kpAccordionPanel = input<{ keepMounted?: boolean } | "">("")
+  readonly kpAccordionPanel = input<{ keepMounted?: boolean | undefined } | "">("")
   private readonly owner = inject(KpAccordionItem)
   private readonly present = presentWhile()
 

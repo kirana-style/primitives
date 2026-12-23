@@ -23,7 +23,7 @@ function useEditable(part: string): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<EditableProps, "id"> & { id?: string }
+  Omit<EditableProps, "id"> & { id?: string | undefined }
 >
 
 function Root({

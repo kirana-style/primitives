@@ -23,12 +23,12 @@ export type RootProps = PartComponentProps<
   "fieldset",
   StateOf<Parts["root"]>,
   {
-    disabled?: boolean | ""
+    disabled?: boolean | "" | undefined
     /**
      * What its legend's id is made from, not the fieldset's own: the legend is `<id>-legend`, which
      * the fieldset's `aria-labelledby` names.
      */
-    id?: string
+    id?: string | undefined
   }
 >
 

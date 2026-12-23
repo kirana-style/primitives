@@ -1,4 +1,4 @@
-import { Directive, booleanAttribute, inject, input, numberAttribute, output } from "@angular/core"
+import { Directive, booleanAttribute, inject, input, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { defined } from "@kirana-ui/core"
 import type { ChangeDetails, ChangeNotice, Orientation } from "@kirana-ui/core"
@@ -16,7 +16,7 @@ import type {
 } from "@kirana-ui/core/resizable"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal } from "./runtime"
+import { KpIds, hostPart, inputsSignal, optionalNumber } from "./runtime"
 
 /** A size from a template: a number, or a string with a unit; `"25"` is the number 25. */
 const sizeAttribute = (value: unknown): ResizableSize | undefined => {
@@ -47,7 +47,7 @@ export class KpResizableGroup implements OnInit {
    */
   readonly actionsRef = input<{ current: ResizableActions | null }>()
   readonly keyboardStep = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly kpId = input<string>()

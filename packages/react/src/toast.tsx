@@ -50,7 +50,7 @@ function useParts(part: string): ToastParts {
 export type ViewportProps = PartComponentProps<
   "div",
   StateOf<Parts["viewport"]>,
-  Omit<ToastProps, "id"> & { id?: string }
+  Omit<ToastProps, "id"> & { id?: string | undefined }
 >
 
 /** Where a toaster's toasts are drawn. Always in the page: put it once, near the root. */

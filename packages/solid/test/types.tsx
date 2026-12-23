@@ -8,6 +8,8 @@ import { createSignal, omit } from "solid-js"
 import type { Accessor } from "solid-js"
 import { expectTypeOf } from "vite-plus/test"
 
+import type { Drawn, Named, OptionIsOn, PartRefusals } from "../../../tests/types/optional.ts"
+
 import { Accordion } from "../src/accordion.tsx"
 import { Checkbox } from "../src/checkbox.tsx"
 import type { IndicatorProps, RootProps as CheckboxRootProps } from "../src/checkbox.tsx"
@@ -28,7 +30,8 @@ import {
   Tabs,
   Toolbar,
 } from "../src/index.ts"
-import type { PartComponentProps } from "../src/index.ts"
+import type { PartComponentProps, PartTag } from "../src/index.ts"
+import type * as all from "../src/index.ts"
 import { Listbox } from "../src/listbox.tsx"
 import { Meter } from "../src/meter.tsx"
 import { Primitive, mergeProps } from "../src/primitive.tsx"
@@ -319,4 +322,18 @@ export function primitive(): JSX.Element {
       <Badge state={{ active: "yes" }} />
     </>
   )
+}
+
+// What Solid types itself: an element's attributes, some without `undefined` (`prop:value`,
+// `innerHTML`). Solid's to say.
+type SolidOwn<Tag extends PartTag = Drawn> = Tag extends PartTag
+  ? Omit<PartComponentProps<Tag>, "render" | "as">
+  : never
+
+/** Every optional prop takes `undefined` given outright, as a component passing its own on gives it. */
+export function optional(): void {
+  // Under `exactOptionalPropertyTypes`, which the package's `tsconfig.json` turns on.
+  expectTypeOf<OptionIsOn>().toEqualTypeOf<true>()
+  const none: Named<PartRefusals<typeof all, SolidOwn>> = {}
+  expectTypeOf(none).toEqualTypeOf<{}>()
 }

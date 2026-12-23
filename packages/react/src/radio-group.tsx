@@ -34,7 +34,7 @@ function useRadioGroup(part: string): Controller {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<RadioGroupProps<Value>, "id"> & { id?: string }
+  Omit<RadioGroupProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>({
@@ -77,9 +77,9 @@ export type ItemProps = PartComponentProps<
     /** What the group's value is while this item is the chosen one. */
     value: unknown
     /** Disables this item: it cannot be chosen. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** The id of the item's native radio, unique in the page: a `<label htmlFor>` names it. */
-    id?: string
+    id?: string | undefined
   }
 >
 
@@ -108,7 +108,7 @@ export type IndicatorProps = PartComponentProps<
   StateOf<Parts["indicator"]>,
   {
     /** Keeps the mark in the page while its item is not the chosen one. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 

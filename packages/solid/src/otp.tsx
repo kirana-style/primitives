@@ -26,30 +26,34 @@ export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
   {
-    length?: number
-    value?: string
-    defaultValue?: string
-    onValueChange?: (value: string, details: ChangeDetails<OtpValueChangeReason>) => void
+    length?: number | undefined
+    value?: string | undefined
+    defaultValue?: string | undefined
+    onValueChange?:
+      | ((value: string, details: ChangeDetails<OtpValueChangeReason>) => void)
+      | undefined
     /** Every character is in, with the details of the change that did it. */
-    onValueComplete?: (value: string, details: ChangeNotice<OtpValueCompleteReason>) => void
+    onValueComplete?:
+      | ((value: string, details: ChangeNotice<OtpValueCompleteReason>) => void)
+      | undefined
     /**
      * Every character is in.
      * @deprecated Use `onValueComplete`, the one called when both are given.
      */
-    onComplete?: (value: string) => void
+    onComplete?: ((value: string) => void) | undefined
     validationType?: OtpProps["validationType"]
     /**
      * What a character may be.
      * @deprecated Use `validationType`, which wins when both are given.
      */
     mode?: OtpProps["mode"]
-    pattern?: string
-    disabled?: boolean
-    readOnly?: boolean
-    required?: boolean
-    name?: string
-    form?: string
-    id?: string
+    pattern?: string | undefined
+    disabled?: boolean | undefined
+    readOnly?: boolean | undefined
+    required?: boolean | undefined
+    name?: string | undefined
+    form?: string | undefined
+    id?: string | undefined
   }
 >
 

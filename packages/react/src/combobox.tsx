@@ -52,7 +52,7 @@ export type RootProps<Value = unknown, Multiple extends boolean | undefined = fa
 > & {
   /** Several values: `value`, `defaultValue` and `onValueChange` then hold a list. Read once. */
   multiple?: Multiple | undefined
-  id?: string
+  id?: string | undefined
   children?: ReactNode
 }
 
@@ -111,7 +111,11 @@ function Positioner(props: PositionerProps): ReactElement {
 
 const GroupContext = createContext<ComboboxGroup | null>(null)
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 /** Items that belong together, named by their `GroupLabel`. Hidden while none is shown. */
 function Group({ id, ...props }: GroupProps): ReactElement {
@@ -144,15 +148,15 @@ export type ItemProps = PartComponentProps<
     /** What the combobox's value is while this item is chosen. */
     value: unknown
     /** Disables this item: it cannot be chosen, and the arrows pass over it. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** What is filtered and what the input shows; the item's text when left out. */
-    label?: string
-    id?: string
+    label?: string | undefined
+    id?: string | undefined
     /**
      * Its place among all the rows, in a virtualized list. Followed while the row is in the
      * page: a row its caller's filter keeps and moves answers to its new place.
      */
-    index?: number
+    index?: number | undefined
   }
 >
 
@@ -173,7 +177,7 @@ export type ItemIndicatorProps = PartComponentProps<
   StateOf<Parts["itemIndicator"]>,
   {
     /** Keeps the mark in the page while its item is not chosen. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 
@@ -193,7 +197,7 @@ export type ClearProps = PartComponentProps<
   StateOf<Parts["clear"]>,
   {
     /** Keeps the button in the page while there is nothing to clear. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 
@@ -313,7 +317,7 @@ function Collection<Value = unknown>({ of, children }: CollectionProps<Value>): 
 }
 
 export type AutocompleteRootProps = Omit<AutocompleteProps, "id"> & {
-  id?: string
+  id?: string | undefined
   children?: ReactNode
 }
 

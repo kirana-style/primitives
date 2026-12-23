@@ -617,7 +617,7 @@ export function createCarousel(
       // Its time: it runs while it plays and nothing holds it, and waits otherwise, keeping
       // what was left. A slide reached has the whole of it.
       let timer:
-        | { left: number; since: number; slide: number; delay: number; handle?: number }
+        | { left: number; since: number; slide: number; delay: number; handle?: number | undefined }
         | undefined
       const halt = () => {
         if (timer?.handle !== undefined) clearTimeout(timer.handle)

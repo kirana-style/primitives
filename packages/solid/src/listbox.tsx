@@ -28,7 +28,7 @@ function useListbox(): Controller {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<ListboxProps<Value>, "id"> & { id?: string }
+  Omit<ListboxProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
@@ -70,9 +70,9 @@ export type ItemProps = PartComponentProps<
   StateOf<Parts["item"]>,
   {
     value: unknown
-    disabled?: boolean
-    label?: string
-    index?: number
+    disabled?: boolean | undefined
+    label?: string | undefined
+    index?: number | undefined
   }
 >
 
@@ -99,7 +99,7 @@ function Item(props: ItemProps): JSX.Element {
 export type ItemIndicatorProps = PartComponentProps<
   "span",
   StateOf<Parts["itemIndicator"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
@@ -123,7 +123,11 @@ function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
   )
 }
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 function Group(props: GroupProps): JSX.Element {
   const [local, rest] = split(props, ["id"])

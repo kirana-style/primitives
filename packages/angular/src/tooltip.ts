@@ -5,7 +5,6 @@ import {
   inject,
   input,
   model,
-  numberAttribute,
   output,
   untracked,
 } from "@angular/core"
@@ -22,6 +21,7 @@ import {
   hostPart,
   inputsSignal,
   mounted,
+  optionalNumber,
   popupOf,
   presentWhile,
 } from "./runtime"
@@ -40,9 +40,9 @@ import {
 export class KpTooltip implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
-  readonly delay = input<number | undefined, unknown>(undefined, { transform: numberAttribute })
+  readonly delay = input<number | undefined, unknown>(undefined, { transform: optionalNumber })
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
   /**
@@ -119,14 +119,14 @@ export class KpTooltipTrigger implements OnInit {
    * own wait, which comes before the root's.
    */
   readonly delay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   /**
    * How long after the pointer leaves this trigger the tooltip closes, in milliseconds: its own
    * wait, which comes before the root's.
    */
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   private readonly root = inject(KpTooltip)
   private readonly put = hostPart()

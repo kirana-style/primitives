@@ -235,6 +235,25 @@ const page = await renderApplication(
 assert.match(page, /aria-expanded="true"/)
 assert.match(page, /Content/)
 
+// An input bound to \`undefined\` says nothing: the component's own default holds, as when it is
+// not bound (a native button, not one drawn as \`role="button"\`).
+const Unsaid = Component({
+  selector: "app-root",
+  imports: [kp.KpButton],
+  template: '<button kpButton [nativeButton]="nothing">Save</button>',
+})(class { nothing = undefined })
+const unsaid = await renderApplication(
+  (context) =>
+    bootstrapApplication(
+      Unsaid,
+      { providers: [provideZonelessChangeDetection(), provideServerRendering()] },
+      context
+    ),
+  { document: "<html><body><app-root></app-root></body></html>", url: "/" }
+)
+assert.match(unsaid, /type="button"/)
+assert.doesNotMatch(unsaid, /role="button"/)
+
 // In development a dialog given a drawer's inputs says so, once and by their names; a drawer,
 // and a dialog given none, say nothing.
 const said = []
@@ -322,11 +341,13 @@ console.log(${JSON.stringify(svelte.length)} + " Svelte exports compile and load
         lib: ["ES2023", "DOM", "DOM.Iterable"],
         jsx: "react-jsx",
         strict: true,
+        // As a project that has it on: every optional prop takes \`undefined\` given outright.
+        exactOptionalPropertyTypes: true,
         noEmit: true,
         skipLibCheck: false,
         types: [],
       },
-      include: ["use.tsx", "use-vue.ts", "use-svelte.ts", "use-angular.ts"],
+      include: ["use.tsx", "use-vue.ts", "use-svelte.ts", "use-angular.ts", "use-web.ts"],
     })
   )
   // Solid's JSX has its own types.
@@ -341,6 +362,7 @@ console.log(${JSON.stringify(svelte.length)} + " Svelte exports compile and load
         jsx: "preserve",
         jsxImportSource: "@solidjs/web",
         strict: true,
+        exactOptionalPropertyTypes: true,
         noEmit: true,
         skipLibCheck: false,
         types: [],
@@ -349,10 +371,17 @@ console.log(${JSON.stringify(svelte.length)} + " Svelte exports compile and load
     })
   )
   writeFileSync(
+    path.join(project, "optional.ts"),
+    readFileSync(path.join(root, "tests/types/optional.ts"), "utf8")
+  )
+  writeFileSync(
     path.join(project, "use-solid.tsx"),
     `
 import { Slider, useDirection } from "@kirana-ui/solid"
+import type * as solid from "@kirana-ui/solid"
+import type { PartComponentProps, PartTag } from "@kirana-ui/solid"
 import { Dialog } from "@kirana-ui/solid/dialog"
+import type { Drawn, Named, OptionIsOn, PartRefusals } from "./optional"
 import type { TriggerProps } from "@kirana-ui/solid/dialog"
 
 export const direction: "ltr" | "rtl" = useDirection()()
@@ -368,17 +397,28 @@ export const page = () => (
     <Slider.Root defaultValue="forty" />
   </Dialog.Root>
 )
+
+// Every optional prop of every part takes \`undefined\` given outright; an element's own
+// attributes are Solid's to type.
+type SolidOwn<Tag extends PartTag = Drawn> = Tag extends PartTag
+  ? Omit<PartComponentProps<Tag>, "render" | "as">
+  : never
+export const on: OptionIsOn = true
+export const none: Named<PartRefusals<typeof solid, SolidOwn>> = {}
 `
   )
   writeFileSync(
     path.join(project, "use-svelte.ts"),
     `
 import { Collapsible, useDirection } from "@kirana-ui/svelte"
+import type * as all from "@kirana-ui/svelte"
 import type { SelectOpenChangeReason } from "@kirana-ui/svelte"
 import type { TriggerProps } from "@kirana-ui/svelte/dialog"
 import { Select } from "@kirana-ui/svelte/select"
 import { Slider } from "@kirana-ui/svelte/slider"
-import type { ComponentProps } from "svelte"
+import type { Component, ComponentProps } from "svelte"
+import type { SvelteHTMLElements } from "svelte/elements"
+import type { Drawn, Named, OptionIsOn, Refusals } from "./optional"
 
 export const direction: "ltr" | "rtl" = useDirection().current
 export const root: typeof Collapsible.Root = Collapsible.Root
@@ -396,13 +436,62 @@ export const select: ComponentProps<typeof Select.Root> = {
     void reason
   },
 }
+
+// Every optional prop of every part takes \`undefined\` given outright; an element's own
+// attributes are Svelte's to type. A part whose element is the caller's choice is read for
+// each choice, and the components a few letters at a time: either whole is more than the
+// checker holds.
+type Own = SvelteHTMLElements[Drawn]
+type Chosen = "Input" | "Field.Control"
+type PropsOf<Part> = Part extends Component<infer Props> ? Props : never
+type Inside<Name extends string, Names = Chosen> = Names extends \`\${Name}.\${infer Part}\`
+  ? Part
+  : never
+type Read<Module, Name extends string = never> = Exclude<
+  keyof Module & string,
+  [Name] extends [never] ? Chosen : Inside<Name>
+>
+type Refused<Module> = {
+  [Name in Read<Module>]: Module[Name] extends Component<never>
+    ? \`\${Name}.\${Refusals<PropsOf<Module[Name]>, Own> & string}\`
+    : Module[Name] extends object
+      ? {
+          [Part in Read<Module[Name], Name>]: \`\${Name}.\${Part}.\${Refusals<
+            PropsOf<Module[Name][Part]>,
+            Own
+          > &
+            string}\`
+        }[Read<Module[Name], Name>]
+      : never
+}[Read<Module>]
+type From<Letters extends string> = Pick<typeof all, Extract<keyof typeof all, \`\${Letters}\${string}\`>>
+type Inputs = typeof all.Input<"input"> | typeof all.Input<"textarea">
+type Controls =
+  | typeof all.Field.Control<"input">
+  | typeof all.Field.Control<"textarea">
+  | typeof all.Field.Control<"select">
+export const on: OptionIsOn = true
+export const none: [
+  Named<Refused<From<"A" | "B" | "C">>>,
+  Named<Refused<From<"D" | "E" | "F" | "G" | "H">>>,
+  Named<Refused<From<"I" | "J" | "K" | "L" | "M" | "N" | "O">>>,
+  Named<Refused<From<"P" | "Q" | "R" | "S">>>,
+  Named<Refused<From<"T" | "U" | "V" | "W" | "X" | "Y" | "Z">>>,
+  Named<
+    | \`Input.\${Refusals<ComponentProps<Inputs>, Own> & string}\`
+    | \`Field.Control.\${Refusals<ComponentProps<Controls>, Own> & string}\`
+  >,
+] = [{}, {}, {}, {}, {}, {}]
 `
   )
   writeFileSync(
     path.join(project, "use-angular.ts"),
     `
 import { KpSlider, injectDirection } from "@kirana-ui/angular"
-import type { Signal } from "@angular/core"
+import type * as all from "@kirana-ui/angular"
+import type { HostInputs } from "@kirana-ui/angular"
+import type { InputSignalWithTransform, Signal } from "@angular/core"
+import type { Named, OptionIsOn, Refusals, Refusing } from "./optional"
 
 export const direction: () => Signal<"ltr" | "rtl"> = injectDirection
 export const minimum = (slider: KpSlider): number | undefined => slider.min()
@@ -412,6 +501,27 @@ export const level = (slider: KpSlider<number>): number | undefined => slider.va
 export const range = (slider: KpSlider<number[]>): number | undefined => slider.value()
 // @ts-expect-error a slider has no such input
 export const nothing = (slider: KpSlider) => slider.nonsense
+
+// Every option object an input takes, and every input a host gives, takes \`undefined\` given
+// outright.
+type Written<Input> =
+  Input extends InputSignalWithTransform<infer _Read, infer Write> ? Write : never
+type Refused<Module> = {
+  [Name in keyof Module & string]: Module[Name] extends abstract new (
+    ...given: never[]
+  ) => infer Directive
+    ?
+        | {
+            [Input in keyof Directive & string]: \`\${Name}.\${Input}.\${Refusals<
+              Exclude<Written<Directive[Input]>, undefined>
+            > &
+              string}\`
+          }[keyof Directive & string]
+        | \`\${Name}: hostInputs.\${Refusing<HostInputs<Directive>> & string}\`
+    : never
+}[keyof Module & string]
+export const on: OptionIsOn = true
+export const none: Named<Refused<typeof all>> = {}
 `
   )
   writeFileSync(
@@ -424,7 +534,9 @@ import { Dialog } from "@kirana-ui/react/dialog"
 import type { TriggerProps } from "@kirana-ui/react/dialog"
 import { Slider, isDismissal, useDirection } from "@kirana-ui/react"
 import type { DialogOpenChangeReason } from "@kirana-ui/react"
+import type * as react from "@kirana-ui/react"
 import { Dialog as states } from "@kirana-ui/vocabulary/keys"
+import type { Named, OptionIsOn, PartRefusals } from "./optional"
 
 const dialog = createDialog(signal({ id: "d" }))
 export const open: boolean = dialog.open.get()
@@ -454,14 +566,22 @@ export const told = (
     }}
   />
 )
+
+// Every optional prop of every part takes \`undefined\` given outright.
+export const on: OptionIsOn = true
+export const none: Named<PartRefusals<typeof react>> = {}
 `
   )
   writeFileSync(
     path.join(project, "use-vue.ts"),
     `
 import { Collapsible, Tabs, useDirection } from "@kirana-ui/vue"
+import type * as vue from "@kirana-ui/vue"
 import type { PanelProps } from "@kirana-ui/vue/collapsible"
+import type { ElementAttributes } from "@kirana-ui/vue/runtime"
 import { h } from "vue"
+import type { PublicProps } from "vue"
+import type { Named, OptionIsOn, PartRefusals } from "./optional"
 
 export const direction: "ltr" | "rtl" = useDirection().value
 export const tabs = h(Tabs.Root, { defaultValue: "one" })
@@ -473,6 +593,31 @@ export const trigger = new Collapsible.Trigger({
 })
 // @ts-expect-error a \`<button>\` has no \`href\`
 export const mistyped = new Collapsible.Trigger({ href: "/more" })
+
+// Every optional prop of every part takes \`undefined\` given outright; an element's own
+// attributes and a vnode's props are Vue's to type.
+export const on: OptionIsOn = true
+export const none: Named<PartRefusals<typeof vue, ElementAttributes<string> | PublicProps>> = {}
+`
+  )
+  writeFileSync(
+    path.join(project, "use-web.ts"),
+    `
+import type {} from "@kirana-ui/web"
+import type { Named, OptionIsOn, Refusals } from "./optional"
+
+// Every prop of every custom element, beside an element's own, takes \`undefined\` given
+// outright.
+type Elements = HTMLElementTagNameMap
+export const on: OptionIsOn = true
+export const none: Named<
+  {
+    [Tag in keyof Elements & \`kui-\${string}\`]: \`\${Tag}.\${Refusals<
+      Omit<Elements[Tag], keyof HTMLElement>
+    > &
+      string}\`
+  }[keyof Elements & \`kui-\${string}\`]
+> = {}
 `
   )
   run(path.join(project, "node_modules/.bin/tsc"), ["-p", "."])
@@ -589,6 +734,7 @@ console.log(${JSON.stringify(ADAPTERS.length)} + " adapters alone, installed iso
         moduleResolution: "bundler",
         lib: ["ES2023", "DOM", "DOM.Iterable"],
         strict: true,
+        exactOptionalPropertyTypes: true,
         noEmit: true,
         // The frameworks are not this project's: only the adapters' own types are asked for.
         skipLibCheck: true,

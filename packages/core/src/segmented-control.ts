@@ -42,7 +42,7 @@ export interface SegmentedControlProps<Value = unknown> extends RadioGroupProps<
 
 export interface SegmentedControlItemOptions extends RadioItemOptions {
   /** Disables this item: it cannot be chosen, and the arrows pass it. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** The id of the item's native radio, unique in the page: a `<label for>` names it. */
   id?: string | undefined
 }

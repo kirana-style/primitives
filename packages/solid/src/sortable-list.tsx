@@ -55,9 +55,9 @@ export type ItemProps = PartComponentProps<
     /** What the item is: handed back in `onMove` and the messages. */
     value?: unknown
     /** It cannot be picked up. The others still move past it. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** What the messages and the handle's name call it, in place of its `aria-label` or its text. */
-    label?: string
+    label?: string | undefined
   }
 >
 

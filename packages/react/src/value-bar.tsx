@@ -9,7 +9,7 @@ import type { PartComponentProps } from "./runtime.tsx"
 /** What a value bar's written value takes of its own: what to write in its place. */
 export interface ValueOptions {
   /** Draws something else than the written value: it is given the text, `undefined` while there is none. */
-  children?: (text: string | undefined) => ReactNode
+  children?: ((text: string | undefined) => ReactNode) | undefined
 }
 
 /** The props of a value bar's parts, as their component's entry types them. */

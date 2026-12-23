@@ -5,36 +5,36 @@
 
 ### Features
 
-* a command menu takes a virtualizer for long lists ([#177](https://github.com/kirana-style/primitives/issues/177)) ([8edc853](https://github.com/kirana-style/primitives/commit/8edc853e78eb0880a2471adf34c9307b6f8ca504))
-* angular draws a popup's content anew each time it opens ([#192](https://github.com/kirana-style/primitives/issues/192)) ([4c6cc0c](https://github.com/kirana-style/primitives/commit/4c6cc0c114064fee2588ed054c98ad894f4ebae1))
-* the custom elements' lists take a virtualizer ([#187](https://github.com/kirana-style/primitives/issues/187)) ([7ba0b76](https://github.com/kirana-style/primitives/commit/7ba0b7638cdb76eebd916da27a0f3a46838ac166))
+* a command menu takes a virtualizer for long lists ([#177](https://github.com/kirana-style/primitives/pull/177)) ([8edc853](https://github.com/kirana-style/primitives/commit/8edc853e78eb0880a2471adf34c9307b6f8ca504))
+* angular draws a popup's content anew each time it opens ([#192](https://github.com/kirana-style/primitives/pull/192)) ([4c6cc0c](https://github.com/kirana-style/primitives/commit/4c6cc0c114064fee2588ed054c98ad894f4ebae1))
+* the custom elements' lists take a virtualizer ([#187](https://github.com/kirana-style/primitives/pull/187)) ([7ba0b76](https://github.com/kirana-style/primitives/commit/7ba0b7638cdb76eebd916da27a0f3a46838ac166))
 
 
 ### Bug fixes
 
-* a combobox over a collection highlights nothing after typing ([#178](https://github.com/kirana-style/primitives/issues/178)) ([115928e](https://github.com/kirana-style/primitives/commit/115928e5ed1ca047ab0420f67cd27a1feb0ab472))
-* a combobox's input follows a value its caller sets ([#195](https://github.com/kirana-style/primitives/issues/195)) ([d557fa9](https://github.com/kirana-style/primitives/commit/d557fa9714b11acafa40675e66bf33c5099aaf1a))
-* a custom element's list item follows a value its page changes ([#196](https://github.com/kirana-style/primitives/issues/196)) ([555c4d9](https://github.com/kirana-style/primitives/commit/555c4d9ecb56597e85a88aa719217857647258c4))
-* a list brings its row fully into view in a popup that is scaling in ([#179](https://github.com/kirana-style/primitives/issues/179)) ([1571472](https://github.com/kirana-style/primitives/commit/15714729af61e9689386cf4725cb3392cdfaf2b4))
-* a list item follows a value its page changes, on every adapter ([#188](https://github.com/kirana-style/primitives/issues/188)) ([88de48b](https://github.com/kirana-style/primitives/commit/88de48bd45700da472b495a6574941214b2a19bc))
-* a select or combobox over a collection opens on its chosen row ([#180](https://github.com/kirana-style/primitives/issues/180)) ([36f3e19](https://github.com/kirana-style/primitives/commit/36f3e194263207cec80b9b28b56475bcebf8b77c))
-* a select's scroll arrows step whole rows in a popup that is scaling in ([#186](https://github.com/kirana-style/primitives/issues/186)) ([4027ad4](https://github.com/kirana-style/primitives/commit/4027ad4be328217d0829b115931733b11a7d29a2))
-* a Svelte root keeps the object it was given as its value ([#189](https://github.com/kirana-style/primitives/issues/189)) ([23b1e7e](https://github.com/kirana-style/primitives/commit/23b1e7e725367a89eccb21690a880f2fe8332554))
-* a virtualized list follows a row whose place changes as its caller filters ([#181](https://github.com/kirana-style/primitives/issues/181)) ([9011674](https://github.com/kirana-style/primitives/commit/9011674bdf86e73b53e8b95a9c7fe2b0dc027cc6))
-* a virtualized row's set size follows the collection it is in ([#194](https://github.com/kirana-style/primitives/issues/194)) ([6d60f99](https://github.com/kirana-style/primitives/commit/6d60f9998b33765d3e10ef83103cc8aee65d71ad))
-* a Vue root keeps the object it was given as its value ([#191](https://github.com/kirana-style/primitives/issues/191)) ([3fac418](https://github.com/kirana-style/primitives/commit/3fac4187603bad5aa46e2556cb1a0e9518f9d4a6))
-* autoHighlight keeps to the first row as the caller's list changes ([#185](https://github.com/kirana-style/primitives/issues/185)) ([06c28cc](https://github.com/kirana-style/primitives/commit/06c28cca3188baa3435fdbb76b64d5252c8d8d51))
-* optional props accept undefined under exactOptionalPropertyTypes ([#190](https://github.com/kirana-style/primitives/issues/190)) ([d1615e5](https://github.com/kirana-style/primitives/commit/d1615e51dd1f7bfd742fb6493946688f951ddb0f))
+* a combobox over a collection highlights nothing after typing ([#178](https://github.com/kirana-style/primitives/pull/178)) ([115928e](https://github.com/kirana-style/primitives/commit/115928e5ed1ca047ab0420f67cd27a1feb0ab472))
+* a combobox's input follows a value its caller sets ([#195](https://github.com/kirana-style/primitives/pull/195)) ([d557fa9](https://github.com/kirana-style/primitives/commit/d557fa9714b11acafa40675e66bf33c5099aaf1a))
+* a custom element's list item follows a value its page changes ([#196](https://github.com/kirana-style/primitives/pull/196)) ([555c4d9](https://github.com/kirana-style/primitives/commit/555c4d9ecb56597e85a88aa719217857647258c4))
+* a list brings its row fully into view in a popup that is scaling in ([#179](https://github.com/kirana-style/primitives/pull/179)) ([1571472](https://github.com/kirana-style/primitives/commit/15714729af61e9689386cf4725cb3392cdfaf2b4))
+* a list item follows a value its page changes, on every adapter ([#188](https://github.com/kirana-style/primitives/pull/188)) ([88de48b](https://github.com/kirana-style/primitives/commit/88de48bd45700da472b495a6574941214b2a19bc))
+* a select or combobox over a collection opens on its chosen row ([#180](https://github.com/kirana-style/primitives/pull/180)) ([36f3e19](https://github.com/kirana-style/primitives/commit/36f3e194263207cec80b9b28b56475bcebf8b77c))
+* a select's scroll arrows step whole rows in a popup that is scaling in ([#186](https://github.com/kirana-style/primitives/pull/186)) ([4027ad4](https://github.com/kirana-style/primitives/commit/4027ad4be328217d0829b115931733b11a7d29a2))
+* a Svelte root keeps the object it was given as its value ([#189](https://github.com/kirana-style/primitives/pull/189)) ([23b1e7e](https://github.com/kirana-style/primitives/commit/23b1e7e725367a89eccb21690a880f2fe8332554))
+* a virtualized list follows a row whose place changes as its caller filters ([#181](https://github.com/kirana-style/primitives/pull/181)) ([9011674](https://github.com/kirana-style/primitives/commit/9011674bdf86e73b53e8b95a9c7fe2b0dc027cc6))
+* a virtualized row's set size follows the collection it is in ([#194](https://github.com/kirana-style/primitives/pull/194)) ([6d60f99](https://github.com/kirana-style/primitives/commit/6d60f9998b33765d3e10ef83103cc8aee65d71ad))
+* a Vue root keeps the object it was given as its value ([#191](https://github.com/kirana-style/primitives/pull/191)) ([3fac418](https://github.com/kirana-style/primitives/commit/3fac4187603bad5aa46e2556cb1a0e9518f9d4a6))
+* autoHighlight keeps to the first row as the caller's list changes ([#185](https://github.com/kirana-style/primitives/pull/185)) ([06c28cc](https://github.com/kirana-style/primitives/commit/06c28cca3188baa3435fdbb76b64d5252c8d8d51))
+* optional props accept undefined under exactOptionalPropertyTypes ([#190](https://github.com/kirana-style/primitives/pull/190)) ([d1615e5](https://github.com/kirana-style/primitives/commit/d1615e51dd1f7bfd742fb6493946688f951ddb0f))
 
 
 ### Documentation
 
-* virtualized lists say what items do, and when popups are placed ([#176](https://github.com/kirana-style/primitives/issues/176)) ([4fdd2f5](https://github.com/kirana-style/primitives/commit/4fdd2f53502eae71013b76e8c23aeca7c291bcfe))
+* virtualized lists say what items do, and when popups are placed ([#176](https://github.com/kirana-style/primitives/pull/176)) ([4fdd2f5](https://github.com/kirana-style/primitives/commit/4fdd2f53502eae71013b76e8c23aeca7c291bcfe))
 
 
 ### Dependencies
 
-* bump the minor-and-patch group across 1 directory with 20 updates ([#193](https://github.com/kirana-style/primitives/issues/193)) ([91d9b11](https://github.com/kirana-style/primitives/commit/91d9b1163b5fd6d764a52d3e5ed41d326e021796))
+* bump the minor-and-patch group across 1 directory with 20 updates ([#193](https://github.com/kirana-style/primitives/pull/193)) ([91d9b11](https://github.com/kirana-style/primitives/commit/91d9b1163b5fd6d764a52d3e5ed41d326e021796))
 
 ## [0.4.7](https://github.com/kirana-style/primitives/compare/v0.4.6...v0.4.7) (2026-12-19)
 

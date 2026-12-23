@@ -408,7 +408,7 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
   // The rows are read from the page: nothing re-renders for one to be known.
   const list = createList({
     selector: '[role="option"]',
-    places: byPlace(() => props.peek().virtualized),
+    places: byPlace(() => props.get().virtualized),
   })
   const rows = new Map<Value, ListRow>()
   // The labels learned from the markup, so the trigger still names a value once the list is gone.

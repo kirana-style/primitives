@@ -17,7 +17,7 @@ import type {
   MenuRadioGroup,
   MenuRadioGroupProps,
 } from "@kirana-ui/core/menu"
-import { computed, defineComponent, h, inject, provide, toRef, useId } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -29,6 +29,7 @@ import {
   fromSignal,
   mounting,
   optional,
+  ownValue,
   partComponent,
   portalComponent,
   toSignal,
@@ -260,9 +261,10 @@ const RadioGroup = defineComponent({
   },
   emits: ["update:value", "valueChange"],
   setup(props, { attrs, slots, emit }) {
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     const group = controller(scope.use().radioGroup<unknown>, () => ({
-      value: props.value,
-      defaultValue: props.defaultValue,
+      value: ownValue(props.value),
+      defaultValue: ownValue(props.defaultValue),
       disabled: props.disabled,
       onValueChange(value: unknown, details: ChangeDetails<MenuRadioGroupValueChangeReason>) {
         emit("valueChange", value, details)
@@ -292,6 +294,8 @@ const RadioItem = defineComponent({
   inheritAttrs: false,
   props: { ...ITEM_PROPS, value: { type: ANY, required: true } },
   setup(props, { attrs, slots }) {
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,
@@ -300,8 +304,8 @@ const RadioItem = defineComponent({
     }))
     const group = inside(RADIO_GROUP, "RadioGroup")
     // Made again for another value: a page that keeps its items by place gives one another.
-    const part = computed(() => group.item(props.value, () => defined(options.get())))
-    provide(RADIO_ITEM, toRef(props, "value"))
+    const part = computed(() => group.item(value.value, () => defined(options.get())))
+    provide(RADIO_ITEM, value)
     const Element = partComponent("MenuRadioItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },

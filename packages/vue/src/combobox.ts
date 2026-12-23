@@ -22,7 +22,7 @@ import type {
   ComboboxProps,
   ComboboxShown,
 } from "@kirana-ui/core/combobox"
-import { computed, defineComponent, Fragment, h, inject, provide, toRaw, toRef, useId } from "vue"
+import { computed, defineComponent, Fragment, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -34,6 +34,8 @@ import {
   fromSignal,
   mounting,
   optional,
+  ownItems,
+  ownValue,
   partComponent,
   portalComponent,
   toSignal,
@@ -180,11 +182,12 @@ const Root = defineComponent({
   setup(props, { slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value, and each in `items`, is handed on as the caller's object, never Vue's proxy.
     const made = scope.provide(
       controller(within(createCombobox, { field, direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         inputValue: props.inputValue,
         defaultInputValue: props.defaultInputValue,
         open: props.open,
@@ -194,19 +197,18 @@ const Root = defineComponent({
         readOnly: props.readOnly,
         required: props.required,
         multiple: props.multiple,
-        values: props.values,
-        defaultValues: props.defaultValues,
+        values: ownValue(props.values),
+        defaultValues: ownValue(props.defaultValues),
         inline: props.inline,
         virtualized: props.virtualized,
         presentation: props.presentation,
         sheetBelow: props.sheetBelow,
         autoHighlight: props.autoHighlight,
-        // A caller's `ref` keeps an object as a reactive proxy of it, which is not the item.
-        highlightedValue: toRaw(props.highlightedValue),
-        defaultHighlightedValue: props.defaultHighlightedValue,
+        highlightedValue: ownValue(props.highlightedValue),
+        defaultHighlightedValue: ownValue(props.defaultHighlightedValue),
         name: props.name,
         form: props.form,
-        items: props.items,
+        items: ownItems(props.items),
         filter: props.filter,
         itemToStringLabel: props.itemToStringLabel as ComboboxProps["itemToStringLabel"],
         itemToStringValue: props.itemToStringValue as ComboboxProps["itemToStringValue"],
@@ -261,6 +263,8 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const generated = useId()
     const options = toSignal(() => ({
       disabled: props.disabled,
@@ -271,8 +275,8 @@ const Item = defineComponent({
     const made = scope.use()
     const group = inject(GROUP, null) ?? undefined
     // Made again for another value: a page that keeps its items by place gives one another.
-    const part = computed(() => made.item(props.value, () => options.get(), group))
-    provide(ITEM, toRef(props, "value"))
+    const part = computed(() => made.item(value.value, () => options.get(), group))
+    provide(ITEM, value)
     const Element = partComponent("ComboboxItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },
@@ -331,9 +335,11 @@ const Chip = defineComponent({
   inheritAttrs: false,
   props: { value: { type: ANY, required: true } },
   setup(props, { attrs, slots }) {
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const made = scope.use()
-    provide(CHIP, toRef(props, "value"))
-    const part = computed(() => made.chip(props.value))
+    provide(CHIP, value)
+    const part = computed(() => made.chip(value.value))
     const Element = partComponent("ComboboxChipElement", "span", () => part)
     return () => h(Element, attrs, slots)
   },

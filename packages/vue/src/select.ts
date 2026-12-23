@@ -22,7 +22,6 @@ import {
   onBeforeUnmount,
   onMounted,
   provide,
-  toRef,
   useId,
   watchEffect,
 } from "vue"
@@ -38,6 +37,8 @@ import {
   fromSignal,
   mounting,
   optional,
+  ownItems,
+  ownValue,
   partComponent,
   portalComponent,
   toSignal,
@@ -134,12 +135,13 @@ const Root = defineComponent({
   setup(props, { slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value, and each in `items`, is handed on as the caller's object, never Vue's proxy.
     const made = scope.provide(
       controller(within(createSelect, { field }), () => ({
         id: props.id ?? generated,
         actionsRef: props.actionsRef as SelectProps["actionsRef"],
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         open: props.open,
         defaultOpen: props.defaultOpen,
         disabled: props.disabled,
@@ -147,10 +149,10 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        items: props.items,
+        items: ownItems(props.items),
         multiple: props.multiple,
-        values: props.values,
-        defaultValues: props.defaultValues,
+        values: ownValue(props.values),
+        defaultValues: ownValue(props.defaultValues),
         virtualized: props.virtualized,
         presentation: props.presentation,
         sheetBelow: props.sheetBelow,
@@ -229,6 +231,8 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,
@@ -236,8 +240,8 @@ const Item = defineComponent({
     }))
     const made = scope.use()
     // Made again for another value: a page that keeps its items by place gives one another.
-    const part = computed(() => made.item(props.value, () => defined(options.get())))
-    provide(ITEM, toRef(props, "value"))
+    const part = computed(() => made.item(value.value, () => defined(options.get())))
+    provide(ITEM, value)
     const Element = partComponent("SelectItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },

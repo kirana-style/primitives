@@ -8,10 +8,18 @@ import type {
   ListboxItemOptions,
   ListboxProps,
 } from "@kirana-ui/core/listbox"
-import { computed, defineComponent, h, inject, provide, toRef, useId } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  context,
+  controller,
+  fromSignal,
+  optional,
+  ownValue,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   Changes,
   PartComponent,
@@ -59,11 +67,12 @@ const Root = defineComponent({
   emits: ["update:value", "valueChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(createListbox, () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         multiple: props.multiple,
         disabled: props.disabled,
         loop: props.loop,
@@ -97,6 +106,8 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,
@@ -104,8 +115,8 @@ const Item = defineComponent({
     }))
     const made = scope.use()
     // Made again for another value: a page that keeps its items by place gives one another.
-    const part = computed(() => made.item(props.value, () => defined(options.get())))
-    provide(ITEM, toRef(props, "value"))
+    const part = computed(() => made.item(value.value, () => defined(options.get())))
+    provide(ITEM, value)
     const Element = partComponent("ListboxItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },

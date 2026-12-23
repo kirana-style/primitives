@@ -18,6 +18,7 @@ import {
   fromSignal,
   mounting,
   optional,
+  ownValue,
   partComponent,
   toSignal,
 } from "./runtime.ts"
@@ -77,11 +78,12 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const direction = useDirectionAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createAccordion, { direction }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         multiple: props.multiple,
         disabled: props.disabled,
         orientation: props.orientation,
@@ -112,10 +114,12 @@ const Item = defineComponent({
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: props.disabled }))
     const generated = useId()
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const made = scope.use()
     // Made again for another value: a page that keeps its items by place gives one another.
     const item = computed(() =>
-      made.item(props.value === undefined ? generated : props.value, () => defined(options.get()))
+      made.item(value.value === undefined ? generated : value.value, () => defined(options.get()))
     )
     provide(ITEM, item)
     mounting(item)

@@ -7,7 +7,7 @@ import type {
   RadioGroupProps,
   RadioItemOptions,
 } from "@kirana-ui/core/radio-group"
-import { computed, defineComponent, h, inject, provide, toRef, useId } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -18,6 +18,7 @@ import {
   fromSignal,
   mounting,
   optional,
+  ownValue,
   partComponent,
   toSignal,
 } from "./runtime.ts"
@@ -67,11 +68,12 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createRadioGroup, { field, direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         disabled: props.disabled,
         readOnly: props.readOnly,
         required: props.required,
@@ -103,13 +105,15 @@ const Item = defineComponent({
     id: String,
   },
   setup(props, { attrs, slots }) {
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({ disabled: props.disabled, id: props.id }))
     const read = () => defined(options.get())
     const group = scope.use()
     // Made again for another value: a page that keeps its items by place gives one another.
-    const item = computed(() => group.item(props.value, read))
-    const input = computed(() => group.itemInput(props.value, read))
-    provide(ITEM, toRef(props, "value"))
+    const item = computed(() => group.item(value.value, read))
+    const input = computed(() => group.itemInput(value.value, read))
+    provide(ITEM, value)
     const Input = partComponent("RadioGroupItemInput", "input", () => input)
     // Its native input is the element's last child, whatever element the caller asked for.
     const Element = partComponent(

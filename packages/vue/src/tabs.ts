@@ -20,6 +20,7 @@ import {
   fromSignal,
   mounting,
   optional,
+  ownValue,
   partComponent,
   toSignal,
 } from "./runtime.ts"
@@ -63,11 +64,12 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const direction = useDirectionAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createTabs, { direction }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         orientation: props.orientation,
         onValueChange(value: unknown, details: ChangeDetails<TabsValueChangeReason>) {
           emit("valueChange", value, details)
@@ -117,9 +119,11 @@ const Tab = defineComponent({
   props: { value: { type: ANY, required: true }, disabled: optional(BOOLEAN_ATTRIBUTE) },
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: booleanAttribute(props.disabled) }))
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const made = scope.use()
     // Made again for another value: a page that keeps its tabs by place gives one another.
-    const part = computed(() => made.tab(props.value, () => defined(options.get())))
+    const part = computed(() => made.tab(value.value, () => defined(options.get())))
     const Element = partComponent("TabsTabElement", "button", () => part)
     return () => h(Element, attrs, slots)
   },
@@ -138,8 +142,10 @@ const Panel = defineComponent({
   inheritAttrs: false,
   props: { value: { type: ANY, required: true }, keepMounted: Boolean },
   setup(props, { attrs, slots }) {
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const made = scope.use()
-    const panel = computed(() => made.panel(props.value))
+    const panel = computed(() => made.panel(value.value))
     mounting(panel)
     const mounted = fromSignal(computed(() => panel.value.mounted))
     const Element = partComponent("TabsPanelElement", "div", () => computed(() => panel.value.part))

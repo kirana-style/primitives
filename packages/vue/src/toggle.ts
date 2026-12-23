@@ -11,6 +11,7 @@ import {
   booleanAttribute,
   controller,
   optional,
+  ownValue,
   partComponent,
 } from "./runtime.ts"
 import type { Changes, PartComponent, PartComponentProps, StatesOf } from "./runtime.ts"
@@ -45,7 +46,8 @@ export const Toggle = defineComponent({
       pressed: props.pressed,
       defaultPressed: props.defaultPressed,
       disabled: booleanAttribute(props.disabled),
-      value: props.value,
+      // In a group: the caller's object, never Vue's proxy of it (`ownValue`).
+      value: ownValue(props.value),
       onPressedChange(pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) {
         emit("pressedChange", pressed, details)
         if (!details.canceled) emit("update:pressed", pressed)

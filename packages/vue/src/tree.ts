@@ -13,6 +13,7 @@ import {
   fromSignal,
   mounting,
   optional,
+  ownValue,
   partComponent,
   toSignal,
 } from "./runtime.ts"
@@ -75,14 +76,15 @@ const Root = defineComponent({
   emits: ["update:expandedValue", "expandedChange", "update:selectedValue", "selectedChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createTree, { direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
-        expandedValue: props.expandedValue,
-        defaultExpandedValue: props.defaultExpandedValue,
+        expandedValue: ownValue(props.expandedValue),
+        defaultExpandedValue: ownValue(props.defaultExpandedValue),
         selectionMode: props.selectionMode,
-        selectedValue: props.selectedValue,
-        defaultSelectedValue: props.defaultSelectedValue,
+        selectedValue: ownValue(props.selectedValue),
+        defaultSelectedValue: ownValue(props.defaultSelectedValue),
         expandOnClick: props.expandOnClick,
         onExpandedChange(value: unknown[], details: ChangeDetails<TreeExpandedChangeReason>) {
           emit("expandedChange", value, details)
@@ -134,9 +136,11 @@ const Item = defineComponent({
       label: props.label,
       level,
     }))
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const made = scope.use()
     // Made again for another value: a page that keeps its nodes by place gives one another.
-    const item = computed(() => made.item(props.value, () => defined(options.get())))
+    const item = computed(() => made.item(value.value, () => defined(options.get())))
     provide(ITEM, item)
     provide(LEVEL, level)
     mounting(item)

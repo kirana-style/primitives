@@ -245,21 +245,31 @@ note. Three places hold them:
   plain object or a list written to a `$bindable()` prop (or to a bound `$state`) as a deep
   proxy of it, and a Vue `ref` keeps one as a reactive proxy: the highlight a combobox of
   objects was told came back as an object no item is, so none was shown and Enter chose
-  nothing. Vue's combobox passes the prop through `toRaw`. On Svelte the chosen value went the
-  same way on every root whose value can be an object: once a row was chosen, a combobox, a
-  select, a listbox, a radio group, a segmented control, a tab set, an accordion, a toggle
-  group, a menu's radio group, a tree, a data grid and a navigation menu showed nothing chosen
-  (no `aria-selected`, no check mark), and a virtualized list's `indexOf` was asked for the
-  proxy and gave -1. Each of these roots writes its value, and the combobox its highlight,
-  through `toldValue` (`packages/svelte/src/runtime.svelte.ts`): the core is handed the value
-  it told while the prop still holds the proxy Svelte made of it, and the caller's own object
-  where the caller keeps what it is told. A copy (`$state.snapshot`) would be no item either. A
-  value a page writes into its own `$state` is Svelte's proxy before any root sees it, so a
-  page that sets an object value itself holds it in `$state.raw`. Held by
-  `packages/svelte/test/values.test.ts` (each of those roots with its value held by no one, by
-  deep state and by raw state, the object told and bound compared by identity; a virtualized
-  combobox, select and listbox asked for the row itself) and the `combobox-data` scenario
-  (`cd3`, a city chosen by Enter).
+  nothing. On both, the chosen value went the same way on every root whose value can be an
+  object: once a row was chosen (on Vue, into a `ref`), a combobox, a select, a listbox, a radio
+  group, a segmented control, a tab set, an accordion, a toggle group, a menu's radio group, a
+  tree, a data grid and a navigation menu showed nothing chosen (no `aria-selected`, no check
+  mark), and a virtualized list's `indexOf` was asked for the proxy and gave -1. On Svelte each
+  of these roots writes its value, and the combobox its highlight, through `toldValue`
+  (`packages/svelte/src/runtime.svelte.ts`): the core is handed the value it told while the
+  prop still holds the proxy Svelte made of it, and the caller's own object where the caller
+  keeps what it is told. A copy (`$state.snapshot`) would be no item either. A value a page
+  writes into its own `$state` is Svelte's proxy before any root sees it, so a page that sets an
+  object value itself holds it in `$state.raw`. Held by `packages/svelte/test/values.test.ts`
+  (each of those roots with its value held by no one, by deep state and by raw state, the
+  object told and bound compared by identity; a virtualized combobox, select and listbox asked
+  for the row itself). On Vue a reactive list hands each of its rows on as a proxy too, so an
+  item's `value` can be one as well, and the core would then hold proxies on one side and
+  objects on the other. Every value a Vue root or item hands the core goes through `ownValue`
+  (`packages/vue/src/runtime.ts`: `toRaw`, a list's entries too; an item's in a `computed`, so
+  it is made again only for another object), a root's `items` through `ownItems`, and a
+  navigation menu's `open` action through a stand-in for the caller's `actionsRef`: the core
+  holds the objects themselves and tells the caller them, never a proxy, however the caller
+  holds its rows and its value. Held by `packages/vue/test/values.test.ts` (each of those roots
+  with its value held by no one, by a `ref` and by a `shallowRef`, its rows the caller's own
+  objects or a reactive list, and a proxy its caller sets itself; `items` made from a reactive
+  list; a virtualized combobox, select and listbox asked for the row itself). Both are held by
+  the `combobox-data` scenario too (`cd3`, a city chosen by Enter).
 - **A command item that always renders is shown, not matched.** It stays whatever is typed,
   keeps its group shown and is reached by the keys, but the list is `empty` while it is the
   only item shown, so "Nothing found" and a kept "Create" row stand together. Held by

@@ -18,8 +18,11 @@ export default defineConfig({
     __VUE_PROD_DEVTOOLS__: "false",
     __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
   },
-  // Known before the first test asks for it: a dependency found late reloads the page.
-  optimizeDeps: { include: ["vue", "vite-plus/test/browser"] },
+  // Known before the first test asks for it: a dependency found late reloads the page. The
+  // core's own is found through the core, as this package does not depend on it itself.
+  optimizeDeps: {
+    include: ["vue", "vite-plus/test/browser", "@kirana-ui/core > @floating-ui/dom"],
+  },
   test: {
     name: "vue",
     include: ["test/**/*.test.ts"],

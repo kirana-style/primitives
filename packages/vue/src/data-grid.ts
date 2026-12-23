@@ -15,7 +15,7 @@ import { computed, defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { context, controller, optional, partComponent, toSignal } from "./runtime.ts"
+import { context, controller, optional, ownValue, partComponent, toSignal } from "./runtime.ts"
 import type {
   PartComponent,
   PartComponentProps,
@@ -66,12 +66,13 @@ const Root = defineComponent({
   emits: ["update:selectedValue", "selectedChange", "update:sort", "sortChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createDataGrid, { direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
         selectionMode: props.selectionMode,
-        selectedValue: props.selectedValue,
-        defaultSelectedValue: props.defaultSelectedValue,
+        selectedValue: ownValue(props.selectedValue),
+        defaultSelectedValue: ownValue(props.defaultSelectedValue),
         sort: props.sort,
         defaultSort: props.defaultSort,
         pageSize: props.pageSize,
@@ -108,9 +109,11 @@ const Row = defineComponent({
   },
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: props.disabled }))
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const made = scope.use()
     // Made again for another value: a page that keeps its rows by place gives one another.
-    const row = computed(() => made.row(props.value, () => defined(options.get())))
+    const row = computed(() => made.row(value.value, () => defined(options.get())))
     provide(ROW, row)
     const Element = partComponent("DataGridRowElement", "tr", () => computed(() => row.value.root))
     return () => h(Element, attrs, slots)

@@ -4,10 +4,11 @@ import type { SelectValueChangeReason, SelectValuesChangeReason } from "@kirana-
 import { createSelect } from "@kirana-ui/core/select"
 import type { Select, SelectGroup, SelectProps, SelectScrollArrow } from "@kirana-ui/core/select"
 
-import { fieldAround, indexed, itemOptions, list, once, positioner, valueOf } from "./around.ts"
+import { fieldAround, indexed, itemOptions, list, once, positioner } from "./around.ts"
 import type { Placed } from "./around.ts"
 import { defineElement, partAround } from "./runtime.ts"
 import type { Drawn, Each, ElementOf } from "./runtime.ts"
+import { following, present, together, valued } from "./valued.ts"
 
 type Props = Omit<
   SelectProps<string, boolean>,
@@ -138,16 +139,20 @@ export const tag = defineElement<Props, Select<string>>({
     item(controller, element) {
       const own = itemOptions(element)
       const place = indexed(element)
-      return {
-        part: controller.item(valueOf(element), () => ({ ...own(), ...place.index() })),
-        mount: place.mount,
-      }
+      const item = valued(element, "item", (value = "") =>
+        controller.item(value, () => ({ ...own(), ...place.index() }))
+      )
+      return { part: following(item.made), mount: together(item.mount, place.mount) }
     },
-    "item-text": (controller, element) => controller.itemText(valueOf(partAround(element, "item"))),
+    "item-text"(controller, element) {
+      const item = valued(element, "item", (value = "") => controller.itemText(value))
+      return { part: following(item.made), mount: item.mount }
+    },
     "item-indicator"(controller, element) {
       // In the page while chosen, and through its exit.
-      const mark = controller.itemIndicator(valueOf(partAround(element, "item")))
-      return { part: mark, mounted: mark.mounted, mount: mark.mount }
+      const item = valued(element, "item", (value = "") => controller.itemIndicator(value))
+      const mark = present(item.made)
+      return { part: mark, mounted: mark.mounted, mount: together(item.mount, mark.mount) }
     },
   },
 })

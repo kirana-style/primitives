@@ -2,9 +2,10 @@ import { computed } from "@kirana-ui/core"
 import { createListbox } from "@kirana-ui/core/listbox"
 import type { Listbox, ListboxGroup, ListboxProps } from "@kirana-ui/core/listbox"
 
-import { indexed, list, once, options, valueOf } from "./around.ts"
+import { indexed, list, once, options } from "./around.ts"
 import { defineElement, partAround } from "./runtime.ts"
 import type { ElementOf } from "./runtime.ts"
+import { following, together, valued } from "./valued.ts"
 
 const groups = new WeakMap<HTMLElement, ListboxGroup>()
 let made = 0
@@ -51,14 +52,21 @@ export const tag = defineElement<Props, Listbox<string>>({
     item(controller, element) {
       const own = options(element)
       const place = indexed(element)
-      return {
-        part: controller.item(valueOf(element), () => ({ ...own(), ...place.index() })),
-        mount: place.mount,
-      }
+      const item = valued(element, "item", (value = "") =>
+        controller.item(value, () => ({ ...own(), ...place.index() }))
+      )
+      return { part: following(item.made), mount: together(item.mount, place.mount) }
     },
     indicator(controller, element) {
-      const value = valueOf(partAround(element, "item"))
-      return { part: controller.indicator(value), mounted: controller.selected(value) }
+      const item = valued(element, "item", (value = "") => ({
+        part: controller.indicator(value),
+        selected: controller.selected(value),
+      }))
+      return {
+        part: following(computed(() => item.made.get().part)),
+        mounted: computed(() => item.made.get().selected.get()),
+        mount: item.mount,
+      }
     },
     group: (controller, element) => groupOf(controller, element)?.root,
     "group-label": (controller, element) => groupOf(controller, element)?.label,

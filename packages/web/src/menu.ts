@@ -11,10 +11,11 @@ import type {
   MenuRadioGroupProps,
 } from "@kirana-ui/core/menu"
 
-import { once, positioner, valueOf } from "./around.ts"
+import { once, positioner } from "./around.ts"
 import type { Placed } from "./around.ts"
 import { defineElement, hostAround, partAround, partProps } from "./runtime.ts"
 import type { Drawn, ElementOf, Told } from "./runtime.ts"
+import { following, present, together, valued } from "./valued.ts"
 
 const MENUS = ["kui-menu", "kui-context-menu"]
 
@@ -109,15 +110,19 @@ const PARTS: Parts = {
     return { part: group.controller.root, mount: group.mount }
   },
   "radio-item"(controller, element) {
-    const group = radioOf(controller, partAround(element, "radio-group"))
-    return group?.controller.item(valueOf(element), options(element))
+    const group = radioOf(controller, partAround(element, "radio-group"))?.controller
+    if (!group) return undefined
+    const own = options(element)
+    const item = valued(element, "radio-item", (value = "") => group.item(value, own))
+    return { part: following(item.made), mount: item.mount }
   },
   "radio-item-indicator"(controller, element) {
     const group = radioOf(controller, partAround(element, "radio-group"))?.controller
-    const value = valueOf(partAround(element, "radio-item"))
+    if (!group) return undefined
     // In the page while chosen, and through its exit.
-    const mark = group?.indicator(value)
-    return mark && { part: mark, mounted: mark.mounted, mount: mark.mount }
+    const item = valued(element, "radio-item", (value = "") => group.indicator(value))
+    const mark = present(item.made)
+    return { part: mark, mounted: mark.mounted, mount: together(item.mount, mark.mount) }
   },
 }
 

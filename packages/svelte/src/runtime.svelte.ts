@@ -172,14 +172,22 @@ export function partProps(
   const own = $derived(fromSignal(part().props))
   // One function for each part the element is given: Svelte runs an attachment again when it is
   // another, letting the one before go first. A part made again for another value (an item whose
-  // page gives it one) takes the same element over, as React's does.
+  // page gives it one) takes the same element over, as React's does. The same part keeps the same
+  // function: reading the part is read again whenever any of the component's props changes (a
+  // field's `value` as one types), and a new function for it would let the part go and take it
+  // again, losing what the core keeps of the element.
+  let given: Part | undefined
+  let attaching: ((element: HTMLElement) => () => void) | undefined
   const attachment = $derived.by(() => {
     const now = part()
-    return (element: HTMLElement) =>
+    if (now === given && attaching) return attaching
+    given = now
+    attaching = (element: HTMLElement) =>
       untrack(() => {
         untype(element)
         return now.attach(element)
       })
+    return attaching
   })
   const current = $derived({
     ...mergeProps(caller(), toSvelte(forElement(own.current, caller(), tag?.()))),

@@ -66,7 +66,11 @@ note. Three places hold them:
   `packages/angular/test/items.test.ts`: on each, a listbox, a select, a combobox, a command,
   a menu's radio group, a radio group and a segmented control drawn by place and given other
   values, and a virtualized combobox whose filter moves its rows ("follows its caller's
-  filter"); on Vue, Solid and Angular, tabs and an accordion too.
+  filter"); on Vue, Solid and Angular, tabs and an accordion too. Attaching again is for
+  another part only: Svelte reads a component's props again whenever any of them changes (a
+  field's `value` as one types), and a new attachment for the same part let the part go and
+  take it again, so a mentions input typed into no longer said its menu was open.
+  `partProps` keeps one function per part; held by `packages/svelte/test/part.test.ts`.
 - **State is never taken from an ancestor of the same kind.** A tab set inside another's panel
   has its own value. The conformance page nests one for this.
 - **What comes and goes takes its state as it is when it starts.** A presence took `mounted`

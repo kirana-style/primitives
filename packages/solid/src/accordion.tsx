@@ -8,17 +8,19 @@ import type {
   Accordion as Controller,
 } from "@kirana-ui/core/accordion"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { Show, createContext, createUniqueId, onSettled, untrack, useContext } from "solid-js"
+import { Show, createContext, createUniqueId, useContext } from "solid-js"
+import type { Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
-import { Part, controller, fromSignal, toSignal, split } from "./runtime.tsx"
+import { Part, controller, fromSignal, mounting, remade, toSignal, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["accordion"]
 
 const Context = createContext<Controller | null>(null)
-const ItemContext = createContext<AccordionItem | null>(null)
+// The item as it is now: made again for another value.
+const ItemContext = createContext<Accessor<AccordionItem> | null>(null)
 
 function useAccordion(): Controller {
   const made = useContext(Context)
@@ -26,7 +28,7 @@ function useAccordion(): Controller {
   return made
 }
 
-function useItem(): AccordionItem {
+function useItem(): Accessor<AccordionItem> {
   const item = useContext(ItemContext)
   if (!item) throw new Error("An Accordion part must be inside <Accordion.Item>")
   return item
@@ -83,15 +85,16 @@ function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled"])
   const options = toSignal(() => ({ disabled: local.disabled }))
   const generated = createUniqueId()
-  // An item is its value for as long as it is in the page.
-  const value = untrack(() => local.value)
-  const item = useAccordion().item(value === undefined ? generated : value, () =>
-    defined(options.get())
+  const made = useAccordion()
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const item = remade(
+    () => local.value,
+    (value) => made.item(value === undefined ? generated : value, () => defined(options.get()))
   )
-  onSettled(() => item.mount())
+  mounting(item)
   return (
     <ItemContext value={item}>
-      <Part of={item.root} tag="div" {...rest} />
+      <Part of={item().root} tag="div" {...rest} />
     </ItemContext>
   )
 }
@@ -99,8 +102,15 @@ function Item(props: ItemProps): JSX.Element {
 export type HeaderProps = PartComponentProps<"h3", StateOf<Parts["header"]>>
 export type TriggerProps = PartComponentProps<"button", StateOf<Parts["trigger"]>>
 
-const Header = (props: HeaderProps) => <Part of={useItem().header} tag="h3" {...props} />
-const Trigger = (props: TriggerProps) => <Part of={useItem().trigger} tag="button" {...props} />
+function Header(props: HeaderProps): JSX.Element {
+  const item = useItem()
+  return <Part of={item().header} tag="h3" {...props} />
+}
+
+function Trigger(props: TriggerProps): JSX.Element {
+  const item = useItem()
+  return <Part of={item().trigger} tag="button" {...props} />
+}
 
 export type PanelProps = PartComponentProps<
   "div",
@@ -112,10 +122,10 @@ export type PanelProps = PartComponentProps<
 function Panel(props: PanelProps): JSX.Element {
   const [local, rest] = split(props, ["keepMounted"])
   const item = useItem()
-  const mounted = fromSignal(item.mounted)
+  const mounted = fromSignal(() => item().mounted)
   return (
     <Show when={mounted() || local.keepMounted}>
-      <Part of={item.panel} tag="div" {...rest} />
+      <Part of={item().panel} tag="div" {...rest} />
     </Show>
   )
 }

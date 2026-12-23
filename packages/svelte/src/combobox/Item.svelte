@@ -2,7 +2,7 @@
   import { setContext } from "svelte"
 
   import Part from "../Part.svelte"
-  import { toSignal } from "../runtime.svelte.ts"
+  import { remade, toSignal } from "../runtime.svelte.ts"
   import { ITEM, useCombobox, useGroup } from "./context.ts"
   import type { ItemProps } from "./types.ts"
 
@@ -10,11 +10,14 @@
   let { value, disabled, label, id, index, ...rest }: ItemProps = $props()
   const generated = $props.id()
   const options = toSignal(() => ({ disabled, label, index, id: id ?? generated }))
-  // An item is its value for as long as it is in the page.
-  // svelte-ignore state_referenced_locally
-  const item = value
-  const part = useCombobox().item(item, () => options.get(), useGroup())
-  setContext(ITEM, item)
+  const combobox = useCombobox()
+  const group = useGroup()
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => value,
+    (now) => combobox.item(now, () => options.get(), group)
+  )
+  setContext(ITEM, () => value)
 </script>
 
-<Part of={part} tag="div" {...rest} />
+<Part of={part.current} tag="div" {...rest} />

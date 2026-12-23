@@ -8,12 +8,12 @@
   // An item's content: drawn in `<NavigationMenu.Viewport>`, while it is shown.
   let { children, ...rest }: ContentProps = $props()
   const item = useItem()
-  const mounted = fromSignal(item.mounted)
+  const mounted = $derived(fromSignal(item.current.mounted))
   const viewport = fromSignal(useNavigation().viewportElement)
 </script>
 
 {#snippet content()}
-  <Part of={item.content} tag="div" {...rest} {children} />
+  <Part of={item.current.content} tag="div" {...rest} {children} />
 {/snippet}
 
 {#if viewport.current}

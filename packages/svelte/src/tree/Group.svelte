@@ -7,9 +7,9 @@
   // `keepMounted` keeps the closed group in the page, `hidden`.
   let { keepMounted = false, ...rest }: GroupProps = $props()
   const item = useItem()
-  const mounted = fromSignal(item.mounted)
+  const mounted = $derived(fromSignal(item.current.mounted))
 </script>
 
 {#if mounted.current || keepMounted}
-  <Part of={item.group} tag="div" {...rest} />
+  <Part of={item.current.group} tag="div" {...rest} />
 {/if}

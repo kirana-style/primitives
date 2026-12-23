@@ -3,11 +3,19 @@ import type { ChangeDetails } from "@kirana-ui/core"
 import type { TreeExpandedChangeReason, TreeSelectedChangeReason } from "@kirana-ui/core/reasons"
 import { createTree } from "@kirana-ui/core/tree"
 import type { Tree as Controller, TreeItem, TreeProps } from "@kirana-ui/core/tree"
-import { defineComponent, h, inject, onBeforeUnmount, onMounted, provide, useId } from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  context,
+  controller,
+  fromSignal,
+  mounting,
+  optional,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   PartComponent,
   PartComponentProps,
@@ -20,13 +28,14 @@ type State = StatesOf<"tree">
 
 const scope = context<Controller>("Tree")
 // The node a part is inside, for its row, mark, text and group.
-const ITEM: InjectionKey<TreeItem> = Symbol("TreeItem")
+// The node as it is now: made again for another value.
+const ITEM: InjectionKey<Readonly<Ref<TreeItem>>> = Symbol("TreeItem")
 // How deep the nodes inside are: 0 at the root, so a node at the top is at level 1. Known from
 // how the parts are nested, so a server writes `aria-level` too.
 const LEVEL: InjectionKey<number> = Symbol("TreeLevel")
 const ANY = null as unknown as PropType<unknown>
 
-function useItem(): TreeItem {
+function useItem(): Readonly<Ref<TreeItem>> {
   const item = inject(ITEM, undefined)
   if (!item) throw new Error("A Tree part must be inside <Tree.Item>")
   return item
@@ -125,21 +134,21 @@ const Item = defineComponent({
       label: props.label,
       level,
     }))
-    // A node is its value for as long as it is in the page.
-    const item = scope.use().item(props.value, () => defined(options.get()))
+    const made = scope.use()
+    // Made again for another value: a page that keeps its nodes by place gives one another.
+    const item = computed(() => made.item(props.value, () => defined(options.get())))
     provide(ITEM, item)
     provide(LEVEL, level)
-    let stop: (() => void) | undefined
-    onMounted(() => {
-      stop = item.mount()
-    })
-    onBeforeUnmount(() => stop?.())
-    const Element = partComponent("TreeItemElement", "div", () => item.root)
+    mounting(item)
+    const Element = partComponent("TreeItemElement", "div", () => computed(() => item.value.root))
     return () => h(Element, attrs, slots)
   },
 }) as unknown as PartComponent<"div", State["item"], ItemProps>
 
-const GroupElement = partComponent("TreeGroupElement", "div", () => useItem().group)
+const GroupElement = partComponent("TreeGroupElement", "div", () => {
+  const item = useItem()
+  return computed(() => item.value.group)
+})
 
 export interface GroupProps extends PartComponentProps {
   /** Keeps the closed group in the page, `hidden`. */
@@ -152,7 +161,8 @@ const Group = defineComponent({
   inheritAttrs: false,
   props: { keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const mounted = fromSignal(useItem().mounted)
+    const item = useItem()
+    const mounted = fromSignal(computed(() => item.value.mounted))
     return () => (mounted.value || props.keepMounted ? h(GroupElement, attrs, slots) : null)
   },
 }) as unknown as PartComponent<"div", State["group"], GroupProps>
@@ -163,12 +173,17 @@ export type ItemTextProps = PartComponentProps
 export const Tree = {
   Root,
   Item,
-  ItemRow: partComponent<"div", State["itemRow"]>("TreeItemRow", "div", () => useItem().row),
-  ItemIndicator: partComponent<"span", State["itemIndicator"]>(
-    "TreeItemIndicator",
-    "span",
-    () => useItem().indicator
-  ),
-  ItemText: partComponent<"span", State["itemText"]>("TreeItemText", "span", () => useItem().text),
+  ItemRow: partComponent<"div", State["itemRow"]>("TreeItemRow", "div", () => {
+    const item = useItem()
+    return computed(() => item.value.row)
+  }),
+  ItemIndicator: partComponent<"span", State["itemIndicator"]>("TreeItemIndicator", "span", () => {
+    const item = useItem()
+    return computed(() => item.value.indicator)
+  }),
+  ItemText: partComponent<"span", State["itemText"]>("TreeItemText", "span", () => {
+    const item = useItem()
+    return computed(() => item.value.text)
+  }),
   Group,
 }

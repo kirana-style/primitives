@@ -1,0 +1,25 @@
+// What Angular's compiler reads for the browser tests (`vite.config.ts`, through Analog), so it
+// emits. The core's sources import each other by their `.ts` names, which an emitting program
+// takes only when it may rewrite them.
+{
+  "compilerOptions": {
+    "strict": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "useDefineForClassFields": false,
+    "rewriteRelativeImportExtensions": true,
+    "skipLibCheck": true
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "include": ["test/**/*.ts", "src/**/*.ts", "../core/src/**/*.ts"],
+  "exclude": ["../core/src/**/*.test.ts"]
+}

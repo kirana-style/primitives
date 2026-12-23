@@ -4,7 +4,7 @@
   import type { SelectRowProps } from "./types.ts"
 
   let props: SelectRowProps = $props()
-  const part = useRow().checkbox
+  const row = useRow()
 </script>
 
-<Part of={part} tag="button" {...props} />
+<Part of={row.current.checkbox} tag="button" {...props} />

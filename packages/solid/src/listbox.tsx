@@ -5,15 +5,17 @@ import { createListbox } from "@kirana-ui/core/listbox"
 import type { Listbox as Controller, ListboxGroup, ListboxProps } from "@kirana-ui/core/listbox"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { Show, createContext, createUniqueId, untrack, useContext } from "solid-js"
+import type { Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
-import { Part, controller, fromSignal, toSignal, split } from "./runtime.tsx"
+import { Part, controller, fromSignal, remade, toSignal, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["listbox"]
 
 const Context = createContext<Controller | null>(null)
-const ItemContext = createContext<unknown>(null)
+// An item's value as it is now, for the parts inside it.
+const ItemContext = createContext<Accessor<unknown> | null>(null)
 const GroupContext = createContext<ListboxGroup | null>(null)
 
 function useListbox(): Controller {
@@ -76,17 +78,20 @@ export type ItemProps = PartComponentProps<
 
 function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled", "label", "index"])
-  // An item is its value for as long as it is in the page.
-  const value = untrack(() => local.value)
   const options = toSignal(() => ({
     disabled: local.disabled,
     label: local.label,
     index: local.index,
   }))
-  const part = useListbox().item(value, () => defined(options.get()))
+  const made = useListbox()
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => made.item(value, () => defined(options.get()))
+  )
   return (
-    <ItemContext value={value}>
-      <Part of={part} tag="div" {...rest} />
+    <ItemContext value={() => local.value}>
+      <Part of={part()} tag="div" {...rest} />
     </ItemContext>
   )
 }
@@ -100,11 +105,20 @@ export type ItemIndicatorProps = PartComponentProps<
 function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
   const [local, rest] = split(props, ["keepMounted"])
   const made = useListbox()
-  const value = useContext(ItemContext) ?? undefined
-  const selected = fromSignal(made.selected(value))
+  const value = useContext(ItemContext)
+  const selected = fromSignal(
+    remade(
+      () => value?.(),
+      (item) => made.selected(item)
+    )
+  )
+  const part = remade(
+    () => value?.(),
+    (item) => made.indicator(item)
+  )
   return (
     <Show when={selected() || local.keepMounted}>
-      <Part of={made.indicator(value)} tag="span" {...rest} />
+      <Part of={part()} tag="span" {...rest} />
     </Show>
   )
 }

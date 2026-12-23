@@ -4,7 +4,7 @@ import type { TabsValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTabs } from "@kirana-ui/core/tabs"
 import type { Tabs as Controller, TabsProps } from "@kirana-ui/core/tabs"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { Show, createContext, createUniqueId, onSettled, untrack, useContext } from "solid-js"
+import { Show, createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
@@ -13,6 +13,8 @@ import {
   booleanAttribute,
   controller,
   fromSignal,
+  mounting,
+  remade,
   toSignal,
   split,
   follow,
@@ -94,12 +96,13 @@ export type TabProps = PartComponentProps<
 function Tab(props: TabProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled"])
   const options = toSignal(() => ({ disabled: booleanAttribute(local.disabled) }))
-  // A tab is its value for as long as it is in the page.
-  const part = useTabs().tab(
-    untrack(() => local.value),
-    () => defined(options.get())
+  const made = useTabs()
+  // Made again for another value: a page that keeps its tabs by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => made.tab(value, () => defined(options.get()))
   )
-  return <Part of={part} tag="button" {...rest} />
+  return <Part of={part()} tag="button" {...rest} />
 }
 
 export type IndicatorProps = PartComponentProps<"span", StateOf<Parts["indicator"]>>
@@ -115,12 +118,16 @@ export type PanelProps = PartComponentProps<
 /** `keepMounted` keeps the panel in the page, `hidden`, while its tab is not the active one. */
 function Panel(props: PanelProps): JSX.Element {
   const [local, rest] = split(props, ["value", "keepMounted"])
-  const panel = useTabs().panel(untrack(() => local.value))
-  onSettled(() => panel.mount())
-  const mounted = fromSignal(panel.mounted)
+  const made = useTabs()
+  const panel = remade(
+    () => local.value,
+    (value) => made.panel(value)
+  )
+  mounting(panel)
+  const mounted = fromSignal(() => panel().mounted)
   return (
     <Show when={mounted() || local.keepMounted}>
-      <Part of={panel.part} tag="div" {...rest} />
+      <Part of={panel().part} tag="div" {...rest} />
     </Show>
   )
 }

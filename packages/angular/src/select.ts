@@ -47,11 +47,21 @@ import {
   mounted,
   onServer,
   ownText,
+  popupOf,
   presentWhile,
   remade,
 } from "./runtime"
 
-@Directive({ selector: "[kpSelect]", exportAs: "kpSelect" })
+@Directive({
+  selector: "[kpSelect]",
+  exportAs: "kpSelect",
+  providers: [
+    popupOf(
+      () => KpSelect,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpSelect<Value = unknown, Multiple extends boolean = false> implements OnInit {
   /**
    * The chosen value, `[(value)]`; `null` is "none". With `[multiple]="true"`, the chosen

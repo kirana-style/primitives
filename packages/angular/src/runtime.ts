@@ -12,6 +12,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   effect as angularEffect,
+  forwardRef,
   inject,
   input,
   signal as angularSignal,
@@ -24,8 +25,10 @@ import type {
   InputSignalWithTransform,
   OnChanges,
   OnInit,
+  Provider,
   ProviderToken,
   SimpleChanges,
+  Type,
 } from "@angular/core"
 import {
   bind,
@@ -620,6 +623,50 @@ export const KP_PORTAL_CONTAINER = new InjectionToken<() => HTMLElement | null |
 )
 
 /**
+ * What the root of a popup gives the parts inside it that are made each time it opens
+ * (`*kpPopupContent`): whether its content is in the page, open or on its way out. Read once
+ * the root has made its controller.
+ */
+export const KP_POPUP = new InjectionToken<() => ReadonlySignal<boolean>>("KpPopup")
+
+/**
+ * A popup root's provider of `KP_POPUP`: `providers: [popupOf(() => KpPopover, (root) =>
+ * root.controller.mounted)]`.
+ */
+export function popupOf<Root>(
+  root: () => Type<Root>,
+  content: (root: Root) => ReadonlySignal<boolean>
+): Provider {
+  return {
+    provide: KP_POPUP,
+    useFactory: (made: Root) => () => content(made),
+    deps: [forwardRef(root)],
+  }
+}
+
+// What is drawn each time its popup opens and was asked for before the popup put it in the
+// page: content given to a design system's component is made where it is written, and only
+// projected into the popup when the popup's own view is drawn. Each is tried again as a portal
+// draws.
+const unplaced = new Set<() => void>()
+
+/** A portal has put its view in the page: what waited for it is drawn there, in its turn. */
+function drawUnplaced(): void {
+  for (const each of unplaced) each()
+}
+
+interface Presence {
+  portal?: boolean
+  /** Drawn as children of this element instead, which is elsewhere in the page. */
+  into?: () => HTMLElement | undefined
+  /**
+   * Drawn where it is written, and only once that place is in the page (a popup's content):
+   * never on a server, as a portal is not.
+   */
+  inPage?: boolean
+}
+
+/**
  * For a structural directive (`*kpCollapsiblePanel`): its template is in the page only while
  * `show` holds, so a closed panel is really gone, its content with it. `part` goes on the
  * template's element. With `portal`, the template is drawn in a container at the end of the page;
@@ -633,6 +680,11 @@ export function presentWhile(
     into?: () => HTMLElement | undefined
   } = {}
 ) {
+  return presence(options)
+}
+
+/** `presentWhile`, and the content of a popup drawn where it is written (`inPage`). */
+export function presence(options: Presence = {}) {
   const template = inject(TemplateRef)
   const container = inject(ViewContainerRef)
   const destroy = inject(DestroyRef)
@@ -650,8 +702,12 @@ export function presentWhile(
     let outlet: HTMLElement | undefined
     let unbind: (() => void) | undefined
     let gone: (() => void) | undefined
+    // Asked for before its place was in the page: drawn once it is.
+    let waits: (() => void) | undefined
 
     const remove = () => {
+      if (waits) unplaced.delete(waits)
+      waits = undefined
       gone?.()
       gone = undefined
       unbind?.()
@@ -662,44 +718,64 @@ export function presentWhile(
       outlet = undefined
     }
 
+    const draw = (): void =>
+      drawing(() => {
+        view = container.createEmbeddedView(template)
+        const nodes = view.rootNodes as Node[]
+        const target = options.into?.()
+        if (target) {
+          target.append(...nodes)
+        } else if (options.portal) {
+          const document = (nodes[0] as Node).ownerDocument!
+          outlet = document.createElement("div")
+          outlet.setAttribute("data-kirana-portal", "")
+          outlet.append(...nodes)
+          ;(where?.() ?? document.body).appendChild(outlet)
+        }
+        // The content first, then the part: a panel is measured with its content in it.
+        view.detectChanges()
+        const element = nodes.find((each): each is HTMLElement => each.nodeType === 1)
+        if (part && element) {
+          unbind =
+            server && isFollowed(part)
+              ? put(element, part.peek())
+              : following(part, (now) => put(element, now))
+        }
+        if (drawn && element && !server) {
+          // After the part's own work, as it always was.
+          const cancel = after(() => {
+            gone = drawn(element)
+          }, injector)
+          gone = cancel
+        }
+        // What this view put in the page that waited to be there is drawn now, after the
+        // view's own parts, as when it is written in the view's template.
+        if (target || options.portal) drawUnplaced()
+      })
+
     const stop = effect(() => {
       const wanted = typeof show === "function" ? show() : show.get()
-      if (wanted === (view !== undefined)) return
+      if (wanted === (view !== undefined || waits !== undefined)) return
       if (!wanted) return remove()
       // A portal is the browser's: a server draws none, as on the other adapters.
-      if ((options.portal || options.into) && server) return
-      untracked(() => {
-        drawing(() => {
-          view = container.createEmbeddedView(template)
-          const nodes = view.rootNodes as Node[]
-          const target = options.into?.()
-          if (target) {
-            target.append(...nodes)
-          } else if (options.portal) {
-            const document = (nodes[0] as Node).ownerDocument!
-            outlet = document.createElement("div")
-            outlet.setAttribute("data-kirana-portal", "")
-            outlet.append(...nodes)
-            ;(where?.() ?? document.body).appendChild(outlet)
-          }
-          // The content first, then the part: a panel is measured with its content in it.
-          view.detectChanges()
-          const element = nodes.find((each): each is HTMLElement => each.nodeType === 1)
-          if (part && element) {
-            unbind =
-              server && isFollowed(part)
-                ? put(element, part.peek())
-                : following(part, (now) => put(element, now))
-          }
-          if (drawn && element && !server) {
-            // After the part's own work, as it always was.
-            const cancel = after(() => {
-              gone = drawn(element)
-            }, injector)
-            gone = cancel
-          }
-        })
-      })
+      if ((options.portal || options.into || options.inPage) && server) return
+      const anchor = container.element.nativeElement as Node
+      if (!options.inPage || anchor.isConnected) {
+        untracked(draw)
+        return
+      }
+      // Given to a component whose popup has not drawn it yet: the popup's portal draws it
+      // as it puts its view in the page, in the same turn. Should nothing put it there, it is
+      // drawn where it is, and goes wherever its place goes.
+      const mine = (anyway = false) => {
+        if (waits !== mine || !(anyway || anchor.isConnected)) return
+        unplaced.delete(mine)
+        waits = undefined
+        untracked(draw)
+      }
+      waits = mine
+      unplaced.add(mine)
+      queueMicrotask(() => mine(true))
     })
     destroy.onDestroy(() => {
       stop()

@@ -429,6 +429,7 @@ export { KpFieldset, KpFieldsetLegend } from "./fieldset"
 export { KpForm } from "./form"
 export { KpDirection, injectDirection, injectDirectionAround } from "./direction"
 export { KpPortalProvider } from "./portal"
+export { KpPopupContent } from "./popup-content"
 // What a design system's directive gives a primitive it hosts.
 export { hostInputs } from "./runtime"
 export type { HostInputs, InputsOf } from "./runtime"

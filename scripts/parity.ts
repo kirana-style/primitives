@@ -193,6 +193,8 @@ const IDIOM: Record<
       hostInputs:
         "a design system's directive hosts a primitive's (`hostDirectives`), whose inputs Angular binds only from the element: this gives them. Elsewhere a design system passes props to the part it draws",
       hostPart: RUNTIME,
+      PopupContent:
+        "what a design system's content component is given through `<ng-content />` is made once, with the page: this makes its template each time the popup opens. Elsewhere a popup's content mounts with it",
       injectDirectionAround: RUNTIME,
       innerPart: RUNTIME,
       inputsSignal: RUNTIME,

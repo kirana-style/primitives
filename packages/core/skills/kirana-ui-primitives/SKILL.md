@@ -143,7 +143,9 @@ from one core. The package for a framework is all a project installs.
    anatomy puts the items. The keys move by place and ask for a row that is not drawn. A
    combobox, an autocomplete and a command then filter nothing: a long command menu is a
    `Command` whose collection the page filters by the text `onInputValueChange` tells it
-   (the custom element's `input-value-change`).
+   (the custom element's `input-value-change`). The virtualizer is made with the list each
+   time its popup opens: on Angular, rows given to a design system's content component go
+   inside `*kpPopupContent`.
 
 Per framework: React takes `render` for another element; Vue takes `as` / `as-child`, binds
 with `v-model:value` and names props in kebab case; Svelte takes a `child` snippet and
@@ -192,7 +194,10 @@ its callers set; gives the primitive the rest with `hostInputs(KpTooltip, { dela
 in its constructor (each value a function read like a signal, so `computed` values follow;
 an input the element binds wins), never a subclass of the primitive; draws a structural part
 (`kpDialogPortal`) in a component's template around `<ng-content />` (a part given to it finds
-its root where it is written); and names its own directives as it likes, `kui…` included:
+its root where it is written, and is made once, with the page: what must be new each time the
+popup opens, a long list's virtualizer or a form that opens empty, goes inside
+`*kpPopupContent`, which is drawn with each opening and destroyed once the popup has closed);
+and names its own directives as it likes, `kui…` included:
 the primitives are `kp…` so that no design system's selector is theirs (two directives with
 one selector both match, silently, and a component whose selector is its host's recurses).
 Tooltips need no provider on any

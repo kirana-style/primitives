@@ -288,6 +288,7 @@ const DESIGN: Record<Adapter, string[]> = {
     "The primitives' selectors, classes and tokens are `kp…` (`[kpDialog]`, `KpDialog`, `KP_FIELD`), the prefix of a base layer, so that a design system's own names never meet them: name yours as you like, `[ui…]`, `[my…]` or `kui…` (`[kuiDialog]` hosting `KpDialog`). What the prefix keeps out: two directives with one selector in one template's `imports` both match the element, silently (Angular says nothing), so a part would be made twice, and a design system's component whose selector is the primitive's matches again on the element its own template writes the primitive on, and recurses.",
     "A model's output, `openChange` beside `[(open)]` (`valueChange`, `pageChange` …), carries the model's type, `boolean | undefined` for `open`: its first value can be the `undefined` the model starts with. Expose it with the model's input for a two-way `[(open)]` on the design system's directive, or expose `openChanged` for the change with its details.",
     "A part that comes and goes is structural (`*kpDialogPortal`), and an attribute cannot put a structural directive around its own element: draw it in a component's template around `<ng-content />`. `@Component({ selector: \"[uiDialogContent]\", imports: [KpDialogPortal, KpDialogBackdrop, KpDialogPopup], template: `<ng-template kpDialogPortal><div kpDialogBackdrop></div><div kpDialogPopup><ng-content /></div></ng-template>` })`. A part given to it (`<h2 uiDialogTitle>`) is made where it is written, so it finds its root there, inside the design system's `[uiDialog]`, not where it is drawn: the title labels the popup.",
+    "What a design system's content component is given through `<ng-content />` is made once, with the page, and only moved into the popup each time it opens: it keeps what it holds while the popup is closed, as the other frameworks' content does not. What must be new on each opening goes inside `*kpPopupContent` there: `<div uiDialogContent><form *kpPopupContent>…</form></div>`. Its template is drawn as the popup's content comes into the page, in the popup, and destroyed with everything in it once the popup has closed and its exit has ended: a long list's virtualizer, a form that opens empty, a component that loads what it shows. It follows the nearest popup's root around it (`kpSelect`, `kpCombobox` or `kpAutocomplete`, `kpMenu`, `kpContextMenu` or `kpMenuSubmenuRoot`, `kpPopover`, `kpDialog`, `kpAlertDialog` or `kpDrawer`, `kpTooltip`, `kpHoverCard`, `kpNavigationMenuItem`, `kpTour`, `kpTriggerMenu`, `kpDatePicker`), and a server draws none. What is written inside a portal's own template (`<ng-template kpDialogPortal>`) is drawn on each opening already.",
     "`hostInputs(directive, given)` gives a primitive the design system hosts its inputs, where its callers do not: call it in the hosting directive's constructor or a field initialiser, with each value a function read like a signal, so one worked out from the design system's own inputs follows them: `hostInputs(KpTooltip, { delay: () => 0, disabled: computed(() => !this.collapsed()) })`, `hostInputs(KpCommand, { filter: computed(() => (this.shouldFilter() ? undefined : null)) })`, `hostInputs(KpTooltipPositioner, { sideOffset: () => 4 })`. An input the element binds, one the host exposes and its caller writes, wins over what is given. It is typed against the primitive's inputs (`HostInputs<KpTooltip>`, `InputsOf<KpTooltip>`), and an input that does not reach the component (a structural directive's own value, a trigger's own waits) throws when the primitive starts. No subclass of a primitive is needed for any of this.",
     "A model is given as any input is: `hostInputs(KpOtp, { value: this.code })` holds the primitive's value for it, and what is typed is told through the primitive's `valueChange`, which the host exposes to hear it. A value of `undefined` gives nothing: the primitive's own input stands, so a model given `undefined` is the primitive's to hold, as if no host had named it.",
     'A root whose kind is an attribute takes it as an input of the same name too, since a host directive has no attribute of its own to write: `kpDrawer` on `KpDialog`, `kpContextMenu` on `KpMenu`, `kpAutocomplete` on `KpCombobox`. A design system\'s drawer gives it: `@Directive({ selector: "[uiDrawer]", hostDirectives: [{ directive: KpDialog, inputs: ["open", "swipeDirection"] }] }) class UiDrawer { constructor() { hostInputs(KpDialog, { kpDrawer: () => true }) } }`; a context menu `hostInputs(KpMenu, { kpContextMenu: () => true })`, an autocomplete `hostInputs(KpCombobox, { kpAutocomplete: () => true })`. Without it the root is a plain dialog, menu or combobox, whatever else it is given: a drawer\'s `swipeDirection` and `snapPoints` do nothing (the console says so in development), and a context menu does not open at the pointer. It is read once, as the root is made.',
@@ -296,6 +297,10 @@ const DESIGN: Record<Adapter, string[]> = {
     `${TOOLTIP_WAIT} A design system whose tooltips open at once gives \`delay\` to the tooltip it hosts: \`hostInputs(KpTooltip, { delay: () => 0 })\`, exposing \`delay\` so a caller can still set it.`,
   ],
 }
+
+/** Where a long list's virtualizer goes on Angular, said after what every framework shares. */
+const ANGULAR_LONG_LIST =
+  "Its virtualizer is made with the list each time the popup opens, so it starts at the top of each new list and is asked for the chosen row there: given to a design system's content component, the rows and the element they are drawn in go inside `*kpPopupContent`, since content given through `<ng-content />` is made once."
 
 /** What holds on every framework: said by hand, once, and held by the conformance run. */
 const SHARED = [
@@ -2038,10 +2043,11 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     ...rules(adapter, own, react, problems).map((each) => `- ${each}`),
     `- ${actionsLine(adapter)}`,
     // Angular's provider is a directive, named as its own line above says.
-    ...SHARED.map(
-      (each) =>
-        `- ${adapter === "angular" ? each.replace("`PortalProvider` (`container`)", "`kpPortalProvider` (`[container]`)") : each}`
-    ),
+    ...SHARED.map((each) => {
+      if (adapter !== "angular") return `- ${each}`
+      if (each.startsWith("A long list")) return `- ${each} ${ANGULAR_LONG_LIST}`
+      return `- ${each.replace("`PortalProvider` (`container`)", "`kpPortalProvider` (`[container]`)")}`
+    }),
     `- An agent can read and use a page built with these: \`createAgent()\` from \`${agent}\` gives \`snapshot()\`, \`act({ steps })\`, \`query()\`, \`history()\`, \`undo()\` and \`redo()\`; what it changes reaches the same callbacks with \`details.source === "agent"\`. "Agent", above, has the whole of it.`,
     "",
     "### For a design system",

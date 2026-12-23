@@ -34,6 +34,7 @@ import {
   hostPart,
   inputsSignal,
   mounted,
+  popupOf,
   presentWhile,
   remade,
 } from "./runtime"
@@ -126,6 +127,10 @@ abstract class MenuRoot implements OnInit {
   exportAs: "kpMenu",
   providers: [
     { provide: KP_MENU, useExisting: forwardRef(() => KpMenu) },
+    popupOf(
+      () => KpMenu,
+      (root) => root.controller.mounted
+    ),
     // A menu written inside a bar's menu is not one of the bar's.
     { provide: KP_MENUBAR, useValue: null },
   ],
@@ -192,7 +197,13 @@ export class KpMenubar implements OnInit {
 @Directive({
   selector: "[kpMenuSubmenuRoot]",
   exportAs: "kpMenuSubmenuRoot",
-  providers: [{ provide: KP_MENU, useExisting: forwardRef(() => KpMenuSubmenuRoot) }],
+  providers: [
+    { provide: KP_MENU, useExisting: forwardRef(() => KpMenuSubmenuRoot) },
+    popupOf(
+      () => KpMenuSubmenuRoot,
+      (root) => root.controller.mounted
+    ),
+  ],
 })
 export class KpMenuSubmenuRoot extends MenuRoot {
   protected readonly parent = inject(KP_MENU, { skipSelf: true })

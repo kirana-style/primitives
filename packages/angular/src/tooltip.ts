@@ -16,10 +16,27 @@ import type { TooltipOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createTooltip } from "@kirana-ui/core/tooltip"
 import type { HoverPopup, HoverPopupActions } from "@kirana-ui/core/tooltip"
 
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  popupOf,
+  presentWhile,
+} from "./runtime"
 
 /** On any element, or on `<ng-container>` to draw none. */
-@Directive({ selector: "[kpTooltip]", exportAs: "kpTooltip" })
+@Directive({
+  selector: "[kpTooltip]",
+  exportAs: "kpTooltip",
+  providers: [
+    popupOf(
+      () => KpTooltip,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpTooltip implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })

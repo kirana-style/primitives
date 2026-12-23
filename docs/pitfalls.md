@@ -1042,6 +1042,19 @@ note. Three places hold them:
   page differed from React's in every state. A fixture binds such an input (`[required]="true"`),
   as a page that wants the DOM the other frameworks draw does. Held by the conformance run's
   `months` scenario, which compares the Angular pages with React's.
+- **Angular makes what a component is given once, where it is written.** A design system
+  draws a popup's portal in a component of its own, around `<ng-content />`; what the page
+  gives that component is made with the page and only moved into the popup as it opens, so it
+  lives across every opening, where the other frameworks mount a popup's content each time: a
+  virtualizer kept so held its last scroll offset when the list it measured was a new element.
+  `*kpPopupContent` (`popup-content.ts`) makes its template each time the nearest popup's
+  content comes into the page, from what the popup's root provides (`KP_POPUP`, `popupOf` in
+  `runtime.ts`), and destroys it once the popup has closed. It is drawn once its place is in
+  the page (`presence({ inPage: true })`, which a portal tells as it draws): drawn as soon as
+  the popup's `mounted` held, it was told before the portal and made outside the page, since
+  a directive the page writes starts before one in the component's own template. Held by
+  `packages/angular/test/popup-content.test.ts`, which opens every popup twice: what is inside
+  is made on each opening, in its popup, and destroyed in between; what is outside, once.
 - **Solid's refresh takes a function named with a capital for a component.** In a development
   build, `solid-refresh` wraps every top-level function whose name begins with a capital letter
   as a component that may be swapped: a page's `const NO_AUGUST = (month) => …`, handed to a
@@ -1348,6 +1361,13 @@ note. Three places hold them:
 - **Run the task, not the script, when a build stands between them.** `bun
   tests/conformance/run.ts` plays whatever the fixtures were last built from; `vp run
   conformance` builds them first. Three identical failures in a row were a stale build.
+- **Angular's packages are published partly compiled, and Analog leaves them so in a test.**
+  The adapter's browser tests (`packages/angular/vite.config.ts`) compile the adapter and their
+  own pages ahead of time with the package's TypeScript 6, as a build does; Angular's own
+  packages are finished as they load by its compiler, which each test file imports first
+  (`import "@angular/compiler"`). Without it the first import fails asking for the JIT
+  compiler. Every dependency the tests import is named in `optimizeDeps.include`: one found
+  while a test runs reloads the page under it.
 - **Never stop apt from outside.** CI's browser install was one command under a three-minute
   limit, tried four times. The limit stopped the try, not the `apt-get` it had started as root,
   which went on holding the package lock: every later try failed on that lock, and the job

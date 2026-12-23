@@ -17,11 +17,21 @@ import {
   hostPart,
   inputsSignal,
   mounted,
+  popupOf,
   presentWhile,
   remade,
 } from "./runtime"
 
-@Directive({ selector: "[kpNavigationMenu]", exportAs: "kpNavigationMenu" })
+@Directive({
+  selector: "[kpNavigationMenu]",
+  exportAs: "kpNavigationMenu",
+  providers: [
+    popupOf(
+      () => KpNavigationMenu,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpNavigationMenu<Value = unknown> implements OnInit {
   readonly value = model<Value | null | undefined>(undefined)
   readonly defaultValue = input<NoInfer<Value> | null>(null)
@@ -96,7 +106,17 @@ export class KpNavigationMenuList implements OnInit {
 }
 
 /** On an item's `<li>`. `value` tells it from the others; an item that is given none makes its own. */
-@Directive({ selector: "[kpNavigationMenuItem]" })
+@Directive({
+  selector: "[kpNavigationMenuItem]",
+  // What `*kpPopupContent` inside it follows: its content, drawn in the viewport while shown,
+  // of the item as it is now.
+  providers: [
+    popupOf(
+      () => KpNavigationMenuItem,
+      (root) => computed(() => root.current.get().mounted.get())
+    ),
+  ],
+})
 export class KpNavigationMenuItem implements OnInit {
   readonly value = input<unknown>()
   readonly root = inject(KpNavigationMenu)

@@ -13,10 +13,13 @@ export function useTree(): Tree {
 
 const ITEM = Symbol("TreeItem")
 
-export const provideItem = (item: TreeItem): TreeItem => setContext(ITEM, item)
+/** A node as it is now: made again when its `value` changes. */
+export type HeldItem = { readonly current: TreeItem }
 
-export function useItem(): TreeItem {
-  const item = getContext<TreeItem | undefined>(ITEM)
+export const provideItem = (item: HeldItem): HeldItem => setContext(ITEM, item)
+
+export function useItem(): HeldItem {
+  const item = getContext<HeldItem | undefined>(ITEM)
   if (!item) throw new Error("A Tree part must be inside <Tree.Item>")
   return item
 }

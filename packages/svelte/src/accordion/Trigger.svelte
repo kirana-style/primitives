@@ -4,7 +4,7 @@
   import type { TriggerProps } from "./types.ts"
 
   let props: TriggerProps = $props()
-  const part = useItem().trigger
+  const item = useItem()
 </script>
 
-<Part of={part} tag="button" {...props} />
+<Part of={item.current.trigger} tag="button" {...props} />

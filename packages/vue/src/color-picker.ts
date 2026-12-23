@@ -13,7 +13,7 @@ import type {
   ColorPickerProps,
   ColorPickerSliderChannel,
 } from "@kirana-ui/core/color-picker"
-import { defineComponent, h, inject, provide, useId } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -176,10 +176,9 @@ const SwatchTrigger = defineComponent({
   props: { value: { type: String, required: true } },
   setup(props, { attrs, slots }) {
     const made = scope.use()
-    const { value } = props
-    const Element = partComponent("ColorPickerSwatchTriggerElement", "button", () =>
-      made.swatchTrigger(value)
-    )
+    // Made again for another colour: a page that keeps its swatches by place gives one another.
+    const part = computed(() => made.swatchTrigger(props.value))
+    const Element = partComponent("ColorPickerSwatchTriggerElement", "button", () => part)
     return () => h(Element, attrs, slots)
   },
 }) as unknown as PartComponent<"button", State["swatchTrigger"], SwatchTriggerProps>

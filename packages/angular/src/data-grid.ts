@@ -1,6 +1,6 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import { defined } from "@kirana-ui/core"
+import { computed, defined } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import type {
   DataGridSelectedChangeReason,
@@ -16,7 +16,7 @@ import type {
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal, mounted, statePart } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, remade, statePart } from "./runtime"
 
 type Parts = Vocabulary["dataGrid"]
 
@@ -116,7 +116,6 @@ export class KpDataGridRow implements OnInit {
   readonly value = input<unknown>()
   /** Disables the row: it cannot be chosen or taken away. Its cells are still reached. */
   readonly disabled = input(false, { transform: booleanAttribute })
-  row!: DataGridRow
   private readonly root = inject(KpDataGrid)
   private readonly part = statePart<StateOf<Parts["row"]>>()
   /** The part's state, as its `data-*` attributes say it, for the template. */
@@ -127,11 +126,23 @@ export class KpDataGridRow implements OnInit {
     this.options.bound(changes)
   }
 
-  ngOnInit(): void {
+  /**
+   * The row as it is now, which its parts follow: made for the directive, since the controller
+   * makes a new row each time it is asked, and again for another value.
+   */
+  readonly current = remade(this.value, (value) => {
     const options = this.options()
-    // Made once for the directive: the controller makes a new row each time it is asked.
-    this.row = this.root.controller.row(this.value(), () => defined(options.get()))
-    this.part(this.row.root)
+    return this.root.controller.row(value, () => defined(options.get()))
+  })
+
+  /** The row as it is now. */
+  get row(): DataGridRow {
+    return this.current.peek()
+  }
+
+  ngOnInit(): void {
+    const { current } = this
+    this.part(computed(() => current.get().root))
   }
 }
 
@@ -206,6 +217,7 @@ export class KpDataGridSelectRow implements OnInit {
   readonly state = this.put.state
 
   ngOnInit(): void {
-    this.put(this.owner.row.checkbox)
+    const { current } = this.owner
+    this.put(computed(() => current.get().checkbox))
   }
 }

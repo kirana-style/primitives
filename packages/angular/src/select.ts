@@ -49,6 +49,7 @@ import {
   ownText,
   popupOf,
   presentWhile,
+  remade,
 } from "./runtime"
 
 @Directive({
@@ -420,14 +421,18 @@ export class KpSelectItem implements OnInit {
     label: this.label(),
     index: this.index(),
   }))
+  // Made again for another value: a page that keeps its items by place gives one another.
+  private readonly made = remade(this.value, (value) => {
+    const options = this.options()
+    return this.root.controller.item(value, () => defined(options.get()))
+  })
 
   ngOnChanges(changes: SimpleChanges): void {
     this.options.bound(changes)
   }
 
   ngOnInit(): void {
-    const options = this.options()
-    this.put(this.root.controller.item(this.value(), () => defined(options.get())))
+    this.put(this.made)
   }
 }
 
@@ -435,9 +440,12 @@ export class KpSelectItem implements OnInit {
 export class KpSelectItemText implements OnInit {
   private readonly item = inject(KpSelectItem)
   private readonly put = hostPart()
+  private readonly made = remade(this.item.value, (value) =>
+    this.item.root.controller.itemText(value)
+  )
 
   ngOnInit(): void {
-    this.put(this.item.root.controller.itemText(this.item.value()))
+    this.put(this.made)
   }
 }
 
@@ -530,11 +538,13 @@ export class KpSelectItemIndicator implements OnInit {
   private readonly item = inject(KpSelectItem)
   private readonly present = presentWhile()
   private readonly mount = mounted()
+  private readonly indicator = remade(this.item.value, (value) =>
+    this.item.root.controller.itemIndicator(value)
+  )
 
   ngOnInit(): void {
     // In the page while chosen, and through its exit.
-    const indicator = this.item.root.controller.itemIndicator(this.item.value())
-    this.mount(indicator)
-    this.present(indicator.mounted, indicator)
+    this.mount(this.indicator)
+    this.present(() => this.indicator.get().mounted.get(), this.indicator)
   }
 }

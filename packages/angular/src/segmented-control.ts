@@ -1,6 +1,6 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import { defined } from "@kirana-ui/core"
+import { computed, defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
 import type { SegmentedControlValueChangeReason } from "@kirana-ui/core/reasons"
 import { createSegmentedControl } from "@kirana-ui/core/segmented-control"
@@ -8,7 +8,7 @@ import type { SegmentedControl } from "@kirana-ui/core/segmented-control"
 
 import { KP_DIRECTION } from "./direction-token"
 import { KP_FIELD } from "./field-token"
-import { KpIds, hostPart, innerPart, inputsSignal, mounted } from "./runtime"
+import { KpIds, hostPart, innerPart, inputsSignal, mounted, remade } from "./runtime"
 
 @Directive({ selector: "[kpSegmentedControl]", exportAs: "kpSegmentedControl" })
 export class KpSegmentedControl<Value = unknown> implements OnInit {
@@ -95,11 +95,20 @@ export class KpSegmentedControlItem implements OnInit {
     this.options.bound(changes)
   }
 
-  ngOnInit(): void {
+  // Made again for another value: a page that keeps its items by place gives one another.
+  private readonly made = remade(this.value, (value) => {
     const options = this.options()
     const read = () => defined(options.get())
-    this.part(this.control.controller.item(this.value(), read))
-    this.inner(this.control.controller.itemInput(this.value(), read))
+    return {
+      item: this.control.controller.item(value, read),
+      input: this.control.controller.itemInput(value, read),
+    }
+  })
+
+  ngOnInit(): void {
+    const { made } = this
+    this.part(computed(() => made.get().item))
+    this.inner(computed(() => made.get().input))
   }
 }
 

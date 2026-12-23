@@ -3,10 +3,23 @@
 // and destroyed once it has closed. Each popup is drawn as a design system draws it, a
 // component whose template holds the portal, the positioner and the popup around
 // `<ng-content />`.
-import { Component, DestroyRef, ElementRef, inject, signal } from "@angular/core"
-import type { OnInit, WritableSignal } from "@angular/core"
+// Angular's own packages come partly compiled, and are finished in the browser by its compiler;
+// the adapter and these pages are compiled ahead of time.
+import "@angular/compiler"
 import {
-  KpAlertDialog,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  provideZonelessChangeDetection,
+  signal,
+} from "@angular/core"
+import type { OnInit, Type, WritableSignal } from "@angular/core"
+import { createApplication } from "@angular/platform-browser"
+import { beforeEach, describe, expect, it, onTestFinished } from "vite-plus/test"
+import { userEvent } from "vite-plus/test/browser"
+
+import {
   KpCombobox,
   KpComboboxInput,
   KpComboboxItem,
@@ -14,17 +27,24 @@ import {
   KpComboboxPortal,
   KpComboboxPositioner,
   KpComboboxTrigger,
-  KpContextMenuTrigger,
-  KpDatePicker,
+} from "../src/combobox.ts"
+import { KpDatePicker } from "../src/date-picker.ts"
+import {
+  KpAlertDialog,
   KpDialog,
   KpDialogPopup,
   KpDialogPortal,
   KpDialogTrigger,
+} from "../src/dialog.ts"
+import {
   KpHoverCard,
   KpHoverCardPopup,
   KpHoverCardPortal,
   KpHoverCardPositioner,
   KpHoverCardTrigger,
+} from "../src/hover-card.ts"
+import {
+  KpContextMenuTrigger,
   KpMenu,
   KpMenuItem,
   KpMenuPopup,
@@ -33,6 +53,8 @@ import {
   KpMenuSubmenuRoot,
   KpMenuSubmenuTrigger,
   KpMenuTrigger,
+} from "../src/menu.ts"
+import {
   KpNavigationMenu,
   KpNavigationMenuContent,
   KpNavigationMenuItem,
@@ -42,12 +64,16 @@ import {
   KpNavigationMenuPositioner,
   KpNavigationMenuTrigger,
   KpNavigationMenuViewport,
+} from "../src/navigation-menu.ts"
+import {
   KpPopover,
   KpPopoverPopup,
   KpPopoverPortal,
   KpPopoverPositioner,
   KpPopoverTrigger,
-  KpPopupContent,
+} from "../src/popover.ts"
+import { KpPopupContent } from "../src/popup-content.ts"
+import {
   KpSelect,
   KpSelectItem,
   KpSelectItemText,
@@ -55,25 +81,59 @@ import {
   KpSelectPortal,
   KpSelectPositioner,
   KpSelectTrigger,
+} from "../src/select.ts"
+import {
   KpTooltip,
   KpTooltipPopup,
   KpTooltipPortal,
   KpTooltipPositioner,
   KpTooltipTrigger,
-  KpTour,
-  KpTourPopup,
-  KpTourPortal,
-  KpTourPositioner,
+} from "../src/tooltip.ts"
+import { KpTour, KpTourPopup, KpTourPortal, KpTourPositioner } from "../src/tour.ts"
+import {
   KpTriggerMenu,
   KpTriggerMenuPopup,
   KpTriggerMenuPortal,
   KpTriggerMenuPositioner,
   KpTriggerMenuTextarea,
-} from "@kirana-ui/angular"
-import { beforeEach, describe, expect, it } from "vite-plus/test"
-import { userEvent } from "vite-plus/test/browser"
+} from "../src/trigger-menu.ts"
 
-import { draw, find, park } from "./page"
+/**
+ * Draws a component in the page for one test, in an application of its own, and takes it out
+ * when the test ends. Answers the component.
+ */
+async function draw<T>(component: Type<T>): Promise<T> {
+  const host = document.createElement("div")
+  document.body.append(host)
+  const app = await createApplication({ providers: [provideZonelessChangeDetection()] })
+  const { instance } = app.bootstrap(component, host)
+  await app.whenStable()
+  onTestFinished(() => {
+    app.destroy()
+    host.remove()
+    // What a popup left at the end of `<body>`.
+    for (const each of document.querySelectorAll("[data-kirana-portal]")) each.remove()
+  })
+  return instance
+}
+
+/** The element a test id names, anywhere in the page (a popup is drawn at the end of `<body>`). */
+function find(testid: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-testid="${testid}"]`)
+}
+
+/**
+ * Takes the real pointer to the far corner of the page. It stays wherever the test before left
+ * it: a trigger that then appears under it is hovered, and a popup opens for a pointer no test
+ * moved.
+ */
+async function park(): Promise<void> {
+  const corner = document.createElement("div")
+  corner.style.cssText = "position:fixed;right:0;bottom:0;width:2px;height:2px"
+  document.body.append(corner)
+  await userEvent.hover(corner)
+  corner.remove()
+}
 
 /** What the page has made and destroyed, since the test began. */
 const log = { made: 0, gone: 0, once: 0, inPopup: [] as boolean[] }

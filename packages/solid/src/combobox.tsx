@@ -20,7 +20,7 @@ import type {
   ComboboxProps,
 } from "@kirana-ui/core/combobox"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { For, Show, createContext, createUniqueId, onSettled, untrack, useContext } from "solid-js"
+import { For, Show, createContext, createUniqueId, untrack, useContext } from "solid-js"
 import type { Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
@@ -28,7 +28,16 @@ import { DirectionContext } from "./direction-context.ts"
 import { FieldContext } from "./field-context.ts"
 import { positioned } from "./popover.tsx"
 import type { PortalProps, PositionerOptions } from "./popover.tsx"
-import { Part, Portal as BodyPortal, controller, fromSignal, toSignal, split } from "./runtime.tsx"
+import {
+  Part,
+  Portal as BodyPortal,
+  controller,
+  fromSignal,
+  mounting,
+  remade,
+  toSignal,
+  split,
+} from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["combobox"]
@@ -36,7 +45,8 @@ type Parts = Vocabulary["combobox"]
 export type { PortalProps }
 
 const Context = createContext<Controller | null>(null)
-const ItemContext = createContext<unknown>(null)
+// An item's value as it is now, for the parts inside it.
+const ItemContext = createContext<Accessor<unknown> | null>(null)
 
 function useCombobox(): Controller {
   const made = useContext(Context)
@@ -154,8 +164,6 @@ export type ItemProps = PartComponentProps<
 /** `label` is what is filtered and what the input shows; the item's text when left out. */
 function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled", "label", "id", "index"])
-  // An item is its value for as long as it is in the page.
-  const value = untrack(() => local.value)
   const generated = createUniqueId()
   const options = toSignal(() => ({
     disabled: local.disabled,
@@ -163,10 +171,16 @@ function Item(props: ItemProps): JSX.Element {
     index: local.index,
     id: local.id ?? generated,
   }))
-  const part = useCombobox().item(value, () => options.get(), useContext(GroupContext) ?? undefined)
+  const made = useCombobox()
+  const group = useContext(GroupContext) ?? undefined
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => made.item(value, () => options.get(), group)
+  )
   return (
-    <ItemContext value={value}>
-      <Part of={part} tag="div" {...rest} />
+    <ItemContext value={() => local.value}>
+      <Part of={part()} tag="div" {...rest} />
     </ItemContext>
   )
 }
@@ -180,14 +194,17 @@ export type ItemIndicatorProps = PartComponentProps<
 function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
   const [local, rest] = split(props, ["keepMounted"])
   const made = useCombobox()
-  const value = useContext(ItemContext) ?? undefined
+  const value = useContext(ItemContext)
   // In the page while chosen, and through its exit.
-  const indicator = made.itemIndicator(value)
-  onSettled(() => indicator.mount())
-  const mounted = fromSignal(indicator.mounted)
+  const indicator = remade(
+    () => value?.(),
+    (item) => made.itemIndicator(item)
+  )
+  mounting(indicator)
+  const mounted = fromSignal(() => indicator().mounted)
   return (
     <Show when={mounted() || local.keepMounted}>
-      <Part of={indicator} tag="span" {...rest} />
+      <Part of={indicator()} tag="span" {...rest} />
     </Show>
   )
 }
@@ -210,31 +227,37 @@ function Clear(props: ClearProps): JSX.Element {
   )
 }
 
-const ChipContext = createContext<unknown>(null)
+// A chip's value as it is now, for its remove button.
+const ChipContext = createContext<Accessor<unknown> | null>(null)
 
 export type ChipProps = PartComponentProps<"span", StateOf<Parts["chip"]>, { value: unknown }>
 
 /** With `multiple`: one chosen value. Its `value` is what its remove button takes away. */
 function Chip(props: ChipProps): JSX.Element {
   const [local, rest] = split(props, ["value"])
-  // A chip is its value for as long as it is in the page.
-  const value = untrack(() => local.value)
+  const made = useCombobox()
+  const part = remade(
+    () => local.value,
+    (value) => made.chip(value)
+  )
   return (
-    <ChipContext value={value}>
-      <Part of={useCombobox().chip(value)} tag="span" {...rest} />
+    <ChipContext value={() => local.value}>
+      <Part of={part()} tag="span" {...rest} />
     </ChipContext>
   )
 }
 
 export type ChipRemoveProps = PartComponentProps<"button", StateOf<Parts["chipRemove"]>>
 
-const ChipRemove = (props: ChipRemoveProps) => (
-  <Part
-    of={useCombobox().chipRemove(useContext(ChipContext) ?? undefined)}
-    tag="button"
-    {...props}
-  />
-)
+function ChipRemove(props: ChipRemoveProps): JSX.Element {
+  const made = useCombobox()
+  const value = useContext(ChipContext)
+  const part = remade(
+    () => value?.(),
+    (chip) => made.chipRemove(chip)
+  )
+  return <Part of={part()} tag="button" {...props} />
+}
 
 export type EmptyProps = PartComponentProps<"div", StateOf<Parts["empty"]>>
 

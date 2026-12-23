@@ -8,7 +8,8 @@ import type {
   NavigationMenuProps,
 } from "@kirana-ui/core/navigation-menu"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { Show, createContext, createUniqueId, onSettled, untrack, useContext } from "solid-js"
+import { Show, createContext, createUniqueId, useContext } from "solid-js"
+import type { Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
@@ -21,6 +22,8 @@ import {
   booleanAttribute,
   controller,
   fromSignal,
+  mounting,
+  remade,
   toSignal,
   split,
 } from "./runtime.tsx"
@@ -31,7 +34,8 @@ type Parts = Vocabulary["navigationMenu"]
 export type { PortalProps }
 
 const Context = createContext<Controller | null>(null)
-const ItemContext = createContext<NavigationMenuItem | null>(null)
+// The item as it is now: made again for another value.
+const ItemContext = createContext<Accessor<NavigationMenuItem> | null>(null)
 
 function useNavigation(): Controller {
   const made = useContext(Context)
@@ -39,7 +43,7 @@ function useNavigation(): Controller {
   return made
 }
 
-function useItem(): NavigationMenuItem {
+function useItem(): Accessor<NavigationMenuItem> {
   const item = useContext(ItemContext)
   if (!item) throw new Error("A NavigationMenu part must be inside <NavigationMenu.Item>")
   return item
@@ -92,9 +96,12 @@ function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["value"])
   const made = useNavigation()
   const generated = createUniqueId()
-  const value = untrack(() => local.value)
-  const item = made.item(value === undefined ? generated : value)
-  onSettled(() => item.mount())
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const item = remade(
+    () => local.value,
+    (value) => made.item(value === undefined ? generated : value)
+  )
+  mounting(item)
   return (
     <ItemContext value={item}>
       <Part of={made.itemPart} tag="li" {...rest} />
@@ -107,13 +114,13 @@ export type ContentProps = PartComponentProps<"div", StateOf<Parts["content"]>>
 /** An item's content: drawn in `<NavigationMenu.Viewport>`, while it is shown. */
 function Content(props: ContentProps): JSX.Element {
   const item = useItem()
-  const mounted = fromSignal(item.mounted)
+  const mounted = fromSignal(() => item().mounted)
   const viewport = fromSignal(useNavigation().viewportElement)
   return (
     <Show when={mounted() ? viewport() : undefined}>
       {(target) => (
         <Into target={target()}>
-          <Part of={item.content} tag="div" {...props} />
+          <Part of={item().content} tag="div" {...props} />
         </Into>
       )}
     </Show>
@@ -177,13 +184,17 @@ const part =
   (props: Props): JSX.Element => <Part of={useNavigation()[name]} tag={tag} {...props} />
 const itemPart =
   <Props extends Record<string, unknown>>(name: "icon", tag: string) =>
-  (props: Props): JSX.Element => <Part of={useItem()[name]} tag={tag} {...props} />
+  (props: Props): JSX.Element => {
+    const item = useItem()
+    return <Part of={item()[name]} tag={tag} {...props} />
+  }
 
 function Trigger(props: TriggerProps): JSX.Element {
   const [local, rest] = split(props, ["disabled"])
   const options = toSignal(() => ({ disabled: booleanAttribute(local.disabled) }))
-  const made = useItem().triggerPart(() => options.get())
-  return <Part of={made} tag="button" {...rest} />
+  const item = useItem()
+  const made = remade(item, (now) => now.triggerPart(() => options.get()))
+  return <Part of={made()} tag="button" {...rest} />
 }
 
 export const NavigationMenu = {

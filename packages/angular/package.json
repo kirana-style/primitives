@@ -20,10 +20,14 @@
     "@angular/core": ">=20.0.0"
   },
   "devDependencies": {
+    "@analogjs/vite-plugin-angular": "catalog:",
+    "@angular/common": "catalog:",
     "@angular/core": "catalog:",
+    "@angular/platform-browser": "catalog:",
     "typescript": "~6.0.3",
     "ng-packagr": "catalog:",
     "@angular/compiler-cli": "catalog:",
-    "@angular/compiler": "catalog:"
+    "@angular/compiler": "catalog:",
+    "vite": "catalog:"
   }
 }

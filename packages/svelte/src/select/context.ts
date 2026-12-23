@@ -11,6 +11,7 @@ export function useSelect(): Select {
   return controller
 }
 
+// An item's value as it is now (a getter), for the parts inside it.
 export const ITEM = Symbol("SelectItem")
 
 const GROUP = Symbol("SelectGroup")

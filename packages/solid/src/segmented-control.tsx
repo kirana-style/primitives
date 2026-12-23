@@ -7,12 +7,12 @@ import type {
   SegmentedControlProps,
 } from "@kirana-ui/core/segmented-control"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { createContext, createUniqueId, untrack, useContext } from "solid-js"
+import { createContext, createUniqueId, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
 import { FieldContext } from "./field-context.ts"
-import { Part, controller, toSignal, split } from "./runtime.tsx"
+import { Part, controller, remade, toSignal, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["segmentedControl"]
@@ -91,18 +91,19 @@ export type ItemProps = PartComponentProps<
 
 function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled", "id", "children"])
-  // An item is its value for as long as it is in the page.
-  const value = untrack(() => local.value)
   const options = toSignal(() => ({ disabled: local.disabled, id: local.id }))
   const read = () => defined(options.get())
   const control = useSegmentedControl()
-  // Made once, here: a call written in a prop is read again each time the prop is.
-  const item = control.item(value, read)
-  const input = control.itemInput(value, read)
+  // Made here, and again for another value (a page that keeps its items by place gives one
+  // another): a call written in a prop is read again each time the prop is.
+  const made = remade(
+    () => local.value,
+    (value) => ({ item: control.item(value, read), input: control.itemInput(value, read) })
+  )
   return (
-    <Part of={item} tag="span" {...rest}>
+    <Part of={made().item} tag="span" {...rest}>
       {local.children}
-      <Part of={input} tag="input" />
+      <Part of={made().input} tag="input" />
     </Part>
   )
 }

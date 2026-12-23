@@ -441,11 +441,13 @@ export {
   innerPart,
   inputsSignal,
   mounted,
+  mountedAtOnce,
   onServer,
   presentWhile,
+  remade,
   statePart,
 } from "./runtime"
-export type { InputsSignal, StatePart } from "./runtime"
+export type { Followed, InputsSignal, StatePart } from "./runtime"
 // The core's types a prop names: imported from this package, the one a project installs.
 // Types only: nothing of the core's is drawn in by them.
 export type {

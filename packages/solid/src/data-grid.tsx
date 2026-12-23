@@ -14,18 +14,20 @@ import type {
   DataGridSort,
 } from "@kirana-ui/core/data-grid"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { createContext, createUniqueId, untrack, useContext } from "solid-js"
+import { createContext, createUniqueId, useContext } from "solid-js"
+import type { Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
-import { Part, controller, split, toSignal } from "./runtime.tsx"
+import { Part, controller, remade, split, toSignal } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["dataGrid"]
 
 const Context = createContext<Controller | null>(null)
 // The row a part is inside, for its cells' box.
-const RowContext = createContext<DataGridRow | null>(null)
+// The row as it is now: made again for another value.
+const RowContext = createContext<Accessor<DataGridRow> | null>(null)
 
 function useDataGrid(): Controller {
   const made = useContext(Context)
@@ -92,14 +94,16 @@ export type RowProps = PartComponentProps<
 function Row(props: RowProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled"])
   const options = toSignal(() => ({ disabled: local.disabled }))
-  // A row is its value for as long as it is in the page, and its part is made once.
-  const row = useDataGrid().row(
-    untrack(() => local.value),
-    () => defined(options.get())
+  const made = useDataGrid()
+  // Made once, and again for another value: a page that keeps its rows by place gives one
+  // another.
+  const row = remade(
+    () => local.value,
+    (value) => made.row(value, () => defined(options.get()))
   )
   return (
     <RowContext value={row}>
-      <Part of={row.root} tag="tr" {...rest} />
+      <Part of={row().root} tag="tr" {...rest} />
     </RowContext>
   )
 }
@@ -135,7 +139,7 @@ export type SelectRowProps = PartComponentProps<"button", StateOf<Parts["selectR
 function SelectRow(props: SelectRowProps): JSX.Element {
   const row = useContext(RowContext)
   if (!row) throw new Error("A DataGrid.SelectRow must be inside <DataGrid.Row>")
-  return <Part of={row.checkbox} tag="button" {...props} />
+  return <Part of={row().checkbox} tag="button" {...props} />
 }
 
 export const DataGrid = { Root, Header, Body, Row, ColumnHeader, Cell, SelectAll, SelectRow }

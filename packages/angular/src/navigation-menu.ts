@@ -1,7 +1,7 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import { defined } from "@kirana-ui/core"
-import type { ChangeDetails, Orientation } from "@kirana-ui/core"
+import { computed, defined } from "@kirana-ui/core"
+import type { ChangeDetails, Orientation, ReadonlySignal } from "@kirana-ui/core"
 import type { NavigationMenuValueChangeReason } from "@kirana-ui/core/reasons"
 import { createNavigationMenu } from "@kirana-ui/core/navigation-menu"
 import type {
@@ -19,6 +19,7 @@ import {
   mounted,
   popupOf,
   presentWhile,
+  remade,
 } from "./runtime"
 
 @Directive({
@@ -107,31 +108,37 @@ export class KpNavigationMenuList implements OnInit {
 /** On an item's `<li>`. `value` tells it from the others; an item that is given none makes its own. */
 @Directive({
   selector: "[kpNavigationMenuItem]",
-  // What `*kpPopupContent` inside it follows: its content, drawn in the viewport while shown.
+  // What `*kpPopupContent` inside it follows: its content, drawn in the viewport while shown,
+  // of the item as it is now.
   providers: [
     popupOf(
       () => KpNavigationMenuItem,
-      (root) => root.item.mounted
+      (root) => computed(() => root.current.get().mounted.get())
     ),
   ],
 })
 export class KpNavigationMenuItem implements OnInit {
   readonly value = input<unknown>()
   readonly root = inject(KpNavigationMenu)
-  item!: NavigationMenuItem
   private readonly generated = inject(KpIds).make()
   private readonly mount = mounted()
+  /** The item as it is now: made again for another value, which its parts follow. */
+  readonly current = remade(this.value, (value) =>
+    this.root.controller.item(value === undefined ? this.generated : value)
+  )
+
+  /** The item as it is now. */
+  get item(): NavigationMenuItem {
+    return this.current.peek()
+  }
 
   ngOnInit(): void {
-    const value = this.value()
-    this.item = this.root.controller.item(value === undefined ? this.generated : value)
-    this.mount(this.item)
+    this.mount(this.current)
   }
 }
 
-function useItem(): () => NavigationMenuItem {
-  const owner = inject(KpNavigationMenuItem)
-  return () => owner.item
+function useItem(): ReadonlySignal<NavigationMenuItem> {
+  return inject(KpNavigationMenuItem).current
 }
 
 @Directive({ selector: "[kpNavigationMenuTrigger]" })
@@ -148,7 +155,8 @@ export class KpNavigationMenuTrigger implements OnInit {
 
   ngOnInit(): void {
     const options = this.options()
-    this.put(this.item().triggerPart(() => options.get()))
+    const { item } = this
+    this.put(computed(() => item.get().triggerPart(() => options.get())))
   }
 }
 
@@ -158,7 +166,8 @@ export class KpNavigationMenuIcon implements OnInit {
   private readonly put = hostPart()
 
   ngOnInit(): void {
-    this.put(this.item().icon)
+    const { item } = this
+    this.put(computed(() => item.get().icon))
   }
 }
 
@@ -175,9 +184,12 @@ export class KpNavigationMenuContent implements OnInit {
   })
 
   ngOnInit(): void {
-    const item = this.item()
+    const { item } = this
     const viewport = this.root.controller.viewportElement
-    this.present(() => item.mounted.get() && viewport.get() !== undefined, item.content)
+    this.present(
+      () => item.get().mounted.get() && viewport.get() !== undefined,
+      computed(() => item.get().content)
+    )
   }
 }
 

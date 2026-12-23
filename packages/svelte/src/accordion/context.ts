@@ -13,10 +13,13 @@ export function useAccordion(): Accordion {
 
 const ITEM = Symbol("AccordionItem")
 
-export const provideItem = (item: AccordionItem): AccordionItem => setContext(ITEM, item)
+/** An item as it is now: made again when its `value` changes. */
+export type HeldItem = { readonly current: AccordionItem }
 
-export function useItem(): AccordionItem {
-  const item = getContext<AccordionItem | undefined>(ITEM)
+export const provideItem = (item: HeldItem): HeldItem => setContext(ITEM, item)
+
+export function useItem(): HeldItem {
+  const item = getContext<HeldItem | undefined>(ITEM)
   if (!item) throw new Error("An Accordion part must be inside <Accordion.Item>")
   return item
 }

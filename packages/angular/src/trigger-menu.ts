@@ -1,5 +1,6 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
+import { computed, untracked } from "@kirana-ui/core"
 import { createTriggerMenu } from "@kirana-ui/core/trigger-menu"
 import type {
   TriggerMenuItemSelectReason,
@@ -252,8 +253,16 @@ export class KpTriggerMenuItem implements OnInit {
 
   ngOnInit(): void {
     const options = this.options()
-    // An item is its value for as long as it is in the page.
-    const { value } = options.get()
-    this.put(this.root.controller.item(value, () => options.get(), this.within?.group))
+    // Its value as its options have it, since a host may give it (`hostInputs`).
+    const value = computed(() => options.get().value)
+    // Made again for another value: a page that keeps its items by place gives one another.
+    this.put(
+      computed(() => {
+        const now = value.get()
+        return untracked(() =>
+          this.root.controller.item(now, () => options.get(), this.within?.group)
+        )
+      })
+    )
   }
 }

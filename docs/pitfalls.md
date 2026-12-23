@@ -1514,11 +1514,15 @@ note. Three places hold them:
   (`services/scale.ts`). A laid-out height is a whole number of pixels, so that scale is near:
   a row far away is reached a few pixels out, and measured once more where it then is. A
   translate moves no distance; a rotation and a scale on the rows alone are not undone, and a
-  box drawn at no size (an entrance from 0) has nothing to measure. Held by
-  `tests/core/list.test.ts` ("shows a row whole in a box drawn smaller than it is laid out, as
-  far as at rest") and `tests/core/select.test.ts` ("a select's list that comes in scaled":
-  "opens with its chosen item whole in view, as far down as at rest", "keeps the highlighted
-  item whole in view as the keys go past its bottom and its top").
+  box drawn at no size (an entrance from 0) has nothing to measure. The select's scroll arrows
+  step by a measure of their own, and it had the same fault: held over the down arrow in that
+  popup, each step stopped short by a twentieth of the list's height, so the row it was to
+  bring whole into view stayed partly under the strip. A step reads where its rows start through
+  the same scale. Held by `tests/core/list.test.ts` ("shows a row whole in a box drawn smaller
+  than it is laid out, as far as at rest") and `tests/core/select.test.ts` ("a select's list
+  that comes in scaled": "opens with its chosen item whole in view, as far down as at rest",
+  "keeps the highlighted item whole in view as the keys go past its bottom and its top", "steps
+  a whole row at a time under its scroll arrows, down and up").
 - **A placement that answers late must not move what is no longer followed.** Positioning
   resolves in a promise; a popup that has taken its place another way since (a select over
   its trigger) drops the answer.

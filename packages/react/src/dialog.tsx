@@ -33,7 +33,7 @@ function useDialog(part: string): Controller {
   return controller
 }
 
-export type RootProps = Omit<DialogProps, "id"> & { id?: string; children?: ReactNode }
+export type RootProps = Omit<DialogProps, "id"> & { id?: string | undefined; children?: ReactNode }
 
 function Root({ children, ...props }: RootProps): ReactElement {
   const direction = useContext(DirectionContext) ?? undefined
@@ -90,7 +90,10 @@ export const Dialog = /* @__PURE__ */ parts("Dialog", {
   Close,
 })
 
-export type AlertRootProps = Omit<AlertDialogProps, "id"> & { id?: string; children?: ReactNode }
+export type AlertRootProps = Omit<AlertDialogProps, "id"> & {
+  id?: string | undefined
+  children?: ReactNode
+}
 
 function AlertRoot({ children, ...props }: AlertRootProps): ReactElement {
   const direction = useContext(DirectionContext) ?? undefined
@@ -101,7 +104,10 @@ function AlertRoot({ children, ...props }: AlertRootProps): ReactElement {
 /** A dialog that asks for an answer: a press outside it does not close it. Its parts are a dialog's. */
 export const AlertDialog = /* @__PURE__ */ parts("AlertDialog", { ...Dialog, Root: AlertRoot })
 
-export type DrawerRootProps = Omit<DrawerProps, "id"> & { id?: string; children?: ReactNode }
+export type DrawerRootProps = Omit<DrawerProps, "id"> & {
+  id?: string | undefined
+  children?: ReactNode
+}
 
 function DrawerRoot({ children, ...props }: DrawerRootProps): ReactElement {
   const direction = useContext(DirectionContext) ?? undefined

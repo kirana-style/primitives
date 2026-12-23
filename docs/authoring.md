@@ -53,6 +53,11 @@ createX(props: ReadonlySignal<XProps>, around?) => { ...signals, ...parts, mount
   callback is typed from them (`ChangeDetails<ReasonOf<…>>`), so its type, the vocabulary and
   the docs read one list. A reason of your own is any text; where one of the library's fits
   (`"item-press"`, `"keyboard"`, `"form-reset"`), take its name.
+- **An optional prop says `| undefined`.** A design system passes its own optional props on
+  (`value={props.value}`), which a project with `exactOptionalPropertyTypes` refuses for a
+  `value?: number`. And `undefined` is a prop not given: read one with `??` or a default where
+  it is taken apart, and spread options over defaults only through `defined()`, which leaves
+  out what is `undefined`.
 
 ## A rating, end to end
 

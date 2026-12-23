@@ -32,7 +32,7 @@ function useIndex(part: string): ReadonlySignal<number> {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<StepsProps, "id"> & { id?: string }
+  Omit<StepsProps, "id"> & { id?: string | undefined }
 >
 
 function Root(props: RootProps): JSX.Element {
@@ -78,7 +78,7 @@ export type ItemProps = PartComponentProps<
      * Which step it is, from 0. Left out, its place among the items in the page, once it is
      * there: give it on a page a server draws, which cannot count them.
      */
-    index?: number
+    index?: number | undefined
   }
 >
 

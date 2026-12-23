@@ -32,7 +32,7 @@ function useTabs(part: string): Controller {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<TabsProps<Value>, "id"> & { id?: string }
+  Omit<TabsProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>({
@@ -75,7 +75,7 @@ export type TabProps = PartComponentProps<
     /** What the tabs' value is while this tab is the active one. */
     value: unknown
     /** Disables this tab: it cannot be chosen. */
-    disabled?: boolean
+    disabled?: boolean | undefined
   }
 >
 
@@ -100,7 +100,7 @@ export type PanelProps = PartComponentProps<
     /** The value of the tab this is the panel of. */
     value: unknown
     /** Keeps the panel in the page, `hidden`, while its tab is not the active one. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 

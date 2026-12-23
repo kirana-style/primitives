@@ -32,7 +32,7 @@ export type ArrowProps = PartComponentProps
  * of each (`StatesOf<"tooltip">`), `Tag` the trigger's element.
  */
 export function hoverPopup<
-  States extends Record<"trigger" | "positioner" | "popup" | "arrow", PartState>,
+  States extends Record<"trigger" | "positioner" | "popup" | "arrow", Readonly<Partial<PartState>>>,
   Tag extends string,
 >(name: string, create: (props: ReadonlySignal<HoverPopupProps>) => HoverPopup, triggerTag: Tag) {
   const scope = context<HoverPopup>(name)

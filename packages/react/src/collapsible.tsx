@@ -21,7 +21,7 @@ function useCollapsible(part: string): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<CollapsibleProps, "id"> & { id?: string }
+  Omit<CollapsibleProps, "id"> & { id?: string | undefined }
 >
 
 function Root({ open, defaultOpen, onOpenChange, disabled, id, ...rest }: RootProps): ReactElement {
@@ -48,7 +48,7 @@ export type PanelProps = PartComponentProps<
   StateOf<Parts["panel"]>,
   {
     /** Keeps the closed panel in the page, `hidden`. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 

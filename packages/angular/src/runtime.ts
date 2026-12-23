@@ -11,10 +11,12 @@ import {
   ViewContainerRef,
   ViewEncapsulation,
   afterNextRender,
+  booleanAttribute,
   effect as angularEffect,
   forwardRef,
   inject,
   input,
+  numberAttribute,
   signal as angularSignal,
   untracked,
 } from "@angular/core"
@@ -85,7 +87,7 @@ export type InputsOf<Directive> = {
  * inputs follows them.
  */
 export type HostInputs<Directive> = {
-  [Name in keyof InputsOf<Directive>]?: () => InputsOf<Directive>[Name]
+  [Name in keyof InputsOf<Directive>]?: (() => InputsOf<Directive>[Name]) | undefined
 }
 
 /**
@@ -398,6 +400,16 @@ export abstract class KpPositioner implements OnInit, OnChanges {
 
 const NOTHING = () => {}
 
+/**
+ * An optional input's transforms: bound to `undefined` (or `null`) it says nothing, and the
+ * component's own default holds, as when it is not bound. Angular's `booleanAttribute` reads
+ * `undefined` as `false`, and `numberAttribute` as `NaN`.
+ */
+export const optionalBoolean = (value: unknown): boolean | undefined =>
+  value == null ? undefined : booleanAttribute(value)
+export const optionalNumber = (value: unknown): number | undefined =>
+  value == null ? undefined : numberAttribute(value)
+
 /** Whether this is a server's document: no layout, no observers, and nothing changes once written. */
 // The platform's id is the word itself; `@angular/common` only wraps the comparison.
 export const onServer = (): boolean => (inject(PLATFORM_ID) as unknown) === "server"
@@ -656,14 +668,14 @@ function drawUnplaced(): void {
 }
 
 interface Presence {
-  portal?: boolean
+  portal?: boolean | undefined
   /** Drawn as children of this element instead, which is elsewhere in the page. */
-  into?: () => HTMLElement | undefined
+  into?: (() => HTMLElement | undefined) | undefined
   /**
    * Drawn where it is written, and only once that place is in the page (a popup's content):
    * never on a server, as a portal is not.
    */
-  inPage?: boolean
+  inPage?: boolean | undefined
 }
 
 /**
@@ -675,9 +687,9 @@ interface Presence {
  */
 export function presentWhile(
   options: {
-    portal?: boolean
+    portal?: boolean | undefined
     /** Drawn as children of this element instead, which is elsewhere in the page. */
-    into?: () => HTMLElement | undefined
+    into?: (() => HTMLElement | undefined) | undefined
   } = {}
 ) {
   return presence(options)

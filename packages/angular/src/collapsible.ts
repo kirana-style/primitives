@@ -65,7 +65,7 @@ export class KpCollapsiblePanel implements OnInit {
   /**
    * Its options: `{ keepMounted: true }` keeps the panel in the page, hidden, while it is closed.
    */
-  readonly kpCollapsiblePanel = input<{ keepMounted?: boolean } | "">("")
+  readonly kpCollapsiblePanel = input<{ keepMounted?: boolean | undefined } | "">("")
   private readonly root = inject(KpCollapsible)
   private readonly present = presentWhile()
 

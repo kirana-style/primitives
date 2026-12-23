@@ -47,9 +47,9 @@ export type ScrollbarProps = PartComponentProps<
   StateOf<Parts["scrollbar"]>,
   {
     /** Which way it scrolls. Default: `vertical`. */
-    orientation?: Orientation
+    orientation?: Orientation | undefined
     /** In the page even while there is nothing to scroll its way. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 

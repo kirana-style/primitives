@@ -17,11 +17,11 @@ import { createOtp } from "@kirana-ui/core/otp"
 import type { Otp, OtpProps, OtpSlot } from "@kirana-ui/core/otp"
 
 import { KP_FIELD } from "./field-token"
-import { KpIds, hostPart, inputsSignal, onServer, presentWhile } from "./runtime"
+import { KpIds, hostPart, inputsSignal, onServer, optionalNumber, presentWhile } from "./runtime"
 
 @Directive({ selector: "[kpOtp]", exportAs: "kpOtp" })
 export class KpOtp implements OnInit {
-  readonly length = input<number | undefined, unknown>(undefined, { transform: numberAttribute })
+  readonly length = input<number | undefined, unknown>(undefined, { transform: optionalNumber })
   readonly value = model<string | undefined>(undefined)
   readonly defaultValue = input<string>()
   readonly validationType = input<OtpProps["validationType"]>()

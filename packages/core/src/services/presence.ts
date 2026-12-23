@@ -22,11 +22,11 @@ export interface Presence {
 
 export interface PresenceHooks {
   /** The element is in the page with its starting style, before the entrance runs. */
-  onEnter?(element: HTMLElement): void
+  onEnter?: ((element: HTMLElement) => void) | undefined
   /** The entrance's motion has finished. */
-  onEntered?(element: HTMLElement): void
+  onEntered?: ((element: HTMLElement) => void) | undefined
   /** The exit is about to start: the last moment the element has its open style. */
-  onExit?(element: HTMLElement): void
+  onExit?: ((element: HTMLElement) => void) | undefined
 }
 
 /**

@@ -9,6 +9,7 @@
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
     "strict": true,
+    "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,

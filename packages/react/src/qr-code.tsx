@@ -21,7 +21,7 @@ function useQrCode(part: string): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<QrCodeProps, "id"> & { id?: string }
+  Omit<QrCodeProps, "id"> & { id?: string | undefined }
 >
 
 function Root({ value, correction, id, ...rest }: RootProps): ReactElement {

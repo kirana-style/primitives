@@ -10,25 +10,27 @@ import type { PositionerOptions } from "./popover.tsx"
 import { Part, Portal as BodyPortal, controller, split, follow } from "./runtime.tsx"
 
 export type RootProps = {
-  open?: boolean
-  defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) => void
-  delay?: number
-  closeDelay?: number
-  disabled?: boolean
+  open?: boolean | undefined
+  defaultOpen?: boolean | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<HoverPopupOpenChangeReason>) => void)
+    | undefined
+  delay?: number | undefined
+  closeDelay?: number | undefined
+  disabled?: boolean | undefined
   /**
    * Where it puts its handle (`HoverPopupActions`): `current` holds it while the component is in
    * the page, and is `null` once it is gone.
    */
-  actionsRef?: { current: HoverPopupActions | null }
-  id?: string
+  actionsRef?: { current: HoverPopupActions | null } | undefined
+  id?: string | undefined
   children?: JSX.Element
 }
 
 export type PortalProps = { children?: JSX.Element }
 
 /** A trigger's own props: `delay` and `closeDelay` here come before the root's. */
-export type TriggerOptions = { delay?: number; closeDelay?: number }
+export type TriggerOptions = { delay?: number | undefined; closeDelay?: number | undefined }
 
 /** The props of each part that draws an element, as the component's entry names them. */
 type PartsProps = {

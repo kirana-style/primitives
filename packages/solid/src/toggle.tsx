@@ -14,10 +14,12 @@ export type ToggleProps = PartComponentProps<
   "button",
   StateOf<Vocabulary["toggle"]["root"]>,
   {
-    pressed?: boolean
-    defaultPressed?: boolean
-    onPressedChange?: (pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void
-    disabled?: boolean | ""
+    pressed?: boolean | undefined
+    defaultPressed?: boolean | undefined
+    onPressedChange?:
+      | ((pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void)
+      | undefined
+    disabled?: boolean | "" | undefined
     /**
      * In a toggle group: what the group's value holds while this one is pressed. A toggle with
      * no `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a

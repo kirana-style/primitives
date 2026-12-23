@@ -32,7 +32,10 @@ export interface ValueGiven {
  * state of each (`StatesOf<"progress">`), `Value` what its value may be.
  */
 export function valueBar<
-  States extends Record<"root" | "track" | "indicator" | "value" | "label", PartState>,
+  States extends Record<
+    "root" | "track" | "indicator" | "value" | "label",
+    Readonly<Partial<PartState>>
+  >,
   Value extends number | null = number | null,
 >(name: string, create: (props: ReadonlySignal<ValueBarProps>) => ValueBar) {
   const scope = context<ValueBar>(name)

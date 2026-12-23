@@ -13,6 +13,7 @@ export interface ButtonProps {
    * tab order and its keys (Enter, Space). A link that navigates (an `<a>` or `<area>` with an
    * `href`) stays a link: no role is written over its own, it keeps its own place in the tab
    * order and its own Enter, and Space does not press it; disabled, it is still blocked.
+   * Default `true`.
    */
   nativeButton?: boolean | undefined
 }

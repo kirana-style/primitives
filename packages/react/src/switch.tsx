@@ -25,7 +25,7 @@ export type RootProps = PartComponentProps<
   StateOf<Parts["root"]>,
   Omit<SwitchProps, "id"> & {
     /** The id of the switch's hidden native checkbox, not of the switch: a `<label for>` names it. Inside a `Field`, that input takes the field's id instead. */
-    id?: string
+    id?: string | undefined
   }
 >
 

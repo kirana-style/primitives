@@ -38,7 +38,7 @@ function useItem(): Accessor<AccordionItem> {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<AccordionProps<Value>, "id"> & { id?: string }
+  Omit<AccordionProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
@@ -77,7 +77,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
 export type ItemProps = PartComponentProps<
   "div",
   StateOf<Parts["item"]>,
-  { value?: unknown; disabled?: boolean }
+  { value?: unknown; disabled?: boolean | undefined }
 >
 
 /** `value` tells this item from the others; an item that is given none makes its own. */
@@ -115,7 +115,7 @@ function Trigger(props: TriggerProps): JSX.Element {
 export type PanelProps = PartComponentProps<
   "div",
   StateOf<Parts["panel"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 /** `keepMounted` keeps the closed panel in the page, `hidden`. */

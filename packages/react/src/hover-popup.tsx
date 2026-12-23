@@ -22,14 +22,17 @@ import type {
 
 export type { PortalProps, PositionerProps }
 
-export type RootProps = Omit<HoverPopupProps, "id"> & { id?: string; children?: ReactNode }
+export type RootProps = Omit<HoverPopupProps, "id"> & {
+  id?: string | undefined
+  children?: ReactNode
+}
 
 /** What a trigger takes of its own: `delay` and `closeDelay` here come before the root's. */
 export interface TriggerOptions {
   /** How long the pointer rests on this trigger before the popup opens, in milliseconds. */
-  delay?: number
+  delay?: number | undefined
   /** How long after the pointer leaves this trigger's popup closes, in milliseconds. */
-  closeDelay?: number
+  closeDelay?: number | undefined
 }
 
 /** A trigger's props. Its element is its component's: a tooltip's `button`, a hover card's `a`. */

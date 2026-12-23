@@ -38,7 +38,7 @@ function usePopover(part: string): Controller {
   return controller
 }
 
-export type RootProps = Omit<PopoverProps, "id"> & { id?: string; children?: ReactNode }
+export type RootProps = Omit<PopoverProps, "id"> & { id?: string | undefined; children?: ReactNode }
 
 function Root({ children, ...props }: RootProps): ReactElement {
   const controller = useController(createPopover, props)

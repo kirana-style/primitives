@@ -122,7 +122,7 @@ export interface Toaster<Content = string> {
    * Shows a toast, and gives the id it is known by: `id` when one is given (the same id again
    * is the same toast, changed), `toast-1`, `toast-2` … otherwise.
    */
-  add(options: ToastOptions<Content> & { id?: string }): string
+  add(options: ToastOptions<Content> & { id?: string | undefined }): string
   /**
    * Changes one that is showing: what is given replaces what it had, the rest stays, and its
    * time starts again.
@@ -666,7 +666,12 @@ export function createToast<Content = string>(
       // Each toast's time: it runs while nothing holds the stack, and waits otherwise.
       const timers = new Map<
         string,
-        { left: number; of: number; since?: number; handle?: ReturnType<typeof setTimeout> }
+        {
+          left: number
+          of: number
+          since?: number | undefined
+          handle?: ReturnType<typeof setTimeout> | undefined
+        }
       >()
       const stopTimers = effect(() => {
         const all = toasts.get()

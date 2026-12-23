@@ -88,7 +88,9 @@ export interface Placed {
    * before the same option here. Read when the popup comes into the page, and when one of the
    * positioner's attributes changes.
    */
-  positioning?: Partial<PositionOptions> | undefined
+  positioning?:
+    | { [Option in keyof PositionOptions]?: PositionOptions[Option] | undefined }
+    | undefined
 }
 
 /**

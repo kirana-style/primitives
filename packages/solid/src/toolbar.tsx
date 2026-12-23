@@ -23,14 +23,14 @@ export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
   {
-    orientation?: Orientation
-    loopFocus?: boolean
+    orientation?: Orientation | undefined
+    loopFocus?: boolean | undefined
     /**
      * Whether the arrows wrap from the last item to the first.
      * @deprecated Use `loopFocus`, which wins when both are given.
      */
-    loop?: boolean
-    disabled?: boolean
+    loop?: boolean | undefined
+    disabled?: boolean | undefined
   }
 >
 
@@ -53,16 +53,16 @@ function Root(props: RootProps): JSX.Element {
   )
 }
 
-type ItemOptions = { disabled?: boolean | "" }
+type ItemOptions = { disabled?: boolean | "" | undefined }
 type GroupOptions = {
   /** Disables every control inside the group, as the root's `disabled` does. */
-  disabled?: boolean | ""
+  disabled?: boolean | "" | undefined
 }
 /**
  * `focusableWhenDisabled` keeps a button or an input focusable while disabled, as Base UI's:
  * the arrows still reach it, and a press does nothing. Default `true`.
  */
-type ControlOptions = ItemOptions & { focusableWhenDisabled?: boolean }
+type ControlOptions = ItemOptions & { focusableWhenDisabled?: boolean | undefined }
 
 export type ButtonProps = PartComponentProps<"button", StateOf<Parts["button"]>, ControlOptions>
 export type InputProps = PartComponentProps<"input", StateOf<Parts["input"]>, ControlOptions>

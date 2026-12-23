@@ -6,9 +6,11 @@ import type { JSX } from "@solidjs/web"
 import { Part, controller, fromSignal, split } from "./runtime.tsx"
 
 /** A value bar's own props: its value, its range and how the value is written. */
-export type RootOptions = Omit<ValueBarProps, "id"> & { id?: string }
+export type RootOptions = Omit<ValueBarProps, "id"> & { id?: string | undefined }
 /** A written value's own props: a function child draws something else of the text. */
-export type ValueOptions = { children?: (text: () => string | undefined) => JSX.Element }
+export type ValueOptions = {
+  children?: ((text: () => string | undefined) => JSX.Element) | undefined
+}
 
 /** The props of each part, as the component's entry names them. */
 type PartsProps = {

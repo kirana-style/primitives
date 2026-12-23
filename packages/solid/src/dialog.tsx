@@ -38,29 +38,31 @@ function useDialog(): Controller {
 }
 
 export type RootProps = {
-  open?: boolean
-  defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void
-  modal?: boolean
+  open?: boolean | undefined
+  defaultOpen?: boolean | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void)
+    | undefined
+  modal?: boolean | undefined
   /** Keeps it open when the pointer presses outside it. Default `false`. */
-  disablePointerDismissal?: boolean
+  disablePointerDismissal?: boolean | undefined
   /**
    * Whether a press outside closes it. Default `true`.
    * @deprecated Use `disablePointerDismissal`, the other way round, which wins
    * when both are given.
    */
-  closeOnOutsidePress?: boolean
+  closeOnOutsidePress?: boolean | undefined
   /**
    * Whether a press outside closes it.
    * @deprecated Use `disablePointerDismissal`, which wins over this.
    */
-  dismissible?: boolean
+  dismissible?: boolean | undefined
   /**
    * Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is
    * in the page, and is `null` once it is gone.
    */
-  actionsRef?: { current: DialogActions | null }
-  id?: string
+  actionsRef?: { current: DialogActions | null } | undefined
+  id?: string | undefined
   children?: JSX.Element
 }
 
@@ -91,7 +93,7 @@ const Portal = (props: PortalProps) => (
 /** A trigger's or a close button's own props. */
 interface ButtonOptions {
   /** It cannot be pressed: the button is disabled, and says so (`data-disabled`). */
-  disabled?: boolean | ""
+  disabled?: boolean | "" | undefined
 }
 
 export type TriggerProps = PartComponentProps<"button", StateOf<Parts["trigger"]>, ButtonOptions>
@@ -123,7 +125,9 @@ export type AlertRootProps = Omit<
   RootProps,
   "modal" | "disablePointerDismissal" | "closeOnOutsidePress" | "dismissible" | "onOpenChange"
 > & {
-  onOpenChange?: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void)
+    | undefined
 }
 
 function AlertRoot(props: AlertRootProps): JSX.Element {
@@ -157,15 +161,16 @@ export const Dialog = {
 export const AlertDialog = { ...Dialog, Root: AlertRoot }
 
 export type DrawerRootProps = Omit<RootProps, "onOpenChange"> & {
-  onOpenChange?: (open: boolean, details: ChangeDetails<DrawerOpenChangeReason>) => void
-  swipeDirection?: DrawerSide
-  snapPoints?: readonly DrawerSnapPoint[]
-  snapPoint?: DrawerSnapPoint
-  defaultSnapPoint?: DrawerSnapPoint
-  onSnapPointChange?: (
-    snapPoint: DrawerSnapPoint,
-    details: ChangeDetails<DrawerSnapPointChangeReason>
-  ) => void
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<DrawerOpenChangeReason>) => void)
+    | undefined
+  swipeDirection?: DrawerSide | undefined
+  snapPoints?: readonly DrawerSnapPoint[] | undefined
+  snapPoint?: DrawerSnapPoint | undefined
+  defaultSnapPoint?: DrawerSnapPoint | undefined
+  onSnapPointChange?:
+    | ((snapPoint: DrawerSnapPoint, details: ChangeDetails<DrawerSnapPointChangeReason>) => void)
+    | undefined
 }
 
 function DrawerRoot(props: DrawerRootProps): JSX.Element {

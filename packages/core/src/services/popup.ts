@@ -16,53 +16,53 @@ export interface PopupOptions {
   /** What it is (`"dialog"`, `"popover"`, `"select"`, `"tooltip"`), for a part counting its own kind. */
   kind: string
   /** Blocks what is behind it: the page inert, its scroll locked, Tab kept inside. Read as it opens. */
-  modal?: () => boolean
+  modal?: (() => boolean) | undefined
   /** Whether a press outside closes it. Default: it does. Asked at each press. */
-  outsidePress?: (event: PointerEvent) => boolean
+  outsidePress?: ((event: PointerEvent) => boolean) | undefined
   /**
    * What focus does while the popup is open (`popupFocus` from `popup-focus.ts`): it moves in,
    * goes back as the popup closes, and a modal popup keeps it and blocks the page. Left out,
    * focus stays where it is (a tooltip). Given, not made here: a popup that leaves focus alone
    * does not carry the code.
    */
-  focus?: PopupFocus
+  focus?: PopupFocus | undefined
   /**
    * Holds the page without making it inert: a press outside closes the popup and reaches
    * nothing, and `hold` applies. For a menu, whose trigger must stay live. Read as it opens.
    */
-  swallow?: () => boolean
+  swallow?: (() => boolean) | undefined
   /** Elements that count as inside it beside its trigger: a second button that opens it. */
-  branches?: () => readonly (Element | null | undefined)[]
+  branches?: (() => readonly (Element | null | undefined)[]) | undefined
   /** What a modal popup holds for as long as it is in the page, its exit included (`lockPage`). */
-  hold?: (element: HTMLElement) => () => void
+  hold?: ((element: HTMLElement) => () => void) | undefined
   /**
    * Placed against its trigger (`createPlacement`). Given, not made here: a popup that is not
    * placed, a dialog, does not carry the positioning code.
    */
-  placement?: PopupPlacement
+  placement?: PopupPlacement | undefined
   /**
    * What it is placed against, when that is not its trigger: a point, for a context menu. Asked
    * each time the popup is placed; with nothing given back, the trigger. A positioner's own
    * `anchor` comes before both.
    */
-  anchor?: () => Anchor | undefined
+  anchor?: (() => Anchor | undefined) | undefined
   /**
    * While its place is kept up with its trigger: while it is open, when left out. A popup that
    * places itself another way, once placed, says when.
    */
-  following?: ReadonlySignal<boolean>
+  following?: ReadonlySignal<boolean> | undefined
   /**
    * What it is open as, for a popup that can change while it is open (a popover the pointer
    * opened, once it is pressed). When it changes the popup lets go of what it holds and takes
    * hold again: `modal` and `focus` are asked once more, and so is `hold`.
    */
-  mode?: ReadonlySignal<unknown>
+  mode?: ReadonlySignal<unknown> | undefined
   /**
    * Follows the open popup's size (`popupSize` from `popup-size.ts`): `--positioner-width` and
    * `--positioner-height` on its positioner, and the popup's own when asked. Given, not made
    * here: a popup whose size is not followed does not carry the code.
    */
-  size?: PopupSize
+  size?: PopupSize | undefined
 }
 
 /** What a popup's focus is told: whether the popup is modal, and its other elements. */

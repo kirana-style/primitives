@@ -5,7 +5,6 @@ import {
   inject,
   input,
   model,
-  numberAttribute,
   output,
   untracked,
 } from "@angular/core"
@@ -22,6 +21,7 @@ import {
   hostPart,
   inputsSignal,
   mounted,
+  optionalNumber,
   popupOf,
   presentWhile,
 } from "./runtime"
@@ -124,11 +124,11 @@ export class KpPopoverTrigger implements OnInit {
   readonly openOnHover = input(false, { transform: booleanAttribute })
   /** How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300. */
   readonly delay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   /** How long after the pointer leaves a popover it opened closes, in milliseconds. Default 0. */
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   private readonly root = inject(KpPopover)
   private readonly put = hostPart()

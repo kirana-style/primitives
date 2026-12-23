@@ -52,7 +52,7 @@ function inside<T>(context: React.Context<T | null>, part: string, parent: strin
   return found
 }
 
-export type RootProps = Omit<MenuProps, "id"> & { id?: string; children?: ReactNode }
+export type RootProps = Omit<MenuProps, "id"> & { id?: string | undefined; children?: ReactNode }
 export type SubmenuRootProps = RootProps
 
 function provided(controller: Controller, children: ReactNode): ReactElement {
@@ -149,7 +149,11 @@ function LinkItem({
   return usePart(part, "a", props)
 }
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 function Group({ id, ...props }: GroupProps): ReactElement {
   const controller = useMenu("Group")
@@ -205,7 +209,7 @@ function CheckboxItem({
 /** What an item's mark takes of its own. */
 export interface IndicatorOptions {
   /** Keeps the mark in the page while its item is not checked. */
-  keepMounted?: boolean
+  keepMounted?: boolean | undefined
 }
 
 export type CheckboxItemIndicatorProps = PartComponentProps<

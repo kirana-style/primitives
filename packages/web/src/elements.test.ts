@@ -4,6 +4,8 @@ import type { ChangeDetails } from "@kirana-ui/core"
 import type { Combobox } from "@kirana-ui/core/combobox"
 import type { ComboboxValuesChangeReason } from "@kirana-ui/core/reasons"
 
+import type { Named, OptionIsOn, Refusals } from "../../../tests/types/optional.ts"
+
 import type {} from "./index.ts"
 import type { Told } from "./runtime.ts"
 
@@ -84,5 +86,20 @@ describe("the custom elements, as TypeScript knows them", () => {
       dialog.onOpenChange = () => {}
     }
     expectTypeOf(set).toBeFunction()
+  })
+
+  it("takes `undefined` given outright for every prop, as a page passing its own on gives it", () => {
+    // Under `exactOptionalPropertyTypes`, which the repository's checks turn on.
+    expectTypeOf<OptionIsOn>().toEqualTypeOf<true>()
+    // Its own props: what it has beside an element's.
+    const none: Named<
+      {
+        [Tag in keyof Elements & `kui-${string}`]: `${Tag}.${Refusals<
+          Omit<Elements[Tag], keyof HTMLElement>
+        > &
+          string}`
+      }[keyof Elements & `kui-${string}`]
+    > = {}
+    expectTypeOf(none).toEqualTypeOf<{}>()
   })
 })

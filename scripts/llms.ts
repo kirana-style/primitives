@@ -490,7 +490,9 @@ function propLine(
     !DEFAULT.test(doc)
   )
     said.push(`Default \`${prop.initial}\`.`)
-  else if (stated && !prop.initial && !SAYS_DEFAULT.test(doc)) said.push(`Default \`${stated}\`.`)
+  // An input whose initial value is `undefined` leaves it to the core: the core's is its default.
+  else if (stated && (!prop.initial || prop.initial === "undefined") && !SAYS_DEFAULT.test(doc))
+    said.push(`Default \`${stated}\`.`)
   return `${indent}- \`${signature}\`${said.length ? `: ${said.join(" ")}` : ""}`
 }
 

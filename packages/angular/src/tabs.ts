@@ -22,6 +22,7 @@ import {
   inputsSignal,
   mounted,
   mountedAtOnce,
+  optionalBoolean,
   presentWhile,
   remade,
 } from "./runtime"
@@ -68,16 +69,16 @@ export class KpTabs<Value = unknown> implements OnInit {
 @Directive({ selector: "[kpTabsList]" })
 export class KpTabsList implements OnInit {
   readonly activateOnFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   private readonly root = inject(KpTabs)
   private readonly part = hostPart()
   private readonly options = () =>

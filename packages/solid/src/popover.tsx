@@ -31,22 +31,24 @@ function usePopover(): Controller {
 }
 
 export type RootProps = {
-  open?: boolean
-  defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void
+  open?: boolean | undefined
+  defaultOpen?: boolean | undefined
+  onOpenChange?:
+    | ((open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void)
+    | undefined
   /**
    * What the page behind it may do while it is open. `false` (the default): everything.
    * `true`: nothing, the page is inert and does not scroll, and Tab stays inside the popover.
    * `"trap-focus"`: Tab stays inside the popover, and the page can still be pressed and
    * scrolled. A popover the pointer opened holds nothing until it is pressed. Read as it opens.
    */
-  modal?: boolean | "trap-focus"
+  modal?: boolean | "trap-focus" | undefined
   /**
    * Where the popover puts its handle (`PopoverActions`): `current` holds it while the popover is
    * in the page, and is `null` once it is gone.
    */
-  actionsRef?: { current: PopoverActions | null }
-  id?: string
+  actionsRef?: { current: PopoverActions | null } | undefined
+  id?: string | undefined
   children?: JSX.Element
 }
 
@@ -71,7 +73,9 @@ const Portal = (props: PortalProps) => (
 )
 
 /** A positioner's own props: where its popup goes, and what it is placed against. */
-export type PositionerOptions = Partial<Omit<PositionOptions, "anchor">> & {
+export type PositionerOptions = {
+  [Option in keyof Omit<PositionOptions, "anchor">]?: PositionOptions[Option] | undefined
+} & {
   /**
    * What the popup is placed against, when that is not its trigger: an element, a place in
    * the viewport (an object with `getBoundingClientRect`), or a function that gives one (a

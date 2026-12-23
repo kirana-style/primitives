@@ -29,7 +29,7 @@ function useRadioGroup(): Controller {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<RadioGroupProps<Value>, "id"> & { id?: string }
+  Omit<RadioGroupProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
@@ -77,9 +77,9 @@ export type ItemProps = PartComponentProps<
   {
     value: unknown
     /** Disables this item: it cannot be chosen. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** The id of the item's native radio, unique in the page: a `<label for>` names it. */
-    id?: string
+    id?: string | undefined
   }
 >
 
@@ -106,7 +106,7 @@ function Item(props: ItemProps): JSX.Element {
 export type IndicatorProps = PartComponentProps<
   "span",
   StateOf<Parts["indicator"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 /** `keepMounted` keeps the mark in the page while its item is not the chosen one. */

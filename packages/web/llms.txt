@@ -432,7 +432,7 @@ Attributes of the element (each also a property, in camel case):
 
 - `disabled` (boolean): Disabled: a press does nothing.
 - `focusable-when-disabled` (boolean): Keeps a disabled button in the tab order, so what it would do can still be read.
-- `native-button` (boolean): `false` when the element is not a `<button>`: it is given a button's role, a place in the tab order and its keys (Enter, Space). A link that navigates (an `<a>` or `<area>` with an `href`) stays a link: no role is written over its own, it keeps its own place in the tab order and its own Enter, and Space does not press it; disabled, it is still blocked.
+- `native-button` (boolean): `false` when the element is not a `<button>`: it is given a button's role, a place in the tab order and its keys (Enter, Space). A link that navigates (an `<a>` or `<area>` with an `href`) stays a link: no role is written over its own, it keeps its own place in the tab order and its own Enter, and Space does not press it; disabled, it is still blocked. Default `true`.
 
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 

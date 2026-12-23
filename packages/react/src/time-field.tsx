@@ -28,7 +28,7 @@ function useTimeField(part: string): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<TimeFieldProps, "id"> & { id?: string }
+  Omit<TimeFieldProps, "id"> & { id?: string | undefined }
 >
 
 function Root({

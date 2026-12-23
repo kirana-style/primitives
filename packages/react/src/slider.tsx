@@ -28,7 +28,7 @@ function useSlider(part: string): Controller {
 export type RootProps<Value extends SliderValue = SliderValue> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<SliderProps<Value>, "id"> & { id?: string }
+  Omit<SliderProps<Value>, "id"> & { id?: string | undefined }
 >
 
 // Given neither `value` nor `defaultValue`, a slider has one thumb: its value is a number.
@@ -103,7 +103,7 @@ export type ThumbProps = PartComponentProps<
      * Which value of a range the thumb is, from 0. A thumb that is given none takes its place
      * among the slider's thumbs, in the order they are written.
      */
-    index?: number
+    index?: number | undefined
   }
 >
 
@@ -126,7 +126,7 @@ export type ValueProps = PartComponentProps<
   StateOf<Parts["value"]>,
   {
     /** Draws something else than the written value: it is given the text, and each thumb's value. */
-    children?: (text: string, values: readonly number[]) => ReactNode
+    children?: ((text: string, values: readonly number[]) => ReactNode) | undefined
   }
 >
 

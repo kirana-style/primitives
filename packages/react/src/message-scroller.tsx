@@ -34,7 +34,7 @@ function useScroller(part: string): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]> & MessageScrollerState,
-  Omit<MessageScrollerProps, "id"> & { id?: string }
+  Omit<MessageScrollerProps, "id"> & { id?: string | undefined }
 >
 
 function Root({
@@ -90,12 +90,12 @@ export type ItemProps = PartComponentProps<
   StateOf<Parts["item"]>,
   {
     /** What names this message for `scrollToItem`: its id, which may come after the message is drawn. */
-    value?: string
+    value?: string | undefined
     /**
      * Whether this item begins a turn: added at the end, it is brought to the top of the view
      * and held there while the reply is written under it.
      */
-    anchor?: boolean
+    anchor?: boolean | undefined
   }
 >
 
@@ -111,12 +111,12 @@ export type ButtonProps = PartComponentProps<
   StateOf<Parts["button"]>,
   {
     /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
-    direction?: MessageScrollerDirection
+    direction?: MessageScrollerDirection | undefined
     /**
      * How it gets there: as the design's `scroll-behavior` says (`auto`, the default), at once
      * (`instant`) or gliding (`smooth`).
      */
-    behavior?: MessageScrollerBehavior
+    behavior?: MessageScrollerBehavior | undefined
   }
 >
 

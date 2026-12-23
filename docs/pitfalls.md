@@ -2055,6 +2055,33 @@ note. Three places hold them:
   Each adapter's root exports them, as types. Held by `bun scripts/llms.ts --check` (`types`),
   `vp run parity`, and `scripts/consume.ts`, which type-checks them in a project that has
   only the adapters, installed isolated.
+- **An optional prop takes `undefined` given outright.** Under `exactOptionalPropertyTypes`,
+  `prop?: X` refuses an `undefined`, and a design system that passes its own optional prop on
+  (`render={props.render}`) failed to compile in a project with the option on: every part's
+  `render` on Solid, the positioner's options on every adapter, every input a host gives on
+  Angular, a custom element's properties. What the packages take says `| undefined`, a mapped
+  type's optional entries too (`[Key in …]?: T | undefined`, where `Partial` of a type with
+  required fields would not); what they give back keeps `?:` alone (an agent's snapshot), so it
+  still fits another library's stricter shape. The repository's own checks have the option on
+  (`tsconfig.json`, the Solid adapter's and each fixture's), and `tests/types/optional.ts` finds
+  every prop of every part that refuses `undefined`, which fails, naming them, in each adapter's
+  type test (`packages/react/src/types.test.tsx`, `packages/vue/src/types.test.ts`,
+  `packages/solid/test/types.tsx`, `packages/web/src/elements.test.ts`,
+  `fixtures/svelte/src/Optional.svelte`, `fixtures/angular/src/optional.ts`), in the core's
+  (`packages/core/src/options.test.ts`, every function's options) and in `scripts/consume.ts`,
+  against the packed declarations. An element's own attributes are typed as its framework
+  types them (Vue's events, Solid's `prop:*`, Svelte's `children`).
+- **An option given as `undefined` is one not given, at run time too.** Defaults spread under
+  what a caller gave (`{ ...DEFAULTS, ...given }`) let an `undefined` take a default's place: a
+  custom element's `positioning` with `side: undefined` placed its popup on no side, and a
+  number field's `format` with `maximumFractionDigits: undefined` was rounded to three
+  decimals. What is given is read through `defined()` first (`placementOptions` in
+  `services/position.ts`; `packages/core/src/options.test.ts`, "an option given as
+  `undefined`"). Angular's `booleanAttribute` reads `undefined` as `false` and
+  `numberAttribute` as `NaN`, so an optional input bound to `undefined` (`[delay]`, a
+  button's `[nativeButton]`) overrode the core's default: such an input takes `optionalBoolean`
+  or `optionalNumber` from `runtime.ts`, which leave it unsaid. Held by `scripts/consume.ts`,
+  which draws a button so bound on a server.
 - **One directive for several components takes all of their inputs.** Angular's dialog root
   was also the alert dialog's, so `[modal]="false"` on an alert dialog made one that is not
   modal. The alert dialog has a root of its own, with no such input; `vp run parity` compares

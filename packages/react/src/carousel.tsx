@@ -32,7 +32,7 @@ function useCarousel(part: string): Controller {
 export type RootProps = PartComponentProps<
   "div",
   Omit<StateOf<Parts["root"]>, keyof CarouselState> & CarouselState,
-  Omit<CarouselProps, "id"> & { id?: string }
+  Omit<CarouselProps, "id"> & { id?: string | undefined }
 >
 
 function Root({
@@ -94,7 +94,7 @@ export type ItemProps = PartComponentProps<
      * Its place among the slides, from 0. Left out, its place in the page, once it is there:
      * give it on a page a server draws, which cannot count them.
      */
-    index?: number
+    index?: number | undefined
   }
 >
 

@@ -480,7 +480,7 @@ function mergeStyle(theirs: unknown, own: unknown): unknown {
 export interface StateDefinition {
   attribute: string
   /** The values the attribute takes; absent for a state the attribute marks by being present. */
-  values?: readonly string[]
+  values?: readonly string[] | undefined
   description: string
 }
 
@@ -512,7 +512,7 @@ export interface CallbackDefinition {
    * answer, so its details are a `ChangeNotice`. Default `true`: `details.cancel()` keeps the
    * value as it was.
    */
-  cancelable?: boolean
+  cancelable?: boolean | undefined
 }
 
 /**
@@ -530,22 +530,22 @@ export type ReasonOf<
 export interface PartDefinition {
   description: string
   /** The change callbacks it takes (`onOpenChange`, by React's name), each with its reasons. */
-  callbacks?: Record<string, CallbackDefinition>
-  states?: Record<string, StateDefinition>
+  callbacks?: Record<string, CallbackDefinition> | undefined
+  states?: Record<string, StateDefinition> | undefined
   /** Groups of states that never hold together on the element. */
-  exclusive?: readonly (readonly string[])[]
+  exclusive?: readonly (readonly string[])[] | undefined
   /** CSS custom properties the part's element carries, each with what it holds. */
-  variables?: Record<string, string>
+  variables?: Record<string, string> | undefined
   /**
    * Where it goes: the part of the same component it is written inside. Several when it may be
    * in more than one (a submenu's portal is in the submenu, a menu's in the menu); the first is
    * where an anatomy draws it. The outermost part, which a component has one of, names none.
    */
-  inside?: string | readonly string[]
+  inside?: string | readonly string[] | undefined
   /** A wrapper that may be left out: what it holds is then written where it would have been. */
-  optional?: boolean
+  optional?: boolean | undefined
   /** Written once for each entry (an item, a tab, a toast), or any number of times. */
-  repeated?: boolean
+  repeated?: boolean | undefined
 }
 
 /** A component in the vocabulary: its parts by name. */
@@ -573,9 +573,14 @@ export function sameProps(a: Record<string, unknown>, b: Record<string, unknown>
 }
 
 /** An options object without its `undefined` entries, so a default is not overwritten by one. */
-export function defined<T extends object>(options: T): Partial<T> {
-  const out: Partial<T> = {}
-  for (const key in options) if (options[key] !== undefined) out[key] = options[key]
+export function defined<T extends object>(
+  options: T
+): { [Key in keyof T]?: Exclude<T[Key], undefined> } {
+  const out: { [Key in keyof T]?: Exclude<T[Key], undefined> } = {}
+  for (const key in options) {
+    const value = options[key]
+    if (value !== undefined) out[key] = value as Exclude<T[typeof key], undefined>
+  }
   return out
 }
 

@@ -438,7 +438,9 @@ export const PartElement = /* @__PURE__ */ component(
 )
 
 /** A positioner's own props: where its popup goes, and what it is placed against. */
-export type PositionerOptions = Partial<Omit<PositionOptions, "anchor">> & {
+export type PositionerOptions = {
+  [Option in keyof Omit<PositionOptions, "anchor">]?: PositionOptions[Option] | undefined
+} & {
   /**
    * What the popup is placed against, when that is not its trigger: an element, a ref to one,
    * a place in the viewport (an object with `getBoundingClientRect`), or a function that gives

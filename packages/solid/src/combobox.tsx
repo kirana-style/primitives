@@ -64,7 +64,7 @@ export type RootProps<Value = unknown, Multiple extends boolean | undefined = fa
 > & {
   /** Several values: `value`, `defaultValue` and `onValueChange` then hold a list. Read once. */
   multiple?: Multiple | undefined
-  id?: string
+  id?: string | undefined
   children?: JSX.Element
 }
 
@@ -154,10 +154,10 @@ export type ItemProps = PartComponentProps<
   StateOf<Parts["item"]>,
   {
     value: unknown
-    disabled?: boolean
-    label?: string
-    id?: string
-    index?: number
+    disabled?: boolean | undefined
+    label?: string | undefined
+    id?: string | undefined
+    index?: number | undefined
   }
 >
 
@@ -188,7 +188,7 @@ function Item(props: ItemProps): JSX.Element {
 export type ItemIndicatorProps = PartComponentProps<
   "span",
   StateOf<Parts["itemIndicator"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
@@ -212,7 +212,7 @@ function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
 export type ClearProps = PartComponentProps<
   "button",
   StateOf<Parts["clear"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 /** A button that empties the input and the value. Drawn while there is something to clear. */
@@ -274,7 +274,11 @@ function Empty(props: EmptyProps): JSX.Element {
 
 const GroupContext = createContext<ComboboxGroup | null>(null)
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 /** Items that belong together, named by their `GroupLabel`. Hidden while none is shown. */
 function Group(props: GroupProps): JSX.Element {
@@ -386,7 +390,7 @@ const part =
   (props: Props): JSX.Element => <Part of={useCombobox()[name]} tag={tag} {...props} />
 
 export type AutocompleteRootProps = Omit<AutocompleteProps, "id"> & {
-  id?: string
+  id?: string | undefined
   children?: JSX.Element
 }
 

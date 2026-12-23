@@ -12,7 +12,7 @@ type Parts = Vocabulary["progress"]
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<ProgressProps, "id"> & { id?: string }
+  Omit<ProgressProps, "id"> & { id?: string | undefined }
 >
 export type TrackProps = PartComponentProps<"div", StateOf<Parts["track"]>>
 export type IndicatorProps = PartComponentProps<"div", StateOf<Parts["indicator"]>>

@@ -6,13 +6,16 @@ import type {
 } from "@kirana-ui/core/reasons"
 import { describe, expectTypeOf, it } from "vite-plus/test"
 import { h } from "vue"
-import type { Component } from "vue"
+import type { Component, PublicProps } from "vue"
 
+import type { Named, OptionIsOn, PartRefusals } from "../../../tests/types/optional.ts"
+
+import type * as all from "./index.ts"
 import { Calendar, Collapsible, Menu, RadioGroup, Select, Slider, Tabs } from "./index.ts"
 import type { DateRange } from "./index.ts"
 import type { PanelProps, RootEmits } from "./collapsible.ts"
 import { partComponent } from "./runtime.ts"
-import type { PartComponent, PartComponentProps, PartEvent } from "./runtime.ts"
+import type { ElementAttributes, PartComponent, PartComponentProps, PartEvent } from "./runtime.ts"
 import type { RootProps as TabsRootProps } from "./tabs.ts"
 
 type Props<Part extends abstract new (...given: never[]) => unknown> =
@@ -145,5 +148,19 @@ describe("a part's type", () => {
       >()
     }
     expectTypeOf(check).toBeFunction()
+  })
+})
+
+// What Vue types itself: an element's attributes and events, and a vnode's own props
+// (`exportparts`, `onClick`, `key`), some without `undefined`. Vue's to say. A part read as
+// a type here may be drawn as any tag (`as`), so its attributes are a plain element's.
+type VueOwn = ElementAttributes<string> | PublicProps
+
+describe("every optional prop", () => {
+  it("takes `undefined` given outright, as a component passing its own on gives it", () => {
+    // Under `exactOptionalPropertyTypes`, which the repository's checks turn on.
+    expectTypeOf<OptionIsOn>().toEqualTypeOf<true>()
+    const none: Named<PartRefusals<typeof all, VueOwn>> = {}
+    expectTypeOf(none).toEqualTypeOf<{}>()
   })
 })

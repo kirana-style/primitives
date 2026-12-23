@@ -10,9 +10,9 @@ export type ButtonProps = PartComponentProps<
   "button",
   StateOf<Vocabulary["button"]["root"]>,
   {
-    disabled?: boolean | ""
-    focusableWhenDisabled?: boolean
-    nativeButton?: boolean
+    disabled?: boolean | "" | undefined
+    focusableWhenDisabled?: boolean | undefined
+    nativeButton?: boolean | undefined
   }
 >
 

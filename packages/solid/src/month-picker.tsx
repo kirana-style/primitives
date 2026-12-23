@@ -39,7 +39,7 @@ const CellContext = createContext<string | null>(null)
 export type RootProps<Mode extends MonthPickerMode = "single"> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<MonthPickerProps<Mode>, "id"> & { id?: string }
+  Omit<MonthPickerProps<Mode>, "id"> & { id?: string | undefined }
 >
 
 function Root<Mode extends MonthPickerMode = "single">(props: RootProps<Mode>): JSX.Element {
@@ -188,7 +188,7 @@ export type MonthProps = PartComponentProps<
   StateOf<Parts["month"]>,
   {
     /** The month it is the button of, as its first day. Left out, the `MonthPicker.Cell`'s it is inside. */
-    month?: string
+    month?: string | undefined
   }
 >
 

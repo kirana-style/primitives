@@ -89,11 +89,13 @@ export interface AgentStep {
   /** A component's `ref`, or its label. One that is hidden now, behind a modal, is refused. */
   ref: string
   action: string
-  args?: readonly unknown[]
+  args?: readonly unknown[] | undefined
 }
 
 /** A step once its component is found: what `allow` and `confirm` decide on. */
 export interface AgentAction extends Required<AgentStep> {
+  /** What the step is given beside its action: none is an empty list. */
+  readonly args: readonly unknown[]
   readonly component: string
   readonly label: string | undefined
   readonly confirm: string | undefined
@@ -298,7 +300,7 @@ export interface Agent {
    * way, and ends a wait for `allow` or `confirm`; it may be given beside the steps too, as
    * another library's bridge that composes this one gives it.
    */
-  act(request: AgentRequest, options?: { signal?: AbortSignal }): Promise<AgentResult>
+  act(request: AgentRequest, options?: { signal?: AbortSignal | undefined }): Promise<AgentResult>
   /**
    * Runs steps as `act` does, to show a suggestion in the controls themselves: nothing joins
    * `history()` until `keep()`, and `revert()` takes it all back.
@@ -309,7 +311,11 @@ export interface Agent {
    * list, which it opens to read when they are not in the page. Asked with nothing, it gives
    * every component there is: `limit` is a snapshot's. A `within` that is hidden now is refused.
    */
-  query(request?: { text?: string; within?: string; kind?: string }): Promise<AgentComponent[]>
+  query(request?: {
+    text?: string | undefined
+    within?: string | undefined
+    kind?: string | undefined
+  }): Promise<AgentComponent[]>
   /**
    * Hears the components that changed, a moment after they do, and each change apart: which
    * state, from what, to what, and what made it. One that was shown and is only hidden now, by
@@ -2616,7 +2622,11 @@ export function createAgent(given: AgentOptions = {}): Agent {
   }
 
   async function query(
-    request: { text?: string; within?: string; kind?: string } = {},
+    request: {
+      text?: string | undefined
+      within?: string | undefined
+      kind?: string | undefined
+    } = {},
     signal?: AbortSignal
   ) {
     if (signal?.aborted) throw new Error("Stopped")

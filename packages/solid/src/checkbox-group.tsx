@@ -15,7 +15,7 @@ import type { PartComponentProps } from "./runtime.tsx"
 export type CheckboxGroupProps = PartComponentProps<
   "div",
   StateOf<Vocabulary["checkboxGroup"]["root"]>,
-  Omit<CoreProps, "id"> & { id?: string }
+  Omit<CoreProps, "id"> & { id?: string | undefined }
 >
 
 /**

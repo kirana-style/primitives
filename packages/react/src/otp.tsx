@@ -26,7 +26,7 @@ export type RootProps = PartComponentProps<
   StateOf<Parts["root"]>,
   Omit<OtpProps, "id"> & {
     /** The id of its input, not of the root, unless the input is given its own: a `<label for>` names it. */
-    id?: string
+    id?: string | undefined
   }
 >
 

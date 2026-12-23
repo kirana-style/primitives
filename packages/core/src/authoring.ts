@@ -71,6 +71,7 @@ export type {
   OffsetData,
   OffsetFunction,
   PhysicalSide,
+  PlacementOptions,
   PopupPlacement,
   Position,
   PositionOptions,

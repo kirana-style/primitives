@@ -42,7 +42,7 @@ function useSliderOf(part: string): SliderOf {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<ColorPickerProps, "id"> & { id?: string }
+  Omit<ColorPickerProps, "id"> & { id?: string | undefined }
 >
 
 function Root({
@@ -112,7 +112,7 @@ export type ChannelSliderProps = PartComponentProps<
     /** The channel it moves: the hue, or the alpha. */
     channel: ColorPickerSliderChannel
     /** The way its track runs. Default `horizontal`. */
-    orientation?: Orientation
+    orientation?: Orientation | undefined
   }
 >
 

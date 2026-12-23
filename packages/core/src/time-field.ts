@@ -46,7 +46,7 @@ export interface TimeFieldProps {
   /** The last time it takes. */
   max?: IsoTime | undefined
   /** What an empty part shows. Default: `hh`, `mm`, `ss`, and `--` for the day period. */
-  placeholders?: Partial<Record<TimeUnit, string>> | undefined
+  placeholders?: { [Unit in TimeUnit]?: string | undefined } | undefined
   /** Disabled: it cannot be changed. */
   disabled?: boolean | undefined
   /** Shown as it is, focusable, not changeable. */

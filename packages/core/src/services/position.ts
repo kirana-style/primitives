@@ -12,6 +12,7 @@ import {
 import type { Middleware, MiddlewareState, Placement, VirtualElement } from "@floating-ui/dom"
 
 import { carryDirection, directionOf } from "../direction.ts"
+import { defined } from "../part.ts"
 import type { Direction } from "../direction.ts"
 import { batch, computed, effect, signal } from "../reactivity.ts"
 import { setGeometry } from "./geometry.ts"
@@ -53,7 +54,7 @@ export interface OffsetData {
 export type OffsetFunction = (data: OffsetData) => number
 
 /** The room kept between a popup and the edges it is held inside: one number, or one a side. */
-export type CollisionPadding = number | Partial<Record<PhysicalSide, number>>
+export type CollisionPadding = number | { [Edge in PhysicalSide]?: number | undefined }
 
 /**
  * What a popup is held inside: the ancestors that clip it (`"clipping-ancestors"`), an element,
@@ -587,6 +588,23 @@ export interface PopupPlacement {
 }
 
 /**
+ * A placement's options as a kind of popup or its positioner gives them: any of them, each left
+ * out or `undefined` for the one under it.
+ */
+export type PlacementOptions = {
+  [Option in keyof PositionOptions]?: PositionOptions[Option] | undefined
+}
+
+/**
+ * What a popup is placed by: the defaults, under a kind's own (`own`), under what its
+ * positioner asked for (`given`). An option given as `undefined` is one not given: the one
+ * under it holds.
+ */
+export function placedBy(own: PlacementOptions, given: PlacementOptions): PositionOptions {
+  return { ...POSITION_DEFAULTS, ...defined(own), ...defined(given) }
+}
+
+/**
  * A place against a trigger, with a kind's own defaults under what its positioner asks for. The
  * defaults may be read from signals (a menu in a bar that is a column opens beside its trigger)
  * and may depend on what was asked (a context menu's offsets are its own with no `side`).
@@ -594,17 +612,15 @@ export interface PopupPlacement {
  * side is read in.
  */
 export function createPlacement(
-  defaults:
-    | Partial<PositionOptions>
-    | ((given: Partial<PositionOptions>) => Partial<PositionOptions>) = {},
+  defaults: PlacementOptions | ((given: Partial<PositionOptions>) => PlacementOptions) = {},
   direction?: ReadonlySignal<Direction>
 ): PopupPlacement {
   const positioning = signal<Partial<PositionOptions>>({})
   const own = typeof defaults === "function" ? defaults : () => defaults
   const position = createPosition(
     computed(() => {
-      const given = positioning.get()
-      return { ...POSITION_DEFAULTS, ...own(given), ...given }
+      const given = defined(positioning.get())
+      return placedBy(own(given), given)
     }, sameOptions),
     direction
   )

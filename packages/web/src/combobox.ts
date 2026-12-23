@@ -9,10 +9,11 @@ import type {
 } from "@kirana-ui/core/combobox"
 import { createCombobox } from "@kirana-ui/core/combobox"
 
-import { fieldAround, itemOptions, list, once, positioner, valueOf } from "./around.ts"
+import { fieldAround, indexed, itemOptions, list, once, positioner } from "./around.ts"
 import type { Placed } from "./around.ts"
 import { defineElement, entryAround, partAround } from "./runtime.ts"
 import type { Drawn, Each, ElementOf } from "./runtime.ts"
+import { following, present, together, valued } from "./valued.ts"
 
 type Props = Omit<
   ComboboxProps<string, boolean>,
@@ -69,11 +70,19 @@ export const PARTS: Parts = {
       const entry = entryAround<ComboboxEntry<string>>(element)
       return entry?.type === "item" && entry.disabled ? { disabled: true } : {}
     }
-    return controller.item(
-      valueOf(element),
-      () => ({ ...itemOptions(element)(), ...off(), id }),
-      groupOf(controller, element.parentElement && partAround(element.parentElement, "group"))
+    const place = indexed(element)
+    const group = groupOf(
+      controller,
+      element.parentElement && partAround(element.parentElement, "group")
     )
+    const item = valued(element, "item", (value = "") =>
+      controller.item(
+        value,
+        () => ({ ...itemOptions(element)(), ...off(), ...place.index(), id }),
+        group
+      )
+    )
+    return { part: following(item.made), mount: together(item.mount, place.mount) }
   },
   chips: (controller) => controller.chips,
   chip(controller, element) {
@@ -86,8 +95,9 @@ export const PARTS: Parts = {
   },
   "item-indicator"(controller, element) {
     // In the page while chosen, and through its exit.
-    const mark = controller.itemIndicator(valueOf(partAround(element, "item")))
-    return { part: mark, mounted: mark.mounted, mount: mark.mount }
+    const item = valued(element, "item", (value = "") => controller.itemIndicator(value))
+    const mark = present(item.made)
+    return { part: mark, mounted: mark.mounted, mount: together(item.mount, mark.mount) }
   },
 }
 
@@ -129,7 +139,9 @@ export const LISTS = {
  * list is a `<template kui-each="collection">` holding an `item` (`kui-value="{value}"`,
  * `{label}`; `kui-when="item"` where groups are given too) or a `group`
  * (`kui-when="group"`, `{value}` its name) with a `<template kui-each="collection">` of its
- * own for its items: the element filters, and draws what is left.
+ * own for its items: the element filters, and draws what is left. With `virtualized` (a
+ * property) the page filters by the text it is told and draws the rows in view itself, each
+ * `item` with its `kui-index`, and no `collection` template.
  * With a name it draws the hidden input a form reads. `value`,
  * `default-value`, `input-value`, `default-input-value`, `open`, `default-open`, `disabled`,
  * `read-only`, `required`, `inline`, `auto-highlight`, `highlighted-value`,
@@ -137,7 +149,7 @@ export const LISTS = {
  * and `default-value` hold the chosen values with commas between),
  * `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a
  * `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`,
- * `filter`, `itemToStringLabel` and `itemToStringValue` as
+ * `filter`, `itemToStringLabel`, `itemToStringValue` and `virtualized` as
  * properties, and `highlightedValue = null` for none highlighted; it tells `value-change`,
  * `input-value-change`, `open-change` and `highlighted-value-change`
  * (`detail.highlightedValue`, `null` when none is).
@@ -166,7 +178,14 @@ export const tag = defineElement<Props, Combobox<string>>({
     presentation: "string",
     "sheet-below": "number",
   },
-  properties: ["items", "filter", "itemToStringLabel", "itemToStringValue", "actionsRef"],
+  properties: [
+    "items",
+    "filter",
+    "itemToStringLabel",
+    "itemToStringValue",
+    "actionsRef",
+    "virtualized",
+  ],
   create: (props, host) =>
     createCombobox<string, boolean>(
       computed(() => {

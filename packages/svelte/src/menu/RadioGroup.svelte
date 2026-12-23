@@ -3,7 +3,7 @@
   import type { MenuRadioGroupValueChangeReason } from "@kirana-ui/core/reasons"
 
   import Part from "../Part.svelte"
-  import { controller } from "../runtime.svelte.ts"
+  import { controller, toldValue } from "../runtime.svelte.ts"
   import { provideRadioGroup, useMenu } from "./context.ts"
   import type { RadioGroupProps } from "./types.ts"
 
@@ -15,14 +15,17 @@
     ...rest
   }: RadioGroupProps<Value> = $props()
 
+  // The core is given back the value it told, never Svelte's proxy of it (`toldValue`).
+  const given = toldValue(() => value, (next) => (value = next))
+
   function change(next: Value, by: ChangeDetails<MenuRadioGroupValueChangeReason>) {
     onValueChange?.(next, by)
-    if (!by.canceled) value = next
+    if (!by.canceled) given.set(next)
   }
 
   const group = provideRadioGroup(
     controller(useMenu().radioGroup<Value>, () => ({
-      value,
+      value: given.current,
       defaultValue,
       disabled,
       onValueChange: change,

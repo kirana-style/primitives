@@ -5,7 +5,6 @@ import {
   inject,
   input,
   model,
-  numberAttribute,
   output,
   untracked,
 } from "@angular/core"
@@ -16,16 +15,34 @@ import type { TooltipOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createTooltip } from "@kirana-ui/core/tooltip"
 import type { HoverPopup, HoverPopupActions } from "@kirana-ui/core/tooltip"
 
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  optionalNumber,
+  popupOf,
+  presentWhile,
+} from "./runtime"
 
 /** On any element, or on `<ng-container>` to draw none. */
-@Directive({ selector: "[kpTooltip]", exportAs: "kpTooltip" })
+@Directive({
+  selector: "[kpTooltip]",
+  exportAs: "kpTooltip",
+  providers: [
+    popupOf(
+      () => KpTooltip,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpTooltip implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
-  readonly delay = input<number | undefined, unknown>(undefined, { transform: numberAttribute })
+  readonly delay = input<number | undefined, unknown>(undefined, { transform: optionalNumber })
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
   /**
@@ -102,14 +119,14 @@ export class KpTooltipTrigger implements OnInit {
    * own wait, which comes before the root's.
    */
   readonly delay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   /**
    * How long after the pointer leaves this trigger the tooltip closes, in milliseconds: its own
    * wait, which comes before the root's.
    */
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   private readonly root = inject(KpTooltip)
   private readonly put = hostPart()

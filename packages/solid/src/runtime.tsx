@@ -11,6 +11,7 @@ import {
   Show,
   children,
   createContext,
+  createEffect,
   createRenderEffect,
   createMemo,
   createSignal,
@@ -24,11 +25,21 @@ import {
 } from "solid-js"
 import { Dynamic, Portal as SolidPortal, isServer } from "@solidjs/web"
 import type { JSX } from "@solidjs/web"
+import type { Accessor } from "solid-js"
 
 import { DirectionContext } from "./direction-context.ts"
 
-/** A core signal as a Solid accessor: tracked by whatever calls it. */
-export function fromSignal<T>(source: ReadonlySignal<T>): () => T {
+/**
+ * A core signal as a Solid accessor: tracked by whatever calls it. Given an accessor of a signal
+ * (one of a part made again as its component's prop changes, `remade`), it follows the signal
+ * the accessor gives now, in the same flush.
+ */
+export function fromSignal<T>(source: ReadonlySignal<T> | Accessor<ReadonlySignal<T>>): () => T {
+  if (typeof source === "function") {
+    // Boxed, as the bridge's own signal is: what it holds is a function.
+    const chosen = createMemo(() => ({ read: fromSignal(source()) }))
+    return () => chosen().read()
+  }
   // The core changes inside Solid's own work too (a prop it hears, a mount): the write is this
   // bridge's, so it is allowed wherever it happens.
   // Boxed: Solid takes a function given to a signal as a computation.
@@ -82,6 +93,48 @@ export function split<T extends object, K extends keyof T>(
     local,
     omit(props as Record<PropertyKey, unknown>, ...(keys as readonly PropertyKey[])) as Omit<T, K>,
   ]
+}
+
+/**
+ * What a part's component makes from a prop it follows (an item's `value`): made again when the
+ * prop changes, as React's `useMemo` does, so a page that keeps its items by place and gives one
+ * another value has it answer for the new one. Made outside the memo's scope and untracked:
+ * making it may write the core's state, which may tell the caller, and Solid refuses a write
+ * made inside a computation.
+ */
+export function remade<T, R>(read: () => T, make: (value: T) => R): Accessor<R> {
+  return createMemo(() => {
+    const value = read()
+    return runWithOwner(null, () => untrack(() => make(value))) as R
+  })
+}
+
+/**
+ * Mounts the part an accessor holds now (`remade`) once the page has settled; made again, the
+ * one it was stops and the new one starts once the page is drawn from it, as React's effect
+ * does.
+ */
+export function mounting(made: Accessor<{ mount(): () => void }>): void {
+  let held: { mount(): () => void } | undefined
+  let stop: (() => void) | undefined
+  const start = () => {
+    const now = untrack(made)
+    if (now === held) return
+    stop?.()
+    held = now
+    stop = now.mount()
+  }
+  onSettled(() => {
+    start()
+    return () => {
+      stop?.()
+      held = stop = undefined
+    }
+  })
+  // Its own work, outside the graph: it reads the part it is given when it runs.
+  createEffect(made, () => {
+    if (held) start()
+  })
 }
 
 /** A component's controller, made once, following its props. */
@@ -141,9 +194,9 @@ type Composition<State> = {
    * its own holds them, and one that does draws `props().children` among them. `state` reads
    * the part's state (`open`, `side` …, from its `data-*` attributes).
    */
-  render?: (props: () => PartProps, state: () => State) => JSX.Element
+  render?: ((props: () => PartProps, state: () => State) => JSX.Element) | undefined
   /** Another tag for the part's element. */
-  as?: PartTag | (string & {})
+  as?: PartTag | (string & {}) | undefined
 }
 
 export type { PartEvent }
@@ -195,27 +248,40 @@ function handOver(ref: unknown, element: HTMLElement): void {
  */
 export function Part(props: { of: CorePart; tag: string } & Record<string, unknown>): JSX.Element {
   const [local, caller] = split(props as Drawn, ["of", "tag", "as", "render", "children"])
-  const own = fromSignal(untrack(() => local.of).props)
+  // The part it is drawn from now: one made again from what its component follows (an item's
+  // `value`, `remade`) is another, and the element is drawn from it in the same flush.
+  const part = createMemo(() => local.of)
+  const own = fromSignal(() => part().props)
   // Solid hands over an element before it is in the page: the part's DOM work (focus, measures,
   // the starting style) waits until the page has settled. It belongs to this component: attached
   // once per element, detached when the component goes. The wait is made here, as the component
   // is drawn, never in the ref: a server hands no element over, and a computation the client
   // alone made would shift the keys hydration finds the server's elements by.
   const owner = getOwner()
-  const part = untrack(() => local.of)
-  const detach: (() => void)[] = []
+  const attachments: { element: HTMLElement; part: CorePart; detach: () => void }[] = []
   let attached: HTMLElement | undefined
   let settled = false
   const begin = (element: HTMLElement) => {
+    const now = untrack(part)
+    if (attachments.some((each) => each.element === element && each.part === now)) return
     untype(element)
-    detach.push(part.attach(element))
+    attachments.push({ element, part: now, detach: now.attach(element) })
   }
   onSettled(() => {
     settled = true
     if (attached) begin(attached)
     return () => {
-      for (const each of detach.splice(0)) each()
+      for (const each of attachments.splice(0)) each.detach()
     }
+  })
+  // A part made again: the one it was lets go of its element first, then the new one takes it,
+  // once the page is drawn from it, as React's does. Its own work, outside the graph: it reads
+  // the part it is given when it runs.
+  createEffect(part, () => {
+    const now = untrack(part)
+    if (!settled || !attached || attachments.every((each) => each.part === now)) return
+    for (const each of attachments.splice(0)) each.detach()
+    begin(attached)
   })
   const attach = (element: HTMLElement) => {
     if (element === attached) return
@@ -303,8 +369,9 @@ export function Portal(props: { mounted: ReadonlySignal<boolean>; children?: JSX
   const container = useContext(PortalContainer)
   return (
     <Show when={shown()}>
-      {/* Solid's portal draws no element of its own: the outlet is the same as on the others. */}
-      <SolidPortal mount={container?.() ?? undefined}>
+      {/* Solid's portal draws no element of its own: the outlet is the same as on the others.
+          Its `mount` is typed without `undefined`, which it reads as `<body>`. */}
+      <SolidPortal mount={(container?.() ?? undefined) as Element}>
         <div data-kirana-portal="">{props.children}</div>
       </SolidPortal>
     </Show>

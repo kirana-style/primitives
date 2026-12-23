@@ -27,6 +27,8 @@ import {
   hostPart,
   inputsSignal,
   mounted,
+  optionalBoolean,
+  popupOf,
   presentWhile,
   statePart,
 } from "./runtime"
@@ -37,7 +39,16 @@ const optionalNumber = (value: unknown) => (value == null ? undefined : numberAt
  * `<ng-container kpTour [steps]="steps" [(open)]="touring">`: a tour of the page, a step at a
  * time. It draws no element of its own. `[(step)]` is the index of the step asked for, from 0.
  */
-@Directive({ selector: "[kpTour]", exportAs: "kpTour" })
+@Directive({
+  selector: "[kpTour]",
+  exportAs: "kpTour",
+  providers: [
+    popupOf(
+      () => KpTour,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpTour<Step extends TourStep = TourStep> implements OnInit {
   /**
    * The steps, in order: each a `TourStep` (an `id`, and a `target`, `side` and `align` where it
@@ -60,7 +71,7 @@ export class KpTour<Step extends TourStep = TourStep> implements OnInit {
   readonly interactive = input(false, { transform: booleanAttribute })
   /** Whether ArrowRight and ArrowLeft go on and back a step. Default `true`. */
   readonly keyboardNavigation = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly kpId = input<string>()
   /** As it is about to open or close; `details.cancel()` keeps it as it was. */

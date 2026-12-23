@@ -31,7 +31,7 @@ function useTour(part: string): Controller {
 
 /** `Step` is what each step is: a `TourStep` with whatever the page draws it from. */
 export type RootProps<Step extends TourStep = TourStep> = Omit<TourProps<Step>, "id"> & {
-  id?: string
+  id?: string | undefined
   children?: ReactNode
 }
 

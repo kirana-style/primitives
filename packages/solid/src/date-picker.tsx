@@ -22,7 +22,7 @@ import { Calendar, CalendarContext } from "./calendar.tsx"
 import { DateField, DateFieldContext } from "./date-field.tsx"
 import { DirectionContext } from "./direction-context.ts"
 import { Popover, PopoverContext } from "./popover.tsx"
-import { Part, controller, split } from "./runtime.tsx"
+import { Part, controller, remade, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["datePicker"]
@@ -55,7 +55,7 @@ function useDatePicker(): Controller {
 export type RootProps<Mode extends DatePickerMode = "single"> = Omit<
   DatePickerProps<Mode>,
   "id"
-> & { id?: string; children?: JSX.Element }
+> & { id?: string | undefined; children?: JSX.Element }
 
 /** A date field, and a calendar in a popover, with one value between them. It draws nothing. */
 function Root<Mode extends DatePickerMode = "single">(props: RootProps<Mode>): JSX.Element {
@@ -148,9 +148,13 @@ function Field(props: FieldProps): JSX.Element {
 /** Makes the value the one it is given: pressed while it is. */
 function Preset(props: PresetProps): JSX.Element {
   const [local, rest] = split(props, ["value"])
-  // A preset is its value for as long as it is in the page.
-  const part = useDatePicker().preset(untrack(() => local.value))
-  return <Part of={part} tag="button" {...rest} />
+  const picker = useDatePicker()
+  // Made again for another value: a page that keeps its presets by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => picker.preset(value)
+  )
+  return <Part of={part()} tag="button" {...rest} />
 }
 
 export const DatePicker = {

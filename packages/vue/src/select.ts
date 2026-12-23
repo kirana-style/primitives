@@ -15,6 +15,7 @@ import type {
   SelectShown,
 } from "@kirana-ui/core/select"
 import {
+  computed,
   defineComponent,
   h,
   inject,
@@ -24,7 +25,7 @@ import {
   useId,
   watchEffect,
 } from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { positionerComponent } from "./popover.ts"
 import type { PositionerProps as PlacedProps } from "./popover.ts"
@@ -34,7 +35,10 @@ import {
   context,
   controller,
   fromSignal,
+  mounting,
   optional,
+  ownItems,
+  ownValue,
   partComponent,
   portalComponent,
   toSignal,
@@ -55,7 +59,8 @@ export type { PortalProps } from "./runtime.ts"
 type State = StatesOf<"select">
 
 const scope = context<Controller>("Select")
-const ITEM: InjectionKey<unknown> = Symbol("SelectItem")
+// An item's value as it is now, for the parts inside it.
+const ITEM: InjectionKey<Readonly<Ref<unknown>>> = Symbol("SelectItem")
 
 const HiddenInput = partComponent("SelectHiddenInput", "input", () => scope.use().input)
 
@@ -130,12 +135,13 @@ const Root = defineComponent({
   setup(props, { slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value, and each in `items`, is handed on as the caller's object, never Vue's proxy.
     const made = scope.provide(
       controller(within(createSelect, { field }), () => ({
         id: props.id ?? generated,
         actionsRef: props.actionsRef as SelectProps["actionsRef"],
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         open: props.open,
         defaultOpen: props.defaultOpen,
         disabled: props.disabled,
@@ -143,10 +149,10 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
-        items: props.items,
+        items: ownItems(props.items),
         multiple: props.multiple,
-        values: props.values,
-        defaultValues: props.defaultValues,
+        values: ownValue(props.values),
+        defaultValues: ownValue(props.defaultValues),
         virtualized: props.virtualized,
         presentation: props.presentation,
         sheetBelow: props.sheetBelow,
@@ -225,23 +231,27 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value for as long as it is in the page.
-    const value = props.value
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,
       index: props.index,
     }))
-    const part = scope.use().item(value, () => defined(options.get()))
+    const made = scope.use()
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const part = computed(() => made.item(value.value, () => defined(options.get())))
     provide(ITEM, value)
     const Element = partComponent("SelectItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },
 }) as unknown as PartComponent<"div", State["item"], ItemProps>
 
-const ItemText = partComponent<"span", State["itemText"]>("SelectItemText", "span", () =>
-  scope.use().itemText(inject(ITEM))
-)
+const ItemText = partComponent<"span", State["itemText"]>("SelectItemText", "span", () => {
+  const made = scope.use()
+  const value = inject(ITEM, undefined)
+  return computed(() => made.itemText(value?.value))
+})
 
 export interface ItemIndicatorProps extends PartComponentProps {
   /** Keeps the mark in the page while its item is not chosen. */
@@ -253,14 +263,12 @@ const ItemIndicator = defineComponent({
   inheritAttrs: false,
   props: { keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const value = inject(ITEM)
+    const value = inject(ITEM, undefined)
     const made = scope.use()
     // In the page while chosen, and through its exit.
-    const indicator = controller(
-      () => made.itemIndicator(value),
-      () => ({})
-    )
-    const mounted = fromSignal(indicator.mounted)
+    const indicator = computed(() => made.itemIndicator(value?.value))
+    mounting(indicator)
+    const mounted = fromSignal(computed(() => indicator.value.mounted))
     const Element = partComponent("SelectItemIndicatorElement", "span", () => indicator)
     return () => (mounted.value || props.keepMounted ? h(Element, attrs, slots) : null)
   },

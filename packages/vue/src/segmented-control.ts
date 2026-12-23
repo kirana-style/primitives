@@ -7,12 +7,12 @@ import type {
   SegmentedControlItemOptions,
   SegmentedControlProps,
 } from "@kirana-ui/core/segmented-control"
-import { defineComponent, h, useId } from "vue"
+import { computed, defineComponent, h, useId } from "vue"
 import type { PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import { useFieldAround } from "./field-context.ts"
-import { context, controller, optional, partComponent, toSignal } from "./runtime.ts"
+import { context, controller, optional, ownValue, partComponent, toSignal } from "./runtime.ts"
 import type {
   Changes,
   PartComponent,
@@ -62,13 +62,14 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(
         within(createSegmentedControl, { field, direction: useDirectionAround() }),
         () => ({
           id: props.id ?? generated,
-          value: props.value,
-          defaultValue: props.defaultValue,
+          value: ownValue(props.value),
+          defaultValue: ownValue(props.defaultValue),
           disabled: props.disabled,
           readOnly: props.readOnly,
           required: props.required,
@@ -103,13 +104,14 @@ const Item = defineComponent({
     id: String,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value for as long as it is in the page.
-    const value = props.value
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({ disabled: props.disabled, id: props.id }))
     const read = () => defined(options.get())
     const control = scope.use()
-    const item = control.item(value, read)
-    const input = control.itemInput(value, read)
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const item = computed(() => control.item(value.value, read))
+    const input = computed(() => control.itemInput(value.value, read))
     const Input = partComponent("SegmentedControlItemInput", "input", () => input)
     // Its native input is the element's last child, whatever element the caller asked for.
     const Element = partComponent(

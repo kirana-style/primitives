@@ -50,7 +50,7 @@ function useItem(part: string): NavigationMenuItem {
 export type RootProps<Value = unknown> = PartComponentProps<
   "nav",
   StateOf<Parts["root"]>,
-  Omit<NavigationMenuProps<Value>, "id"> & { id?: string }
+  Omit<NavigationMenuProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>({

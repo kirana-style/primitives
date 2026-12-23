@@ -26,7 +26,7 @@ function usePagination(): Controller {
 export type RootProps = PartComponentProps<
   "nav",
   StateOf<Parts["root"]>,
-  Omit<PaginationProps, "id"> & { id?: string }
+  Omit<PaginationProps, "id"> & { id?: string | undefined }
 >
 
 function Root(props: RootProps): JSX.Element {

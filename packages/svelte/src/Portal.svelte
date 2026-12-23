@@ -8,7 +8,11 @@
   // Its children in a container at the end of the page, while `mounted`. Mounted there, not
   // moved there: an element that is moved loses focus. With `into`, they are children of that
   // element instead, with nothing around them.
-  let { mounted, into, children }: { mounted: boolean; into?: HTMLElement; children?: Snippet } = $props()
+  let {
+    mounted,
+    into,
+    children,
+  }: { mounted: boolean; into?: HTMLElement | undefined; children?: Snippet | undefined } = $props()
   const context = getAllContexts()
   const container = usePortalContainer()
 

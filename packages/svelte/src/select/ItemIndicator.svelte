@@ -1,20 +1,23 @@
 <script lang="ts">
-  import { getContext, untrack } from "svelte"
+  import { getContext } from "svelte"
 
   import Part from "../Part.svelte"
-  import { fromSignal } from "../runtime.svelte.ts"
+  import { fromSignal, mounting, remade } from "../runtime.svelte.ts"
   import { ITEM, useSelect } from "./context.ts"
   import type { ItemIndicatorProps } from "./types.ts"
 
   let { keepMounted = false, ...rest }: ItemIndicatorProps = $props()
   const controller = useSelect()
-  const value = getContext(ITEM)
-  const part = controller.itemIndicator(value)
+  const value = getContext<(() => unknown) | undefined>(ITEM)
+  const part = remade(
+    () => value?.(),
+    (now) => controller.itemIndicator(now)
+  )
   // In the page while chosen, and through its exit.
-  $effect(() => untrack(() => part.mount()))
-  const mounted = fromSignal(part.mounted)
+  mounting(part)
+  const mounted = $derived(fromSignal(part.current.mounted))
 </script>
 
 {#if mounted.current || keepMounted}
-  <Part of={part} tag="span" {...rest} />
+  <Part of={part.current} tag="span" {...rest} />
 {/if}

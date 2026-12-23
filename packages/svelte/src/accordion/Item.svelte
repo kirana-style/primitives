@@ -1,9 +1,8 @@
 <script lang="ts">
   import { defined } from "@kirana-ui/core"
-  import { untrack } from "svelte"
 
   import Part from "../Part.svelte"
-  import { toSignal } from "../runtime.svelte.ts"
+  import { mounting, remade, toSignal } from "../runtime.svelte.ts"
   import { provideItem, useAccordion } from "./context.ts"
   import type { ItemProps } from "./types.ts"
 
@@ -11,12 +10,15 @@
   let { value, disabled, ...rest }: ItemProps = $props()
   const generated = $props.id()
   const options = toSignal(() => ({ disabled }))
-  // An item is its value for as long as it is in the page.
-  // svelte-ignore state_referenced_locally
+  const accordion = useAccordion()
+  // Made again for another value: a page that keeps its items by place gives one another.
   const item = provideItem(
-    useAccordion().item(value === undefined ? generated : value, () => defined(options.get()))
+    remade(
+      () => (value === undefined ? generated : value),
+      (now) => accordion.item(now, () => defined(options.get()))
+    )
   )
-  $effect(() => untrack(() => item.mount()))
+  mounting(item)
 </script>
 
-<Part of={item.root} tag="div" {...rest} />
+<Part of={item.current.root} tag="div" {...rest} />

@@ -111,7 +111,10 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
   sheetBelow?: number | undefined
   /**
    * The chosen value; `null` is "none". With `multiple`, the chosen values, in the order they
-   * were chosen.
+   * were chosen. A value the caller sets is shown in the input by its label (nothing for
+   * `null`), over what was typed, as an item chosen is; not when the caller gives the input's
+   * text (`inputValue`, `defaultInputValue`), nor with `multiple`, `inline` or the input in the
+   * popup.
    */
   value?: (Multiple extends true ? readonly Value[] : Value | null) | undefined
   /**
@@ -129,9 +132,12 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
         details: ChangeDetails<ComboboxValueChangeReason>
       ) => void)
     | undefined
-  /** What the input says. */
+  /** What the input says. Given, it is the caller's: a value the caller sets leaves it. */
   inputValue?: string | undefined
-  /** The text the input starts with, when the caller does not hold `inputValue`. Read once. */
+  /**
+   * The text the input starts with, when the caller does not hold `inputValue`. Read once.
+   * Given, a value the caller sets leaves the text.
+   */
   defaultInputValue?: string | undefined
   /** Heard as the input's text is about to change: `details.cancel()` keeps it as it was. */
   onInputValueChange?:
@@ -453,6 +459,16 @@ function arrange<Value>(
   }))
 }
 
+/** The key of the first item left that can be chosen, a group's included. */
+function headOf<Value>(entries: readonly ComboboxEntry<Value>[]): string | undefined {
+  for (const each of entries) {
+    for (const item of each.type === "group" ? each.items : [each]) {
+      if (!item.disabled) return item.key
+    }
+  }
+  return undefined
+}
+
 /** A zero-width mark: adding it to a text is a change software that reads the page hears. */
 const JOINER = "\u2060"
 
@@ -567,7 +583,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   const value = bindable<Value | null, ComboboxValueChangeReason>({
     value: () => (multiple ? undefined : (props.get().value as Value | null | undefined)),
     defaultValue: multiple ? null : ((props.peek().defaultValue as Value | null) ?? null),
-    onChange: (next, by) => props.peek().onValueChange?.(next, by),
+    onChange: (next, by) => asking(next, by, () => props.peek().onValueChange?.(next, by)),
   })
   const inputValue = bindable<string, ComboboxInputValueChangeReason>({
     value: () => props.get().inputValue,
@@ -687,7 +703,9 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     const label = labelOf(one)
     return { value: one, label, values: [one], labels: [label] }
   })
-  const places = byPlace(() => props.peek().virtualized)
+  const places = byPlace(() => props.get().virtualized)
+  // The collection as the caller gives it, followed only as it changes.
+  const collection = computed(() => props.get().virtualized)
   const list = createList({ selector: '[role="option"]', virtual: true, places })
   const rows = new Map<Value, ListRow>()
   const shown = new Set<Shown>()
@@ -803,17 +821,21 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   // Drawn from data, the items left come into the page after the text has changed: the first
   // of them is highlighted once they have.
   let awaited = false
+  // Whether the highlight keeps to the first item, put there as one typed (`autoHighlight`)
+  // and not moved by a person since. A caller who filters gives its items for the text after
+  // the text, and the item that was first may stay, behind others: the first is highlighted
+  // again as they come. Over a collection the list keeps to its first place itself.
+  let leading = false
+  // The first item left, by its key, when it was last looked at.
+  let ahead: string | undefined
 
   /** Highlights the first item, once the page holds the items that are left and no other. */
   function arrive() {
     if (!awaited) return
     const wanted = new Set(itemsLeft().map((each) => each.value))
     for (const each of wanted) if (!rows.has(each)) return
-    for (const each of whole.peek()) {
-      for (const item of each.type === "group" ? each.items : [each]) {
-        if (!wanted.has(item.value) && rows.has(item.value)) return
-      }
-    }
+    // And no other: one of the items its caller gave before is still on its way out.
+    for (const each of rows.keys()) if (!wanted.has(each)) return
     awaited = false
     list.highlight(list.rows()[0], true)
   }
@@ -840,11 +862,42 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   function quietly(row: ListRow | undefined) {
     quiet++
     try {
-      list.highlight(row, true)
+      list.show(row)
     } finally {
       quiet--
     }
     lit = valueOf(list.highlighted.peek())
+  }
+
+  /** Puts the highlight on the first item, and keeps to it while no person moves it. */
+  function lead() {
+    leading = true
+    list.first()
+  }
+
+  // Whether the first item is to be looked for once the rows that are coming have come.
+  let looking = false
+
+  /**
+   * Rows have come into the page or left it: kept to the first item, the first one shown is
+   * highlighted, once for all the rows a framework draws in a task. Drawn from data, `arrive`
+   * waits for every item left; over a collection the list does it by place.
+   */
+  function stayFirst() {
+    if (looking || !leading || fromData || list.collection()) return
+    looking = true
+    queueMicrotask(() => {
+      looking = false
+      if (!leading || !popup || !(inline || open.peek())) return
+      const first = list.rows()[0]
+      if (!first) return
+      // A caller who holds the highlight and was asked for this one shows its own until it
+      // answers: it is not asked again.
+      const given = props.peek().highlightedValue !== undefined
+      if (given ? !Object.is(valueOf(first), lit) : first !== list.highlighted.peek()) {
+        onItsOwn("input-change", () => list.highlight(first, true))
+      }
+    })
   }
 
   /**
@@ -852,11 +905,13 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
    * place the keys went to: kept, the row the caller's next collection draws there would take
    * the highlight as it came into the page, and the next arrow would go on from it. Nothing is
    * highlighted, and the next arrow goes to the first row, as in a list whose rows are all
-   * drawn. A key's move still waiting for its row is given up with it.
+   * drawn. A key's move still waiting for its row is given up with it, and so is keeping to the
+   * first item.
    */
   function clear() {
     places.reset()
     late = undefined
+    leading = false
     list.highlight(undefined)
   }
 
@@ -901,6 +956,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   /** A move a person makes, a key or the pointer: told first, and refused there. */
   function askMove(by: ChangeDetails<ComboboxHighlightedValueChangeReason>, move: () => void) {
     opening = undefined
+    leading = false
     const before = list.highlighted.peek()
     quiet++
     try {
@@ -958,7 +1014,11 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     // The text was given back by a caller who holds it, and its highlight moved: the item the
     // input shows is still the one highlighted.
     if (again && done && done.typed === inputValue.peek() && input?.value === done.text) {
-      if (completedRow) list.highlight(completedRow, true)
+      // The item the input shows has the highlight, whichever comes first.
+      if (completedRow) {
+        leading = false
+        list.highlight(completedRow, true)
+      }
     }
     const text = pending
     if (text === undefined || !input) return
@@ -983,6 +1043,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
       input.setSelectionRange(text.length, full.length, "forward")
       // Shown now if the caller holds this text already; else as it gives it back.
       if (inputValue.peek() === text) recomplete()
+      leading = false
       list.highlight(row, true)
       return
     }
@@ -1048,6 +1109,50 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   function setValue(next: Value | null, by: ChangeDetails<ComboboxValueChangeReason>) {
     value.set(next, by)
     if (!by.canceled) member?.changed(next === null ? "" : sent(next))
+  }
+
+  // Whether the input's text follows a value its caller sets: one value, the input beside the
+  // list, and its text not given by the caller. Read once: a framework's binding holds every
+  // text it is told, so a text held later is still the combobox's, asked for and written back.
+  const tracks =
+    !multiple &&
+    !free &&
+    !inline &&
+    props.peek().inputValue === undefined &&
+    props.peek().defaultInputValue === undefined
+  // The value the input's text was last written for: one the combobox asked for, whose text it
+  // writes as it asks, or one its caller set.
+  let textFor = value.peek()
+
+  /**
+   * Tells the caller of a value the combobox asks for. Noted first: a caller who gives it back
+   * while it is told, or later, after what the reader typed since, gives back a value whose text
+   * was written already.
+   */
+  function asking(next: Value | null, by: ChangeDetails, tell: () => void) {
+    const before = textFor
+    textFor = next
+    tell()
+    if (by.canceled) textFor = before
+  }
+
+  /**
+   * The input says the label of a value its caller sets (nothing for `null`), as it does when an
+   * item is chosen, over what the reader typed: the text names what is chosen. Not with several
+   * values, where the text is only what is looked for, nor in a list that is always there, whose
+   * input keeps what was typed, nor from an input in the popup.
+   */
+  function followValue() {
+    return effect(() => {
+      const now = value.get()
+      untracked(() => {
+        if (Object.is(now, textFor)) return
+        textFor = now
+        if (!tracks || inside.peek()) return
+        const text = labelOf(now)
+        if (inputValue.peek() !== text) inputValue.set(text, details("input-reset"))
+      })
+    })
   }
 
   // As a sheet the list is modal: the page behind it inert, its scroll held, Tab kept inside.
@@ -1118,9 +1223,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     awaited = false
     if (!auto() || (free && text.trim() === "")) return clear()
     // Drawn from data, the items for this text are not in the page yet.
-    if (fromData) return ((awaited = true), arrive())
-    if (list.collection()) list.move("first")
-    else list.highlight(list.rows()[0], true)
+    if (fromData) return ((leading = true), (awaited = true), arrive())
+    lead()
   }
 
   /** A list that is always there starts on the item asked for, once that item is in the page. */
@@ -1151,9 +1255,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     if (free || multiple) {
       // No one value to open on. Without `autoHighlight` Enter is the typed text's until an
       // arrow goes to an item.
-      if (!first) return
-      if (list.collection()) list.move("first")
-      else list.highlight(list.rows()[0], true)
+      if (first) lead()
       return
     }
     // Typed at, and not asked to highlight: nothing is.
@@ -1163,14 +1265,14 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
       const one = value.peek()
       const at = one === null ? -1 : (every.indexOf?.(one) ?? -1)
       if (at >= 0) list.goto(at)
-      else if (first) list.move("first")
+      else if (first) lead()
       return
     }
-    const all = list.rows()
     const current = value.peek()
     const own = current === null ? undefined : rows.get(current)
-    const row = own && all.includes(own) ? own : first ? all[0] : undefined
-    list.highlight(row, true)
+    if (own && list.rows().includes(own)) list.highlight(own, true)
+    else if (first) lead()
+    else list.highlight(undefined, true)
   }
 
   // What its handle says it is, and what the handle does.
@@ -1545,6 +1647,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
             const text = inputValue.get()
             if (free && text !== told) member?.changed((told = text))
           }),
+          followValue(),
         ]
         return () => {
           for (const stop of stops.reverse()) stop()
@@ -1719,9 +1822,31 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
               startInline()
               onItsOwn("input-change", () => {
                 arrive()
+                stayFirst()
                 complete()
               })
             })
+          }),
+          // Kept to the first item, as the caller gives other items for what was typed: drawn
+          // from data, once those left are in the page; over a collection, its first place.
+          // Given again with the same first, nothing moves. What the items left are worked out
+          // from is followed either way, and they are worked out only when they are drawn.
+          effect(() => {
+            props.get()
+            query.get()
+            if (!fromData) return
+            const head = headOf(left.get())
+            untracked(() => {
+              const moved = head !== ahead
+              ahead = head
+              if (!moved || !leading || !(inline || open.peek())) return
+              awaited = true
+              onItsOwn("input-change", arrive)
+            })
+          }),
+          effect(() => {
+            collection.get()
+            untracked(() => onItsOwn("input-change", () => list.given()))
           }),
           // A caller who holds the highlight has it shown, as it changes and as its item comes.
           effect(() => {

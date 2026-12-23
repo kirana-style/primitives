@@ -33,7 +33,7 @@ export type RootProps = PartComponentProps<
      * control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A
      * control given an id of its own keeps it.
      */
-    id?: string
+    id?: string | undefined
   }
 >
 
@@ -71,7 +71,7 @@ function Root(props: RootProps): JSX.Element {
 export type ErrorProps = PartComponentProps<
   "div",
   StateOf<Parts["error"]>,
-  { match?: ValidityKey | boolean }
+  { match?: ValidityKey | boolean | undefined }
 >
 
 /**

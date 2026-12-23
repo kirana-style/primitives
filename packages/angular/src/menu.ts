@@ -28,7 +28,17 @@ import { createMenubar } from "@kirana-ui/core/menubar"
 import type { Menubar } from "@kirana-ui/core/menubar"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  optionalBoolean,
+  popupOf,
+  presentWhile,
+  remade,
+} from "./runtime"
 
 /** The menu a part is in: the root's, or a submenu's. */
 const KP_MENU = new InjectionToken<{ controller: Menu }>("KpMenu")
@@ -43,13 +53,13 @@ abstract class MenuRoot implements OnInit {
   readonly defaultOpen = input(false, { transform: booleanAttribute })
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   /** Holds the page while the menu is open. Not for a submenu. */
   readonly modal = input(false, { transform: booleanAttribute })
   /**
@@ -118,6 +128,10 @@ abstract class MenuRoot implements OnInit {
   exportAs: "kpMenu",
   providers: [
     { provide: KP_MENU, useExisting: forwardRef(() => KpMenu) },
+    popupOf(
+      () => KpMenu,
+      (root) => root.controller.mounted
+    ),
     // A menu written inside a bar's menu is not one of the bar's.
     { provide: KP_MENUBAR, useValue: null },
   ],
@@ -144,13 +158,13 @@ export class KpMenu extends MenuRoot {
 })
 export class KpMenubar implements OnInit {
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly orientation = input<Orientation>()
   /** Holds the page while one of its menus is open. Default `false`. */
@@ -184,7 +198,13 @@ export class KpMenubar implements OnInit {
 @Directive({
   selector: "[kpMenuSubmenuRoot]",
   exportAs: "kpMenuSubmenuRoot",
-  providers: [{ provide: KP_MENU, useExisting: forwardRef(() => KpMenuSubmenuRoot) }],
+  providers: [
+    { provide: KP_MENU, useExisting: forwardRef(() => KpMenuSubmenuRoot) },
+    popupOf(
+      () => KpMenuSubmenuRoot,
+      (root) => root.controller.mounted
+    ),
+  ],
 })
 export class KpMenuSubmenuRoot extends MenuRoot {
   protected readonly parent = inject(KP_MENU, { skipSelf: true })
@@ -278,11 +298,11 @@ export class KpMenuItem implements OnInit {
   readonly label = input<string>()
   /** Whether choosing the item closes the menu. Default: it does. */
   readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /** @deprecated Use `[closeOnSelect]`, which wins when both are given. */
   readonly closeOnClick = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   private readonly root = inject(KP_MENU)
   private readonly put = hostPart()
@@ -310,11 +330,11 @@ export class KpMenuLinkItem implements OnInit {
   readonly label = input<string>()
   /** Whether choosing the item closes the menu. Default: it does. */
   readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /** @deprecated Use `[closeOnSelect]`, which wins when both are given. */
   readonly closeOnClick = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   private readonly root = inject(KP_MENU)
   private readonly put = hostPart()
@@ -371,11 +391,11 @@ export class KpMenuCheckboxItem implements OnInit {
   readonly label = input<string>()
   /** Whether choosing the item closes the menu. Default: it does not. */
   readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /** @deprecated Use `[closeOnSelect]`, which wins when both are given. */
   readonly closeOnClick = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly checkedChanged = output<{
     checked: boolean
@@ -474,11 +494,11 @@ export class KpMenuRadioItem implements OnInit {
   readonly label = input<string>()
   /** Whether choosing the item closes the menu. Default: it does not. */
   readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /** @deprecated Use `[closeOnSelect]`, which wins when both are given. */
   readonly closeOnClick = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly owner = inject(KpMenuRadioGroup)
   private readonly put = hostPart()
@@ -493,9 +513,14 @@ export class KpMenuRadioItem implements OnInit {
     this.options.bound(changes)
   }
 
-  ngOnInit(): void {
+  // Made again for another value: a page that keeps its items by place gives one another.
+  private readonly made = remade(this.value, (value) => {
     const options = this.options()
-    this.put(this.owner.group.item(this.value(), () => defined(options.get())))
+    return this.owner.group.item(value, () => defined(options.get()))
+  })
+
+  ngOnInit(): void {
+    this.put(this.made)
   }
 }
 
@@ -505,12 +530,13 @@ export class KpMenuRadioItemIndicator implements OnInit {
   private readonly item = inject(KpMenuRadioItem)
   private readonly present = presentWhile()
   private readonly mount = mounted()
+  private readonly indicator = remade(this.item.value, (value) =>
+    this.item.owner.group.indicator(value)
+  )
 
   ngOnInit(): void {
-    const { group } = this.item.owner
     // In the page while chosen, and through its exit.
-    const indicator = group.indicator(this.item.value())
-    this.mount(indicator)
-    this.present(indicator.mounted, indicator)
+    this.mount(this.indicator)
+    this.present(() => this.indicator.get().mounted.get(), this.indicator)
   }
 }

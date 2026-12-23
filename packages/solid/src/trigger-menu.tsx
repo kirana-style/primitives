@@ -21,7 +21,15 @@ import type { JSX } from "@solidjs/web"
 import { DirectionContext } from "./direction-context.ts"
 import { positioned } from "./popover.tsx"
 import type { PositionerOptions } from "./popover.tsx"
-import { Part, Portal as BodyPortal, controller, fromSignal, split, toSignal } from "./runtime.tsx"
+import {
+  Part,
+  Portal as BodyPortal,
+  controller,
+  fromSignal,
+  remade,
+  split,
+  toSignal,
+} from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["triggerMenu"]
@@ -35,7 +43,10 @@ function useTriggerMenu(): Controller {
   return made
 }
 
-export type RootProps = Omit<TriggerMenuProps, "id"> & { id?: string; children?: JSX.Element }
+export type RootProps = Omit<TriggerMenuProps, "id"> & {
+  id?: string | undefined
+  children?: JSX.Element
+}
 
 /** Holds the menu: its triggers, whether it is open, what was typed after the trigger. */
 function Root(props: RootProps): JSX.Element {
@@ -110,9 +121,9 @@ export type GroupProps = PartComponentProps<
   "div",
   StateOf<Parts["group"]>,
   {
-    id?: string
+    id?: string | undefined
     /** The trigger its items answer: they are hidden while another was typed. */
-    trigger?: string
+    trigger?: string | undefined
   }
 >
 
@@ -145,21 +156,20 @@ export type ItemProps = PartComponentProps<
   StateOf<Parts["item"]>,
   {
     /** What `onSelect` is told; its `label`, or its text, when left out. */
-    value?: string
+    value?: string | undefined
     /** Disables this item: it cannot be chosen, and the arrows pass over it. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** What is filtered, and what is written for it; the item's text when left out. */
-    label?: string
+    label?: string | undefined
     /** Other words the item answers to. */
-    keywords?: readonly string[]
+    keywords?: readonly string[] | undefined
     /** The trigger it answers: its group's, or every trigger, when left out. */
-    trigger?: string
+    trigger?: string | undefined
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
-    onSelect?: (
-      value: string,
-      details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>
-    ) => void
-    id?: string
+    onSelect?:
+      | ((value: string, details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason>) => void)
+      | undefined
+    id?: string | undefined
   }
 >
 
@@ -183,12 +193,14 @@ function Item(props: ItemProps): JSX.Element {
     onSelect: local.onSelect,
     id: local.id ?? generated,
   }))
-  const part = useTriggerMenu().item(
-    untrack(() => local.value),
-    () => options.get(),
-    useContext(GroupContext) ?? undefined
+  const made = useTriggerMenu()
+  const group = useContext(GroupContext) ?? undefined
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => made.item(value, () => options.get(), group)
   )
-  return <Part of={part} tag="div" {...rest} />
+  return <Part of={part()} tag="div" {...rest} />
 }
 
 export const TriggerMenu = {

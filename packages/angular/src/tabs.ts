@@ -1,5 +1,4 @@
 import {
-  DestroyRef,
   Directive,
   booleanAttribute,
   effect,
@@ -17,7 +16,16 @@ import { createTabs } from "@kirana-ui/core/tabs"
 import type { Tabs } from "@kirana-ui/core/tabs"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  hostPart,
+  inputsSignal,
+  mounted,
+  mountedAtOnce,
+  optionalBoolean,
+  presentWhile,
+  remade,
+} from "./runtime"
 
 @Directive({ selector: "[kpTabs]", exportAs: "kpTabs" })
 export class KpTabs<Value = unknown> implements OnInit {
@@ -61,16 +69,16 @@ export class KpTabs<Value = unknown> implements OnInit {
 @Directive({ selector: "[kpTabsList]" })
 export class KpTabsList implements OnInit {
   readonly activateOnFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   private readonly root = inject(KpTabs)
   private readonly part = hostPart()
   private readonly options = () =>
@@ -100,14 +108,18 @@ export class KpTabsTab implements OnInit {
   private readonly root = inject(KpTabs)
   private readonly part = hostPart()
   private readonly options = inputsSignal(this, () => ({ disabled: this.disabled() }))
+  // Made again for another value: a page that keeps its tabs by place gives one another.
+  private readonly made = remade(this.value, (value) => {
+    const options = this.options()
+    return this.root.controller.tab(value, () => defined(options.get()))
+  })
 
   ngOnChanges(changes: SimpleChanges): void {
     this.options.bound(changes)
   }
 
   ngOnInit(): void {
-    const options = this.options()
-    this.part(this.root.controller.tab(this.value(), () => defined(options.get())))
+    this.part(this.made)
   }
 }
 
@@ -131,12 +143,17 @@ export class KpTabsPanel implements OnInit {
   readonly kpTabsPanel = input.required<unknown>()
   readonly kpTabsPanelKeepMounted = input(false, { transform: booleanAttribute })
   private readonly root = inject(KpTabs)
-  private readonly destroy = inject(DestroyRef)
+  private readonly mount = mountedAtOnce()
   private readonly present = presentWhile()
+  // Made again for another value: a page that keeps its panels by place gives one another.
+  private readonly panel = remade(this.kpTabsPanel, (value) => this.root.controller.panel(value))
 
   ngOnInit(): void {
-    const panel = this.root.controller.panel(this.kpTabsPanel())
-    this.destroy.onDestroy(panel.mount())
-    this.present(this.kpTabsPanelKeepMounted() ? computed(() => true) : panel.mounted, panel.part)
+    const { panel } = this
+    this.mount(panel)
+    this.present(
+      this.kpTabsPanelKeepMounted() ? computed(() => true) : () => panel.get().mounted.get(),
+      computed(() => panel.get().part)
+    )
   }
 }

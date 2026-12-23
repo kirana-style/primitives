@@ -34,22 +34,16 @@ const GROUPS = [
 
 const settled = () => new Promise<void>((resolve) => setTimeout(resolve))
 
-/** A list drawn as an adapter's `Collection` draws one: an entry that stays keeps its element. */
+/**
+ * A list drawn as an adapter's `Collection` draws one: an entry that stays keeps its element,
+ * and one that comes is bound once it is in the page, where an adapter attaches a part.
+ */
 function collection(
   made: Combobox<string>,
   into: HTMLElement,
   entries: ReadonlySignal<readonly ComboboxEntry<string>[]>
 ) {
   const drawn = new Map<string, { element: HTMLElement; stop: () => void }>()
-  const item = (entry: ComboboxItemEntry<string>) => {
-    const element = document.createElement("div")
-    element.textContent = entry.label
-    const stop = bind(
-      element,
-      made.item(entry.value, () => ({ id: `c-${entry.value}`, disabled: entry.disabled }))
-    )
-    return { element, stop }
-  }
   const stop = effect(() => {
     const next = entries.get()
     untracked(() => {
@@ -62,16 +56,23 @@ function collection(
       }
       next.forEach((entry, at) => {
         let own = drawn.get(entry.key)
+        const fresh = !own
         if (!own) {
-          if (entry.type === "item") own = item(entry)
-          else {
-            const element = document.createElement("section")
-            element.dataset.group = entry.value
-            own = { element, stop: collection(made, element, made.entries(entry)) }
-          }
+          const element = document.createElement(entry.type === "item" ? "div" : "section")
+          if (entry.type === "item") element.textContent = entry.label
+          else element.dataset.group = entry.value
+          own = { element, stop: () => {} }
           drawn.set(entry.key, own)
         }
         if (into.children[at] !== own.element) into.insertBefore(own.element, into.children[at]!)
+        if (!fresh) return
+        own.stop =
+          entry.type === "item"
+            ? bind(
+                own.element,
+                made.item(entry.value, () => ({ id: `c-${entry.value}`, disabled: entry.disabled }))
+              )
+            : collection(made, own.element, made.entries(entry))
       })
     })
   })
@@ -194,6 +195,38 @@ describe("a combobox whose items are data", () => {
     await settled()
     expect(made.value.peek()).toBe("cherry")
     expect(input.value).toBe("Cherry")
+  })
+
+  it("asked to, highlights the first of the items its caller gives for what was typed, once they come", async () => {
+    // The caller filters, and gives the items that hold the text a moment after it.
+    const filtered = combobox({
+      autoHighlight: true,
+      filter: null,
+      onInputValueChange: (text) =>
+        queueMicrotask(() =>
+          filtered.props.set({
+            ...filtered.props.peek(),
+            items: FRUITS.filter((each) => each.label.toLowerCase().includes(text)),
+          })
+        ),
+    })
+    const { input, made } = filtered
+    const named = () => input.getAttribute("aria-activedescendant")
+    input.focus()
+    await userEvent.keyboard("r")
+    await settled()
+    expect(named()).toBe("c-apricot")
+    // The item that was first is no longer given; Blueberry is disabled.
+    await userEvent.keyboard("y")
+    await settled()
+    expect(named()).toBe("c-cherry")
+    // Cherry is still given, after the item that comes back before it.
+    await userEvent.keyboard("{Backspace}")
+    await settled()
+    expect(named()).toBe("c-apricot")
+    await userEvent.keyboard("{Enter}")
+    await settled()
+    expect(made.value.peek()).toBe("apricot")
   })
 
   it("filters as its caller says, and not at all for `null`", async () => {

@@ -12,15 +12,20 @@ import type {
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import {
   Teleport,
+  computed,
   defineComponent,
   h,
   inject,
+  isProxy,
+  isRef,
   onBeforeUnmount,
   onMounted,
   onScopeDispose,
   provide,
   queuePostFlushCb,
   shallowRef,
+  toRaw,
+  watch,
   watchEffect,
 } from "vue"
 import type {
@@ -31,6 +36,7 @@ import type {
   ObjectEmitsOptions,
   PropType,
   PublicProps,
+  Ref,
   ShallowRef,
   SlotsType,
   VNode,
@@ -45,8 +51,33 @@ export { written } from "./element.ts"
 export { useDirectionAround } from "./direction-context.ts"
 export type { Hold } from "./element.ts"
 
-/** A core signal as a Vue ref, read-only: tracked by whatever reads `.value`. */
-export function fromSignal<T>(source: ReadonlySignal<T>): Readonly<ShallowRef<T>> {
+/**
+ * A core signal as a Vue ref, read-only: tracked by whatever reads `.value`. Given a Vue ref of
+ * a signal (one of a part made again as its component's prop changes), it follows the signal
+ * the ref holds now.
+ */
+export function fromSignal<T>(
+  source: ReadonlySignal<T> | Readonly<Ref<ReadonlySignal<T>>>
+): Readonly<ShallowRef<T>> {
+  if (isRef(source)) {
+    const ref = shallowRef(source.value.peek())
+    if (typeof window !== "undefined") {
+      // At once, so the render that follows the change is drawn from the new signal.
+      watch(
+        source,
+        (now, _, onCleanup) => {
+          ref.value = now.peek()
+          onCleanup(
+            now.subscribe(() => {
+              ref.value = now.peek()
+            })
+          )
+        },
+        { flush: "sync", immediate: true }
+      )
+    }
+    return ref
+  }
   const ref = shallowRef(source.peek())
   // On a server nothing changes after the first read, and no scope is disposed to unsubscribe.
   if (typeof window !== "undefined") {
@@ -66,6 +97,75 @@ export function toSignal<T extends Record<string, unknown>>(read: () => T): Read
   return source
 }
 
+/** Whether two lists hold the same entries, in the same order. */
+const sameEntries = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.length === b.length && a.every((each, at) => each === b[at])
+
+// Each list `ownValue` made of a list whose entries were proxies, by that list.
+const ownLists = new WeakMap<readonly unknown[], readonly unknown[]>()
+
+/**
+ * A value as the core is given it: the caller's own object, never Vue's proxy of it. A `ref`,
+ * a `reactive` and a reactive list hand an object on as a reactive proxy of it, and the core
+ * compares values by identity: handed the proxy, a root would show nothing chosen, an item
+ * would not be the value that names it, and a virtualized list's `indexOf` would be asked for
+ * the proxy, which is no row. A list is handed on with its entries the objects themselves, the
+ * same list for as long as its entries stay. Every value a root or an item hands the core goes
+ * through it, so the core, and the caller after it, is told the objects themselves.
+ */
+export function ownValue<T>(value: T): T {
+  if (typeof value !== "object" || value === null) return value
+  const raw = toRaw(value)
+  if (!Array.isArray(raw) || !raw.some((each) => isProxy(each))) return raw
+  const entries = raw.map((each: unknown) => toRaw(each))
+  const before = ownLists.get(raw)
+  if (before && sameEntries(before, entries)) return before as T
+  ownLists.set(raw, entries)
+  return entries as T
+}
+
+type Entry = Record<string, unknown> & { items?: unknown }
+
+/** Everything `items` holds, read through: each entry and what is in it, a group's entries too. */
+function contents(list: readonly unknown[]): unknown[] {
+  return list.flatMap((each) => {
+    const entry = toRaw(each) as Entry
+    const inside = Array.isArray(entry.items) ? contents(toRaw(entry.items)) : []
+    return [each, ...Object.values(entry), ...inside]
+  })
+}
+
+/** An entry of `items` with its value the object itself, a group's entries the same. */
+function ownEntry(each: unknown): unknown {
+  const entry = toRaw(each) as Entry
+  if (Array.isArray(entry.items)) return { ...entry, items: toRaw(entry.items).map(ownEntry) }
+  return { ...entry, value: toRaw(entry.value) }
+}
+
+// Each `items` `ownItems` made of a list that held proxies: what it held then, and what was made.
+const ownEntries = new WeakMap<
+  readonly unknown[],
+  { from: readonly unknown[]; made: readonly unknown[] }
+>()
+
+/**
+ * A root's `items` (values with their labels, or groups of them) as the core is given them:
+ * each value in them the object itself, as `ownValue` gives a value, so the value chosen is
+ * found among them. The list itself when nothing in it is a proxy, and the same list for as
+ * long as what it holds stays; labels by text are handed on as they are.
+ */
+export function ownItems<T>(items: T): T {
+  const list = toRaw(items)
+  if (!Array.isArray(list)) return list
+  const from = contents(list)
+  if (!from.some((each) => isProxy(each))) return list as T
+  const before = ownEntries.get(list)
+  if (before && sameEntries(before.from, from)) return before.made as T
+  const made = list.map(ownEntry)
+  ownEntries.set(list, { from, made })
+  return made as T
+}
+
 /** A component's controller, made once, following its props. */
 export function controller<P extends Record<string, unknown>, C extends { mount(): () => void }>(
   create: (props: ReadonlySignal<P>) => C,
@@ -78,6 +178,33 @@ export function controller<P extends Record<string, unknown>, C extends { mount(
   })
   onBeforeUnmount(() => stop?.())
   return made
+}
+
+/**
+ * Mounts the part a Vue ref holds (`computed(() => made.indicator(value.value))`, made again
+ * when what it is made from changes) while the component is in the page: made again, the one
+ * it was stops and the new one starts after the render, as React's effect does.
+ */
+export function mounting(made: Readonly<Ref<{ mount(): () => void }>>): void {
+  let stop: (() => void) | undefined
+  let live = false
+  onMounted(() => {
+    live = true
+    stop = made.value.mount()
+  })
+  watch(
+    made,
+    (next) => {
+      if (!live) return
+      stop?.()
+      stop = next.mount()
+    },
+    { flush: "post" }
+  )
+  onBeforeUnmount(() => {
+    live = false
+    stop?.()
+  })
 }
 
 /** A controller its parts find: `provide` in the root, `use` in a part. */
@@ -158,7 +285,7 @@ export type ElementAttributes<Tag extends string> = Heard<
 
 /** A component's events as the listeners among its props: `openChange` is `onOpenChange`. */
 export type Listeners<Emits> = {
-  [Name in keyof Emits & string as `on${Capitalize<Name>}`]?: Emits[Name]
+  [Name in keyof Emits & string as `on${Capitalize<Name>}`]?: Emits[Name] | undefined
 }
 
 /**
@@ -261,11 +388,16 @@ export function elementOf(instance: unknown): Element | null {
  * `State`. `hold` is for a part that keeps something of its own in its element (a hidden
  * input, the text it writes: `written`): it is given the content and returns what the element
  * holds, whoever drew the element.
+ *
+ * `resolve` may give a Vue ref of the part: one made again from a prop its component follows
+ * (an item's `value`, `computed(() => made.item(props.value))`). The element is then drawn from
+ * the part the ref holds now, and moves over to a new one after the render, as React's does:
+ * the part it had lets go of it first.
  */
 export function partComponent<Tag extends string, State = PartState>(
   name: string,
   tag: Tag,
-  resolve: () => Part,
+  resolve: () => Part | Readonly<Ref<Part>>,
   hold?: Hold
 ): PartComponent<Tag, State> {
   return defineComponent({
@@ -273,9 +405,11 @@ export function partComponent<Tag extends string, State = PartState>(
     inheritAttrs: false,
     props: { as: { type: String, default: tag as string }, asChild: Boolean },
     setup(props, { attrs, slots }) {
-      const part = resolve()
-      const own = fromSignal(part.props)
+      const given = resolve()
+      const part = isRef(given) ? given : { value: given }
+      const own = fromSignal(isRef(given) ? computed(() => given.value.props) : given.props)
       let element: HTMLElement | null = null
+      let held: Part | undefined
       let detach: (() => void) | undefined
 
       // Vue calls a function ref as soon as the element exists, before the tree it is in reaches
@@ -283,11 +417,18 @@ export function partComponent<Tag extends string, State = PartState>(
       // that follows the render, when it is there. An element that leaves detaches at once.
       let wanted: HTMLElement | null = null
       const sync = () => {
-        if (wanted === element) return
+        const now = part.value
+        if (wanted === element && now === held) return
         detach?.()
         element = wanted
+        held = now
         if (wanted) untype(wanted)
-        detach = wanted ? part.attach(wanted) : undefined
+        detach = wanted ? now.attach(wanted) : undefined
+      }
+      if (isRef(given)) {
+        watch(given, () => {
+          if (element) queuePostFlushCb(sync)
+        })
       }
       const attach = (target: unknown) => {
         // On a component (`as-child` over one), the ref is its instance.

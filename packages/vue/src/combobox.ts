@@ -22,8 +22,8 @@ import type {
   ComboboxProps,
   ComboboxShown,
 } from "@kirana-ui/core/combobox"
-import { defineComponent, Fragment, h, inject, provide, toRaw, useId } from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import { computed, defineComponent, Fragment, h, inject, provide, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import { useFieldAround } from "./field-context.ts"
@@ -32,7 +32,10 @@ import {
   context,
   controller,
   fromSignal,
+  mounting,
   optional,
+  ownItems,
+  ownValue,
   partComponent,
   portalComponent,
   toSignal,
@@ -53,7 +56,8 @@ export type { PortalProps } from "./runtime.ts"
 type State = StatesOf<"combobox">
 
 const scope = context<Controller>("Combobox")
-const ITEM: InjectionKey<unknown> = Symbol("ComboboxItem")
+// An item's value as it is now, for the parts inside it.
+const ITEM: InjectionKey<Readonly<Ref<unknown>>> = Symbol("ComboboxItem")
 const ANY = null as unknown as PropType<unknown>
 
 const GROUP: InjectionKey<ComboboxGroup | null> = Symbol("ComboboxGroup")
@@ -178,11 +182,12 @@ const Root = defineComponent({
   setup(props, { slots, emit }) {
     const generated = useId()
     const field = useFieldAround()
+    // Each value, and each in `items`, is handed on as the caller's object, never Vue's proxy.
     const made = scope.provide(
       controller(within(createCombobox, { field, direction: useDirectionAround() }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         inputValue: props.inputValue,
         defaultInputValue: props.defaultInputValue,
         open: props.open,
@@ -192,19 +197,18 @@ const Root = defineComponent({
         readOnly: props.readOnly,
         required: props.required,
         multiple: props.multiple,
-        values: props.values,
-        defaultValues: props.defaultValues,
+        values: ownValue(props.values),
+        defaultValues: ownValue(props.defaultValues),
         inline: props.inline,
         virtualized: props.virtualized,
         presentation: props.presentation,
         sheetBelow: props.sheetBelow,
         autoHighlight: props.autoHighlight,
-        // A caller's `ref` keeps an object as a reactive proxy of it, which is not the item.
-        highlightedValue: toRaw(props.highlightedValue),
-        defaultHighlightedValue: props.defaultHighlightedValue,
+        highlightedValue: ownValue(props.highlightedValue),
+        defaultHighlightedValue: ownValue(props.defaultHighlightedValue),
         name: props.name,
         form: props.form,
-        items: props.items,
+        items: ownItems(props.items),
         filter: props.filter,
         itemToStringLabel: props.itemToStringLabel as ComboboxProps["itemToStringLabel"],
         itemToStringValue: props.itemToStringValue as ComboboxProps["itemToStringValue"],
@@ -259,8 +263,8 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value for as long as it is in the page.
-    const value = props.value
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const generated = useId()
     const options = toSignal(() => ({
       disabled: props.disabled,
@@ -268,7 +272,10 @@ const Item = defineComponent({
       index: props.index,
       id: props.id ?? generated,
     }))
-    const part = scope.use().item(value, () => options.get(), inject(GROUP, null) ?? undefined)
+    const made = scope.use()
+    const group = inject(GROUP, null) ?? undefined
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const part = computed(() => made.item(value.value, () => options.get(), group))
     provide(ITEM, value)
     const Element = partComponent("ComboboxItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
@@ -285,14 +292,12 @@ const ItemIndicator = defineComponent({
   inheritAttrs: false,
   props: { keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const value = inject(ITEM)
+    const value = inject(ITEM, undefined)
     const made = scope.use()
     // In the page while chosen, and through its exit.
-    const indicator = controller(
-      () => made.itemIndicator(value),
-      () => ({})
-    )
-    const mounted = fromSignal(indicator.mounted)
+    const indicator = computed(() => made.itemIndicator(value?.value))
+    mounting(indicator)
+    const mounted = fromSignal(computed(() => indicator.value.mounted))
     const Element = partComponent("ComboboxItemIndicatorElement", "span", () => indicator)
     return () => (mounted.value || props.keepMounted ? h(Element, attrs, slots) : null)
   },
@@ -316,7 +321,8 @@ const Clear = defineComponent({
   },
 }) as unknown as PartComponent<"button", State["clear"], ClearProps>
 
-const CHIP: InjectionKey<unknown> = Symbol("ComboboxChip")
+// A chip's value as it is now, for its remove button.
+const CHIP: InjectionKey<Readonly<Ref<unknown>>> = Symbol("ComboboxChip")
 
 export interface ChipProps extends PartComponentProps {
   /** The chosen value it stands for: what its remove button takes away. */
@@ -329,10 +335,11 @@ const Chip = defineComponent({
   inheritAttrs: false,
   props: { value: { type: ANY, required: true } },
   setup(props, { attrs, slots }) {
-    // A chip is its value for as long as it is in the page.
-    const value = props.value
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
+    const made = scope.use()
     provide(CHIP, value)
-    const part = scope.use().chip(value)
+    const part = computed(() => made.chip(value.value))
     const Element = partComponent("ComboboxChipElement", "span", () => part)
     return () => h(Element, attrs, slots)
   },
@@ -537,9 +544,11 @@ export const Combobox = {
   /** With `multiple`: what holds the chips and the input. */
   Chips: partComponent<"div", State["chips"]>("ComboboxChips", "div", () => scope.use().chips),
   Chip,
-  ChipRemove: partComponent<"button", State["chipRemove"]>("ComboboxChipRemove", "button", () =>
-    scope.use().chipRemove(inject(CHIP))
-  ),
+  ChipRemove: partComponent<"button", State["chipRemove"]>("ComboboxChipRemove", "button", () => {
+    const made = scope.use()
+    const value = inject(CHIP, undefined)
+    return computed(() => made.chipRemove(value?.value))
+  }),
   Portal: portalComponent("ComboboxPortal", () => scope.use().mounted),
   /** What lies over the page behind the list: a sheet's (`presentation`) is modal. */
   Backdrop: partComponent<"div", State["backdrop"]>(

@@ -26,6 +26,7 @@ import type { PositionOptions } from "./services/position.ts"
 import { byPlace } from "./services/list-places.ts"
 import { createList, pointerMoved } from "./services/list.ts"
 import type { ListCollection, ListRow } from "./services/list.ts"
+import { drawnScale } from "./services/scale.ts"
 import { createTypeahead, printable, textOf } from "./services/typeahead.ts"
 
 /**
@@ -145,14 +146,14 @@ export interface SelectProps<Value = unknown, Multiple extends boolean | undefin
 
 export interface SelectItemOptions {
   /** Disables this item: it cannot be chosen, and the arrows pass over it. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** What typeahead matches and the trigger shows; the item's text when left out. */
-  label?: string
+  label?: string | undefined
   /**
    * Its place among all the rows, in a virtualized list. Followed while the row is in the
    * page: a row its caller's filter keeps and moves answers to its new place.
    */
-  index?: number
+  index?: number | undefined
 }
 
 /** What a select is now, as its handle's `state()` says it. */
@@ -407,7 +408,7 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
   // The rows are read from the page: nothing re-renders for one to be known.
   const list = createList({
     selector: '[role="option"]',
-    places: byPlace(() => props.peek().virtualized),
+    places: byPlace(() => props.get().virtualized),
   })
   const rows = new Map<Value, ListRow>()
   // The labels learned from the markup, so the trigger still names a value once the list is gone.
@@ -944,8 +945,12 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
         if (up ? from <= NEAR : from >= end - NEAR) return stop()
         const strip = own?.offsetHeight ?? 0
         const options = [...box.querySelectorAll<HTMLElement>('[role="option"]')]
+        // Where a row starts in the list, in the list's own pixels, which its scroll and its
+        // heights count in: a list that comes in scaled is measured scaled on the screen.
+        const drawn = box.getBoundingClientRect()
+        const { down } = drawnScale(box, drawn)
         const top = (row: HTMLElement) =>
-          row.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+          (row.getBoundingClientRect().top - drawn.top) / down + box.scrollTop
         let to = up ? 0 : end
         if (up) {
           // The last row that starts above what is in view, under the strip.

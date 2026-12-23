@@ -59,8 +59,8 @@ interface Manifest {
   version: string
   private?: boolean
   exports: Record<string, string | Record<string, string>>
-  dependencies?: Record<string, string>
-  peerDependencies?: Record<string, string>
+  dependencies?: Record<string, string> | undefined
+  peerDependencies?: Record<string, string> | undefined
   devDependencies?: Record<string, string>
   scripts?: Record<string, string>
   [key: string]: unknown

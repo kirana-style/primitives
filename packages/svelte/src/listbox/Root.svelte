@@ -4,7 +4,7 @@
   import { createListbox } from "@kirana-ui/core/listbox"
 
   import Part from "../Part.svelte"
-  import { controller } from "../runtime.svelte.ts"
+  import { controller, toldValue } from "../runtime.svelte.ts"
   import { provide } from "./context.ts"
   import type { RootProps } from "./types.ts"
 
@@ -23,15 +23,18 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
+  // The core is given back the value it told, never Svelte's proxy of it (`toldValue`).
+  const given = toldValue(() => value, (next) => (value = next))
+
   function change(next: Value[], by: ChangeDetails<ListboxValueChangeReason>) {
     onValueChange?.(next, by)
-    if (!by.canceled) value = next
+    if (!by.canceled) given.set(next)
   }
 
   const made = provide(
     controller(createListbox, () => ({
       id: id ?? generated,
-      value,
+      value: given.current,
       defaultValue,
       multiple,
       disabled,

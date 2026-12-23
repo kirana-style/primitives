@@ -106,7 +106,10 @@ export interface TriggerMenuProps {
    * of its keywords holds the text, without regard to case or accents. `null`: every item is
    * shown, and the caller draws the ones it wants (`onQueryChange`).
    */
-  filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null
+  filter?:
+    | ((label: string, query: string, keywords: readonly string[]) => boolean)
+    | null
+    | undefined
   /** Whether a step past an end of the list goes round to the other. Default `true`. */
   loop?: boolean | undefined
   /**

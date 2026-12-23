@@ -3,6 +3,7 @@ import { getContext, setContext } from "svelte"
 
 const KEY = Symbol("Combobox")
 
+// An item's value and a chip's, each as it is now (a getter), for the parts inside it.
 export const ITEM = Symbol("ComboboxItem")
 export const CHIP = Symbol("ComboboxChip")
 

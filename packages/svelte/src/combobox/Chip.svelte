@@ -2,16 +2,18 @@
   import { setContext } from "svelte"
 
   import Part from "../Part.svelte"
+  import { remade } from "../runtime.svelte.ts"
   import { CHIP, useCombobox } from "./context.ts"
   import type { ChipProps } from "./types.ts"
 
   // With `multiple`: one chosen value. Its `value` is what its remove button takes away.
   let { value, ...rest }: ChipProps = $props()
-  // A chip is its value for as long as it is in the page.
-  // svelte-ignore state_referenced_locally
-  const held = value
-  setContext(CHIP, held)
-  const part = useCombobox().chip(held)
+  const combobox = useCombobox()
+  setContext(CHIP, () => value)
+  const part = remade(
+    () => value,
+    (now) => combobox.chip(now)
+  )
 </script>
 
-<Part of={part} tag="span" {...rest} />
+<Part of={part.current} tag="span" {...rest} />

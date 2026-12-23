@@ -1,5 +1,6 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
+import { computed, untracked } from "@kirana-ui/core"
 import type { ChangeDetails, ChangeNotice, ListCollection } from "@kirana-ui/core"
 import type {
   CommandHighlightedValueChangeReason,
@@ -9,7 +10,7 @@ import type {
 import { createCommand } from "@kirana-ui/core/command"
 import type { Command, CommandGroup, CommandProps } from "@kirana-ui/core/command"
 
-import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, optionalBoolean, presentWhile } from "./runtime"
 
 @Directive({ selector: "[kpCommand]", exportAs: "kpCommand" })
 export class KpCommand implements OnInit {
@@ -24,7 +25,7 @@ export class KpCommand implements OnInit {
   readonly loop = input(false, { transform: booleanAttribute })
   /** Whether the first item shown is highlighted from the start. Default: `true`. */
   readonly autoHighlight = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
   /** Every row, when only some are in the page: each item is then given its `index`. */
@@ -208,9 +209,17 @@ export class KpCommandItem implements OnInit {
 
   ngOnInit(): void {
     const options = this.options()
-    // An item is its value for as long as it is in the page; a host may give it (`hostInputs`).
-    const { value } = options.get()
-    this.put(this.root.controller.item(value, () => options.get(), this.within?.group))
+    // Its value as its options have it, since a host may give it (`hostInputs`).
+    const value = computed(() => options.get().value)
+    // Made again for another value: a page that keeps its items by place gives one another.
+    this.put(
+      computed(() => {
+        const now = value.get()
+        return untracked(() =>
+          this.root.controller.item(now, () => options.get(), this.within?.group)
+        )
+      })
+    )
   }
 }
 

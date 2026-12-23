@@ -1,6 +1,6 @@
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, details, flag } from "./part.ts"
+import { defaultId, defined, details, flag } from "./part.ts"
 import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
 import type { NumberFieldValueChangeReason, NumberFieldValueCommittedReason } from "./reasons.ts"
 import { batch, computed, effect, signal, untracked } from "./reactivity.ts"
@@ -208,7 +208,11 @@ export function createNumberField(
   })
   const initial = value.peek()
   // Written in full unless the caller says how many decimals: a number is not rounded for show.
-  const options = computed(() => ({ maximumFractionDigits: 20, ...props.get().format }))
+  // An option given as `undefined` says nothing, as Intl reads it.
+  const options = computed(() => ({
+    maximumFractionDigits: 20,
+    ...defined(props.get().format ?? {}),
+  }))
   const writing = computed(() => writingOf(props.get().locale, options.get()))
   const write = (next: number | null) =>
     next === null ? "" : new Intl.NumberFormat(props.peek().locale, options.peek()).format(next)

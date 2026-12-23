@@ -1,6 +1,6 @@
 <script lang="ts">
   import Part from "../Part.svelte"
-  import { toSignal } from "../runtime.svelte.ts"
+  import { remade, toSignal } from "../runtime.svelte.ts"
   import { useGroup, useTriggerMenu } from "./context.ts"
   import type { ItemProps } from "./types.ts"
 
@@ -24,9 +24,13 @@
     onSelect,
     id: id ?? generated,
   }))
-  // An item is its value for as long as it is in the page.
-  // svelte-ignore state_referenced_locally
-  const part = useTriggerMenu().item(value, () => options.get(), useGroup())
+  const controller = useTriggerMenu()
+  const group = useGroup()
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => value,
+    (now) => controller.item(now, () => options.get(), group)
+  )
 </script>
 
-<Part of={part} tag="div" {...rest} />
+<Part of={part.current} tag="div" {...rest} />

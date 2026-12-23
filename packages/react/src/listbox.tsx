@@ -30,7 +30,7 @@ function useListbox(part: string): Controller {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<ListboxProps<Value>, "id"> & { id?: string }
+  Omit<ListboxProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>({
@@ -79,7 +79,7 @@ export type ItemIndicatorProps = PartComponentProps<
   StateOf<Parts["itemIndicator"]>,
   {
     /** Keeps the mark in the page while its item is not chosen. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 
@@ -91,7 +91,11 @@ function ItemIndicator({ keepMounted, ...props }: ItemIndicatorProps): ReactElem
   return selected || keepMounted ? <PartElement of={part} tag="span" {...props} /> : null
 }
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 function Group({ id, ...props }: GroupProps): ReactElement {
   const controller = useListbox("Group")

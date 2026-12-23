@@ -1,12 +1,4 @@
-import {
-  DestroyRef,
-  Directive,
-  booleanAttribute,
-  inject,
-  input,
-  model,
-  output,
-} from "@angular/core"
+import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
 import { computed, defined } from "@kirana-ui/core"
 import type { ChangeDetails, Orientation } from "@kirana-ui/core"
@@ -15,7 +7,16 @@ import { createAccordion } from "@kirana-ui/core/accordion"
 import type { Accordion, AccordionItem } from "@kirana-ui/core/accordion"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  hostPart,
+  inputsSignal,
+  mounted,
+  mountedAtOnce,
+  optionalBoolean,
+  presentWhile,
+  remade,
+} from "./runtime"
 
 @Directive({ selector: "[kpAccordion]", exportAs: "kpAccordion" })
 export class KpAccordion<Value = unknown> implements OnInit {
@@ -25,13 +26,13 @@ export class KpAccordion<Value = unknown> implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly orientation = input<Orientation>()
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
   readonly valueChanged = output<{
@@ -78,25 +79,32 @@ export class KpAccordion<Value = unknown> implements OnInit {
 export class KpAccordionItem implements OnInit {
   readonly value = input<unknown>()
   readonly disabled = input(false, { transform: booleanAttribute })
-  item!: AccordionItem
   private readonly root = inject(KpAccordion)
-  private readonly destroy = inject(DestroyRef)
+  private readonly mount = mountedAtOnce()
   private readonly generated = inject(KpIds).make()
   private readonly part = hostPart()
   private readonly options = inputsSignal(this, () => ({ disabled: this.disabled() }))
+  /** The item as it is now: made again for another value, which its parts follow. */
+  readonly current = remade(this.value, (value) => {
+    const options = this.options()
+    return this.root.controller.item(value === undefined ? this.generated : value, () =>
+      defined(options.get())
+    )
+  })
+
+  /** The item as it is now. */
+  get item(): AccordionItem {
+    return this.current.peek()
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     this.options.bound(changes)
   }
 
   ngOnInit(): void {
-    const options = this.options()
-    const value = this.value()
-    this.item = this.root.controller.item(value === undefined ? this.generated : value, () =>
-      defined(options.get())
-    )
-    this.destroy.onDestroy(this.item.mount())
-    this.part(this.item.root)
+    const { current } = this
+    this.mount(current)
+    this.part(computed(() => current.get().root))
   }
 }
 
@@ -106,7 +114,8 @@ export class KpAccordionHeader implements OnInit {
   private readonly part = hostPart()
 
   ngOnInit(): void {
-    this.part(this.owner.item.header)
+    const { current } = this.owner
+    this.part(computed(() => current.get().header))
   }
 }
 
@@ -116,7 +125,8 @@ export class KpAccordionTrigger implements OnInit {
   private readonly part = hostPart()
 
   ngOnInit(): void {
-    this.part(this.owner.item.trigger)
+    const { current } = this.owner
+    this.part(computed(() => current.get().trigger))
   }
 }
 
@@ -127,14 +137,17 @@ export class KpAccordionPanel implements OnInit {
    * Its options: `{ keepMounted: true }` keeps the panel in the page, hidden, while its item is
    * closed.
    */
-  readonly kpAccordionPanel = input<{ keepMounted?: boolean } | "">("")
+  readonly kpAccordionPanel = input<{ keepMounted?: boolean | undefined } | "">("")
   private readonly owner = inject(KpAccordionItem)
   private readonly present = presentWhile()
 
   ngOnInit(): void {
     const options = this.kpAccordionPanel()
     const keep = typeof options === "object" && options.keepMounted === true
-    const { mounted: inPage, panel } = this.owner.item
-    this.present(keep ? computed(() => true) : inPage, panel)
+    const { current } = this.owner
+    this.present(
+      keep ? computed(() => true) : () => current.get().mounted.get(),
+      computed(() => current.get().panel)
+    )
   }
 }

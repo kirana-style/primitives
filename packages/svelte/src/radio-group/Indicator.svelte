@@ -1,18 +1,23 @@
 <script lang="ts">
-  import { getContext, untrack } from "svelte"
+  import { getContext } from "svelte"
 
   import Part from "../Part.svelte"
-  import { fromSignal } from "../runtime.svelte.ts"
+  import { fromSignal, mounting, remade } from "../runtime.svelte.ts"
   import { ITEM, useRadioGroup } from "./context.ts"
   import type { IndicatorProps } from "./types.ts"
 
   // `keepMounted` keeps the mark in the page while its item is not the chosen one.
   let { keepMounted = false, ...rest }: IndicatorProps = $props()
-  const indicator = useRadioGroup().indicator(getContext(ITEM))
-  $effect(() => untrack(() => indicator.mount()))
-  const mounted = fromSignal(indicator.mounted)
+  const group = useRadioGroup()
+  const value = getContext<(() => unknown) | undefined>(ITEM)
+  const indicator = remade(
+    () => value?.(),
+    (now) => group.indicator(now)
+  )
+  mounting(indicator)
+  const mounted = $derived(fromSignal(indicator.current.mounted))
 </script>
 
 {#if mounted.current || keepMounted}
-  <Part of={indicator.part} tag="span" {...rest} />
+  <Part of={indicator.current.part} tag="span" {...rest} />
 {/if}

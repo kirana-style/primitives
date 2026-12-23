@@ -429,6 +429,7 @@ export { KpFieldset, KpFieldsetLegend } from "./fieldset"
 export { KpForm } from "./form"
 export { KpDirection, injectDirection, injectDirectionAround } from "./direction"
 export { KpPortalProvider } from "./portal"
+export { KpPopupContent } from "./popup-content"
 // What a design system's directive gives a primitive it hosts.
 export { hostInputs } from "./runtime"
 export type { HostInputs, InputsOf } from "./runtime"
@@ -440,11 +441,13 @@ export {
   innerPart,
   inputsSignal,
   mounted,
+  mountedAtOnce,
   onServer,
   presentWhile,
+  remade,
   statePart,
 } from "./runtime"
-export type { InputsSignal, StatePart } from "./runtime"
+export type { Followed, InputsSignal, StatePart } from "./runtime"
 // The core's types a prop names: imported from this package, the one a project installs.
 // Types only: nothing of the core's is drawn in by them.
 export type {

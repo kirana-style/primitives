@@ -11,16 +11,16 @@ export interface Layer {
   /** What the layer is (`"dialog"`, `"popover"`, `"select"`), for a part counting its own kind. */
   kind: string
   /** Elements that count as inside though they are elsewhere in the page: the trigger. */
-  branches?: () => readonly (Element | null | undefined)[]
+  branches?: (() => readonly (Element | null | undefined)[]) | undefined
   /** Blocks what is under it: a press outside goes no further down the stack. */
-  modal?: boolean
+  modal?: boolean | undefined
   /**
    * A press outside closes it and does nothing else: what was pressed does not hear it. For a
    * popup that holds the page without making it inert (a modal menu, whose trigger stays live).
    */
-  swallow?: () => boolean
-  onEscape?(event: KeyboardEvent): void
-  onOutsidePress?(event: PointerEvent): void
+  swallow?: (() => boolean) | undefined
+  onEscape?: ((event: KeyboardEvent) => void) | undefined
+  onOutsidePress?: ((event: PointerEvent) => void) | undefined
 }
 
 const stack: Layer[] = []

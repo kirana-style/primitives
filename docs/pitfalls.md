@@ -43,6 +43,34 @@ note. Three places hold them:
   `tests/core/message-scroller.test.ts` ("goes to an item by the value it has now", "goes
   the way its caller says now") and `tests/core/web.test.ts` ("a message scroller: an item's
   value and a button's direction follow their attributes").
+- **An item follows its value, as React's does.** Vue, Svelte, Solid and Angular made a list's
+  item from its `value` once, as it was first drawn, and kept that part for as long as the
+  item was in the page; React makes it again (`useMemo` on the value). A page that keeps its
+  items by place (a virtualized list keyed by index, `v-for` keyed by index, an `{#each}` keyed
+  by index, `<For keyed={false}>`, `@for (…; track $index)`) hands an item another value in
+  place, and the item went on answering for the first: a filter moved "Item 11" into the row
+  first drawn as "Item 3", the arrows highlighted it, and Enter chose "Item 3". An item, and
+  every part made from its value (its indicator, its text, a chip and its remove button, a
+  radio's input, a tab's panel, an accordion item's, a navigation menu item's, a tree node's
+  and a grid row's parts, a preset, a swatch), is made again when the value changes, and its
+  element moves from the old part to the new one, the old one letting go first, as React's
+  ref does: the core's places then carry a virtualized highlight across. Each runtime has the
+  one place that does it: Vue's `partComponent` takes a ref of a part (`computed`) and
+  `mounting` mounts one; Svelte's `partProps` attaches again for another part, and `remade`
+  makes one again before the page is drawn, never in a `$derived`, which may not write
+  state; Solid's `Part` follows its `of`, and `remade` makes one outside the memo's owner;
+  Angular's `remade` is a core signal that `hostPart`, `statePart`, `innerPart`,
+  `presentWhile`, `mounted` and `mountedAtOnce` follow. What a part is by its place, its day,
+  its segment or its group's id is not this. Held by `packages/vue/test/items.test.ts`,
+  `packages/svelte/test/items.test.ts`, `packages/solid/test/items.test.tsx` and
+  `packages/angular/test/items.test.ts`: on each, a listbox, a select, a combobox, a command,
+  a menu's radio group, a radio group and a segmented control drawn by place and given other
+  values, and a virtualized combobox whose filter moves its rows ("follows its caller's
+  filter"); on Vue, Solid and Angular, tabs and an accordion too. Attaching again is for
+  another part only: Svelte reads a component's props again whenever any of them changes (a
+  field's `value` as one types), and a new attachment for the same part let the part go and
+  take it again, so a mentions input typed into no longer said its menu was open.
+  `partProps` keeps one function per part; held by `packages/svelte/test/part.test.ts`.
 - **State is never taken from an ancestor of the same kind.** A tab set inside another's panel
   has its own value. The conformance page nests one for this.
 - **What comes and goes takes its state as it is when it starts.** A presence took `mounted`
@@ -214,11 +242,34 @@ note. Three places hold them:
   `tests/core/combobox.test.ts` ("held by a caller who writes back each value later", "shows
   the highlight its caller holds") and the `combobox` scenario (`cb1-lit`).
 - **What a framework hands back may be a proxy of the item, not the item.** Svelte keeps a
-  plain object written to a `$bindable()` prop (or to a bound `$state`) as a proxy of it, and a
-  Vue `ref` keeps one as a reactive proxy: the highlight a combobox of objects was told came
-  back as an object no item is, so none was shown and Enter chose nothing. Svelte's root hands
-  the core the item it wrote while the prop is still the proxy it made of it; Vue's passes the
-  prop through `toRaw`. Held by the `combobox-data` scenario (`cd3`, a city chosen by Enter).
+  plain object or a list written to a `$bindable()` prop (or to a bound `$state`) as a deep
+  proxy of it, and a Vue `ref` keeps one as a reactive proxy: the highlight a combobox of
+  objects was told came back as an object no item is, so none was shown and Enter chose
+  nothing. On both, the chosen value went the same way on every root whose value can be an
+  object: once a row was chosen (on Vue, into a `ref`), a combobox, a select, a listbox, a radio
+  group, a segmented control, a tab set, an accordion, a toggle group, a menu's radio group, a
+  tree, a data grid and a navigation menu showed nothing chosen (no `aria-selected`, no check
+  mark), and a virtualized list's `indexOf` was asked for the proxy and gave -1. On Svelte each
+  of these roots writes its value, and the combobox its highlight, through `toldValue`
+  (`packages/svelte/src/runtime.svelte.ts`): the core is handed the value it told while the
+  prop still holds the proxy Svelte made of it, and the caller's own object where the caller
+  keeps what it is told. A copy (`$state.snapshot`) would be no item either. A value a page
+  writes into its own `$state` is Svelte's proxy before any root sees it, so a page that sets an
+  object value itself holds it in `$state.raw`. Held by `packages/svelte/test/values.test.ts`
+  (each of those roots with its value held by no one, by deep state and by raw state, the
+  object told and bound compared by identity; a virtualized combobox, select and listbox asked
+  for the row itself). On Vue a reactive list hands each of its rows on as a proxy too, so an
+  item's `value` can be one as well, and the core would then hold proxies on one side and
+  objects on the other. Every value a Vue root or item hands the core goes through `ownValue`
+  (`packages/vue/src/runtime.ts`: `toRaw`, a list's entries too; an item's in a `computed`, so
+  it is made again only for another object), a root's `items` through `ownItems`, and a
+  navigation menu's `open` action through a stand-in for the caller's `actionsRef`: the core
+  holds the objects themselves and tells the caller them, never a proxy, however the caller
+  holds its rows and its value. Held by `packages/vue/test/values.test.ts` (each of those roots
+  with its value held by no one, by a `ref` and by a `shallowRef`, its rows the caller's own
+  objects or a reactive list, and a proxy its caller sets itself; `items` made from a reactive
+  list; a virtualized combobox, select and listbox asked for the row itself). Both are held by
+  the `combobox-data` scenario too (`cd3`, a city chosen by Enter).
 - **A command item that always renders is shown, not matched.** It stays whatever is typed,
   keeps its group shown and is reached by the keys, but the list is `empty` while it is the
   only item shown, so "Nothing found" and a kept "Create" row stand together. Held by
@@ -258,7 +309,23 @@ note. Three places hold them:
   handed it as the row that had it leaves: frameworks get to their rows in orders of their own,
   and end the same. Held by `tests/core/virtualized.test.ts` ("a row its caller's filter keeps
   and moves", each test in two orders) and, for rows kept by place and given another value,
-  "rows kept by place, given another value by the filter".
+  "rows kept by place, given another value by the filter". A custom element's row is the
+  page's own element, which the page keeps and writes a new `kui-index` on: the item reads
+  the attribute again as it changes (`indexed` in `packages/web/src/around.ts`), or the
+  row kept its first place (`tests/core/web-virtualized.test.ts`, the listbox's "a row kept
+  and moved goes on from its new place").
+- **A row's place is said among the rows its list has now.** Moving by place read the
+  collection untracked, as moving must (an effect that asks the list for a step would run
+  again for every collection given), and a row's `aria-setsize` was read the same way: written
+  as the row was drawn and not again while it stayed where it was. A combobox of ten thousand
+  rows its caller filtered to 1,111 kept `aria-setsize="10000"` on the rows at the top, and a
+  screen reader said "4 of 10000"; a select and a listbox did the same, and given no collection
+  their rows still said a place. A row's place now follows the collection itself (`byPlace` is
+  given a tracked read, and `place` follows which collection it gives, not every change of the
+  props around it), and everything else still reads it as it is when asked. Held by
+  `tests/core/virtualized-setsize.test.ts` (a combobox its caller filters as one types, a
+  select, a listbox and a command, each given fewer rows, none, and all again while the same
+  rows stay).
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.
@@ -301,6 +368,30 @@ note. Three places hold them:
   were on", "in a palette, typing forgets the place too", "opened again by typing, or by an
   arrow, starts from the first row", "asked to, typing highlights the first row the caller
   gives", and the autocomplete's "Enter keeps the text as typed").
+- **A highlight put on the first row keeps to the first row, not to the row that was first.**
+  With `autoHighlight` a combobox highlights the first row as one types, but a caller who
+  filters gives its rows for the text after the text: the highlight went to the first of the
+  rows before, and a row the filter kept took it along to its new place, as a highlighted row
+  does. Widened by Backspace, "Item 12" stayed highlighted behind "Item 1", "Item 10" and "Item
+  11", and Enter took it; a caller who loads gave its rows after the text, and nothing was
+  highlighted at all. A command over a collection did the same. Until a person moves it (a key,
+  the pointer, a completion), the highlight now keeps to the first. Over a collection the row
+  at the first place has it, whichever row the caller puts there (`list.first()`), and a
+  collection given again is looked at for its first place, asked for only when that is another
+  place, so a list a person scrolled away from it is not pulled back (`list.given()`). Drawn
+  from data, the first item is highlighted once the items the caller gives are in the page and
+  those it gave before have left. Drawn by the caller in the markup, the first row shown is,
+  once the rows a framework draws in a task have come. A caller who holds the highlight and
+  answers later is shown its own meanwhile, and the list keeps to the first all the same
+  (`list.show`). Held by `tests/core/virtualized.test.ts` ("a combobox that highlights its
+  first row as one types, over rows its caller filters", in two orders, with the collection
+  given before and after its rows, held by a caller who writes back later, and an
+  autocomplete; "from none"; the command's "widened, highlights the first row its caller gives
+  now"; and for what must not move, "keeps the row an arrow went to when the caller gives its
+  collection again" and "leaves the rows a person scrolled to"),
+  `tests/core/combobox-data.test.ts` ("highlights the first of the items its caller gives") and
+  `tests/core/combobox.test.ts` ("highlights the first of the items its caller draws", held and
+  not).
 - **Letters are one word by when they were pressed, not by when the page got to them.** The
   pause that ends a word was measured between the handling of two keys. A page that takes longer
   than the pause to draw a letter (ten thousand rows, a slow machine) then cut a name typed
@@ -365,6 +456,20 @@ note. Three places hold them:
   that is shown. While the list is open, Enter is never the form's.
 - **A combobox's text is the core's to write.** A framework that held the input's `value`
   would write it in its own time, over what was typed since.
+- **A combobox's input follows a value its caller sets.** Only choosing wrote the input: a
+  value set from outside marked its row chosen and left the old text. The input now says the
+  label of a value its caller sets, nothing for `null`, over what was typed, as Base UI's does
+  (told as `"input-reset"`); a value no item names says itself, an object its `value`, until a
+  label comes for it. Not where the text is not the value's: with `multiple` (what is looked
+  for, beside the chips), `inline` (its input keeps what was typed), an input in the popup, or
+  a text the caller gives (`inputValue` or `defaultInputValue` as the combobox is made). That
+  is read once: a framework's binding holds every text it is told, and read as it goes, a
+  Svelte combobox with nothing bound would stop following at the first letter. A value the
+  combobox asked for itself
+  is not followed when it comes back: its text was written as it was asked, and a caller who
+  gives it back a turn later would put that text over what was typed since. An autocomplete's
+  value is its text, which the input already shows. Held by
+  `tests/core/combobox-outside-value.test.ts`.
 - **Tab from an input inside a popup goes on from the button.** The popup is drawn at the
   end of `<body>`: from its input the browser's Tab went on from there and left the page, the
   popup closing for the focus that left. The input's Tab now puts focus on the button and
@@ -963,6 +1068,19 @@ note. Three places hold them:
   page differed from React's in every state. A fixture binds such an input (`[required]="true"`),
   as a page that wants the DOM the other frameworks draw does. Held by the conformance run's
   `months` scenario, which compares the Angular pages with React's.
+- **Angular makes what a component is given once, where it is written.** A design system
+  draws a popup's portal in a component of its own, around `<ng-content />`; what the page
+  gives that component is made with the page and only moved into the popup as it opens, so it
+  lives across every opening, where the other frameworks mount a popup's content each time: a
+  virtualizer kept so held its last scroll offset when the list it measured was a new element.
+  `*kpPopupContent` (`popup-content.ts`) makes its template each time the nearest popup's
+  content comes into the page, from what the popup's root provides (`KP_POPUP`, `popupOf` in
+  `runtime.ts`), and destroys it once the popup has closed. It is drawn once its place is in
+  the page (`presence({ inPage: true })`, which a portal tells as it draws): drawn as soon as
+  the popup's `mounted` held, it was told before the portal and made outside the page, since
+  a directive the page writes starts before one in the component's own template. Held by
+  `packages/angular/test/popup-content.test.ts`, which opens every popup twice: what is inside
+  is made on each opening, in its popup, and destroyed in between; what is outside, once.
 - **Solid's refresh takes a function named with a capital for a component.** In a development
   build, `solid-refresh` wraps every top-level function whose name begins with a capital letter
   as a component that may be swapped: a page's `const NO_AUGUST = (month) => …`, handed to a
@@ -1269,6 +1387,13 @@ note. Three places hold them:
 - **Run the task, not the script, when a build stands between them.** `bun
   tests/conformance/run.ts` plays whatever the fixtures were last built from; `vp run
   conformance` builds them first. Three identical failures in a row were a stale build.
+- **Angular's packages are published partly compiled, and Analog leaves them so in a test.**
+  The adapter's browser tests (`packages/angular/vite.config.ts`) compile the adapter and their
+  own pages ahead of time with the package's TypeScript 6, as a build does; Angular's own
+  packages are finished as they load by its compiler, which each test file imports first
+  (`import "@angular/compiler"`). Without it the first import fails asking for the JIT
+  compiler. Every dependency the tests import is named in `optimizeDeps.include`: one found
+  while a test runs reloads the page under it.
 - **Never stop apt from outside.** CI's browser install was one command under a three-minute
   limit, tried four times. The limit stopped the try, not the `apt-get` it had started as root,
   which went on holding the package lock: every later try failed on that lock, and the job
@@ -1514,11 +1639,15 @@ note. Three places hold them:
   (`services/scale.ts`). A laid-out height is a whole number of pixels, so that scale is near:
   a row far away is reached a few pixels out, and measured once more where it then is. A
   translate moves no distance; a rotation and a scale on the rows alone are not undone, and a
-  box drawn at no size (an entrance from 0) has nothing to measure. Held by
-  `tests/core/list.test.ts` ("shows a row whole in a box drawn smaller than it is laid out, as
-  far as at rest") and `tests/core/select.test.ts` ("a select's list that comes in scaled":
-  "opens with its chosen item whole in view, as far down as at rest", "keeps the highlighted
-  item whole in view as the keys go past its bottom and its top").
+  box drawn at no size (an entrance from 0) has nothing to measure. The select's scroll arrows
+  step by a measure of their own, and it had the same fault: held over the down arrow in that
+  popup, each step stopped short by a twentieth of the list's height, so the row it was to
+  bring whole into view stayed partly under the strip. A step reads where its rows start through
+  the same scale. Held by `tests/core/list.test.ts` ("shows a row whole in a box drawn smaller
+  than it is laid out, as far as at rest") and `tests/core/select.test.ts` ("a select's list
+  that comes in scaled": "opens with its chosen item whole in view, as far down as at rest",
+  "keeps the highlighted item whole in view as the keys go past its bottom and its top", "steps
+  a whole row at a time under its scroll arrows, down and up").
 - **A placement that answers late must not move what is no longer followed.** Positioning
   resolves in a promise; a popup that has taken its place another way since (a select over
   its trigger) drops the answer.
@@ -1938,6 +2067,33 @@ note. Three places hold them:
   Each adapter's root exports them, as types. Held by `bun scripts/llms.ts --check` (`types`),
   `vp run parity`, and `scripts/consume.ts`, which type-checks them in a project that has
   only the adapters, installed isolated.
+- **An optional prop takes `undefined` given outright.** Under `exactOptionalPropertyTypes`,
+  `prop?: X` refuses an `undefined`, and a design system that passes its own optional prop on
+  (`render={props.render}`) failed to compile in a project with the option on: every part's
+  `render` on Solid, the positioner's options on every adapter, every input a host gives on
+  Angular, a custom element's properties. What the packages take says `| undefined`, a mapped
+  type's optional entries too (`[Key in …]?: T | undefined`, where `Partial` of a type with
+  required fields would not); what they give back keeps `?:` alone (an agent's snapshot), so it
+  still fits another library's stricter shape. The repository's own checks have the option on
+  (`tsconfig.json`, the Solid adapter's and each fixture's), and `tests/types/optional.ts` finds
+  every prop of every part that refuses `undefined`, which fails, naming them, in each adapter's
+  type test (`packages/react/src/types.test.tsx`, `packages/vue/src/types.test.ts`,
+  `packages/solid/test/types.tsx`, `packages/web/src/elements.test.ts`,
+  `fixtures/svelte/src/Optional.svelte`, `fixtures/angular/src/optional.ts`), in the core's
+  (`packages/core/src/options.test.ts`, every function's options) and in `scripts/consume.ts`,
+  against the packed declarations. An element's own attributes are typed as its framework
+  types them (Vue's events, Solid's `prop:*`, Svelte's `children`).
+- **An option given as `undefined` is one not given, at run time too.** Defaults spread under
+  what a caller gave (`{ ...DEFAULTS, ...given }`) let an `undefined` take a default's place: a
+  custom element's `positioning` with `side: undefined` placed its popup on no side, and a
+  number field's `format` with `maximumFractionDigits: undefined` was rounded to three
+  decimals. What is given is read through `defined()` first (`placementOptions` in
+  `services/position.ts`; `packages/core/src/options.test.ts`, "an option given as
+  `undefined`"). Angular's `booleanAttribute` reads `undefined` as `false` and
+  `numberAttribute` as `NaN`, so an optional input bound to `undefined` (`[delay]`, a
+  button's `[nativeButton]`) overrode the core's default: such an input takes `optionalBoolean`
+  or `optionalNumber` from `runtime.ts`, which leave it unsaid. Held by `scripts/consume.ts`,
+  which draws a button so bound on a server.
 - **One directive for several components takes all of their inputs.** Angular's dialog root
   was also the alert dialog's, so `[modal]="false"` on an alert dialog made one that is not
   modal. The alert dialog has a root of its own, with no such input; `vp run parity` compares
@@ -1993,6 +2149,36 @@ note. Three places hold them:
   positioner takes that no attribute can say is a property of the custom element
   (`positioning`), read as the popup comes into the page (`web.test.ts`, "a popover: what
   its positioner, its trigger and its root are asked").
+- **A custom element's item follows its `kui-value` as it follows its `kui-index`.** The
+  listbox's, the select's, the combobox's (the autocomplete's too), the command's and a menu's
+  radio items read `kui-value` once, as they were attached. A page that keeps its rows by place
+  (a virtualizer that writes into each element the row now at its place, a page that draws again
+  in place) gave an element another value, and the list went on answering for the first: past
+  the window, a press chose "11" on the row that said "Row 15". An item, and the parts made
+  from its value (its text, its indicator), are made again as the attribute changes, and the
+  element moves from the old part to the new one, the old one letting go first, as on every
+  other adapter (`valued`, `following` and `present` in `packages/web/src/valued.ts`). Two more
+  things it took. The value is heard before the place, whichever the page writes first (its
+  observer is made first and hears `kui-index` too): a row given a value and a place at once
+  otherwise took the highlight's place along to its new one as the row it was, and the
+  highlight went one row on each time the page moved its rows by one. And a part taken off puts
+  back its element's attributes as they were when it was put on, the page's `kui-value` and
+  `kui-index` among them: a select closed after its rows were given other values opened again
+  on the first ones, so the item writes them back as the page last wrote them. Held by
+  `tests/core/web-item-value.test.ts`: each list's items given other values, then highlighted,
+  chosen and told, a select and a combobox opened again after it, and a listbox and a combobox
+  whose rows are kept by place, with the value or the place written first. A list that is not
+  virtualized keeps no place: its highlighted row given another value lets the highlight go, as
+  a row that leaves does.
+- **A property set before its element is defined hides the element's own.** A page that sets
+  a list's `virtualized` (or any prop) before the element's entry is imported writes a plain
+  property on an element that is not one of the tag's yet. Once the tag is defined, that
+  property still stands in front of the one every element of the tag has: the element never
+  heard of it, nor of anything the page set there after. As it is defined, the element now
+  takes such a property as given and lets go of it (the constructor in
+  `packages/web/src/runtime.ts`). Held by `tests/core/web.test.ts` ("takes a property the page
+  set before the element was defined") and `tests/core/web-virtualized.test.ts` (the listbox
+  "given its collection before it is defined").
 - **A press outside moves focus by itself.** After a press on a backdrop the browser gives
   focus to what was pressed, which is nothing: a scenario that expects the trigger to have
   it after such a press expects what no browser does.

@@ -14,7 +14,7 @@ import type {
   DatePickerValue,
   DatePickerValueOf,
 } from "@kirana-ui/core/date-picker"
-import { defineComponent, h, useId } from "vue"
+import { computed, defineComponent, h, useId } from "vue"
 import type { PropType, PublicProps } from "vue"
 
 import { Calendar, calendarScope } from "./calendar.ts"
@@ -163,7 +163,9 @@ const Preset = defineComponent({
     value: { type: [String, Object] as PropType<string | DatePickerRange>, required: true },
   },
   setup(props, { attrs, slots }) {
-    const part = scope.use().preset(props.value)
+    const made = scope.use()
+    // Made again for another value: a page that keeps its presets by place gives one another.
+    const part = computed(() => made.preset(props.value))
     const Element = partComponent("DatePickerPresetElement", "button", () => part)
     return () => h(Element, attrs, slots)
   },

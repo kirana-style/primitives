@@ -7,7 +7,7 @@ import { defineComponent, h, inject, provide } from "vue"
 import type { PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { controller, optional, partComponent } from "./runtime.ts"
+import { controller, optional, ownValue, partComponent } from "./runtime.ts"
 import type { Changes, PartComponentProps, PartGiven, PartInstance, StatesOf } from "./runtime.ts"
 import { TOGGLE_GROUP, TOOLBAR } from "./toolbar-context.ts"
 
@@ -41,9 +41,10 @@ export const ToggleGroup = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const direction = useDirectionAround()
     const toolbar = inject(TOOLBAR, null) ?? undefined
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     const made = controller(within(createToggleGroup, { direction, toolbar }), () => ({
-      value: props.value,
-      defaultValue: props.defaultValue,
+      value: ownValue(props.value),
+      defaultValue: ownValue(props.defaultValue),
       multiple: props.multiple,
       disabled: props.disabled,
       orientation: props.orientation,

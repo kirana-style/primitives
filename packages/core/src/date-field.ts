@@ -46,7 +46,7 @@ export interface DateFieldProps {
    */
   calendarSystem?: CalendarSystem | undefined
   /** What an empty part shows. Default: `dd`, `mm`, `yyyy`, `era`. */
-  placeholders?: Partial<Record<DateUnit, string>> | undefined
+  placeholders?: { [Unit in DateUnit]?: string | undefined } | undefined
   /** Disabled: it cannot be changed. */
   disabled?: boolean | undefined
   /** Shown as it is, focusable, not changeable. */
@@ -165,8 +165,9 @@ export function createDateField(
   function dateOf(given: CalendarSystem, fields: Omit<Fields, "era">) {
     const all = given.getEras()
     const era = parts.era.get()
+    const name = era === undefined ? all[all.length - 1] : all[era - 1]
     return given.fromJulianDay(SOME_DAY).set({
-      era: era === undefined ? all[all.length - 1] : all[era - 1],
+      ...(name === undefined ? {} : { era: name }),
       year: 1,
       month: 1,
       day: 1,

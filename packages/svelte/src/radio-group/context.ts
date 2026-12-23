@@ -11,4 +11,5 @@ export function useRadioGroup(): RadioGroup {
   return controller
 }
 
+// An item's value as it is now (a getter), for its indicator.
 export const ITEM = Symbol("RadioGroupItem")

@@ -56,7 +56,10 @@ export interface CommandProps {
    * holds the text, without regard to case. `null`: every item is shown, and the caller draws
    * the ones it wants.
    */
-  filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null
+  filter?:
+    | ((label: string, query: string, keywords: readonly string[]) => boolean)
+    | null
+    | undefined
   /** Whether a step past an end of the list goes round to the other. */
   loop?: boolean | undefined
   /** Disabled: nothing can be typed or chosen. */
@@ -181,7 +184,7 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
     selector: '[role="option"]',
     virtual: true,
     loop: () => Boolean(props.peek().loop),
-    places: byPlace(() => props.peek().virtualized),
+    places: byPlace(() => props.get().virtualized),
   })
   // Every row, when a virtualizer draws only some: the caller has filtered it.
   const collection = computed(() => props.get().virtualized)
@@ -483,6 +486,12 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
               props.peek().onHighlightedValueChange?.(next, by)
             })
           }),
+          // A collection given again: a highlight kept to the first goes to its first place, if
+          // that is another (the collection before had no rows).
+          effect(() => {
+            collection.get()
+            untracked(() => batch(() => (list.given(), hold())))
+          }),
           // As what is typed changes, the highlight is on the first item still shown. Followed
           // here, not done where the key is heard: a caller who holds the text gives it back
           // later, and the list is filtered by what the caller has given.
@@ -494,8 +503,10 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
               opening.set(undefined)
               late = undefined
               // In a collection, the first place of what the caller leaves, brought into the
-              // page if it is not there: the caller filters, and draws the rows later.
-              if (list.collection()) batch(() => (list.move("first"), hold()))
+              // page if it is not there: the caller filters, and draws the rows later. Kept
+              // there, whichever row the filter puts there, until a person moves it: the row
+              // that was first may stay, behind others.
+              if (list.collection()) batch(() => (list.first(), hold()))
               // With `autoHighlight`, the first shown is highlighted by itself once the page
               // holds what is left: a caller drawing the rows from data draws them later.
               else if (auto()) list.highlight(undefined)

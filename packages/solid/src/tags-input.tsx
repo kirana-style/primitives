@@ -37,7 +37,7 @@ function useEntry(part: string): TagsInputEntry {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<TagsInputProps, "id"> & { id?: string }
+  Omit<TagsInputProps, "id"> & { id?: string | undefined }
 >
 
 function Root(props: RootProps): JSX.Element {

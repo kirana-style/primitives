@@ -20,7 +20,7 @@ export interface Drawn {
   /** In the page only while this holds. */
   readonly mounted?: ReadonlySignal<boolean> | undefined
   /** Runs while the part is the component's. Returns the stop. */
-  mount?(): () => void
+  mount?: (() => () => void) | undefined
   /** A hidden native input the part draws itself, as its last child. */
   readonly inner?: Part | undefined
   /**
@@ -43,12 +43,12 @@ export interface Each<Entry = any> {
    * Which of the template's elements an entry is drawn with, when they differ: the ones
    * whose `kui-when` says so (a page, an ellipsis). Elements without `kui-when` are for all.
    */
-  type?(entry: Entry): string
+  type?: ((entry: Entry) => string) | undefined
   /**
    * What `{name}` stands for in the template's text and attributes
    * (`data-testid="row-{id}"`). Left out: the entry's own fields.
    */
-  values?(entry: Entry): Record<string, unknown>
+  values?: ((entry: Entry) => Record<string, unknown>) | undefined
 }
 
 const ENTRY = new WeakMap<Node, unknown>()
@@ -94,22 +94,26 @@ export interface ElementSpec<Props extends { id: string }, Controller> {
    * its elements. `around` is the entry of the list this one is written in (a week, for its
    * days); `template` is where the list is written (inside which of a date picker's fields).
    */
-  lists?: Record<
-    string,
-    (controller: Controller, around: unknown, template: HTMLElement) => Each | undefined
-  >
+  lists?:
+    | Record<
+        string,
+        (controller: Controller, around: unknown, template: HTMLElement) => Each | undefined
+      >
+    | undefined
   /**
    * The hidden native input a form reads, for a component with no part to hold it: drawn as
    * the element's last child, while `mounted` (a select with a name).
    */
-  inner?(controller: Controller): { part: Part; mounted?: ReadonlySignal<boolean> | undefined }
+  inner?:
+    | ((controller: Controller) => { part: Part; mounted?: ReadonlySignal<boolean> | undefined })
+    | undefined
   /** `host` is the custom element: what is around it (a field, a group) is found from it. */
   create(props: ReadonlySignal<Props>, host: HTMLElement): Controller
   /**
    * Its change callbacks: the event each is told as, and the prop the element then holds
    * (`open`). The event is cancelable: `preventDefault()` keeps the value as it was.
    */
-  changes: Record<string, { event: string; prop: string; hold?: boolean }>
+  changes: Record<string, { event: string; prop: string; hold?: boolean | undefined }>
   /** Each part by its `kui-part` name. */
   parts: Record<string, (controller: Controller, element: HTMLElement) => Part | Drawn | undefined>
 }
@@ -183,8 +187,8 @@ export type ElementOf<Defined, Changes = {}, More = {}> =
       > & {
         -readonly [
           Name in keyof Props as Name extends "id" | `on${Capitalize<string>}` ? never : Name
-        ]?: Props[Name]
-      } & { controller?: Controller } & HTMLElement
+        ]?: Props[Name] | undefined
+      } & { controller?: Controller | undefined } & HTMLElement
     : never
 
 const camel = (name: string) =>
@@ -377,6 +381,8 @@ export function defineElement<Props extends { id: string }, Controller extends o
   if (typeof customElements === "undefined" || customElements.get(spec.tag)) return spec.tag
   hosts.add(spec.tag)
   const names = Object.keys(spec.props)
+  // Each prop by its name as a property: `defaultOpen`, `virtualized`.
+  const propNames = [...names, ...(spec.properties ?? [])].map(camel)
 
   class KuiElement extends HTMLElement {
     static observedAttributes = names
@@ -390,6 +396,19 @@ export function defineElement<Props extends { id: string }, Controller extends o
     // While the parts the page wrote are first taken: they were drawn before they were parts.
     #first = false
     #watch: (element: HTMLElement) => void = () => {}
+
+    constructor() {
+      super()
+      // A property the page set before the element was defined is the element's own, and
+      // hides the one every element of the tag has: it is taken as given, and let go of.
+      const own = this as unknown as Record<string, unknown>
+      for (const prop of propNames) {
+        if (!Object.hasOwn(own, prop)) continue
+        const value = own[prop]
+        delete own[prop]
+        this.give(prop, value)
+      }
+    }
 
     connectedCallback() {
       this.#leaving = false
@@ -729,8 +748,7 @@ export function defineElement<Props extends { id: string }, Controller extends o
   }
 
   // Each prop as a property too: `element.open = true`, and what the element holds read back.
-  for (const name of [...names, ...(spec.properties ?? [])]) {
-    const prop = camel(name)
+  for (const prop of propNames) {
     Object.defineProperty(KuiElement.prototype, prop, {
       configurable: true,
       get(this: KuiElement) {

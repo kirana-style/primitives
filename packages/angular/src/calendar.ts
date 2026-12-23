@@ -241,7 +241,7 @@ function each<T>(
         view = container.createEmbeddedView(
           template,
           { $implicit: item },
-          { index: at, injector: within?.(item, parent) }
+          within ? { index: at, injector: within(item, parent) } : { index: at }
         )
         views.set(id, view)
       } else {

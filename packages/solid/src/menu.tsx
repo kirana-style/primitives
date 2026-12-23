@@ -16,13 +16,23 @@ import type {
 } from "@kirana-ui/core/menu"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { Show, createContext, createUniqueId, onSettled, untrack, useContext } from "solid-js"
+import type { Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
 import { MenubarContext } from "./menubar-context.ts"
 import { positioned } from "./popover.tsx"
 import type { PortalProps, PositionerOptions } from "./popover.tsx"
-import { Part, Portal as BodyPortal, controller, fromSignal, toSignal, split } from "./runtime.tsx"
+import {
+  Part,
+  Portal as BodyPortal,
+  controller,
+  fromSignal,
+  mounting,
+  remade,
+  toSignal,
+  split,
+} from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["menu"]
@@ -33,7 +43,8 @@ const Context = createContext<Controller | null>(null)
 const GroupContext = createContext<MenuGroup | null>(null)
 const CheckboxContext = createContext<MenuCheckboxItem | null>(null)
 const RadioGroupContext = createContext<MenuRadioGroup | null>(null)
-const RadioItemContext = createContext<unknown>(null)
+// A radio item's value as it is now, for its indicator.
+const RadioItemContext = createContext<Accessor<unknown> | null>(null)
 
 function useMenu(): Controller {
   const made = useContext(Context)
@@ -47,24 +58,24 @@ function inside<T>(found: T | undefined, parent: string): T {
 }
 
 export type RootProps = {
-  open?: boolean
-  defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void
-  disabled?: boolean
+  open?: boolean | undefined
+  defaultOpen?: boolean | undefined
+  onOpenChange?: ((open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void) | undefined
+  disabled?: boolean | undefined
   /** Whether the arrows go round from the last item to the first. Default: they do. */
-  loopFocus?: boolean
+  loopFocus?: boolean | undefined
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  loop?: boolean
-  modal?: boolean
+  loop?: boolean | undefined
+  modal?: boolean | undefined
   /**
    * Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the
    * page, and is `null` once it is gone.
    */
-  actionsRef?: { current: MenuActions | null }
-  id?: string
+  actionsRef?: { current: MenuActions | null } | undefined
+  id?: string | undefined
   children?: JSX.Element
 }
 
@@ -122,12 +133,12 @@ function Positioner(props: PositionerProps): JSX.Element {
 }
 
 type ItemOptions = {
-  disabled?: boolean
-  label?: string
+  disabled?: boolean | undefined
+  label?: string | undefined
   /** Whether choosing the item closes the menu. */
-  closeOnSelect?: boolean
+  closeOnSelect?: boolean | undefined
   /** @deprecated Use `closeOnSelect`, which wins when both are given. */
-  closeOnClick?: boolean
+  closeOnClick?: boolean | undefined
 }
 const ITEM = ["disabled", "label", "closeOnSelect", "closeOnClick"] as const
 
@@ -150,7 +161,11 @@ function LinkItem(props: LinkItemProps): JSX.Element {
   return <Part of={part} tag="a" {...rest} />
 }
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 function Group(props: GroupProps): JSX.Element {
   const [local, rest] = split(props, ["id"])
@@ -178,12 +193,11 @@ export type CheckboxItemProps = PartComponentProps<
   "div",
   StateOf<Parts["checkboxItem"]>,
   ItemOptions & {
-    checked?: boolean
-    defaultChecked?: boolean
-    onCheckedChange?: (
-      checked: boolean,
-      details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>
-    ) => void
+    checked?: boolean | undefined
+    defaultChecked?: boolean | undefined
+    onCheckedChange?:
+      | ((checked: boolean, details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>) => void)
+      | undefined
   }
 >
 
@@ -211,7 +225,7 @@ function CheckboxItem(props: CheckboxItemProps): JSX.Element {
 export type CheckboxItemIndicatorProps = PartComponentProps<
   "span",
   StateOf<Parts["checkboxItemIndicator"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 function CheckboxItemIndicator(props: CheckboxItemIndicatorProps): JSX.Element {
@@ -258,20 +272,21 @@ export type RadioItemProps = PartComponentProps<
 
 function RadioItem(props: RadioItemProps): JSX.Element {
   const [local, rest] = split(props, [...ITEM, "value"])
-  // An item is its value for as long as it is in the page.
-  const value = untrack(() => local.value)
   const options = toSignal(() => ({
     disabled: local.disabled,
     label: local.label,
     closeOnSelect: local.closeOnSelect,
     closeOnClick: local.closeOnClick,
   }))
-  const part = inside(useContext(RadioGroupContext) ?? undefined, "RadioGroup").item(value, () =>
-    defined(options.get())
+  const group = inside(useContext(RadioGroupContext) ?? undefined, "RadioGroup")
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => group.item(value, () => defined(options.get()))
   )
   return (
-    <RadioItemContext value={value}>
-      <Part of={part} tag="div" {...rest} />
+    <RadioItemContext value={() => local.value}>
+      <Part of={part()} tag="div" {...rest} />
     </RadioItemContext>
   )
 }
@@ -279,20 +294,23 @@ function RadioItem(props: RadioItemProps): JSX.Element {
 export type RadioItemIndicatorProps = PartComponentProps<
   "span",
   StateOf<Parts["radioItemIndicator"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 function RadioItemIndicator(props: RadioItemIndicatorProps): JSX.Element {
   const [local, rest] = split(props, ["keepMounted"])
   const group = inside(useContext(RadioGroupContext) ?? undefined, "RadioGroup")
-  const value = useContext(RadioItemContext) ?? undefined
+  const value = useContext(RadioItemContext)
   // In the page while chosen, and through its exit.
-  const indicator = group.indicator(value)
-  onSettled(() => indicator.mount())
-  const mounted = fromSignal(indicator.mounted)
+  const indicator = remade(
+    () => value?.(),
+    (item) => group.indicator(item)
+  )
+  mounting(indicator)
+  const mounted = fromSignal(() => indicator().mounted)
   return (
     <Show when={mounted() || local.keepMounted}>
-      <Part of={indicator} tag="span" {...rest} />
+      <Part of={indicator()} tag="span" {...rest} />
     </Show>
   )
 }

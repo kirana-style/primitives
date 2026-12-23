@@ -35,6 +35,43 @@ export function toSignal<T extends Record<string, unknown>>(read: () => T): Read
   return source
 }
 
+/**
+ * A root's `$bindable()` value as the core is given it: the value it was told, never Svelte's
+ * proxy of it. Svelte keeps a plain object or a list written to a `$bindable()` prop, or to the
+ * page's bound `$state`, as a deep proxy of it, and the core compares values by identity: handed
+ * the proxy, the root would have nothing chosen, and a virtualized list would find no place for
+ * it. `read` reads the prop and `write` writes it; `set` writes what the core told and learns
+ * what the prop made of it, and `current` is the prop with that proxy given back as the value
+ * it was made of. A caller who keeps what it is told (`$state.raw`, a function binding) has its
+ * own value handed on as it is.
+ */
+export function toldValue<T>(
+  read: () => T,
+  write: (next: T) => void
+): { readonly current: T; set(next: T): void } {
+  let made: { proxy: T; value: T } | undefined
+  return {
+    get current() {
+      const now = read()
+      return made && Object.is(now, made.proxy) ? made.value : now
+    },
+    set(next) {
+      untrack(() => {
+        const before = read()
+        write(next)
+        const now = read()
+        // Kept as it was told (a primitive, raw state): nothing to give back.
+        if (Object.is(now, next)) made = undefined
+        // Something else than it was told, and than it held: Svelte's proxy of it. A prop that
+        // still holds what it held has not taken the value (a caller who answers later, or not
+        // at all), and that is still what it was.
+        else if (!Object.is(now, before) && typeof now === "object" && now !== null)
+          made = { proxy: now, value: next }
+      })
+    },
+  }
+}
+
 /** A component's controller, made once, following its props. */
 export function controller<P extends Record<string, unknown>, C extends { mount(): () => void }>(
   create: (props: ReadonlySignal<P>) => C,

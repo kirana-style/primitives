@@ -303,6 +303,7 @@
   "devDependencies": {
     "svelte": "catalog:",
     "@sveltejs/package": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
     "typescript": "~6.0.3"
   }
 }

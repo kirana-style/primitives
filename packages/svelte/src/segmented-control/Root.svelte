@@ -7,7 +7,7 @@
   import Part from "../Part.svelte"
   import { useDirectionAround } from "../direction/context.ts"
   import { useFieldAround } from "../field/context.ts"
-  import { controller } from "../runtime.svelte.ts"
+  import { controller, toldValue } from "../runtime.svelte.ts"
   import { provide } from "./context.ts"
   import type { RootProps } from "./types.ts"
 
@@ -27,9 +27,12 @@
   }: RootProps<Value> = $props()
   const generated = $props.id()
 
+  // The core is given back the value it told, never Svelte's proxy of it (`toldValue`).
+  const given = toldValue(() => value, (next) => (value = next))
+
   function change(next: Value | null, by: ChangeDetails<SegmentedControlValueChangeReason>) {
     onValueChange?.(next, by)
-    if (!by.canceled) value = next
+    if (!by.canceled) given.set(next)
   }
 
   const made = provide(
@@ -37,7 +40,7 @@
       within(createSegmentedControl, { field: useFieldAround(), direction: useDirectionAround() }),
       () => ({
         id: id ?? generated,
-        value,
+        value: given.current,
         defaultValue,
         disabled,
         readOnly,

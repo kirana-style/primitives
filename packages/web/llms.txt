@@ -1017,10 +1017,10 @@ import "@kirana-ui/web/combobox"
 
 Attributes of the element (each also a property, in camel case):
 
-- `value` (string): The chosen value; `null` is "none". With `multiple`, the chosen values, in the order they were chosen.
+- `value` (string): The chosen value; `null` is "none". With `multiple`, the chosen values, in the order they were chosen. A value the caller sets is shown in the input by its label (nothing for `null`), over what was typed, as an item chosen is; not when the caller gives the input's text (`inputValue`, `defaultInputValue`), nor with `multiple`, `inline` or the input in the popup.
 - `default-value` (string): The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
-- `input-value` (string): What the input says.
-- `default-input-value` (string): The text the input starts with, when the caller does not hold `inputValue`. Read once.
+- `input-value` (string): What the input says. Given, it is the caller's: a value the caller sets leaves it.
+- `default-input-value` (string): The text the input starts with, when the caller does not hold `inputValue`. Read once. Given, a value the caller sets leaves the text.
 - `open` (boolean): Whether the list is open, when the caller holds it.
 - `default-open` (boolean): Whether the list starts open, when the caller does not hold `open`. Read once.
 - `disabled` (boolean): Disabled: it cannot be changed.

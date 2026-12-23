@@ -2174,11 +2174,11 @@ Props of its root:
 
 - `presentation?: Presentation`: How the list opens. `"sheet"`: from the bottom edge, not placed against the input, modal with a backdrop, swiped down or pressed outside to close; the input then goes in the popup, at its head. `"auto"`: decided each time it opens, a sheet when the pointer is coarse and the viewport narrower than `sheetBelow`. Default `"popup"`. Not with `inline`.
 - `sheetBelow?: number`: With `presentation: "auto"`: the viewport's width, in CSS pixels, under which a coarse pointer opens a sheet. Default 640.
-- `value?: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value; `null` is "none". With `multiple`, the chosen values, in the order they were chosen.
+- `value?: (Multiple extends true ? readonly Value[] : Value | null)`: The chosen value; `null` is "none". With `multiple`, the chosen values, in the order they were chosen. A value the caller sets is shown in the input by its label (nothing for `null`), over what was typed, as an item chosen is; not when the caller gives the input's text (`inputValue`, `defaultInputValue`), nor with `multiple`, `inline` or the input in the popup.
 - `defaultValue?: (Multiple extends true ? readonly Value[] : Value | null)`: The value it starts with (with `multiple`, the values), when the caller does not hold `value`. Read once.
 - `onValueChange?: ( value: Multiple extends true ? Value[] : Value | null, details: ChangeDetails<ComboboxValueChangeReason> ) => void`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
-- `inputValue?: string`: What the input says.
-- `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once.
+- `inputValue?: string`: What the input says. Given, it is the caller's: a value the caller sets leaves it.
+- `defaultInputValue?: string`: The text the input starts with, when the caller does not hold `inputValue`. Read once. Given, a value the caller sets leaves the text.
 - `onInputValueChange?: (value: string, details: ChangeDetails<ComboboxInputValueChangeReason>) => void`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
 - `open?: boolean`: Whether the list is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether the list starts open, when the caller does not hold `open`. Read once.

@@ -111,7 +111,10 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
   sheetBelow?: number | undefined
   /**
    * The chosen value; `null` is "none". With `multiple`, the chosen values, in the order they
-   * were chosen.
+   * were chosen. A value the caller sets is shown in the input by its label (nothing for
+   * `null`), over what was typed, as an item chosen is; not when the caller gives the input's
+   * text (`inputValue`, `defaultInputValue`), nor with `multiple`, `inline` or the input in the
+   * popup.
    */
   value?: (Multiple extends true ? readonly Value[] : Value | null) | undefined
   /**
@@ -129,9 +132,12 @@ export interface ComboboxProps<Value = unknown, Multiple extends boolean | undef
         details: ChangeDetails<ComboboxValueChangeReason>
       ) => void)
     | undefined
-  /** What the input says. */
+  /** What the input says. Given, it is the caller's: a value the caller sets leaves it. */
   inputValue?: string | undefined
-  /** The text the input starts with, when the caller does not hold `inputValue`. Read once. */
+  /**
+   * The text the input starts with, when the caller does not hold `inputValue`. Read once.
+   * Given, a value the caller sets leaves the text.
+   */
   defaultInputValue?: string | undefined
   /** Heard as the input's text is about to change: `details.cancel()` keeps it as it was. */
   onInputValueChange?:
@@ -577,7 +583,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   const value = bindable<Value | null, ComboboxValueChangeReason>({
     value: () => (multiple ? undefined : (props.get().value as Value | null | undefined)),
     defaultValue: multiple ? null : ((props.peek().defaultValue as Value | null) ?? null),
-    onChange: (next, by) => props.peek().onValueChange?.(next, by),
+    onChange: (next, by) => asking(next, by, () => props.peek().onValueChange?.(next, by)),
   })
   const inputValue = bindable<string, ComboboxInputValueChangeReason>({
     value: () => props.get().inputValue,
@@ -1105,6 +1111,50 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     if (!by.canceled) member?.changed(next === null ? "" : sent(next))
   }
 
+  // Whether the input's text follows a value its caller sets: one value, the input beside the
+  // list, and its text not given by the caller. Read once: a framework's binding holds every
+  // text it is told, so a text held later is still the combobox's, asked for and written back.
+  const tracks =
+    !multiple &&
+    !free &&
+    !inline &&
+    props.peek().inputValue === undefined &&
+    props.peek().defaultInputValue === undefined
+  // The value the input's text was last written for: one the combobox asked for, whose text it
+  // writes as it asks, or one its caller set.
+  let textFor = value.peek()
+
+  /**
+   * Tells the caller of a value the combobox asks for. Noted first: a caller who gives it back
+   * while it is told, or later, after what the reader typed since, gives back a value whose text
+   * was written already.
+   */
+  function asking(next: Value | null, by: ChangeDetails, tell: () => void) {
+    const before = textFor
+    textFor = next
+    tell()
+    if (by.canceled) textFor = before
+  }
+
+  /**
+   * The input says the label of a value its caller sets (nothing for `null`), as it does when an
+   * item is chosen, over what the reader typed: the text names what is chosen. Not with several
+   * values, where the text is only what is looked for, nor in a list that is always there, whose
+   * input keeps what was typed, nor from an input in the popup.
+   */
+  function followValue() {
+    return effect(() => {
+      const now = value.get()
+      untracked(() => {
+        if (Object.is(now, textFor)) return
+        textFor = now
+        if (!tracks || inside.peek()) return
+        const text = labelOf(now)
+        if (inputValue.peek() !== text) inputValue.set(text, details("input-reset"))
+      })
+    })
+  }
+
   // As a sheet the list is modal: the page behind it inert, its scroll held, Tab kept inside.
   // As a popup focus stays where the combobox puts it.
   const sheet = createSheet(
@@ -1597,6 +1647,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
             const text = inputValue.get()
             if (free && text !== told) member?.changed((told = text))
           }),
+          followValue(),
         ]
         return () => {
           for (const stop of stops.reverse()) stop()

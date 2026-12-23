@@ -197,8 +197,10 @@ const IDIOM: Record<
       innerPart: RUNTIME,
       inputsSignal: RUNTIME,
       mounted: RUNTIME,
+      mountedAtOnce: RUNTIME,
       onServer: RUNTIME,
       presentWhile: RUNTIME,
+      remade: RUNTIME,
       statePart: RUNTIME,
       "Combobox.HiddenInput":
         "the root is an `<ng-container>`, with no element to hold the hidden input: it is written",

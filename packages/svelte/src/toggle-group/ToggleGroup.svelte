@@ -6,7 +6,7 @@
 
   import Part from "../Part.svelte"
   import { useDirectionAround } from "../direction/context.ts"
-  import { controller } from "../runtime.svelte.ts"
+  import { controller, toldValue } from "../runtime.svelte.ts"
   import { provideToggleGroup, useToolbarAround } from "../toolbar/context.ts"
   import type { ToggleGroupProps } from "./types.ts"
 
@@ -23,15 +23,18 @@
     ...rest
   }: ToggleGroupProps<Value> = $props()
 
+  // The core is given back the value it told, never Svelte's proxy of it (`toldValue`).
+  const given = toldValue(() => value, (next) => (value = next))
+
   function change(next: Value[], by: ChangeDetails<ToggleGroupValueChangeReason>) {
     onValueChange?.(next, by)
-    if (!by.canceled) value = next
+    if (!by.canceled) given.set(next)
   }
 
   const around = { direction: useDirectionAround(), toolbar: useToolbarAround() }
   const made = provideToggleGroup(
     controller(within(createToggleGroup, around), () => ({
-      value,
+      value: given.current,
       defaultValue,
       multiple,
       disabled,

@@ -17,8 +17,8 @@ import type {
   MenuRadioGroup,
   MenuRadioGroupProps,
 } from "@kirana-ui/core/menu"
-import { defineComponent, h, inject, provide, useId } from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import { MENUBAR } from "./menubar-context.ts"
@@ -27,6 +27,7 @@ import {
   context,
   controller,
   fromSignal,
+  mounting,
   optional,
   ownValue,
   partComponent,
@@ -52,7 +53,8 @@ const scope = context<Controller>("Menu")
 const GROUP: InjectionKey<MenuGroup | null> = Symbol("MenuGroup")
 const CHECKBOX: InjectionKey<MenuCheckboxItem> = Symbol("MenuCheckboxItem")
 const RADIO_GROUP: InjectionKey<MenuRadioGroup> = Symbol("MenuRadioGroup")
-const RADIO_ITEM: InjectionKey<unknown> = Symbol("MenuRadioItem")
+// A radio item's value as it is now, for its indicator.
+const RADIO_ITEM: InjectionKey<Readonly<Ref<unknown>>> = Symbol("MenuRadioItem")
 const ANY = null as unknown as PropType<unknown>
 
 function inside<T>(key: InjectionKey<T>, parent: string): T {
@@ -292,16 +294,17 @@ const RadioItem = defineComponent({
   inheritAttrs: false,
   props: { ...ITEM_PROPS, value: { type: ANY, required: true } },
   setup(props, { attrs, slots }) {
-    // An item is its value (the caller's object, never Vue's proxy of it) for as long as it is
-    // in the page.
-    const value = ownValue(props.value)
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,
       closeOnSelect: props.closeOnSelect,
       closeOnClick: props.closeOnClick,
     }))
-    const part = inside(RADIO_GROUP, "RadioGroup").item(value, () => defined(options.get()))
+    const group = inside(RADIO_GROUP, "RadioGroup")
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const part = computed(() => group.item(value.value, () => defined(options.get())))
     provide(RADIO_ITEM, value)
     const Element = partComponent("MenuRadioItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
@@ -319,13 +322,11 @@ const RadioItemIndicator = defineComponent({
   props: { keepMounted: Boolean },
   setup(props, { attrs, slots }) {
     const group = inside(RADIO_GROUP, "RadioGroup")
-    const value = inject(RADIO_ITEM)
+    const value = inject(RADIO_ITEM, undefined)
     // In the page while chosen, and through its exit.
-    const indicator = controller(
-      () => group.indicator(value),
-      () => ({})
-    )
-    const mounted = fromSignal(indicator.mounted)
+    const indicator = computed(() => group.indicator(value?.value))
+    mounting(indicator)
+    const mounted = fromSignal(computed(() => indicator.value.mounted))
     const Element = partComponent("MenuRadioItemIndicatorElement", "span", () => indicator)
     return () => (mounted.value || props.keepMounted ? h(Element, attrs, slots) : null)
   },

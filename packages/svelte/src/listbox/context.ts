@@ -4,6 +4,7 @@ import { getContext, setContext } from "svelte"
 const KEY = Symbol("Listbox")
 const GROUP = Symbol("ListboxGroup")
 
+// An item's value as it is now (a getter), for the parts inside it.
 export const ITEM = Symbol("ListboxItem")
 
 export const provide = (controller: Listbox): Listbox => setContext(KEY, controller)

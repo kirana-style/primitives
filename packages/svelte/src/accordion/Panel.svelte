@@ -7,9 +7,9 @@
   // `keepMounted` keeps the closed panel in the page, `hidden`.
   let { keepMounted = false, ...rest }: PanelProps = $props()
   const item = useItem()
-  const mounted = fromSignal(item.mounted)
+  const mounted = $derived(fromSignal(item.current.mounted))
 </script>
 
 {#if mounted.current || keepMounted}
-  <Part of={item.panel} tag="div" {...rest} />
+  <Part of={item.current.panel} tag="div" {...rest} />
 {/if}

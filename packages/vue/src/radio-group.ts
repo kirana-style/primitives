@@ -7,8 +7,8 @@ import type {
   RadioGroupProps,
   RadioItemOptions,
 } from "@kirana-ui/core/radio-group"
-import { defineComponent, h, inject, onBeforeUnmount, onMounted, provide, useId } from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import { useFieldAround } from "./field-context.ts"
@@ -16,6 +16,7 @@ import {
   context,
   controller,
   fromSignal,
+  mounting,
   optional,
   ownValue,
   partComponent,
@@ -33,7 +34,8 @@ import type {
 type State = StatesOf<"radioGroup">
 
 const scope = context<Controller>("RadioGroup")
-const ITEM: InjectionKey<unknown> = Symbol("RadioGroupItem")
+// An item's value as it is now, for its indicator.
+const ITEM: InjectionKey<Readonly<Ref<unknown>>> = Symbol("RadioGroupItem")
 
 const RootElement = partComponent("RadioGroupRootElement", "div", () => scope.use().root)
 
@@ -103,14 +105,14 @@ const Item = defineComponent({
     id: String,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value (the caller's object, never Vue's proxy of it) for as long as it is
-    // in the page.
-    const value = ownValue(props.value)
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({ disabled: props.disabled, id: props.id }))
     const read = () => defined(options.get())
     const group = scope.use()
-    const item = group.item(value, read)
-    const input = group.itemInput(value, read)
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const item = computed(() => group.item(value.value, read))
+    const input = computed(() => group.itemInput(value.value, read))
     provide(ITEM, value)
     const Input = partComponent("RadioGroupItemInput", "input", () => input)
     // Its native input is the element's last child, whatever element the caller asked for.
@@ -135,14 +137,14 @@ const Indicator = defineComponent({
   inheritAttrs: false,
   props: { keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const indicator = scope.use().indicator(inject(ITEM))
-    let stop: (() => void) | undefined
-    onMounted(() => {
-      stop = indicator.mount()
-    })
-    onBeforeUnmount(() => stop?.())
-    const mounted = fromSignal(indicator.mounted)
-    const Element = partComponent("RadioGroupIndicatorElement", "span", () => indicator.part)
+    const made = scope.use()
+    const value = inject(ITEM, undefined)
+    const indicator = computed(() => made.indicator(value?.value))
+    mounting(indicator)
+    const mounted = fromSignal(computed(() => indicator.value.mounted))
+    const Element = partComponent("RadioGroupIndicatorElement", "span", () =>
+      computed(() => indicator.value.part)
+    )
     return () => (mounted.value || props.keepMounted ? h(Element, attrs, slots) : null)
   },
 }) as unknown as PartComponent<"span", State["indicator"], IndicatorProps>

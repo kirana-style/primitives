@@ -21,7 +21,15 @@ import type { JSX } from "@solidjs/web"
 import { DirectionContext } from "./direction-context.ts"
 import { positioned } from "./popover.tsx"
 import type { PositionerOptions } from "./popover.tsx"
-import { Part, Portal as BodyPortal, controller, fromSignal, split, toSignal } from "./runtime.tsx"
+import {
+  Part,
+  Portal as BodyPortal,
+  controller,
+  fromSignal,
+  remade,
+  split,
+  toSignal,
+} from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["triggerMenu"]
@@ -183,12 +191,14 @@ function Item(props: ItemProps): JSX.Element {
     onSelect: local.onSelect,
     id: local.id ?? generated,
   }))
-  const part = useTriggerMenu().item(
-    untrack(() => local.value),
-    () => options.get(),
-    useContext(GroupContext) ?? undefined
+  const made = useTriggerMenu()
+  const group = useContext(GroupContext) ?? undefined
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => made.item(value, () => options.get(), group)
   )
-  return <Part of={part} tag="div" {...rest} />
+  return <Part of={part()} tag="div" {...rest} />
 }
 
 export const TriggerMenu = {

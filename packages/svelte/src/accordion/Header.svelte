@@ -4,7 +4,7 @@
   import type { HeaderProps } from "./types.ts"
 
   let props: HeaderProps = $props()
-  const part = useItem().header
+  const item = useItem()
 </script>
 
-<Part of={part} tag="h3" {...props} />
+<Part of={item.current.header} tag="h3" {...props} />

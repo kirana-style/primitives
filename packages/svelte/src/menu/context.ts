@@ -7,6 +7,7 @@ const GROUP = Symbol("MenuGroup")
 const CHECKBOX = Symbol("MenuCheckboxItem")
 const RADIO_GROUP = Symbol("MenuRadioGroup")
 
+// A radio item's value as it is now (a getter), for its indicator.
 export const RADIO_ITEM = Symbol("MenuRadioItem")
 
 const MENUBAR = Symbol("Menubar")

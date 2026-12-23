@@ -11,7 +11,7 @@ import type {
   CommandProps,
   Command as Controller,
 } from "@kirana-ui/core/command"
-import { defineComponent, h, inject, provide, useId } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
 import type { InjectionKey, PropType } from "vue"
 
 import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
@@ -187,7 +187,10 @@ const Item = defineComponent({
       index: props.index,
       id: props.id ?? generated,
     }))
-    const part = scope.use().item(props.value, () => options.get(), inject(GROUP, undefined))
+    const made = scope.use()
+    const group = inject(GROUP, undefined)
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const part = computed(() => made.item(props.value, () => options.get(), group))
     const Element = partComponent("CommandItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },

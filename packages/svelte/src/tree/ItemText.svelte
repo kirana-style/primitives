@@ -4,7 +4,7 @@
   import type { ItemTextProps } from "./types.ts"
 
   let props: ItemTextProps = $props()
-  const part = useItem().text
+  const item = useItem()
 </script>
 
-<Part of={part} tag="span" {...props} />
+<Part of={item.current.text} tag="span" {...props} />

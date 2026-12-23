@@ -14,7 +14,7 @@ import type {
   TriggerMenuItemOptions,
   TriggerMenuProps,
 } from "@kirana-ui/core/trigger-menu"
-import { defineComponent, h, inject, provide, useId } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
 import type { Component, InjectionKey, PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -198,7 +198,10 @@ const Item = defineComponent({
       onSelect,
       id: props.id ?? generated,
     }))
-    const part = scope.use().item(props.value, () => options.get(), inject(GROUP, undefined))
+    const made = scope.use()
+    const group = inject(GROUP, undefined)
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const part = computed(() => made.item(props.value, () => options.get(), group))
     const Element = partComponent("TriggerMenuItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
   },

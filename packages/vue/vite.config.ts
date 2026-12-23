@@ -8,11 +8,11 @@ const BROWSERS = (process.env.BROWSERS ?? "chromium,firefox").split(",") as (
   | "webkit"
 )[]
 
-// The Vue adapter in a browser (`test/*.test.ts`, its pages written with `h`, so no compiler
-// is needed), in Vue's development build: a project of the root's tests, run by `vp run browser`.
+// The Vue adapter in a browser (`test/*.test.ts`): pages written with `h()`, so no compiler of
+// Vue's templates is needed. A project of the root's tests, run by `vp run browser`.
 export default defineConfig({
   root: import.meta.dirname,
-  // Vue's flags, set as its own plugin sets them for a page.
+  // Vue's flags for a bundler, as its own plugin defines them.
   define: {
     __VUE_OPTIONS_API__: "true",
     __VUE_PROD_DEVTOOLS__: "false",
@@ -21,7 +21,7 @@ export default defineConfig({
   // Known before the first test asks for it: a dependency found late reloads the page. The
   // core's own is found through the core, as this package does not depend on it itself.
   optimizeDeps: {
-    include: ["vite-plus/test/browser", "vue", "@kirana-ui/core > @floating-ui/dom"],
+    include: ["vue", "vite-plus/test/browser", "@kirana-ui/core > @floating-ui/dom"],
   },
   test: {
     name: "vue",

@@ -230,7 +230,7 @@ vp install            # first, and after bun.lock changes
 vp run check          # format, lint with types, type check; warnings fail
 vp run types          # Vue's and Svelte's templates: vue-tsc and svelte-check
 vp run test           # what needs no browser: the core's reactivity, the types, each adapter on a server
-vp run browser        # the core's services with no framework, and the Solid and Vue adapters, in Chromium and Firefox (BROWSERS=… for others)
+vp run browser        # the core's services with no framework, and the Solid, Vue, Svelte and Angular adapters, in Chromium and Firefox (BROWSERS=… for others)
 vp run vocabulary     # packages/vocabulary from the core's part definitions
 vp run build          # each adapter's fixture, with its server-rendered page
 vp run conformance    # the scenarios on every adapter (Chromium), the DOM compared across them

@@ -11,8 +11,8 @@ import type {
   DataGridRow,
   DataGridSort,
 } from "@kirana-ui/core/data-grid"
-import { defineComponent, h, inject, provide, useId } from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import { context, controller, optional, ownValue, partComponent, toSignal } from "./runtime.ts"
@@ -28,7 +28,8 @@ type State = StatesOf<"dataGrid">
 
 const scope = context<Controller>("DataGrid")
 // The row a part is inside, for its cells' box.
-const ROW: InjectionKey<DataGridRow> = Symbol("DataGridRow")
+// The row as it is now: made again for another value.
+const ROW: InjectionKey<Readonly<Ref<DataGridRow>>> = Symbol("DataGridRow")
 const ANY = null as unknown as PropType<unknown>
 
 const RootElement = partComponent("DataGridRootElement", "table", () => scope.use().root)
@@ -108,11 +109,13 @@ const Row = defineComponent({
   },
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: props.disabled }))
-    // A row is its value (the caller's object, never Vue's proxy of it) for as long as it is in
-    // the page.
-    const row = scope.use().row(ownValue(props.value), () => defined(options.get()))
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
+    const made = scope.use()
+    // Made again for another value: a page that keeps its rows by place gives one another.
+    const row = computed(() => made.row(value.value, () => defined(options.get())))
     provide(ROW, row)
-    const Element = partComponent("DataGridRowElement", "tr", () => row.root)
+    const Element = partComponent("DataGridRowElement", "tr", () => computed(() => row.value.root))
     return () => h(Element, attrs, slots)
   },
 }) as unknown as PartComponent<"tr", State["row"], RowProps>
@@ -137,7 +140,7 @@ const ColumnHeader = defineComponent({
   },
 }) as unknown as PartComponent<"th", State["columnHeader"], ColumnHeaderProps>
 
-function useRow(): DataGridRow {
+function useRow(): Readonly<Ref<DataGridRow>> {
   const row = inject(ROW, undefined)
   if (!row) throw new Error("<DataGrid.SelectRow> must be inside <DataGrid.Row>")
   return row
@@ -164,9 +167,8 @@ export const DataGrid = {
     "button",
     () => scope.use().selectAll
   ),
-  SelectRow: partComponent<"button", State["selectRow"]>(
-    "DataGridSelectRow",
-    "button",
-    () => useRow().checkbox
-  ),
+  SelectRow: partComponent<"button", State["selectRow"]>("DataGridSelectRow", "button", () => {
+    const row = useRow()
+    return computed(() => row.value.checkbox)
+  }),
 }

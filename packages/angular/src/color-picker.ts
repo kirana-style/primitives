@@ -42,6 +42,7 @@ import {
   mounted,
   onServer,
   ownText,
+  remade,
   statePart,
 } from "./runtime"
 
@@ -244,8 +245,11 @@ export class KpColorPickerSwatchTrigger implements OnInit {
   /** The part's state, as its `data-*` attributes say it, for the template. */
   readonly state = this.put.state
 
+  // Made again for another colour: a page that keeps its swatches by place gives one another.
+  private readonly made = remade(this.value, (value) => this.root.controller.swatchTrigger(value))
+
   ngOnInit(): void {
-    this.put(this.root.controller.swatchTrigger(this.value()))
+    this.put(this.made)
   }
 }
 

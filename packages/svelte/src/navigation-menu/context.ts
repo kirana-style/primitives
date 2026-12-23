@@ -15,10 +15,13 @@ export function useNavigation(): NavigationMenu {
   return controller
 }
 
-export const provideItem = (item: NavigationMenuItem): NavigationMenuItem => setContext(ITEM, item)
+/** An item as it is now: made again when its `value` changes. */
+export type HeldItem = { readonly current: NavigationMenuItem }
 
-export function useItem(): NavigationMenuItem {
-  const item = getContext<NavigationMenuItem | undefined>(ITEM)
+export const provideItem = (item: HeldItem): HeldItem => setContext(ITEM, item)
+
+export function useItem(): HeldItem {
+  const item = getContext<HeldItem | undefined>(ITEM)
   if (!item) throw new Error("A NavigationMenu part must be inside <NavigationMenu.Item>")
   return item
 }

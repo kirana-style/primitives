@@ -126,11 +126,15 @@
         "tslib": "catalog:",
       },
       "devDependencies": {
+        "@analogjs/vite-plugin-angular": "catalog:",
+        "@angular/common": "catalog:",
         "@angular/compiler": "catalog:",
         "@angular/compiler-cli": "catalog:",
         "@angular/core": "catalog:",
+        "@angular/platform-browser": "catalog:",
         "ng-packagr": "catalog:",
         "typescript": "~6.0.3",
+        "vite": "catalog:",
       },
       "peerDependencies": {
         "@angular/core": ">=20.0.0",

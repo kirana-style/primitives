@@ -43,6 +43,34 @@ note. Three places hold them:
   `tests/core/message-scroller.test.ts` ("goes to an item by the value it has now", "goes
   the way its caller says now") and `tests/core/web.test.ts` ("a message scroller: an item's
   value and a button's direction follow their attributes").
+- **An item follows its value, as React's does.** Vue, Svelte, Solid and Angular made a list's
+  item from its `value` once, as it was first drawn, and kept that part for as long as the
+  item was in the page; React makes it again (`useMemo` on the value). A page that keeps its
+  items by place (a virtualized list keyed by index, `v-for` keyed by index, an `{#each}` keyed
+  by index, `<For keyed={false}>`, `@for (…; track $index)`) hands an item another value in
+  place, and the item went on answering for the first: a filter moved "Item 11" into the row
+  first drawn as "Item 3", the arrows highlighted it, and Enter chose "Item 3". An item, and
+  every part made from its value (its indicator, its text, a chip and its remove button, a
+  radio's input, a tab's panel, an accordion item's, a navigation menu item's, a tree node's
+  and a grid row's parts, a preset, a swatch), is made again when the value changes, and its
+  element moves from the old part to the new one, the old one letting go first, as React's
+  ref does: the core's places then carry a virtualized highlight across. Each runtime has the
+  one place that does it: Vue's `partComponent` takes a ref of a part (`computed`) and
+  `mounting` mounts one; Svelte's `partProps` attaches again for another part, and `remade`
+  makes one again before the page is drawn, never in a `$derived`, which may not write
+  state; Solid's `Part` follows its `of`, and `remade` makes one outside the memo's owner;
+  Angular's `remade` is a core signal that `hostPart`, `statePart`, `innerPart`,
+  `presentWhile`, `mounted` and `mountedAtOnce` follow. What a part is by its place, its day,
+  its segment or its group's id is not this. Held by `packages/vue/test/items.test.ts`,
+  `packages/svelte/test/items.test.ts`, `packages/solid/test/items.test.tsx` and
+  `packages/angular/test/items.test.ts`: on each, a listbox, a select, a combobox, a command,
+  a menu's radio group, a radio group and a segmented control drawn by place and given other
+  values, and a virtualized combobox whose filter moves its rows ("follows its caller's
+  filter"); on Vue, Solid and Angular, tabs and an accordion too. Attaching again is for
+  another part only: Svelte reads a component's props again whenever any of them changes (a
+  field's `value` as one types), and a new attachment for the same part let the part go and
+  take it again, so a mentions input typed into no longer said its menu was open.
+  `partProps` keeps one function per part; held by `packages/svelte/test/part.test.ts`.
 - **State is never taken from an ancestor of the same kind.** A tab set inside another's panel
   has its own value. The conformance page nests one for this.
 - **What comes and goes takes its state as it is when it starts.** A presence took `mounted`

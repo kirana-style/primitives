@@ -82,6 +82,40 @@ export function controller<P extends Record<string, unknown>, C extends { mount(
   return made
 }
 
+/**
+ * What a component makes from a prop it follows (an item's part, from its `value`): made at
+ * once, and made again before the page is next drawn when the prop is another, as React's
+ * `useMemo` does. A page that keeps its items by place gives an item another value. Not made in
+ * a `$derived`: making a part may tell the core, whose answer writes Svelte state, and a derived
+ * may not write any. `current` is tracked.
+ */
+export function remade<T, R>(read: () => T, make: (value: T) => R): { readonly current: R } {
+  let from = untrack(read)
+  let current = $state.raw(untrack(() => make(from)))
+  $effect.pre(() => {
+    const next = read()
+    if (Object.is(next, from)) return
+    from = next
+    current = untrack(() => make(next))
+  })
+  return {
+    get current() {
+      return current
+    },
+  }
+}
+
+/**
+ * Mounts what `remade` holds while the component is in the page: made again, the one it was
+ * stops and the new one starts.
+ */
+export function mounting(made: { readonly current: { mount(): () => void } }): void {
+  $effect(() => {
+    const now = made.current
+    return untrack(() => now.mount())
+  })
+}
+
 // HTML's boolean attributes, which Svelte sets as properties: a part's `""` means "present".
 const BOOLEAN = new Set([
   "hidden",
@@ -136,12 +170,25 @@ export function partProps(
 ): { readonly current: PartProps; readonly state: PartState } {
   const key = createAttachmentKey()
   const own = $derived(fromSignal(part().props))
-  // One function for the element's life: Svelte runs an attachment again when it is another.
-  const attachment = (element: HTMLElement) =>
-    untrack(() => {
-      untype(element)
-      return part().attach(element)
-    })
+  // One function for each part the element is given: Svelte runs an attachment again when it is
+  // another, letting the one before go first. A part made again for another value (an item whose
+  // page gives it one) takes the same element over, as React's does. The same part keeps the same
+  // function: reading the part is read again whenever any of the component's props changes (a
+  // field's `value` as one types), and a new function for it would let the part go and take it
+  // again, losing what the core keeps of the element.
+  let given: Part | undefined
+  let attaching: ((element: HTMLElement) => () => void) | undefined
+  const attachment = $derived.by(() => {
+    const now = part()
+    if (now === given && attaching) return attaching
+    given = now
+    attaching = (element: HTMLElement) =>
+      untrack(() => {
+        untype(element)
+        return now.attach(element)
+      })
+    return attaching
+  })
   const current = $derived({
     ...mergeProps(caller(), toSvelte(forElement(own.current, caller(), tag?.()))),
     ...attachmentsOf(caller()),

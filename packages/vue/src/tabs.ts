@@ -8,7 +8,7 @@ import type {
   TabsListOptions,
   TabsProps,
 } from "@kirana-ui/core/tabs"
-import { defineComponent, h, onBeforeUnmount, onMounted, useId, watchEffect } from "vue"
+import { computed, defineComponent, h, useId, watchEffect } from "vue"
 import type { PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -18,6 +18,7 @@ import {
   context,
   controller,
   fromSignal,
+  mounting,
   optional,
   partComponent,
   toSignal,
@@ -116,8 +117,9 @@ const Tab = defineComponent({
   props: { value: { type: ANY, required: true }, disabled: optional(BOOLEAN_ATTRIBUTE) },
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: booleanAttribute(props.disabled) }))
-    // A tab is its value for as long as it is in the page.
-    const part = scope.use().tab(props.value, () => defined(options.get()))
+    const made = scope.use()
+    // Made again for another value: a page that keeps its tabs by place gives one another.
+    const part = computed(() => made.tab(props.value, () => defined(options.get())))
     const Element = partComponent("TabsTabElement", "button", () => part)
     return () => h(Element, attrs, slots)
   },
@@ -136,14 +138,11 @@ const Panel = defineComponent({
   inheritAttrs: false,
   props: { value: { type: ANY, required: true }, keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const panel = scope.use().panel(props.value)
-    let stop: (() => void) | undefined
-    onMounted(() => {
-      stop = panel.mount()
-    })
-    onBeforeUnmount(() => stop?.())
-    const mounted = fromSignal(panel.mounted)
-    const Element = partComponent("TabsPanelElement", "div", () => panel.part)
+    const made = scope.use()
+    const panel = computed(() => made.panel(props.value))
+    mounting(panel)
+    const mounted = fromSignal(computed(() => panel.value.mounted))
+    const Element = partComponent("TabsPanelElement", "div", () => computed(() => panel.value.part))
     return () => (mounted.value || props.keepMounted ? h(Element, attrs, slots) : null)
   },
 }) as unknown as PartComponent<"div", State["panel"], PanelProps>

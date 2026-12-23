@@ -18,6 +18,8 @@
     "packages/react/src",
     "packages/react/examples",
     "packages/vue/src",
+    "packages/vue/test",
+    "packages/vue/vite.config.ts",
     "packages/web/src",
     "packages/vocabulary/src",
     "tests",

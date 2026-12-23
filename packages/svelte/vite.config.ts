@@ -17,6 +17,8 @@ export default defineConfig({
   plugins: [svelte({ compilerOptions: { dev: true } })],
   // Svelte's client build, not the server's the unit tests render with.
   resolve: { conditions: ["browser"] },
+  // Known before the first test asks for it: a dependency found late reloads the page.
+  optimizeDeps: { include: ["vite-plus/test/browser"] },
   test: {
     name: "svelte",
     include: ["test/**/*.test.ts"],

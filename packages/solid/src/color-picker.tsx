@@ -19,7 +19,7 @@ import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
 import { FieldContext } from "./field-context.ts"
-import { Part, controller, fromSignal, split } from "./runtime.tsx"
+import { Part, controller, fromSignal, remade, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["colorPicker"]
@@ -199,8 +199,13 @@ export type SwatchTriggerProps = PartComponentProps<
 
 function SwatchTrigger(props: SwatchTriggerProps): JSX.Element {
   const [local, rest] = split(props, ["value"])
-  const part = useColorPicker().swatchTrigger(untrack(() => local.value))
-  return <Part of={part} tag="button" {...rest} />
+  const picker = useColorPicker()
+  // Made again for another colour: a page that keeps its swatches by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => picker.swatchTrigger(value)
+  )
+  return <Part of={part()} tag="button" {...rest} />
 }
 
 export type EyeDropperTriggerProps = PartComponentProps<

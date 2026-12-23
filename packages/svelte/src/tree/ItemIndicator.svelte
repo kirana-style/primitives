@@ -4,7 +4,7 @@
   import type { ItemIndicatorProps } from "./types.ts"
 
   let props: ItemIndicatorProps = $props()
-  const part = useItem().indicator
+  const item = useItem()
 </script>
 
-<Part of={part} tag="span" {...props} />
+<Part of={item.current.indicator} tag="span" {...props} />

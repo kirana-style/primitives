@@ -4,7 +4,7 @@
   import type { ItemRowProps } from "./types.ts"
 
   let props: ItemRowProps = $props()
-  const part = useItem().row
+  const item = useItem()
 </script>
 
-<Part of={part} tag="div" {...props} />
+<Part of={item.current.row} tag="div" {...props} />

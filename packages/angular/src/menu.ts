@@ -28,7 +28,15 @@ import { createMenubar } from "@kirana-ui/core/menubar"
 import type { Menubar } from "@kirana-ui/core/menubar"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  presentWhile,
+  remade,
+} from "./runtime"
 
 /** The menu a part is in: the root's, or a submenu's. */
 const KP_MENU = new InjectionToken<{ controller: Menu }>("KpMenu")
@@ -493,9 +501,14 @@ export class KpMenuRadioItem implements OnInit {
     this.options.bound(changes)
   }
 
-  ngOnInit(): void {
+  // Made again for another value: a page that keeps its items by place gives one another.
+  private readonly made = remade(this.value, (value) => {
     const options = this.options()
-    this.put(this.owner.group.item(this.value(), () => defined(options.get())))
+    return this.owner.group.item(value, () => defined(options.get()))
+  })
+
+  ngOnInit(): void {
+    this.put(this.made)
   }
 }
 
@@ -505,12 +518,13 @@ export class KpMenuRadioItemIndicator implements OnInit {
   private readonly item = inject(KpMenuRadioItem)
   private readonly present = presentWhile()
   private readonly mount = mounted()
+  private readonly indicator = remade(this.item.value, (value) =>
+    this.item.owner.group.indicator(value)
+  )
 
   ngOnInit(): void {
-    const { group } = this.item.owner
     // In the page while chosen, and through its exit.
-    const indicator = group.indicator(this.item.value())
-    this.mount(indicator)
-    this.present(indicator.mounted, indicator)
+    this.mount(this.indicator)
+    this.present(() => this.indicator.get().mounted.get(), this.indicator)
   }
 }

@@ -456,6 +456,20 @@ note. Three places hold them:
   that is shown. While the list is open, Enter is never the form's.
 - **A combobox's text is the core's to write.** A framework that held the input's `value`
   would write it in its own time, over what was typed since.
+- **A combobox's input follows a value its caller sets.** Only choosing wrote the input: a
+  value set from outside marked its row chosen and left the old text. The input now says the
+  label of a value its caller sets, nothing for `null`, over what was typed, as Base UI's does
+  (told as `"input-reset"`); a value no item names says itself, an object its `value`, until a
+  label comes for it. Not where the text is not the value's: with `multiple` (what is looked
+  for, beside the chips), `inline` (its input keeps what was typed), an input in the popup, or
+  a text the caller gives (`inputValue` or `defaultInputValue` as the combobox is made). That
+  is read once: a framework's binding holds every text it is told, and read as it goes, a
+  Svelte combobox with nothing bound would stop following at the first letter. A value the
+  combobox asked for itself
+  is not followed when it comes back: its text was written as it was asked, and a caller who
+  gives it back a turn later would put that text over what was typed since. An autocomplete's
+  value is its text, which the input already shows. Held by
+  `tests/core/combobox-outside-value.test.ts`.
 - **Tab from an input inside a popup goes on from the button.** The popup is drawn at the
   end of `<body>`: from its input the browser's Tab went on from there and left the page, the
   popup closing for the focus that left. The input's Tab now puts focus on the button and

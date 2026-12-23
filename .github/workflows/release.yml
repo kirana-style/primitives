@@ -60,7 +60,7 @@ jobs:
     steps:
       # A token other than GITHUB_TOKEN, so the Release PR's commits start CI like any other's.
       - id: release
-        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ secrets.RELEASE_TOKEN }}
           config-file: release-please-config.json
@@ -95,7 +95,7 @@ jobs:
           token: ${{ secrets.RELEASE_TOKEN }}
 
       # Node.js and Bun only: the install below must be free to rewrite bun.lock.
-      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         if: steps.pr.outputs.branch != ''
         with:
           node-version-file: .node-version
@@ -209,7 +209,7 @@ jobs:
       # identity. (A placeholder token in `.npmrc` is what npm falls back to, and reports as an
       # E404 on the upload, when a package has no trusted publisher.) The Node.js this installs
       # carries an npm new enough for it; the script refuses an older one.
-      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           node-version-file: .node-version
           run-install: false
@@ -238,7 +238,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           node-version-file: .node-version
           run-install: false

@@ -182,7 +182,8 @@ jobs:
           exit 1
 
       # The core's services on their own, with no framework: focus, layers, presence, hover,
-      # positioning, in this job's engine. Once for each engine, in its first share.
+      # positioning; and the Solid and Angular adapters' own tests, in this job's engine. Once
+      # for each engine, in its first share.
       - name: Core services
         if: matrix.part == 1
         env:

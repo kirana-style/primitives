@@ -16,13 +16,30 @@ import type {
 } from "@kirana-ui/core/trigger-menu"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  popupOf,
+  presentWhile,
+} from "./runtime"
 
 /**
  * `<ng-container kpTriggerMenu [triggers]="['@', '/']">`: the popup a text field opens when a
  * trigger is typed in it. It draws no element of its own. `[(open)]` is whether it shows.
  */
-@Directive({ selector: "[kpTriggerMenu]", exportAs: "kpTriggerMenu" })
+@Directive({
+  selector: "[kpTriggerMenu]",
+  exportAs: "kpTriggerMenu",
+  providers: [
+    popupOf(
+      () => KpTriggerMenu,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpTriggerMenu implements OnInit {
   /** The texts that open the menu as they are typed. Default `["@"]`. */
   readonly triggers = input<readonly string[]>()

@@ -28,7 +28,15 @@ import { createMenubar } from "@kirana-ui/core/menubar"
 import type { Menubar } from "@kirana-ui/core/menubar"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  popupOf,
+  presentWhile,
+} from "./runtime"
 
 /** The menu a part is in: the root's, or a submenu's. */
 const KP_MENU = new InjectionToken<{ controller: Menu }>("KpMenu")
@@ -118,6 +126,10 @@ abstract class MenuRoot implements OnInit {
   exportAs: "kpMenu",
   providers: [
     { provide: KP_MENU, useExisting: forwardRef(() => KpMenu) },
+    popupOf(
+      () => KpMenu,
+      (root) => root.controller.mounted
+    ),
     // A menu written inside a bar's menu is not one of the bar's.
     { provide: KP_MENUBAR, useValue: null },
   ],
@@ -184,7 +196,13 @@ export class KpMenubar implements OnInit {
 @Directive({
   selector: "[kpMenuSubmenuRoot]",
   exportAs: "kpMenuSubmenuRoot",
-  providers: [{ provide: KP_MENU, useExisting: forwardRef(() => KpMenuSubmenuRoot) }],
+  providers: [
+    { provide: KP_MENU, useExisting: forwardRef(() => KpMenuSubmenuRoot) },
+    popupOf(
+      () => KpMenuSubmenuRoot,
+      (root) => root.controller.mounted
+    ),
+  ],
 })
 export class KpMenuSubmenuRoot extends MenuRoot {
   protected readonly parent = inject(KP_MENU, { skipSelf: true })

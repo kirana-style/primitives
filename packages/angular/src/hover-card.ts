@@ -16,10 +16,27 @@ import type { HoverCardOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createHoverCard } from "@kirana-ui/core/hover-card"
 import type { HoverPopup, HoverPopupActions } from "@kirana-ui/core/hover-card"
 
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  popupOf,
+  presentWhile,
+} from "./runtime"
 
 /** On any element, or on `<ng-container>` to draw none. */
-@Directive({ selector: "[kpHoverCard]", exportAs: "kpHoverCard" })
+@Directive({
+  selector: "[kpHoverCard]",
+  exportAs: "kpHoverCard",
+  providers: [
+    popupOf(
+      () => KpHoverCard,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpHoverCard implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })

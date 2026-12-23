@@ -46,6 +46,7 @@ import {
   mounted,
   onServer,
   ownText,
+  popupOf,
   presentWhile,
 } from "./runtime"
 
@@ -55,7 +56,16 @@ import {
  * that hosts `KpCombobox` makes it an autocomplete with
  * `hostInputs(KpCombobox, { kpAutocomplete: () => true })`.
  */
-@Directive({ selector: "[kpCombobox],[kpAutocomplete]", exportAs: "kpCombobox" })
+@Directive({
+  selector: "[kpCombobox],[kpAutocomplete]",
+  exportAs: "kpCombobox",
+  providers: [
+    popupOf(
+      () => KpCombobox,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpCombobox<Value = unknown, Multiple extends boolean = false> implements OnInit {
   /**
    * Whether it is an autocomplete: set by the `kpAutocomplete` attribute, and given by a

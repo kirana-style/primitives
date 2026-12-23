@@ -16,13 +16,30 @@ import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createPopover } from "@kirana-ui/core/popover"
 import type { Popover, PopoverActions } from "@kirana-ui/core/popover"
 
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  popupOf,
+  presentWhile,
+} from "./runtime"
 
 /** `modal` as an attribute writes it: there or not, or `"trap-focus"`. */
 const modalAttribute = (value: unknown): boolean | "trap-focus" =>
   value === "trap-focus" ? value : booleanAttribute(value)
 
-@Directive({ selector: "[kpPopover]", exportAs: "kpPopover" })
+@Directive({
+  selector: "[kpPopover]",
+  exportAs: "kpPopover",
+  providers: [
+    popupOf(
+      () => KpPopover,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpPopover implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })

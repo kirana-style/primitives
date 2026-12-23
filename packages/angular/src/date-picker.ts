@@ -28,7 +28,7 @@ import { KpCalendar } from "./calendar"
 import { KpDateField } from "./date-field"
 import { KP_DIRECTION } from "./direction-token"
 import { KpPopover } from "./popover"
-import { KpIds, hostPart, inputsSignal, mounted } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, popupOf } from "./runtime"
 
 /** What a date field's, a popover's or a calendar's directives find as their root. */
 const stands = (pick: (picker: DatePicker) => unknown) => ({
@@ -56,6 +56,10 @@ const stands = (pick: (picker: DatePicker) => unknown) => ({
     { provide: KpDateField, ...stands((picker) => picker.field) },
     { provide: KpPopover, ...stands((picker) => picker.popover) },
     { provide: KpCalendar, ...stands((picker) => picker.calendar) },
+    popupOf(
+      () => KpDatePicker,
+      (root) => root.controller.popover.mounted
+    ),
   ],
 })
 export class KpDatePicker<Mode extends DatePickerMode = DatePickerMode> implements OnInit {

@@ -23,7 +23,7 @@ import type { DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
 import type { Dialog, DialogActions } from "@kirana-ui/core/dialog"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, popupOf, presentWhile } from "./runtime"
 
 /** What only a drawer reads: on a dialog these inputs do nothing. */
 const DRAWER_ONLY = ["swipeDirection", "snapPoints", "snapPoint", "defaultSnapPoint"] as const
@@ -49,7 +49,16 @@ function sayDrawerOnly(given: { [name in (typeof DRAWER_ONLY)[number]]?: unknown
  * do nothing, and the console says so in development. An alert dialog has a root of its own,
  * `kpAlertDialog`.
  */
-@Directive({ selector: "[kpDialog],[kpDrawer]", exportAs: "kpDialog" })
+@Directive({
+  selector: "[kpDialog],[kpDrawer]",
+  exportAs: "kpDialog",
+  providers: [
+    popupOf(
+      () => KpDialog,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpDialog implements OnInit {
   /**
    * Whether it is a drawer: set by the `kpDrawer` attribute, and given by a directive that
@@ -179,7 +188,13 @@ export class KpDialog implements OnInit {
 @Directive({
   selector: "[kpAlertDialog]",
   exportAs: "kpDialog",
-  providers: [{ provide: KpDialog, useExisting: forwardRef(() => KpAlertDialog) }],
+  providers: [
+    { provide: KpDialog, useExisting: forwardRef(() => KpAlertDialog) },
+    popupOf(
+      () => KpAlertDialog,
+      (root) => root.controller.mounted
+    ),
+  ],
 })
 export class KpAlertDialog implements OnInit {
   readonly open = model<boolean | undefined>(undefined)

@@ -15,6 +15,7 @@ import {
   mounted,
   optionalBoolean,
   presentWhile,
+  remade,
   statePart,
 } from "./runtime"
 
@@ -102,7 +103,6 @@ export class KpTreeItem implements OnInit {
   readonly loading = input(false, { transform: booleanAttribute })
   /** What typing matches, when it is not the node's text. */
   readonly label = input<string>()
-  item!: TreeItem
   /** How deep it is, from 1: one more than the node around it. */
   readonly level: number = depth()
   private readonly root = inject(KpTree)
@@ -118,16 +118,28 @@ export class KpTreeItem implements OnInit {
     level: this.level,
   }))
 
+  /**
+   * The node as it is now, which its parts follow: made for the directive, since the controller
+   * makes a new node each time it is asked, and again for another value.
+   */
+  readonly current = remade(this.value, (value) => {
+    const options = this.options()
+    return this.root.controller.item(value, () => defined(options.get()))
+  })
+
+  /** The node as it is now. */
+  get item(): TreeItem {
+    return this.current.peek()
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     this.options.bound(changes)
   }
 
   ngOnInit(): void {
-    const options = this.options()
-    // Made once for the directive: the controller makes a new node each time it is asked.
-    this.item = this.root.controller.item(this.value(), () => defined(options.get()))
-    this.part(this.item.root)
-    this.mount(this.item)
+    const { current } = this
+    this.part(computed(() => current.get().root))
+    this.mount(current)
   }
 }
 
@@ -148,7 +160,8 @@ export class KpTreeItemRow implements OnInit {
   readonly state = this.put.state
 
   ngOnInit(): void {
-    this.put(this.owner.item.row)
+    const { current } = this.owner
+    this.put(computed(() => current.get().row))
   }
 }
 
@@ -164,7 +177,8 @@ export class KpTreeItemIndicator implements OnInit {
   readonly state = this.put.state
 
   ngOnInit(): void {
-    this.put(this.owner.item.indicator)
+    const { current } = this.owner
+    this.put(computed(() => current.get().indicator))
   }
 }
 
@@ -174,7 +188,8 @@ export class KpTreeItemText implements OnInit {
   private readonly put = hostPart()
 
   ngOnInit(): void {
-    this.put(this.owner.item.text)
+    const { current } = this.owner
+    this.put(computed(() => current.get().text))
   }
 }
 
@@ -192,7 +207,10 @@ export class KpTreeGroup implements OnInit {
   ngOnInit(): void {
     const options = this.kpTreeGroup()
     const keep = typeof options === "object" && options.keepMounted === true
-    const { mounted: inPage, group } = this.owner.item
-    this.present(keep ? computed(() => true) : inPage, group)
+    const { current } = this.owner
+    this.present(
+      keep ? computed(() => true) : () => current.get().mounted.get(),
+      computed(() => current.get().group)
+    )
   }
 }

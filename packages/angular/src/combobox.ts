@@ -46,7 +46,9 @@ import {
   mounted,
   onServer,
   ownText,
+  popupOf,
   presentWhile,
+  remade,
 } from "./runtime"
 
 /**
@@ -55,7 +57,16 @@ import {
  * that hosts `KpCombobox` makes it an autocomplete with
  * `hostInputs(KpCombobox, { kpAutocomplete: () => true })`.
  */
-@Directive({ selector: "[kpCombobox],[kpAutocomplete]", exportAs: "kpCombobox" })
+@Directive({
+  selector: "[kpCombobox],[kpAutocomplete]",
+  exportAs: "kpCombobox",
+  providers: [
+    popupOf(
+      () => KpCombobox,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpCombobox<Value = unknown, Multiple extends boolean = false> implements OnInit {
   /**
    * Whether it is an autocomplete: set by the `kpAutocomplete` attribute, and given by a
@@ -493,14 +504,18 @@ export class KpComboboxItem implements OnInit {
     index: this.index(),
     id: this.kpId() ?? this.generated,
   }))
+  // Made again for another value: a page that keeps its items by place gives one another.
+  private readonly made = remade(this.value, (value) => {
+    const options = this.options()
+    return this.root.controller.item(value, () => options.get(), this.within?.group)
+  })
 
   ngOnChanges(changes: SimpleChanges): void {
     this.options.bound(changes)
   }
 
   ngOnInit(): void {
-    const options = this.options()
-    this.put(this.root.controller.item(this.value(), () => options.get(), this.within?.group))
+    this.put(this.made)
   }
 }
 
@@ -510,12 +525,14 @@ export class KpComboboxItemIndicator implements OnInit {
   private readonly item = inject(KpComboboxItem)
   private readonly present = presentWhile()
   private readonly mount = mounted()
+  private readonly indicator = remade(this.item.value, (value) =>
+    this.item.root.controller.itemIndicator(value)
+  )
 
   ngOnInit(): void {
     // In the page while chosen, and through its exit.
-    const indicator = this.item.root.controller.itemIndicator(this.item.value())
-    this.mount(indicator)
-    this.present(indicator.mounted, indicator)
+    this.mount(this.indicator)
+    this.present(() => this.indicator.get().mounted.get(), this.indicator)
   }
 }
 
@@ -535,9 +552,10 @@ export class KpComboboxChip implements OnInit {
   readonly value = input.required<unknown>()
   readonly root = inject(KpCombobox)
   private readonly put = hostPart()
+  private readonly made = remade(this.value, (value) => this.root.controller.chip(value))
 
   ngOnInit(): void {
-    this.put(this.root.controller.chip(this.value()))
+    this.put(this.made)
   }
 }
 
@@ -545,9 +563,12 @@ export class KpComboboxChip implements OnInit {
 export class KpComboboxChipRemove implements OnInit {
   private readonly chip = inject(KpComboboxChip)
   private readonly put = hostPart()
+  private readonly made = remade(this.chip.value, (value) =>
+    this.chip.root.controller.chipRemove(value)
+  )
 
   ngOnInit(): void {
-    this.put(this.chip.root.controller.chipRemove(this.chip.value()))
+    this.put(this.made)
   }
 }
 

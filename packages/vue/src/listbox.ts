@@ -8,10 +8,18 @@ import type {
   ListboxItemOptions,
   ListboxProps,
 } from "@kirana-ui/core/listbox"
-import { defineComponent, h, inject, provide, useId } from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  context,
+  controller,
+  fromSignal,
+  optional,
+  ownValue,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   Changes,
   PartComponent,
@@ -24,7 +32,8 @@ import type {
 type State = StatesOf<"listbox">
 
 const scope = context<Controller>("Listbox")
-const ITEM: InjectionKey<unknown> = Symbol("ListboxItem")
+// An item's value as it is now, for the parts inside it.
+const ITEM: InjectionKey<Readonly<Ref<unknown>>> = Symbol("ListboxItem")
 const GROUP: InjectionKey<ListboxGroup> = Symbol("ListboxGroup")
 const ANY = null as unknown as PropType<unknown>
 
@@ -58,11 +67,12 @@ const Root = defineComponent({
   emits: ["update:value", "valueChange"],
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(createListbox, () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         multiple: props.multiple,
         disabled: props.disabled,
         loop: props.loop,
@@ -96,14 +106,16 @@ const Item = defineComponent({
     index: Number,
   },
   setup(props, { attrs, slots }) {
-    // An item is its value for as long as it is in the page.
-    const value = props.value
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
     const options = toSignal(() => ({
       disabled: props.disabled,
       label: props.label,
       index: props.index,
     }))
-    const part = scope.use().item(value, () => defined(options.get()))
+    const made = scope.use()
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const part = computed(() => made.item(value.value, () => defined(options.get())))
     provide(ITEM, value)
     const Element = partComponent("ListboxItemElement", "div", () => part)
     return () => h(Element, attrs, slots)
@@ -120,11 +132,11 @@ const ItemIndicator = defineComponent({
   inheritAttrs: false,
   props: { keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const value = inject(ITEM)
+    const value = inject(ITEM, undefined)
     const made = scope.use()
-    const selected = fromSignal(made.selected(value))
+    const selected = fromSignal(computed(() => made.selected(value?.value)))
     const Element = partComponent("ListboxItemIndicatorElement", "span", () =>
-      made.indicator(value)
+      computed(() => made.indicator(value?.value))
     )
     return () => (selected.value || props.keepMounted ? h(Element, attrs, slots) : null)
   },

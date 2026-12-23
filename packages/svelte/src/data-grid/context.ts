@@ -14,10 +14,13 @@ export function useDataGrid(): DataGrid {
 // The row a part is inside, for its cells' box.
 const ROW = Symbol("DataGridRow")
 
-export const provideRow = (row: DataGridRow): DataGridRow => setContext(ROW, row)
+/** A row as it is now: made again when its `value` changes. */
+export type HeldRow = { readonly current: DataGridRow }
 
-export function useRow(): DataGridRow {
-  const row = getContext<DataGridRow | undefined>(ROW)
+export const provideRow = (row: HeldRow): HeldRow => setContext(ROW, row)
+
+export function useRow(): HeldRow {
+  const row = getContext<HeldRow | undefined>(ROW)
   if (!row) throw new Error("<DataGrid.SelectRow> must be inside <DataGrid.Row>")
   return row
 }

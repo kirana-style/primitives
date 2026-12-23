@@ -8,11 +8,20 @@ import type {
   AccordionProps,
   Accordion as Controller,
 } from "@kirana-ui/core/accordion"
-import { defineComponent, h, inject, onBeforeUnmount, onMounted, provide, useId } from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import { computed, defineComponent, h, inject, provide, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
-import { context, controller, fromSignal, optional, partComponent, toSignal } from "./runtime.ts"
+import {
+  context,
+  controller,
+  fromSignal,
+  mounting,
+  optional,
+  ownValue,
+  partComponent,
+  toSignal,
+} from "./runtime.ts"
 import type {
   Changes,
   PartComponent,
@@ -25,10 +34,11 @@ import type {
 type State = StatesOf<"accordion">
 
 const scope = context<Controller>("Accordion")
-const ITEM: InjectionKey<AccordionItem> = Symbol("AccordionItem")
+// The item as it is now: made again for another value.
+const ITEM: InjectionKey<Readonly<Ref<AccordionItem>>> = Symbol("AccordionItem")
 const ANY = null as unknown as PropType<unknown>
 
-function useItem(): AccordionItem {
+function useItem(): Readonly<Ref<AccordionItem>> {
   const item = inject(ITEM, undefined)
   if (!item) throw new Error("An Accordion part must be inside <Accordion.Item>")
   return item
@@ -68,11 +78,12 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const direction = useDirectionAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createAccordion, { direction }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         multiple: props.multiple,
         disabled: props.disabled,
         orientation: props.orientation,
@@ -103,22 +114,26 @@ const Item = defineComponent({
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: props.disabled }))
     const generated = useId()
-    // An item is its value for as long as it is in the page.
-    const item = scope
-      .use()
-      .item(props.value === undefined ? generated : props.value, () => defined(options.get()))
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
+    const made = scope.use()
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const item = computed(() =>
+      made.item(value.value === undefined ? generated : value.value, () => defined(options.get()))
+    )
     provide(ITEM, item)
-    let stop: (() => void) | undefined
-    onMounted(() => {
-      stop = item.mount()
-    })
-    onBeforeUnmount(() => stop?.())
-    const Element = partComponent("AccordionItemElement", "div", () => item.root)
+    mounting(item)
+    const Element = partComponent("AccordionItemElement", "div", () =>
+      computed(() => item.value.root)
+    )
     return () => h(Element, attrs, slots)
   },
 }) as unknown as PartComponent<"div", State["item"], ItemProps>
 
-const PanelElement = partComponent("AccordionPanelElement", "div", () => useItem().panel)
+const PanelElement = partComponent("AccordionPanelElement", "div", () => {
+  const item = useItem()
+  return computed(() => item.value.panel)
+})
 
 export interface PanelProps extends PartComponentProps {
   /** Keeps the closed panel in the page, `hidden`. */
@@ -131,7 +146,8 @@ const Panel = defineComponent({
   inheritAttrs: false,
   props: { keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const mounted = fromSignal(useItem().mounted)
+    const item = useItem()
+    const mounted = fromSignal(computed(() => item.value.mounted))
     return () => (mounted.value || props.keepMounted ? h(PanelElement, attrs, slots) : null)
   },
 }) as unknown as PartComponent<"div", State["panel"], PanelProps>
@@ -141,11 +157,13 @@ export type TriggerProps = PartComponentProps
 export const Accordion = {
   Root,
   Item,
-  Header: partComponent<"h3", State["header"]>("AccordionHeader", "h3", () => useItem().header),
-  Trigger: partComponent<"button", State["trigger"]>(
-    "AccordionTrigger",
-    "button",
-    () => useItem().trigger
-  ),
+  Header: partComponent<"h3", State["header"]>("AccordionHeader", "h3", () => {
+    const item = useItem()
+    return computed(() => item.value.header)
+  }),
+  Trigger: partComponent<"button", State["trigger"]>("AccordionTrigger", "button", () => {
+    const item = useItem()
+    return computed(() => item.value.trigger)
+  }),
   Panel,
 }

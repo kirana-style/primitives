@@ -491,6 +491,53 @@ describe("a select's list that comes in scaled", () => {
       expect(bottom, `v${at}`).toBeGreaterThanOrEqual(-1)
     }
   })
+
+  it("steps a whole row at a time under its scroll arrows, down and up", async () => {
+    const { made, trigger, popup, placed } = scaled("v0")
+    // Strips 20 tall: each step brings the next row whole into view, its edge on the strip's.
+    const strip = 20
+    const drawArrow = (direction: "up" | "down") => {
+      const arrow = made.scrollArrow(direction)
+      onTestFinished(arrow.mount())
+      const element = document.createElement("div")
+      element.style.height = `${strip}px`
+      popup.parentElement!.append(element)
+      onTestFinished(() => element.remove())
+      onTestFinished(bind(element, arrow.part))
+      return { mounted: arrow.mounted, element }
+    }
+    const up = drawArrow("up")
+    const down = drawArrow("down")
+    /**
+     * How far the row edge nearest the strip at that end of what the list shows lies from it,
+     * measured at rest, as the entrance leaves it. On it is to within two pixels: the list's
+     * border, and a client height an engine rounds from the 314.4 the list shows.
+     */
+    const offStrip = (end: "top" | "bottom") => {
+      const transform = popup.style.transform
+      popup.style.transform = ""
+      const box = popup.getBoundingClientRect()
+      const line = end === "top" ? box.top + 1 + strip : box.bottom - 1 - strip
+      const edges = [...popup.querySelectorAll("[data-v]")].map(
+        (row) => row.getBoundingClientRect()[end]
+      )
+      popup.style.transform = transform
+      return Math.min(...edges.map((at) => Math.abs(at - line)))
+    }
+    trigger.click()
+    await placed()
+    await expect.poll(() => down.mounted.peek()).toBe(true)
+    down.element.dispatchEvent(new MouseEvent("mousemove", { movementY: 1, bubbles: true }))
+    await expect.poll(() => popup.scrollTop).toBeGreaterThan(150)
+    down.element.dispatchEvent(new MouseEvent("mouseleave"))
+    expect(offStrip("bottom")).toBeLessThanOrEqual(2)
+    const below = popup.scrollTop
+    await expect.poll(() => up.mounted.peek()).toBe(true)
+    up.element.dispatchEvent(new MouseEvent("mousemove", { movementY: -1, bubbles: true }))
+    await expect.poll(() => popup.scrollTop).toBeLessThan(below - 60)
+    up.element.dispatchEvent(new MouseEvent("mouseleave"))
+    expect(offStrip("top")).toBeLessThanOrEqual(2)
+  })
 })
 
 const FRUITS = ["Apple", "Apricot", "Banana", "Blueberry", "Cherry"]

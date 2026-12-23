@@ -170,6 +170,26 @@ export const MARK: Part = {
   attach: () => () => {},
 }
 
+/**
+ * An item's place among all the rows of a list given `virtualized`: its `kui-index`, read again
+ * as the page changes it, so a row the page's filter keeps and moves answers to its new place.
+ * `mount` follows the attribute while the item is a part.
+ */
+export function indexed(element: HTMLElement): {
+  index(): { index?: number }
+  mount(): () => void
+} {
+  const changed = partProps(element, { index: "number" }, {})
+  return {
+    index() {
+      changed.props.get()
+      const text = element.getAttribute("kui-index")
+      return text === null ? {} : { index: Number(text) }
+    },
+    mount: changed.mount,
+  }
+}
+
 /** An item's options in a list that is filtered or typed through: with `kui-label`, and an id. */
 export const itemOptions = (element: HTMLElement, id?: string) => () => ({
   ...(element.hasAttribute("kui-disabled") ? { disabled: true } : {}),

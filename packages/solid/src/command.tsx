@@ -10,7 +10,7 @@ import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 import { Show, createContext, createUniqueId, untrack, useContext } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
-import { Part, controller, fromSignal, toSignal, split } from "./runtime.tsx"
+import { Part, controller, fromSignal, remade, toSignal, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["command"]
@@ -198,12 +198,14 @@ function Item(props: ItemProps): JSX.Element {
     index: local.index,
     id: local.id ?? generated,
   }))
-  const part = useCommand().item(
-    untrack(() => local.value),
-    () => options.get(),
-    useContext(GroupContext) ?? undefined
+  const made = useCommand()
+  const group = useContext(GroupContext) ?? undefined
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => made.item(value, () => options.get(), group)
   )
-  return <Part of={part} tag="div" {...rest} />
+  return <Part of={part()} tag="div" {...rest} />
 }
 
 /** A line between groups: gone while something is typed, unless `alwaysRender`. */

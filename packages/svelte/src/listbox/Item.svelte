@@ -3,17 +3,19 @@
   import { setContext } from "svelte"
 
   import Part from "../Part.svelte"
-  import { toSignal } from "../runtime.svelte.ts"
+  import { remade, toSignal } from "../runtime.svelte.ts"
   import { ITEM, useListbox } from "./context.ts"
   import type { ItemProps } from "./types.ts"
 
   let { value, disabled, label, index, ...rest }: ItemProps = $props()
   const options = toSignal(() => ({ disabled, label, index }))
-  // An item is its value for as long as it is in the page.
-  // svelte-ignore state_referenced_locally
-  const item = value
-  const part = useListbox().item(item, () => defined(options.get()))
-  setContext(ITEM, item)
+  const controller = useListbox()
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => value,
+    (now) => controller.item(now, () => defined(options.get()))
+  )
+  setContext(ITEM, () => value)
 </script>
 
-<Part of={part} tag="div" {...rest} />
+<Part of={part.current} tag="div" {...rest} />

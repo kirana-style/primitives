@@ -8,7 +8,7 @@
   import { useFieldAround } from "../field/context.ts"
 
   import Part from "../Part.svelte"
-  import { controller, fromSignal } from "../runtime.svelte.ts"
+  import { controller, fromSignal, toldValue } from "../runtime.svelte.ts"
   import { provide } from "./context.ts"
   import type { RootProps } from "./types.ts"
 
@@ -51,12 +51,17 @@
 
   type Given = RootProps<Value, Multiple>
 
+  // The core is given back each value it told, never Svelte's proxy of it (`toldValue`).
+  const chosen = toldValue(() => value, (next) => (value = next))
+  const several = toldValue(() => values, (next) => (values = next))
+  const lit = toldValue(() => highlightedValue, (next) => (highlightedValue = next))
+
   function changeValue(next: Value | Value[] | null, by: ChangeDetails<ComboboxValueChangeReason>) {
     // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it,
     // with the list's own details.
     if (multiple && Array.isArray(next)) return changeValues(next, by as ChangeDetails<ComboboxValuesChangeReason>)
     onValueChange?.(next as Parameters<NonNullable<Given["onValueChange"]>>[0], by)
-    if (!by.canceled) value = next as Given["value"]
+    if (!by.canceled) chosen.set(next as Given["value"])
   }
 
   function changeInput(next: string, by: ChangeDetails<ComboboxInputValueChangeReason>) {
@@ -70,8 +75,8 @@
     else onValuesChange?.(next, by)
     if (by.canceled) return
     // Written back to what the caller holds: the older `values` only when it holds that alone.
-    if (values !== undefined && value === undefined) values = next
-    else value = next as Given["value"]
+    if (values !== undefined && value === undefined) several.set(next)
+    else chosen.set(next as Given["value"])
   }
 
   function changeOpen(next: boolean, by: ChangeDetails<ComboboxOpenChangeReason>) {
@@ -79,26 +84,17 @@
     if (!by.canceled) open = next
   }
 
-  // Svelte keeps an object written to a `$bindable()` prop, or to a bound `$state`, as a proxy
-  // of it, which is not the item: the core is handed the item the proxy was made for.
-  let wrote: { kept: unknown; item: Value | null } | undefined
-
   function changeHighlight(next: Value | null, by: ChangeDetails<ComboboxHighlightedValueChangeReason>) {
     onHighlightedValueChange?.(next, by)
-    if (by.canceled) return
-    highlightedValue = next
-    wrote = { kept: highlightedValue, item: next }
+    if (!by.canceled) lit.set(next)
   }
-
-  const givenHighlight = () =>
-    wrote && highlightedValue === wrote.kept ? wrote.item : highlightedValue
 
   const made = provide(
     controller(
       within(createCombobox, { field: useFieldAround(), direction: useDirectionAround() }),
       () => ({
         id: id ?? generated,
-        value,
+        value: chosen.current,
         defaultValue,
         inputValue,
         defaultInputValue,
@@ -113,7 +109,7 @@
         filter,
         required,
         multiple,
-        values,
+        values: several.current,
         defaultValues,
         onValuesChange: changeValues,
         inline,
@@ -121,7 +117,7 @@
         presentation,
         sheetBelow,
         autoHighlight,
-        highlightedValue: givenHighlight(),
+        highlightedValue: lit.current,
         defaultHighlightedValue,
         onHighlightedValueChange: changeHighlight,
         itemToStringLabel,

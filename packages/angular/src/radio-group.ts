@@ -1,14 +1,6 @@
-import {
-  DestroyRef,
-  Directive,
-  booleanAttribute,
-  inject,
-  input,
-  model,
-  output,
-} from "@angular/core"
+import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import { defined } from "@kirana-ui/core"
+import { computed, defined } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
 import type { RadioGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRadioGroup } from "@kirana-ui/core/radio-group"
@@ -16,7 +8,16 @@ import type { RadioGroup } from "@kirana-ui/core/radio-group"
 
 import { KP_DIRECTION } from "./direction-token"
 import { KP_FIELD } from "./field-token"
-import { KpIds, hostPart, innerPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  hostPart,
+  innerPart,
+  inputsSignal,
+  mounted,
+  mountedAtOnce,
+  presentWhile,
+  remade,
+} from "./runtime"
 
 @Directive({ selector: "[kpRadioGroup]", exportAs: "kpRadioGroup" })
 export class KpRadioGroup<Value = unknown> implements OnInit {
@@ -92,11 +93,20 @@ export class KpRadioGroupItem implements OnInit {
     this.options.bound(changes)
   }
 
-  ngOnInit(): void {
+  // Made again for another value: a page that keeps its items by place gives one another.
+  private readonly made = remade(this.value, (value) => {
     const options = this.options()
     const read = () => defined(options.get())
-    this.part(this.group.controller.item(this.value(), read))
-    this.inner(this.group.controller.itemInput(this.value(), read))
+    return {
+      item: this.group.controller.item(value, read),
+      input: this.group.controller.itemInput(value, read),
+    }
+  })
+
+  ngOnInit(): void {
+    const { made } = this
+    this.part(computed(() => made.get().item))
+    this.inner(computed(() => made.get().input))
   }
 }
 
@@ -104,12 +114,18 @@ export class KpRadioGroupItem implements OnInit {
 @Directive({ selector: "[kpRadioGroupIndicator]" })
 export class KpRadioGroupIndicator implements OnInit {
   private readonly item = inject(KpRadioGroupItem)
-  private readonly destroy = inject(DestroyRef)
+  private readonly mount = mountedAtOnce()
   private readonly present = presentWhile()
+  private readonly indicator = remade(this.item.value, (value) =>
+    this.item.group.controller.indicator(value)
+  )
 
   ngOnInit(): void {
-    const indicator = this.item.group.controller.indicator(this.item.value())
-    this.destroy.onDestroy(indicator.mount())
-    this.present(indicator.mounted, indicator.part)
+    const { indicator } = this
+    this.mount(indicator)
+    this.present(
+      () => indicator.get().mounted.get(),
+      computed(() => indicator.get().part)
+    )
   }
 }

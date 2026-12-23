@@ -28,7 +28,7 @@ import { KpCalendar } from "./calendar"
 import { KpDateField } from "./date-field"
 import { KP_DIRECTION } from "./direction-token"
 import { KpPopover } from "./popover"
-import { KpIds, hostPart, inputsSignal, mounted } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, popupOf, remade } from "./runtime"
 
 /** What a date field's, a popover's or a calendar's directives find as their root. */
 const stands = (pick: (picker: DatePicker) => unknown) => ({
@@ -56,6 +56,10 @@ const stands = (pick: (picker: DatePicker) => unknown) => ({
     { provide: KpDateField, ...stands((picker) => picker.field) },
     { provide: KpPopover, ...stands((picker) => picker.popover) },
     { provide: KpCalendar, ...stands((picker) => picker.calendar) },
+    popupOf(
+      () => KpDatePicker,
+      (root) => root.controller.popover.mounted
+    ),
   ],
 })
 export class KpDatePicker<Mode extends DatePickerMode = DatePickerMode> implements OnInit {
@@ -227,9 +231,11 @@ export class KpDatePickerPreset implements OnInit {
   readonly value = input.required<string | DatePickerRange>()
   private readonly root = inject(KpDatePicker)
   private readonly put = hostPart()
+  // Made again for another value: a page that keeps its presets by place gives one another.
+  private readonly made = remade(this.value, (value) => this.root.controller.preset(value))
 
   ngOnInit(): void {
-    this.put(this.root.controller.preset(this.value()))
+    this.put(this.made)
   }
 }
 

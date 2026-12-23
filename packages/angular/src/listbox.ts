@@ -1,12 +1,12 @@
 import { Directive, booleanAttribute, inject, input, model, output } from "@angular/core"
 import type { OnInit, SimpleChanges } from "@angular/core"
-import { defined } from "@kirana-ui/core"
+import { computed, defined } from "@kirana-ui/core"
 import type { ChangeDetails, ListCollection } from "@kirana-ui/core"
 import type { ListboxValueChangeReason } from "@kirana-ui/core/reasons"
 import { createListbox } from "@kirana-ui/core/listbox"
 import type { Listbox, ListboxGroup } from "@kirana-ui/core/listbox"
 
-import { KpIds, hostPart, inputsSignal, optionalBoolean, presentWhile } from "./runtime"
+import { KpIds, hostPart, inputsSignal, optionalBoolean, presentWhile, remade } from "./runtime"
 
 @Directive({ selector: "[kpListbox]", exportAs: "kpListbox" })
 export class KpListbox<Value = unknown> implements OnInit {
@@ -77,14 +77,18 @@ export class KpListboxItem implements OnInit {
     label: this.label(),
     index: this.index(),
   }))
+  // Made again for another value: a page that keeps its items by place gives one another.
+  private readonly made = remade(this.value, (value) => {
+    const options = this.options()
+    return this.root.controller.item(value, () => defined(options.get()))
+  })
 
   ngOnChanges(changes: SimpleChanges): void {
     this.options.bound(changes)
   }
 
   ngOnInit(): void {
-    const options = this.options()
-    this.put(this.root.controller.item(this.value(), () => defined(options.get())))
+    this.put(this.made)
   }
 }
 
@@ -93,11 +97,17 @@ export class KpListboxItem implements OnInit {
 export class KpListboxItemIndicator implements OnInit {
   private readonly item = inject(KpListboxItem)
   private readonly present = presentWhile()
+  private readonly made = remade(this.item.value, (value) => {
+    const { controller } = this.item.root
+    return { selected: controller.selected(value), part: controller.indicator(value) }
+  })
 
   ngOnInit(): void {
-    const { controller } = this.item.root
-    const value = this.item.value()
-    this.present(controller.selected(value), controller.indicator(value))
+    const { made } = this
+    this.present(
+      () => made.get().selected.get(),
+      computed(() => made.get().part)
+    )
   }
 }
 

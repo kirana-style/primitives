@@ -288,6 +288,7 @@ const DESIGN: Record<Adapter, string[]> = {
     "The primitives' selectors, classes and tokens are `kp…` (`[kpDialog]`, `KpDialog`, `KP_FIELD`), the prefix of a base layer, so that a design system's own names never meet them: name yours as you like, `[ui…]`, `[my…]` or `kui…` (`[kuiDialog]` hosting `KpDialog`). What the prefix keeps out: two directives with one selector in one template's `imports` both match the element, silently (Angular says nothing), so a part would be made twice, and a design system's component whose selector is the primitive's matches again on the element its own template writes the primitive on, and recurses.",
     "A model's output, `openChange` beside `[(open)]` (`valueChange`, `pageChange` …), carries the model's type, `boolean | undefined` for `open`: its first value can be the `undefined` the model starts with. Expose it with the model's input for a two-way `[(open)]` on the design system's directive, or expose `openChanged` for the change with its details.",
     "A part that comes and goes is structural (`*kpDialogPortal`), and an attribute cannot put a structural directive around its own element: draw it in a component's template around `<ng-content />`. `@Component({ selector: \"[uiDialogContent]\", imports: [KpDialogPortal, KpDialogBackdrop, KpDialogPopup], template: `<ng-template kpDialogPortal><div kpDialogBackdrop></div><div kpDialogPopup><ng-content /></div></ng-template>` })`. A part given to it (`<h2 uiDialogTitle>`) is made where it is written, so it finds its root there, inside the design system's `[uiDialog]`, not where it is drawn: the title labels the popup.",
+    "What a design system's content component is given through `<ng-content />` is made once, with the page, and only moved into the popup each time it opens: it keeps what it holds while the popup is closed, as the other frameworks' content does not. What must be new on each opening goes inside `*kpPopupContent` there: `<div uiDialogContent><form *kpPopupContent>…</form></div>`. Its template is drawn as the popup's content comes into the page, in the popup, and destroyed with everything in it once the popup has closed and its exit has ended: a long list's virtualizer, a form that opens empty, a component that loads what it shows. It follows the nearest popup's root around it (`kpSelect`, `kpCombobox` or `kpAutocomplete`, `kpMenu`, `kpContextMenu` or `kpMenuSubmenuRoot`, `kpPopover`, `kpDialog`, `kpAlertDialog` or `kpDrawer`, `kpTooltip`, `kpHoverCard`, `kpNavigationMenuItem`, `kpTour`, `kpTriggerMenu`, `kpDatePicker`), and a server draws none. What is written inside a portal's own template (`<ng-template kpDialogPortal>`) is drawn on each opening already.",
     "`hostInputs(directive, given)` gives a primitive the design system hosts its inputs, where its callers do not: call it in the hosting directive's constructor or a field initialiser, with each value a function read like a signal, so one worked out from the design system's own inputs follows them: `hostInputs(KpTooltip, { delay: () => 0, disabled: computed(() => !this.collapsed()) })`, `hostInputs(KpCommand, { filter: computed(() => (this.shouldFilter() ? undefined : null)) })`, `hostInputs(KpTooltipPositioner, { sideOffset: () => 4 })`. An input the element binds, one the host exposes and its caller writes, wins over what is given. It is typed against the primitive's inputs (`HostInputs<KpTooltip>`, `InputsOf<KpTooltip>`), and an input that does not reach the component (a structural directive's own value, a trigger's own waits) throws when the primitive starts. No subclass of a primitive is needed for any of this.",
     "A model is given as any input is: `hostInputs(KpOtp, { value: this.code })` holds the primitive's value for it, and what is typed is told through the primitive's `valueChange`, which the host exposes to hear it. A value of `undefined` gives nothing: the primitive's own input stands, so a model given `undefined` is the primitive's to hold, as if no host had named it.",
     'A root whose kind is an attribute takes it as an input of the same name too, since a host directive has no attribute of its own to write: `kpDrawer` on `KpDialog`, `kpContextMenu` on `KpMenu`, `kpAutocomplete` on `KpCombobox`. A design system\'s drawer gives it: `@Directive({ selector: "[uiDrawer]", hostDirectives: [{ directive: KpDialog, inputs: ["open", "swipeDirection"] }] }) class UiDrawer { constructor() { hostInputs(KpDialog, { kpDrawer: () => true }) } }`; a context menu `hostInputs(KpMenu, { kpContextMenu: () => true })`, an autocomplete `hostInputs(KpCombobox, { kpAutocomplete: () => true })`. Without it the root is a plain dialog, menu or combobox, whatever else it is given: a drawer\'s `swipeDirection` and `snapPoints` do nothing (the console says so in development), and a context menu does not open at the pointer. It is read once, as the root is made.',
@@ -296,6 +297,10 @@ const DESIGN: Record<Adapter, string[]> = {
     `${TOOLTIP_WAIT} A design system whose tooltips open at once gives \`delay\` to the tooltip it hosts: \`hostInputs(KpTooltip, { delay: () => 0 })\`, exposing \`delay\` so a caller can still set it.`,
   ],
 }
+
+/** Where a long list's virtualizer goes on Angular, said after what every framework shares. */
+const ANGULAR_LONG_LIST =
+  "Its virtualizer is made with the list each time the popup opens, so it starts at the top of each new list and is asked for the chosen row there: given to a design system's content component, the rows and the element they are drawn in go inside `*kpPopupContent`, since content given through `<ng-content />` is made once."
 
 /** What holds on every framework: said by hand, once, and held by the conformance run. */
 const SHARED = [
@@ -2040,10 +2045,11 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     ...rules(adapter, own, react, problems).map((each) => `- ${each}`),
     `- ${actionsLine(adapter)}`,
     // Angular's provider is a directive, named as its own line above says.
-    ...SHARED.map(
-      (each) =>
-        `- ${adapter === "angular" ? each.replace("`PortalProvider` (`container`)", "`kpPortalProvider` (`[container]`)") : each}`
-    ),
+    ...SHARED.map((each) => {
+      if (adapter !== "angular") return `- ${each}`
+      if (each.startsWith("A long list")) return `- ${each} ${ANGULAR_LONG_LIST}`
+      return `- ${each.replace("`PortalProvider` (`container`)", "`kpPortalProvider` (`[container]`)")}`
+    }),
     `- An agent can read and use a page built with these: \`createAgent()\` from \`${agent}\` gives \`snapshot()\`, \`act({ steps })\`, \`query()\`, \`history()\`, \`undo()\` and \`redo()\`; what it changes reaches the same callbacks with \`details.source === "agent"\`. "Agent", above, has the whole of it.`,
     "",
     "### For a design system",
@@ -2226,6 +2232,10 @@ const OLDER_PART_ATTRIBUTES = new Set(["kui-close-on-click"])
 const WEB_ACTIONS =
   "An element that lists `actionsRef` among its properties can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. The property is an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector(\"kui-carousel\").actionsRef = actions`, then `actions.current?.goTo(2)`. What its actions are is its type, which the property's own line names or the element's name gives (`CarouselActions`), from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`. A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === \"imperative-action\"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop."
 
+/** How a page virtualizes a custom element's list: the shared rule, in the elements' terms. */
+const WEB_LONG_LISTS =
+  "A long list draws only the rows in view, with a virtualizer of the page's own (`@tanstack/virtual-core`, or a window the page keeps itself): `<kui-listbox>`, `<kui-select>`, `<kui-combobox>`, `<kui-autocomplete>` and `<kui-command>` take `virtualized` as a property, a `ListCollection` of every row (`count`, `label(index)` for typing, `disabled(index)`, `indexOf(value)` for where a list opens, and `scrollToIndex(index)`, the virtualizer's own scroll). It is read whether the page sets it before the element is defined or after, and again each time the page sets another. The page draws the rows in view itself, each an `item` with its `kui-value` and its `kui-index` (its place among them all, read again as the page changes it), in an element of the page's own as tall as every row, where the anatomy puts the items: the element takes each row as it comes into the page and lets go of it as it leaves. A row is its `kui-value`: key the rows by value, so that a row the filter keeps keeps its element and only its `kui-index` changes, and draw a row for another value as an element of its own. A popup's list is out of the page while it is closed, and no lookup finds it then; it is the same element each time it comes back, with the rows the page left in it, which it takes again. A virtualizer holds it from before the element is defined, or finds it by an id of the page's own while the popup is open, and draws its rows as the list comes into the page (a library that measures its box does). The keys then move by place: a row that is not drawn is asked for and takes the highlight as it arrives, and each row says `aria-setsize` and `aria-posinset`. A combobox, an autocomplete and a command filter nothing then, and take no `<template kui-each=\"collection\">`: the collection is what is left, so the page filters by the text `input-value-change` tells it (an autocomplete's `value-change`) and sets the collection of what is left, and the `empty` part is drawn while its `count` is 0."
+
 /** The custom elements' file: each element's attributes, properties, events, parts and lists. */
 async function web(problems: Problem[]): Promise<string> {
   const elements: WebElement[] = webElements()
@@ -2253,9 +2263,9 @@ async function web(problems: Problem[]): Promise<string> {
     "",
     ...WEB.map((each) => `- ${each}`),
     `- ${ANATOMY} There the first line is the custom element, which holds a root that draws nothing; a \`<template kui-each>\` is a list; a \`<kui-menu>\` inside a menu's popup is its submenu.`,
-    // The custom elements take no portal provider, and no list of theirs takes a virtualizer.
-    ...SHARED.filter((each) => !/^(`PortalProvider`|A long list)/.test(each)).map(
-      (each) => `- ${each}`
+    // The custom elements take no portal provider, and a long list is said in their terms.
+    ...SHARED.filter((each) => !each.startsWith("`PortalProvider`")).map(
+      (each) => `- ${each.startsWith("A long list") ? WEB_LONG_LISTS : each}`
     ),
     `- ${WEB_ACTIONS}`,
     "",
@@ -2312,7 +2322,9 @@ async function web(problems: Problem[]): Promise<string> {
     if (element.properties.length > 0) {
       out.push("Properties only:", "")
       for (const each of element.properties) {
-        const said = doc(each)
+        // An item's place is its element's `kui-index` here.
+        const said =
+          each === "virtualized" ? doc(each).replaceAll("`index`", "`kui-index`") : doc(each)
         out.push(`- \`${each}\`${said ? `: ${said}` : ""}`)
       }
       out.push("")

@@ -20,6 +20,8 @@ import {
   Portal as BodyPortal,
   controller,
   fromSignal,
+  mounting,
+  remade,
   toSignal,
   split,
   follow,
@@ -31,7 +33,8 @@ type Parts = Vocabulary["select"]
 export type { PortalProps }
 
 const Context = createContext<Controller | null>(null)
-const ItemContext = createContext<unknown>(null)
+// An item's value as it is now, for the parts inside it.
+const ItemContext = createContext<Accessor<unknown> | null>(null)
 
 function useSelect(): Controller {
   const made = useContext(Context)
@@ -196,26 +199,35 @@ export type ItemProps = PartComponentProps<
 /** `label` is what typeahead matches and the trigger shows; the item's text when left out. */
 function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled", "label", "index"])
-  // An item is its value for as long as it is in the page.
-  const value = untrack(() => local.value)
   const options = toSignal(() => ({
     disabled: local.disabled,
     label: local.label,
     index: local.index,
   }))
-  const part = useSelect().item(value, () => defined(options.get()))
+  const made = useSelect()
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const part = remade(
+    () => local.value,
+    (value) => made.item(value, () => defined(options.get()))
+  )
   return (
-    <ItemContext value={value}>
-      <Part of={part} tag="div" {...rest} />
+    <ItemContext value={() => local.value}>
+      <Part of={part()} tag="div" {...rest} />
     </ItemContext>
   )
 }
 
 export type ItemTextProps = PartComponentProps<"span", StateOf<Parts["itemText"]>>
 
-const ItemText = (props: ItemTextProps) => (
-  <Part of={useSelect().itemText(useContext(ItemContext) ?? undefined)} tag="span" {...props} />
-)
+function ItemText(props: ItemTextProps): JSX.Element {
+  const made = useSelect()
+  const value = useContext(ItemContext)
+  const part = remade(
+    () => value?.(),
+    (item) => made.itemText(item)
+  )
+  return <Part of={part()} tag="span" {...props} />
+}
 
 export type ItemIndicatorProps = PartComponentProps<
   "span",
@@ -226,14 +238,17 @@ export type ItemIndicatorProps = PartComponentProps<
 function ItemIndicator(props: ItemIndicatorProps): JSX.Element {
   const [local, rest] = split(props, ["keepMounted"])
   const made = useSelect()
-  const value = useContext(ItemContext) ?? undefined
+  const value = useContext(ItemContext)
   // In the page while chosen, and through its exit.
-  const indicator = made.itemIndicator(value)
-  onSettled(() => indicator.mount())
-  const mounted = fromSignal(indicator.mounted)
+  const indicator = remade(
+    () => value?.(),
+    (item) => made.itemIndicator(item)
+  )
+  mounting(indicator)
+  const mounted = fromSignal(() => indicator().mounted)
   return (
     <Show when={mounted() || local.keepMounted}>
-      <Part of={indicator} tag="span" {...rest} />
+      <Part of={indicator()} tag="span" {...rest} />
     </Show>
   )
 }

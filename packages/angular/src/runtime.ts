@@ -13,6 +13,7 @@ import {
   afterNextRender,
   booleanAttribute,
   effect as angularEffect,
+  forwardRef,
   inject,
   input,
   numberAttribute,
@@ -26,10 +27,22 @@ import type {
   InputSignalWithTransform,
   OnChanges,
   OnInit,
+  Provider,
   ProviderToken,
   SimpleChanges,
+  Type,
 } from "@angular/core"
-import { bind, defined, effect, sameProps, signal, stateOf, write } from "@kirana-ui/core"
+import {
+  bind,
+  computed,
+  defined,
+  effect,
+  sameProps,
+  signal,
+  stateOf,
+  untracked as untrackedCore,
+  write,
+} from "@kirana-ui/core"
 import type {
   Align,
   Anchor,
@@ -211,19 +224,61 @@ export function inputsSignal<T extends Record<string, unknown>>(
 }
 
 /**
+ * What a directive makes from an input it follows (an item's `value`), made again when the
+ * input changes, as React's `useMemo` does: a core signal. `hostPart`, `statePart`, `innerPart`,
+ * `presentWhile` and `mounted` take it where they take what it holds, and follow it: the element
+ * moves over to the new one, the one it was letting go first. Call it where injection works (a
+ * field initialiser); `make` first runs when the signal is first read, in `ngOnInit`, once the
+ * controllers around it exist.
+ */
+export function remade<T, Made>(read: () => T, make: (value: T) => Made): ReadonlySignal<Made> {
+  const given = inputsSignal(() => ({ value: read() }))
+  return computed(() => {
+    const { value } = given().get()
+    // What it is made of is not followed: only the input is.
+    return untrackedCore(() => make(value))
+  })
+}
+
+/** A part, or a core signal of one that is made again (`remade`). */
+export type Followed<T> = T | ReadonlySignal<T>
+
+const isFollowed = <T extends object>(given: Followed<T>): given is ReadonlySignal<T> =>
+  "peek" in given && "subscribe" in given
+
+/**
+ * Binds what it is given, or what the signal holds now and again whenever it is made again: the
+ * one it was is let go first. Returns what lets go of the last.
+ */
+function following<T extends object>(given: Followed<T>, put: (now: T) => () => void): () => void {
+  if (!isFollowed(given)) return put(given)
+  return effect(() => {
+    const now = given.get()
+    return untrackedCore(() => put(now))
+  })
+}
+
+/**
  * Puts a part on the directive's host element: the core writes its attributes and listens for its
  * events itself, so nothing waits for change detection. Returns a function to call in `ngOnInit`,
- * when the part's controller exists.
+ * when the part's controller exists. Given a part that is made again (`remade`), it follows it.
  */
-export function hostPart(): (part: Part) => void {
+export function hostPart(): (part: Followed<Part>) => void {
   const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   const destroy = inject(DestroyRef)
   const put = binder()
-  return (part) => destroy.onDestroy(put(element, part))
+  // On a server a part is written once.
+  const server = onServer()
+  return (part) =>
+    destroy.onDestroy(
+      server && isFollowed(part)
+        ? put(element, part.peek())
+        : following(part, (now) => put(element, now))
+    )
 }
 
 /** What `statePart` gives: a `hostPart`, and the part's state as an Angular signal. */
-export type StatePart<State extends object = PartState> = ((part: Part) => void) & {
+export type StatePart<State extends object = PartState> = ((part: Followed<Part>) => void) & {
   /** The part's state, as its `data-*` attributes say it: `{ visible: true }` for `data-visible`. */
   readonly state: AngularSignal<State>
 }
@@ -242,11 +297,12 @@ export function statePart<State extends object = PartState>(): StatePart<State> 
     equal: sameProps as unknown as (a: State, b: State) => boolean,
   })
   return Object.assign(
-    (part: Part) => {
+    (part: Followed<Part>) => {
       put(part)
-      if (server) return held.set(stateOf(part.props.peek()) as State)
+      const now = () => (isFollowed(part) ? part.get() : part)
+      if (server) return held.set(stateOf(untrackedCore(now).props.peek()) as State)
       const stop = effect(() => {
-        const next = stateOf(part.props.get()) as State
+        const next = stateOf(now().props.get()) as State
         untracked(() => held.set(next))
       })
       destroy.onDestroy(stop)
@@ -480,10 +536,11 @@ export function binder(): (element: HTMLElement, part: Part) => () => void {
  * A part the directive draws itself, as the last child of its host: the hidden native input of a
  * form control, which the caller does not write. Returns a function to call in `ngOnInit`.
  */
-export function innerPart(tag: string): (part: Part) => void {
+export function innerPart(tag: string): (part: Followed<Part>) => void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
   const destroy = inject(DestroyRef)
   const put = binder()
+  const server = onServer()
   return (part) => {
     // The one a server drew is taken over: it is the host's last child, with nothing shown.
     const sent = host.lastElementChild as HTMLInputElement | null
@@ -491,7 +548,10 @@ export function innerPart(tag: string): (part: Part) => void {
       sent?.localName === tag && (sent.hidden || sent.type === "hidden") ? sent : undefined
     const element = taken ?? host.ownerDocument.createElement(tag)
     if (!taken) host.appendChild(element)
-    const unbind = put(element, part)
+    const unbind =
+      server && isFollowed(part)
+        ? put(element, part.peek())
+        : following(part, (now) => put(element, now))
     destroy.onDestroy(() => {
       unbind()
       element.remove()
@@ -537,8 +597,11 @@ export function inputAfter(): (part: Part, present: ReadonlySignal<boolean>) => 
   }
 }
 
-/** Runs a controller's own effects for the directive's life. */
-export function mounted(): (controller: { mount(): () => void }) => void {
+/**
+ * Runs a controller's own effects for the directive's life. Given one that is made again
+ * (`remade`), the one it was stops and the new one starts.
+ */
+export function mounted(): (controller: Followed<{ mount(): () => void }>) => void {
   const destroy = inject(DestroyRef)
   // A controller's own effects are a browser's work.
   if (onServer()) return NOTHING
@@ -547,7 +610,7 @@ export function mounted(): (controller: { mount(): () => void }) => void {
     // In its place among the parts' own work: after its root's, before the parts inside it.
     let stop: (() => void) | undefined
     const cancel = after(() => {
-      stop = controller.mount()
+      stop = following(controller, (now) => now.mount())
     }, injector)
     destroy.onDestroy(() => {
       cancel()
@@ -556,10 +619,64 @@ export function mounted(): (controller: { mount(): () => void }) => void {
   }
 }
 
+/**
+ * Runs a controller's own effects from now on, for the directive's life: for one whose state its
+ * first render draws (an accordion's item, a tab's panel). Given one that is made again
+ * (`remade`), the one it was stops and the new one starts.
+ */
+export function mountedAtOnce(): (controller: Followed<{ mount(): () => void }>) => void {
+  const destroy = inject(DestroyRef)
+  return (controller) => destroy.onDestroy(following(controller, (now) => now.mount()))
+}
+
 /** Where the popups inside are drawn, when a `kpPortalProvider` around them says. */
 export const KP_PORTAL_CONTAINER = new InjectionToken<() => HTMLElement | null | undefined>(
   "KpPortalContainer"
 )
+
+/**
+ * What the root of a popup gives the parts inside it that are made each time it opens
+ * (`*kpPopupContent`): whether its content is in the page, open or on its way out. Read once
+ * the root has made its controller.
+ */
+export const KP_POPUP = new InjectionToken<() => ReadonlySignal<boolean>>("KpPopup")
+
+/**
+ * A popup root's provider of `KP_POPUP`: `providers: [popupOf(() => KpPopover, (root) =>
+ * root.controller.mounted)]`.
+ */
+export function popupOf<Root>(
+  root: () => Type<Root>,
+  content: (root: Root) => ReadonlySignal<boolean>
+): Provider {
+  return {
+    provide: KP_POPUP,
+    useFactory: (made: Root) => () => content(made),
+    deps: [forwardRef(root)],
+  }
+}
+
+// What is drawn each time its popup opens and was asked for before the popup put it in the
+// page: content given to a design system's component is made where it is written, and only
+// projected into the popup when the popup's own view is drawn. Each is tried again as a portal
+// draws.
+const unplaced = new Set<() => void>()
+
+/** A portal has put its view in the page: what waited for it is drawn there, in its turn. */
+function drawUnplaced(): void {
+  for (const each of unplaced) each()
+}
+
+interface Presence {
+  portal?: boolean | undefined
+  /** Drawn as children of this element instead, which is elsewhere in the page. */
+  into?: (() => HTMLElement | undefined) | undefined
+  /**
+   * Drawn where it is written, and only once that place is in the page (a popup's content):
+   * never on a server, as a portal is not.
+   */
+  inPage?: boolean | undefined
+}
 
 /**
  * For a structural directive (`*kpCollapsiblePanel`): its template is in the page only while
@@ -575,6 +692,11 @@ export function presentWhile(
     into?: (() => HTMLElement | undefined) | undefined
   } = {}
 ) {
+  return presence(options)
+}
+
+/** `presentWhile`, and the content of a popup drawn where it is written (`inPage`). */
+export function presence(options: Presence = {}) {
   const template = inject(TemplateRef)
   const container = inject(ViewContainerRef)
   const destroy = inject(DestroyRef)
@@ -584,7 +706,7 @@ export function presentWhile(
   const where = inject(KP_PORTAL_CONTAINER, { optional: true })
   return (
     show: ReadonlySignal<boolean> | (() => boolean),
-    part?: Part,
+    part?: Followed<Part>,
     /** Called with the template's element each time it is drawn; what it returns runs when it goes. */
     drawn?: (element: HTMLElement) => () => void
   ) => {
@@ -592,8 +714,12 @@ export function presentWhile(
     let outlet: HTMLElement | undefined
     let unbind: (() => void) | undefined
     let gone: (() => void) | undefined
+    // Asked for before its place was in the page: drawn once it is.
+    let waits: (() => void) | undefined
 
     const remove = () => {
+      if (waits) unplaced.delete(waits)
+      waits = undefined
       gone?.()
       gone = undefined
       unbind?.()
@@ -604,39 +730,64 @@ export function presentWhile(
       outlet = undefined
     }
 
+    const draw = (): void =>
+      drawing(() => {
+        view = container.createEmbeddedView(template)
+        const nodes = view.rootNodes as Node[]
+        const target = options.into?.()
+        if (target) {
+          target.append(...nodes)
+        } else if (options.portal) {
+          const document = (nodes[0] as Node).ownerDocument!
+          outlet = document.createElement("div")
+          outlet.setAttribute("data-kirana-portal", "")
+          outlet.append(...nodes)
+          ;(where?.() ?? document.body).appendChild(outlet)
+        }
+        // The content first, then the part: a panel is measured with its content in it.
+        view.detectChanges()
+        const element = nodes.find((each): each is HTMLElement => each.nodeType === 1)
+        if (part && element) {
+          unbind =
+            server && isFollowed(part)
+              ? put(element, part.peek())
+              : following(part, (now) => put(element, now))
+        }
+        if (drawn && element && !server) {
+          // After the part's own work, as it always was.
+          const cancel = after(() => {
+            gone = drawn(element)
+          }, injector)
+          gone = cancel
+        }
+        // What this view put in the page that waited to be there is drawn now, after the
+        // view's own parts, as when it is written in the view's template.
+        if (target || options.portal) drawUnplaced()
+      })
+
     const stop = effect(() => {
       const wanted = typeof show === "function" ? show() : show.get()
-      if (wanted === (view !== undefined)) return
+      if (wanted === (view !== undefined || waits !== undefined)) return
       if (!wanted) return remove()
       // A portal is the browser's: a server draws none, as on the other adapters.
-      if ((options.portal || options.into) && server) return
-      untracked(() => {
-        drawing(() => {
-          view = container.createEmbeddedView(template)
-          const nodes = view.rootNodes as Node[]
-          const target = options.into?.()
-          if (target) {
-            target.append(...nodes)
-          } else if (options.portal) {
-            const document = (nodes[0] as Node).ownerDocument!
-            outlet = document.createElement("div")
-            outlet.setAttribute("data-kirana-portal", "")
-            outlet.append(...nodes)
-            ;(where?.() ?? document.body).appendChild(outlet)
-          }
-          // The content first, then the part: a panel is measured with its content in it.
-          view.detectChanges()
-          const element = nodes.find((each): each is HTMLElement => each.nodeType === 1)
-          if (part && element) unbind = put(element, part)
-          if (drawn && element && !server) {
-            // After the part's own work, as it always was.
-            const cancel = after(() => {
-              gone = drawn(element)
-            }, injector)
-            gone = cancel
-          }
-        })
-      })
+      if ((options.portal || options.into || options.inPage) && server) return
+      const anchor = container.element.nativeElement as Node
+      if (!options.inPage || anchor.isConnected) {
+        untracked(draw)
+        return
+      }
+      // Given to a component whose popup has not drawn it yet: the popup's portal draws it
+      // as it puts its view in the page, in the same turn. Should nothing put it there, it is
+      // drawn where it is, and goes wherever its place goes.
+      const mine = (anyway = false) => {
+        if (waits !== mine || !(anyway || anchor.isConnected)) return
+        unplaced.delete(mine)
+        waits = undefined
+        untracked(draw)
+      }
+      waits = mine
+      unplaced.add(mine)
+      queueMicrotask(() => mine(true))
     })
     destroy.onDestroy(() => {
       stop()

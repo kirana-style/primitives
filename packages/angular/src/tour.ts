@@ -28,6 +28,7 @@ import {
   inputsSignal,
   mounted,
   optionalBoolean,
+  popupOf,
   presentWhile,
   statePart,
 } from "./runtime"
@@ -38,7 +39,16 @@ const optionalNumber = (value: unknown) => (value == null ? undefined : numberAt
  * `<ng-container kpTour [steps]="steps" [(open)]="touring">`: a tour of the page, a step at a
  * time. It draws no element of its own. `[(step)]` is the index of the step asked for, from 0.
  */
-@Directive({ selector: "[kpTour]", exportAs: "kpTour" })
+@Directive({
+  selector: "[kpTour]",
+  exportAs: "kpTour",
+  providers: [
+    popupOf(
+      () => KpTour,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpTour<Step extends TourStep = TourStep> implements OnInit {
   /**
    * The steps, in order: each a `TourStep` (an `id`, and a `target`, `side` and `align` where it

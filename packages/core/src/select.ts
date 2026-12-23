@@ -26,6 +26,7 @@ import type { PositionOptions } from "./services/position.ts"
 import { byPlace } from "./services/list-places.ts"
 import { createList, pointerMoved } from "./services/list.ts"
 import type { ListCollection, ListRow } from "./services/list.ts"
+import { drawnScale } from "./services/scale.ts"
 import { createTypeahead, printable, textOf } from "./services/typeahead.ts"
 
 /**
@@ -944,8 +945,12 @@ export function createSelect<Value = unknown, Multiple extends boolean | undefin
         if (up ? from <= NEAR : from >= end - NEAR) return stop()
         const strip = own?.offsetHeight ?? 0
         const options = [...box.querySelectorAll<HTMLElement>('[role="option"]')]
+        // Where a row starts in the list, in the list's own pixels, which its scroll and its
+        // heights count in: a list that comes in scaled is measured scaled on the screen.
+        const drawn = box.getBoundingClientRect()
+        const { down } = drawnScale(box, drawn)
         const top = (row: HTMLElement) =>
-          row.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+          (row.getBoundingClientRect().top - drawn.top) / down + box.scrollTop
         let to = up ? 0 : end
         if (up) {
           // The last row that starts above what is in view, under the strip.

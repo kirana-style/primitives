@@ -4,7 +4,7 @@ import type { SelectValueChangeReason, SelectValuesChangeReason } from "@kirana-
 import { createSelect } from "@kirana-ui/core/select"
 import type { Select, SelectGroup, SelectProps, SelectScrollArrow } from "@kirana-ui/core/select"
 
-import { fieldAround, itemOptions, list, once, positioner, valueOf } from "./around.ts"
+import { fieldAround, indexed, itemOptions, list, once, positioner, valueOf } from "./around.ts"
 import type { Placed } from "./around.ts"
 import { defineElement, partAround } from "./runtime.ts"
 import type { Drawn, Each, ElementOf } from "./runtime.ts"
@@ -45,9 +45,10 @@ const arrow = (drawn: SelectScrollArrow): Drawn => ({
  * `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value`
  * and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge,
  * modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and
- * `sheet-below`; `items`, `itemToStringLabel`, `itemToStringValue` and `actionsRef` (its
- * handle: `open()`, `close()`, `state()`, `subscribe()`) as properties; it tells `value-change`
- * and `open-change`.
+ * `sheet-below`; `items`, `itemToStringLabel`, `itemToStringValue`, `actionsRef` (its
+ * handle: `open()`, `close()`, `state()`, `subscribe()`) and `virtualized` (when the page draws
+ * only the rows in view, each item then with its `kui-index`) as properties; it tells
+ * `value-change` and `open-change`.
  */
 export const tag = defineElement<Props, Select<string>>({
   tag: "kui-select",
@@ -67,7 +68,7 @@ export const tag = defineElement<Props, Select<string>>({
     presentation: "string",
     "sheet-below": "number",
   },
-  properties: ["items", "itemToStringLabel", "itemToStringValue", "actionsRef"],
+  properties: ["items", "itemToStringLabel", "itemToStringValue", "actionsRef", "virtualized"],
   create: (props, host) =>
     createSelect<string, boolean>(
       computed(() => {
@@ -134,7 +135,14 @@ export const tag = defineElement<Props, Select<string>>({
     "group-label": (controller, element) =>
       groups.get(partAround(element, "group")!)?.label ?? controller.groupLabel,
     separator: (controller) => controller.separator,
-    item: (controller, element) => controller.item(valueOf(element), itemOptions(element)),
+    item(controller, element) {
+      const own = itemOptions(element)
+      const place = indexed(element)
+      return {
+        part: controller.item(valueOf(element), () => ({ ...own(), ...place.index() })),
+        mount: place.mount,
+      }
+    },
     "item-text": (controller, element) => controller.itemText(valueOf(partAround(element, "item"))),
     "item-indicator"(controller, element) {
       // In the page while chosen, and through its exit.

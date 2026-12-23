@@ -8,7 +8,7 @@ import type {
   TabsListOptions,
   TabsProps,
 } from "@kirana-ui/core/tabs"
-import { defineComponent, h, onBeforeUnmount, onMounted, useId, watchEffect } from "vue"
+import { computed, defineComponent, h, useId, watchEffect } from "vue"
 import type { PropType, PublicProps } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
@@ -18,7 +18,9 @@ import {
   context,
   controller,
   fromSignal,
+  mounting,
   optional,
+  ownValue,
   partComponent,
   toSignal,
 } from "./runtime.ts"
@@ -62,11 +64,12 @@ const Root = defineComponent({
   setup(props, { attrs, slots, emit }) {
     const generated = useId()
     const direction = useDirectionAround()
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     scope.provide(
       controller(within(createTabs, { direction }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         orientation: props.orientation,
         onValueChange(value: unknown, details: ChangeDetails<TabsValueChangeReason>) {
           emit("valueChange", value, details)
@@ -116,8 +119,11 @@ const Tab = defineComponent({
   props: { value: { type: ANY, required: true }, disabled: optional(BOOLEAN_ATTRIBUTE) },
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: booleanAttribute(props.disabled) }))
-    // A tab is its value for as long as it is in the page.
-    const part = scope.use().tab(props.value, () => defined(options.get()))
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
+    const made = scope.use()
+    // Made again for another value: a page that keeps its tabs by place gives one another.
+    const part = computed(() => made.tab(value.value, () => defined(options.get())))
     const Element = partComponent("TabsTabElement", "button", () => part)
     return () => h(Element, attrs, slots)
   },
@@ -136,14 +142,13 @@ const Panel = defineComponent({
   inheritAttrs: false,
   props: { value: { type: ANY, required: true }, keepMounted: Boolean },
   setup(props, { attrs, slots }) {
-    const panel = scope.use().panel(props.value)
-    let stop: (() => void) | undefined
-    onMounted(() => {
-      stop = panel.mount()
-    })
-    onBeforeUnmount(() => stop?.())
-    const mounted = fromSignal(panel.mounted)
-    const Element = partComponent("TabsPanelElement", "div", () => panel.part)
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
+    const made = scope.use()
+    const panel = computed(() => made.panel(value.value))
+    mounting(panel)
+    const mounted = fromSignal(computed(() => panel.value.mounted))
+    const Element = partComponent("TabsPanelElement", "div", () => computed(() => panel.value.part))
     return () => (mounted.value || props.keepMounted ? h(Element, attrs, slots) : null)
   },
 }) as unknown as PartComponent<"div", State["panel"], PanelProps>

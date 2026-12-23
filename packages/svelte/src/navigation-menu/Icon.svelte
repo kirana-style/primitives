@@ -7,4 +7,4 @@
   const made = useItem()
 </script>
 
-<Part of={made.icon} tag="span" {...props} />
+<Part of={made.current.icon} tag="span" {...props} />

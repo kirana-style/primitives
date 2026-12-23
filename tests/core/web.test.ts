@@ -259,6 +259,25 @@ describe("the components as custom elements", () => {
     expect(seen).toEqual([outer])
   })
 
+  it("takes a property the page set before the element was defined", async () => {
+    // Markup in a document of no page: its elements are defined as they come into this one.
+    const elsewhere = document.implementation.createHTMLDocument("")
+    elsewhere.body.innerHTML = COLLAPSIBLE
+    const host = elsewhere.querySelector<HTMLElement & { open?: boolean }>("kui-collapsible")!
+    expect(host).not.toBeInstanceOf(customElements.get("kui-collapsible")!)
+    host.open = true
+    const root = mount("")
+    root.append(host)
+    expect(host).toBeInstanceOf(customElements.get("kui-collapsible")!)
+    // The element's own property, no longer hidden by the one the page set.
+    expect(Object.hasOwn(host, "open")).toBe(false)
+    expect(host.open).toBe(true)
+    expect(root.querySelector('[kui-part="panel"]')).not.toBe(null)
+    host.open = false
+    await settled()
+    expect(root.querySelector('[kui-part="panel"]')).toBe(null)
+  })
+
   it("a control in a field is the field's, and its parts stay its own", async () => {
     const root = mount(`
       <kui-field kui-id="f" name="level">

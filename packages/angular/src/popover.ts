@@ -22,6 +22,7 @@ import {
   inputsSignal,
   mounted,
   optionalNumber,
+  popupOf,
   presentWhile,
 } from "./runtime"
 
@@ -29,7 +30,16 @@ import {
 const modalAttribute = (value: unknown): boolean | "trap-focus" =>
   value === "trap-focus" ? value : booleanAttribute(value)
 
-@Directive({ selector: "[kpPopover]", exportAs: "kpPopover" })
+@Directive({
+  selector: "[kpPopover]",
+  exportAs: "kpPopover",
+  providers: [
+    popupOf(
+      () => KpPopover,
+      (root) => root.controller.mounted
+    ),
+  ],
+})
 export class KpPopover implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })

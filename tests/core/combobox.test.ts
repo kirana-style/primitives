@@ -5,7 +5,7 @@ import { bind } from "../../packages/core/src/bind.ts"
 import { createCombobox } from "../../packages/core/src/combobox.ts"
 import { details } from "../../packages/core/src/part.ts"
 import type { ComboboxActions, ComboboxProps } from "../../packages/core/src/combobox.ts"
-import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
+import { computed, effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
 import { find, focused, mount } from "./page.ts"
 
 const PAGE = `
@@ -666,6 +666,90 @@ describe("what a combobox highlights as one types", () => {
     await settled()
     expect(input.getAttribute("aria-activedescendant")).toBe("c-Apricot")
   })
+
+  for (const { who, holds } of [
+    { who: "", holds: false },
+    { who: ", for a caller who holds the highlight and writes it back later", holds: true },
+  ]) {
+    it(`asked to, highlights the first of the items its caller draws for what was typed, once they come${who}`, async () => {
+      const root = mount(PAGE)
+      const input = find<HTMLInputElement>(root, "input")
+      // The caller filters (`filter: null`) and draws the items that hold the text a moment
+      // after it, an item that stays keeping its element.
+      const left = signal<readonly string[]>(FRUITS)
+      const held = signal<string | null>(null)
+      const made = createCombobox(
+        computed<ComboboxProps<string>>(() => ({
+          id: "c",
+          autoHighlight: true,
+          filter: null,
+          onInputValueChange: (text) =>
+            queueMicrotask(() =>
+              left.set(FRUITS.filter((each) => each.toLowerCase().includes(text)))
+            ),
+          ...(holds
+            ? {
+                highlightedValue: held.get(),
+                onHighlightedValueChange: (value: string | null) =>
+                  queueMicrotask(() => held.set(value)),
+              }
+            : {}),
+        }))
+      )
+      const popup = document.createElement("div")
+      root.append(popup)
+      const kept = new Map<string, { element: HTMLElement; stop: () => void }>()
+      onTestFinished(
+        effect(() => {
+          const next = left.get()
+          untracked(() => {
+            for (const [fruit, each] of kept) {
+              if (next.includes(fruit)) continue
+              each.stop()
+              each.element.remove()
+              kept.delete(fruit)
+            }
+            next.forEach((fruit, at) => {
+              if (kept.has(fruit)) return
+              const element = document.createElement("div")
+              element.textContent = fruit
+              // In the page first, where an adapter attaches a part.
+              popup.insertBefore(element, popup.children[at] ?? null)
+              kept.set(fruit, {
+                element,
+                stop: bind(
+                  element,
+                  made.item(fruit, () => ({ id: `c-${fruit}`, disabled: fruit === "Blueberry" }))
+                ),
+              })
+            })
+          })
+        })
+      )
+      onTestFinished(() => {
+        for (const each of kept.values()) each.stop()
+      })
+      onTestFinished(bind(input, made.input))
+      onTestFinished(bind(popup, made.popup))
+      onTestFinished(made.mount())
+      const named = () => input.getAttribute("aria-activedescendant")
+      input.focus()
+      await userEvent.keyboard("r")
+      await settled()
+      expect(named()).toBe("c-Apricot")
+      // The item that was first is no longer drawn; Blueberry is disabled.
+      await userEvent.keyboard("y")
+      await settled()
+      expect(named()).toBe("c-Cherry")
+      // Cherry is still drawn, after the item that comes back before it.
+      await press("Backspace")
+      await settled()
+      expect(named()).toBe("c-Apricot")
+      if (holds) expect(held.peek()).toBe("Apricot")
+      await press("Enter")
+      expect(made.value.peek()).toBe("Apricot")
+    })
+  }
 })
 
 /** A combobox as an adapter draws one whose popup holds more than items: its own markup. */

@@ -4,18 +4,20 @@ import type { RadioGroupValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRadioGroup } from "@kirana-ui/core/radio-group"
 import type { RadioGroup as Controller, RadioGroupProps } from "@kirana-ui/core/radio-group"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
-import { Show, createContext, createUniqueId, onSettled, untrack, useContext } from "solid-js"
+import { Show, createContext, createUniqueId, useContext } from "solid-js"
+import type { Accessor } from "solid-js"
 import type { JSX } from "@solidjs/web"
 
 import { DirectionContext } from "./direction-context.ts"
 import { FieldContext } from "./field-context.ts"
-import { Part, controller, fromSignal, toSignal, split } from "./runtime.tsx"
+import { Part, controller, fromSignal, mounting, remade, toSignal, split } from "./runtime.tsx"
 import type { PartComponentProps } from "./runtime.tsx"
 
 type Parts = Vocabulary["radioGroup"]
 
 const Context = createContext<Controller | null>(null)
-const ItemContext = createContext<unknown>(null)
+// An item's value as it is now, for its indicator.
+const ItemContext = createContext<Accessor<unknown> | null>(null)
 
 function useRadioGroup(): Controller {
   const made = useContext(Context)
@@ -83,16 +85,19 @@ export type ItemProps = PartComponentProps<
 
 function Item(props: ItemProps): JSX.Element {
   const [local, rest] = split(props, ["value", "disabled", "id", "children"])
-  // An item is its value for as long as it is in the page.
-  const value = untrack(() => local.value)
   const options = toSignal(() => ({ disabled: local.disabled, id: local.id }))
   const read = () => defined(options.get())
   const group = useRadioGroup()
+  // Made again for another value: a page that keeps its items by place gives one another.
+  const made = remade(
+    () => local.value,
+    (value) => ({ item: group.item(value, read), input: group.itemInput(value, read) })
+  )
   return (
-    <ItemContext value={value}>
-      <Part of={group.item(value, read)} tag="span" {...rest}>
+    <ItemContext value={() => local.value}>
+      <Part of={made().item} tag="span" {...rest}>
         {local.children}
-        <Part of={group.itemInput(value, read)} tag="input" />
+        <Part of={made().input} tag="input" />
       </Part>
     </ItemContext>
   )
@@ -107,12 +112,17 @@ export type IndicatorProps = PartComponentProps<
 /** `keepMounted` keeps the mark in the page while its item is not the chosen one. */
 function Indicator(props: IndicatorProps): JSX.Element {
   const [local, rest] = split(props, ["keepMounted"])
-  const indicator = useRadioGroup().indicator(useContext(ItemContext) ?? undefined)
-  onSettled(() => indicator.mount())
-  const mounted = fromSignal(indicator.mounted)
+  const group = useRadioGroup()
+  const value = useContext(ItemContext)
+  const indicator = remade(
+    () => value?.(),
+    (item) => group.indicator(item)
+  )
+  mounting(indicator)
+  const mounted = fromSignal(() => indicator().mounted)
   return (
     <Show when={mounted() || local.keepMounted}>
-      <Part of={indicator.part} tag="span" {...rest} />
+      <Part of={indicator().part} tag="span" {...rest} />
     </Show>
   )
 }

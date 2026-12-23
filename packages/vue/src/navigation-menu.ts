@@ -9,17 +9,8 @@ import type {
   NavigationMenuLinkOptions,
   NavigationMenuProps,
 } from "@kirana-ui/core/navigation-menu"
-import {
-  Teleport,
-  defineComponent,
-  h,
-  inject,
-  onBeforeUnmount,
-  onMounted,
-  provide,
-  useId,
-} from "vue"
-import type { InjectionKey, PropType, PublicProps } from "vue"
+import { Teleport, computed, defineComponent, h, inject, provide, toRaw, useId } from "vue"
+import type { InjectionKey, PropType, PublicProps, Ref } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import { positionerComponent } from "./popover.ts"
@@ -29,7 +20,9 @@ import {
   context,
   controller,
   fromSignal,
+  mounting,
   optional,
+  ownValue,
   partComponent,
   portalComponent,
   toSignal,
@@ -49,18 +42,50 @@ export type { PortalProps } from "./runtime.ts"
 type State = StatesOf<"navigationMenu">
 
 const scope = context<Controller>("NavigationMenu")
-const ITEM: InjectionKey<NavigationMenuItem> = Symbol("NavigationMenuItem")
+// The item as it is now: made again for another value.
+const ITEM: InjectionKey<Readonly<Ref<NavigationMenuItem>>> = Symbol("NavigationMenuItem")
 // The menu a root is inside, if any: a menu in another's content is nested.
 const OUTER: InjectionKey<Controller> = Symbol("NavigationMenuOuter")
 const ANY = null as unknown as PropType<unknown>
 
-function useItem(): NavigationMenuItem {
+function useItem(): Readonly<Ref<NavigationMenuItem>> {
   const item = inject(ITEM, undefined)
   if (!item) throw new Error("A NavigationMenu part must be inside <NavigationMenu.Item>")
   return item
 }
 
 const RootElement = partComponent("NavigationMenuRootElement", "nav", () => scope.use().root)
+
+type ActionsRef = { current: NavigationMenuActions | null }
+
+// What stands for each `actionsRef` a caller gives, by that ref.
+const standIns = new WeakMap<ActionsRef, ActionsRef>()
+
+/**
+ * The `actionsRef` the core is given for the caller's: the caller's is handed the menu's
+ * actions with `open` given the caller's object, never Vue's proxy of it (`ownValue`), so a
+ * value read from a `ref` or a reactive list opens its item. One for each ref a caller gives.
+ */
+function standingFor(given: ActionsRef | undefined): ActionsRef | undefined {
+  if (!given) return undefined
+  let made = standIns.get(given)
+  if (made) return made
+  let held: NavigationMenuActions | null = null
+  let handed: NavigationMenuActions | null = null
+  made = {
+    get current() {
+      return held
+    },
+    set current(next) {
+      held = next
+      if (next) given.current = handed = { ...next, open: (value) => next.open(ownValue(value)) }
+      // A caller's reactive ref hands back its proxy of what it was given.
+      else if (toRaw(given.current) === handed) given.current = null
+    },
+  }
+  standIns.set(given, made)
+  return made
+}
 
 export type RootProps<Value = unknown> = Omit<
   NavigationMenuProps<Value>,
@@ -97,15 +122,16 @@ const Root = defineComponent({
     const generated = useId()
     const direction = useDirectionAround()
     const parent = inject(OUTER, undefined)
+    // Each value is handed on as the caller's object, never Vue's proxy of it (`ownValue`).
     const made = scope.provide(
       controller(within(createNavigationMenu, { direction, parent }), () => ({
         id: props.id ?? generated,
-        value: props.value,
-        defaultValue: props.defaultValue,
+        value: ownValue(props.value),
+        defaultValue: ownValue(props.defaultValue),
         delay: props.delay,
         closeDelay: props.closeDelay,
         orientation: props.orientation,
-        actionsRef: props.actionsRef as NavigationMenuProps["actionsRef"],
+        actionsRef: standingFor(props.actionsRef) as NavigationMenuProps["actionsRef"],
         onValueChange(value: unknown, details: ChangeDetails<NavigationMenuValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)
@@ -136,13 +162,13 @@ const Item = defineComponent({
   props: { value: { type: ANY, default: undefined as unknown } },
   setup(props, { attrs, slots }) {
     const generated = useId()
-    const item = scope.use().item(props.value === undefined ? generated : props.value)
+    // The caller's object, never Vue's proxy of it (`ownValue`), followed as the prop changes.
+    const value = computed(() => ownValue(props.value))
+    const made = scope.use()
+    // Made again for another value: a page that keeps its items by place gives one another.
+    const item = computed(() => made.item(value.value === undefined ? generated : value.value))
     provide(ITEM, item)
-    let stop: (() => void) | undefined
-    onMounted(() => {
-      stop = item.mount()
-    })
-    onBeforeUnmount(() => stop?.())
+    mounting(item)
     return () => h(ItemElement, attrs, slots)
   },
 }) as unknown as PartComponent<"li", State["item"], ItemProps>
@@ -155,9 +181,11 @@ const Content = defineComponent({
   inheritAttrs: false,
   setup(_props, { attrs, slots }) {
     const item = useItem()
-    const mounted = fromSignal(item.mounted)
+    const mounted = fromSignal(computed(() => item.value.mounted))
     const viewport = fromSignal(scope.use().viewportElement)
-    const Element = partComponent("NavigationMenuContentElement", "div", () => item.content)
+    const Element = partComponent("NavigationMenuContentElement", "div", () =>
+      computed(() => item.value.content)
+    )
     return () =>
       mounted.value && viewport.value
         ? h(Teleport, { to: viewport.value }, h(Element, attrs, slots))
@@ -196,7 +224,8 @@ const Trigger = defineComponent({
   props: { disabled: BOOLEAN_ATTRIBUTE },
   setup(props, { attrs, slots }) {
     const options = toSignal(() => ({ disabled: booleanAttribute(props.disabled) }))
-    const part = useItem().triggerPart(() => options.get())
+    const item = useItem()
+    const part = computed(() => item.value.triggerPart(() => options.get()))
     const Element = partComponent("NavigationMenuTriggerElement", "button", () => part)
     return () => h(Element, attrs, slots)
   },
@@ -210,7 +239,10 @@ export const NavigationMenu = {
   List: partComponent<"ul", State["list"]>("NavigationMenuList", "ul", () => scope.use().list),
   Item,
   Trigger,
-  Icon: partComponent<"span", State["icon"]>("NavigationMenuIcon", "span", () => useItem().icon),
+  Icon: partComponent<"span", State["icon"]>("NavigationMenuIcon", "span", () => {
+    const item = useItem()
+    return computed(() => item.value.icon)
+  }),
   Content,
   Link,
   Portal: portalComponent("NavigationMenuPortal", () => scope.use().mounted),

@@ -631,12 +631,14 @@ What the entries export beside the components, their parts' props types and the 
 - `GivenAttributes`, from `@kirana-ui/svelte/runtime`: The props of a part of your own whose `children` snippet is given something (`Given`, the snippet's arguments), as the library's parts that say a value give it (`Select.Value`). A part's `children` is otherwise its content, given nothing: its state goes to `child`.
 - `HeldInput`, from `@kirana-ui/svelte/runtime`: What a form control's `child` snippet is given beside its props and state.
 - `HeldText`, from `@kirana-ui/svelte/runtime`: What a part that writes its own text gives its `child` snippet beside its props and state.
+- `mounting(made: { readonly current: { mount(): () => void } })`, from `@kirana-ui/svelte/runtime`: Mounts what `remade` holds while the component is in the page: made again, the one it was stops and the new one starts.
 - `Part`, from `@kirana-ui/svelte` or `@kirana-ui/svelte/runtime`: The element of a part (`of`, drawn as `tag`), or the caller's own through `child`: for a component of one's own, made on the core's services. Its props are the type `PartProps`, from the same entries.
 - `PartAttributes`, from `@kirana-ui/svelte/runtime`: What a part's component takes: the attributes and events of the element it draws (`Name`), the part's own props (`Own`) over the element's of the same name, its content, and `child`, a snippet that draws the caller's own element with the part's props and is given the part's state (`State`) and whatever else the part keeps in its element (`Held`: a control's native input as `input`, the text a part writes as `text`, to render inside the caller's element). The element itself is reached with an attachment, `{@attach (element) => …}`, which the part passes to its element, or to the caller's through `child`'s props; `bind:this` on a component gives the component.
 - `PartEvent`, from `@kirana-ui/svelte` or `@kirana-ui/svelte/runtime`: An event as a handler given to a part hears it.
 - `partProps(part: () => Part, caller: () => PartProps, tag?: () => string | undefined)`, from `@kirana-ui/svelte/runtime`: What a part's element spreads: the caller's props merged under the part's, the caller's own attachments, and an attachment that runs the part's DOM work. A `child` snippet spreads the same object on its own element, where what the element writes after the spread wins, and is given `state` beside it: the part's state (`open`, `side` …), read from its `data-*` attributes. `tag` is the element's when the part draws its own, and `undefined` for a `child` snippet's.
 - `Placement`, from `@kirana-ui/svelte/runtime`: Where a positioner's popup goes, and what it is placed against.
 - `PositionerProps`, from `@kirana-ui/svelte/runtime`: A positioner's props: where its popup goes and what it is placed against, and its element's.
+- `remade(read: () => T, make: (value: T) => R)`, from `@kirana-ui/svelte/runtime`: What a component makes from a prop it follows (an item's part, from its `value`): made at once, and made again before the page is next drawn when the prop is another, as React's `useMemo` does. A page that keeps its items by place gives an item another value. Not made in a `$derived`: making a part may tell the core, whose answer writes Svelte state, and a derived may not write any. `current` is tracked.
 - `Renderless`, from `@kirana-ui/svelte/runtime`: A root that draws no element of its own: its controller's props, and its content.
 - `RootProps`, from `@kirana-ui/svelte/runtime`: A root's props: its controller's, with the id optional (one is made), and its element's.
 - `StateFor`, from `@kirana-ui/svelte/runtime`: The state of a part, from the vocabulary: `StateFor<"collapsible", "panel">` knows `open`, `closed`, `startingStyle` and `endingStyle`. Types only: no page carries the vocabulary.
@@ -1012,7 +1014,10 @@ The types they name, from the same entry unless it says another (the rest are un
     - `attach(element: HTMLElement): () => void`: For the `attach` of the element the rows are inside.
     - `rows(): ListRow[]`: The rows that can be highlighted, in the page's order, read now.
     - `highlight(row: ListRow | undefined, focus?: boolean): void`: Puts the highlight on a row, or on none. With `focus`, focus goes with it: to the row, or to the list itself for none.
+    - `show(row: ListRow | undefined): void`: Shows the highlight a caller holds, with focus: as `highlight`, but a list keeping to its first row (`first`) goes on doing so, since the caller was only asked and answers later.
     - `move(step: Step): void`: Moves the highlight and focus a step from where it is.
+    - `first(): void`: Puts the highlight and focus on the first row, as a list that highlights its first row by itself does. With a collection it keeps to the first place, whichever row the caller puts there, until a key, the pointer or a reset moves it (`ListPlaces.first`).
+    - `given(): void`: With a collection: it was given again; a highlight kept to the first goes to its first.
     - `goto(index: number): void`: With a collection: the highlight goes to the row at `index`, which is brought into the page if it is not there, and takes focus once it is.
     - `typing(): boolean`: Whether a name is being typed: Space is then part of the name ("New file"), not a press of the highlighted row.
     - `place(index: number | undefined): Record<string, string | undefined>`: With a collection: what a row at `index` says of its place, for assistive technology.
@@ -1032,11 +1037,13 @@ The types they name, from the same entry unless it says another (the rest are un
     - `move(step: Step): boolean`: Takes a step; says whether there was a collection to take it in.
     - `type(key: string, typeahead: Typeahead, at?: number): boolean`: Finds a row by a typed key, pressed at `at`; says whether there was a collection to look in.
     - `goto(index: number): void`
+    - `first(): boolean`: Goes to the first row that can be highlighted, and keeps to the first: until a key, the pointer or `reset` moves it, the highlight is on the row at the first place, whichever row the caller's filter puts there, not on the row that was first. Says whether there was a collection.
+    - `given(): void`: The collection was given again. Kept to the first, the highlight goes to this one's first place if that is another (the one before had no rows, or its first rows are disabled now); otherwise nothing is asked of the virtualizer.
     - `holding(): boolean`
     - `place(index: number | undefined): Record<string, string | undefined>`
     - `attached(row: ListRow, index: number | undefined): void`: A row with a place is in the page. A row in the page that moves is told `detached` from the place it had, with `had` false, then `attached` at its new one.
     - `detached(row: ListRow, index: number | undefined, had: boolean): void`: A row has left the page or its place; `had` says it left the page with the highlight.
-    - `highlighted(row: ListRow): void`: The highlight went to a row some other way: by the pointer, by a press.
+    - `highlighted(row: ListRow, held?: boolean): void`: The highlight went to a row some other way: by the pointer, by a press. `held`: shown for a caller who holds the highlight, who answers later; a list keeping to its first place goes on doing so.
     - `reset(): void`
 - `ListRow`: One row of a list: an option, a menu's item.
     - `active: ReadonlySignal<boolean>`: Whether the pointer or the keyboard is on it.

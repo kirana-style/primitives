@@ -83,6 +83,9 @@ export default defineConfig({
       // what only Solid's scheduler shows, and where a part reads its props wrongly
       // (`packages/solid/vite.config.ts`).
       "packages/solid/vite.config.ts",
+      // The Svelte adapter in a browser: what a root hands the core and its caller
+      // (`packages/svelte/vite.config.ts`).
+      "packages/svelte/vite.config.ts",
     ],
   },
   // The workspace's tasks: `vp run <name>`. A cached task replays its output and restores its
@@ -100,16 +103,17 @@ export default defineConfig({
         command: "vp test run --project unit",
         cache: { input: SOURCES, output: [] },
       },
-      // The core's services on their own, with no framework, and the Solid adapter's browser
-      // tests, in Chromium and Firefox.
+      // The core's services on their own, with no framework, and the Solid and Svelte adapters'
+      // browser tests, in Chromium and Firefox.
       browser: {
-        command: "vp test run --project browser --project solid",
+        command: "vp test run --project browser --project solid --project svelte",
         // A task is given only the environment it names: without this, `BROWSERS` never
         // reached the configuration, and every run was Chromium and Firefox whatever was asked.
         cache: {
           input: sourcesIn(
             "packages/core",
             "packages/solid",
+            "packages/svelte",
             "packages/web",
             "tests/core",
             "fixtures/solid"

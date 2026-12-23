@@ -187,6 +187,7 @@
       },
       "devDependencies": {
         "@sveltejs/package": "catalog:",
+        "@sveltejs/vite-plugin-svelte": "catalog:",
         "svelte": "catalog:",
         "typescript": "~6.0.3",
       },

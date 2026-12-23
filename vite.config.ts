@@ -114,6 +114,7 @@ export default defineConfig({
             "packages/core",
             "packages/solid",
             "packages/svelte",
+            "packages/web",
             "tests/core",
             "fixtures/solid"
           ),

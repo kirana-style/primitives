@@ -66,8 +66,21 @@ export interface List {
    * the list itself for none.
    */
   highlight(row: ListRow | undefined, focus?: boolean): void
+  /**
+   * Shows the highlight a caller holds, with focus: as `highlight`, but a list keeping to its
+   * first row (`first`) goes on doing so, since the caller was only asked and answers later.
+   */
+  show(row: ListRow | undefined): void
   /** Moves the highlight and focus a step from where it is. */
   move(step: Step): void
+  /**
+   * Puts the highlight and focus on the first row, as a list that highlights its first row by
+   * itself does. With a collection it keeps to the first place, whichever row the caller puts
+   * there, until a key, the pointer or a reset moves it (`ListPlaces.first`).
+   */
+  first(): void
+  /** With a collection: it was given again; a highlight kept to the first goes to its first. */
+  given(): void
   /**
    * With a collection: the highlight goes to the row at `index`, which is brought into the
    * page if it is not there, and takes focus once it is.
@@ -229,10 +242,10 @@ export function createList(config: {
     return found
   }
 
-  function highlight(row: ListRow | undefined, focus = false) {
+  function highlight(row: ListRow | undefined, focus = false, held = false) {
     const before = highlighted.peek() as Entry | undefined
     const after = row as Entry | undefined
-    if (after) places?.highlighted(after)
+    if (after) places?.highlighted(after, held)
     if (before !== after) {
       batch(() => {
         before?.active.set(false)
@@ -285,6 +298,11 @@ export function createList(config: {
     rows,
     highlight,
     move,
+    show: (row) => highlight(row, true, true),
+    first() {
+      if (!places?.first()) highlight(rows()[0], true)
+    },
+    given: () => places?.given(),
     goto: (index) => places?.goto(index),
     collection: () => places?.collection(),
     holding: () => places?.holding() ?? false,

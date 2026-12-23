@@ -30,6 +30,19 @@ export interface ListPlaces {
    */
   type(key: string, typeahead: Typeahead, at?: number): boolean
   goto(index: number): void
+  /**
+   * Goes to the first row that can be highlighted, and keeps to the first: until a key, the
+   * pointer or `reset` moves it, the highlight is on the row at the first place, whichever row
+   * the caller's filter puts there, not on the row that was first. Says whether there was a
+   * collection.
+   */
+  first(): boolean
+  /**
+   * The collection was given again. Kept to the first, the highlight goes to this one's first
+   * place if that is another (the one before had no rows, or its first rows are disabled now);
+   * otherwise nothing is asked of the virtualizer.
+   */
+  given(): void
   holding(): boolean
   place(index: number | undefined): Record<string, string | undefined>
   /**
@@ -39,8 +52,12 @@ export interface ListPlaces {
   attached(row: ListRow, index: number | undefined): void
   /** A row has left the page or its place; `had` says it left the page with the highlight. */
   detached(row: ListRow, index: number | undefined, had: boolean): void
-  /** The highlight went to a row some other way: by the pointer, by a press. */
-  highlighted(row: ListRow): void
+  /**
+   * The highlight went to a row some other way: by the pointer, by a press. `held`: shown for a
+   * caller who holds the highlight, who answers later; a list keeping to its first place goes on
+   * doing so.
+   */
+  highlighted(row: ListRow, held?: boolean): void
   reset(): void
 }
 
@@ -70,6 +87,17 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
   let asked = false
   // How far each box around the row was scrolled as it arrived, while it is settling.
   let scrolls: (readonly [Element, number])[] | undefined
+  // Whether the highlight keeps to the first place (a combobox's `autoHighlight` as one types, a
+  // command's first item): the caller gives its rows for what was typed after the text, and the
+  // row that was first may stay, at another place.
+  let leads = false
+
+  /** Forgets the place, and that the list was settling on it. */
+  function forget() {
+    wanted = -1
+    asked = false
+    scrolls = undefined
+  }
 
   /** The row the list is going to is in the page: it takes the highlight and focus. */
   function arrive(row: ListRow) {
@@ -102,7 +130,15 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
     return -1
   }
 
-  function goto(index: number) {
+  /** Goes to the first place there is; with none, the next collection's first is looked for. */
+  function toFirst(all: ListCollection) {
+    leads = true
+    const to = after(all, "first")
+    if (to < 0) forget()
+    else go(to)
+  }
+
+  function go(index: number) {
     const all = read()
     if (!all || index < 0 || index >= all.count) return
     wanted = index
@@ -117,10 +153,28 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
     all.scrollToIndex(index)
   }
 
+  /** A move by place, a key's or the opening's: the highlight no longer keeps to the first. */
+  function goto(index: number) {
+    leads = false
+    go(index)
+  }
+
   return {
     collection: read,
     host: (given) => void (list = given),
     goto,
+    first() {
+      const all = read()
+      if (!all) return false
+      toFirst(all)
+      return true
+    },
+    given() {
+      const all = read()
+      // Its first place is the one the highlight is on or going to: nothing is asked of the
+      // virtualizer, and a list a person scrolled away from it stays where it was put.
+      if (leads && all && after(all, "first") !== wanted) toFirst(all)
+    },
     holding: () => read() !== undefined && wanted >= 0 && !drawn.has(wanted),
     place(index) {
       const all = read()
@@ -153,11 +207,22 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
     attached(row, index) {
       if (index === undefined || !read()) return
       drawn.set(index, row)
+      const lit = list.highlighted()
+      if (leads) {
+        // Kept to the first place: the row there has the highlight, whichever row the filter
+        // put there, and one the filter moves away gives it up to the row there, if any yet.
+        if (index === wanted ? lit !== row : lit === row) {
+          const there = drawn.get(wanted)
+          if (there) arrive(there)
+          else list.highlight(undefined)
+        }
+        return
+      }
       // The highlight is on the row: moved by its caller's filter, it takes the place along.
-      if (list.highlighted() === row) wanted = index
+      if (lit === row) wanted = index
       // The row the keys asked for, now in the page. Not while another row has the highlight:
       // that one is still at this place, about to move away or to leave.
-      else if (index === wanted && !list.highlighted()) arrive(row)
+      else if (index === wanted && !lit) arrive(row)
     },
     detached(row, index, had) {
       if (index === undefined) return
@@ -165,7 +230,9 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
       if (!had) return
       // Another row came to its place before it left (a filter that took it away, or rows kept
       // by place and given another value): that row takes the highlight, as one arriving does.
-      const there = index === wanted ? drawn.get(index) : undefined
+      // Kept to the first place, the row there takes it from any row that leaves with it (one
+      // shown for a caller who holds the highlight).
+      const there = index === wanted || leads ? drawn.get(wanted) : undefined
       if (there) return arrive(there)
       // Scrolled out of the page, it had focus: the list takes it, so the keys go on from
       // the same place.
@@ -185,20 +252,20 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
         read()?.scrollToIndex(index)
       })
     },
-    highlighted(row) {
-      if (!read()) return
+    highlighted(row, held) {
+      if (!read() || (held && leads)) return
       for (const [index, each] of drawn) {
         if (each !== row || index === wanted) continue
         // Elsewhere than the list was going: by the pointer, by a press.
         wanted = index
         asked = false
         scrolls = undefined
+        leads = false
       }
     },
     reset() {
-      wanted = -1
-      asked = false
-      scrolls = undefined
+      forget()
+      leads = false
     },
   }
 }

@@ -271,7 +271,11 @@ note. Three places hold them:
   handed it as the row that had it leaves: frameworks get to their rows in orders of their own,
   and end the same. Held by `tests/core/virtualized.test.ts` ("a row its caller's filter keeps
   and moves", each test in two orders) and, for rows kept by place and given another value,
-  "rows kept by place, given another value by the filter".
+  "rows kept by place, given another value by the filter". A custom element's row is the
+  page's own element, which the page keeps and writes a new `kui-index` on: the item reads
+  the attribute again as it changes (`indexed` in `packages/web/src/around.ts`), or the
+  row kept its first place (`tests/core/web-virtualized.test.ts`, the listbox's "a row kept
+  and moved goes on from its new place").
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.
@@ -314,6 +318,30 @@ note. Three places hold them:
   were on", "in a palette, typing forgets the place too", "opened again by typing, or by an
   arrow, starts from the first row", "asked to, typing highlights the first row the caller
   gives", and the autocomplete's "Enter keeps the text as typed").
+- **A highlight put on the first row keeps to the first row, not to the row that was first.**
+  With `autoHighlight` a combobox highlights the first row as one types, but a caller who
+  filters gives its rows for the text after the text: the highlight went to the first of the
+  rows before, and a row the filter kept took it along to its new place, as a highlighted row
+  does. Widened by Backspace, "Item 12" stayed highlighted behind "Item 1", "Item 10" and "Item
+  11", and Enter took it; a caller who loads gave its rows after the text, and nothing was
+  highlighted at all. A command over a collection did the same. Until a person moves it (a key,
+  the pointer, a completion), the highlight now keeps to the first. Over a collection the row
+  at the first place has it, whichever row the caller puts there (`list.first()`), and a
+  collection given again is looked at for its first place, asked for only when that is another
+  place, so a list a person scrolled away from it is not pulled back (`list.given()`). Drawn
+  from data, the first item is highlighted once the items the caller gives are in the page and
+  those it gave before have left. Drawn by the caller in the markup, the first row shown is,
+  once the rows a framework draws in a task have come. A caller who holds the highlight and
+  answers later is shown its own meanwhile, and the list keeps to the first all the same
+  (`list.show`). Held by `tests/core/virtualized.test.ts` ("a combobox that highlights its
+  first row as one types, over rows its caller filters", in two orders, with the collection
+  given before and after its rows, held by a caller who writes back later, and an
+  autocomplete; "from none"; the command's "widened, highlights the first row its caller gives
+  now"; and for what must not move, "keeps the row an arrow went to when the caller gives its
+  collection again" and "leaves the rows a person scrolled to"),
+  `tests/core/combobox-data.test.ts` ("highlights the first of the items its caller gives") and
+  `tests/core/combobox.test.ts` ("highlights the first of the items its caller draws", held and
+  not).
 - **Letters are one word by when they were pressed, not by when the page got to them.** The
   pause that ends a word was measured between the handling of two keys. A page that takes longer
   than the pause to draw a letter (ten thousand rows, a slow machine) then cut a name typed
@@ -1527,11 +1555,15 @@ note. Three places hold them:
   (`services/scale.ts`). A laid-out height is a whole number of pixels, so that scale is near:
   a row far away is reached a few pixels out, and measured once more where it then is. A
   translate moves no distance; a rotation and a scale on the rows alone are not undone, and a
-  box drawn at no size (an entrance from 0) has nothing to measure. Held by
-  `tests/core/list.test.ts` ("shows a row whole in a box drawn smaller than it is laid out, as
-  far as at rest") and `tests/core/select.test.ts` ("a select's list that comes in scaled":
-  "opens with its chosen item whole in view, as far down as at rest", "keeps the highlighted
-  item whole in view as the keys go past its bottom and its top").
+  box drawn at no size (an entrance from 0) has nothing to measure. The select's scroll arrows
+  step by a measure of their own, and it had the same fault: held over the down arrow in that
+  popup, each step stopped short by a twentieth of the list's height, so the row it was to
+  bring whole into view stayed partly under the strip. A step reads where its rows start through
+  the same scale. Held by `tests/core/list.test.ts` ("shows a row whole in a box drawn smaller
+  than it is laid out, as far as at rest") and `tests/core/select.test.ts` ("a select's list
+  that comes in scaled": "opens with its chosen item whole in view, as far down as at rest",
+  "keeps the highlighted item whole in view as the keys go past its bottom and its top", "steps
+  a whole row at a time under its scroll arrows, down and up").
 - **A placement that answers late must not move what is no longer followed.** Positioning
   resolves in a promise; a popup that has taken its place another way since (a select over
   its trigger) drops the answer.
@@ -2006,6 +2038,15 @@ note. Three places hold them:
   positioner takes that no attribute can say is a property of the custom element
   (`positioning`), read as the popup comes into the page (`web.test.ts`, "a popover: what
   its positioner, its trigger and its root are asked").
+- **A property set before its element is defined hides the element's own.** A page that sets
+  a list's `virtualized` (or any prop) before the element's entry is imported writes a plain
+  property on an element that is not one of the tag's yet. Once the tag is defined, that
+  property still stands in front of the one every element of the tag has: the element never
+  heard of it, nor of anything the page set there after. As it is defined, the element now
+  takes such a property as given and lets go of it (the constructor in
+  `packages/web/src/runtime.ts`). Held by `tests/core/web.test.ts` ("takes a property the page
+  set before the element was defined") and `tests/core/web-virtualized.test.ts` (the listbox
+  "given its collection before it is defined").
 - **A press outside moves focus by itself.** After a press on a backdrop the browser gives
   focus to what was pressed, which is nothing: a scenario that expects the trigger to have
   it after such a press expects what no browser does.

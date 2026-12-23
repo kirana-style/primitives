@@ -453,6 +453,16 @@ function arrange<Value>(
   }))
 }
 
+/** The key of the first item left that can be chosen, a group's included. */
+function headOf<Value>(entries: readonly ComboboxEntry<Value>[]): string | undefined {
+  for (const each of entries) {
+    for (const item of each.type === "group" ? each.items : [each]) {
+      if (!item.disabled) return item.key
+    }
+  }
+  return undefined
+}
+
 /** A zero-width mark: adding it to a text is a change software that reads the page hears. */
 const JOINER = "\u2060"
 
@@ -688,6 +698,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     return { value: one, label, values: [one], labels: [label] }
   })
   const places = byPlace(() => props.peek().virtualized)
+  // The collection as the caller gives it, followed only as it changes.
+  const collection = computed(() => props.get().virtualized)
   const list = createList({ selector: '[role="option"]', virtual: true, places })
   const rows = new Map<Value, ListRow>()
   const shown = new Set<Shown>()
@@ -803,17 +815,21 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   // Drawn from data, the items left come into the page after the text has changed: the first
   // of them is highlighted once they have.
   let awaited = false
+  // Whether the highlight keeps to the first item, put there as one typed (`autoHighlight`)
+  // and not moved by a person since. A caller who filters gives its items for the text after
+  // the text, and the item that was first may stay, behind others: the first is highlighted
+  // again as they come. Over a collection the list keeps to its first place itself.
+  let leading = false
+  // The first item left, by its key, when it was last looked at.
+  let ahead: string | undefined
 
   /** Highlights the first item, once the page holds the items that are left and no other. */
   function arrive() {
     if (!awaited) return
     const wanted = new Set(itemsLeft().map((each) => each.value))
     for (const each of wanted) if (!rows.has(each)) return
-    for (const each of whole.peek()) {
-      for (const item of each.type === "group" ? each.items : [each]) {
-        if (!wanted.has(item.value) && rows.has(item.value)) return
-      }
-    }
+    // And no other: one of the items its caller gave before is still on its way out.
+    for (const each of rows.keys()) if (!wanted.has(each)) return
     awaited = false
     list.highlight(list.rows()[0], true)
   }
@@ -840,11 +856,42 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   function quietly(row: ListRow | undefined) {
     quiet++
     try {
-      list.highlight(row, true)
+      list.show(row)
     } finally {
       quiet--
     }
     lit = valueOf(list.highlighted.peek())
+  }
+
+  /** Puts the highlight on the first item, and keeps to it while no person moves it. */
+  function lead() {
+    leading = true
+    list.first()
+  }
+
+  // Whether the first item is to be looked for once the rows that are coming have come.
+  let looking = false
+
+  /**
+   * Rows have come into the page or left it: kept to the first item, the first one shown is
+   * highlighted, once for all the rows a framework draws in a task. Drawn from data, `arrive`
+   * waits for every item left; over a collection the list does it by place.
+   */
+  function stayFirst() {
+    if (looking || !leading || fromData || list.collection()) return
+    looking = true
+    queueMicrotask(() => {
+      looking = false
+      if (!leading || !popup || !(inline || open.peek())) return
+      const first = list.rows()[0]
+      if (!first) return
+      // A caller who holds the highlight and was asked for this one shows its own until it
+      // answers: it is not asked again.
+      const given = props.peek().highlightedValue !== undefined
+      if (given ? !Object.is(valueOf(first), lit) : first !== list.highlighted.peek()) {
+        onItsOwn("input-change", () => list.highlight(first, true))
+      }
+    })
   }
 
   /**
@@ -852,11 +899,13 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
    * place the keys went to: kept, the row the caller's next collection draws there would take
    * the highlight as it came into the page, and the next arrow would go on from it. Nothing is
    * highlighted, and the next arrow goes to the first row, as in a list whose rows are all
-   * drawn. A key's move still waiting for its row is given up with it.
+   * drawn. A key's move still waiting for its row is given up with it, and so is keeping to the
+   * first item.
    */
   function clear() {
     places.reset()
     late = undefined
+    leading = false
     list.highlight(undefined)
   }
 
@@ -901,6 +950,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   /** A move a person makes, a key or the pointer: told first, and refused there. */
   function askMove(by: ChangeDetails<ComboboxHighlightedValueChangeReason>, move: () => void) {
     opening = undefined
+    leading = false
     const before = list.highlighted.peek()
     quiet++
     try {
@@ -958,7 +1008,11 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     // The text was given back by a caller who holds it, and its highlight moved: the item the
     // input shows is still the one highlighted.
     if (again && done && done.typed === inputValue.peek() && input?.value === done.text) {
-      if (completedRow) list.highlight(completedRow, true)
+      // The item the input shows has the highlight, whichever comes first.
+      if (completedRow) {
+        leading = false
+        list.highlight(completedRow, true)
+      }
     }
     const text = pending
     if (text === undefined || !input) return
@@ -983,6 +1037,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
       input.setSelectionRange(text.length, full.length, "forward")
       // Shown now if the caller holds this text already; else as it gives it back.
       if (inputValue.peek() === text) recomplete()
+      leading = false
       list.highlight(row, true)
       return
     }
@@ -1118,9 +1173,8 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     awaited = false
     if (!auto() || (free && text.trim() === "")) return clear()
     // Drawn from data, the items for this text are not in the page yet.
-    if (fromData) return ((awaited = true), arrive())
-    if (list.collection()) list.move("first")
-    else list.highlight(list.rows()[0], true)
+    if (fromData) return ((leading = true), (awaited = true), arrive())
+    lead()
   }
 
   /** A list that is always there starts on the item asked for, once that item is in the page. */
@@ -1151,9 +1205,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     if (free || multiple) {
       // No one value to open on. Without `autoHighlight` Enter is the typed text's until an
       // arrow goes to an item.
-      if (!first) return
-      if (list.collection()) list.move("first")
-      else list.highlight(list.rows()[0], true)
+      if (first) lead()
       return
     }
     // Typed at, and not asked to highlight: nothing is.
@@ -1163,14 +1215,14 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
       const one = value.peek()
       const at = one === null ? -1 : (every.indexOf?.(one) ?? -1)
       if (at >= 0) list.goto(at)
-      else if (first) list.move("first")
+      else if (first) lead()
       return
     }
-    const all = list.rows()
     const current = value.peek()
     const own = current === null ? undefined : rows.get(current)
-    const row = own && all.includes(own) ? own : first ? all[0] : undefined
-    list.highlight(row, true)
+    if (own && list.rows().includes(own)) list.highlight(own, true)
+    else if (first) lead()
+    else list.highlight(undefined, true)
   }
 
   // What its handle says it is, and what the handle does.
@@ -1719,9 +1771,31 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
               startInline()
               onItsOwn("input-change", () => {
                 arrive()
+                stayFirst()
                 complete()
               })
             })
+          }),
+          // Kept to the first item, as the caller gives other items for what was typed: drawn
+          // from data, once those left are in the page; over a collection, its first place.
+          // Given again with the same first, nothing moves. What the items left are worked out
+          // from is followed either way, and they are worked out only when they are drawn.
+          effect(() => {
+            props.get()
+            query.get()
+            if (!fromData) return
+            const head = headOf(left.get())
+            untracked(() => {
+              const moved = head !== ahead
+              ahead = head
+              if (!moved || !leading || !(inline || open.peek())) return
+              awaited = true
+              onItsOwn("input-change", arrive)
+            })
+          }),
+          effect(() => {
+            collection.get()
+            untracked(() => onItsOwn("input-change", () => list.given()))
           }),
           // A caller who holds the highlight has it shown, as it changes and as its item comes.
           effect(() => {

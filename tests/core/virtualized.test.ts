@@ -10,7 +10,7 @@ import { createCommand } from "../../packages/core/src/command.ts"
 import type { CommandProps } from "../../packages/core/src/command.ts"
 import { createListbox } from "../../packages/core/src/listbox.ts"
 import type { ListboxProps } from "../../packages/core/src/listbox.ts"
-import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
+import { computed, effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
 import type { ReadonlySignal, Signal } from "../../packages/core/src/reactivity.ts"
 import { createSelect } from "../../packages/core/src/select.ts"
 import type { SelectProps } from "../../packages/core/src/select.ts"
@@ -253,9 +253,11 @@ function byValue(
   }
   return {
     collection,
-    filter(keep: (value: number) => boolean) {
+    /** Draws what `keep` keeps; `given` is handed its collection first, before the rows. */
+    filter(keep: (value: number) => boolean, given?: (next: ListCollection) => void) {
       shown = ALL.filter(keep)
       start = 0
+      given?.(collection())
       paint()
     },
   }
@@ -268,13 +270,14 @@ const idOf = (item: string) => item.replace(" ", "-")
 /**
  * A caller that filters what it gives a combobox: told the text, it makes the collection of the
  * items that hold it and gives it a moment later, as a framework draws, and its virtualizer
- * draws a window of them, moved back to fit when there are fewer.
+ * draws a window of them, moved back to fit when there are fewer. It starts with `from`.
  */
 function filtering(
   host: HTMLElement,
-  draw: (item: string, index: number, element: HTMLElement) => () => void
+  draw: (item: string, index: number, element: HTMLElement) => () => void,
+  from: readonly string[] = ITEMS
 ) {
-  let items = ITEMS
+  let items = from
   let start = 0
   let undo: (() => void)[] = []
   const paint = () => {
@@ -322,22 +325,27 @@ function filtering(
 
 /**
  * A combobox or an autocomplete over the items a caller filters, its list drawn. `make` is
- * given the first collection, and what to call with the text as it is told.
+ * given the first collection, and what to call with the text as it is told. The caller starts
+ * with `from`.
  */
 function filtered(
   make: (
     first: ListCollection,
     told: (text: string, give: (next: ListCollection) => void) => void
-  ) => Combobox
+  ) => Combobox,
+  from?: readonly string[]
 ) {
   const root = mount(`<input id="input" /><div id="list"></div>`)
   const input = find<HTMLInputElement>(root, "input")
   const host = find(root, "list")
-  const rows = filtering(host, (item, index, element) =>
-    bind(
-      element,
-      made.item(item, () => ({ id: idOf(item), index }))
-    )
+  const rows = filtering(
+    host,
+    (item, index, element) =>
+      bind(
+        element,
+        made.item(item, () => ({ id: idOf(item), index }))
+      ),
+    from
   )
   const made = make(rows.collection(), rows.filter)
   onTestFinished(made.mount())
@@ -545,6 +553,32 @@ describe("a combobox over a collection", () => {
     expect(made.value.peek()).toBe("Item 1999")
   })
 
+  it("asked to, highlights the first row of a collection its caller gives after the text, from none", async () => {
+    // A caller that loads: no rows until it answers, a while after what was typed.
+    let answer: (() => void) | undefined
+    const { input, made, lit } = filtered((virtualized, told) => {
+      const props = signal<ComboboxProps<string>>({
+        id: "c",
+        virtualized,
+        autoHighlight: true,
+        onInputValueChange: (text) =>
+          void (answer = () =>
+            told(text, (next) => props.set({ ...props.peek(), virtualized: next }))),
+      })
+      return createCombobox(props)
+    }, [])
+    input.focus()
+    await userEvent.keyboard("Item 12")
+    await settled()
+    expect(made.open.peek()).toBe(true)
+    expect(lit()).toEqual(NOTHING_LIT)
+    answer!()
+    await settled()
+    expect(lit()).toEqual(litOn("Item 12", 1))
+    await press("Enter")
+    expect(made.value.peek()).toBe("Item 12")
+  })
+
   it("in a palette, typing forgets the place too", async () => {
     const { input, lit } = combobox({ inline: true })
     input.focus()
@@ -720,6 +754,50 @@ describe("a command over a collection", () => {
     props.set({ ...props.peek(), virtualized: { count: 0, scrollToIndex: () => {} } })
     expect(made.empty.peek()).toBe(true)
   })
+
+  for (const { order, backwards } of ORDERS) {
+    it(`widened, highlights the first row its caller gives now, not the row that was first (${order})`, async () => {
+      const root = mount(`<input id="input" /><div id="list"></div>`)
+      const host = find(root, "list")
+      const chosen: string[] = []
+      // The caller keeps its rows by value, and filters by what is typed a moment later.
+      const rows = byValue(
+        (value, element, index) =>
+          bind(
+            element,
+            made.item(name(value), () => ({ id: `m-${value}`, index: index.get() }))
+          ),
+        host,
+        backwards
+      )
+      const props = signal<CommandProps>({
+        id: "m",
+        virtualized: rows.collection(),
+        onSelect: (value) => void chosen.push(value),
+        onInputValueChange: (text) =>
+          queueMicrotask(() => {
+            rows.filter((value) => name(value).toLowerCase().includes(text.toLowerCase()))
+            props.set({ ...props.peek(), virtualized: rows.collection() })
+          }),
+      })
+      const made = createCommand(props)
+      rows.filter(() => true)
+      const input = find<HTMLInputElement>(root, "input")
+      onTestFinished(bind(input, made.input))
+      onTestFinished(bind(host, made.list))
+      const active = () => input.getAttribute("aria-activedescendant")
+      input.focus()
+      await userEvent.keyboard("row 12")
+      await settled()
+      expect(active()).toBe("m-12")
+      await press("Backspace")
+      await settled()
+      expect(active()).toBe("m-1")
+      expect(find(root, "m-12").hasAttribute("data-highlighted")).toBe(false)
+      await press("Enter")
+      expect(chosen).toEqual(["Row 1"])
+    })
+  }
 })
 
 describe("a select over a collection", () => {
@@ -1185,6 +1263,189 @@ describe("a row its caller's filter keeps and moves", () => {
     // A row drawn for what was typed.
     await press("ArrowDown")
     expect(named()).toBe("c-12")
+  })
+})
+
+/**
+ * A combobox or an autocomplete that highlights its first row as one types (`autoHighlight`),
+ * over rows its caller keeps by value and filters by what is typed a moment later. `early`
+ * gives the collection before its rows are drawn for it, as a framework that hands the root its
+ * props first does; otherwise after. `make` is given the collection, as it is now, and what to
+ * call with the text as it is told.
+ */
+function leading(
+  backwards: boolean,
+  early: boolean,
+  make: (collection: ReadonlySignal<ListCollection>, told: (text: string) => void) => Combobox
+) {
+  const root = mount(`<input id="input" /><div id="list" class="rows"></div>`)
+  const input = find<HTMLInputElement>(root, "input")
+  const host = find(root, "list")
+  const rows = byValue(
+    (value, element, index) =>
+      bind(
+        element,
+        made.item(value, () => ({ id: `c-${value}`, index: index.get() }))
+      ),
+    host,
+    backwards
+  )
+  const collection = signal(rows.collection())
+  const give = (next: ListCollection) => collection.set(next)
+  const made = make(collection, (text) =>
+    queueMicrotask(() => {
+      const keep = (value: number) => name(value).toLowerCase().includes(text.toLowerCase())
+      if (early) return rows.filter(keep, give)
+      rows.filter(keep)
+      give(rows.collection())
+    })
+  )
+  rows.filter(() => true)
+  onTestFinished(made.mount())
+  onTestFinished(bind(input, made.input))
+  onTestFinished(bind(host, made.popup))
+  return {
+    root,
+    input,
+    host,
+    made,
+    /** Gives the collection again, as a caller that makes it anew each time it draws does. */
+    again: () => give(rows.collection()),
+    scrollToIndex: (index: number) => collection.peek().scrollToIndex(index),
+    named: () => input.getAttribute("aria-activedescendant"),
+  }
+}
+
+const leadingCombobox = (
+  collection: ReadonlySignal<ListCollection>,
+  told: (text: string) => void
+) =>
+  createCombobox(
+    computed<ComboboxProps<number>>(() => ({
+      id: "c",
+      autoHighlight: true,
+      virtualized: collection.get(),
+      onInputValueChange: told,
+    }))
+  )
+
+describe("a combobox that highlights its first row as one types, over rows its caller filters", () => {
+  for (const { order, backwards } of ORDERS) {
+    for (const { when, early } of [
+      { when: "the collection given after its rows", early: false },
+      { when: "the collection given before its rows", early: true },
+    ]) {
+      it(`widened, highlights the first row the caller gives now, not the row that was first, and Enter takes it (${order}, ${when})`, async () => {
+        const { root, input, made, named } = leading(backwards, early, leadingCombobox)
+        input.focus()
+        await userEvent.keyboard("row 12")
+        await settled()
+        expect(named()).toBe("c-12")
+        // "Row 12" stays in the page, now the fourth: "Row 1", "Row 10" and "Row 11" come first.
+        await press("Backspace")
+        await settled()
+        expect(named()).toBe("c-1")
+        expect(find(root, "c-1").hasAttribute("data-highlighted")).toBe(true)
+        expect(find(root, "c-12").hasAttribute("data-highlighted")).toBe(false)
+        expect(find(root, "c-12").getAttribute("aria-posinset")).toBe("4")
+        await press("Enter")
+        expect(made.value.peek()).toBe(1)
+      })
+    }
+
+    it(`held by a caller who writes back each value later, widened, highlights the first row the caller gives now (${order})`, async () => {
+      // As a Svelte binding holds it once it has been told: given back a moment later.
+      const held = signal<number | null>(null)
+      const { root, input, made, named } = leading(backwards, false, (collection, told) =>
+        createCombobox(
+          computed<ComboboxProps<number>>(() => ({
+            id: "c",
+            autoHighlight: true,
+            virtualized: collection.get(),
+            onInputValueChange: told,
+            highlightedValue: held.get(),
+            onHighlightedValueChange: (value) => queueMicrotask(() => held.set(value)),
+          }))
+        )
+      )
+      input.focus()
+      await userEvent.keyboard("row 12")
+      await settled()
+      expect(named()).toBe("c-12")
+      expect(held.peek()).toBe(12)
+      await press("Backspace")
+      await settled()
+      expect(named()).toBe("c-1")
+      expect(held.peek()).toBe(1)
+      expect(find(root, "c-12").hasAttribute("data-highlighted")).toBe(false)
+      await press("Enter")
+      expect(made.value.peek()).toBe(1)
+    })
+
+    it(`an autocomplete: widened, the first suggestion the caller gives now is the one Enter takes (${order})`, async () => {
+      const { root, input, named } = leading(backwards, false, (collection, told) =>
+        createAutocomplete(
+          computed<AutocompleteProps>(() => ({
+            id: "c",
+            autoHighlight: true,
+            virtualized: collection.get(),
+            onValueChange: told,
+          }))
+        )
+      )
+      input.focus()
+      await userEvent.keyboard("row 12")
+      await settled()
+      expect(named()).toBe("c-12")
+      await press("Backspace")
+      await settled()
+      expect(named()).toBe("c-1")
+      expect(find(root, "c-12").hasAttribute("data-highlighted")).toBe(false)
+      await press("Enter")
+      expect(input.value).toBe("Row 1")
+    })
+  }
+
+  it("keeps the row an arrow went to when the caller gives its collection again", async () => {
+    const { input, made, named, again } = leading(false, false, leadingCombobox)
+    input.focus()
+    await userEvent.keyboard("row 1")
+    await settled()
+    expect(named()).toBe("c-1")
+    await arrows(2)
+    expect(named()).toBe("c-11")
+    again()
+    await settled()
+    expect(named()).toBe("c-11")
+    await press("Enter")
+    expect(made.value.peek()).toBe(11)
+  })
+
+  it("on its first row, leaves the rows a person scrolled to when the caller gives its collection again", async () => {
+    // A box that scrolls, as tall as all its rows whichever are drawn. By its class: the popup
+    // part gives it an id of its own.
+    style(
+      `.rows { height: 100px; overflow-y: auto; } .rows::after { content: ""; display: block; height: 1000px; }`
+    )
+    const { root, input, host, named, again, scrollToIndex } = leading(
+      false,
+      false,
+      leadingCombobox
+    )
+    input.focus()
+    await userEvent.keyboard("row 1")
+    await settled()
+    expect(named()).toBe("c-1")
+    // As a wheel scrolls the list: the virtualizer draws rows further on, and the first leaves.
+    host.scrollTop = 40
+    scrollToIndex(40)
+    await settled()
+    expect(root.querySelector("#c-1")).toBe(null)
+    // Its first place is the one it is on: nothing is asked of the virtualizer.
+    again()
+    await settled()
+    expect(root.querySelector("#c-1")).toBe(null)
+    expect(host.scrollTop).toBe(40)
   })
 })
 

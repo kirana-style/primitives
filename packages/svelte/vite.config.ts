@@ -9,12 +9,13 @@ const BROWSERS = (process.env.BROWSERS ?? "chromium,firefox").split(",") as (
   | "webkit"
 )[]
 
-// The Svelte adapter in a browser (`test/*.test.ts`, the pages they draw beside them), its
-// components compiled for the client. A project of the root's tests, run by `vp run browser`.
+// The Svelte adapter in a browser (`test/*.test.ts`, drawing the `.svelte` pages beside them),
+// compiled for the client in Svelte's development build: a project of the root's tests, run by
+// `vp run browser`.
 export default defineConfig({
   root: import.meta.dirname,
-  plugins: [svelte()],
-  // Svelte's client build, not its server's.
+  plugins: [svelte({ compilerOptions: { dev: true } })],
+  // Svelte's client build, not the server's the unit tests render with.
   resolve: { conditions: ["browser"] },
   // Known before the first test asks for it: a dependency found late reloads the page.
   optimizeDeps: { include: ["vite-plus/test/browser"] },

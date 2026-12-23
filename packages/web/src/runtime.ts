@@ -377,6 +377,8 @@ export function defineElement<Props extends { id: string }, Controller extends o
   if (typeof customElements === "undefined" || customElements.get(spec.tag)) return spec.tag
   hosts.add(spec.tag)
   const names = Object.keys(spec.props)
+  // Each prop by its name as a property: `defaultOpen`, `virtualized`.
+  const propNames = [...names, ...(spec.properties ?? [])].map(camel)
 
   class KuiElement extends HTMLElement {
     static observedAttributes = names
@@ -390,6 +392,19 @@ export function defineElement<Props extends { id: string }, Controller extends o
     // While the parts the page wrote are first taken: they were drawn before they were parts.
     #first = false
     #watch: (element: HTMLElement) => void = () => {}
+
+    constructor() {
+      super()
+      // A property the page set before the element was defined is the element's own, and
+      // hides the one every element of the tag has: it is taken as given, and let go of.
+      const own = this as unknown as Record<string, unknown>
+      for (const prop of propNames) {
+        if (!Object.hasOwn(own, prop)) continue
+        const value = own[prop]
+        delete own[prop]
+        this.give(prop, value)
+      }
+    }
 
     connectedCallback() {
       this.#leaving = false
@@ -729,8 +744,7 @@ export function defineElement<Props extends { id: string }, Controller extends o
   }
 
   // Each prop as a property too: `element.open = true`, and what the element holds read back.
-  for (const name of [...names, ...(spec.properties ?? [])]) {
-    const prop = camel(name)
+  for (const prop of propNames) {
     Object.defineProperty(KuiElement.prototype, prop, {
       configurable: true,
       get(this: KuiElement) {

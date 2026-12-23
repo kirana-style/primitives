@@ -84,7 +84,8 @@ export default defineConfig({
       // (`packages/solid/vite.config.ts`).
       "packages/solid/vite.config.ts",
       // The Vue, Svelte and Angular adapters in a browser: what a page that changes a part's
-      // props in place does, which no fixture's page does.
+      // props in place does, which no fixture's page does, and what a root hands the core and
+      // its caller.
       "packages/vue/vite.config.ts",
       "packages/svelte/vite.config.ts",
       "packages/angular/vite.config.ts",
@@ -119,6 +120,7 @@ export default defineConfig({
             "packages/vue",
             "packages/svelte",
             "packages/angular",
+            "packages/web",
             "tests/core",
             "fixtures/solid"
           ),

@@ -94,7 +94,7 @@ export function createListbox<Value = unknown>(
   const list = createList({
     selector: '[role="option"]',
     loop: () => props.peek().loop ?? false,
-    places: byPlace(() => props.peek().virtualized),
+    places: byPlace(() => props.get().virtualized),
   })
   const rows = new Map<Value, ListRow>()
   // Whether focus is in the list: it is then no stop of its own, so Shift+Tab leaves it.

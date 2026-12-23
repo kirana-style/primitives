@@ -1,3 +1,4 @@
+import { computed, untracked } from "../reactivity.ts"
 import type { ListCollection, ListRow } from "./list.ts"
 import type { Step } from "./roving.ts"
 import type { Typeahead } from "./typeahead.ts"
@@ -44,6 +45,10 @@ export interface ListPlaces {
    */
   given(): void
   holding(): boolean
+  /**
+   * What the row at `index` says of its place among them all, for a part's props: said again
+   * when another collection is given, though the row stays where it is.
+   */
   place(index: number | undefined): Record<string, string | undefined>
   /**
    * A row with a place is in the page. A row in the page that moves is told `detached` from
@@ -72,9 +77,17 @@ function scrollsAround(element: HTMLElement | undefined): (readonly [Element, nu
 
 /**
  * Moves a list by place instead of by element, for one of which only some rows are in the page:
- * given to `createList` as `places`. `read` gives the whole collection.
+ * given to `createList` as `places`. `collection` gives the whole collection, read where it is
+ * tracked (`() => props.get().virtualized`), so a row's place is said again when another is
+ * given; everything else reads it as it is when asked, and tracks nothing.
  */
-export function byPlace(read: () => ListCollection | undefined): ListPlaces {
+export function byPlace(collection: () => ListCollection | undefined): ListPlaces {
+  // Moving, typing and the rows that come and go read the collection as it is now: an effect
+  // that asks the list for a step does not run again because another collection was given.
+  const read = () => untracked(collection)
+  // Which collection it is: a row's place follows it, and not each change of the props it is
+  // read from.
+  const followed = computed(collection)
   let list!: ListHost
   // The place the highlight is on or going to, and the rows in the page.
   let wanted = -1
@@ -177,6 +190,8 @@ export function byPlace(read: () => ListCollection | undefined): ListPlaces {
     },
     holding: () => read() !== undefined && wanted >= 0 && !drawn.has(wanted),
     place(index) {
+      // Read in a part's props, which run again when another collection is given, and only then.
+      followed.get()
       const all = read()
       if (!all || index === undefined) return {}
       return { "aria-setsize": String(all.count), "aria-posinset": String(index + 1) }

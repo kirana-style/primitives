@@ -697,7 +697,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     const label = labelOf(one)
     return { value: one, label, values: [one], labels: [label] }
   })
-  const places = byPlace(() => props.peek().virtualized)
+  const places = byPlace(() => props.get().virtualized)
   // The collection as the caller gives it, followed only as it changes.
   const collection = computed(() => props.get().virtualized)
   const list = createList({ selector: '[role="option"]', virtual: true, places })

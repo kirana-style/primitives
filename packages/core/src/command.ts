@@ -181,7 +181,7 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
     selector: '[role="option"]',
     virtual: true,
     loop: () => Boolean(props.peek().loop),
-    places: byPlace(() => props.peek().virtualized),
+    places: byPlace(() => props.get().virtualized),
   })
   // Every row, when a virtualizer draws only some: the caller has filtered it.
   const collection = computed(() => props.get().virtualized)

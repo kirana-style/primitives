@@ -314,6 +314,18 @@ note. Three places hold them:
   the attribute again as it changes (`indexed` in `packages/web/src/around.ts`), or the
   row kept its first place (`tests/core/web-virtualized.test.ts`, the listbox's "a row kept
   and moved goes on from its new place").
+- **A row's place is said among the rows its list has now.** Moving by place read the
+  collection untracked, as moving must (an effect that asks the list for a step would run
+  again for every collection given), and a row's `aria-setsize` was read the same way: written
+  as the row was drawn and not again while it stayed where it was. A combobox of ten thousand
+  rows its caller filtered to 1,111 kept `aria-setsize="10000"` on the rows at the top, and a
+  screen reader said "4 of 10000"; a select and a listbox did the same, and given no collection
+  their rows still said a place. A row's place now follows the collection itself (`byPlace` is
+  given a tracked read, and `place` follows which collection it gives, not every change of the
+  props around it), and everything else still reads it as it is when asked. Held by
+  `tests/core/virtualized-setsize.test.ts` (a combobox its caller filters as one types, a
+  select, a listbox and a command, each given fewer rows, none, and all again while the same
+  rows stay).
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.

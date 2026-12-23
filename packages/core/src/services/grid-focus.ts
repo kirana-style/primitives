@@ -33,11 +33,11 @@ export interface GridFocus {
 
 export interface GridFocusOptions {
   /** The grid's element, while it is in the page: where a cell's search stops. */
-  root?: () => HTMLElement | undefined
+  root?: (() => HTMLElement | undefined) | undefined
   /** What a direction provider states; the cell's own direction without one. */
   direction?: ReadonlySignal<Direction> | undefined
   /** How many rows Page Up and Page Down move. Read at each key; 10 when left out. */
-  pageSize?: () => number | undefined
+  pageSize?: (() => number | undefined) | undefined
 }
 
 const before = (a: Node, b: Node) =>

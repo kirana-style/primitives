@@ -42,39 +42,41 @@ export type RootProps = PartComponentProps<
   "div",
   RootState,
   {
-    initial?: MessageScrollerInitial
-    threshold?: number
-    follow?: boolean
-    scrollMargin?: number
-    peek?: number
-    keepPlace?: boolean
-    onAtBottomChange?: (
-      atBottom: boolean,
-      details: ChangeNotice<MessageScrollerAtBottomChangeReason>
-    ) => void
-    onAtTopChange?: (
-      atTop: boolean,
-      details: ChangeNotice<MessageScrollerAtTopChangeReason>
-    ) => void
+    initial?: MessageScrollerInitial | undefined
+    threshold?: number | undefined
+    follow?: boolean | undefined
+    scrollMargin?: number | undefined
+    peek?: number | undefined
+    keepPlace?: boolean | undefined
+    onAtBottomChange?:
+      | ((atBottom: boolean, details: ChangeNotice<MessageScrollerAtBottomChangeReason>) => void)
+      | undefined
+    onAtTopChange?:
+      | ((atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) => void)
+      | undefined
     /**
      * Heard when the reader comes into another turn: the `value` of the last anchored item
      * whose top has reached the line `scrollMargin` and `peek` below the top of the view.
      */
-    onCurrentItemChange?: (
-      value: string | null,
-      details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
-    ) => void
+    onCurrentItemChange?:
+      | ((
+          value: string | null,
+          details: ChangeNotice<MessageScrollerCurrentItemChangeReason>
+        ) => void)
+      | undefined
     /** Heard when the items in view change: their `value`s, top to bottom. */
-    onItemsInViewChange?: (
-      values: readonly string[],
-      details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
-    ) => void
+    onItemsInViewChange?:
+      | ((
+          values: readonly string[],
+          details: ChangeNotice<MessageScrollerItemsInViewChangeReason>
+        ) => void)
+      | undefined
     /**
      * An object of the caller's whose `current` is set to the scroller's actions while its
      * viewport is in the page, and to `null` after.
      */
-    actionsRef?: { current: MessageScrollerActions | null }
-    id?: string
+    actionsRef?: { current: MessageScrollerActions | null } | undefined
+    id?: string | undefined
   }
 >
 
@@ -142,12 +144,12 @@ export type ItemProps = PartComponentProps<
   StateOf<Parts["item"]>,
   {
     /** What names this message for `scrollToItem`: its id, which may come after the message is drawn. */
-    value?: string
+    value?: string | undefined
     /**
      * Whether this item begins a turn: added at the end, it is brought to the top of the view
      * and held there while the reply is written under it.
      */
-    anchor?: boolean
+    anchor?: boolean | undefined
   }
 >
 export type ButtonProps = PartComponentProps<
@@ -155,12 +157,12 @@ export type ButtonProps = PartComponentProps<
   StateOf<Parts["button"]>,
   {
     /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
-    direction?: MessageScrollerDirection
+    direction?: MessageScrollerDirection | undefined
     /**
      * How it gets there: as the design's `scroll-behavior` says (`auto`, the default), at once
      * (`instant`) or gliding (`smooth`).
      */
-    behavior?: MessageScrollerBehavior
+    behavior?: MessageScrollerBehavior | undefined
   }
 >
 

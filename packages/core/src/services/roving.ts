@@ -19,7 +19,7 @@ export interface Roving {
     event: KeyboardEvent,
     options: {
       orientation: Orientation | "both"
-      loop?: boolean
+      loop?: boolean | undefined
       /** What a direction provider states; the element's own direction without one. */
       direction?: ReadonlySignal<Direction> | undefined
     }

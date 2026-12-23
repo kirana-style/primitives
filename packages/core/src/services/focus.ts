@@ -17,18 +17,18 @@ export function tabbables(container: HTMLElement): HTMLElement[] {
 
 export interface FocusScopeOptions {
   /** Keeps Tab inside the container. */
-  trap?: boolean
+  trap?: boolean | undefined
   /**
    * What takes focus on entry: the first tabbable (default), the container, an element, or
    * `"none"` when the caller moves it itself.
    */
   initial?: "first" | "container" | "none" | (() => HTMLElement | null | undefined) | undefined
   /** What takes focus back on exit, before what had it when the scope began. */
-  restore?: () => HTMLElement | null | undefined
+  restore?: (() => HTMLElement | null | undefined) | undefined
   /** Where focus goes when neither is in the page any more. */
-  fallback?: () => HTMLElement | null | undefined
+  fallback?: (() => HTMLElement | null | undefined) | undefined
   /** Elements that count as inside though they are elsewhere in the page: what was opened from it. */
-  within?: () => readonly Element[]
+  within?: (() => readonly Element[]) | undefined
 }
 
 /** Whether an element can take focus now: in the page, drawn, and not inert. */

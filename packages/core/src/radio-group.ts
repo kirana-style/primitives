@@ -35,7 +35,7 @@ export interface RadioGroupProps<Value = unknown> {
 
 export interface RadioItemOptions {
   /** Disables this item: it cannot be chosen. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** The id of the item's native radio, unique in the page: a `<label for>` names it. */
   id?: string | undefined
 }

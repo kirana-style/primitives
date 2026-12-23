@@ -25,16 +25,18 @@ export type RootProps = PartComponentProps<
   "span",
   StateOf<Parts["root"]>,
   {
-    checked?: boolean
-    defaultChecked?: boolean
-    onCheckedChange?: (checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => void
-    disabled?: boolean
-    readOnly?: boolean
-    required?: boolean
-    name?: string
-    form?: string
-    value?: string
-    id?: string
+    checked?: boolean | undefined
+    defaultChecked?: boolean | undefined
+    onCheckedChange?:
+      | ((checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => void)
+      | undefined
+    disabled?: boolean | undefined
+    readOnly?: boolean | undefined
+    required?: boolean | undefined
+    name?: string | undefined
+    form?: string | undefined
+    value?: string | undefined
+    id?: string | undefined
   }
 >
 

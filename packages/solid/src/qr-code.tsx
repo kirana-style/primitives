@@ -21,7 +21,7 @@ function useQrCode(): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  { value: string; correction?: QrCorrection; id?: string }
+  { value: string; correction?: QrCorrection | undefined; id?: string | undefined }
 >
 
 function Root(props: RootProps): JSX.Element {

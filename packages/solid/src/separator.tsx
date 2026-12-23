@@ -9,7 +9,7 @@ import type { PartComponentProps } from "./runtime.tsx"
 export type SeparatorProps = PartComponentProps<
   "div",
   StateOf<Vocabulary["separator"]["root"]>,
-  { orientation?: Orientation }
+  { orientation?: Orientation | undefined }
 >
 
 export function Separator(props: SeparatorProps): JSX.Element {

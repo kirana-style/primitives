@@ -46,13 +46,13 @@ function Root({ orientation, loop, loopFocus, disabled, ...rest }: RootProps): R
 /** What an item of the toolbar takes of its own. */
 export interface ItemOptions {
   /** Disables this control. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** What a group of the toolbar takes of its own. */
 export interface GroupOptions {
   /** Disables every control inside the group, as the root's `disabled` does. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** What a button or an input of the toolbar takes of its own. */
@@ -61,7 +61,7 @@ export interface ControlOptions extends ItemOptions {
    * Keeps it focusable while disabled, as Base UI's: the arrows still reach it, and a press does
    * nothing. Default `true`; with `false` it is disabled the element's own way.
    */
-  focusableWhenDisabled?: boolean
+  focusableWhenDisabled?: boolean | undefined
 }
 
 export type ButtonProps = PartComponentProps<"button", StateOf<Parts["button"]>, ControlOptions>

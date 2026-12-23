@@ -10,7 +10,7 @@ import { useController, useSignal } from "./runtime.tsx"
 /** What `DirectionProvider` takes. */
 export interface DirectionProviderProps {
   /** The reading direction of what is inside. `ltr` when left out. */
-  direction?: Direction
+  direction?: Direction | undefined
   children?: ReactNode
 }
 

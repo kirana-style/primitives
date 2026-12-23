@@ -17,6 +17,7 @@ import {
   hostPart,
   inputsSignal,
   mounted,
+  optionalBoolean,
   popupOf,
   presentWhile,
   remade,
@@ -199,11 +200,11 @@ export class KpNavigationMenuLink implements OnInit {
   readonly active = input(false, { transform: booleanAttribute })
   /** Whether following it closes the menu. Default: it does. */
   readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /** @deprecated Use `[closeOnSelect]`, which wins when both are given. */
   readonly closeOnClick = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   private readonly root = inject(KpNavigationMenu)
   private readonly put = hostPart()

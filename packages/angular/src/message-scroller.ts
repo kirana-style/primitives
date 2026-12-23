@@ -5,7 +5,6 @@ import {
   computed,
   inject,
   input,
-  numberAttribute,
   output,
   signal as angularSignal,
   untracked,
@@ -30,7 +29,15 @@ import type {
 } from "@kirana-ui/core/message-scroller"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 
-import { KpIds, hostPart, inputsSignal, onServer, statePart } from "./runtime"
+import {
+  KpIds,
+  hostPart,
+  inputsSignal,
+  onServer,
+  optionalBoolean,
+  optionalNumber,
+  statePart,
+} from "./runtime"
 
 type Parts = Vocabulary["messageScroller"]
 
@@ -48,18 +55,18 @@ export class KpMessageScroller implements OnInit {
    * marked as an anchor (`last-anchor`).
    */
   readonly initial = input<MessageScrollerInitial>()
-  readonly threshold = input<number | undefined, unknown>(undefined, { transform: numberAttribute })
+  readonly threshold = input<number | undefined, unknown>(undefined, { transform: optionalNumber })
   /** Whether what is written is followed while the newest message is in view. Default: true. */
-  readonly follow = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly follow = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   /** The space kept above an item it brings to the top, in pixels. Default: 0. */
   readonly scrollMargin = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   /** How much of the item before an anchored turn stays in view above it, in pixels. Default: 64. */
-  readonly peek = input<number | undefined, unknown>(undefined, { transform: numberAttribute })
+  readonly peek = input<number | undefined, unknown>(undefined, { transform: optionalNumber })
   /** Whether the reader's place is kept when items are put above. Default: true. */
   readonly keepPlace = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`,

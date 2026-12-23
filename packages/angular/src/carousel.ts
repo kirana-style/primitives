@@ -58,7 +58,7 @@ export class KpCarousel implements OnInit {
    */
   readonly index = model<number | undefined>(undefined)
   readonly defaultIndex = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   /**
    * How many slides there are, for a page a server draws, which cannot count them: until the

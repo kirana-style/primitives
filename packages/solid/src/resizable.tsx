@@ -34,17 +34,18 @@ export type GroupProps = PartComponentProps<
   "div",
   StateOf<Parts["group"]>,
   {
-    orientation?: Orientation
-    onSizesChange?: (sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) => void
-    onLayoutChange?: (
-      layout: ResizableLayout,
-      details: ChangeDetails<ResizableLayoutChangeReason>
-    ) => void
-    defaultLayout?: Readonly<Record<string, ResizableSize>>
-    actionsRef?: { current: ResizableActions | null }
-    keyboardStep?: number
-    disabled?: boolean
-    id?: string
+    orientation?: Orientation | undefined
+    onSizesChange?:
+      | ((sizes: number[], details: ChangeDetails<ResizableSizesChangeReason>) => void)
+      | undefined
+    onLayoutChange?:
+      | ((layout: ResizableLayout, details: ChangeDetails<ResizableLayoutChangeReason>) => void)
+      | undefined
+    defaultLayout?: Readonly<Record<string, ResizableSize>> | undefined
+    actionsRef?: { current: ResizableActions | null } | undefined
+    keyboardStep?: number | undefined
+    disabled?: boolean | undefined
+    id?: string | undefined
   }
 >
 
@@ -86,13 +87,15 @@ export type PanelProps = PartComponentProps<
   "div",
   StateOf<Parts["panel"]>,
   {
-    id?: string
-    defaultSize?: ResizableSize
-    minSize?: ResizableSize
-    maxSize?: ResizableSize
-    collapsible?: boolean
-    collapsedSize?: ResizableSize
-    onResize?: (size: number, details: ChangeNotice<ResizablePanelResizeReason>) => void
+    id?: string | undefined
+    defaultSize?: ResizableSize | undefined
+    minSize?: ResizableSize | undefined
+    maxSize?: ResizableSize | undefined
+    collapsible?: boolean | undefined
+    collapsedSize?: ResizableSize | undefined
+    onResize?:
+      | ((size: number, details: ChangeNotice<ResizablePanelResizeReason>) => void)
+      | undefined
   }
 >
 
@@ -123,7 +126,7 @@ function Panel(props: PanelProps): JSX.Element {
 export type HandleProps = PartComponentProps<
   "div",
   StateOf<Parts["handle"]>,
-  { disabled?: boolean }
+  { disabled?: boolean | undefined }
 >
 
 function Handle(props: HandleProps): JSX.Element {

@@ -39,7 +39,7 @@ function useDataGrid(): Controller {
 export type RootProps<Value = unknown> = PartComponentProps<
   "table",
   StateOf<Parts["root"]>,
-  Omit<DataGridProps<Value>, "id"> & { id?: string }
+  Omit<DataGridProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {

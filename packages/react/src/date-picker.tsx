@@ -47,7 +47,7 @@ function useDatePicker(part: string): Controller {
 export type RootProps<Mode extends DatePickerMode = "single"> = Omit<
   DatePickerProps<Mode>,
   "id"
-> & { id?: string; children?: ReactNode }
+> & { id?: string | undefined; children?: ReactNode }
 
 /** A date field, and a calendar in a popover, with one value between them. It draws nothing. */
 function Root<Mode extends DatePickerMode = "single">({

@@ -40,7 +40,7 @@ export type RootProps = PartComponentProps<
      * What its input's id is made from, not the root's own: the input is `<id>-input`, which a
      * `<label for>` names. Inside a `Field`, the input takes the field's id instead.
      */
-    id?: string
+    id?: string | undefined
   }
 >
 
@@ -156,7 +156,7 @@ export type ItemSizeProps = PartComponentProps<
   StateOf<Parts["itemSize"]>,
   {
     /** The language the number is written in. Default: the reader's. */
-    locale?: string
+    locale?: string | undefined
   }
 >
 

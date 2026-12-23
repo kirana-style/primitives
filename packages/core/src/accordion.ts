@@ -40,7 +40,7 @@ export interface AccordionProps<Value = unknown> {
 
 export interface AccordionItemOptions {
   /** Disables this item: it cannot be opened or closed. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** One item of an accordion: its own state, and the parts that show it. */

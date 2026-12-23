@@ -38,7 +38,7 @@ function useItem(): Accessor<TreeItem> {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<TreeProps<Value>, "id"> & { id?: string }
+  Omit<TreeProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
@@ -84,13 +84,13 @@ export type ItemProps = PartComponentProps<
     /** What tells this node from the others in the tree: what the values hold. */
     value: unknown
     /** A branch: it has children, drawn in its `Tree.Group`, and opens and closes. */
-    branch?: boolean
+    branch?: boolean | undefined
     /** Disables this node: it cannot be chosen, opened or closed, and the keys pass over it. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** A branch whose children are being loaded. */
-    loading?: boolean
+    loading?: boolean | undefined
     /** What typing matches, when it is not the node's text. */
-    label?: string
+    label?: string | undefined
   }
 >
 
@@ -145,7 +145,7 @@ export type GroupProps = PartComponentProps<
   StateOf<Parts["group"]>,
   {
     /** Keeps the closed group in the page, `hidden`. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 

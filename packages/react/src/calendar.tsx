@@ -43,7 +43,7 @@ function useCalendar(part: string): Controller {
 export type RootProps<Mode extends CalendarMode = "single"> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<CalendarProps<Mode>, "id"> & { id?: string }
+  Omit<CalendarProps<Mode>, "id"> & { id?: string | undefined }
 >
 
 function Root<Mode extends CalendarMode = "single">({
@@ -226,7 +226,7 @@ export type DayProps = PartComponentProps<
   StateOf<Parts["day"]>,
   {
     /** The day it is the button of. Left out, the `Calendar.Cell`'s it is inside. */
-    date?: string
+    date?: string | undefined
   }
 >
 

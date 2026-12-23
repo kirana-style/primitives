@@ -93,7 +93,7 @@ export type PartAttributes<
   Held = unknown,
 > = Own &
   Without<ElementAttributes<Name>, keyof Own | "child"> & {
-    child?: Snippet<[ChildGiven<State> & Held]>
+    child?: Snippet<[ChildGiven<State> & Held]> | undefined
   }
 
 /** A controller's props as its component takes them: the id optional (one is made). */
@@ -137,7 +137,9 @@ export type GivenAttributes<Given extends unknown[], State = PartState> = PartAt
 >
 
 /** Where a positioner's popup goes, and what it is placed against. */
-export type Placement = Partial<Omit<PositionOptions, "anchor">> & {
+export type Placement = {
+  [Option in keyof Omit<PositionOptions, "anchor">]?: PositionOptions[Option] | undefined
+} & {
   /**
    * What the popup is placed against, when that is not its trigger: an element (what
    * `bind:this` filled), a place in the viewport (an object with `getBoundingClientRect`), or

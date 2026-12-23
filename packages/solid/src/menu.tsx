@@ -58,24 +58,24 @@ function inside<T>(found: T | undefined, parent: string): T {
 }
 
 export type RootProps = {
-  open?: boolean
-  defaultOpen?: boolean
-  onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void
-  disabled?: boolean
+  open?: boolean | undefined
+  defaultOpen?: boolean | undefined
+  onOpenChange?: ((open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void) | undefined
+  disabled?: boolean | undefined
   /** Whether the arrows go round from the last item to the first. Default: they do. */
-  loopFocus?: boolean
+  loopFocus?: boolean | undefined
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  loop?: boolean
-  modal?: boolean
+  loop?: boolean | undefined
+  modal?: boolean | undefined
   /**
    * Where the menu puts its handle (`MenuActions`): `current` holds it while the menu is in the
    * page, and is `null` once it is gone.
    */
-  actionsRef?: { current: MenuActions | null }
-  id?: string
+  actionsRef?: { current: MenuActions | null } | undefined
+  id?: string | undefined
   children?: JSX.Element
 }
 
@@ -133,12 +133,12 @@ function Positioner(props: PositionerProps): JSX.Element {
 }
 
 type ItemOptions = {
-  disabled?: boolean
-  label?: string
+  disabled?: boolean | undefined
+  label?: string | undefined
   /** Whether choosing the item closes the menu. */
-  closeOnSelect?: boolean
+  closeOnSelect?: boolean | undefined
   /** @deprecated Use `closeOnSelect`, which wins when both are given. */
-  closeOnClick?: boolean
+  closeOnClick?: boolean | undefined
 }
 const ITEM = ["disabled", "label", "closeOnSelect", "closeOnClick"] as const
 
@@ -161,7 +161,11 @@ function LinkItem(props: LinkItemProps): JSX.Element {
   return <Part of={part} tag="a" {...rest} />
 }
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 function Group(props: GroupProps): JSX.Element {
   const [local, rest] = split(props, ["id"])
@@ -189,12 +193,11 @@ export type CheckboxItemProps = PartComponentProps<
   "div",
   StateOf<Parts["checkboxItem"]>,
   ItemOptions & {
-    checked?: boolean
-    defaultChecked?: boolean
-    onCheckedChange?: (
-      checked: boolean,
-      details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>
-    ) => void
+    checked?: boolean | undefined
+    defaultChecked?: boolean | undefined
+    onCheckedChange?:
+      | ((checked: boolean, details: ChangeDetails<MenuCheckboxItemCheckedChangeReason>) => void)
+      | undefined
   }
 >
 
@@ -222,7 +225,7 @@ function CheckboxItem(props: CheckboxItemProps): JSX.Element {
 export type CheckboxItemIndicatorProps = PartComponentProps<
   "span",
   StateOf<Parts["checkboxItemIndicator"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 function CheckboxItemIndicator(props: CheckboxItemIndicatorProps): JSX.Element {
@@ -291,7 +294,7 @@ function RadioItem(props: RadioItemProps): JSX.Element {
 export type RadioItemIndicatorProps = PartComponentProps<
   "span",
   StateOf<Parts["radioItemIndicator"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 function RadioItemIndicator(props: RadioItemIndicatorProps): JSX.Element {

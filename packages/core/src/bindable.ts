@@ -20,8 +20,8 @@ export function bindable<T, Reason extends string = string>(options: {
   value: () => T | undefined
   defaultValue: T
   /** The caller's callback. `Reason` is the reasons it is told: any text when left out. */
-  onChange?: (value: T, details: ChangeDetails<Reason>) => void
-  equals?: (a: T, b: T) => boolean
+  onChange?: ((value: T, details: ChangeDetails<Reason>) => void) | undefined
+  equals?: ((a: T, b: T) => boolean) | undefined
 }): Bindable<T, Reason> {
   const equals = options.equals ?? Object.is
   const own = signal(options.defaultValue, equals)

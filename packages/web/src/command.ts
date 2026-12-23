@@ -3,7 +3,7 @@ import type { CommandItemSelectReason } from "@kirana-ui/core/reasons"
 import { createCommand } from "@kirana-ui/core/command"
 import type { Command, CommandGroup, CommandProps } from "@kirana-ui/core/command"
 
-import { list, once } from "./around.ts"
+import { indexed, list, once } from "./around.ts"
 import { defineElement, partAround } from "./runtime.ts"
 import type { ElementOf } from "./runtime.ts"
 
@@ -23,8 +23,10 @@ const groupOf = (controller: Command, element: HTMLElement | null) =>
  * nothing matches. An item, a group or a separator with `kui-always-render` stays whatever is
  * typed. What is typed filters the list; Enter or a press runs an item. `input-value`,
  * `default-input-value`, `highlighted-value`, `default-highlighted-value`, `loop`,
- * `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property, and
- * `highlightedValue = null` for none highlighted; it tells `input-value-change`,
+ * `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property, `virtualized` as
+ * one (the page filters by the text `input-value-change` tells it and draws the rows in view,
+ * each `item` with its `kui-index`; every item drawn is shown, and `empty` is drawn while its
+ * `count` is 0), and `highlightedValue = null` for none highlighted; it tells `input-value-change`,
  * `highlighted-value-change` (`detail.highlightedValue`) and `select`. A chosen item tells
  * `select` on its own element first (`detail.value`), which does not bubble.
  */
@@ -39,7 +41,7 @@ export const tag = defineElement<CommandProps, Command>({
     "auto-highlight": "boolean",
     disabled: "boolean",
   },
-  properties: ["filter"],
+  properties: ["filter", "virtualized"],
   create: (props) => createCommand(props),
   changes: {
     onInputValueChange: { event: "input-value-change", prop: "inputValue" },
@@ -56,10 +58,12 @@ export const tag = defineElement<CommandProps, Command>({
       groups.get(partAround(element, "group")!)?.heading ?? controller.heading,
     item(controller, element) {
       const id = element.getAttribute("kui-id") ?? `kui-command-item-${++made}`
-      return controller.item(
+      const place = indexed(element)
+      const part = controller.item(
         element.getAttribute("kui-value") ?? undefined,
         () => ({
           id,
+          ...place.index(),
           ...(element.hasAttribute("kui-disabled") ? { disabled: true } : {}),
           ...(element.hasAttribute("kui-label")
             ? { label: element.getAttribute("kui-label")! }
@@ -75,6 +79,7 @@ export const tag = defineElement<CommandProps, Command>({
         }),
         groupOf(controller, element.parentElement && partAround(element.parentElement, "group"))
       )
+      return { part, mount: place.mount }
     },
     separator: (controller, element) =>
       controller.separator(() => element.hasAttribute("kui-always-render")),

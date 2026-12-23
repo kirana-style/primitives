@@ -258,7 +258,11 @@ note. Three places hold them:
   handed it as the row that had it leaves: frameworks get to their rows in orders of their own,
   and end the same. Held by `tests/core/virtualized.test.ts` ("a row its caller's filter keeps
   and moves", each test in two orders) and, for rows kept by place and given another value,
-  "rows kept by place, given another value by the filter".
+  "rows kept by place, given another value by the filter". A custom element's row is the
+  page's own element, which the page keeps and writes a new `kui-index` on: the item reads
+  the attribute again as it changes (`indexed` in `packages/web/src/around.ts`), or the
+  row kept its first place (`tests/core/web-virtualized.test.ts`, the listbox's "a row kept
+  and moved goes on from its new place").
 - **A list that holds focus for a row must know its own focus from someone arriving.** A test
   tool focuses an element twice; the second focus on the list looked like its own, and focus
   stayed on the list. It asks whether it is waiting for a row, not where focus came from.
@@ -1993,6 +1997,15 @@ note. Three places hold them:
   positioner takes that no attribute can say is a property of the custom element
   (`positioning`), read as the popup comes into the page (`web.test.ts`, "a popover: what
   its positioner, its trigger and its root are asked").
+- **A property set before its element is defined hides the element's own.** A page that sets
+  a list's `virtualized` (or any prop) before the element's entry is imported writes a plain
+  property on an element that is not one of the tag's yet. Once the tag is defined, that
+  property still stands in front of the one every element of the tag has: the element never
+  heard of it, nor of anything the page set there after. As it is defined, the element now
+  takes such a property as given and lets go of it (the constructor in
+  `packages/web/src/runtime.ts`). Held by `tests/core/web.test.ts` ("takes a property the page
+  set before the element was defined") and `tests/core/web-virtualized.test.ts` (the listbox
+  "given its collection before it is defined").
 - **A press outside moves focus by itself.** After a press on a backdrop the browser gives
   focus to what was pressed, which is nothing: a scenario that expects the trigger to have
   it after such a press expects what no browser does.

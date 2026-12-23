@@ -107,7 +107,13 @@ export default defineConfig({
         // A task is given only the environment it names: without this, `BROWSERS` never
         // reached the configuration, and every run was Chromium and Firefox whatever was asked.
         cache: {
-          input: sourcesIn("packages/core", "packages/solid", "tests/core", "fixtures/solid"),
+          input: sourcesIn(
+            "packages/core",
+            "packages/solid",
+            "packages/web",
+            "tests/core",
+            "fixtures/solid"
+          ),
           output: [],
           env: ["BROWSERS"],
         },

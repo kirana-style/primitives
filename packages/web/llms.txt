@@ -38,6 +38,7 @@ An agent's skill is in the package: `node_modules/@kirana-ui/web/skills/kirana-u
 - A part said below to be hidden at times ("hidden while editing", "hidden unless its step is the one shown", a filtered item) stays in the page with the `hidden` attribute then. A `display` the design sets on it wins over the browser's `[hidden] { display: none }` and shows it all the time: set it under `:not([hidden])`, or not at all.
 - A value is controlled when it is given (`value`) and the component's own when it is not (`defaultValue`). `open`/`defaultOpen` and the others pair the same way.
 - A control with a `name` is submitted with the form around it and follows the form's reset. Inside a `Field` it is the field's control.
+- A long list draws only the rows in view, with a virtualizer of the page's own (`@tanstack/virtual-core`, or a window the page keeps itself): `<kui-listbox>`, `<kui-select>`, `<kui-combobox>`, `<kui-autocomplete>` and `<kui-command>` take `virtualized` as a property, a `ListCollection` of every row (`count`, `label(index)` for typing, `disabled(index)`, `indexOf(value)` for where a list opens, and `scrollToIndex(index)`, the virtualizer's own scroll). It is read whether the page sets it before the element is defined or after, and again each time the page sets another. The page draws the rows in view itself, each an `item` with its `kui-value` and its `kui-index` (its place among them all, read again as the page changes it), in an element of the page's own as tall as every row, where the anatomy puts the items: the element takes each row as it comes into the page and lets go of it as it leaves. A row is its `kui-value`: key the rows by value, so that a row the filter keeps keeps its element and only its `kui-index` changes, and draw a row for another value as an element of its own. A popup's list is out of the page while it is closed, and no lookup finds it then; it is the same element each time it comes back, with the rows the page left in it, which it takes again. A virtualizer holds it from before the element is defined, or finds it by an id of the page's own while the popup is open, and draws its rows as the list comes into the page (a library that measures its box does). The keys then move by place: a row that is not drawn is asked for and takes the highlight as it arrives, and each row says `aria-setsize` and `aria-posinset`. A combobox, an autocomplete and a command filter nothing then, and take no `<template kui-each="collection">`: the collection is what is left, so the page filters by the text `input-value-change` tells it (an autocomplete's `value-change`) and sets the collection of what is left, and the `empty` part is drawn while its `count` is 0.
 - An element that lists `actionsRef` among its properties can also be moved from outside its parts: a dialog opened by a key of the page's, a carousel sent to a slide. The property is an object of the page's whose `current` the element fills with its actions while it is in the page, and sets back to `null` when it leaves: `const actions = { current: null }`, `document.querySelector("kui-carousel").actionsRef = actions`, then `actions.current?.goTo(2)`. What its actions are is its type, which the property's own line names or the element's name gives (`CarouselActions`), from `@kirana-ui/web` as types, written out in each framework package's `llms.txt`. A change an action makes is told as the element's event, as a person's is, with `detail.details.reason === "imperative-action"`. Every handle also gives `state()`, the component's state now, and `subscribe(listener)`, which calls `listener` with the state at each change and returns the stop.
 
 ### For a design system
@@ -196,7 +197,7 @@ These parts write no state attribute or CSS variable of their own: `title` and `
 import "@kirana-ui/web/autocomplete"
 ```
 
-`<kui-autocomplete>`: a combobox whose text is the value, with a combobox's parts: the list only suggests. `value`, `default-value`, `open`, `default-open`, `mode`, `open-on-input-click`, `auto-highlight`, `highlighted-value`, `default-highlighted-value`, `disabled`, `read-only`, `required`, `name`, `form`; `filter` and `items` as properties (with `items`, the suggestions are a `<template kui-each="collection">`, as a combobox's), and `highlightedValue = null` for none highlighted; it tells `value-change`, `open-change` and `highlighted-value-change` (`detail.highlightedValue`, `null` when none is).
+`<kui-autocomplete>`: a combobox whose text is the value, with a combobox's parts: the list only suggests. `value`, `default-value`, `open`, `default-open`, `mode`, `open-on-input-click`, `auto-highlight`, `highlighted-value`, `default-highlighted-value`, `disabled`, `read-only`, `required`, `name`, `form`; `filter` and `items` as properties (with `items`, the suggestions are a `<template kui-each="collection">`, as a combobox's), `virtualized` as a property (the page filters by the text `value-change` tells it and draws the suggestions in view, each `item` with its `kui-index`), and `highlightedValue = null` for none highlighted; it tells `value-change`, `open-change` and `highlighted-value-change` (`detail.highlightedValue`, `null` when none is).
 
 Attributes of the element (each also a property, in camel case):
 
@@ -220,6 +221,7 @@ Properties only:
 - `filter`: Whether a suggestion is shown for what was typed; `null` shows every one.
 - `items`: The suggestions as data, for a `Collection` to draw: a list of them with their labels, groups of them (`{ value, items }`, `value` the group's name), or the labels by value. The autocomplete filters them by what is typed (not with `mode: "none"`), and the `Collection` draws what is left.
 - `actionsRef`: Where the autocomplete puts its handle for a caller outside its parts (`AutocompleteActions`): `current` holds it while the autocomplete is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
+- `virtualized`: Every row, when only some are in the page (a virtualizer draws the ones in view): each item is then given its `kui-index`. The caller filters (the collection is what is left) and draws the rows in view. Leave out `items`: they are for a `Collection`, which draws every suggestion left, not the ones in view.
 
 Events:
 
@@ -241,7 +243,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `group`: `kui-id`
 - `group-label`
 - `separator`
-- `item`: `kui-disabled`, `kui-id`, `kui-label`, `kui-value`
+- `item`: `kui-disabled`, `kui-id`, `kui-index`, `kui-label`, `kui-value`
 - `chips`
 - `chip`
 - `chip-remove`
@@ -1011,7 +1013,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/combobox"
 ```
 
-`<kui-combobox>` around an `input`, with a `trigger` and a `clear` button if it has them, and a `portal` with a `positioner` (`kui-side` … and `kui-anchor`, an element's id) around the `popup`, which holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`, `kui-id`) with an `item-indicator`, in `group`s with a `group-label` and `separator`s if it has them, and an `empty` part drawn while nothing matches. The `input` may be inside the `popup`, the items then in a `list` part: the popup is placed against the `trigger`, and the input has focus while it is open. With `multiple`, the input is in a `chips` part with a `<template kui-each="chips">` holding a `chip` (`{value}`) and its `chip-remove` button. With the input in the popup, the `trigger` may hold a `value` part: it says the chosen value's label, or its `kui-placeholder`. A `status` part says how the list stands to software that reads the page, as the page changes its text. With `items` given as data, the list is a `<template kui-each="collection">` holding an `item` (`kui-value="{value}"`, `{label}`; `kui-when="item"` where groups are given too) or a `group` (`kui-when="group"`, `{value}` its name) with a `<template kui-each="collection">` of its own for its items: the element filters, and draws what is left. With a name it draws the hidden input a form reads. `value`, `default-value`, `input-value`, `default-input-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `inline`, `auto-highlight`, `highlighted-value`, `default-highlighted-value`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `filter`, `itemToStringLabel` and `itemToStringValue` as properties, and `highlightedValue = null` for none highlighted; it tells `value-change`, `input-value-change`, `open-change` and `highlighted-value-change` (`detail.highlightedValue`, `null` when none is).
+`<kui-combobox>` around an `input`, with a `trigger` and a `clear` button if it has them, and a `portal` with a `positioner` (`kui-side` … and `kui-anchor`, an element's id) around the `popup`, which holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`, `kui-id`) with an `item-indicator`, in `group`s with a `group-label` and `separator`s if it has them, and an `empty` part drawn while nothing matches. The `input` may be inside the `popup`, the items then in a `list` part: the popup is placed against the `trigger`, and the input has focus while it is open. With `multiple`, the input is in a `chips` part with a `<template kui-each="chips">` holding a `chip` (`{value}`) and its `chip-remove` button. With the input in the popup, the `trigger` may hold a `value` part: it says the chosen value's label, or its `kui-placeholder`. A `status` part says how the list stands to software that reads the page, as the page changes its text. With `items` given as data, the list is a `<template kui-each="collection">` holding an `item` (`kui-value="{value}"`, `{label}`; `kui-when="item"` where groups are given too) or a `group` (`kui-when="group"`, `{value}` its name) with a `<template kui-each="collection">` of its own for its items: the element filters, and draws what is left. With `virtualized` (a property) the page filters by the text it is told and draws the rows in view itself, each `item` with its `kui-index`, and no `collection` template. With a name it draws the hidden input a form reads. `value`, `default-value`, `input-value`, `default-input-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `inline`, `auto-highlight`, `highlighted-value`, `default-highlighted-value`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `filter`, `itemToStringLabel`, `itemToStringValue` and `virtualized` as properties, and `highlightedValue = null` for none highlighted; it tells `value-change`, `input-value-change`, `open-change` and `highlighted-value-change` (`detail.highlightedValue`, `null` when none is).
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1041,6 +1043,7 @@ Properties only:
 - `itemToStringLabel`: For values that are objects: the text the input shows for one, and what an item drawn with no text of its own is filtered by. Without it, an object's own `label` names it, then the label `items` gives it, then the item's text in the markup.
 - `itemToStringValue`: For values that are objects: the text the form is sent for one. Without it, the `value` of an object shaped `{ value, label }` is sent, and any other object as JSON.
 - `actionsRef`: Where the combobox puts its handle for a caller outside its parts (`ComboboxActions`): `current` holds it while the combobox is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
+- `virtualized`: Every row, when only some are in the page (a virtualizer draws the ones in view). The caller then filters: the collection is what is left, and each item is given its `kui-index`. The combobox filters nothing, and `items` beside it only names the values (the input's text for a chosen one whose row is not drawn). Draw the rows in view without a `Collection`, which draws every item `items` leaves.
 
 Events:
 
@@ -1063,7 +1066,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `group`: `kui-id`
 - `group-label`
 - `separator`
-- `item`: `kui-disabled`, `kui-id`, `kui-label`, `kui-value`
+- `item`: `kui-disabled`, `kui-id`, `kui-index`, `kui-label`, `kui-value`
 - `chips`
 - `chip`
 - `chip-remove`
@@ -1206,7 +1209,7 @@ These parts write no state attribute or CSS variable of their own: `group`, `gro
 import "@kirana-ui/web/command"
 ```
 
-`<kui-command>` around `kui-part="root"`, an `input` and a `list` of `item`s (`kui-value`, its `kui-label` or its text when left out, `kui-disabled`, `kui-label`, `kui-keywords` with commas between, `kui-id`), in `group`s with a `group-heading` and `separator`s if it has them, and an `empty` part drawn while nothing matches. An item, a group or a separator with `kui-always-render` stays whatever is typed. What is typed filters the list; Enter or a press runs an item. `input-value`, `default-input-value`, `highlighted-value`, `default-highlighted-value`, `loop`, `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property, and `highlightedValue = null` for none highlighted; it tells `input-value-change`, `highlighted-value-change` (`detail.highlightedValue`) and `select`. A chosen item tells `select` on its own element first (`detail.value`), which does not bubble.
+`<kui-command>` around `kui-part="root"`, an `input` and a `list` of `item`s (`kui-value`, its `kui-label` or its text when left out, `kui-disabled`, `kui-label`, `kui-keywords` with commas between, `kui-id`), in `group`s with a `group-heading` and `separator`s if it has them, and an `empty` part drawn while nothing matches. An item, a group or a separator with `kui-always-render` stays whatever is typed. What is typed filters the list; Enter or a press runs an item. `input-value`, `default-input-value`, `highlighted-value`, `default-highlighted-value`, `loop`, `auto-highlight` (on unless `="false"`), `disabled`; `filter` as a property, `virtualized` as one (the page filters by the text `input-value-change` tells it and draws the rows in view, each `item` with its `kui-index`; every item drawn is shown, and `empty` is drawn while its `count` is 0), and `highlightedValue = null` for none highlighted; it tells `input-value-change`, `highlighted-value-change` (`detail.highlightedValue`) and `select`. A chosen item tells `select` on its own element first (`detail.value`), which does not bubble.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -1221,6 +1224,7 @@ Attributes of the element (each also a property, in camel case):
 Properties only:
 
 - `filter`: Whether an item is shown for what was typed. Default: its label or one of its keywords holds the text, without regard to case. `null`: every item is shown, and the caller draws the ones it wants.
+- `virtualized`: Every row, when only some are in the page (a virtualizer draws the ones in view). The keys then move by place, and each item is given its `kui-index`. The caller filters: the collection is what is left, every item, group and line drawn is shown whatever is typed, and the list is `empty` when the collection's `count` is 0.
 
 Events:
 
@@ -1236,7 +1240,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `empty`: `kui-keep-mounted`
 - `group`: `kui-always-render`, `kui-id`
 - `group-heading`
-- `item`: `kui-always-render`, `kui-disabled`, `kui-id`, `kui-keywords`, `kui-label`, `kui-value`
+- `item`: `kui-always-render`, `kui-disabled`, `kui-id`, `kui-index`, `kui-keywords`, `kui-label`, `kui-value`
 - `separator`: `kui-always-render`
 
 Anatomy:
@@ -2433,7 +2437,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/listbox"
 ```
 
-`<kui-listbox>` around `kui-part="root"` and an `item` for each `kui-value` (`kui-disabled`, `kui-label`), which may hold an `indicator`, in the page while the item is chosen. Items may be in a `group` with its `group-label`. `value` and `default-value` (with commas between), `multiple`, `disabled`, `loop`, `name`, `form`; it tells `value-change`.
+`<kui-listbox>` around `kui-part="root"` and an `item` for each `kui-value` (`kui-disabled`, `kui-label`), which may hold an `indicator`, in the page while the item is chosen. Items may be in a `group` with its `group-label`. `value` and `default-value` (with commas between), `multiple`, `disabled`, `loop`, `name`, `form`; `virtualized` as a property, when the page draws only the rows in view, each item then with its `kui-index`; it tells `value-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -2445,6 +2449,10 @@ Attributes of the element (each also a property, in camel case):
 - `name` (string): With a name, the chosen values are submitted with the form around the list.
 - `form` (string): The id of the form the list belongs to, when it is not inside it.
 
+Properties only:
+
+- `virtualized`: Every row, when only some are in the page (a virtualizer draws the ones in view): how many there are, their names, and how to bring one into the page. Each item is then given its `kui-index`.
+
 Events:
 
 - `value-change`: `event.detail.value`, with `event.detail.details`. `preventDefault()` keeps `value` as it was.
@@ -2452,7 +2460,7 @@ Events:
 Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 
 - `root`
-- `item`: `kui-disabled`, `kui-label`, `kui-value`
+- `item`: `kui-disabled`, `kui-index`, `kui-label`, `kui-value`
 - `indicator`: `kui-keep-mounted`, `kui-value`
 - `group`: `kui-id`
 - `group-label`: `kui-id`
@@ -3902,7 +3910,7 @@ Attributes and CSS variables, by part (`kui-part`):
 import "@kirana-ui/web/select"
 ```
 
-`<kui-select>` around a `kui-part="trigger"` button holding a `value` (it says the chosen item's text, or its `kui-placeholder`; with `multiple`, the chosen items' texts with commas between), and a `portal` with a `positioner` (its `kui-side` and the like, and `kui-align-item-with-trigger`) around the `popup`. The popup holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`), each with an `item-text` and an `item-indicator`; items may be in a `group` with a `group-label`, with `separator`s between, and in a `list` between a `scroll-up-arrow` and a `scroll-down-arrow`. With a name it draws the hidden input a form reads. A `value` part that holds something says what the page wrote there: a `<template kui-each="values">` in it is drawn for each chosen value (`{value}`, `{label}`), in the items' order. `value`, `default-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `itemToStringLabel`, `itemToStringValue` and `actionsRef` (its handle: `open()`, `close()`, `state()`, `subscribe()`) as properties; it tells `value-change` and `open-change`.
+`<kui-select>` around a `kui-part="trigger"` button holding a `value` (it says the chosen item's text, or its `kui-placeholder`; with `multiple`, the chosen items' texts with commas between), and a `portal` with a `positioner` (its `kui-side` and the like, and `kui-align-item-with-trigger`) around the `popup`. The popup holds an `item` for each `kui-value` (`kui-disabled`, `kui-label`), each with an `item-text` and an `item-indicator`; items may be in a `group` with a `group-label`, with `separator`s between, and in a `list` between a `scroll-up-arrow` and a `scroll-down-arrow`. With a name it draws the hidden input a form reads. A `value` part that holds something says what the page wrote there: a `<template kui-each="values">` in it is drawn for each chosen value (`{value}`, `{label}`), in the items' order. `value`, `default-value`, `open`, `default-open`, `disabled`, `read-only`, `required`, `multiple` (with it, `value` and `default-value` hold the chosen values with commas between), `name`, `form`, `presentation` (`sheet` opens the list from the bottom edge, modal, over a `backdrop` part in the portal; `auto` on a narrow touch screen) and `sheet-below`; `items`, `itemToStringLabel`, `itemToStringValue`, `actionsRef` (its handle: `open()`, `close()`, `state()`, `subscribe()`) and `virtualized` (when the page draws only the rows in view, each item then with its `kui-index`) as properties; it tells `value-change` and `open-change`.
 
 Attributes of the element (each also a property, in camel case):
 
@@ -3925,6 +3933,7 @@ Properties only:
 - `itemToStringLabel`: For values that are objects: the text the trigger shows for one, and what typing matches an item by when it gives no `label`. Without it, an object's own `label` names it, then the label `items` gives it, then the item's text in the markup.
 - `itemToStringValue`: For values that are objects: the text the form is sent for one. Without it, the `value` of an object shaped `{ value, label }` is sent, and any other object as JSON.
 - `actionsRef`: Where the select puts its handle for a caller outside its parts (`SelectActions`): `current` holds it while the select is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
+- `virtualized`: Every row, when only some are in the page (a virtualizer draws the ones in view). Each item is then given its `kui-index`.
 
 Events:
 
@@ -3944,7 +3953,7 @@ Parts (`kui-part`), each with the `kui-` attributes its element is read for:
 - `group`: `kui-id`
 - `group-label`
 - `separator`
-- `item`: `kui-disabled`, `kui-label`, `kui-value`
+- `item`: `kui-disabled`, `kui-index`, `kui-label`, `kui-value`
 - `item-text`: `kui-value`
 - `item-indicator`: `kui-keep-mounted`, `kui-value`
 

@@ -301,6 +301,30 @@ note. Three places hold them:
   were on", "in a palette, typing forgets the place too", "opened again by typing, or by an
   arrow, starts from the first row", "asked to, typing highlights the first row the caller
   gives", and the autocomplete's "Enter keeps the text as typed").
+- **A highlight put on the first row keeps to the first row, not to the row that was first.**
+  With `autoHighlight` a combobox highlights the first row as one types, but a caller who
+  filters gives its rows for the text after the text: the highlight went to the first of the
+  rows before, and a row the filter kept took it along to its new place, as a highlighted row
+  does. Widened by Backspace, "Item 12" stayed highlighted behind "Item 1", "Item 10" and "Item
+  11", and Enter took it; a caller who loads gave its rows after the text, and nothing was
+  highlighted at all. A command over a collection did the same. Until a person moves it (a key,
+  the pointer, a completion), the highlight now keeps to the first. Over a collection the row
+  at the first place has it, whichever row the caller puts there (`list.first()`), and a
+  collection given again is looked at for its first place, asked for only when that is another
+  place, so a list a person scrolled away from it is not pulled back (`list.given()`). Drawn
+  from data, the first item is highlighted once the items the caller gives are in the page and
+  those it gave before have left. Drawn by the caller in the markup, the first row shown is,
+  once the rows a framework draws in a task have come. A caller who holds the highlight and
+  answers later is shown its own meanwhile, and the list keeps to the first all the same
+  (`list.show`). Held by `tests/core/virtualized.test.ts` ("a combobox that highlights its
+  first row as one types, over rows its caller filters", in two orders, with the collection
+  given before and after its rows, held by a caller who writes back later, and an
+  autocomplete; "from none"; the command's "widened, highlights the first row its caller gives
+  now"; and for what must not move, "keeps the row an arrow went to when the caller gives its
+  collection again" and "leaves the rows a person scrolled to"),
+  `tests/core/combobox-data.test.ts` ("highlights the first of the items its caller gives") and
+  `tests/core/combobox.test.ts` ("highlights the first of the items its caller draws", held and
+  not).
 - **Letters are one word by when they were pressed, not by when the page got to them.** The
   pause that ends a word was measured between the handling of two keys. A page that takes longer
   than the pause to draw a letter (ten thousand rows, a slow machine) then cut a name typed

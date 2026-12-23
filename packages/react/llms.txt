@@ -1014,7 +1014,10 @@ The types they name, from the same entry unless it says another (the rest are un
     - `attach(element: HTMLElement): () => void`: For the `attach` of the element the rows are inside.
     - `rows(): ListRow[]`: The rows that can be highlighted, in the page's order, read now.
     - `highlight(row: ListRow | undefined, focus?: boolean): void`: Puts the highlight on a row, or on none. With `focus`, focus goes with it: to the row, or to the list itself for none.
+    - `show(row: ListRow | undefined): void`: Shows the highlight a caller holds, with focus: as `highlight`, but a list keeping to its first row (`first`) goes on doing so, since the caller was only asked and answers later.
     - `move(step: Step): void`: Moves the highlight and focus a step from where it is.
+    - `first(): void`: Puts the highlight and focus on the first row, as a list that highlights its first row by itself does. With a collection it keeps to the first place, whichever row the caller puts there, until a key, the pointer or a reset moves it (`ListPlaces.first`).
+    - `given(): void`: With a collection: it was given again; a highlight kept to the first goes to its first.
     - `goto(index: number): void`: With a collection: the highlight goes to the row at `index`, which is brought into the page if it is not there, and takes focus once it is.
     - `typing(): boolean`: Whether a name is being typed: Space is then part of the name ("New file"), not a press of the highlighted row.
     - `place(index: number | undefined): Record<string, string | undefined>`: With a collection: what a row at `index` says of its place, for assistive technology.
@@ -1034,11 +1037,13 @@ The types they name, from the same entry unless it says another (the rest are un
     - `move(step: Step): boolean`: Takes a step; says whether there was a collection to take it in.
     - `type(key: string, typeahead: Typeahead, at?: number): boolean`: Finds a row by a typed key, pressed at `at`; says whether there was a collection to look in.
     - `goto(index: number): void`
+    - `first(): boolean`: Goes to the first row that can be highlighted, and keeps to the first: until a key, the pointer or `reset` moves it, the highlight is on the row at the first place, whichever row the caller's filter puts there, not on the row that was first. Says whether there was a collection.
+    - `given(): void`: The collection was given again. Kept to the first, the highlight goes to this one's first place if that is another (the one before had no rows, or its first rows are disabled now); otherwise nothing is asked of the virtualizer.
     - `holding(): boolean`
     - `place(index: number | undefined): Record<string, string | undefined>`
     - `attached(row: ListRow, index: number | undefined): void`: A row with a place is in the page. A row in the page that moves is told `detached` from the place it had, with `had` false, then `attached` at its new one.
     - `detached(row: ListRow, index: number | undefined, had: boolean): void`: A row has left the page or its place; `had` says it left the page with the highlight.
-    - `highlighted(row: ListRow): void`: The highlight went to a row some other way: by the pointer, by a press.
+    - `highlighted(row: ListRow, held?: boolean): void`: The highlight went to a row some other way: by the pointer, by a press. `held`: shown for a caller who holds the highlight, who answers later; a list keeping to its first place goes on doing so.
     - `reset(): void`
 - `ListRow`: One row of a list: an option, a menu's item.
     - `active: ReadonlySignal<boolean>`: Whether the pointer or the keyboard is on it.

@@ -16,7 +16,7 @@ import type {
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal, mounted, statePart } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, optionalBoolean, statePart } from "./runtime"
 
 type Parts = Vocabulary["dataGrid"]
 
@@ -146,7 +146,7 @@ export class KpDataGridColumnHeader implements OnInit {
   readonly column = input<string>()
   /** A press on the header (or Enter or Space on it) sorts the rows by this column. */
   readonly sortable = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   private readonly root = inject(KpDataGrid)
   private readonly part = statePart<StateOf<Parts["columnHeader"]>>()

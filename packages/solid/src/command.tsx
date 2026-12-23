@@ -28,34 +28,35 @@ export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
   {
-    inputValue?: string
-    defaultInputValue?: string
-    onInputValueChange?: (
-      value: string,
-      details: ChangeDetails<CommandInputValueChangeReason>
-    ) => void
+    inputValue?: string | undefined
+    defaultInputValue?: string | undefined
+    onInputValueChange?:
+      | ((value: string, details: ChangeDetails<CommandInputValueChangeReason>) => void)
+      | undefined
     /** An item was chosen. It takes the place of the element's own `select` event. */
-    onSelect?: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void
+    onSelect?: ((value: string, details: ChangeNotice<CommandItemSelectReason>) => void) | undefined
     /** The highlighted item's value, held by the caller; `null` for none. */
-    highlightedValue?: string | null
+    highlightedValue?: string | null | undefined
     /** The item highlighted from the start, when the caller does not hold it. */
-    defaultHighlightedValue?: string | null
+    defaultHighlightedValue?: string | null | undefined
     /** Heard as the highlight moves, told `null` when no item is highlighted. */
-    onHighlightedValueChange?: (
-      value: string | null,
-      details: ChangeDetails<CommandHighlightedValueChangeReason>
-    ) => void
+    onHighlightedValueChange?:
+      | ((
+          value: string | null,
+          details: ChangeDetails<CommandHighlightedValueChangeReason>
+        ) => void)
+      | undefined
     filter?: CommandProps["filter"]
-    loop?: boolean
+    loop?: boolean | undefined
     /** Whether the first item shown is highlighted from the start. Default: `true`. */
-    autoHighlight?: boolean
-    disabled?: boolean
+    autoHighlight?: boolean | undefined
+    disabled?: boolean | undefined
     /**
      * Every row, when only some are in the page: each item is then given its `index`, and the
      * caller filters.
      */
-    virtualized?: ListCollection
-    id?: string
+    virtualized?: ListCollection | undefined
+    id?: string | undefined
   }
 >
 
@@ -110,9 +111,9 @@ export type GroupProps = PartComponentProps<
   "div",
   StateOf<Parts["group"]>,
   {
-    id?: string
+    id?: string | undefined
     /** Stays while none of its items is shown for what is typed; they are still filtered. */
-    alwaysRender?: boolean
+    alwaysRender?: boolean | undefined
   }
 >
 export type GroupHeadingProps = PartComponentProps<"div", StateOf<Parts["groupHeading"]>>
@@ -121,23 +122,23 @@ export type ItemProps = PartComponentProps<
   StateOf<Parts["item"]>,
   {
     /** What `onSelect` is told; its `label`, or its text, when left out. */
-    value?: string
-    disabled?: boolean
-    label?: string
-    keywords?: readonly string[]
+    value?: string | undefined
+    disabled?: boolean | undefined
+    label?: string | undefined
+    keywords?: readonly string[] | undefined
     /** Shown whatever is typed. It is not a match: the list is still empty while it alone is. */
-    alwaysRender?: boolean
+    alwaysRender?: boolean | undefined
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
-    onSelect?: (value: string, details: ChangeNotice<CommandItemSelectReason>) => void
-    id?: string
+    onSelect?: ((value: string, details: ChangeNotice<CommandItemSelectReason>) => void) | undefined
+    id?: string | undefined
     /** Its place among all the rows, in a virtualized list. */
-    index?: number
+    index?: number | undefined
   }
 >
 export type SeparatorProps = PartComponentProps<
   "div",
   StateOf<Parts["separator"]>,
-  { alwaysRender?: boolean }
+  { alwaysRender?: boolean | undefined }
 >
 
 const Input = (props: InputProps) => <Part of={useCommand().input} tag="input" {...props} />

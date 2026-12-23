@@ -141,9 +141,9 @@ type Composition<State> = {
    * its own holds them, and one that does draws `props().children` among them. `state` reads
    * the part's state (`open`, `side` …, from its `data-*` attributes).
    */
-  render?: (props: () => PartProps, state: () => State) => JSX.Element
+  render?: ((props: () => PartProps, state: () => State) => JSX.Element) | undefined
   /** Another tag for the part's element. */
-  as?: PartTag | (string & {})
+  as?: PartTag | (string & {}) | undefined
 }
 
 export type { PartEvent }
@@ -303,8 +303,9 @@ export function Portal(props: { mounted: ReadonlySignal<boolean>; children?: JSX
   const container = useContext(PortalContainer)
   return (
     <Show when={shown()}>
-      {/* Solid's portal draws no element of its own: the outlet is the same as on the others. */}
-      <SolidPortal mount={container?.() ?? undefined}>
+      {/* Solid's portal draws no element of its own: the outlet is the same as on the others.
+          Its `mount` is typed without `undefined`, which it reads as `<body>`. */}
+      <SolidPortal mount={(container?.() ?? undefined) as Element}>
         <div data-kirana-portal="">{props.children}</div>
       </SolidPortal>
     </Show>

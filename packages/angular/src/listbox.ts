@@ -6,7 +6,7 @@ import type { ListboxValueChangeReason } from "@kirana-ui/core/reasons"
 import { createListbox } from "@kirana-ui/core/listbox"
 import type { Listbox, ListboxGroup } from "@kirana-ui/core/listbox"
 
-import { KpIds, hostPart, inputsSignal, presentWhile } from "./runtime"
+import { KpIds, hostPart, inputsSignal, optionalBoolean, presentWhile } from "./runtime"
 
 @Directive({ selector: "[kpListbox]", exportAs: "kpListbox" })
 export class KpListbox<Value = unknown> implements OnInit {
@@ -14,7 +14,7 @@ export class KpListbox<Value = unknown> implements OnInit {
   readonly defaultValue = input<readonly Value[]>()
   readonly multiple = input(false, { transform: booleanAttribute })
   readonly disabled = input(false, { transform: booleanAttribute })
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   /** With a name, the chosen values are submitted with the form around the list. */
   readonly name = input<string>()
   /** The id of the form the list belongs to, when it is not inside it. */

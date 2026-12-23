@@ -27,6 +27,7 @@ import {
   hostPart,
   inputsSignal,
   mounted,
+  optionalBoolean,
   presentWhile,
   statePart,
 } from "./runtime"
@@ -60,7 +61,7 @@ export class KpTour<Step extends TourStep = TourStep> implements OnInit {
   readonly interactive = input(false, { transform: booleanAttribute })
   /** Whether ArrowRight and ArrowLeft go on and back a step. Default `true`. */
   readonly keyboardNavigation = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly kpId = input<string>()
   /** As it is about to open or close; `details.cancel()` keeps it as it was. */

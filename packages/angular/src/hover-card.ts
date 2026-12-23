@@ -5,7 +5,6 @@ import {
   inject,
   input,
   model,
-  numberAttribute,
   output,
   untracked,
 } from "@angular/core"
@@ -16,16 +15,24 @@ import type { HoverCardOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createHoverCard } from "@kirana-ui/core/hover-card"
 import type { HoverPopup, HoverPopupActions } from "@kirana-ui/core/hover-card"
 
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  optionalNumber,
+  presentWhile,
+} from "./runtime"
 
 /** On any element, or on `<ng-container>` to draw none. */
 @Directive({ selector: "[kpHoverCard]", exportAs: "kpHoverCard" })
 export class KpHoverCard implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
-  readonly delay = input<number | undefined, unknown>(undefined, { transform: numberAttribute })
+  readonly delay = input<number | undefined, unknown>(undefined, { transform: optionalNumber })
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
   /**
@@ -99,10 +106,10 @@ function part(name: "popup" | "arrow") {
 export class KpHoverCardTrigger implements OnInit {
   /** Its own waits, which come before the root's. */
   readonly delay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   private readonly root = inject(KpHoverCard)
   private readonly put = hostPart()

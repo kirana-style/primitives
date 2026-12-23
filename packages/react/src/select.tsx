@@ -43,7 +43,7 @@ export type RootProps<Value = unknown, Multiple extends boolean | undefined = fa
 > & {
   /** Several values: `value`, `defaultValue` and `onValueChange` then hold a list. Read once. */
   multiple?: Multiple | undefined
-  id?: string
+  id?: string | undefined
   children?: ReactNode
 }
 
@@ -121,7 +121,7 @@ export type PositionerProps = PartComponentProps<
      * scrollbar's room kept), and a scroll of a box around the trigger closes the list
      * (`"ancestor-scroll"`), as a change of the window's size does (`"window-resize"`).
      */
-    alignItemWithTrigger?: boolean
+    alignItemWithTrigger?: boolean | undefined
   }
 >
 
@@ -139,7 +139,11 @@ const Popup = (props: PopupProps) => usePart(useSelect("Popup").popup, "div", pr
 const Backdrop = (props: BackdropProps) => usePart(useSelect("Backdrop").backdrop, "div", props)
 const GroupContext = createContext<SelectGroup | null>(null)
 
-export type GroupProps = PartComponentProps<"div", StateOf<Parts["group"]>, { id?: string }>
+export type GroupProps = PartComponentProps<
+  "div",
+  StateOf<Parts["group"]>,
+  { id?: string | undefined }
+>
 
 /** Items that belong together, named by their `<Select.GroupLabel>`. */
 function Group({ id, ...props }: GroupProps): ReactElement {
@@ -199,14 +203,14 @@ export type ItemProps = PartComponentProps<
     /** What the select's value is while this item is chosen. */
     value: unknown
     /** Disables this item: it cannot be chosen, and the arrows pass over it. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** What typeahead matches and the trigger shows; the item's text when left out. */
-    label?: string
+    label?: string | undefined
     /**
      * Its place among all the rows, in a virtualized list. Followed while the row is in the
      * page: a row its caller's filter keeps and moves answers to its new place.
      */
-    index?: number
+    index?: number | undefined
   }
 >
 
@@ -234,7 +238,7 @@ export type ItemIndicatorProps = PartComponentProps<
   StateOf<Parts["itemIndicator"]>,
   {
     /** Keeps the mark in the page while its item is not chosen. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 

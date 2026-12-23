@@ -27,7 +27,7 @@ function useResizable(part: string): Controller {
 export type GroupProps = PartComponentProps<
   "div",
   StateOf<Parts["group"]>,
-  Omit<ResizableProps, "id"> & { id?: string }
+  Omit<ResizableProps, "id"> & { id?: string | undefined }
 >
 
 function Group({
@@ -91,7 +91,7 @@ export type HandleProps = PartComponentProps<
   StateOf<Parts["handle"]>,
   {
     /** Disables this handle: it cannot be dragged or moved with the keyboard. */
-    disabled?: boolean
+    disabled?: boolean | undefined
   }
 >
 

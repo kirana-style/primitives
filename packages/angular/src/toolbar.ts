@@ -18,7 +18,7 @@ import { createToolbar } from "@kirana-ui/core/toolbar"
 import type { Toolbar } from "@kirana-ui/core/toolbar"
 
 import { KP_DIRECTION } from "./direction-token"
-import { hostPart, inputsSignal } from "./runtime"
+import { hostPart, inputsSignal, optionalBoolean } from "./runtime"
 
 /** The toolbar a control is an item of, if it is in one. */
 export const KP_TOOLBAR = new InjectionToken<{ controller: Toolbar } | null>("KpToolbar")
@@ -39,13 +39,13 @@ export const KP_TOGGLE_GROUP = new InjectionToken<{ controller: ToggleGroup } | 
 export class KpToolbar implements OnInit {
   readonly orientation = input<Orientation>()
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   readonly disabled = input(false, { transform: booleanAttribute })
 
   controller!: Toolbar
@@ -78,7 +78,9 @@ function useToolbar(skipSelf = false): { controller: Toolbar } {
 export class KpToolbarButton implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   /** Keeps it focusable while disabled, as Base UI's: the arrows still reach it. Default `true`. */
-  readonly focusableWhenDisabled = input(true, { transform: booleanAttribute })
+  readonly focusableWhenDisabled = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBoolean,
+  })
   private readonly root = useToolbar()
   private readonly put = hostPart()
   private readonly options = inputsSignal(this, () => ({
@@ -101,7 +103,9 @@ export class KpToolbarButton implements OnInit {
 export class KpToolbarInput implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   /** Keeps it focusable while disabled, as Base UI's: the arrows still reach it. Default `true`. */
-  readonly focusableWhenDisabled = input(true, { transform: booleanAttribute })
+  readonly focusableWhenDisabled = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBoolean,
+  })
   private readonly root = useToolbar()
   private readonly put = hostPart()
   private readonly options = inputsSignal(this, () => ({
@@ -178,13 +182,13 @@ export class KpToggleGroup<Value = unknown> implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly orientation = input<Orientation>()
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   readonly valueChanged = output<{
     value: Value[]
     details: ChangeDetails<ToggleGroupValueChangeReason>

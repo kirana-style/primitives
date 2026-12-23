@@ -14,8 +14,10 @@ export type InputProps = PartComponentProps<
   "input",
   StateOf<Vocabulary["input"]["input"]>,
   {
-    disabled?: boolean | ""
-    onValueChange?: (value: string, details: ChangeNotice<InputValueChangeReason>) => void
+    disabled?: boolean | "" | undefined
+    onValueChange?:
+      | ((value: string, details: ChangeNotice<InputValueChangeReason>) => void)
+      | undefined
   }
 >
 

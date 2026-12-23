@@ -33,7 +33,7 @@ function useYearPicker(part: string): Controller {
 export type RootProps<Mode extends YearPickerMode = "single"> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<YearPickerProps<Mode>, "id"> & { id?: string }
+  Omit<YearPickerProps<Mode>, "id"> & { id?: string | undefined }
 >
 
 function Root<Mode extends YearPickerMode = "single">({
@@ -153,7 +153,7 @@ export type YearProps = PartComponentProps<
   StateOf<Parts["year"]>,
   {
     /** The year it is the button of, as its first day. Left out, the `YearPicker.Cell`'s it is inside. */
-    year?: string
+    year?: string | undefined
   }
 >
 

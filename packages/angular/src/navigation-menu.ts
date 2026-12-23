@@ -11,7 +11,15 @@ import type {
 } from "@kirana-ui/core/navigation-menu"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  optionalBoolean,
+  presentWhile,
+} from "./runtime"
 
 @Directive({ selector: "[kpNavigationMenu]", exportAs: "kpNavigationMenu" })
 export class KpNavigationMenu<Value = unknown> implements OnInit {
@@ -161,11 +169,11 @@ export class KpNavigationMenuLink implements OnInit {
   readonly active = input(false, { transform: booleanAttribute })
   /** Whether following it closes the menu. Default: it does. */
   readonly closeOnSelect = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /** @deprecated Use `[closeOnSelect]`, which wins when both are given. */
   readonly closeOnClick = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   private readonly root = inject(KpNavigationMenu)
   private readonly put = hostPart()

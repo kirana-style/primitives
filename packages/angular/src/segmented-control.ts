@@ -8,7 +8,7 @@ import type { SegmentedControl } from "@kirana-ui/core/segmented-control"
 
 import { KP_DIRECTION } from "./direction-token"
 import { KP_FIELD } from "./field-token"
-import { KpIds, hostPart, innerPart, inputsSignal, mounted } from "./runtime"
+import { KpIds, hostPart, innerPart, inputsSignal, mounted, optionalBoolean } from "./runtime"
 
 @Directive({ selector: "[kpSegmentedControl]", exportAs: "kpSegmentedControl" })
 export class KpSegmentedControl<Value = unknown> implements OnInit {
@@ -24,7 +24,7 @@ export class KpSegmentedControl<Value = unknown> implements OnInit {
   readonly orientation = input<Orientation>()
   /** Whether the arrows go round from the last item to the first. Default: they do. */
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */

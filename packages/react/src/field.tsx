@@ -41,7 +41,7 @@ export type RootProps = PartComponentProps<
      * control `<id>-control`, the description `<id>-description`, the errors `<id>-error…`. A
      * control given an id of its own keeps it.
      */
-    id?: string
+    id?: string | undefined
   }
 >
 
@@ -94,7 +94,7 @@ export type ErrorProps = PartComponentProps<
   StateOf<Parts["error"]>,
   {
     /** One of the browser's findings (`"valueMissing"`) to show for only that; `true` to show always. */
-    match?: ValidityKey | boolean
+    match?: ValidityKey | boolean | undefined
   }
 >
 

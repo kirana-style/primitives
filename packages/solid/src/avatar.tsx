@@ -38,7 +38,7 @@ export type ImageProps = PartComponentProps<
   StateOf<Parts["image"]>,
   {
     /** The picture's address: the element is in the page once it has loaded. */
-    src?: string
+    src?: string | undefined
   } & AvatarImageProps
 >
 

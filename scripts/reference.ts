@@ -209,13 +209,35 @@ function around(node: TS.Node): string | undefined {
 
 /** A type as it is written, without the `undefined` an optional prop carries. */
 const asWritten = (text: string) =>
-  oneLine(text)
-    .replace(/^\| /, "")
-    .replace(/ \| undefined$/, "")
-    .replace(/^\((.*=>.*)\)$/, (whole, inner: string) =>
-      // The brackets around a function that was a union with `undefined`.
-      balanced(inner) ? inner : whole
+  unbracketed(
+    quiet(
+      oneLine(text)
+        .replace(/^\| /, "")
+        .replace(/ \| undefined$/, "")
     )
+  )
+
+/** The brackets around a function that was a union with `undefined`, taken off. */
+const unbracketed = (text: string) =>
+  text.replace(/^\((.*=>.*)\)$/, (whole, inner: string) => (balanced(inner) ? inner : whole))
+
+/**
+ * A type literal's optional members without their `| undefined`, which says nothing more
+ * (`{ id?: string }`): every optional member the library takes says it.
+ */
+const quiet = (text: string) =>
+  text
+    .replace(/([\w\]]\?: [^;{}()]*?) \| undefined(?=; | \})/g, "$1")
+    .replace(/(\w\?: )\(([^;{}]*?=>[^;{}]*?)\) \| undefined(?=; | \})/g, (whole, name, inner) =>
+      balanced(inner) ? `${name}${inner}` : whole
+    )
+
+/** An optional member on its own, without its `| undefined`: `onClose?: (details) => void`. */
+const optionalMember = (text: string) =>
+  text.replace(
+    /^(\w+\?:)(.*) \| undefined$/,
+    (_whole, name: string, type: string) => `${name} ${unbracketed(type.trim())}`
+  )
 
 function balanced(text: string): boolean {
   let depth = 0
@@ -1166,17 +1188,25 @@ function renamed(declaration: TS.Declaration, checker: TS.TypeChecker): TS.Decla
   return target.name.text === declaration.name.text ? target : undefined
 }
 
+// An optional member's `| undefined` says nothing more; a required one's does.
 const member = (node: TS.Node) =>
-  onOneLine(node)
-    .replace(/[;,]$/, "")
-    .replace(/^readonly /, "")
-    .replace(/: \| /, ": ")
-    // An optional member's `| undefined` says nothing more; a required one's does.
-    .replace(/^(\w+\?:.*) \| undefined$/, "$1")
+  optionalMember(
+    quiet(
+      onOneLine(node)
+        .replace(/[;,]$/, "")
+        .replace(/^readonly /, "")
+        .replace(/: \| /, ": ")
+    )
+  )
 
-/** A node as it is written, on one line: a comment inside it would run on with the code. */
+/**
+ * A node as it is written, on one line: a comment inside it would run on with the code, and a
+ * type literal's members written a line each are kept apart by `;`.
+ */
 const onOneLine = (node: TS.Node) =>
-  node.getText().includes("/*") ? plainly(node) : oneLine(node.getText())
+  node.getText().includes("/*")
+    ? plainly(node)
+    : oneLine(node.getText().replace(/([^\s{;,(|&])\n(\s*(?:readonly )?[\w$]+\??:)/g, "$1;\n$2"))
 
 /** What a named type of this repository is, from where it is declared. */
 export function describe(named: Named): Described | undefined {
@@ -1234,7 +1264,7 @@ export function describe(named: Named): Described | undefined {
     return { ...base, text: reasons.map((each) => JSON.stringify(each)).join(" | ") }
   }
   mentioned(declaration.type, checker, mentions)
-  return { ...base, text: oneLine(declaration.type.getText()).replace(/^\| /, "") }
+  return { ...base, text: quiet(oneLine(declaration.type.getText()).replace(/^\| /, "")) }
 }
 
 /** The function a declaration is, or holds: `function x() {}`, `const x = () => {}`. */
@@ -1249,9 +1279,11 @@ const uncommented = ts.createPrinter({ removeComments: true })
 
 /** A node on one line without the comments in it, the members of an object apart by `;`. */
 const plainly = (node: TS.Node) =>
-  oneLine(uncommented.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile())).replace(
-    /; \}/g,
-    " }"
+  quiet(
+    oneLine(uncommented.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile())).replace(
+      /; \}/g,
+      " }"
+    )
   )
 
 /**
@@ -1274,7 +1306,7 @@ export function callOf(
     const members =
       each.type && ts.isTypeLiteralNode(each.type)
         ? each.type.members.map((one) => ({
-            text: plainly(one).replace(/;$/, ""),
+            text: optionalMember(plainly(one).replace(/;$/, "")),
             doc: one.name ? docOf(checker.getSymbolAtLocation(one.name), checker) : "",
           }))
         : []

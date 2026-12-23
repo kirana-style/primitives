@@ -23,7 +23,7 @@ import type { DrawerSide, DrawerSnapPoint } from "@kirana-ui/core/drawer"
 import type { Dialog, DialogActions } from "@kirana-ui/core/dialog"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, optionalBoolean, presentWhile } from "./runtime"
 
 /** What only a drawer reads: on a dialog these inputs do nothing. */
 const DRAWER_ONLY = ["swipeDirection", "snapPoints", "snapPoint", "defaultSnapPoint"] as const
@@ -60,14 +60,14 @@ export class KpDialog implements OnInit {
   readonly open = model<boolean | undefined>(undefined)
   readonly defaultOpen = input(false, { transform: booleanAttribute })
   /** Blocks the page behind it and traps focus. Default `true`. */
-  readonly modal = input(true, { transform: booleanAttribute })
+  readonly modal = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   /**
    * Keeps it open when the pointer presses outside it. Default `false`. Escape always closes
    * it: a caller who must keep it open cancels the change whose `details.reason` is
    * `"escape-key"`.
    */
   readonly disablePointerDismissal = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether a press outside closes it. Default `true`.
@@ -75,14 +75,16 @@ export class KpDialog implements OnInit {
    * when both are given.
    */
   readonly closeOnOutsidePress = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether a press outside closes it. Default `true`.
    * @deprecated Use `[disablePointerDismissal]`, the other way round, which wins
    * over this and over `[closeOnOutsidePress]`.
    */
-  readonly dismissible = input(true, { transform: booleanAttribute })
+  readonly dismissible = input<boolean | undefined, unknown>(undefined, {
+    transform: optionalBoolean,
+  })
   /** With `kpDrawer`: the way it is dragged to close it. Default: `"down"`. */
   readonly swipeDirection = input<DrawerSide>()
   /**

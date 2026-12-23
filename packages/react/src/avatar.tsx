@@ -56,7 +56,7 @@ export type ImageProps = PartComponentProps<
      * with `data-loading` or `data-error` for the design to hide or fade it by. Default:
      * `false`, the element is drawn once the picture has loaded.
      */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 

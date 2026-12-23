@@ -43,7 +43,7 @@ function useItem(part: string): AccordionItem {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<AccordionProps<Value>, "id"> & { id?: string }
+  Omit<AccordionProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>({
@@ -88,7 +88,7 @@ export type ItemProps = PartComponentProps<
      */
     value?: unknown
     /** Disables this item: it cannot be opened or closed. */
-    disabled?: boolean
+    disabled?: boolean | undefined
   }
 >
 
@@ -120,7 +120,7 @@ export type PanelProps = PartComponentProps<
   StateOf<Parts["panel"]>,
   {
     /** Keeps the closed panel in the page, `hidden`. */
-    keepMounted?: boolean
+    keepMounted?: boolean | undefined
   }
 >
 

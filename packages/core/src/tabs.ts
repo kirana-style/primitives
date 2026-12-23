@@ -30,19 +30,19 @@ export interface TabsProps<Value = unknown> {
 
 export interface TabsListOptions {
   /** Whether moving focus onto a tab with the arrows activates it. Default `false`. */
-  activateOnFocus?: boolean
+  activateOnFocus?: boolean | undefined
   /** Whether the arrows wrap from the last tab to the first. Default `true`. */
-  loopFocus?: boolean
+  loopFocus?: boolean | undefined
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  loop?: boolean
+  loop?: boolean | undefined
 }
 
 export interface TabOptions {
   /** Disables this tab: it cannot be chosen. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** A tab's panel: in the page while its tab is the active one, and through its exit. */

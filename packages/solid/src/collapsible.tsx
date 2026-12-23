@@ -23,11 +23,13 @@ export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
   {
-    open?: boolean
-    defaultOpen?: boolean
-    onOpenChange?: (open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void
-    disabled?: boolean
-    id?: string
+    open?: boolean | undefined
+    defaultOpen?: boolean | undefined
+    onOpenChange?:
+      | ((open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void)
+      | undefined
+    disabled?: boolean | undefined
+    id?: string | undefined
   }
 >
 
@@ -58,7 +60,7 @@ const Trigger = (props: TriggerProps) => (
 export type PanelProps = PartComponentProps<
   "div",
   StateOf<Parts["panel"]>,
-  { keepMounted?: boolean }
+  { keepMounted?: boolean | undefined }
 >
 
 /** `keepMounted` keeps the closed panel in the page, `hidden`. */

@@ -29,7 +29,7 @@ function useSegmentedControl(): Controller {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<SegmentedControlProps<Value>, "id"> & { id?: string }
+  Omit<SegmentedControlProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
@@ -83,9 +83,9 @@ export type ItemProps = PartComponentProps<
   {
     value: unknown
     /** Disables this item: it cannot be chosen, and the arrows pass it. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** The id of the item's native radio, unique in the page: a `<label for>` names it. */
-    id?: string
+    id?: string | undefined
   }
 >
 

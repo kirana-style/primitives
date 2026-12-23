@@ -34,7 +34,7 @@ function useDateField(): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<DateFieldProps, "id"> & { id?: string }
+  Omit<DateFieldProps, "id"> & { id?: string | undefined }
 >
 
 function Root(props: RootProps): JSX.Element {

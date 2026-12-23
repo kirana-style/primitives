@@ -33,7 +33,7 @@ function useTabs(): Controller {
 export type RootProps<Value = unknown> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<TabsProps<Value>, "id"> & { id?: string }
+  Omit<TabsProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
@@ -65,13 +65,13 @@ export type ListProps = PartComponentProps<
   "div",
   StateOf<Parts["list"]>,
   {
-    activateOnFocus?: boolean
-    loopFocus?: boolean
+    activateOnFocus?: boolean | undefined
+    loopFocus?: boolean | undefined
     /**
      * Whether the arrows wrap from the last item to the first.
      * @deprecated Use `loopFocus`, which wins when both are given.
      */
-    loop?: boolean
+    loop?: boolean | undefined
   }
 >
 
@@ -88,7 +88,7 @@ function List(props: ListProps): JSX.Element {
 export type TabProps = PartComponentProps<
   "button",
   StateOf<Parts["tab"]>,
-  { value: unknown; disabled?: boolean | "" }
+  { value: unknown; disabled?: boolean | "" | undefined }
 >
 
 function Tab(props: TabProps): JSX.Element {
@@ -109,7 +109,7 @@ const Indicator = (props: IndicatorProps) => <Part of={useTabs().indicator} tag=
 export type PanelProps = PartComponentProps<
   "div",
   StateOf<Parts["panel"]>,
-  { value: unknown; keepMounted?: boolean }
+  { value: unknown; keepMounted?: boolean | undefined }
 >
 
 /** `keepMounted` keeps the panel in the page, `hidden`, while its tab is not the active one. */

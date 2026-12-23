@@ -16,7 +16,15 @@ import type {
 } from "@kirana-ui/core/trigger-menu"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  optionalBoolean,
+  presentWhile,
+} from "./runtime"
 
 /**
  * `<ng-container kpTriggerMenu [triggers]="['@', '/']">`: the popup a text field opens when a
@@ -32,10 +40,10 @@ export class KpTriggerMenu implements OnInit {
   /** Whether an item is shown for what was typed after the trigger; `null` shows every item. */
   readonly filter = input<TriggerMenuProps["filter"]>()
   /** Whether a step past an end of the list goes round to the other. Default `true`. */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   /** Whether the first item shown is highlighted as the menu opens. Default `true`. */
   readonly autoHighlight = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly kpId = input<string>()
   /** As it is about to open or close; `details.cancel()` keeps it as it was. */

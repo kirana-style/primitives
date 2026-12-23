@@ -56,7 +56,10 @@ export interface CommandProps {
    * holds the text, without regard to case. `null`: every item is shown, and the caller draws
    * the ones it wants.
    */
-  filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null
+  filter?:
+    | ((label: string, query: string, keywords: readonly string[]) => boolean)
+    | null
+    | undefined
   /** Whether a step past an end of the list goes round to the other. */
   loop?: boolean | undefined
   /** Disabled: nothing can be typed or chosen. */

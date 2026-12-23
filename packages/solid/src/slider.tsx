@@ -36,7 +36,7 @@ function useSlider(): Controller {
 export type RootProps<Value extends SliderValue = SliderValue> = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<SliderProps<Value>, "id"> & { id?: string }
+  Omit<SliderProps<Value>, "id"> & { id?: string | undefined }
 >
 
 // Given neither `value` nor `defaultValue`, a slider has one thumb: its value is a number.
@@ -87,7 +87,11 @@ function Root<Value extends SliderValue = number>(props: RootProps<Value>): JSX.
   )
 }
 
-export type ThumbProps = PartComponentProps<"div", StateOf<Parts["thumb"]>, { index?: number }>
+export type ThumbProps = PartComponentProps<
+  "div",
+  StateOf<Parts["thumb"]>,
+  { index?: number | undefined }
+>
 
 /** `index` is which value of a range the thumb is, from 0. */
 function Thumb(props: ThumbProps): JSX.Element {
@@ -108,7 +112,7 @@ function Thumb(props: ThumbProps): JSX.Element {
 export type ValueProps = PartComponentProps<
   "output",
   StateOf<Parts["value"]>,
-  { children?: (text: () => string, values: () => readonly number[]) => JSX.Element }
+  { children?: ((text: () => string, values: () => readonly number[]) => JSX.Element) | undefined }
 >
 
 /** The written value, or what its child, a function, makes of it and of the values. */

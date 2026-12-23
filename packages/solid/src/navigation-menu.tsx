@@ -49,7 +49,7 @@ function useItem(): NavigationMenuItem {
 export type RootProps<Value = unknown> = PartComponentProps<
   "nav",
   StateOf<Parts["root"]>,
-  Omit<NavigationMenuProps<Value>, "id"> & { id?: string }
+  Omit<NavigationMenuProps<Value>, "id"> & { id?: string | undefined }
 >
 
 function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
@@ -124,11 +124,11 @@ export type LinkProps = PartComponentProps<
   "a",
   StateOf<Parts["link"]>,
   {
-    active?: boolean
+    active?: boolean | undefined
     /** Whether following it closes the menu. */
-    closeOnSelect?: boolean
+    closeOnSelect?: boolean | undefined
     /** @deprecated Use `closeOnSelect`, which wins when both are given. */
-    closeOnClick?: boolean
+    closeOnClick?: boolean | undefined
   }
 >
 
@@ -160,7 +160,7 @@ export type TriggerProps = PartComponentProps<
   StateOf<Parts["trigger"]>,
   {
     /** The trigger cannot be pressed, and the pointer resting on it shows nothing. */
-    disabled?: boolean | ""
+    disabled?: boolean | "" | undefined
   }
 >
 export type IconProps = PartComponentProps<"span", StateOf<Parts["icon"]>>

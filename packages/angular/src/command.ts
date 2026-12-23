@@ -9,7 +9,7 @@ import type {
 import { createCommand } from "@kirana-ui/core/command"
 import type { Command, CommandGroup, CommandProps } from "@kirana-ui/core/command"
 
-import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, optionalBoolean, presentWhile } from "./runtime"
 
 @Directive({ selector: "[kpCommand]", exportAs: "kpCommand" })
 export class KpCommand implements OnInit {
@@ -24,7 +24,7 @@ export class KpCommand implements OnInit {
   readonly loop = input(false, { transform: booleanAttribute })
   /** Whether the first item shown is highlighted from the start. Default: `true`. */
   readonly autoHighlight = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly disabled = input(false, { transform: booleanAttribute })
   /** Every row, when only some are in the page: each item is then given its `index`. */

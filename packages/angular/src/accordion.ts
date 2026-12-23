@@ -15,7 +15,7 @@ import { createAccordion } from "@kirana-ui/core/accordion"
 import type { Accordion, AccordionItem } from "@kirana-ui/core/accordion"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import { KpIds, hostPart, inputsSignal, mounted, optionalBoolean, presentWhile } from "./runtime"
 
 @Directive({ selector: "[kpAccordion]", exportAs: "kpAccordion" })
 export class KpAccordion<Value = unknown> implements OnInit {
@@ -25,13 +25,13 @@ export class KpAccordion<Value = unknown> implements OnInit {
   readonly disabled = input(false, { transform: booleanAttribute })
   readonly orientation = input<Orientation>()
   readonly loopFocus = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   /**
    * Whether the arrows wrap from the last item to the first.
    * @deprecated Use `loopFocus`, which wins when both are given.
    */
-  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: booleanAttribute })
+  readonly loop = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean })
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
   readonly valueChanged = output<{
@@ -127,7 +127,7 @@ export class KpAccordionPanel implements OnInit {
    * Its options: `{ keepMounted: true }` keeps the panel in the page, hidden, while its item is
    * closed.
    */
-  readonly kpAccordionPanel = input<{ keepMounted?: boolean } | "">("")
+  readonly kpAccordionPanel = input<{ keepMounted?: boolean | undefined } | "">("")
   private readonly owner = inject(KpAccordionItem)
   private readonly present = presentWhile()
 

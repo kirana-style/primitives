@@ -158,7 +158,7 @@ export type ElementAttributes<Tag extends string> = Heard<
 
 /** A component's events as the listeners among its props: `openChange` is `onOpenChange`. */
 export type Listeners<Emits> = {
-  [Name in keyof Emits & string as `on${Capitalize<Name>}`]?: Emits[Name]
+  [Name in keyof Emits & string as `on${Capitalize<Name>}`]?: Emits[Name] | undefined
 }
 
 /**

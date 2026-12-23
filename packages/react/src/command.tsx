@@ -30,7 +30,7 @@ function useCommand(part: string): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<CommandProps, "id"> & { id?: string }
+  Omit<CommandProps, "id"> & { id?: string | undefined }
 >
 
 function Root({
@@ -91,9 +91,9 @@ export type GroupProps = PartComponentProps<
   "div",
   StateOf<Parts["group"]>,
   {
-    id?: string
+    id?: string | undefined
     /** Stays while none of its items is shown for what is typed; they are still filtered. */
-    alwaysRender?: boolean
+    alwaysRender?: boolean | undefined
   }
 >
 
@@ -124,20 +124,20 @@ export type ItemProps = PartComponentProps<
   StateOf<Parts["item"]>,
   {
     /** What `onSelect` is told; its `label`, or its text, when left out. */
-    value?: string
+    value?: string | undefined
     /** Disables this item: it cannot be chosen, and the arrows pass over it. */
-    disabled?: boolean
+    disabled?: boolean | undefined
     /** What is filtered; the item's text when left out. */
-    label?: string
+    label?: string | undefined
     /** Other words the item answers to. */
-    keywords?: readonly string[]
+    keywords?: readonly string[] | undefined
     /** Shown whatever is typed. It is not a match: the list is still empty while it alone is. */
-    alwaysRender?: boolean
+    alwaysRender?: boolean | undefined
     /** This item was chosen: told what the root's `onSelect` is told, before it. */
-    onSelect?: (value: string, details: ChangeDetails) => void
-    id?: string
+    onSelect?: ((value: string, details: ChangeDetails) => void) | undefined
+    id?: string | undefined
     /** Its place among all the rows, in a virtualized list. */
-    index?: number
+    index?: number | undefined
   }
 >
 
@@ -176,7 +176,7 @@ export type SeparatorProps = PartComponentProps<
   StateOf<Parts["separator"]>,
   {
     /** Stays while something is typed. */
-    alwaysRender?: boolean
+    alwaysRender?: boolean | undefined
   }
 >
 

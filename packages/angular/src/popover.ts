@@ -5,7 +5,6 @@ import {
   inject,
   input,
   model,
-  numberAttribute,
   output,
   untracked,
 } from "@angular/core"
@@ -16,7 +15,15 @@ import type { PopoverOpenChangeReason } from "@kirana-ui/core/reasons"
 import { createPopover } from "@kirana-ui/core/popover"
 import type { Popover, PopoverActions } from "@kirana-ui/core/popover"
 
-import { KpIds, KpPositioner, hostPart, inputsSignal, mounted, presentWhile } from "./runtime"
+import {
+  KpIds,
+  KpPositioner,
+  hostPart,
+  inputsSignal,
+  mounted,
+  optionalNumber,
+  presentWhile,
+} from "./runtime"
 
 /** `modal` as an attribute writes it: there or not, or `"trap-focus"`. */
 const modalAttribute = (value: unknown): boolean | "trap-focus" =>
@@ -107,11 +114,11 @@ export class KpPopoverTrigger implements OnInit {
   readonly openOnHover = input(false, { transform: booleanAttribute })
   /** How long the pointer rests on the trigger before the popover opens, in milliseconds. Default 300. */
   readonly delay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   /** How long after the pointer leaves a popover it opened closes, in milliseconds. Default 0. */
   readonly closeDelay = input<number | undefined, unknown>(undefined, {
-    transform: numberAttribute,
+    transform: optionalNumber,
   })
   private readonly root = inject(KpPopover)
   private readonly put = hostPart()

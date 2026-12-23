@@ -8,7 +8,15 @@ import type { Tree, TreeItem, TreeSelectionMode } from "@kirana-ui/core/tree"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 
 import { KP_DIRECTION } from "./direction-token"
-import { KpIds, hostPart, inputsSignal, mounted, presentWhile, statePart } from "./runtime"
+import {
+  KpIds,
+  hostPart,
+  inputsSignal,
+  mounted,
+  optionalBoolean,
+  presentWhile,
+  statePart,
+} from "./runtime"
 
 type Parts = Vocabulary["tree"]
 
@@ -25,7 +33,7 @@ export class KpTree<Value = unknown> implements OnInit {
   readonly defaultSelectedValue = input<readonly Value[]>()
   /** Whether a press on a branch (or Enter on it) also opens or closes it. Default `true`. */
   readonly expandOnClick = input<boolean | undefined, unknown>(undefined, {
-    transform: booleanAttribute,
+    transform: optionalBoolean,
   })
   readonly kpId = input<string>()
   /** A branch about to open or close, with the values then open; `details.cancel()` keeps them. */
@@ -177,7 +185,7 @@ export class KpTreeGroup implements OnInit {
    * Its options: `{ keepMounted: true }` keeps the group in the page, hidden, while its branch
    * is closed.
    */
-  readonly kpTreeGroup = input<{ keepMounted?: boolean } | "">("")
+  readonly kpTreeGroup = input<{ keepMounted?: boolean | undefined } | "">("")
   private readonly owner = inject(KpTreeItem)
   private readonly present = presentWhile()
 

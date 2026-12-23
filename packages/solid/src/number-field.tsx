@@ -31,7 +31,7 @@ function useNumberField(): Controller {
 export type RootProps = PartComponentProps<
   "div",
   StateOf<Parts["root"]>,
-  Omit<NumberFieldProps, "id"> & { id?: string }
+  Omit<NumberFieldProps, "id"> & { id?: string | undefined }
 >
 
 function Root(props: RootProps): JSX.Element {

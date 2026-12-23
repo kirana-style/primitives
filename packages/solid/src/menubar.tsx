@@ -14,17 +14,17 @@ export type MenubarProps = PartComponentProps<
   "div",
   StateOf<Vocabulary["menubar"]["root"]>,
   {
-    loopFocus?: boolean
+    loopFocus?: boolean | undefined
     /**
      * Whether the arrows wrap from the last item to the first.
      * @deprecated Use `loopFocus`, which wins when both are given.
      */
-    loop?: boolean
-    disabled?: boolean
-    orientation?: Orientation
+    loop?: boolean | undefined
+    disabled?: boolean | undefined
+    orientation?: Orientation | undefined
     /** Holds the page while one of its menus is open. Default `false`. */
-    modal?: boolean
-    id?: string
+    modal?: boolean | undefined
+    id?: string | undefined
   }
 >
 

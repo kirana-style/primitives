@@ -16,7 +16,7 @@ import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import { effect } from "@kirana-ui/core"
 import type { TagsInputValueChangeReason } from "@kirana-ui/core/reasons"
 import { createTagsInput } from "@kirana-ui/core/tags-input"
-import type { TagsInput, TagsInputEntry } from "@kirana-ui/core/tags-input"
+import type { TagsInput, TagsInputEntry, TagsInputProps } from "@kirana-ui/core/tags-input"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 
 import { KP_DIRECTION } from "./direction-token"
@@ -71,6 +71,14 @@ export class KpTagsInput implements OnInit {
   readonly name = input<string>()
   /** The id of the form the control belongs to, when it is not inside it. */
   readonly form = input<string>()
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `remove`, a tag's remove button, told the tag (`"Remove <tag>"`), and
+   * `edit`, the input a tag is edited in, told the tag (`"Edit <tag>"`). An `aria-label` given
+   * to the part itself wins. Clear has no word here: give it text, or an `aria-label` when it
+   * shows only an icon.
+   */
+  readonly labels = input<TagsInputProps["labels"]>()
   readonly kpId = input<string>()
   /** The tags about to change; `details.cancel()` keeps them as they were. */
   readonly valueChanged = output<{
@@ -100,6 +108,7 @@ export class KpTagsInput implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
+    labels: this.labels(),
     onValueChange: (value: string[], details: ChangeDetails<TagsInputValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       // Written back only to a caller who holds it.

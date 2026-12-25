@@ -56,6 +56,25 @@ describe("a number field", () => {
     expect(german.input.value).toBe("1.234,5")
   })
 
+  it("is named in the page's words by labels, and a button's own aria-label wins", () => {
+    const { props, made, input, up, down } = field()
+    expect(up.getAttribute("aria-label")).toBe("Increase")
+    expect(down.getAttribute("aria-label")).toBe("Decrease")
+    props.set({
+      ...props.peek(),
+      labels: { increment: "Augmenter", decrement: "Diminuer", roleDescription: "Nombre" },
+    })
+    expect(up.getAttribute("aria-label")).toBe("Augmenter")
+    expect(down.getAttribute("aria-label")).toBe("Diminuer")
+    expect(input.getAttribute("aria-roledescription")).toBe("Nombre")
+    const own = mount(`<button aria-label="Plus">+</button>`).querySelector<HTMLElement>("button")!
+    onTestFinished(bind(own, made.increment))
+    expect(own.getAttribute("aria-label")).toBe("Plus")
+    // A framework lays a part's props over its caller's the same way.
+    const placed = forElement(made.increment.props.peek(), { "aria-label": "Plus" }, "button")
+    expect(placed["aria-label"]).toBeUndefined()
+  })
+
   it("follows what is typed while it is a number, and writes it out whole on leaving", async () => {
     const { input, heard, done, next, made } = field({ locale: "en-US" })
     input.focus()

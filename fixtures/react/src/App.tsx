@@ -3133,6 +3133,7 @@ export function App() {
           max={10}
           className="number-field"
           data-testid="nf1"
+          labels={{ increment: "Augmenter", decrement: "Diminuer" }}
           onValueChange={(next: number | null) => setQty(String(next))}
         >
           <NumberField.ScrubArea className="scrub" data-testid="nf1-scrub">
@@ -3385,6 +3386,11 @@ export function App() {
           count={200}
           className="pagination"
           data-testid="pg1"
+          labels={{
+            previous: "Page précédente",
+            next: "Page suivante",
+            page: (page: number) => `Aller à la page ${page}`,
+          }}
           onPageChange={(next: number) => setPaged(String(next))}
         >
           <Pagination.Previous data-testid="pg1-previous">Previous</Pagination.Previous>
@@ -4204,6 +4210,10 @@ export function App() {
             max={4}
             className="tags"
             data-testid="ti1"
+            labels={{
+              remove: (tag: string) => `Retirer ${tag}`,
+              edit: (tag: string) => `Modifier ${tag}`,
+            }}
             onValueChange={(next: string[]) => setTagged(next.join(","))}
             onValueInvalid={(text: string, reason: string) => setRefused(`${text}:${reason}`)}
           >
@@ -4241,6 +4251,7 @@ export function App() {
             maxFiles={2}
             className="upload"
             data-testid="fu1"
+            labels={{ remove: (name: string) => `Retirer ${name}` }}
             onFilesChange={(next: File[]) => setUploaded(next.map((each) => each.name).join(","))}
             onFilesReject={(next: FileRejection[]) =>
               setTurnedAway(

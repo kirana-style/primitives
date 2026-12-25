@@ -15,7 +15,7 @@ import { effect } from "@kirana-ui/core"
 import type { ChangeDetails } from "@kirana-ui/core"
 import type { PaginationPageChangeReason } from "@kirana-ui/core/reasons"
 import { createPagination } from "@kirana-ui/core/pagination"
-import type { Pagination, PaginationEntry } from "@kirana-ui/core/pagination"
+import type { Pagination, PaginationEntry, PaginationProps } from "@kirana-ui/core/pagination"
 
 import { KpIds, drawing, hostPart, inputsSignal, mounted, onServer } from "./runtime"
 
@@ -32,6 +32,13 @@ export class KpPagination implements OnInit {
   readonly siblingCount = input(undefined, { transform: optionalNumber })
   readonly boundaryCount = input(undefined, { transform: optionalNumber })
   readonly disabled = input(false, { transform: booleanAttribute })
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `root`, the navigation (`"Pagination"`); `previous` and `next`, their
+   * buttons (`"Previous page"`, `"Next page"`); and `page`, a page's button, told its number
+   * (`"Page <number>"`). An `aria-label` given to the part itself wins.
+   */
+  readonly labels = input<PaginationProps["labels"]>()
   readonly kpId = input<string>()
   readonly pageChanged = output<{
     page: number
@@ -49,6 +56,7 @@ export class KpPagination implements OnInit {
     siblingCount: this.siblingCount(),
     boundaryCount: this.boundaryCount(),
     disabled: this.disabled(),
+    labels: this.labels(),
     onPageChange: (page: number, details: ChangeDetails<PaginationPageChangeReason>) => {
       this.pageChanged.emit({ page, details })
       if (!details.canceled) {

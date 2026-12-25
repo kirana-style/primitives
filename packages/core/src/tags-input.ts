@@ -2,7 +2,7 @@ import { bindable } from "./bindable.ts"
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, details, flag } from "./part.ts"
+import { defaultId, defaultLabel, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import type { TagsInputValueChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
@@ -50,6 +50,19 @@ export interface TagsInputProps {
   name?: string | undefined
   /** The id of the form the control belongs to, when it is not inside it. */
   form?: string | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `remove`, a tag's remove button, told the tag (`"Remove <tag>"`), and
+   * `edit`, the input a tag is edited in, told the tag (`"Edit <tag>"`). An `aria-label` given
+   * to the part itself wins. Clear has no word here: give it text, or an `aria-label` when it
+   * shows only an icon.
+   */
+  labels?:
+    | {
+        remove?: ((tag: string) => string) | undefined
+        edit?: ((tag: string) => string) | undefined
+      }
+    | undefined
 }
 
 /** One tag as it is drawn: its text, its place, and what tells it from the others. */
@@ -84,7 +97,10 @@ export interface TagsInput {
   itemRemove(key: string): Part
   /** Where a new tag is typed. */
   readonly input: Part
-  /** Takes every tag away. */
+  /**
+   * Takes every tag away. Named by its content: give one that shows only an icon an
+   * `aria-label`.
+   */
   readonly clear: Part
   /** The hidden input that submits the first tag; the rest follow it, drawn by the component. */
   readonly hiddenInput: Part
@@ -267,6 +283,9 @@ export function createTagsInput(
     "data-required": flag(props.get().required),
   })
 
+  const removeLabel = (tag: string) => props.get().labels?.remove?.(tag) ?? `Remove ${tag}`
+  const editLabel = (tag: string) => props.get().labels?.edit?.(tag) ?? `Edit ${tag}`
+
   /** A part of a tag, made once for its key. */
   function once(name: string, key: string, make: () => Part): Part {
     const at = `${name}:${key}`
@@ -381,7 +400,7 @@ export function createTagsInput(
       once("itemInput", key, () => ({
         props: computed(() => ({
           hidden: flag(editing.get() !== key),
-          "aria-label": `Edit ${entryOf(key)?.value ?? ""}`,
+          ...defaultLabel(editLabel(entryOf(key)?.value ?? "")),
           tabindex: "-1",
           ...state(),
           onKeyDown(event: KeyboardEvent) {
@@ -409,7 +428,7 @@ export function createTagsInput(
           type: "button",
           // Reached from its tag: Backspace and Delete on the tag do the same.
           tabindex: "-1",
-          "aria-label": `Remove ${entryOf(key)?.value ?? ""}`,
+          ...defaultLabel(removeLabel(entryOf(key)?.value ?? "")),
           disabled: flag(disabled.get() || readOnly.get()),
           ...state(),
           onClick(event: Event) {
@@ -514,7 +533,8 @@ export function createTagsInput(
     clear: {
       props: computed(() => ({
         type: "button",
-        "aria-label": "Remove all",
+        // No name of its own: an `aria-label` would hide the text the button shows, and a server
+        // cannot know whether there is one.
         disabled: flag(disabled.get() || readOnly.get()),
         hidden: flag(value.get().length === 0),
         ...state(),

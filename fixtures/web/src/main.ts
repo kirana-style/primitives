@@ -46,6 +46,9 @@ document.querySelector('kui-switch[kui-id="w1"]')!.addEventListener("checked-cha
 const element = <T>(tag: string, id: string) =>
   document.querySelector<HTMLElement & T>(`${tag}[kui-id="${id}"]`)!
 
+/** A component whose words are the page's: what each key names is the component's own. */
+type Worded = { labels: Record<string, string | ((of: never) => string)> }
+
 // A toggle whose caller refuses every change: the group around it keeps its value too.
 document.addEventListener("pressed-change", (event) => {
   if ((event.target as Element).querySelector('[data-testid="tg2-kept"]')) event.preventDefault()
@@ -379,6 +382,10 @@ element<Placed>("kui-popover", "pm3").positioning = {
   collisionAvoidance: { side: "none" },
 }
 one("kui-number-field", "nf1", "nf1-output", "null")
+element<Worded>("kui-number-field", "nf1").labels = {
+  increment: "Augmenter",
+  decrement: "Diminuer",
+}
 one("kui-autocomplete", "ac1", "ac1-output")
 previewed("kui-autocomplete", "ac1")
 
@@ -657,6 +664,11 @@ element("kui-year-picker", "yp2").addEventListener("value-change", (event) => {
     (event as CustomEvent<{ value: unknown }>).detail.value
   )
 })
+element<Worded>("kui-pagination", "pg1").labels = {
+  previous: "Page précédente",
+  next: "Page suivante",
+  page: (page: number) => `Aller à la page ${page}`,
+}
 element("kui-pagination", "pg1").addEventListener("page-change", (event) => {
   find("pg1-output").textContent = String((event as CustomEvent<{ page: number }>).detail.page)
 })
@@ -679,6 +691,10 @@ document.querySelector("kui-password-input")!.addEventListener("visible-change",
 })
 
 // What the callers of the "tagging" section heard: tags, what was refused, files, a time.
+element<Worded>("kui-tags-input", "ti1").labels = {
+  remove: (tag: string) => `Retirer ${tag}`,
+  edit: (tag: string) => `Modifier ${tag}`,
+}
 element("kui-tags-input", "ti1").addEventListener("value-change", (event) => {
   find("ti1-output").textContent = (event as CustomEvent<{ value: string[] }>).detail.value.join(
     ","
@@ -688,7 +704,8 @@ element("kui-tags-input", "ti1").addEventListener("value-invalid", (event) => {
   const { text, reason } = (event as CustomEvent<{ text: string; reason: string }>).detail
   find("ti1-refused").textContent = `${text}:${reason}`
 })
-const upload = element("kui-file-upload", "fu1")
+const upload = element<Worded>("kui-file-upload", "fu1")
+upload.labels = { remove: (name: string) => `Retirer ${name}` }
 upload.addEventListener("files-change", (event) => {
   find("fu1-output").textContent = (event as CustomEvent<{ files: File[] }>).detail.files
     .map((each) => each.name)

@@ -75,6 +75,7 @@ const Root = defineComponent({
     required: Boolean,
     name: String,
     form: String,
+    labels: Object as PropType<TagsInputProps["labels"]>,
     id: String,
   },
   emits: ["update:value", "valueChange", "valueInvalid"],
@@ -98,6 +99,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
+        labels: props.labels as TagsInputProps["labels"],
         onValueChange(value: string[], details: ChangeDetails<TagsInputValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)

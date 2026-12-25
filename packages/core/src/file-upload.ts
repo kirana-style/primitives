@@ -1,6 +1,6 @@
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, details, flag } from "./part.ts"
+import { defaultId, defaultLabel, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import type { FileUploadFilesChangeReason } from "./reasons.ts"
 import { computed, effect, signal } from "./reactivity.ts"
@@ -55,6 +55,13 @@ export interface FileUploadProps {
   name?: string | undefined
   /** The id of the form the control belongs to, when it is not inside it. */
   form?: string | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `remove`, a file's remove button, told the file's name (`"Remove <name>"`).
+   * An `aria-label` given to the button itself wins. Clear has no word here: give it text, or an
+   * `aria-label` when it shows only an icon.
+   */
+  labels?: { remove?: ((name: string) => string) | undefined } | undefined
 }
 
 /** One file as it is drawn: the file, its place, and what tells it from the others. */
@@ -99,7 +106,10 @@ export interface FileUpload {
   itemSize(key: string): Part
   /** A file's button that takes it away. */
   itemRemove(key: string): Part
-  /** Takes every file away. */
+  /**
+   * Takes every file away. Named by its content: give one that shows only an icon an
+   * `aria-label`.
+   */
   readonly clear: Part
 }
 
@@ -228,6 +238,8 @@ export function createFileUpload(
     "data-dragging": flag(dragging.get()),
     "data-required": flag(props.get().required),
   })
+
+  const removeLabel = (name: string) => props.get().labels?.remove?.(name) ?? `Remove ${name}`
 
   function once(name: string, key: string, make: () => Part): Part {
     const at = `${name}:${key}`
@@ -381,7 +393,7 @@ export function createFileUpload(
       once("itemRemove", key, () => ({
         props: computed(() => ({
           type: "button",
-          "aria-label": `Remove ${entryOf(key)?.file.name ?? ""}`,
+          ...defaultLabel(removeLabel(entryOf(key)?.file.name ?? "")),
           disabled: flag(disabled.get()),
           ...state(),
           onClick(event: Event) {
@@ -394,7 +406,8 @@ export function createFileUpload(
     clear: {
       props: computed(() => ({
         type: "button",
-        "aria-label": "Remove all",
+        // No name of its own: an `aria-label` would hide the text the button shows, and a server
+        // cannot know whether there is one.
         disabled: flag(disabled.get()),
         hidden: flag(files.get().length === 0),
         ...state(),

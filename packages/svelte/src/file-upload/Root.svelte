@@ -26,6 +26,7 @@
     required,
     name,
     form,
+    labels,
     id,
     children,
     ...rest
@@ -53,6 +54,7 @@
       required,
       name,
       form,
+      labels,
       onFilesChange: change,
     }))
   )

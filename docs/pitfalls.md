@@ -130,6 +130,16 @@ note. Three places hold them:
   that one a server wrote, and the part goes on changing it. Held by
   `tests/core/password-input.test.ts` ("is named in the page's words", "follows the state with
   the label a server wrote for it").
+- **A name the library writes hides the text a button shows.** Clear on a file upload and a tags
+  input wrote `aria-label="Remove all"` whatever it held, so a button that read "Tout retirer"
+  was announced in English, and a person who speaks to the page could not press it by what they
+  read. A part cannot know on a server whether its caller gave it text, so Clear writes no name:
+  its content names it, and one that shows only an icon is given an `aria-label`. The words these
+  components, a pagination and a number field do write are their roots' `labels`, each a default.
+  Held by `tests/core/file-upload.test.ts` and `tests/core/tags-input.test.ts` ("leaves Clear to
+  be named by the text it shows, or by its own aria-label"), the same two with
+  `tests/core/pagination.test.ts` and `tests/core/number-field.test.ts` ("is named in the page's
+  words by labels"), and the `tagging`, `picking` and `entry` scenarios.
 - **A state is told once.** A password input's toggle changed its name with the state ("Show
   password", "Hide password") and wrote `aria-pressed` too, so a screen reader said the state
   twice ("Hide password, pressed"). A name that says what a press does is the state: the toggle

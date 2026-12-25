@@ -96,6 +96,33 @@ describe("a tags input", () => {
     expect(find(".clear").hidden).toBe(false)
   })
 
+  it("is named in the page's words by labels, and a part's own aria-label wins", () => {
+    const { made, items } = tags({
+      labels: { remove: (tag) => `Retirer ${tag}`, edit: (tag) => `Modifier ${tag}` },
+    })
+    const named = (name: string) => items()[0]!.querySelector(name)!.getAttribute("aria-label")
+    expect(named(".remove")).toBe("Retirer red")
+    expect(named(".edit")).toBe("Modifier red")
+    const { key } = made.entries.peek()[0]!
+    const own = mount(`<button aria-label="Ôter">x</button>`).querySelector<HTMLElement>("button")!
+    onTestFinished(bind(own, made.itemRemove(key)))
+    expect(own.getAttribute("aria-label")).toBe("Ôter")
+    // A framework lays each part's props over its caller's the same way.
+    for (const part of [made.itemRemove(key), made.itemInput(key)]) {
+      const placed = forElement(part.props.peek(), { "aria-label": "Ôter" }, "button")
+      expect(placed["aria-label"]).toBeUndefined()
+    }
+  })
+
+  it("leaves Clear to be named by the text it shows, or by its own aria-label", () => {
+    const { find, made } = tags()
+    expect(find(".clear").hasAttribute("aria-label")).toBe(false)
+    const own = mount(`<button aria-label="Tout retirer"><svg></svg></button>`)
+    const icon = own.querySelector<HTMLElement>("button")!
+    onTestFinished(bind(icon, made.clear))
+    expect(icon.getAttribute("aria-label")).toBe("Tout retirer")
+  })
+
   it("makes what is typed a tag with Enter, trimmed, and keeps Enter from the form", () => {
     const { input, key, type, made, changed } = tags()
     type("  blue ")

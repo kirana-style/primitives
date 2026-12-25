@@ -37,6 +37,7 @@ function Root({
   siblingCount,
   boundaryCount,
   disabled,
+  labels,
   id,
   ...rest
 }: RootProps): ReactElement {
@@ -49,6 +50,7 @@ function Root({
     siblingCount,
     boundaryCount,
     disabled,
+    labels,
     id,
   })
   return (

@@ -4676,6 +4676,8 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       (await attribute("nf1-up", "aria-controls")) === "nf1-entry",
       "and its buttons name the input by it"
     )
+    expect((await attribute("nf1-up", "aria-label")) === "Augmenter", "named in the page's words")
+    expect((await attribute("nf1-down", "aria-label")) === "Diminuer", "the one down too")
     expect((await sent("qty")) === "5", "and a hidden input holds it for a form")
     await id("nf1-input").focus()
     await key("ArrowUp")
@@ -4955,6 +4957,12 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await snapshot("a range cleared")
 
     expect((await attribute("pg1", "aria-label")) === "Pagination", "pages are a navigation")
+    expect(
+      (await attribute("pg1-1", "aria-label")) === "Aller à la page 1",
+      "its pages are named in the page's words"
+    )
+    expect((await attribute("pg1-previous", "aria-label")) === "Page précédente", "and Previous")
+    expect((await attribute("pg1-next", "aria-label")) === "Page suivante", "and Next")
     const row = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('[data-testid="pg1"] > *')]
@@ -5808,6 +5816,12 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     // Tags.
     expect((await attribute("ti1-list", "role")) === "list", "the tags are a list")
     expect((await attribute("ti1-item-red", "role")) === "listitem", "each an item of it")
+    expect(
+      (await attribute("ti1-remove-red", "aria-label")) === "Retirer red",
+      "its button named in the page's words"
+    )
+    expect((await attribute("ti1-edit-red", "aria-label")) === "Modifier red", "its input too")
+    expect((await attribute("ti1-clear", "aria-label")) === null, "Clear is named by its text")
     expect((await sent("colors")) === "red,green", "a form reads each tag under the one name")
     expect((await attribute("ti1-input", "id")) === "ti1-entry", "its input keeps the page's id")
     await snapshot("tags at rest")
@@ -5884,7 +5898,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await text("fu1-rejected")) === "b.png:type", "one that may not is told, with why")
     expect((await text("fu1-name-a.txt")) === "a.txt", "it is listed by its name")
     expect((await text("fu1-size-a.txt")) === "4 B", "and its size")
-    expect((await attribute("fu1-remove-a.txt", "aria-label")) === "Remove a.txt", "with a way out")
+    expect(
+      (await attribute("fu1-remove-a.txt", "aria-label")) === "Retirer a.txt",
+      "with a way out"
+    )
+    expect((await attribute("fu1-clear", "aria-label")) === null, "Clear is named by its text")
     expect((await sent("docs")) === "a.txt", "a form submits what is held")
     await snapshot("a file upload holding a file")
     await picker.setInputFiles([file("b.txt"), file("c.txt")])

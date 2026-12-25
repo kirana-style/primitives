@@ -2555,7 +2555,7 @@ A tag's text: hidden while the tag is edited.
 
 ### TagsInput.ItemInput
 
-Where a tag is edited in place: hidden unless it is being edited.
+Where a tag is edited in place: hidden unless it is being edited. It is named "Edit" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
 
 | Attribute | When |
 | --- | --- |
@@ -2571,7 +2571,7 @@ Where a tag is edited in place: hidden unless it is being edited.
 
 ### TagsInput.ItemRemove
 
-A tag's button that takes it away.
+A tag's button that takes it away. It is named "Remove" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
 
 | Attribute | When |
 | --- | --- |
@@ -2603,7 +2603,7 @@ Where a new tag is typed. In a `Field` it is what the field's label names; an `i
 
 ### TagsInput.Clear
 
-Takes every tag away: hidden while there is none.
+Takes every tag away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.
 
 | Attribute | When |
 | --- | --- |
@@ -2756,7 +2756,7 @@ A file's size, as people read one.
 
 ### FileUpload.ItemRemove
 
-A file's button that takes it away.
+A file's button that takes it away. It is named "Remove" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
 
 | Attribute | When |
 | --- | --- |
@@ -2772,7 +2772,7 @@ A file's button that takes it away.
 
 ### FileUpload.Clear
 
-Takes every file away: hidden while there is none.
+Takes every file away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.
 
 | Attribute | When |
 | --- | --- |

@@ -7,6 +7,7 @@ import type {
   PaginationProps,
 } from "@kirana-ui/core/pagination"
 import { Fragment, defineComponent, h, useId } from "vue"
+import type { PropType } from "vue"
 
 import { context, controller, fromSignal, optional, partComponent } from "./runtime.ts"
 import type {
@@ -41,6 +42,7 @@ const Root = defineComponent({
     siblingCount: Number,
     boundaryCount: Number,
     disabled: Boolean,
+    labels: Object as PropType<PaginationProps["labels"]>,
     id: String,
   },
   emits: ["update:page", "pageChange"],
@@ -56,6 +58,7 @@ const Root = defineComponent({
         siblingCount: props.siblingCount,
         boundaryCount: props.boundaryCount,
         disabled: props.disabled,
+        labels: props.labels as PaginationProps["labels"],
         onPageChange(page: number, details: ChangeDetails<PaginationPageChangeReason>) {
           emit("pageChange", page, details)
           if (!details.canceled) emit("update:page", page)

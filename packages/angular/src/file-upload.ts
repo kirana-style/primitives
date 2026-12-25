@@ -16,7 +16,12 @@ import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import { effect } from "@kirana-ui/core"
 import type { FileUploadFilesChangeReason } from "@kirana-ui/core/reasons"
 import { createFileUpload, formatBytes } from "@kirana-ui/core/file-upload"
-import type { FileRejection, FileUpload, FileUploadEntry } from "@kirana-ui/core/file-upload"
+import type {
+  FileRejection,
+  FileUpload,
+  FileUploadEntry,
+  FileUploadProps,
+} from "@kirana-ui/core/file-upload"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 
 import { KP_FIELD } from "./field-token"
@@ -67,6 +72,13 @@ export class KpFileUpload implements OnInit {
   /** The id of the form the control belongs to, when it is not inside it. */
   readonly form = input<string>()
   /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `remove`, a file's remove button, told the file's name (`"Remove <name>"`).
+   * An `aria-label` given to the button itself wins. Clear has no word here: give it text, or an
+   * `aria-label` when it shows only an icon.
+   */
+  readonly labels = input<FileUploadProps["labels"]>()
+  /**
    * What its input's id is made from, not the root's own: the input is `<id>-input`, which a
    * `<label for>` names. Inside a `Field`, the input takes the field's id instead.
    */
@@ -96,6 +108,7 @@ export class KpFileUpload implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
+    labels: this.labels(),
     onFilesChange: (files: File[], details: ChangeDetails<FileUploadFilesChangeReason>) => {
       this.filesChanged.emit({ files, details })
       // Written back only to a caller who holds it.

@@ -3286,6 +3286,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           [max]="10"
           class="number-field"
           data-testid="nf1"
+          [labels]="steppers"
           (valueChanged)="qty.set('' + $event.value)"
         >
           <span kpNumberFieldScrubArea class="scrub" data-testid="nf1-scrub">
@@ -3533,6 +3534,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           [count]="200"
           class="pagination"
           data-testid="pg1"
+          [labels]="pageWords"
           (pageChanged)="paged.set('' + $event.page)"
         >
           <button kpPaginationPrevious data-testid="pg1-previous">Previous</button>
@@ -4360,6 +4362,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             [max]="4"
             class="tags"
             data-testid="ti1"
+            [labels]="tagWords"
             (valueChanged)="tagged.set($event.value.join(','))"
             (valueInvalid)="refused.set($event.text + ':' + $event.reason)"
           >
@@ -4397,6 +4400,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             [maxFiles]="2"
             class="upload"
             data-testid="fu1"
+            [labels]="fileWords"
             (filesChanged)="uploaded.set(fileNames($event.files))"
             (filesRejected)="turnedAway.set(rejections($event))"
           >
@@ -5348,6 +5352,11 @@ export class App {
     handle.open()
   }
   protected readonly paged = signal("1")
+  protected readonly pageWords = {
+    previous: "Page précédente",
+    next: "Page suivante",
+    page: (page: number) => `Aller à la page ${page}`,
+  }
   protected readonly stars = signal("2")
   // A navigation menu moved and followed from outside its parts, through its handle.
   protected readonly navigationHandle: { current: NavigationMenuActions<string> | null } = {
@@ -5391,6 +5400,11 @@ export class App {
   protected readonly steps = ["Account", "Profile", "Review"]
   protected readonly colors = ["red", "green"]
   protected readonly tagged = signal("red,green")
+  protected readonly fileWords = { remove: (name: string) => `Retirer ${name}` }
+  protected readonly tagWords = {
+    remove: (tag: string) => `Retirer ${tag}`,
+    edit: (tag: string) => `Modifier ${tag}`,
+  }
   protected readonly refused = signal("")
   protected readonly uploaded = signal("")
   protected readonly turnedAway = signal("")
@@ -5449,6 +5463,7 @@ export class App {
   protected readonly rejections = (rejected: FileRejection[]) =>
     rejected.map((each) => `${each.file.name}:${each.reasons.join("+")}`).join(",")
   protected readonly qty = signal("5")
+  protected readonly steppers = { increment: "Augmenter", decrement: "Diminuer" }
   protected readonly place = signal("")
   protected readonly ac1Lit = signal<string | null>(null)
   protected readonly named = signal("")

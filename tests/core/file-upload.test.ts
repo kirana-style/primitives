@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import { bind } from "../../packages/core/src/bind.ts"
 import { accepts, createFileUpload, formatBytes } from "../../packages/core/src/file-upload.ts"
 import type { FileRejection, FileUploadProps } from "../../packages/core/src/file-upload.ts"
+import { forElement } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { recorder } from "../../packages/core/src/testing.ts"
 import { mount } from "./page.ts"
@@ -218,6 +219,35 @@ describe("a file upload", () => {
     expect(off.held()).toEqual([])
     expect(off.find<HTMLButtonElement>(".pick").disabled).toBe(true)
     expect(off.find(".zone").getAttribute("aria-disabled")).toBe("true")
+  })
+
+  it("is named in the page's words by labels, and a button's own aria-label wins", () => {
+    const { made } = upload({
+      defaultFiles: [file("a.txt")],
+      labels: { remove: (name) => `Retirer ${name}` },
+    })
+    const { key } = made.entries.peek()[0]!
+    const root = mount(
+      `<button class="one"></button><button class="two" aria-label="Ôter">x</button>`
+    )
+    const one = root.querySelector<HTMLElement>(".one")!
+    const two = root.querySelector<HTMLElement>(".two")!
+    onTestFinished(bind(one, made.itemRemove(key)))
+    onTestFinished(bind(two, made.itemRemove(key)))
+    expect(one.getAttribute("aria-label")).toBe("Retirer a.txt")
+    expect(two.getAttribute("aria-label")).toBe("Ôter")
+    // A framework lays the part's props over its caller's the same way.
+    const placed = forElement(made.itemRemove(key).props.peek(), { "aria-label": "Ôter" }, "button")
+    expect(placed["aria-label"]).toBeUndefined()
+  })
+
+  it("leaves Clear to be named by the text it shows, or by its own aria-label", () => {
+    const { find, made } = upload()
+    expect(find(".clear").hasAttribute("aria-label")).toBe(false)
+    const own = mount(`<button aria-label="Tout retirer"><svg></svg></button>`)
+    const icon = own.querySelector<HTMLElement>("button")!
+    onTestFinished(bind(icon, made.clear))
+    expect(icon.getAttribute("aria-label")).toBe("Tout retirer")
   })
 
   it("reads what a file input's accept says, and a size as people do", () => {

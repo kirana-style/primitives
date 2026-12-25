@@ -9,7 +9,8 @@ import type { ElementOf } from "./runtime.ts"
  * between them, a `<template kui-each="items">` holding an `item` button for a page
  * (`kui-when="page"`; `{page}` is its number) and an `ellipsis` for a gap
  * (`kui-when="ellipsis"`; `{key}` is `start` or `end`). `page`, `default-page`, `count`,
- * `page-size`, `sibling-count`, `boundary-count`, `disabled`; it tells `page-change`.
+ * `page-size`, `sibling-count`, `boundary-count`, `disabled`; `labels` (`{ root, previous, next,
+ * page }`, the words it writes) as a property; it tells `page-change`.
  */
 export const tag = defineElement<PaginationProps, Pagination>({
   tag: "kui-pagination",
@@ -22,6 +23,7 @@ export const tag = defineElement<PaginationProps, Pagination>({
     "boundary-count": "number",
     disabled: "boolean",
   },
+  properties: ["labels"],
   create: (props) => createPagination(props),
   changes: { onPageChange: { event: "page-change", prop: "page" } },
   lists: {

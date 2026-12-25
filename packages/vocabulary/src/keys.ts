@@ -2448,7 +2448,7 @@ export const TagsInput = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** Where a tag is edited in place: hidden unless it is being edited. */
+  /** Where a tag is edited in place: hidden unless it is being edited. It is named "Edit" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins. */
   ItemInput: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -2469,7 +2469,7 @@ export const TagsInput = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** A tag's button that takes it away. */
+  /** A tag's button that takes it away. It is named "Remove" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins. */
   ItemRemove: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -2511,7 +2511,7 @@ export const TagsInput = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** Takes every tag away: hidden while there is none. */
+  /** Takes every tag away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`. */
   Clear: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -2687,7 +2687,7 @@ export const FileUpload = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** A file's button that takes it away. */
+  /** A file's button that takes it away. It is named "Remove" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins. */
   ItemRemove: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -2708,7 +2708,7 @@ export const FileUpload = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** Takes every file away: hidden while there is none. */
+  /** Takes every file away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`. */
   Clear: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",

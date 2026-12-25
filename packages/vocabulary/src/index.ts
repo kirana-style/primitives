@@ -12737,7 +12737,7 @@ export const vocabulary = {
           "states": {
             "inView": {
               "attribute": "data-in-view",
-              "description": "Present while it is in view: it reaches below the line a turn rests at (`scrollMargin` and `peek` below the top of the view) and above the bottom of the view.",
+              "description": "Present while it is in view: it reaches below the line a turn rests at (`peek` below the top of the view, past `scrollMargin` and the content's own padding) and above the bottom of the view.",
               "selector": "[data-in-view]"
             },
             "current": {

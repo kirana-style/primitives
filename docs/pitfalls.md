@@ -1368,6 +1368,24 @@ note. Three places hold them:
   that is in its content when it begins as old, and only what is added later can be a turn
   to bring to the top. Held by `tests/core/message-scroller.test.ts` ("begins at the last
   anchored turn") and the `sheets` scenario's saved conversation on six adapters.
+- **A message just written may not have its own size yet.** With `content-visibility: auto` a new
+  row stands at its `contain-intrinsic-size` until the browser next lays the page out, and a
+  mutation observer hears of it before that. A message scroller took a short reply for one that
+  filled the view, let its turn go, and the box fell as the reply shrank to its size. What is
+  decided by a size is read where a resize observer reports it; as the reply is written, the
+  turn is only held. Held by `tests/core/message-scroller.test.ts` ("stays where it rests while
+  the reply comes and grows").
+- **An entrance draws an item where it is not.** Measured while its `translate` or its `scale`
+  ran, a turn came to rest a few pixels off for good. Where an item goes is read from its
+  laid-out box (`offsetTop`), and the drawn box, which has the fractions, is used where the two
+  agree or where the item is placed absolutely (a virtualizer places one with a transform). Held
+  by `tests/core/message-scroller.test.ts` ("rests where it is laid out").
+- **A size observer that resizes what it watches goes round in a circle**, and the page hears
+  "ResizeObserver loop completed with undelivered notifications". The message scroller's room is
+  written on the content it watches: from the content's own report it waits for the next frame,
+  from the viewport's, which holds the content, it may be written at once. It is written as the
+  content's height, which does not change while a reply fills it. Held by
+  `tests/core/message-scroller.test.ts` ("never resizes what it watches").
 - **Two edges that meet are equal only on a whole pixel.** A message's top and its view's
   bottom are the same number until the page puts the view at a fraction of a pixel, where
   Firefox rounds the two apart: the message scroller counted one item more in view on one

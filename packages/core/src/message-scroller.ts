@@ -54,7 +54,8 @@ export interface MessageScrollerItemScrollOptions extends MessageScrollerScrollO
 
 /**
  * Where the reader is, by item, beside the root's attributes. Read from the line an anchored
- * turn rests at: `scrollMargin` and `peek` below the top of the view.
+ * turn's top rests at: `peek` below the top of the view, past `scrollMargin` and the content's
+ * own padding at its start.
  */
 export interface MessageScrollerState {
   /**
@@ -93,8 +94,10 @@ export interface MessageScrollerProps {
    */
   scrollMargin?: number | undefined
   /**
-   * How much of the item before an anchored turn stays in view above it, in pixels, so the new
-   * turn is read with what came before it. Default: 64.
+   * How far below the top of the view an anchored turn's top rests, in pixels, past
+   * `scrollMargin` and the content's own padding at its start. What came before stays in view
+   * above it, so the new turn is read with it: `peek` and that padding of it, less any gap
+   * between the two. Default: 64.
    */
   peek?: number | undefined
   /**
@@ -113,8 +116,8 @@ export interface MessageScrollerProps {
     | undefined
   /**
    * Heard when the reader comes into another turn: the `value` of the last anchored item whose
-   * top has reached the line `scrollMargin` and `peek` below the top of the view, or `null`
-   * above the first.
+   * top has reached the line a turn rests at (`peek` below the top of the view, past
+   * `scrollMargin` and the content's own padding), or `null` above the first.
    */
   onCurrentItemChange?:
     | ((
@@ -124,7 +127,8 @@ export interface MessageScrollerProps {
     | undefined
   /**
    * Heard when the items in view change: their `value`s, top to bottom, of those that reach
-   * below the line `scrollMargin` and `peek` below the top of the view.
+   * below the line a turn rests at (`peek` below the top of the view, past `scrollMargin` and the
+   * content's own padding).
    */
   onItemsInViewChange?:
     | ((
@@ -172,8 +176,8 @@ export interface MessageScrollerItemOptions {
   value?: string | undefined
   /**
    * Whether this item begins a turn (the reader's message, a "joined" marker): added at the end,
-   * it is brought to the top of the view, less `scrollMargin` and `peek`, and held there while
-   * what follows it is written below.
+   * it is brought to the top of the view, its own top `peek` below it (past `scrollMargin` and
+   * the content's own padding), and held there while what follows it is written below.
    */
   anchor?: boolean | undefined
 }
@@ -260,6 +264,12 @@ const isDetails = (given: object | undefined): given is ChangeDetails =>
 const px = (value: string) => parseFloat(value) || 0
 const bottomOf = (element: Element) => element.getBoundingClientRect().bottom
 
+/** An element's place down the page. */
+interface Span {
+  top: number
+  bottom: number
+}
+
 /** The first of `children`, in the order they are drawn, that `past` holds for: by halving. */
 function halve(children: HTMLCollection, past: (child: Element) => boolean): number {
   let low = 0
@@ -295,11 +305,16 @@ export function createMessageScroller(
   let mode: "following" | "anchored" | "free" =
     initial !== "top" && follows() ? "following" : "free"
   let anchored: HTMLElement | undefined
+  // Where the box was last scrolled for that turn to rest.
+  let rest = 0
   let view: HTMLElement | undefined
   let box: HTMLElement | undefined
   let last = 0
-  // How many pixels of the content are room written under the messages, not messages.
-  let room = 0
+  // How tall the content is made for a turn to rest at the top, while room is written for one.
+  let room: number | undefined
+  // Watches the content's size, and the frame that asks it for the sizes of what was written.
+  let sizes: ResizeObserver | undefined
+  let frame = 0
   const rows = new Map<HTMLElement, Row>()
   // What was in the page when it began, and every item met since: what is new is the rest.
   const seen = new WeakSet<Element>()
@@ -322,24 +337,44 @@ export function createMessageScroller(
 
   const threshold = () => props.peek().threshold ?? 24
   const keeps = () => props.peek().keepPlace ?? true
-  const topOf = (element: Element) =>
-    element.getBoundingClientRect().top - view!.getBoundingClientRect().top
-  const offsetOf = (element: Element) => topOf(element) + view!.scrollTop
+  const viewTop = () => view!.getBoundingClientRect().top + view!.clientTop
+  const topOf = (element: Element) => element.getBoundingClientRect().top - viewTop()
+
+  /**
+   * Reads where what the content holds is laid out, which is where it comes to rest: an item
+   * whose entrance moves or scales it is drawn somewhere else until the entrance ends. An item
+   * placed absolutely is read as it is drawn, since a transform is how a virtualizer places one.
+   */
+  function layout(): (element: Element) => Span {
+    const from = box?.getBoundingClientRect().top ?? 0
+    return (element) => {
+      const drawn = element.getBoundingClientRect()
+      const { offsetParent: parent, offsetTop, offsetHeight } = element as HTMLElement
+      if (!box || !parent || (parent !== box && parent !== box.offsetParent)) return drawn
+      const top = from + offsetTop + (parent === box ? box.clientTop : -box.offsetTop)
+      // The page lays out in fractions of a pixel, which only the drawn box tells.
+      const there = Math.abs(top - drawn.top) <= 1 && Math.abs(offsetHeight - drawn.height) <= 1
+      if (there || getComputedStyle(element).position === "absolute") return drawn
+      return { top, bottom: top + offsetHeight }
+    }
+  }
+
+  const offsetOf = (element: Element) => layout()(element).top - viewTop() + view!.scrollTop
 
   /** The content's height from its children, as it is without the room. */
   function natural(element: HTMLElement): number {
     const style = getComputedStyle(element)
+    const read = layout()
     const top = element.getBoundingClientRect().top
     let bottom = top + px(style.paddingTop) + px(style.borderTopWidth)
-    for (const child of element.children)
-      bottom = Math.max(bottom, child.getBoundingClientRect().bottom)
+    for (const child of element.children) bottom = Math.max(bottom, read(child).bottom)
     return bottom - top + px(style.paddingBottom) + px(style.borderBottomWidth)
   }
 
   /** How far the box scrolls to show the newest message, the room left out. */
   function end(): number {
     if (!view) return 0
-    if (!room || !box) return view.scrollHeight
+    if (room === undefined || !box) return view.scrollHeight
     return view.scrollHeight - (box.getBoundingClientRect().height - natural(box))
   }
 
@@ -359,28 +394,35 @@ export function createMessageScroller(
     }
   }
 
-  /** Writes enough room under the messages for the box to scroll to `top`, and no more. */
+  /** How tall the content is when the box can scroll to `top` and no further. */
+  const tallFor = (top: number) =>
+    top +
+    view!.clientHeight -
+    offsetOf(box!) -
+    px(getComputedStyle(view!).paddingBottom) -
+    px(getComputedStyle(box!).marginBottom)
+
+  /**
+   * Writes the room under the messages for the box to scroll to `top`. It is written as the
+   * height the content has at least, which stays the same while a reply fills it.
+   */
   function makeRoom(top: number) {
     if (!view || !box) return
-    const extra = top + view.clientHeight - end()
-    if (extra <= 0.5) return dropRoom()
+    room = tallFor(top)
     const style = getComputedStyle(box)
-    const height = natural(box)
-    const inner =
+    const around =
       style.boxSizing === "border-box"
-        ? height
-        : height -
-          px(style.paddingTop) -
-          px(style.paddingBottom) -
-          px(style.borderTopWidth) -
+        ? 0
+        : px(style.paddingTop) +
+          px(style.paddingBottom) +
+          px(style.borderTopWidth) +
           px(style.borderBottomWidth)
-    setGeometry(box, "min-height", `${inner + extra}px`)
-    room = extra
+    setGeometry(box, "min-height", `${Math.max(0, room - around)}px`)
   }
 
   function dropRoom() {
-    if (room && box) clearGeometry(box, "min-height")
-    room = 0
+    if (room !== undefined && box) clearGeometry(box, "min-height")
+    room = undefined
   }
 
   /** Scrolls at once, and notes it: a scroll this makes is not the reader's. */
@@ -390,46 +432,94 @@ export function createMessageScroller(
     last = view.scrollTop
   }
 
-  /** Where an anchored turn rests: its top, less the margin and the peek of the item before. */
-  const restOf = (element: HTMLElement) =>
-    Math.max(0, offsetOf(element) - (props.peek().scrollMargin ?? 0) - (props.peek().peek ?? 64))
+  /**
+   * How far below the top of the view a turn's top rests. The padding the content begins with is
+   * kept as a design keeps it above the first message; the gap between messages plays no part.
+   */
+  function line(): number {
+    const { scrollMargin = 0, peek = 64 } = props.peek()
+    if (!box) return scrollMargin + peek
+    const style = getComputedStyle(box)
+    return scrollMargin + peek + px(style.paddingBlockStart || style.paddingTop)
+  }
+
+  /** Where the box scrolls for a turn to rest. */
+  const restOf = (element: HTMLElement) => Math.max(0, offsetOf(element) - line())
+
+  /** Keeps the turn at rest, with room for it to be. */
+  function hold() {
+    if (mode !== "anchored" || !view || !anchored?.isConnected) return
+    const top = restOf(anchored)
+    rest = top
+    makeRoom(top)
+    if (Math.abs(view.scrollTop - top) > 0.5) go(top)
+  }
 
   function anchor(element: HTMLElement) {
-    const top = restOf(element)
-    makeRoom(top)
     anchored = element
     mode = "anchored"
-    go(top)
+    hold()
+    later()
   }
 
-  /** What it holds changed or its box did: the end is followed, a turn held, or nothing moves. */
-  function changed() {
+  /**
+   * On the next frame, writes the room as it is due and asks for the sizes the page then has. An
+   * item just written can stand at a size that is not its own until the browser has laid it out
+   * (`content-visibility: auto`), so whether a reply has filled its room is read then, not as it
+   * is written. And a size observer that resizes what it watches would go round in a circle.
+   */
+  function later() {
+    if (frame) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      if (!view || !box) return
+      hold()
+      if (mode !== "anchored" && room !== undefined) makeRoom(view.scrollTop)
+      sizes?.unobserve(box)
+      sizes?.observe(box)
+    })
+  }
+
+  /** Whether the reply under a turn has filled the view: a turn that fills it alone is held. */
+  function filled(turn: HTMLElement): boolean {
+    if (!box || !turn.nextElementSibling) return false
+    const top = restOf(turn)
+    if (offsetOf(turn) + turn.offsetHeight - top >= view!.clientHeight) return false
+    return natural(box) >= tallFor(top) - 0.5
+  }
+
+  /**
+   * What it holds or its box has a new size: the end is followed, a turn held, or nothing moves,
+   * and with it, perhaps, other items are in view. `now` when the room can be written at once.
+   */
+  function sized(now: boolean) {
     if (!view) return
-    if (mode === "anchored") {
-      if (anchored?.isConnected) {
-        const top = restOf(anchored)
-        const had = room
-        makeRoom(top)
-        if (had && !room) {
-          // The reply has filled the view: from here this is the end, followed if it may be.
-          mode = follows() ? "following" : "free"
-          anchored = undefined
-        } else if (Math.abs(view.scrollTop - top) > 0.5) go(top)
-      } else {
-        mode = "free"
-        anchored = undefined
+    if (mode === "anchored" && (!anchored?.isConnected || filled(anchored))) {
+      // The reply has filled the view: from here this is the end, followed if it may be.
+      mode = anchored?.isConnected && follows() ? "following" : "free"
+      anchored = undefined
+    }
+    if (now) hold()
+    if (room !== undefined && box) {
+      // Room left from a turn the reader has left: only what keeps their view where it is.
+      const tall = tallFor(mode === "anchored" ? restOf(anchored!) : view.scrollTop)
+      if (mode !== "anchored" && natural(box) >= tall - 0.5) dropRoom()
+      else if (Math.abs(tall - room) > 0.5) {
+        if (now) makeRoom(view.scrollTop)
+        else later()
       }
     }
-    // Room left from a turn the reader has left: only what keeps their view where it is.
-    if (mode !== "anchored" && room) makeRoom(view.scrollTop)
-    if (mode === "following") go(view.scrollHeight)
+    // With room written, the end is where the box is already.
+    if (mode === "following" && room === undefined) go(view.scrollHeight)
     measure(details("content-change"))
+    look(details("content-change"))
   }
 
-  /** What it holds or its box changed: and with it, perhaps, which items are in view. */
-  function observed() {
-    changed()
-    look(details("content-change"))
+  /** Something was written in it. */
+  function written() {
+    if (mode !== "anchored" && room === undefined) return sized(true)
+    hold()
+    later()
   }
 
   /** The first item the reader sees, and where, so items put above can leave it there. */
@@ -437,16 +527,12 @@ export function createMessageScroller(
     place = undefined
     if (!view || !box || !rows.size || !keeps()) return
     const children = box.children
-    const viewTop = view.getBoundingClientRect().top
+    const from = viewTop()
     // The rows are in the order they are drawn: the first one whose bottom is in view.
-    for (
-      let at = halve(children, (child) => bottomOf(child) > viewTop);
-      at < children.length;
-      at++
-    ) {
+    for (let at = halve(children, (child) => bottomOf(child) > from); at < children.length; at++) {
       const child = children[at] as HTMLElement
       if (!rows.has(child)) continue
-      const top = child.getBoundingClientRect().top - viewTop
+      const top = child.getBoundingClientRect().top - from
       if (top < view.clientHeight) place = { element: child, top }
       return
     }
@@ -460,19 +546,20 @@ export function createMessageScroller(
   function look(by: ChangeDetails<MessageScrollerCurrentItemChangeReason>) {
     if (!view || !box) return
     const children = box.children
-    const { top, bottom } = view.getBoundingClientRect()
-    const line = top + (props.peek().scrollMargin ?? 0) + (props.peek().peek ?? 64)
+    const { bottom } = view.getBoundingClientRect()
+    const read = layout()
+    const past = viewTop() + line() + 0.5
     const inView = new Set<Row>()
     const values: string[] = []
     // Half a pixel either way: an item that ends at the line, or begins at the view's end, is
     // out of view, and a page that puts the view at a fraction of a pixel rounds the two apart.
     for (
-      let at = halve(children, (child) => bottomOf(child) > line + 0.5);
+      let at = halve(children, (child) => read(child).bottom > past);
       at < children.length;
       at++
     ) {
       const child = children[at]!
-      if (child.getBoundingClientRect().top >= bottom - 0.5) break
+      if (read(child).top >= bottom - 0.5) break
       const row = rows.get(child as HTMLElement)
       if (!row) continue
       inView.add(row)
@@ -481,7 +568,7 @@ export function createMessageScroller(
     }
     // The turn: the last anchor at or before the last child whose top has reached the line.
     let turn: Row | undefined
-    let at = halve(children, (child) => child.getBoundingClientRect().top > line + 0.5)
+    let at = halve(children, (child) => read(child).top > past)
     while (!turn && at-- > 0) {
       const row = rows.get(children[at] as HTMLElement)
       if (row?.options().anchor) turn = row
@@ -549,7 +636,10 @@ export function createMessageScroller(
         // browser that anchors its scroll has done it already, and then this moves nothing.
         const moved = topOf(kept.element) - kept.top
         if (Math.abs(moved) > 0.5) go(view.scrollTop + moved)
-        if (mode === "anchored") changed()
+        if (mode === "anchored") {
+          hold()
+          later()
+        }
       } else {
         // A turn added at the end: no item that was there before comes after it.
         for (const element of fresh) {
@@ -563,7 +653,7 @@ export function createMessageScroller(
           }
         }
       }
-      measure(details("content-change"))
+      if (room === undefined) measure(details("content-change"))
     }
     remember()
   }
@@ -757,23 +847,32 @@ export function createMessageScroller(
           const top = element.scrollTop
           const near = far() <= threshold()
           if (mode === "anchored") {
-            // Moved by the reader (a scroll this made is noted in `last`): the turn is let go.
-            if (Math.abs(top - last) > 1) {
-              mode = near && follows() ? "following" : "free"
-              anchored = undefined
+            const due = anchored?.isConnected ? restOf(anchored) : undefined
+            // A scroll this made is noted in `last`, and one that leaves the turn at rest moved
+            // nothing for the reader.
+            if (Math.abs(top - last) > 1 && !(due !== undefined && Math.abs(top - due) <= 1)) {
+              // The turn rests somewhere else than where it was held: what is above it took
+              // another size, and the browser moved the box for that as it saw fit (it keeps
+              // an element of its choosing in place, which need not be the turn). Held again.
+              if (due !== undefined && Math.abs(due - rest) > 1) hold()
+              else {
+                // Moved by the reader: the turn is let go.
+                mode = near && follows() ? "following" : "free"
+                anchored = undefined
+              }
             }
           } else if (near) {
             // Back at the end: following again.
             if (follows()) mode = "following"
           } else if (top < last - 1) mode = "free"
           // Up, away from the end: the reader is reading.
-          last = top
+          last = element.scrollTop
           measure(details("scroll", event))
           remember()
         }
         element.addEventListener("scroll", scrolled, { passive: true })
         // Taller or shorter (a keyboard opens under it), the end is somewhere else.
-        const observer = new ResizeObserver(observed)
+        const observer = new ResizeObserver(() => sized(true))
         observer.observe(element)
         if (initial !== "top") go(element.scrollHeight)
         // What it holds is in the page with it: where it begins is decided now if it can be.
@@ -783,6 +882,8 @@ export function createMessageScroller(
           element.removeEventListener("scroll", looked)
           element.removeEventListener("scroll", scrolled)
           observer.disconnect()
+          cancelAnimationFrame(frame)
+          frame = 0
           waiting = undefined
           unhand()
           if (ref && ref.current === actions) ref.current = null
@@ -797,14 +898,16 @@ export function createMessageScroller(
         // What is written is followed as it is written, before it is drawn: a message added,
         // a word added to one. A browser reports a new size only when it next draws, which
         // is a frame late, and not at all while it draws nothing.
-        const written = new MutationObserver(observed)
-        written.observe(element, { childList: true, subtree: true, characterData: true })
+        const writing = new MutationObserver(written)
+        writing.observe(element, { childList: true, subtree: true, characterData: true })
         // And what grows with nothing written: a picture that loads, a font that arrives.
-        const observer = new ResizeObserver(observed)
+        const observer = new ResizeObserver(() => sized(false))
+        sizes = observer
         observer.observe(element)
         return () => {
-          written.disconnect()
+          writing.disconnect()
           observer.disconnect()
+          if (sizes === observer) sizes = undefined
           if (box === element) {
             dropRoom()
             box = undefined

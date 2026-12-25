@@ -268,6 +268,226 @@ describe("a conversation of turns", () => {
   })
 })
 
+/**
+ * A conversation drawn as a design draws one: a gap between the messages, padding around them,
+ * a content at least as tall as its box, and rows the browser leaves unmeasured until they are
+ * near the view (`content-visibility: auto`), each standing 160px tall until then.
+ */
+function drawn(given: Partial<MessageScrollerProps> = {}, css = "", before = 8) {
+  style(`
+    .view { height: 280px; width: 300px; overflow-y: auto; contain: content; }
+    .content { display: flex; flex-direction: column; gap: 16px; padding: 16px; min-height: 100%;
+      box-sizing: border-box; }
+    .message { flex-shrink: 0; content-visibility: auto; contain-intrinsic-size: auto 160px; }
+    .message > div { height: 90px; }
+    .message[data-turn] > div { height: 40px; }
+    ${css}`)
+  const root = mount(
+    `<div id="root"><div id="view" class="view"><div id="content" class="content"></div></div></div>`
+  )
+  const view = find(root, "view")
+  const content = find(root, "content")
+  const made = createMessageScroller(signal<MessageScrollerProps>({ id: "root", ...given }))
+  let numbered = 0
+  const say = (anchor = false, height?: number) => {
+    const element = document.createElement("div")
+    element.className = "message"
+    if (anchor) element.dataset.turn = ""
+    const words = document.createElement("div")
+    if (height !== undefined) words.style.height = `${height}px`
+    element.append(words)
+    content.append(element)
+    const value = `m${++numbered}`
+    onTestFinished(
+      bind(
+        element,
+        made.item(() => ({ value, anchor }))
+      )
+    )
+    return { element, words }
+  }
+  for (let n = 0; n < before; n++) say(n % 2 === 0)
+  onTestFinished(bind(content, made.content))
+  onTestFinished(bind(view, made.viewport))
+  onTestFinished(bind(find(root, "root"), made.root))
+  const viewTop = () => view.getBoundingClientRect().top
+  const topOf = (element: HTMLElement) => element.getBoundingClientRect().top - viewTop()
+  const bottomOf = (element: HTMLElement) => element.getBoundingClientRect().bottom - viewTop()
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 80))
+  return { view, content, made, say, topOf, bottomOf, settle }
+}
+
+/** Every place `read` was at while `during` ran, as often as the page is drawn or scrolled. */
+async function places(view: HTMLElement, read: () => number, during: () => Promise<void>) {
+  const met = new Set<number>()
+  const note = () => void met.add(Math.round(read()))
+  let frame = requestAnimationFrame(function again() {
+    note()
+    frame = requestAnimationFrame(again)
+  })
+  view.addEventListener("scroll", note)
+  await during()
+  cancelAnimationFrame(frame)
+  view.removeEventListener("scroll", note)
+  note()
+  return [...met]
+}
+
+/** How often the page said a resize observer went round in a circle, from here on. */
+function circles() {
+  let count = 0
+  const heard = (event: ErrorEvent) => {
+    if (!/ResizeObserver loop/.test(event.message)) return
+    count++
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  window.addEventListener("error", heard, { capture: true })
+  onTestFinished(() => window.removeEventListener("error", heard, { capture: true }))
+  return () => count
+}
+
+describe("an anchored turn, drawn with a gap", () => {
+  for (const { gap, padding, rests } of [
+    { gap: 16, padding: 16, rests: 80 },
+    { gap: 32, padding: 16, rests: 80 },
+    { gap: 16, padding: 40, rests: 104 },
+  ])
+    it(`rests at the peek inside the content's padding: gap ${gap}, padding ${padding}`, async () => {
+      const { say, topOf, bottomOf, settle, made } = drawn(
+        {},
+        `.content { gap: ${gap}px; padding: ${padding}px; }`
+      )
+      await settle()
+      const before = say().element
+      const asked = say(true).element
+      await expect.poll(() => Math.round(topOf(asked))).toBe(rests)
+      expect(Math.round(bottomOf(before))).toBe(rests - gap)
+      // At rest, it is the turn the reader is in.
+      await expect.poll(() => asked.hasAttribute("data-current")).toBe(true)
+      expect(made.state.peek().currentItem).toBe("m10")
+      expect(before.hasAttribute("data-in-view")).toBe(false)
+    })
+
+  it("rests where it is laid out, not where its entrance draws it", async () => {
+    // Every message is held at the first moment of its entrance: 30px above its place, smaller.
+    const { say, topOf, bottomOf, settle } = drawn(
+      {},
+      `@keyframes rise { from { transform: translateY(-30px) scale(0.9) } }
+       .late { animation: rise 1s paused }`
+    )
+    await settle()
+    const before = say().element
+    const asked = say(true).element
+    for (const each of [before, asked]) each.classList.add("late")
+    await settle()
+    expect(Math.round(topOf(asked))).not.toBe(80)
+    await expect.poll(() => asked.hasAttribute("data-current")).toBe(true)
+    // The entrance over, both are where they were laid out.
+    for (const each of [before, asked]) each.classList.remove("late")
+    await expect.poll(() => Math.round(topOf(asked))).toBe(80)
+    expect(Math.round(bottomOf(before))).toBe(64)
+  })
+
+  it("is held again when the browser moves the box for a row above that took another size", async () => {
+    const { view, say, topOf, settle, made } = drawn()
+    await settle()
+    const before = say()
+    const asked = say(true).element
+    await settle()
+    expect(Math.round(topOf(asked))).toBe(80)
+    // The row above is measured late, and the box is moved as a browser moves it that keeps an
+    // element of its own choosing in place: by less than the turn went.
+    before.words.style.height = "50px"
+    view.scrollTop -= 7
+    await settle()
+    expect(Math.round(topOf(asked))).toBe(80)
+    // Still the turn held: the reply comes under it and it stays.
+    say(false, 20)
+    await settle()
+    expect(Math.round(topOf(asked))).toBe(80)
+    expect(made.state.peek().currentItem).toBe("m10")
+  })
+
+  for (const follow of [true, false])
+    it(`stays where it rests while the reply comes and grows, follow ${follow}`, async () => {
+      const { view, say, topOf, settle, made } = drawn({ follow })
+      await settle()
+      for (let turn = 0; turn < 3; turn++) {
+        const asked = say(true).element
+        await settle()
+        const rest = Math.round(topOf(asked))
+        const top = () => topOf(asked)
+        // The reply is taken for 160px until it is laid out, which would fill the view.
+        const met = await places(view, top, async () => {
+          const reply = say(false, 20)
+          await settle()
+          for (let height = 30; height <= 110; height += 20) {
+            reply.words.style.height = `${height}px`
+            reply.words.append("word ")
+            await settle()
+          }
+        })
+        expect(met).toEqual([rest])
+        expect(made.atBottom.peek()).toBe(true)
+      }
+    })
+
+  it("is let go once the reply fills the view, which is then followed", async () => {
+    const { view, content, say, topOf, settle } = drawn()
+    await settle()
+    const asked = say(true).element
+    const reply = say(false, 20)
+    await settle()
+    expect(content.style.minHeight).not.toBe("")
+    reply.words.append("word")
+    reply.words.style.height = "400px"
+    const over = () => view.scrollHeight - view.clientHeight - view.scrollTop
+    await expect.poll(() => content.style.minHeight).toBe("")
+    await expect.poll(() => Math.round(over())).toBe(0)
+    expect(topOf(asked)).toBeLessThan(0)
+  })
+
+  it("holds a turn taller than the view at its top, whatever the reply does", async () => {
+    const { say, topOf, settle } = drawn()
+    await settle()
+    const asked = say(true, 500).element
+    await settle()
+    const rest = Math.round(topOf(asked))
+    expect(rest).toBeGreaterThan(0)
+    say(false, 300)
+    await settle()
+    expect(Math.round(topOf(asked))).toBe(rest)
+  })
+
+  // From the first message on: a content as tall as its box before there is much in it, and one
+  // whose messages are set apart by margins, which reach out of it.
+  const margins = `.content { display: block; min-height: 0; padding: 0; }
+    .message { margin-block: 16px; }`
+  for (const [set, css] of [
+    ["a gap", ""],
+    ["margins", margins],
+  ] as const)
+    it(`never resizes what it watches as it is told of a size, set apart by ${set}`, async () => {
+      const looped = circles()
+      const { say, settle } = drawn({}, css, 1)
+      await settle()
+      for (let turn = 0; turn < 4; turn++) {
+        say(true)
+        await settle()
+        const reply = say(false, 20)
+        for (let height = 30; height <= 330; height += 30) {
+          // A word is written in it one time, and it grows with nothing written the next.
+          if (height % 20) reply.words.append("word ")
+          reply.words.style.height = `${height}px`
+          await new Promise((resolve) => setTimeout(resolve, 20))
+        }
+        await settle()
+      }
+      expect(looped()).toBe(0)
+    })
+})
+
 describe("history put above", () => {
   it("keeps the item the reader was reading where it was, from the top", async () => {
     const { content, row, top, at, settle } = turns({ initial: "top" })

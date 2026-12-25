@@ -117,7 +117,10 @@ export interface Command {
   readonly empty: ReadonlySignal<boolean>
   mount(): () => void
   readonly root: Part
-  /** The text input: what is typed filters the list. Focus stays in it. */
+  /**
+   * The text input: what is typed filters the list. Focus stays in it. The keys (the arrows,
+   * Enter) and the combobox's ARIA are its own: the root has none of them.
+   */
   readonly input: Part
   readonly list: Part
   /** What is shown when no item is. */

@@ -30,6 +30,12 @@ const groupOf = (controller: Command, element: HTMLElement | null) =>
  * `count` is 0), and `highlightedValue = null` for none highlighted; it tells `input-value-change`,
  * `highlighted-value-change` (`detail.highlightedValue`) and `select`. A chosen item tells
  * `select` on its own element first (`detail.value`), which does not bubble.
+ *
+ * The keys and the combobox's ARIA are the `input` part's alone: the arrows move the highlight and
+ * Enter chooses while focus is in it (Home and End move the caret in its text), what is typed in it
+ * filters the list, and it names the highlighted item to a screen reader. The root hears no key. So
+ * a search box of the page's own is that `<input>` with the part on it
+ * (`<input kui-part="input" class="search">`), never a plain `<input>` beside it or in its place.
  */
 export const tag = defineElement<CommandProps, Command>({
   tag: "kui-command",

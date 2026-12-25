@@ -2394,6 +2394,8 @@ Each part, and its own props:
 - `<Command.Separator>` draws a `<div>`. A line between groups. Hidden while something is typed.
     - `alwaysRender?: boolean`: Stays while something is typed.
 
+The keys and the combobox's ARIA are `Command.Input`'s alone: the arrows move the highlight and Enter chooses while focus is in it (Home and End move the caret in its text), what is typed in it filters the list, and it names the highlighted item to a screen reader. The root hears no key. So a search box of the page's own is `Command.Input` rendered as that element (`<Command.Input render={<input className="search" />} />`, or a component that hands the props and the `ref` it is given to its `<input>`), never a plain `<input>` beside it or in its place.
+
 Attributes and CSS variables, by part:
 
 - root: A list of commands with the input that filters it.

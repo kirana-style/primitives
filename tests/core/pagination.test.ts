@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import { bind } from "../../packages/core/src/bind.ts"
 import { createPagination } from "../../packages/core/src/pagination.ts"
 import type { PaginationProps } from "../../packages/core/src/pagination.ts"
+import { forElement } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { mount } from "./page.ts"
 
@@ -54,6 +55,36 @@ describe("pagination", () => {
       lengths.add(made.entries.peek().length)
     }
     expect([...lengths]).toEqual([7])
+  })
+
+  it("is named in the page's words by labels, and a part's own aria-label wins", () => {
+    const root = mount(
+      `<nav><button class="previous"></button><button class="two"></button><button class="next" aria-label="Suite"></button></nav>`
+    )
+    const { props, made } = pagination({
+      labels: { root: "Pages", previous: "Page précédente", next: "Page suivante" },
+    })
+    const find = (name: string) => root.querySelector<HTMLElement>(name)!
+    const named = (name: string) => find(name).getAttribute("aria-label")
+    onTestFinished(bind(find("nav"), made.root))
+    onTestFinished(bind(find(".previous"), made.previous))
+    onTestFinished(bind(find(".two"), made.item(2)))
+    onTestFinished(bind(find(".next"), made.next))
+    expect(named("nav")).toBe("Pages")
+    expect(named(".previous")).toBe("Page précédente")
+    // A word that is not given stays the default.
+    expect(named(".two")).toBe("Page 2")
+    expect(named(".next")).toBe("Suite")
+    props.set({ ...props.peek(), labels: { page: (page) => `Aller à la page ${page}` } })
+    expect(named("nav")).toBe("Pagination")
+    expect(named(".previous")).toBe("Previous page")
+    expect(named(".two")).toBe("Aller à la page 2")
+    expect(named(".next")).toBe("Suite")
+    // A framework lays each part's props over its caller's the same way.
+    for (const part of [made.root, made.previous, made.item(2), made.next]) {
+      const placed = forElement(part.props.peek(), { "aria-label": "Suite" }, "button")
+      expect(placed["aria-label"]).toBeUndefined()
+    }
   })
 
   it("lists every page when there are few, and more around with more asked for", () => {

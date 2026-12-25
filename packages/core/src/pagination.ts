@@ -1,5 +1,5 @@
 import { bindable } from "./bindable.ts"
-import { details, flag } from "./part.ts"
+import { defaultLabel, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import type { PaginationPageChangeReason } from "./reasons.ts"
 import { computed } from "./reactivity.ts"
@@ -25,6 +25,20 @@ export interface PaginationProps {
   boundaryCount?: number | undefined
   /** Disabled: no page can be gone to. */
   disabled?: boolean | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `root`, the navigation (`"Pagination"`); `previous` and `next`, their
+   * buttons (`"Previous page"`, `"Next page"`); and `page`, a page's button, told its number
+   * (`"Page <number>"`). An `aria-label` given to the part itself wins.
+   */
+  labels?:
+    | {
+        root?: string | undefined
+        previous?: string | undefined
+        next?: string | undefined
+        page?: ((page: number) => string) | undefined
+      }
+    | undefined
 }
 
 /** One piece of the list of pages: a page, or the mark for pages left out. */
@@ -108,13 +122,13 @@ export function createPagination(props: ReadonlySignal<PaginationProps>): Pagina
 
   const made = new Map<number, Part>()
 
-  function step(by: 1 | -1, label: string, reason: "previous-press" | "next-press"): Part {
+  function step(by: 1 | -1, label: () => string, reason: "previous-press" | "next-press"): Part {
     return {
       props: computed(() => {
         const off = disabled.get() || (by > 0 ? page.get() >= pages.get() : page.get() <= 1)
         return {
           type: "button",
-          "aria-label": label,
+          ...defaultLabel(label()),
           disabled: flag(off),
           "data-disabled": flag(off),
           onClick: (event: Event) => setPage(page.peek() + by, details(reason, event)),
@@ -132,7 +146,7 @@ export function createPagination(props: ReadonlySignal<PaginationProps>): Pagina
     mount: () => NOTHING,
     root: {
       props: computed(() => ({
-        "aria-label": "Pagination",
+        ...defaultLabel(props.get().labels?.root ?? "Pagination"),
         "data-disabled": flag(disabled.get()),
       })),
       attach: () => NOTHING,
@@ -145,7 +159,7 @@ export function createPagination(props: ReadonlySignal<PaginationProps>): Pagina
           const on = page.get() === each
           return {
             type: "button",
-            "aria-label": `Page ${each}`,
+            ...defaultLabel(props.get().labels?.page?.(each) ?? `Page ${each}`),
             "aria-current": on ? "page" : undefined,
             disabled: flag(disabled.get()),
             "data-selected": flag(on),
@@ -159,7 +173,7 @@ export function createPagination(props: ReadonlySignal<PaginationProps>): Pagina
       return part
     },
     ellipsis: { props: ELLIPSIS, attach: () => NOTHING },
-    previous: step(-1, "Previous page", "previous-press"),
-    next: step(1, "Next page", "next-press"),
+    previous: step(-1, () => props.get().labels?.previous ?? "Previous page", "previous-press"),
+    next: step(1, () => props.get().labels?.next ?? "Next page", "next-press"),
   }
 }

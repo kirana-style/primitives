@@ -59,6 +59,7 @@ function Root({
   required,
   name,
   form,
+  labels,
   id,
   ...rest
 }: RootProps): ReactElement {
@@ -80,6 +81,7 @@ function Root({
       required,
       name,
       form,
+      labels,
       id,
     }
   )

@@ -2706,6 +2706,7 @@
         max={10}
         class="number-field"
         data-testid="nf1"
+        labels={{ increment: "Augmenter", decrement: "Diminuer" }}
         onValueChange={(next: number | null) => (qty = String(next))}
       >
         <NumberField.ScrubArea class="scrub" data-testid="nf1-scrub">
@@ -2926,6 +2927,7 @@
       count={200}
       class="pagination"
       data-testid="pg1"
+      labels={{ previous: "Page précédente", next: "Page suivante", page: (page: number) => `Aller à la page ${page}` }}
       onPageChange={(next: number) => (paged = String(next))}
     >
       <Pagination.Previous data-testid="pg1-previous">Previous</Pagination.Previous>
@@ -3555,6 +3557,7 @@
         max={4}
         class="tags"
         data-testid="ti1"
+        labels={{ remove: (tag: string) => `Retirer ${tag}`, edit: (tag: string) => `Modifier ${tag}` }}
         onValueChange={(next: string[]) => (tagged = next.join(","))}
         onValueInvalid={(text: string, reason: string) => (refused = `${text}:${reason}`)}
       >
@@ -3582,6 +3585,7 @@
         maxFiles={2}
         class="upload"
         data-testid="fu1"
+        labels={{ remove: (name: string) => `Retirer ${name}` }}
         onFilesChange={(next: File[]) => (uploaded = next.map((each) => each.name).join(","))}
         onFilesReject={(next: FileRejection[]) =>
           (turnedAway = next.map((each) => `${each.file.name}:${each.reasons.join("+")}`).join(","))}

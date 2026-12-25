@@ -16,7 +16,7 @@ const number = (text: string | null) => (text === null ? undefined : Number(text
  * `scrub-area-cursor` inside it is drawn at the end of the page while the pointer is locked.
  * `value`, `default-value`, `min`, `max`, `step`, `small-step`, `large-step`, `snap-on-step`,
  * `allow-wheel-scrub`, `locale`, `disabled`, `read-only`, `required`, `name`, `form`; `format`
- * as a property; it tells `value-change` and `value-committed`.
+ * and `labels` (`{ increment, decrement, roleDescription }`, the words it writes) as properties; it tells `value-change` and `value-committed`.
  */
 export const tag = defineElement({
   tag: "kui-number-field",
@@ -37,7 +37,7 @@ export const tag = defineElement({
     name: "string",
     form: "string",
   },
-  properties: ["format"],
+  properties: ["format", "labels"],
   create: (props, host) => createNumberField(props, { field: fieldAround(host) }),
   changes: {
     onValueChange: { event: "value-change", prop: "value" },

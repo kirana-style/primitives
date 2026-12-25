@@ -7441,7 +7441,7 @@ export const vocabulary = {
           "callbacks": {}
         },
         "itemInput": {
-          "description": "Where a tag is edited in place: hidden unless it is being edited.",
+          "description": "Where a tag is edited in place: hidden unless it is being edited. It is named \"Edit\" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",
@@ -7504,7 +7504,7 @@ export const vocabulary = {
           "callbacks": {}
         },
         "itemRemove": {
-          "description": "A tag's button that takes it away.",
+          "description": "A tag's button that takes it away. It is named \"Remove\" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",
@@ -7630,7 +7630,7 @@ export const vocabulary = {
           "callbacks": {}
         },
         "clear": {
-          "description": "Takes every tag away: hidden while there is none.",
+          "description": "Takes every tag away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",
@@ -8166,7 +8166,7 @@ export const vocabulary = {
           "callbacks": {}
         },
         "itemRemove": {
-          "description": "A file's button that takes it away.",
+          "description": "A file's button that takes it away. It is named \"Remove\" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",
@@ -8229,7 +8229,7 @@ export const vocabulary = {
           "callbacks": {}
         },
         "clear": {
-          "description": "Takes every file away: hidden while there is none.",
+          "description": "Takes every file away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.",
           "states": {
             "disabled": {
               "attribute": "data-disabled",

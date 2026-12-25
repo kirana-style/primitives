@@ -30,6 +30,7 @@
     required,
     name,
     form,
+    labels,
     id,
     children,
     ...rest
@@ -60,6 +61,7 @@
       required,
       name,
       form,
+      labels,
       onValueChange: change,
       onValueCommitted: (next: number | null, by: ChangeNotice<NumberFieldValueCommittedReason>) => onValueCommitted?.(next, by),
     }))

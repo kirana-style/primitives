@@ -2728,6 +2728,7 @@ const stageWords = (step: SortableListMessage) =>
         :max="10"
         class="number-field"
         data-testid="nf1"
+        :labels="{ increment: 'Augmenter', decrement: 'Diminuer' }"
         @value-change="(next: number | null) => (qty = String(next))"
       >
         <NumberField.ScrubArea class="scrub" data-testid="nf1-scrub">
@@ -2960,6 +2961,11 @@ const stageWords = (step: SortableListMessage) =>
         :count="200"
         class="pagination"
         data-testid="pg1"
+        :labels="{
+          previous: 'Page précédente',
+          next: 'Page suivante',
+          page: (page: number) => `Aller à la page ${page}`,
+        }"
         @page-change="(next: number) => (paged = String(next))"
       >
         <Pagination.Previous data-testid="pg1-previous">Previous</Pagination.Previous>
@@ -3682,6 +3688,10 @@ const stageWords = (step: SortableListMessage) =>
           :max="4"
           class="tags"
           data-testid="ti1"
+          :labels="{
+            remove: (tag: string) => `Retirer ${tag}`,
+            edit: (tag: string) => `Modifier ${tag}`,
+          }"
           @value-change="(next: string[]) => (tagged = next.join(','))"
           @value-invalid="(text: string, reason: string) => (refused = `${text}:${reason}`)"
         >
@@ -3709,6 +3719,7 @@ const stageWords = (step: SortableListMessage) =>
           :max-files="2"
           class="upload"
           data-testid="fu1"
+          :labels="{ remove: (name: string) => `Retirer ${name}` }"
           @files-change="(next: File[]) => (uploaded = next.map((each) => each.name).join(','))"
           @files-reject="
             (next: FileRejection[]) =>

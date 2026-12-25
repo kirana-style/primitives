@@ -62,6 +62,7 @@ function Root(props: RootProps): JSX.Element {
     "required",
     "name",
     "form",
+    "labels",
     "id",
     "children",
   ])
@@ -82,6 +83,7 @@ function Root(props: RootProps): JSX.Element {
       required: local.required,
       name: local.name,
       form: local.form,
+      labels: local.labels,
       onFilesChange: (files: File[], details: ChangeDetails<FileUploadFilesChangeReason>) =>
         local.onFilesChange?.(files, details),
       onFilesReject: (rejections: FileRejection[]) => local.onFilesReject?.(rejections),

@@ -3304,6 +3304,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, holding none is then invalid.
 - `name?: string`: With a name, the files are submitted with the form around them.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `labels?: { remove?: (name: string) => string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `remove`, a file's remove button, told the file's name (`"Remove <name>"`). An `aria-label` given to the button itself wins. Clear has no word here: give it text, or an `aria-label` when it shows only an icon.
 - `id?: string`: What its input's id is made from, not the root's own: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead.
 - `@files-change: (value: File[], details: ChangeDetails<"form-reset" | "clear-press" | "item-remove-press" | "paste" | "drop" | "pick">) => void`: Heard as the files are about to change: `details.cancel()` keeps them as they were.
 - `@files-reject: (rejections: FileRejection[]) => void`: The files that were not taken, each with its reasons.
@@ -3396,7 +3397,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- itemRemove: A file's button that takes it away.
+- itemRemove: A file's button that takes it away. It is named "Remove" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-disabled`: Present when it is disabled.
     - `data-dragging`: Present while files are dragged over the dropzone.
     - `data-required`: Present when a file is needed.
@@ -3406,7 +3407,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- clear: Takes every file away: hidden while there is none.
+- clear: Takes every file away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.
     - `data-disabled`: Present when it is disabled.
     - `data-dragging`: Present while files are dragged over the dropzone.
     - `data-required`: Present when a file is needed.
@@ -4193,6 +4194,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, leaving it empty is then invalid.
 - `name?: string`: With a name, the number is submitted with the form around it.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `labels?: { increment?: string; decrement?: string; roleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `increment` and `decrement`, the buttons (`"Increase"`, `"Decrease"`), which an `aria-label` given to the button itself wins over; and `roleDescription`, what a screen reader calls the input's kind (`"Number field"`).
 - `modelValue?: number | null`: `v-model:modelValue`. The number, `null` for none: `v-model`.
 - `id?: string`: What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both.
 - `@value-change: (value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) => void`: Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it was.
@@ -4395,6 +4397,7 @@ Props of its root:
 - `siblingCount?: number`: How many pages are listed each side of the one shown. Default 1.
 - `boundaryCount?: number`: How many pages are always listed at each end. Default 1.
 - `disabled?: boolean`: Disabled: no page can be gone to.
+- `labels?: { root?: string; previous?: string; next?: string; page?: (page: number) => string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `root`, the navigation (`"Pagination"`); `previous` and `next`, their buttons (`"Previous page"`, `"Next page"`); and `page`, a page's button, told its number (`"Page <number>"`). An `aria-label` given to the part itself wins.
 - `@page-change: (value: number, details: ChangeDetails<"item-press" | "next-press" | "previous-press">) => void`: Heard as another page is about to be shown: `details.cancel()` keeps the page as it was.
 
 Each part, and its own props:
@@ -5622,6 +5625,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, holding none is then invalid.
 - `name?: string`: With a name, each tag is submitted under it with the form around them.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `labels?: { remove?: (tag: string) => string; edit?: (tag: string) => string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `remove`, a tag's remove button, told the tag (`"Remove <tag>"`), and `edit`, the input a tag is edited in, told the tag (`"Edit <tag>"`). An `aria-label` given to the part itself wins. Clear has no word here: give it text, or an `aria-label` when it shows only an icon.
 - `@value-change: (value: string[], details: ChangeDetails<"form-reset" | "clear-press" | "item-remove-press" | "item-remove-key" | "enter-key" | "blur" | "delimiter" | "paste">) => void`: Heard as the tags are about to change: `details.cancel()` keeps them as they were.
 - `@value-invalid: (text: string, reason: "duplicate" | "max" | "invalid") => void`: A text that was not made a tag, and why.
 
@@ -5682,7 +5686,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- itemInput: Where a tag is edited in place: hidden unless it is being edited.
+- itemInput: Where a tag is edited in place: hidden unless it is being edited. It is named "Edit" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
@@ -5692,7 +5696,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- itemRemove: A tag's button that takes it away.
+- itemRemove: A tag's button that takes it away. It is named "Remove" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
@@ -5712,7 +5716,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- clear: Takes every tag away: hidden while there is none.
+- clear: Takes every tag away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.

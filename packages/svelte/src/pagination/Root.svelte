@@ -18,6 +18,7 @@
     siblingCount,
     boundaryCount,
     disabled,
+    labels,
     id,
     ...rest
   }: RootProps = $props()
@@ -38,6 +39,7 @@
       siblingCount,
       boundaryCount,
       disabled,
+      labels,
       onPageChange: change,
     }))
   )

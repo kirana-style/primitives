@@ -75,6 +75,7 @@ const Root = defineComponent({
     required: Boolean,
     name: String,
     form: String,
+    labels: Object as PropType<FileUploadProps["labels"]>,
     id: String,
   },
   emits: ["update:files", "filesChange", "filesReject"],
@@ -95,6 +96,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
+        labels: props.labels as FileUploadProps["labels"],
         onFilesChange(files: File[], details: ChangeDetails<FileUploadFilesChangeReason>) {
           emit("filesChange", files, details)
           if (!details.canceled) emit("update:files", files)

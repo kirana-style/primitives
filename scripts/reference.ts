@@ -207,11 +207,14 @@ function around(node: TS.Node): string | undefined {
   return undefined
 }
 
+/** A type literal's members written a line each, kept apart by `;` once they are on one line. */
+const SEPARATED = /([^\s{;,(|&])\n(\s*(?:readonly )?[\w$]+\??:)/g
+
 /** A type as it is written, without the `undefined` an optional prop carries. */
 const asWritten = (text: string) =>
   unbracketed(
     quiet(
-      oneLine(text)
+      oneLine(text.replace(SEPARATED, "$1;\n$2"))
         .replace(/^\| /, "")
         .replace(/ \| undefined$/, "")
     )
@@ -1206,7 +1209,7 @@ const member = (node: TS.Node) =>
 const onOneLine = (node: TS.Node) =>
   node.getText().includes("/*")
     ? plainly(node)
-    : oneLine(node.getText().replace(/([^\s{;,(|&])\n(\s*(?:readonly )?[\w$]+\??:)/g, "$1;\n$2"))
+    : oneLine(node.getText().replace(SEPARATED, "$1;\n$2"))
 
 /** What a named type of this repository is, from where it is declared. */
 export function describe(named: Named): Described | undefined {

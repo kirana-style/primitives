@@ -71,14 +71,16 @@ export const fileUploadVocabulary = defineComponent({
   itemRemove: {
     inside: "item",
     optional: true,
-    description: "A file's button that takes it away.",
+    description:
+      "A file's button that takes it away. It is named \"Remove\" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.",
     states: SHARED,
     exclusive: EITHER_VALID,
   },
   clear: {
     inside: "root",
     optional: true,
-    description: "Takes every file away: hidden while there is none.",
+    description:
+      "Takes every file away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.",
     states: SHARED,
     exclusive: EITHER_VALID,
   },

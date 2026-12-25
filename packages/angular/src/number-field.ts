@@ -17,7 +17,7 @@ import type {
   NumberFieldValueCommittedReason,
 } from "@kirana-ui/core/reasons"
 import { createNumberField } from "@kirana-ui/core/number-field"
-import type { NumberField } from "@kirana-ui/core/number-field"
+import type { NumberField, NumberFieldProps } from "@kirana-ui/core/number-field"
 
 import { KP_FIELD } from "./field-token"
 import { KpIds, hostPart, innerPart, inputsSignal, mounted, presentWhile } from "./runtime"
@@ -47,6 +47,13 @@ export class KpNumberField implements OnInit {
   readonly name = input<string>()
   /** The id of the form the control belongs to, when it is not inside it. */
   readonly form = input<string>()
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `increment` and `decrement`, the buttons (`"Increase"`, `"Decrease"`), which
+   * an `aria-label` given to the button itself wins over; and `roleDescription`, what a screen
+   * reader calls the input's kind (`"Number field"`).
+   */
+  readonly labels = input<NumberFieldProps["labels"]>()
   /** What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both. */
   readonly kpId = input<string>()
   readonly valueChanged = output<{
@@ -83,6 +90,7 @@ export class KpNumberField implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
+    labels: this.labels(),
     onValueChange: (value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {

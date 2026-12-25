@@ -1289,7 +1289,7 @@ Props of its root:
 - `disabled?: boolean`: Disables every item: none can be opened or closed.
 - `orientation?: Orientation`: The way the arrows move between triggers. Default `vertical`.
 - `loopFocus?: boolean`: Whether the arrows wrap from the last trigger to the first. Default `true`.
-- `(valueChanged): { value: Value[] details: ChangeDetails<AccordionValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(valueChanged): { value: Value[]; details: ChangeDetails<AccordionValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 Each part, and its own props:
 
@@ -1357,7 +1357,7 @@ Props of its root:
 - `[(open)]: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `actionsRef?: { current: DialogActions | null }`: Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone.
-- `(openChanged): { open: boolean details: ChangeDetails<AlertDialogOpenChangeReason> }`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `(openChanged): { open: boolean; details: ChangeDetails<AlertDialogOpenChangeReason> }`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
 
@@ -1457,9 +1457,9 @@ Props of its root:
 - `mode?: "list" | "both" | "inline" | "none"`: With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"` and `"inline"` write the rest of the first that begins with what is typed into the input.
 - `actionsRef?: { current: ComboboxActions<NoInfer<Value>> | null } | { current: AutocompleteActions | null }`: Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once it is gone.
 - `openOnInputClick?: boolean`: With `kpAutocomplete`: a press on the input opens the list.
-- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null // An autocomplete's value is its text, told for its own reasons. details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
-- `(openChanged): { open: boolean details: ChangeDetails<ComboboxOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
-- `(highlightedValueChanged): { value: Value | null details: ChangeDetails<ComboboxHighlightedValueChangeReason> }`: The highlight moved: told `null` when no item is highlighted, as when the list closes.
+- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null // An autocomplete's value is its text, told for its own reasons.; details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as the text is about to change, typed or chosen: `details.cancel()` keeps it as it was.
+- `(openChanged): { open: boolean; details: ChangeDetails<ComboboxOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `(highlightedValueChanged): { value: Value | null; details: ChangeDetails<ComboboxHighlightedValueChangeReason> }`: The highlight moved: told `null` when no item is highlighted, as when the list closes.
 
 Each part, and its own props:
 
@@ -1686,8 +1686,8 @@ Props of its root:
 - `fixedWeeks?: boolean`: Always six rows, so the calendar is one height in every month.
 - `name?: string`: The name its hidden input (`kpCalendarInput`) submits the value under.
 - `form?: string`: The id of the form it belongs to, when it is not inside it.
-- `(valueChanged): { value: CalendarValueOf<Mode> details: ChangeDetails<CalendarValueChangeReason> }`: Heard as a day is about to be chosen: `details.cancel()` keeps the value as it was.
-- `(monthChanged): { month: string details: ChangeDetails<CalendarMonthChangeReason> }`: Another month is about to be shown: its first day, and `details.cancel()`.
+- `(valueChanged): { value: CalendarValueOf<Mode>; details: ChangeDetails<CalendarValueChangeReason> }`: Heard as a day is about to be chosen: `details.cancel()` keeps the value as it was.
+- `(monthChanged): { month: string; details: ChangeDetails<CalendarMonthChangeReason> }`: Another month is about to be shown: its first day, and `details.cancel()`.
 
 Each part, and its own props:
 
@@ -1766,8 +1766,8 @@ Props of its root:
 - `defaultPlaying?: boolean`: Whether it plays to begin with, when the caller does not hold `playing`. Default `true`.
 - `allowMouseDrag?: boolean`: Whether a mouse drags the slides. Default `true`.
 - `actionsRef?: { current: CarouselActions | null }`: Where the carousel puts its actions for a caller outside its parts: `current` holds them while it is in the page, and is `null` once it is gone.
-- `(indexChanged): { index: number details: ChangeDetails<CarouselIndexChangeReason> }`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
-- `(playingChanged): { playing: boolean details: ChangeDetails<CarouselPlayingChangeReason> }`: About to stop or start playing; `details.cancel()` keeps it as it was.
+- `(indexChanged): { index: number; details: ChangeDetails<CarouselIndexChangeReason> }`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
+- `(playingChanged): { playing: boolean; details: ChangeDetails<CarouselPlayingChangeReason> }`: About to stop or start playing; `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
 
@@ -1830,7 +1830,7 @@ Props of its root:
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
 - `value?: string`: What is submitted. Default `"on"`, as a native checkbox's.
 - `kpId?: string`: The id of the box's hidden native checkbox, not of the box: a `<label for>` names it. Inside a `Field`, that input takes the field's id instead.
-- `(checkedChanged): { checked: boolean details: ChangeDetails<CheckboxCheckedChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(checkedChanged): { checked: boolean; details: ChangeDetails<CheckboxCheckedChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 Each part, and its own props:
 
@@ -1883,7 +1883,7 @@ Props:
 - `allValues?: readonly string[]`: The value of every checkbox of the group, for a parent checkbox: it is checked when all of them are, mixed when some are, and a press on it goes from the set they were left in to all, then none, then back. Its order names the boxes' elements (`<id>-0` …).
 - `disabled?: boolean`: Disables every checkbox of the group.
 - `kpId?: string`: The group's own id, and what its boxes' elements are named from (`<id>-0`, `<id>-1` …, by their place in `allValues`), which a parent box's `aria-controls` names. Inside a `Field`, the group takes the field's id instead.
-- `(valueChanged): { value: string[] details: ChangeDetails<CheckboxGroupValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(valueChanged): { value: string[]; details: ChangeDetails<CheckboxGroupValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 `[kpCheckboxGroup]` is `KpCheckboxGroup`. `exportAs: "kpCheckboxGroup"`. Checkboxes that hold one list of values. Each `kpCheckbox` with a `value` inside it is checked while the list has its value; with `allValues`, a `kpCheckbox` marked `parent` stands for them all.
 
@@ -1919,7 +1919,7 @@ Props of its root:
 - `[(open)]: boolean`: Whether it is open, when the caller holds it.
 - `defaultOpen?: boolean`: Read once.
 - `disabled?: boolean`: Disabled: its trigger does not open or close it.
-- `(openChanged): { open: boolean details: ChangeDetails<CollapsibleOpenChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(openChanged): { open: boolean; details: ChangeDetails<CollapsibleOpenChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 Each part, and its own props:
 
@@ -1987,9 +1987,9 @@ Props of its root:
 - `name?: string`: With a name, the value is submitted with the form around the picker.
 - `form?: string`: The id of the form the picker belongs to, when it is not inside it.
 - `getAriaValueText?: (text: string, thumb: ColorPickerThumb, color: Hsva) => string`: What assistive technology reads for a thumb, when the written one is not enough.
-- `(valueChanged): { value: string details: ChangeDetails<ColorPickerValueChangeReason> }`: Each step of a drag, each key, each colour typed or chosen; `details.cancel()` keeps it.
-- `(valueCommitted): { value: string details: ChangeNotice<ColorPickerValueCommittedReason> }`: When the pointer lets go, after each key, when a typed channel is left: the value to save.
-- `(formatChanged): { format: ColorFormat details: ChangeDetails<ColorPickerFormatChangeReason> }`: When the format trigger goes to the next format; `details.cancel()` keeps it.
+- `(valueChanged): { value: string; details: ChangeDetails<ColorPickerValueChangeReason> }`: Each step of a drag, each key, each colour typed or chosen; `details.cancel()` keeps it.
+- `(valueCommitted): { value: string; details: ChangeNotice<ColorPickerValueCommittedReason> }`: When the pointer lets go, after each key, when a typed channel is left: the value to save.
+- `(formatChanged): { format: ColorFormat; details: ChangeDetails<ColorPickerFormatChangeReason> }`: When the format trigger goes to the next format; `details.cancel()` keeps it.
 
 Each part, and its own props:
 
@@ -2254,10 +2254,10 @@ Props of its root:
 - `mode?: "list" | "both" | "inline" | "none"`: With `kpAutocomplete`: `"none"` shows the suggestions as the caller draws them; `"both"` and `"inline"` write the rest of the first that begins with what is typed into the input.
 - `actionsRef?: { current: ComboboxActions<NoInfer<Value>> | null } | { current: AutocompleteActions | null }`: Where the combobox puts its handle (`ComboboxActions`, or `AutocompleteActions` with `kpAutocomplete`): `current` holds it while the combobox is in the page, and is `null` once it is gone.
 - `openOnInputClick?: boolean`: With `kpAutocomplete`: a press on the input opens the list.
-- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null // An autocomplete's value is its text, told for its own reasons. details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
-- `(inputValueChanged): { value: string details: ChangeDetails<ComboboxInputValueChangeReason> }`: Heard as the input's text is about to change; `details.cancel()` keeps it as it was.
-- `(openChanged): { open: boolean details: ChangeDetails<ComboboxOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
-- `(highlightedValueChanged): { value: Value | null details: ChangeDetails<ComboboxHighlightedValueChangeReason> }`: The highlight moved: told `null` when no item is highlighted, as when the list closes.
+- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null // An autocomplete's value is its text, told for its own reasons.; details: ChangeDetails<ComboboxValueChangeReason | AutocompleteValueChangeReason> }`: Heard as a value is about to be chosen or cleared (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
+- `(inputValueChanged): { value: string; details: ChangeDetails<ComboboxInputValueChangeReason> }`: Heard as the input's text is about to change; `details.cancel()` keeps it as it was.
+- `(openChanged): { open: boolean; details: ChangeDetails<ComboboxOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
+- `(highlightedValueChanged): { value: Value | null; details: ChangeDetails<ComboboxHighlightedValueChangeReason> }`: The highlight moved: told `null` when no item is highlighted, as when the list closes.
 
 Each part, and its own props:
 
@@ -2417,9 +2417,9 @@ Props of its root:
 - `autoHighlight?: boolean`: Whether the first item shown is highlighted from the start. Default: `true`.
 - `disabled?: boolean`: Disabled: nothing can be typed or chosen.
 - `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
-- `(inputValueChanged): { value: string details: ChangeDetails<CommandInputValueChangeReason> }`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
-- `(highlightedValueChanged): { value: string | null details: ChangeDetails<CommandHighlightedValueChangeReason> }`: The highlight moved: told `null` when no item is highlighted.
-- `(itemSelected): { value: string details: ChangeNotice<CommandItemSelectReason> }`: An item was chosen: heard after the item's own `itemSelected`.
+- `(inputValueChanged): { value: string; details: ChangeDetails<CommandInputValueChangeReason> }`: Heard as the input's text is about to change: `details.cancel()` keeps it as it was.
+- `(highlightedValueChanged): { value: string | null; details: ChangeDetails<CommandHighlightedValueChangeReason> }`: The highlight moved: told `null` when no item is highlighted.
+- `(itemSelected): { value: string; details: ChangeNotice<CommandItemSelectReason> }`: An item was chosen: heard after the item's own `itemSelected`.
 
 Each part, and its own props:
 
@@ -2437,7 +2437,7 @@ Each part, and its own props:
     - `keywords?: readonly string[]`: Other words the item answers to.
     - `alwaysRender?: boolean`: Shown whatever is typed. It is not a match: the list is still empty while it alone is.
     - `index?: number`: Its place among all the rows, in a virtualized list.
-    - `(itemSelected): { value: string details: ChangeNotice<CommandItemSelectReason> }`: This item was chosen: told what the root's `itemSelected` is told, before it.
+    - `(itemSelected): { value: string; details: ChangeNotice<CommandItemSelectReason> }`: This item was chosen: told what the root's `itemSelected` is told, before it.
 - `[kpCommandSeparator]` is `KpCommandSeparator`. A line between groups: gone while something is typed, unless `alwaysRender`.
     - `alwaysRender?: boolean`: Stays while something is typed.
 
@@ -2523,13 +2523,13 @@ Each part, and its own props:
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does not.
-    - `(checkedChanged): { checked: boolean details: ChangeDetails<MenuCheckboxItemCheckedChangeReason> }`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
+    - `(checkedChanged): { checked: boolean; details: ChangeDetails<MenuCheckboxItemCheckedChangeReason> }`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
 - `[kpMenuCheckboxItemIndicator]` is `KpMenuCheckboxItemIndicator`. Structural: written `*kpMenuCheckboxItemIndicator`. `<span *kpMenuCheckboxItemIndicator>`: in the page while its item is checked.
 - `[kpMenuRadioGroup]` is `KpMenuRadioGroup`. `exportAs: "kpMenuRadioGroup"`. Generic: `<Value = unknown>`.
     - `[(value)]: Value | null`: The chosen value; `null` is "none".
     - `defaultValue?: NoInfer<Value> | null`: The value it starts with, when the caller does not hold `value`. Read once.
     - `disabled?: boolean`: Disables every item of the group.
-    - `(valueChanged): { value: Value details: ChangeDetails<MenuRadioGroupValueChangeReason> }`: Told an item's own value, never `null`: a press chooses, and nothing takes the choice back.
+    - `(valueChanged): { value: Value; details: ChangeDetails<MenuRadioGroupValueChangeReason> }`: Told an item's own value, never `null`: a press chooses, and nothing takes the choice back.
 - `[kpMenuRadioItem]` is `KpMenuRadioItem`.
     - `value: unknown`: Required. What the radio group's value is while this item is the chosen one.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
@@ -2645,8 +2645,8 @@ Props of its root:
 - `[(sort)]: DataGridSort | null`: The column the rows are sorted by, and which way; `null` for none: `{ column, direction }`, the `column` its header was given and `"ascending"` or `"descending"`. The type is `DataGridSort`, of the package's root.
 - `defaultSort?: DataGridSort | null`: The sort at first, when the caller does not hold `sort`. Read once.
 - `pageSize?: number`: How many rows Page Up and Page Down move focus by. Default 10.
-- `(selectedChanged): { value: Value[] details: ChangeDetails<DataGridSelectedChangeReason> }`: Rows about to be chosen or taken away; `details.cancel()` keeps them.
-- `(sortChanged): { value: DataGridSort details: ChangeDetails<DataGridSortChangeReason> }`: A sortable header pressed, with the sort asked for; `details.cancel()` keeps the sort.
+- `(selectedChanged): { value: Value[]; details: ChangeDetails<DataGridSelectedChangeReason> }`: Rows about to be chosen or taken away; `details.cancel()` keeps them.
+- `(sortChanged): { value: DataGridSort; details: ChangeDetails<DataGridSortChangeReason> }`: A sortable header pressed, with the sort asked for; `details.cancel()` keeps the sort.
 
 Each part, and its own props:
 
@@ -2717,7 +2717,7 @@ Props of its root:
 - `required?: boolean`: Needed: a date left half typed is then invalid (`data-invalid`).
 - `name?: string`: The name it is submitted under, by its hidden input.
 - `form?: string`: The id of the form it belongs to, when it is not inside it.
-- `(valueChanged): { value: string | null details: ChangeDetails<DateFieldValueChangeReason> }`: Heard as the day is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
+- `(valueChanged): { value: string | null; details: ChangeDetails<DateFieldValueChangeReason> }`: Heard as the day is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
 
 Each part, and its own props:
 
@@ -2799,9 +2799,9 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, leaving it empty is then invalid, and the day picked, pressed again in the calendar, stays picked. Without it, that press empties the field and closes the calendar.
 - `name?: string`: The name it is submitted under.
 - `form?: string`: The id of the form it belongs to, when it is not inside it.
-- `(valueChanged): { value: DatePickerValueOf<Mode> details: ChangeDetails<DatePickerValueChangeReason> }`: Heard as the value is about to change, typed, picked, pressed or cleared: `details.cancel()` keeps the value as it was. A range is heard as each end comes, its other end `null` until it is there too.
-- `(openChanged): { open: boolean details: ChangeDetails<DatePickerOpenChangeReason> }`: Heard as the calendar is about to open or close: `details.cancel()` keeps it as it was.
-- `(monthChanged): { month: string details: ChangeDetails<DatePickerMonthChangeReason> }`: The calendar is about to show another month: its first day, and `details.cancel()`.
+- `(valueChanged): { value: DatePickerValueOf<Mode>; details: ChangeDetails<DatePickerValueChangeReason> }`: Heard as the value is about to change, typed, picked, pressed or cleared: `details.cancel()` keeps the value as it was. A range is heard as each end comes, its other end `null` until it is there too.
+- `(openChanged): { open: boolean; details: ChangeDetails<DatePickerOpenChangeReason> }`: Heard as the calendar is about to open or close: `details.cancel()` keeps it as it was.
+- `(monthChanged): { month: string; details: ChangeDetails<DatePickerMonthChangeReason> }`: The calendar is about to show another month: its first day, and `details.cancel()`.
 
 Each part, and its own props:
 
@@ -2938,9 +2938,9 @@ Props of its root:
 - `snapPoints?: readonly DrawerSnapPoint[]`: With `kpDrawer`: places it rests at, each how much of itself shows: a share (`0.4`, or `"40%"`) or a length (`"148px"`, `"20rem"`). Without any, it is whole.
 - `[(snapPoint)]: DrawerSnapPoint`: With `kpDrawer`: which of them it rests at, `[(snapPoint)]`.
 - `defaultSnapPoint?: DrawerSnapPoint`: With `kpDrawer`: where it opens. Default: the smallest.
-- `(snapPointChanged): { snapPoint: DrawerSnapPoint details: ChangeDetails<DrawerSnapPointChangeReason> }`: With `kpDrawer`: heard as it is about to rest at another snap point; `details.cancel()` keeps it where it was.
+- `(snapPointChanged): { snapPoint: DrawerSnapPoint; details: ChangeDetails<DrawerSnapPointChangeReason> }`: With `kpDrawer`: heard as it is about to rest at another snap point; `details.cancel()` keeps it where it was.
 - `actionsRef?: { current: DialogActions | null }`: Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone.
-- `(openChanged): { open: boolean details: ChangeDetails<DialogOpenChangeReason | DrawerOpenChangeReason> }`: With `kpDrawer`, a drag that closes it is told too (`"swipe"`).
+- `(openChanged): { open: boolean; details: ChangeDetails<DialogOpenChangeReason | DrawerOpenChangeReason> }`: With `kpDrawer`, a drag that closes it is told too (`"swipe"`).
 
 Each part, and its own props:
 
@@ -3018,9 +3018,9 @@ Props of its root:
 - `snapPoints?: readonly DrawerSnapPoint[]`: With `kpDrawer`: places it rests at, each how much of itself shows: a share (`0.4`, or `"40%"`) or a length (`"148px"`, `"20rem"`). Without any, it is whole.
 - `[(snapPoint)]: DrawerSnapPoint`: With `kpDrawer`: which of them it rests at, `[(snapPoint)]`.
 - `defaultSnapPoint?: DrawerSnapPoint`: With `kpDrawer`: where it opens. Default: the smallest.
-- `(snapPointChanged): { snapPoint: DrawerSnapPoint details: ChangeDetails<DrawerSnapPointChangeReason> }`: With `kpDrawer`: heard as it is about to rest at another snap point; `details.cancel()` keeps it where it was.
+- `(snapPointChanged): { snapPoint: DrawerSnapPoint; details: ChangeDetails<DrawerSnapPointChangeReason> }`: With `kpDrawer`: heard as it is about to rest at another snap point; `details.cancel()` keeps it where it was.
 - `actionsRef?: { current: DialogActions | null }`: Where the dialog puts its handle (`DialogActions`): `current` holds it while the dialog is in the page, and is `null` once it is gone.
-- `(openChanged): { open: boolean details: ChangeDetails<DialogOpenChangeReason | DrawerOpenChangeReason> }`: With `kpDrawer`, a drag that closes it is told too (`"swipe"`).
+- `(openChanged): { open: boolean; details: ChangeDetails<DialogOpenChangeReason | DrawerOpenChangeReason> }`: With `kpDrawer`, a drag that closes it is told too (`"swipe"`).
 
 Each part, and its own props:
 
@@ -3115,8 +3115,8 @@ Props of its root:
 - `required?: boolean`: Needed: in a field, leaving it empty is then invalid.
 - `name?: string`: The name it is submitted under; in a field, the field's by default.
 - `form?: string`: The id of the form the input belongs to, when it is not inside it.
-- `(valueChanged): { value: string details: ChangeDetails<EditableValueChangeReason> }`: An edit about to be kept; `details.cancel()` keeps the text, and the edit open.
-- `(editingChanged): { editing: boolean details: ChangeDetails<EditableEditingChangeReason> }`: Editing about to start or end; `details.cancel()` keeps it as it was.
+- `(valueChanged): { value: string; details: ChangeDetails<EditableValueChangeReason> }`: An edit about to be kept; `details.cancel()` keeps the text, and the edit open.
+- `(editingChanged): { editing: boolean; details: ChangeDetails<EditableEditingChangeReason> }`: Editing about to start or end; `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
 
@@ -3351,8 +3351,9 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, holding none is then invalid.
 - `name?: string`: With a name, the files are submitted with the form around them.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `labels?: { remove?: (name: string) => string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `remove`, a file's remove button, told the file's name (`"Remove <name>"`). An `aria-label` given to the button itself wins. Clear has no word here: give it text, or an `aria-label` when it shows only an icon.
 - `kpId?: string`: What its input's id is made from, not the root's own: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead.
-- `(filesChanged): { files: File[] details: ChangeDetails<FileUploadFilesChangeReason> }`: The files about to change; `details.cancel()` keeps them as they were.
+- `(filesChanged): { files: File[]; details: ChangeDetails<FileUploadFilesChangeReason> }`: The files about to change; `details.cancel()` keeps them as they were.
 - `(filesRejected): FileRejection[]`: The files that were not taken, each with its reasons.
 
 Each part, and its own props:
@@ -3443,7 +3444,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- itemRemove: A file's button that takes it away.
+- itemRemove: A file's button that takes it away. It is named "Remove" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-disabled`: Present when it is disabled.
     - `data-dragging`: Present while files are dragged over the dropzone.
     - `data-required`: Present when a file is needed.
@@ -3453,7 +3454,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- clear: Takes every file away: hidden while there is none.
+- clear: Takes every file away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.
     - `data-disabled`: Present when it is disabled.
     - `data-dragging`: Present while files are dragged over the dropzone.
     - `data-required`: Present when a file is needed.
@@ -3509,7 +3510,7 @@ Props of its root:
 - `closeDelay?: number`: How long after the pointer leaves the popup closes, in milliseconds. Default `300`.
 - `disabled?: boolean`: Disabled: the pointer and focus do not open it.
 - `actionsRef?: { current: HoverPopupActions | null }`: Where the hover card puts its handle (`HoverPopupActions`): `current` holds it while the hover card is in the page, and is `null` once it is gone.
-- `(openChanged): { open: boolean details: ChangeDetails<HoverCardOpenChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(openChanged): { open: boolean; details: ChangeDetails<HoverCardOpenChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 Each part, and its own props:
 
@@ -3625,7 +3626,7 @@ Props of its root:
 - `name?: string`: With a name, the chosen values are submitted with the form around the list.
 - `form?: string`: The id of the form the list belongs to, when it is not inside it.
 - `virtualized?: ListCollection`: Every row, when only some are in the page: each item is then given its `index`.
-- `(valueChanged): { value: Value[] details: ChangeDetails<ListboxValueChangeReason> }`: Heard as an item is about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
+- `(valueChanged): { value: Value[]; details: ChangeDetails<ListboxValueChangeReason> }`: Heard as an item is about to be chosen or taken away, with the values there would then be: `details.cancel()` keeps them as they were.
 
 Each part, and its own props:
 
@@ -3720,13 +3721,13 @@ Each part, and its own props:
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
     - `label?: string`: What typing matches; the item's text when left out.
     - `closeOnSelect?: boolean`: Whether choosing the item closes the menu. Default: it does not.
-    - `(checkedChanged): { checked: boolean details: ChangeDetails<MenuCheckboxItemCheckedChangeReason> }`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
+    - `(checkedChanged): { checked: boolean; details: ChangeDetails<MenuCheckboxItemCheckedChangeReason> }`: Heard as the item is about to be checked or unchecked: `details.cancel()` keeps it as it was.
 - `[kpMenuCheckboxItemIndicator]` is `KpMenuCheckboxItemIndicator`. Structural: written `*kpMenuCheckboxItemIndicator`. `<span *kpMenuCheckboxItemIndicator>`: in the page while its item is checked.
 - `[kpMenuRadioGroup]` is `KpMenuRadioGroup`. `exportAs: "kpMenuRadioGroup"`. Generic: `<Value = unknown>`.
     - `[(value)]: Value | null`: The chosen value; `null` is "none".
     - `defaultValue?: NoInfer<Value> | null`: The value it starts with, when the caller does not hold `value`. Read once.
     - `disabled?: boolean`: Disables every item of the group.
-    - `(valueChanged): { value: Value details: ChangeDetails<MenuRadioGroupValueChangeReason> }`: Told an item's own value, never `null`: a press chooses, and nothing takes the choice back.
+    - `(valueChanged): { value: Value; details: ChangeDetails<MenuRadioGroupValueChangeReason> }`: Told an item's own value, never `null`: a press chooses, and nothing takes the choice back.
 - `[kpMenuRadioItem]` is `KpMenuRadioItem`.
     - `value: unknown`: Required. What the radio group's value is while this item is the chosen one.
     - `disabled?: boolean`: Disables this item: it cannot be pressed, and the arrows pass over it.
@@ -3863,10 +3864,10 @@ Props of its root:
 - `peek?: number`: How much of the item before an anchored turn stays in view above it, in pixels. Default: 64.
 - `keepPlace?: boolean`: Whether the reader's place is kept when items are put above. Default: true.
 - `actionsRef?: { current: MessageScrollerActions | null }`: An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`, `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
-- `(atBottomChanged): { atBottom: boolean details: ChangeNotice<MessageScrollerAtBottomChangeReason> }`: It came to the end, or left it.
-- `(atTopChanged): { atTop: boolean details: ChangeNotice<MessageScrollerAtTopChangeReason> }`: It came to the first message, or left it.
-- `(currentItemChanged): { value: string | null details: ChangeNotice<MessageScrollerCurrentItemChangeReason> }`: The reader came into another turn: its `value`, or `null` above the first.
-- `(itemsInViewChanged): { values: readonly string[] details: ChangeNotice<MessageScrollerItemsInViewChangeReason> }`: The items in view changed: their `value`s, top to bottom.
+- `(atBottomChanged): { atBottom: boolean; details: ChangeNotice<MessageScrollerAtBottomChangeReason> }`: It came to the end, or left it.
+- `(atTopChanged): { atTop: boolean; details: ChangeNotice<MessageScrollerAtTopChangeReason> }`: It came to the first message, or left it.
+- `(currentItemChanged): { value: string | null; details: ChangeNotice<MessageScrollerCurrentItemChangeReason> }`: The reader came into another turn: its `value`, or `null` above the first.
+- `(itemsInViewChanged): { values: readonly string[]; details: ChangeNotice<MessageScrollerItemsInViewChangeReason> }`: The items in view changed: their `value`s, top to bottom.
 
 Each part, and its own props:
 
@@ -3986,8 +3987,8 @@ Props of its root:
 - `columns?: number`: How many months a row holds: 3 by default.
 - `name?: string`: The name its hidden input (`kpMonthPickerInput`) submits the value under.
 - `form?: string`: The id of the form it belongs to, when it is not inside it.
-- `(valueChanged): { value: MonthPickerValueOf<Mode> details: ChangeDetails<MonthPickerValueChangeReason> }`: Heard as a month is about to be chosen: `details.cancel()` keeps the value as it was.
-- `(yearChanged): { year: string details: ChangeDetails<MonthPickerYearChangeReason> }`: Another year is about to be shown: its first day, and `details.cancel()`.
+- `(valueChanged): { value: MonthPickerValueOf<Mode>; details: ChangeDetails<MonthPickerValueChangeReason> }`: Heard as a month is about to be chosen: `details.cancel()` keeps the value as it was.
+- `(yearChanged): { year: string; details: ChangeDetails<MonthPickerYearChangeReason> }`: Another year is about to be shown: its first day, and `details.cancel()`.
 
 Each part, and its own props:
 
@@ -4117,7 +4118,7 @@ Props of its root:
 - `closeDelay?: number`: How long after the pointer leaves the content goes, in milliseconds. A pointer on its way from the trigger to the popup has not left. Default `50`.
 - `orientation?: Orientation`: Whether the triggers are laid out across (the default) or down: the arrows that move between them follow.
 - `actionsRef?: { current: NavigationMenuActions<NoInfer<Value>> | null }`: Where the menu puts its handle (`NavigationMenuActions`): `current` holds it while the menu is in the page, and is `null` once it is gone.
-- `(valueChanged): { value: Value | null details: ChangeDetails<NavigationMenuValueChangeReason> }`: Heard as another item's content is about to show, or none: `details.cancel()` keeps the value as it was.
+- `(valueChanged): { value: Value | null; details: ChangeDetails<NavigationMenuValueChangeReason> }`: Heard as another item's content is about to show, or none: `details.cancel()` keeps the value as it was.
 
 Each part, and its own props:
 
@@ -4238,9 +4239,10 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, leaving it empty is then invalid.
 - `name?: string`: With a name, the number is submitted with the form around it.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `labels?: { increment?: string; decrement?: string; roleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `increment` and `decrement`, the buttons (`"Increase"`, `"Decrease"`), which an `aria-label` given to the button itself wins over; and `roleDescription`, what a screen reader calls the input's kind (`"Number field"`).
 - `kpId?: string`: What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both.
-- `(valueChanged): { value: number | null details: ChangeDetails<NumberFieldValueChangeReason> }`: Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it was.
-- `(valueCommitted): { value: number | null details: ChangeNotice<NumberFieldValueCommittedReason> }`: A change that is done: focus left the input after typing, or a key, a button or the wheel moved it. Letting go of a scrub emits it too, even when it moved nothing.
+- `(valueChanged): { value: number | null; details: ChangeDetails<NumberFieldValueChangeReason> }`: Heard as the number is about to change, typed or stepped: `details.cancel()` keeps it as it was.
+- `(valueCommitted): { value: number | null; details: ChangeNotice<NumberFieldValueCommittedReason> }`: A change that is done: focus left the input after typing, or a key, a button or the wheel moved it. Letting go of a scrub emits it too, even when it moved nothing.
 
 Each part, and its own props:
 
@@ -4368,7 +4370,7 @@ Props of its root:
 - `form?: string`: The id of the form the input belongs to, when it is not inside it.
 - `kpId?: string`: The id of its input, not of the root, unless the input is given its own: a `<label for>` names it.
 - `(valueChanged): { value: string; details: ChangeDetails<OtpValueChangeReason> }`: Heard as the characters are about to change: `details.cancel()` keeps them as they were.
-- `(valueCompleted): { value: string details: ChangeNotice<OtpValueCompleteReason> }`: Every character is in: the moment to send the code, with the change's details.
+- `(valueCompleted): { value: string; details: ChangeNotice<OtpValueCompleteReason> }`: Every character is in: the moment to send the code, with the change's details.
 
 Each part, and its own props:
 
@@ -4439,7 +4441,8 @@ Props of its root:
 - `siblingCount?: number`: How many pages are listed each side of the one shown. Default 1.
 - `boundaryCount?: number`: How many pages are always listed at each end. Default 1.
 - `disabled?: boolean`: Disabled: no page can be gone to.
-- `(pageChanged): { page: number details: ChangeDetails<PaginationPageChangeReason> }`: Heard as another page is about to be shown: `details.cancel()` keeps the page as it was.
+- `labels?: { root?: string; previous?: string; next?: string; page?: (page: number) => string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `root`, the navigation (`"Pagination"`); `previous` and `next`, their buttons (`"Previous page"`, `"Next page"`); and `page`, a page's button, told its number (`"Page <number>"`). An `aria-label` given to the part itself wins.
+- `(pageChanged): { page: number; details: ChangeDetails<PaginationPageChangeReason> }`: Heard as another page is about to be shown: `details.cancel()` keeps the page as it was.
 
 Each part, and its own props:
 
@@ -4488,8 +4491,8 @@ Props of its root:
 - `defaultVisible?: boolean`: Read once. Default `false`.
 - `disabled?: boolean`: Disabled: nothing can be typed in it.
 - `toggleLabels?: { show?: string; hide?: string }`: What the toggle is called, for assistive technology: `show` while the password is hidden, `hide` while it is shown. Default: `"Show password"` and `"Hide password"`. An `aria-label` on the toggle itself wins over both.
-- `(visibleChanged): { visible: boolean details: ChangeDetails<PasswordInputVisibleChangeReason> }`: About to be shown or hidden; `details.cancel()` keeps it as it was.
-- `(valueChanged): { value: string details: ChangeNotice<PasswordInputValueChangeReason> }`: What was typed, as text, each time it changes.
+- `(visibleChanged): { visible: boolean; details: ChangeDetails<PasswordInputVisibleChangeReason> }`: About to be shown or hidden; `details.cancel()` keeps it as it was.
+- `(valueChanged): { value: string; details: ChangeNotice<PasswordInputValueChangeReason> }`: What was typed, as text, each time it changes.
 
 Each part, and its own props:
 
@@ -4548,7 +4551,7 @@ Props of its root:
 - `defaultOpen?: boolean`: Whether it starts open, when the caller does not hold `open`. Read once.
 - `modal?: boolean | "trap-focus"`: What the page behind it may do while it is open. `false` (the default): everything. `true`: nothing, the page is inert and does not scroll, and Tab stays inside the popover. `"trap-focus"`: Tab stays inside the popover, and the page can still be pressed and scrolled. A popover the pointer opened holds nothing until it is pressed. Read as it opens.
 - `actionsRef?: { current: PopoverActions | null }`: Where the popover puts its handle (`PopoverActions`): `current` holds it while the popover is in the page, and is `null` once it is gone.
-- `(openChanged): { open: boolean details: ChangeDetails<PopoverOpenChangeReason> }`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
+- `(openChanged): { open: boolean; details: ChangeDetails<PopoverOpenChangeReason> }`: Heard as it is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
 
@@ -4726,7 +4729,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, choosing none is then invalid.
 - `name?: string`: With a name, the chosen value is submitted with the form around the group.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `(valueChanged): { value: Value | null details: ChangeDetails<RadioGroupValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(valueChanged): { value: Value | null; details: ChangeDetails<RadioGroupValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 Each part, and its own props:
 
@@ -4803,7 +4806,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, giving none is then invalid.
 - `name?: string`: With a name, the value is submitted with the form around it; none is submitted as empty.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `(valueChanged): { value: number details: ChangeDetails<RatingValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(valueChanged): { value: number; details: ChangeDetails<RatingValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 - `(hoverChanged): number | null`: The value the pointer is over, and `null` as it leaves: nothing is chosen by it.
 
 Each part, and its own props:
@@ -4862,8 +4865,8 @@ Props of its root:
 - `actionsRef?: { current: ResizableActions | null }`: An object whose `current` is given the group's actions (`collapse`, `expand`, `resize`, `isCollapsed`, `getLayout`, `setLayout`, with `state()` and `subscribe(listener)`) while the group is in the page, and `null` after.
 - `keyboardStep?: number`: How far an arrow key moves a handle, in hundredths of the group. Default: 10.
 - `disabled?: boolean`: Disabled: the handles cannot be dragged or moved with the keyboard.
-- `(sizesChanged): { sizes: number[] details: ChangeDetails<ResizableSizesChangeReason> }`: Each panel's share as the panels are about to be resized, with why; `details.cancel()` keeps them as they were.
-- `(layoutChanged): { layout: ResizableLayout details: ChangeDetails<ResizableLayoutChangeReason> }`: Each share by its panel's `kpId`, after `(sizesChanged)`, as the panels are about to be resized, with why; `details.cancel()` keeps them as they were.
+- `(sizesChanged): { sizes: number[]; details: ChangeDetails<ResizableSizesChangeReason> }`: Each panel's share as the panels are about to be resized, with why; `details.cancel()` keeps them as they were.
+- `(layoutChanged): { layout: ResizableLayout; details: ChangeDetails<ResizableLayoutChangeReason> }`: Each share by its panel's `kpId`, after `(sizesChanged)`, as the panels are about to be resized, with why; `details.cancel()` keeps them as they were.
 
 Each part, and its own props:
 
@@ -5004,7 +5007,7 @@ Props of its root:
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
 - `orientation?: Orientation`: Whether the items are laid out across (the default) or down.
 - `loopFocus?: boolean`: Whether the arrows go round from the last item to the first. Default: they do.
-- `(valueChanged): { value: Value | null details: ChangeDetails<SegmentedControlValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(valueChanged): { value: Value | null; details: ChangeDetails<SegmentedControlValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 Each part, and its own props:
 
@@ -5100,7 +5103,7 @@ Props of its root:
 - `itemToStringLabel?: NoInfer<(value: Value) => string>`: For values that are objects: the text the trigger shows for one, and what typing matches.
 - `itemToStringValue?: NoInfer<(value: Value) => string>`: For values that are objects: the text the form is sent for one.
 - `actionsRef?: { current: SelectActions<NoInfer<Value>> | null }`: Where the select puts its handle (`SelectActions`): `current` holds it while the select is in the page, and is `null` once it is gone.
-- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null details: ChangeDetails<SelectValueChangeReason> }`: Heard as a value is about to be chosen (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
+- `(valueChanged): { value: unknown extends Multiple ? Value | null : Multiple extends true ? Value[] : Value | null; details: ChangeDetails<SelectValueChangeReason> }`: Heard as a value is about to be chosen (with `multiple`, added or taken away, with the values there would then be): `details.cancel()` keeps it as it was.
 - `(openChanged): { open: boolean; details: ChangeDetails<SelectOpenChangeReason> }`: Heard as the list is about to open or close: `details.cancel()` keeps it as it was.
 
 Each part, and its own props:
@@ -5262,8 +5265,8 @@ Props of its root:
 - `format?: Intl.NumberFormatOptions`: How a value is written.
 - `locale?: string`: The language a value is written in; the page's by default.
 - `getAriaValueText?: (text: string, value: number, index: number) => string`: What assistive technology reads for a thumb, when the written value is not enough.
-- `(valueChanged): { value: SliderTold<Value> details: SliderChangeDetails<SliderValueChangeReason> }`: Each step of a drag and each key, with why; `details.cancel()` keeps the value.
-- `(valueCommitted): { value: SliderTold<Value> details: SliderChangeNotice<SliderValueCommittedReason> }`: When the pointer lets go, and after each key.
+- `(valueChanged): { value: SliderTold<Value>; details: SliderChangeDetails<SliderValueChangeReason> }`: Each step of a drag and each key, with why; `details.cancel()` keeps the value.
+- `(valueCommitted): { value: SliderTold<Value>; details: SliderChangeNotice<SliderValueCommittedReason> }`: When the pointer lets go, and after each key.
 
 Each part, and its own props:
 
@@ -5373,7 +5376,7 @@ Props of its root:
 - `handle?: boolean`: Whether an item is dragged by its `kpSortableListHandle` alone, which then takes the keys. Without it the whole item is dragged, and is a stop for Tab.
 - `message?: (message: SortableListMessage) => string`: The words said for each step; returning nothing keeps the English default.
 - `instructions?: string`: What a screen reader is told of the keys before an item is picked up, in the page's language: the description of what takes them, the item or its handle. `""` for none. Default `"Press Space or Enter to pick it up, then the arrow keys to move it."`.
-- `(moved): { move: SortableListMove details: ChangeDetails<SortableListMoveReason> }`: An item let go at another place: its value, and its places before and after, from 0. `details.cancel()` refuses it, and the item goes back.
+- `(moved): { move: SortableListMove; details: ChangeDetails<SortableListMoveReason> }`: An item let go at another place: its value, and its places before and after, from 0. `details.cancel()` refuses it, and the item goes back.
 
 Each part, and its own props:
 
@@ -5523,7 +5526,7 @@ Props of its root:
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
 - `value?: string`: What is submitted. Default `"on"`, as a native checkbox's.
 - `kpId?: string`: The id of the switch's hidden native checkbox, not of the switch: a `<label for>` names it. Inside a `Field`, that input takes the field's id instead.
-- `(checkedChanged): { checked: boolean details: ChangeDetails<SwitchCheckedChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(checkedChanged): { checked: boolean; details: ChangeDetails<SwitchCheckedChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 Each part, and its own props:
 
@@ -5664,7 +5667,8 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, holding none is then invalid.
 - `name?: string`: With a name, each tag is submitted under it with the form around them.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `(valueChanged): { value: string[] details: ChangeDetails<TagsInputValueChangeReason> }`: The tags about to change; `details.cancel()` keeps them as they were.
+- `labels?: { remove?: (tag: string) => string; edit?: (tag: string) => string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `remove`, a tag's remove button, told the tag (`"Remove <tag>"`), and `edit`, the input a tag is edited in, told the tag (`"Edit <tag>"`). An `aria-label` given to the part itself wins. Clear has no word here: give it text, or an `aria-label` when it shows only an icon.
+- `(valueChanged): { value: string[]; details: ChangeDetails<TagsInputValueChangeReason> }`: The tags about to change; `details.cancel()` keeps them as they were.
 - `(valueInvalid): { text: string; reason: "duplicate" | "max" | "invalid" }`: A text that was not made a tag, and why.
 
 Each part, and its own props:
@@ -5724,7 +5728,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- itemInput: Where a tag is edited in place: hidden unless it is being edited.
+- itemInput: Where a tag is edited in place: hidden unless it is being edited. It is named "Edit" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
@@ -5734,7 +5738,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- itemRemove: A tag's button that takes it away.
+- itemRemove: A tag's button that takes it away. It is named "Remove" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
@@ -5754,7 +5758,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- clear: Takes every tag away: hidden while there is none.
+- clear: Takes every tag away: hidden while there is none. Named by its content: give one that shows only an icon an `aria-label`.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the tags are shown and cannot be changed.
     - `data-required`: Present when a tag is needed.
@@ -5797,7 +5801,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, leaving it empty is then invalid.
 - `name?: string`: The name it is submitted under, by its hidden input; in a `Field`, the field's by default.
 - `form?: string`: The id of the form it belongs to, when it is not inside it.
-- `(valueChanged): { value: string | null details: ChangeDetails<TimeFieldValueChangeReason> }`: Heard as the time is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
+- `(valueChanged): { value: string | null; details: ChangeDetails<TimeFieldValueChangeReason> }`: Heard as the time is about to change, once all of it is typed or as it is cleared: `details.cancel()` keeps the value as it was.
 
 Each part, and its own props:
 
@@ -5924,7 +5928,7 @@ Props:
 - `defaultPressed?: boolean`: Read once.
 - `disabled?: boolean`: Disabled: a press does nothing.
 - `value?: unknown`: In a toggle group: what the group's value holds while this one is pressed. A toggle with no `value` is not one of the group's toggles: it keeps its own `pressed`, and is still a stop of the group's arrows and disabled with it.
-- `(pressedChanged): { pressed: boolean details: ChangeDetails<TogglePressedChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value. In a toggle group it is told before the group's `valueChanged`, and a refusal here keeps the group's value too.
+- `(pressedChanged): { pressed: boolean; details: ChangeDetails<TogglePressedChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value. In a toggle group it is told before the group's `valueChanged`, and a refusal here keeps the group's value too.
 
 `[kpToggle]` is `KpToggle`. `exportAs: "kpToggle"`. Inside a `kpToggleGroup`, `value` makes it one of the group's toggles; one with none keeps its own `pressed`.
 
@@ -5948,7 +5952,7 @@ Props:
 - `disabled?: boolean`: Disables every toggle of the group.
 - `orientation?: Orientation`: Whether the toggles are laid out across (the default) or down: the arrows that move between them follow.
 - `loopFocus?: boolean`: Whether the arrows go round from the last toggle to the first. Default: they do.
-- `(valueChanged): { value: Value[] details: ChangeDetails<ToggleGroupValueChangeReason> }`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were. Heard after the toggle's own `onPressedChange`, which can refuse it first.
+- `(valueChanged): { value: Value[]; details: ChangeDetails<ToggleGroupValueChangeReason> }`: Heard as a toggle is about to be pressed or released, with the values that would then be pressed: `details.cancel()` keeps them as they were. Heard after the toggle's own `onPressedChange`, which can refuse it first.
 
 `[kpToggleGroup]` is `KpToggleGroup`. `exportAs: "kpToggleGroup"`. Generic: `<Value = unknown>`. Toggles that are one control. Each `kpToggle` with a `value` inside it is one of its toggles.
 
@@ -6048,7 +6052,7 @@ Props of its root:
 - `closeDelay?: number`: How long after the pointer leaves the popup closes, in milliseconds. Default `0`.
 - `disabled?: boolean`: Disabled: the pointer and focus do not open it.
 - `actionsRef?: { current: HoverPopupActions | null }`: Where the tooltip puts its handle (`HoverPopupActions`): `current` holds it while the tooltip is in the page, and is `null` once it is gone.
-- `(openChanged): { open: boolean details: ChangeDetails<TooltipOpenChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
+- `(openChanged): { open: boolean; details: ChangeDetails<TooltipOpenChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 
 Each part, and its own props:
 
@@ -6222,8 +6226,8 @@ Props of its root:
 - `[(selectedValue)]: readonly Value[]`: The values of the chosen nodes.
 - `defaultSelectedValue?: readonly Value[]`: The nodes chosen at first, when the caller does not hold `selectedValue`. Read once.
 - `expandOnClick?: boolean`: Whether a press on a branch (or Enter on it) also opens or closes it. Default `true`.
-- `(expandedChanged): { value: Value[] details: ChangeDetails<TreeExpandedChangeReason> }`: A branch about to open or close, with the values then open; `details.cancel()` keeps them.
-- `(selectedChanged): { value: Value[] details: ChangeDetails<TreeSelectedChangeReason> }`: Nodes about to be chosen or taken away; `details.cancel()` keeps them.
+- `(expandedChanged): { value: Value[]; details: ChangeDetails<TreeExpandedChangeReason> }`: A branch about to open or close, with the values then open; `details.cancel()` keeps them.
+- `(selectedChanged): { value: Value[]; details: ChangeDetails<TreeSelectedChangeReason> }`: Nodes about to be chosen or taken away; `details.cancel()` keeps them.
 
 Each part, and its own props:
 
@@ -6301,9 +6305,9 @@ Props of its root:
 - `filter?: ((label: string, query: string, keywords: readonly string[]) => boolean) | null`: Whether an item is shown for what was typed after the trigger; `null` shows every item.
 - `loop?: boolean`: Whether a step past an end of the list goes round to the other. Default `true`.
 - `autoHighlight?: boolean`: Whether the first item shown is highlighted as the menu opens. Default `true`.
-- `(openChanged): { open: boolean details: TriggerMenuChangeDetails<TriggerMenuOpenChangeReason> }`: As it is about to open or close; `details.cancel()` keeps it as it was.
-- `(queryChanged): { query: string details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason> }`: The text after the trigger changed.
-- `(itemSelected): { value: string details: TriggerMenuChangeDetails<TriggerMenuSelectReason> }`: An item was chosen: heard after the item's own `itemSelected`.
+- `(openChanged): { open: boolean; details: TriggerMenuChangeDetails<TriggerMenuOpenChangeReason> }`: As it is about to open or close; `details.cancel()` keeps it as it was.
+- `(queryChanged): { query: string; details: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason> }`: The text after the trigger changed.
+- `(itemSelected): { value: string; details: TriggerMenuChangeDetails<TriggerMenuSelectReason> }`: An item was chosen: heard after the item's own `itemSelected`.
 
 Each part, and its own props:
 
@@ -6323,7 +6327,7 @@ Each part, and its own props:
     - `label?: string`: What is filtered, and what is written for it; the item's text when left out.
     - `keywords?: readonly string[]`: Other words the item answers to.
     - `trigger?: string`: The trigger it answers: its group's, or every trigger, when left out.
-    - `(itemSelected): { value: string details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason> }`: This item was chosen: told what the root's `itemSelected` is told, before it.
+    - `(itemSelected): { value: string; details: TriggerMenuChangeDetails<TriggerMenuItemSelectReason> }`: This item was chosen: told what the root's `itemSelected` is told, before it.
 
 Attributes and CSS variables, by part:
 
@@ -6405,8 +6409,8 @@ Props of its root:
 - `columns?: number`: How many years a row holds: 3 by default.
 - `name?: string`: The name its hidden input (`kpYearPickerInput`) submits the value under.
 - `form?: string`: The id of the form it belongs to, when it is not inside it.
-- `(valueChanged): { value: YearPickerValueOf<Mode> details: ChangeDetails<YearPickerValueChangeReason> }`: Heard as a year is about to be chosen: `details.cancel()` keeps the value as it was.
-- `(pageChanged): { page: string details: ChangeDetails<YearPickerPageChangeReason> }`: Another page is about to be shown: its first year's first day, and `details.cancel()`.
+- `(valueChanged): { value: YearPickerValueOf<Mode>; details: ChangeDetails<YearPickerValueChangeReason> }`: Heard as a year is about to be chosen: `details.cancel()` keeps the value as it was.
+- `(pageChanged): { page: string; details: ChangeDetails<YearPickerPageChangeReason> }`: Another page is about to be shown: its first year's first day, and `details.cancel()`.
 
 Each part, and its own props:
 

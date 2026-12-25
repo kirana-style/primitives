@@ -39,6 +39,7 @@ function Root(props: RootProps): JSX.Element {
     "siblingCount",
     "boundaryCount",
     "disabled",
+    "labels",
     "id",
   ])
   const generated = createUniqueId()
@@ -51,6 +52,7 @@ function Root(props: RootProps): JSX.Element {
     siblingCount: local.siblingCount,
     boundaryCount: local.boundaryCount,
     disabled: local.disabled,
+    labels: local.labels,
     onPageChange: (page: number, details: ChangeDetails<PaginationPageChangeReason>) =>
       local.onPageChange?.(page, details),
   }))

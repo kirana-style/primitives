@@ -25,8 +25,8 @@ const keyOf = (element: HTMLElement) => entryAround<TagsInputEntry>(element)?.ke
  * the `input` a new tag is typed in and a `clear` button. The root draws the hidden inputs a
  * form reads, as its last children. `value` and `default-value` (with commas between), `max`,
  * `allow-duplicates`, `delimiter`, `add-on-blur`, `add-on-paste`, `editable`, `disabled`,
- * `read-only`, `required`, `name`, `form`; `validate`, and `delimiter` when it is a pattern, as
- * properties. It tells `value-change`, and `value-invalid` (`detail.text`, `detail.reason`)
+ * `read-only`, `required`, `name`, `form`; `validate`, `labels` (`{ remove, edit }`, the words it
+ * writes), and `delimiter` when it is a pattern, as properties. It tells `value-change`, and `value-invalid` (`detail.text`, `detail.reason`)
  * for a text that was not made a tag.
  */
 export const tag = defineElement<Props, TagsInput>({
@@ -46,7 +46,7 @@ export const tag = defineElement<Props, TagsInput>({
     name: "string",
     form: "string",
   },
-  properties: ["validate"],
+  properties: ["validate", "labels"],
   create: (props, host) =>
     createTagsInput(
       computed(() => {

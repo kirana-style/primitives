@@ -1,6 +1,6 @@
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, defined, details, flag } from "./part.ts"
+import { defaultId, defaultLabel, defined, details, flag } from "./part.ts"
 import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
 import type { NumberFieldValueChangeReason, NumberFieldValueCommittedReason } from "./reasons.ts"
 import { batch, computed, effect, signal, untracked } from "./reactivity.ts"
@@ -56,6 +56,19 @@ export interface NumberFieldProps {
   name?: string | undefined
   /** The id of the form the control belongs to, when it is not inside it. */
   form?: string | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `increment` and `decrement`, the buttons (`"Increase"`, `"Decrease"`), which
+   * an `aria-label` given to the button itself wins over; and `roleDescription`, what a screen
+   * reader calls the input's kind (`"Number field"`).
+   */
+  labels?:
+    | {
+        increment?: string | undefined
+        decrement?: string | undefined
+        roleDescription?: string | undefined
+      }
+    | undefined
 }
 
 /** What a scrub area takes of its own. */
@@ -460,7 +473,7 @@ export function createNumberField(
     }
   }
 
-  function button(steps: 1 | -1, label: string): Part {
+  function button(steps: 1 | -1, label: () => string): Part {
     const off = computed(() => {
       const { min, max, readOnly } = props.get()
       const now = value.get()
@@ -480,7 +493,7 @@ export function createNumberField(
         type: "button",
         // The input is the stop, and the arrows do what the buttons do.
         tabindex: "-1",
-        "aria-label": label,
+        ...defaultLabel(label()),
         "aria-controls": inputName.get() ?? inputId,
         disabled: flag(off.get()),
         ...state(),
@@ -548,7 +561,7 @@ export function createNumberField(
           inputmode: least !== undefined && least >= 0 ? (whole ? "numeric" : "decimal") : "text",
           autocomplete: "off",
           spellcheck: "false",
-          "aria-roledescription": "Number field",
+          "aria-roledescription": props.get().labels?.roleDescription ?? "Number field",
           form: props.get().form,
           disabled: flag(disabled.get()),
           readonly: flag(readOnly),
@@ -654,8 +667,8 @@ export function createNumberField(
         }
       },
     },
-    increment: button(1, "Increase"),
-    decrement: button(-1, "Decrease"),
+    increment: button(1, () => props.get().labels?.increment ?? "Increase"),
+    decrement: button(-1, () => props.get().labels?.decrement ?? "Decrease"),
     scrubbing,
     scrub,
     scrubArea: {

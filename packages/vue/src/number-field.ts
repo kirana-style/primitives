@@ -62,6 +62,7 @@ const Root = defineComponent({
     required: Boolean,
     name: String,
     form: String,
+    labels: Object as PropType<NumberFieldProps["labels"]>,
     id: String,
   },
   emits: ["update:modelValue", "valueChange", "valueCommitted"],
@@ -86,6 +87,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
+        labels: props.labels as NumberFieldProps["labels"],
         onValueChange(value: number | null, details: ChangeDetails<NumberFieldValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:modelValue", value)

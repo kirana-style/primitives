@@ -62,7 +62,7 @@ describe("the reasons a change callback is told", () => {
 
   it("are given somewhere in the files the component is made in", () => {
     // Where a name built at the call (`delta === 1 ? "next" : "previous"`) or passed along
-    // (`step(-1, "Previous page", "previous-press")`) is written, it is still a literal there.
+    // (`step(-1, label, "previous-press")`) is written, it is still a literal there.
     const missing = callbacks.flatMap(({ component, name, reasons }) => {
       const source = sourcesOf(component)
       return reasons

@@ -58,6 +58,7 @@ function Root(props: RootProps): JSX.Element {
     "required",
     "name",
     "form",
+    "labels",
     "id",
     "children",
   ])
@@ -83,6 +84,7 @@ function Root(props: RootProps): JSX.Element {
       required: local.required,
       name: local.name,
       form: local.form,
+      labels: local.labels,
       onValueChange: (value: string[], details: ChangeDetails<TagsInputValueChangeReason>) =>
         local.onValueChange?.(value, details),
       onValueInvalid: (text: string, reason: "duplicate" | "max" | "invalid") =>

@@ -17,7 +17,8 @@ const keyOf = (element: HTMLElement) => entryAround<FileUploadEntry>(element)?.k
  * people read one (in the language of its `kui-locale`) unless the page wrote something, and an
  * `item-remove` button. The root draws the native file input, hidden, as its last child.
  * `accept`, `multiple`, `max-files`, `max-size`, `min-size`, `disabled`, `required`, `name`,
- * `form`; `files`, `default-files` and `validate` as properties. It tells `files-change` and
+ * `form`; `files`, `default-files`, `validate` and `labels` (`{ remove }`, the words
+ * it writes) as properties. It tells `files-change` and
  * `files-reject` (`detail.rejections`).
  */
 export const tag = defineElement<FileUploadProps, FileUpload>({
@@ -33,7 +34,7 @@ export const tag = defineElement<FileUploadProps, FileUpload>({
     name: "string",
     form: "string",
   },
-  properties: ["files", "defaultFiles", "validate"],
+  properties: ["files", "defaultFiles", "validate", "labels"],
   create: (props, host) => createFileUpload(props, { field: fieldAround(host) }),
   changes: {
     onFilesChange: { event: "files-change", prop: "files" },

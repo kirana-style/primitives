@@ -156,7 +156,9 @@ function finish(
   else if (ADAPTERS.includes(name)) {
     for (const file of files(skills)) {
       const text = readFileSync(path.join(skills, file), "utf8")
-      if (!text.includes("<framework>")) throw new Error(`${file} names no <framework>`)
+      // The skill names the package it is in; a reference beside it may have no need to.
+      if (path.basename(file) === "SKILL.md" && !text.includes("<framework>"))
+        throw new Error(`${file} names no <framework>`)
       const to = path.join(stage, "skills", file)
       mkdirSync(path.dirname(to), { recursive: true })
       writeFileSync(to, skillFor(name, text, manifest.exports))

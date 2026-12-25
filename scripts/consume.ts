@@ -626,21 +626,27 @@ export const none: Named<
 
   // The skill is in every adapter, with the adapter's own name in its paths.
   for (const adapter of ADAPTERS) {
-    const skill = readFileSync(
-      path.join(
-        project,
-        "node_modules/@kirana-ui",
-        adapter,
-        "skills/kirana-ui-primitives/SKILL.md"
-      ),
-      "utf8"
+    const folder = path.join(
+      project,
+      "node_modules/@kirana-ui",
+      adapter,
+      "skills/kirana-ui-primitives"
     )
+    const skill = readFileSync(path.join(folder, "SKILL.md"), "utf8")
     for (const entry of ["llms.txt", "agent", "testing"]) {
       if (!skill.includes(`@kirana-ui/${adapter}/${entry}`))
         throw new Error(`@kirana-ui/${adapter}'s skill does not name its own ${entry}`)
     }
     if (skill.includes("<framework>"))
       throw new Error(`@kirana-ui/${adapter}'s skill names <framework>, not ${adapter}`)
+    // Every reference the skill sends a reader to came with it, written for the adapter too.
+    for (const [, reference] of skill.matchAll(/`(references\/[\w./-]+\.md)`/g)) {
+      const file = path.join(folder, reference!)
+      if (!existsSync(file))
+        throw new Error(`@kirana-ui/${adapter}'s skill names ${reference}, which is not there`)
+      if (readFileSync(file, "utf8").includes("<framework>"))
+        throw new Error(`@kirana-ui/${adapter}'s ${reference} names <framework>, not ${adapter}`)
+    }
   }
   console.log(`the skill is in each of the ${ADAPTERS.length} adapters, naming its own entries`)
 

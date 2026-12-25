@@ -305,6 +305,8 @@ export function createMessageScroller(
   let mode: "following" | "anchored" | "free" =
     initial !== "top" && follows() ? "following" : "free"
   let anchored: HTMLElement | undefined
+  // Where the box was last scrolled for that turn to rest.
+  let rest = 0
   let view: HTMLElement | undefined
   let box: HTMLElement | undefined
   let last = 0
@@ -448,6 +450,7 @@ export function createMessageScroller(
   function hold() {
     if (mode !== "anchored" || !view || !anchored?.isConnected) return
     const top = restOf(anchored)
+    rest = top
     makeRoom(top)
     if (Math.abs(view.scrollTop - top) > 0.5) go(top)
   }
@@ -844,21 +847,26 @@ export function createMessageScroller(
           const top = element.scrollTop
           const near = far() <= threshold()
           if (mode === "anchored") {
-            // Moved by the reader (a scroll this made is noted in `last`, and one the browser made
-            // for what changed above leaves the turn at rest): the turn is let go.
-            if (
-              Math.abs(top - last) > 1 &&
-              !(anchored?.isConnected && Math.abs(top - restOf(anchored)) <= 1)
-            ) {
-              mode = near && follows() ? "following" : "free"
-              anchored = undefined
+            const due = anchored?.isConnected ? restOf(anchored) : undefined
+            // A scroll this made is noted in `last`, and one that leaves the turn at rest moved
+            // nothing for the reader.
+            if (Math.abs(top - last) > 1 && !(due !== undefined && Math.abs(top - due) <= 1)) {
+              // The turn rests somewhere else than where it was held: what is above it took
+              // another size, and the browser moved the box for that as it saw fit (it keeps
+              // an element of its choosing in place, which need not be the turn). Held again.
+              if (due !== undefined && Math.abs(due - rest) > 1) hold()
+              else {
+                // Moved by the reader: the turn is let go.
+                mode = near && follows() ? "following" : "free"
+                anchored = undefined
+              }
             }
           } else if (near) {
             // Back at the end: following again.
             if (follows()) mode = "following"
           } else if (top < last - 1) mode = "free"
           // Up, away from the end: the reader is reading.
-          last = top
+          last = element.scrollTop
           measure(details("scroll", event))
           remember()
         }

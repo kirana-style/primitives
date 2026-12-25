@@ -1386,6 +1386,14 @@ note. Three places hold them:
   from the viewport's, which holds the content, it may be written at once. It is written as the
   content's height, which does not change while a reply fills it. Held by
   `tests/core/message-scroller.test.ts` ("never resizes what it watches").
+- **A browser that keeps the reader's place moves the box by an element of its own choosing.**
+  When a row above a held turn is measured late and shrinks, the browser scrolls so that one
+  element stays where it was, and with an entrance drawn on the rows Firefox picked the row
+  above and moved the box 3.5 pixels where the turn had gone 70. A message scroller took that
+  scroll for the reader's and let the turn go. A scroll that comes while the turn's resting
+  place is no longer where it was held is the page's, and the turn is held again; one that
+  comes while it is still there is the reader's. Held by `tests/core/message-scroller.test.ts`
+  ("is held again when the browser moves the box").
 - **Two edges that meet are equal only on a whole pixel.** A message's top and its view's
   bottom are the same number until the page puts the view at a fraction of a pixel, where
   Firefox rounds the two apart: the message scroller counted one item more in view on one

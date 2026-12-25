@@ -389,6 +389,26 @@ describe("an anchored turn, drawn with a gap", () => {
     expect(Math.round(bottomOf(before))).toBe(64)
   })
 
+  it("is held again when the browser moves the box for a row above that took another size", async () => {
+    const { view, say, topOf, settle, made } = drawn()
+    await settle()
+    const before = say()
+    const asked = say(true).element
+    await settle()
+    expect(Math.round(topOf(asked))).toBe(80)
+    // The row above is measured late, and the box is moved as a browser moves it that keeps an
+    // element of its own choosing in place: by less than the turn went.
+    before.words.style.height = "50px"
+    view.scrollTop -= 7
+    await settle()
+    expect(Math.round(topOf(asked))).toBe(80)
+    // Still the turn held: the reply comes under it and it stays.
+    say(false, 20)
+    await settle()
+    expect(Math.round(topOf(asked))).toBe(80)
+    expect(made.state.peek().currentItem).toBe("m10")
+  })
+
   for (const follow of [true, false])
     it(`stays where it rests while the reply comes and grows, follow ${follow}`, async () => {
       const { view, say, topOf, settle, made } = drawn({ follow })

@@ -5,12 +5,12 @@
 
 ### Features
 
-* a message scroller's root takes labels, the viewport's name ([#210](https://github.com/kirana-style/primitives/issues/210)) ([a5aeff0](https://github.com/kirana-style/primitives/commit/a5aeff048da8392cee5f2f1c6d96ab4f7c16772e))
+* a message scroller's root takes labels, the viewport's name ([#210](https://github.com/kirana-style/primitives/pull/210)) ([a5aeff0](https://github.com/kirana-style/primitives/commit/a5aeff048da8392cee5f2f1c6d96ab4f7c16772e))
 
 
 ### Documentation
 
-* who names a part, in a template, a hosting directive and bind ([#211](https://github.com/kirana-style/primitives/issues/211)) ([56301fa](https://github.com/kirana-style/primitives/commit/56301fa7cb65448b2b613fdbf3c7d23055c4b5d7))
+* who names a part, in a template, a hosting directive and bind ([#211](https://github.com/kirana-style/primitives/pull/211)) ([56301fa](https://github.com/kirana-style/primitives/commit/56301fa7cb65448b2b613fdbf3c7d23055c4b5d7))
 
 ## [0.4.9](https://github.com/kirana-style/primitives/compare/v0.4.8...v0.4.9) (2026-12-26)
 

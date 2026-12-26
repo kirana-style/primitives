@@ -2440,6 +2440,7 @@ export function App() {
         <Carousel.Root
           id="cr2"
           aria-label="Turning"
+          aria-roledescription="gallery"
           className="carousel"
           data-testid="cr2"
           count={3}
@@ -2463,7 +2464,12 @@ export function App() {
             <Carousel.Item index={0} className="carousel-item" data-testid="cr2-0">
               One
             </Carousel.Item>
-            <Carousel.Item index={1} className="carousel-item" data-testid="cr2-1">
+            <Carousel.Item
+              index={1}
+              aria-roledescription="photo"
+              className="carousel-item"
+              data-testid="cr2-1"
+            >
               Two
             </Carousel.Item>
             <Carousel.Item index={2} className="carousel-item" data-testid="cr2-2">

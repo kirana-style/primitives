@@ -97,7 +97,8 @@ export class KpCarousel implements OnInit {
   /**
    * The words it writes for assistive technology, English by default, each to be given in the
    * page's language: `roleDescription`, what a screen reader calls the root's kind
-   * (`"carousel"`), and `itemRoleDescription`, what it calls a slide's (`"slide"`). It names
+   * (`"carousel"`), and `itemRoleDescription`, what it calls every slide's (`"slide"`). An
+   * `aria-roledescription` given to the root or a slide itself wins over them. It names
    * nothing: give the root and a slide an `aria-label`, and each button its text or one.
    */
   readonly labels = input<CarouselProps["labels"]>()

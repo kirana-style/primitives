@@ -18,7 +18,8 @@ const DRAGGING = state(
 
 export const carouselVocabulary = defineComponent({
   root: {
-    description: "The carousel: a region, named by the caller.",
+    description:
+      'The carousel: a region, named by the caller. A screen reader calls it a "carousel", or what `labels` says; an `aria-roledescription` given to it wins.',
     states: { orientation: ORIENTATION, playing: PLAYING },
     callbacks: {
       onIndexChange: {
@@ -57,7 +58,7 @@ export const carouselVocabulary = defineComponent({
     inside: "viewport",
     repeated: true,
     description:
-      "One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.",
+      "One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends. A screen reader calls it a \"slide\", or what the root's `labels` says for every slide; an `aria-roledescription` given to one wins.",
     states: { orientation: ORIENTATION, current: CURRENT },
   },
   previous: { inside: "root", description: "Goes back a slide.", states: { disabled: DISABLED } },

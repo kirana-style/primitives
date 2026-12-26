@@ -7,7 +7,7 @@ import type {
   NumberFieldProps,
   NumberFieldScrubOptions,
 } from "../../packages/core/src/number-field.ts"
-import { forElement } from "../../packages/core/src/part.ts"
+import { forElement, mergeProps } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { mount } from "./page.ts"
 
@@ -73,6 +73,25 @@ describe("a number field", () => {
     // A framework lays a part's props over its caller's the same way.
     const placed = forElement(made.increment.props.peek(), { "aria-label": "Plus" }, "button")
     expect(placed["aria-label"]).toBeUndefined()
+  })
+
+  it("keeps the role description its caller gives the input, over labels", () => {
+    const { props, made, input } = field()
+    const own = mount(`<input aria-roledescription="Quantity" />`).querySelector("input")!
+    onTestFinished(bind(own, made.input))
+    const drawn = (caller: Record<string, unknown>) =>
+      mergeProps(caller, forElement(made.input.props.peek(), caller, "input"))[
+        "aria-roledescription"
+      ]
+    const called = () => [
+      own.getAttribute("aria-roledescription"),
+      input.getAttribute("aria-roledescription"),
+      drawn({ "aria-roledescription": "Quantity" }),
+      drawn({}),
+    ]
+    expect(called()).toEqual(["Quantity", "Number field", "Quantity", "Number field"])
+    props.set({ ...props.peek(), labels: { roleDescription: "Nombre" } })
+    expect(called()).toEqual(["Quantity", "Nombre", "Quantity", "Nombre"])
   })
 
   it("follows what is typed while it is a number, and writes it out whole on leaving", async () => {

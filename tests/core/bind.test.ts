@@ -247,6 +247,33 @@ describe("an attribute that is only a default", () => {
     expect(read(find(root, "a"))).toEqual(["status", null])
   })
 
+  it("words a part's kind until its caller does, bound, written or merged", () => {
+    const slide = defaultAttribute("aria-roledescription", "slide")
+    const called = (element: Element) => element.getAttribute("aria-roledescription")
+    const root = mount(
+      `<div id="a" aria-roledescription="photo"></div><div id="b" aria-roledescription="photo"></div><div id="c" aria-roledescription="slide"></div><div id="d" aria-roledescription=""></div>`
+    )
+    const { props, part: own } = part(slide)
+    for (const id of ["a", "c", "d"]) bind(find(root, id), own)
+    write(find(root, "b"), own)
+    expect(["a", "b", "c", "d"].map((id) => called(find(root, id)))).toEqual([
+      "photo",
+      "photo",
+      "slide",
+      "slide",
+    ])
+    // What a server wrote for the part, and an empty one, follow the part's words.
+    props.set(defaultAttribute("aria-roledescription", "diapositive"))
+    expect(["a", "c", "d"].map((id) => called(find(root, id)))).toEqual([
+      "photo",
+      "diapositive",
+      "diapositive",
+    ])
+    const over = (caller: PartProps) => mergeProps(caller, forElement(slide, caller, "div"))
+    expect(over({})).toEqual({ "aria-roledescription": "slide" })
+    expect(over({ "aria-roledescription": "photo" })).toEqual({ "aria-roledescription": "photo" })
+  })
+
   it("gives way in a framework's merge, each on its own", () => {
     const over = (caller: PartProps) => mergeProps(caller, forElement(log, caller, "div"))
     expect(over({})).toEqual({ role: "log", "aria-relevant": "additions" })

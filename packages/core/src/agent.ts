@@ -372,7 +372,9 @@ const KINDS: readonly (readonly [string, string])[] = [
   ["trigger-menu", "textarea[data-triggers], input[data-triggers]"],
   ["select", 'button[role="combobox"]'],
   ["combobox", 'input[role="combobox"]'],
-  ["number-field", 'input[aria-roledescription="Number field"]'],
+  // A number field of this library: the input that describes its role, in whatever words its
+  // page gives it, and says which keypad it takes.
+  ["number-field", "input[aria-roledescription][inputmode]"],
   ["input", 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea'],
   ["dialog", '[role="dialog"], [role="alertdialog"]'],
   ["toggle", "button[aria-pressed]"],

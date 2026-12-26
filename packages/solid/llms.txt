@@ -765,7 +765,7 @@ The kinds of component it reads, what each is found by, and the actions each tak
 - `trigger-menu` (`textarea[data-triggers], input[data-triggers]`): `setValue`, `clear`, `choose`, `insert`
 - `select` (`button[role="combobox"]`): `open`, `close`, `setValue`
 - `combobox` (`input[role="combobox"]`): `setValue`, `clear`, `choose`
-- `number-field` (`input[aria-roledescription="Number field"]`): `setValue`, `clear`
+- `number-field` (`input[aria-roledescription][inputmode]`): `setValue`, `clear`
 - `input` (`input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea`): `setValue`, `clear`
 - `dialog` (`[role="dialog"], [role="alertdialog"]`): `close`
 - `toggle` (`button[aria-pressed]`): `toggle`, `setChecked`

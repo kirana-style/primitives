@@ -49,6 +49,9 @@ function fitted(element: HTMLElement): (props: PartProps) => PartProps {
  * Puts a part on an element with no framework: writes its attributes as they change, listens for
  * its events and runs its DOM work. This is the whole adapter for plain DOM, and what an adapter
  * uses when its framework renders the element but should not re-render for the part (Angular).
+ * What the part gives as a default (an `id`, a name, a role description) gives way to the
+ * element's own: read once, here, so one the element has now wins for as long as it is bound,
+ * and one written on it later is not seen.
  */
 export function bind(element: HTMLElement, part: Part): () => void {
   const fit = fitted(element)

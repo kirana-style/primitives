@@ -148,6 +148,9 @@ function finish(
     const from = path.join(root, "packages", name, file)
     if (existsSync(from)) cpSync(from, path.join(stage, file))
   }
+  // What a model reads of the core and of every adapter; the vocabulary's is `REFERENCE.md`.
+  if (name !== "vocabulary" && !existsSync(path.join(stage, "llms.txt")))
+    throw new Error(`packages/${name} has no llms.txt: \`bun scripts/llms.ts\` writes it`)
   // What an agent is given to work with the package: the skill. It is written once, in the
   // core, for `<framework>`; an adapter ships it too, with its own name in the paths, so the
   // one package a project installs has it and names only its own entries.

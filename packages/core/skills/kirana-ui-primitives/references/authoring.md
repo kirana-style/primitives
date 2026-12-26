@@ -24,3 +24,8 @@ components around it, not to the elements around it in the page.
 
 Hold a value in `bindable`, and decide from `details.canceled`, never by reading the value
 back.
+
+On a framework, or a version of one, that no adapter runs on, a component is driven from the core
+directly: the `llms.txt` of `@kirana-ui/core` has it whole, with an example to copy, under "On a
+framework without an adapter". Hold the options a part is given in a signal of the core's: a
+getter that reads another framework's state is not read again when that state changes.

@@ -6,10 +6,11 @@ import { defineElement, entryAround } from "./runtime.ts"
 import type { ElementOf } from "./runtime.ts"
 
 /**
- * `<kui-rating>` around a `kui-part="root"` element holding a `<template kui-each="items">`
- * with an `item` for a place (`{place}` is its number, from 1). The root draws the hidden input
- * a form reads, as its last child. `value`, `default-value`, `count`, `allow-half`, `disabled`,
- * `read-only`, `required`, `name`, `form`; it tells `value-change` and `hover-change`.
+ * `<kui-rating>` around a `kui-part="root"` element holding a `<template kui-each="items">` with
+ * an `item` for a place (`{place}` is its number, from 1). The root draws the hidden input a form
+ * reads, as its last child. `value`, `default-value`, `count`, `allow-half`, `disabled`,
+ * `read-only`, `required`, `name`, `form`; `labels` (`{ item }`, the words it writes) as a
+ * property; it tells `value-change` and `hover-change`.
  */
 export const tag = defineElement<RatingProps, Rating>({
   tag: "kui-rating",
@@ -24,6 +25,7 @@ export const tag = defineElement<RatingProps, Rating>({
     name: "string",
     form: "string",
   },
+  properties: ["labels"],
   create: (props, host) => createRating(props, { field: fieldAround(host) }),
   changes: {
     onValueChange: { event: "value-change", prop: "value" },

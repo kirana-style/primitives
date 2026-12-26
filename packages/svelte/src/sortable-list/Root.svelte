@@ -8,7 +8,7 @@
   import type { RootProps } from "./types.ts"
 
   // It draws nothing: the list, its items and its live region are its children.
-  let { orientation, disabled, handle, onMove, message, instructions, children }: RootProps = $props()
+  let { orientation, disabled, handle, onMove, message, instructions, labels, children }: RootProps = $props()
 
   provide(
     controller(within(createSortableList, { direction: useDirectionAround() }), () => ({
@@ -18,6 +18,7 @@
       onMove,
       message,
       instructions,
+      labels,
     }))
   )
 </script>

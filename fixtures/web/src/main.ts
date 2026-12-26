@@ -47,7 +47,7 @@ const element = <T>(tag: string, id: string) =>
   document.querySelector<HTMLElement & T>(`${tag}[kui-id="${id}"]`)!
 
 /** A component whose words are the page's: what each key names is the component's own. */
-type Worded = { labels: Record<string, string | ((of: never) => string)> }
+type Worded = { labels: Record<string, string | ((of: never, among: never) => string)> }
 
 // A toggle whose caller refuses every change: the group around it keeps its value too.
 document.addEventListener("pressed-change", (event) => {
@@ -428,6 +428,10 @@ find("f2-submit")
     )
   })
 
+element<Worded>("kui-carousel", "cr1").labels = {
+  roleDescription: "carrousel",
+  itemRoleDescription: "diapositive",
+}
 element("kui-carousel", "cr1").addEventListener("index-change", (event) => {
   find("cr1-output").textContent = String((event as CustomEvent<{ index: number }>).detail.index)
 })
@@ -674,6 +678,9 @@ element("kui-pagination", "pg1").addEventListener("page-change", (event) => {
 })
 
 // What the callers of the "editing" section heard: a rating, steps, a text, a password shown.
+element<Worded>("kui-rating", "rt1").labels = {
+  item: (value: number, among: number) => `${value} sur ${among}`,
+}
 element("kui-rating", "rt1").addEventListener("value-change", (event) => {
   find("rt1-output").textContent = String((event as CustomEvent<{ value: number }>).detail.value)
 })
@@ -736,7 +743,8 @@ tree.addEventListener("selected-change", (event) => {
     event as CustomEvent<{ selectedValue: string[] }>
   ).detail.selectedValue.join(",")
 })
-const picker = element("kui-color-picker", "pk1")
+const picker = element<Worded>("kui-color-picker", "pk1")
+picker.labels = { areaRoleDescription: "curseur 2D" }
 picker.addEventListener("value-change", (event) => {
   find("pk1-output").textContent = (event as CustomEvent<{ value: string }>).detail.value
 })
@@ -843,7 +851,14 @@ element<{ message: (step: SortableListMessage) => string | undefined }>(
   step.type === "drop" ? `${step.label}: ${step.to + 1} / ${step.total}` : undefined
 
 // What the caller of the "grid" section heard, and the rows it draws in the order asked for.
-const grid = element("kui-data-grid", "dg1")
+element<Worded>("kui-sortable-list", "so2").labels = {
+  handle: (item: string) => `Déplacer ${item}`,
+}
+const grid = element<Worded>("kui-data-grid", "dg1")
+grid.labels = {
+  selectAll: "Tout choisir",
+  selectRow: (file: string) => `Choisir ${file}`,
+}
 grid.addEventListener("selected-change", (event) => {
   find("dg1-selected").textContent = (
     event as CustomEvent<{ selectedValue: string[] }>

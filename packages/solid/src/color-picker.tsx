@@ -69,6 +69,7 @@ function Root(props: RootProps): JSX.Element {
     "name",
     "form",
     "getAriaValueText",
+    "labels",
     "id",
     "children",
   ])
@@ -92,6 +93,7 @@ function Root(props: RootProps): JSX.Element {
       name: local.name,
       form: local.form,
       getAriaValueText: local.getAriaValueText,
+      labels: local.labels,
       onValueChange: (value: string, details: ChangeDetails<ColorPickerValueChangeReason>) =>
         local.onValueChange?.(value, details),
       onValueCommitted: (value: string, details: ChangeNotice<ColorPickerValueCommittedReason>) =>

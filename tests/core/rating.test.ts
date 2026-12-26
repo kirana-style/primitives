@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import { bind } from "../../packages/core/src/bind.ts"
 import { createField } from "../../packages/core/src/field.ts"
 import type { Field } from "../../packages/core/src/field.ts"
+import { forElement } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { createRating } from "../../packages/core/src/rating.ts"
 import type { RatingProps } from "../../packages/core/src/rating.ts"
@@ -72,6 +73,26 @@ describe("a rating", () => {
     ])
     expect(input.value).toBe("3")
     expect(input.name).toBe("stars")
+  })
+
+  it("is named in the page's words by labels, and an item's own aria-label wins", () => {
+    const { made, items, press } = rating({
+      allowHalf: true,
+      defaultValue: 3,
+      labels: { item: (value, count) => `${value} sur ${count}` },
+    })
+    const named = () => items.map((each) => each.getAttribute("aria-label"))
+    expect(named()).toEqual(["1 sur 5", "2 sur 5", "3 sur 5", "4 sur 5", "5 sur 5"])
+    press(3, 0.25)
+    expect(named()[2]).toBe("2.5 sur 5")
+    const own = mount(`<span aria-label="Bien"></span>`).querySelector<HTMLElement>("span")!
+    onTestFinished(bind(own, made.item(3)))
+    expect(own.getAttribute("aria-label")).toBe("Bien")
+    press(3, 0.75)
+    expect(own.getAttribute("aria-label")).toBe("Bien")
+    // A framework lays each part's props over its caller's the same way.
+    const placed = forElement(made.item(3).props.peek(), { "aria-label": "Bien" }, "span")
+    expect(placed["aria-label"]).toBeUndefined()
   })
 
   it("starts with none: the first item is where Tab stops, and nothing is submitted", () => {

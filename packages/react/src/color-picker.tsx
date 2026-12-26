@@ -61,6 +61,7 @@ function Root({
   name,
   form,
   getAriaValueText,
+  labels,
   id,
   ...rest
 }: RootProps): ReactElement {
@@ -83,6 +84,7 @@ function Root({
     name,
     form,
     getAriaValueText,
+    labels,
     id,
   })
   return (

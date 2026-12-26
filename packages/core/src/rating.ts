@@ -2,7 +2,7 @@ import { bindable } from "./bindable.ts"
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, details, flag } from "./part.ts"
+import { defaultId, defaultLabel, details, flag } from "./part.ts"
 import type { ChangeDetails, Part } from "./part.ts"
 import type { RatingValueChangeReason } from "./reasons.ts"
 import { computed, signal } from "./reactivity.ts"
@@ -35,6 +35,13 @@ export interface RatingProps {
   name?: string | undefined
   /** The id of the form the control belongs to, when it is not inside it. */
   form?: string | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `item`, an item, told what it gives (its place, or the value where it holds
+   * a half) and how many items there are (`"3 of 5"`, `"2.5 of 5"`). An `aria-label` given to
+   * the item itself wins.
+   */
+  labels?: { item?: ((value: number, count: number) => string) | undefined } | undefined
 }
 
 export interface Rating {
@@ -197,11 +204,13 @@ export function createRating(
           const drawn = shown.get()
           const off = disabled.get()
           const chosen = Math.ceil(now) === place
+          // The item that holds a half says the half.
+          const says = chosen ? now : place
+          const of = count.get()
           return {
             role: "radio",
             "aria-checked": String(chosen),
-            // The item that holds a half says the half.
-            "aria-label": `${chosen ? now : place} of ${count.get()}`,
+            ...defaultLabel(props.get().labels?.item?.(says, of) ?? `${says} of ${of}`),
             "aria-disabled": off ? "true" : undefined,
             // One stop for Tab: the item that holds the value, or the first while none does.
             tabindex: !off && (chosen || (now === 0 && place === 1)) ? "0" : "-1",

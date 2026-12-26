@@ -56,6 +56,7 @@ const Root = defineComponent({
     playing: optional(Boolean),
     defaultPlaying: optional(Boolean),
     allowMouseDrag: optional(Boolean),
+    labels: Object as PropType<CarouselProps["labels"]>,
     actionsRef: {
       type: Object as PropType<{ current: CarouselActions | null }>,
       default: undefined as unknown,
@@ -77,6 +78,7 @@ const Root = defineComponent({
       playing: props.playing,
       defaultPlaying: props.defaultPlaying,
       allowMouseDrag: props.allowMouseDrag,
+      labels: props.labels as CarouselProps["labels"],
       actionsRef: props.actionsRef as CarouselProps["actionsRef"],
       onIndexChange: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) => {
         emit("indexChange", index, details)

@@ -89,8 +89,21 @@ export interface ColorPickerProps {
   name?: string | undefined
   /** The id of the form the picker belongs to, when it is not inside it. */
   form?: string | undefined
-  /** What assistive technology reads for a thumb, when the written one is not enough. */
+  /**
+   * What assistive technology reads for a thumb, in place of the text written: the area's, in
+   * English (`"Saturation 60%, Brightness 80%"`), a slider's a number with its unit (`"120°"`,
+   * `"50%"`). It is given that text, the thumb (`"area"`, `"hue"` or `"alpha"`) and the colour,
+   * whose `s` and `v` are the area's saturation and brightness: words the area's in the page's
+   * language.
+   */
   getAriaValueText?: ((text: string, thumb: ColorPickerThumb, color: Hsva) => string) | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `areaRoleDescription`, what a screen reader calls the kind of the area's
+   * thumb (`"2D slider"`). What that thumb reads is `getAriaValueText`'s. It names nothing:
+   * give each thumb and each channel's input an `aria-label`.
+   */
+  labels?: { areaRoleDescription?: string | undefined } | undefined
 }
 
 export interface ColorPicker {
@@ -852,7 +865,7 @@ export function createColorPicker(
           role: "slider",
           tabindex: disabled.get() ? "-1" : "0",
           // Two dimensions in one slider: the saturation is its number, and its text says both.
-          "aria-roledescription": "2D slider",
+          "aria-roledescription": props.get().labels?.areaRoleDescription ?? "2D slider",
           "aria-valuemin": "0",
           "aria-valuemax": "100",
           "aria-valuenow": String(s),

@@ -2034,7 +2034,7 @@ export const Rating = {
   /** The items, from 1 to `count`: each place is given to draw. It draws no element. */
   Items: {
   },
-  /** One item (a star): pressed, the value is its place, or half of it. */
+  /** One item (a star): pressed, the value is its place, or half of it. It is named by its place and the count ("3 of 5"): the root's `labels` words it in the page's language, and an `aria-label` given to it wins. */
   Item: {
     /** Present on the item that holds the value. */
     checked: "[data-checked]",
@@ -2879,7 +2879,7 @@ export const DataGrid = {
     /** Present on the cell focus is on, or in, while it is in the grid. */
     highlighted: "[data-highlighted]",
   },
-  /** A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all" where it has no `aria-label` of its own. */
+  /** A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all": the root's `labels` words it in the page's language, and an `aria-label` given to it wins. */
   SelectAll: {
     /** Present when it is checked. */
     checked: "[data-checked]",
@@ -2890,7 +2890,7 @@ export const DataGrid = {
     /** Present while some rows are chosen and not all. */
     indeterminate: "[data-indeterminate]",
   },
-  /** A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row" where it has no `aria-label` of its own: name each after its row (`aria-label="Select Report.pdf"`), or every row's is read the same. */
+  /** A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row", the same in every row: name each after its row, in the page's language, with the root's `labels` (`selectRow`, told the row's value) or an `aria-label` of its own (`aria-label="Select Report.pdf"`), which wins. */
   SelectRow: {
     /** Present when it is checked. */
     checked: "[data-checked]",
@@ -5167,7 +5167,7 @@ export const SortableList = {
     /** Present when it cannot be picked up: it, or the list, is disabled. */
     disabled: "[data-disabled]",
   },
-  /** The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. It is named after its item ("Move Write the post"), which an `aria-label` of its own replaces. */
+  /** The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. It is named after its item ("Move Write the post"): the root's `labels` words it in the page's language, and an `aria-label` given to it wins. */
   Handle: {
     /** Whether the items lie one under the other or side by side. */
     orientation: {

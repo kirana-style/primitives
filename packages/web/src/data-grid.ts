@@ -45,12 +45,12 @@ type Props = Omit<
 /**
  * `<kui-data-grid>` around a `<table kui-part="root">`: a `header` (`<thead>`) and a `body`
  * (`<tbody>`) of `row`s (`<tr>`, each body row with its `kui-value`, and `kui-disabled` as it
- * needs; a header's row has none), each holding `column-header`s (`<th>`, with `kui-column`
- * and `kui-sortable` for a sortable one) or `cell`s (`<td>`). A column's header may hold a
+ * needs; a header's row has none), each holding `column-header`s (`<th>`, with `kui-column` and
+ * `kui-sortable` for a sortable one) or `cell`s (`<td>`). A column's header may hold a
  * `select-all` box, a row's cell a `select-row` box. `selection-mode`, `selected-value` and
  * `default-selected-value` (with commas between), `sort` and `default-sort` (`name ascending`),
- * `page-size`; it tells `selected-change` and `sort-change`, and the page draws its rows in
- * the order asked for.
+ * `page-size`; `labels` (`{ selectAll, selectRow }`, the words it writes) as a property; it tells
+ * `selected-change` and `sort-change`, and the page draws its rows in the order asked for.
  */
 export const tag = defineElement<Props & { id: string }, DataGrid<string>>({
   tag: "kui-data-grid",
@@ -62,6 +62,7 @@ export const tag = defineElement<Props & { id: string }, DataGrid<string>>({
     "default-sort": "string",
     "page-size": "number",
   },
+  properties: ["labels"],
   create: (props) =>
     createDataGrid<string>(
       computed(() => {

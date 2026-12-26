@@ -29,7 +29,8 @@ export const ratingVocabulary = defineComponent({
   item: {
     inside: "items",
     repeated: true,
-    description: "One item (a star): pressed, the value is its place, or half of it.",
+    description:
+      "One item (a star): pressed, the value is its place, or half of it. It is named by its place and the count (\"3 of 5\"): the root's `labels` words it in the page's language, and an `aria-label` given to it wins.",
     states: {
       checked: state("data-checked", "Present on the item that holds the value."),
       filled: state(

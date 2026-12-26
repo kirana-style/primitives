@@ -61,6 +61,7 @@ const Root = defineComponent({
     sort: optional(Object as PropType<DataGridSort | null>),
     defaultSort: optional(Object as PropType<DataGridSort | null>),
     pageSize: Number,
+    labels: Object as PropType<DataGridProps["labels"]>,
     id: String,
   },
   emits: ["update:selectedValue", "selectedChange", "update:sort", "sortChange"],
@@ -76,6 +77,7 @@ const Root = defineComponent({
         sort: props.sort,
         defaultSort: props.defaultSort,
         pageSize: props.pageSize,
+        labels: props.labels as DataGridProps["labels"],
         onSelectedChange(value: unknown[], details: ChangeDetails<DataGridSelectedChangeReason>) {
           emit("selectedChange", value, details)
           if (!details.canceled) emit("update:selectedValue", value)

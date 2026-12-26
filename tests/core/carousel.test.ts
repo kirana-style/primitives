@@ -84,6 +84,17 @@ describe("a carousel", () => {
     await expect.poll(() => made.count.peek()).toBe(4)
   })
 
+  it("is called in the page's words by labels", () => {
+    const { root, props } = carousel({ labels: { roleDescription: "carrousel" } })
+    const called = (id: string) => find(root, id).getAttribute("aria-roledescription")
+    expect(called("root")).toBe("carrousel")
+    // A word that is not given stays the default.
+    expect(called("s0")).toBe("slide")
+    props.set({ ...props.peek(), labels: { itemRoleDescription: "diapositive" } })
+    expect(called("root")).toBe("carousel")
+    expect(called("s0")).toBe("diapositive")
+  })
+
   it("goes on and back by scrolling, and stops at its ends", async () => {
     const { root, view, made, heard } = carousel()
     await expect.poll(() => off(find(root, "next"))).toBe(false)

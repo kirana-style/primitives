@@ -74,6 +74,14 @@ export interface SortableListProps {
    * page describes it itself.
    */
   instructions?: string | undefined
+  /**
+   * The name it writes for assistive technology, English by default, to be given in the page's
+   * language: `handle`, an item's `Handle`, told what the item is called (`"Move <item>"`): its
+   * `label`, else its `aria-label`, else its text, which is `""` on a server that was given no
+   * `label`. An `aria-label` given to the handle itself wins. The words said as an item moves
+   * are `message`'s, and what is told of the keys is `instructions`.
+   */
+  labels?: { handle?: ((item: string) => string) | undefined } | undefined
 }
 
 export interface SortableListItemOptions {
@@ -746,7 +754,8 @@ export function createSortableList(
       const entry: Entry = { options, element: undefined, handle: undefined }
       const named = computed(() => {
         written.get()
-        return `Move ${labelOf(entry)}`.trim()
+        const item = labelOf(entry)
+        return (props.get().labels?.handle?.(item) ?? `Move ${item}`).trim()
       })
       /** What says the keys: the item's element, or its handle's, whichever takes them. */
       const described = (takes: boolean, off: boolean) =>

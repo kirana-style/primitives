@@ -24,10 +24,11 @@ function toAutoplay(given: unknown): CarouselProps["autoplay"] {
  * and an `indicator` button for a slide (`kui-index`). `index`, `default-index`, `count` (the
  * slides in the page, once they are counted, when it is left out), `orientation`, `loop`,
  * `autoplay` (present, or a delay in milliseconds; `{ delay, stopOnInteraction }` as a property),
- * `playing`, `default-playing`, `allow-mouse-drag`, and `actionsRef` as a property; it tells
- * `index-change` and `playing-change`. Its `controller` has the rest: `controller.state` (`index`,
- * `count`, `atStart`, `atEnd`, `canPrevious`, `canNext`, `playing`), and `goTo(index)`,
- * `goToNext()`, `goToPrevious()`, `play()` and `stop()` to move it from outside.
+ * `playing`, `default-playing`, `allow-mouse-drag`, and as properties `actionsRef` and `labels`
+ * (`{ roleDescription, itemRoleDescription }`, the words it writes); it tells `index-change` and
+ * `playing-change`. Its `controller` has the rest: `controller.state` (`index`, `count`,
+ * `atStart`, `atEnd`, `canPrevious`, `canNext`, `playing`), and `goTo(index)`, `goToNext()`,
+ * `goToPrevious()`, `play()` and `stop()` to move it from outside.
  */
 export const tag = defineElement<CarouselProps, Carousel>({
   tag: "kui-carousel",
@@ -42,7 +43,7 @@ export const tag = defineElement<CarouselProps, Carousel>({
     "default-playing": "boolean",
     "allow-mouse-drag": "boolean",
   },
-  properties: ["actionsRef"],
+  properties: ["actionsRef", "labels"],
   create: (props) =>
     createCarousel(
       computed(() => {

@@ -2406,6 +2406,7 @@ export function App() {
           aria-label="Pictures"
           className="carousel"
           data-testid="cr1"
+          labels={{ roleDescription: "carrousel", itemRoleDescription: "diapositive" }}
           onIndexChange={(next: number) => setSlide(String(next))}
         >
           <Carousel.Viewport className="carousel-view" data-testid="cr1-view">
@@ -4099,6 +4100,7 @@ export function App() {
               aria-label="Stars"
               className="rating"
               data-testid="rt1"
+              labels={{ item: (value: number, among: number) => `${value} sur ${among}` }}
               onValueChange={(next: number) => setStars(String(next))}
             >
               <Rating.Items>
@@ -4410,6 +4412,7 @@ export function App() {
             alpha
             className="color-picker"
             data-testid="pk1"
+            labels={{ areaRoleDescription: "curseur 2D" }}
             onValueChange={(next: string) => setHue(next)}
             onValueCommitted={(next: string) => setKept(next)}
             onFormatChange={(next: string) => setWritten(next)}
@@ -4690,6 +4693,7 @@ export function App() {
             handle
             instructions="Space moves it"
             message={stageWords}
+            labels={{ handle: (item: string) => `Déplacer ${item}` }}
             onMove={(move: SortableListMove) =>
               setStages((now) => reordered(now, move.from, move.to))
             }
@@ -4733,6 +4737,10 @@ export function App() {
             onSelectedChange={(next: unknown[]) => setGridPicks(next.join(","))}
             className="data-grid"
             data-testid="dg1"
+            labels={{
+              selectAll: "Tout choisir",
+              selectRow: (file: unknown) => `Choisir ${String(file)}`,
+            }}
           >
             <DataGrid.Header data-testid="dg1-head">
               <DataGrid.Row data-testid="dg1-head-row">

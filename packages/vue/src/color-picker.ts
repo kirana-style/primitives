@@ -79,6 +79,7 @@ const Root = defineComponent({
     name: String,
     form: String,
     getAriaValueText: Function as PropType<ColorPickerProps["getAriaValueText"]>,
+    labels: Object as PropType<ColorPickerProps["labels"]>,
     id: String,
   },
   emits: ["update:value", "valueChange", "valueCommitted", "update:format", "formatChange"],
@@ -100,6 +101,7 @@ const Root = defineComponent({
         name: props.name,
         form: props.form,
         getAriaValueText: props.getAriaValueText,
+        labels: props.labels as ColorPickerProps["labels"],
         onValueChange(value: string, details: ChangeDetails<ColorPickerValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)

@@ -539,13 +539,14 @@ find("ms1-older").addEventListener("click", () => {
     ...[1, 2, 3].map((each) => line(`e${at + each}`, `Earlier ${at + each}`))
   )
 })
-const chat = element<{ actionsRef?: { current: MessageScrollerActions | null } }>(
+const chat = element<Worded & { actionsRef?: { current: MessageScrollerActions | null } }>(
   "kui-message-scroller",
   "ms1"
 )
 // Its actions, written into the page's own object once it has begun.
 const chatActions: { current: MessageScrollerActions | null } = { current: null }
 chat.actionsRef = chatActions
+chat.labels = { viewport: "Discussion" }
 find("ms1-goto").addEventListener("click", () => chatActions.current?.scrollToItem("m3"))
 find("ms1-show").addEventListener("click", () =>
   chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })

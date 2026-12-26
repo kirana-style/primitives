@@ -2747,6 +2747,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           #chat="kpMessageScroller"
           [kpId]="'ms1'"
           [peek]="20"
+          [labels]="chatWords"
           [actionsRef]="chatActions"
           class="chat"
           data-testid="ms1"
@@ -5524,6 +5525,7 @@ export class App {
   protected readonly chatLines = signal<Line[]>(
     Array.from({ length: 8 }, (_each, at) => ({ id: `m${at + 1}`, text: `Message ${at + 1}` }))
   )
+  protected readonly chatWords = { viewport: "Discussion" }
   // The conversation's actions, written once it is in the page.
   protected readonly chatActions: { current: MessageScrollerActions | null } = { current: null }
   // A saved conversation that opens at its last question.

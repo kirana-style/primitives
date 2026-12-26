@@ -4183,7 +4183,10 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     const log = id("ms1-view").locator(':scope > [role="log"][aria-relevant="additions"]')
     expect((await log.count()) === 1, "a conversation is a log")
     expect((await attribute("ms1-view", "role")) === "region", "in a region")
-    expect((await attribute("ms1-view", "aria-label")) !== null, "that has a name")
+    expect(
+      (await attribute("ms1-view", "aria-label")) === "Discussion",
+      "named in the page's words"
+    )
     expect((await attribute("ms1-view", "tabindex")) === "0", "and the keyboard reaches")
     expect((await top()) === 60, `it begins at its newest message (${await top()})`)
     expect((await attribute("ms1", "data-at-bottom")) === "", "and says it is there")

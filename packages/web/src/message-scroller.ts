@@ -11,11 +11,12 @@ import type { ElementOf } from "./runtime.ts"
  * content comes, unless the reader has scrolled away. Each message may be an `item`
  * (`kui-value`, its id, which may come after the item is drawn; `kui-anchor` on one that begins
  * a turn, brought to the top when it is added). `initial` (`last-anchor` among its values),
- * `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the property `actionsRef`,
- * given `scrollToItem(value, options)`, `scrollToTop(options)` and `scrollToBottom(options)` (its
- * `controller` has them too, and `controller.state`: `currentItem`, `itemsInView`); it tells
- * `at-bottom-change`, `at-top-change`, `current-item-change` (`detail.value`) and
- * `items-in-view-change` (`detail.values`).
+ * `threshold`, `follow`, `scroll-margin`, `peek`, `keep-place`, and the properties `labels`
+ * (`{ viewport }`, the words it writes) and `actionsRef`, given `scrollToItem(value, options)`,
+ * `scrollToTop(options)` and `scrollToBottom(options)` (its `controller` has them too, and
+ * `controller.state`: `currentItem`, `itemsInView`); it tells `at-bottom-change`,
+ * `at-top-change`, `current-item-change` (`detail.value`) and `items-in-view-change`
+ * (`detail.values`).
  */
 export const tag = defineElement<MessageScrollerProps, MessageScroller>({
   tag: "kui-message-scroller",
@@ -27,7 +28,7 @@ export const tag = defineElement<MessageScrollerProps, MessageScroller>({
     peek: "number",
     "keep-place": "boolean",
   },
-  properties: ["actionsRef"],
+  properties: ["labels", "actionsRef"],
   create: (props) => createMessageScroller(props),
   changes: {
     onAtBottomChange: { event: "at-bottom-change", prop: "atBottom", hold: false },

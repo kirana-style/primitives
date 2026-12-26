@@ -2235,6 +2235,7 @@
       class="chat"
       data-testid="ms1"
       peek={20}
+      labels={{ viewport: "Discussion" }}
       actionsRef={chatActions}
       onAtTopChange={(atTop) => (ends = { ...ends, atTop })}
       onAtBottomChange={(atBottom) => (ends = { ...ends, atBottom })}

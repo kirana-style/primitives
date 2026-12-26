@@ -3824,6 +3824,7 @@ Props of its root:
 - `scrollMargin?: number`: The space kept above an item it brings to the top (a turn added as an anchor, `scrollToItem`), in pixels, past the content's own padding at its start, as CSS's `scroll-margin-top`. Default: 0.
 - `peek?: number`: How far below the top of the view an anchored turn's top rests, in pixels, past `scrollMargin` and the content's own padding at its start. What came before stays in view above it, so the new turn is read with it: `peek` and that padding of it, less any gap between the two. Default: 64.
 - `keepPlace?: boolean`: Whether the reader's place is kept when items are put above what they read (the history loaded): the item they were reading stays where it was on the screen. Default: true. It reads the items (`Item` parts), so a conversation with none is left as the browser has it.
+- `labels?: { viewport?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `viewport`, the region that scrolls (`"Messages"`). An `aria-label` given to the viewport itself wins.
 - `onAtBottomChange?: (atBottom: boolean, details: ChangeNotice<MessageScrollerAtBottomChangeReason>) => void`: Heard when it comes to the end or leaves it.
 - `onAtTopChange?: (atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) => void`: Heard when it comes to the first message or leaves it.
 - `onCurrentItemChange?: ( value: string | null, details: ChangeNotice<MessageScrollerCurrentItemChangeReason> ) => void`: Heard when the reader comes into another turn: the `value` of the last anchored item whose top has reached the line a turn rests at (`peek` below the top of the view, past `scrollMargin` and the content's own padding), or `null` above the first.
@@ -3850,7 +3851,7 @@ Attributes and CSS variables, by part:
     - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
     - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.
-- viewport: What scrolls: a region reached by the keyboard, named "Messages". A `role` or an `aria-label` of the caller's wins.
+- viewport: What scrolls: a region reached by the keyboard, named "Messages" until the root's `labels` word it in the page's language. A `role` or an `aria-label` of the caller's wins.
     - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
     - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.

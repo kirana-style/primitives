@@ -142,18 +142,21 @@ note. Three places hold them:
   read. A part cannot know on a server whether its caller gave it text, so Clear writes no name:
   its content names it, and one that shows only an icon is given an `aria-label`. The words these
   components, a pagination and a number field do write are their roots' `labels`, each a default,
-  and so are a rating's items, a data grid's checkboxes and a sortable list's handles. A role
-  description is a word too: a number field's, a carousel's and its slides', and the thumb's of
-  a colour picker's area are in `labels`. A component that writes a new English word gives it an
-  entry there, a string, or a function of what the name is about, or a prop of its own.
+  and so are a rating's items, a data grid's checkboxes, a sortable list's handles and a message
+  scroller's viewport. A role description is a word too: a number field's, a carousel's and its
+  slides', and the thumb's of a colour picker's area are in `labels`. A component that writes a
+  new English word gives it an entry there, a string, or a function of what the name is about,
+  or a prop of its own.
   Held by `tests/core/file-upload.test.ts` and `tests/core/tags-input.test.ts` ("leaves Clear to
   be named by the text it shows, or by its own aria-label"), the same two with
   `tests/core/pagination.test.ts`, `tests/core/number-field.test.ts`, `tests/core/rating.test.ts`
   and `tests/core/data-grid.test.ts` ("is named in the page's words by labels"),
   `tests/core/sortable-list.test.ts` ("words a handle's name in the page's language by labels"),
   `tests/core/carousel.test.ts` ("is called in the page's words by labels"),
-  `tests/core/color-picker.test.ts` ("is worded in the page's language by labels"), and the
-  `tagging`, `picking`, `entry`, `editing`, `grid`, `sorting`, `pieces` and `exploring` scenarios.
+  `tests/core/color-picker.test.ts` ("is worded in the page's language by labels"),
+  `tests/core/message-scroller.test.ts` ("is named in the page's words by labels, and the
+  viewport's own aria-label wins"), and the `tagging`, `picking`, `entry`, `editing`, `grid`,
+  `sorting`, `pieces`, `sheets` and `exploring` scenarios.
 - **A role description is a default too.** The words of a carousel's, a slide's, a number field's
   input's and a colour picker's area's `aria-roledescription` came from `labels`, but were written
   as part of the part's identity, so one a caller wrote on the part itself never reached the page:

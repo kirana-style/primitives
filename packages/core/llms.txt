@@ -2529,6 +2529,7 @@ import { createMessageScroller } from "@kirana-ui/core/message-scroller"
     - `scrollMargin?: number`
     - `peek?: number`
     - `keepPlace?: boolean`
+    - `labels?: { viewport?: string }`
     - `onAtBottomChange?: (atBottom: boolean, details: ChangeNotice<MessageScrollerAtBottomChangeReason>) => void`
     - `onAtTopChange?: (atTop: boolean, details: ChangeNotice<MessageScrollerAtTopChangeReason>) => void`
     - `onCurrentItemChange?: (value: string | null, details: ChangeNotice<MessageScrollerCurrentItemChangeReason>) => void`
@@ -2544,7 +2545,7 @@ import { createMessageScroller } from "@kirana-ui/core/message-scroller"
     - `scrollToItem(value: string, options?: MessageScrollerItemScrollOptions | ChangeDetails, details?: ChangeDetails): boolean`: Brings the item of this `value` into view as `options` say, and stops following; kept while the conversation holds no items yet, as `MessageScrollerActions.scrollToItem` is. False when items are drawn and none has that value. (`details` alone in the second place, as before options were taken, is still read as `details`.)
     - `mount(): () => void`
     - `root: Part` (`<div>`)
-    - `viewport: Part` (`<div>`): What scrolls: a region the keyboard reaches, named "Messages". A `role` or an `aria-label` the caller writes on this part wins, and its `aria-labelledby` names it.
+    - `viewport: Part` (`<div>`): What scrolls: a region the keyboard reaches, named "Messages" until the root's `labels` word it. A `role` or an `aria-label` the caller writes on this part wins, and its `aria-labelledby` names it.
     - `content: Part` (`<div>`): The messages: what grows. It is the log, whose additions are read as they come. A `role` or an `aria-relevant` the caller writes on this part wins.
     - `item(options?: () => MessageScrollerItemOptions): Part` (`<div>`): A message, or any row of the conversation, as a direct child of the content. Its `value` names it for `scrollToItem`; an item that is an anchor begins a turn. It says whether it is in view (`data-in-view`) and whether it is the turn the reader is in (`data-current`). `options` is followed through the core's signals it reads: from other state, hold them in one (`signal`) and set it as they change.
     - `button: Part` (`<button>`): A button that goes to the newest message; it is inert while that is in view.

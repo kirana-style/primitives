@@ -2602,6 +2602,7 @@ export function App() {
           className="chat"
           data-testid="ms1"
           peek={20}
+          labels={{ viewport: "Discussion" }}
           actionsRef={chatActions}
           onAtTopChange={(atTop) => setEnds((was) => ({ ...was, atTop }))}
           onAtBottomChange={(atBottom) => setEnds((was) => ({ ...was, atBottom }))}

@@ -111,6 +111,12 @@ export interface MessageScrollerProps {
    * reads the items (`Item` parts), so a conversation with none is left as the browser has it.
    */
   keepPlace?: boolean | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `viewport`, the region that scrolls (`"Messages"`). An `aria-label` given
+   * to the viewport itself wins.
+   */
+  labels?: { viewport?: string | undefined } | undefined
   /** Heard when it comes to the end or leaves it. */
   onAtBottomChange?:
     | ((atBottom: boolean, details: ChangeNotice<MessageScrollerAtBottomChangeReason>) => void)
@@ -235,8 +241,9 @@ export interface MessageScroller {
   mount(): () => void
   readonly root: Part
   /**
-   * What scrolls: a region the keyboard reaches, named "Messages". A `role` or an `aria-label` the
-   * caller writes on this part wins, and its `aria-labelledby` names it.
+   * What scrolls: a region the keyboard reaches, named "Messages" until the root's `labels`
+   * word it. A `role` or an `aria-label` the caller writes on this part wins, and its
+   * `aria-labelledby` names it.
    */
   readonly viewport: Part
   /**
@@ -850,7 +857,7 @@ export function createMessageScroller(
         // A box that scrolls is reached by the keyboard, and what the keyboard reaches has a
         // name. The log is the content, inside it.
         ...defaultAttribute("role", "region"),
-        ...defaultLabel("Messages"),
+        ...defaultLabel(props.get().labels?.viewport ?? "Messages"),
         tabindex: "0",
         ...ends(),
       })),

@@ -71,6 +71,7 @@ const Root = defineComponent({
     scrollMargin: Number,
     peek: Number,
     keepPlace: optional(Boolean),
+    labels: Object as PropType<MessageScrollerProps["labels"]>,
     actionsRef: {
       type: Object as PropType<{ current: MessageScrollerActions | null }>,
       default: undefined as unknown,
@@ -89,6 +90,7 @@ const Root = defineComponent({
         scrollMargin: props.scrollMargin,
         peek: props.peek,
         keepPlace: props.keepPlace,
+        labels: props.labels as MessageScrollerProps["labels"],
         actionsRef: props.actionsRef as MessageScrollerProps["actionsRef"],
         onAtBottomChange: (
           atBottom: boolean,

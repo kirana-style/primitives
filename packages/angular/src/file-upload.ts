@@ -272,7 +272,7 @@ export class KpFileUploadItemName implements OnInit {
 /** Says the file's size as people read one unless the element has content of its own. */
 @Directive({ selector: "[kpFileUploadItemSize]" })
 export class KpFileUploadItemSize implements OnInit {
-  /** The language the number is written in. Default: the reader's. */
+  /** The language the number and its unit are written in. Default: the reader's. */
   readonly locale = input<string>()
   private readonly init = said("itemSize", (file) => formatBytes(file.size, this.locale()))
 

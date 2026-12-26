@@ -118,17 +118,33 @@ const keyOf = (file: File) => `${file.name}\u0000${file.size}\u0000${file.lastMo
 const same = (a: readonly File[], b: readonly File[]) =>
   a.length === b.length && a.every((each, at) => each === b[at])
 
-/** A size in bytes as people read one: `512 B`, `1.5 KB`, `20 MB`. */
+const UNITS = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const
+const ENGLISH = ["B", "KB", "MB", "GB", "TB"]
+
+/**
+ * A size in bytes as people read one, the number and the unit both in the locale's own writing:
+ * `512 B`, `1.5 KB` and `20 MB` in English, `512 o`, `1,5 ko` and `20 Mo` in French. A step
+ * is 1024. English keeps the letters a file list writes, where the platform's own short forms
+ * are `512 byte` and `1.5 kB`.
+ */
 export function formatBytes(bytes: number, locale?: string): string {
-  const units = ["B", "KB", "MB", "GB", "TB"]
   let size = bytes
   let unit = 0
-  while (size >= 1024 && unit < units.length - 1) {
+  while (size >= 1024 && unit < UNITS.length - 1) {
     size /= 1024
     unit++
   }
   const digits = unit === 0 || size >= 10 ? 0 : 1
-  return `${size.toLocaleString(locale, { maximumFractionDigits: digits })} ${units[unit]}`
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: digits })
+  if (/^en(-|$)/.test(number.resolvedOptions().locale)) {
+    return `${number.format(size)} ${ENGLISH[unit]}`
+  }
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: UNITS[unit]!,
+    unitDisplay: "short",
+    maximumFractionDigits: digits,
+  }).format(size)
 }
 
 /** Whether a file is one a file input with this `accept` would offer. */

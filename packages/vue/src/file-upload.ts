@@ -169,7 +169,7 @@ const ItemName = defineComponent({
 }) as unknown as PartComponent<"span", State["itemName"], ItemNameProps>
 
 export interface ItemSizeProps extends PartComponentProps {
-  /** The language the number is written in. Default: the reader's. */
+  /** The language the number and its unit are written in. Default: the reader's. */
   locale?: string | undefined
 }
 

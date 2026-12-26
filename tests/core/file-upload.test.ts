@@ -259,5 +259,20 @@ describe("a file upload", () => {
     expect(formatBytes(512, "en")).toBe("512 B")
     expect(formatBytes(1536, "en")).toBe("1.5 KB")
     expect(formatBytes(20 * 1024 * 1024, "en")).toBe("20 MB")
+    expect(formatBytes(1536, "en-GB")).toBe("1.5 KB")
+    expect(formatBytes(5 * 1024 ** 4, "en")).toBe("5 TB")
+    expect(formatBytes(5000 * 1024 ** 4, "en")).toBe("5,000 TB")
+  })
+
+  it("writes a size's unit in the locale, as its number", () => {
+    // The space between the two is the locale's own, a narrow no-break one in French.
+    const read = (bytes: number, locale: string) => formatBytes(bytes, locale).replace(/\s/g, " ")
+    expect(read(512, "fr")).toBe("512 o")
+    expect(read(1536, "fr")).toBe("1,5 ko")
+    expect(read(20 * 1024 * 1024, "fr")).toBe("20 Mo")
+    expect(read(1536, "de")).toBe("1,5 kB")
+    expect(read(1536, "ru")).toBe("1,5 кБ")
+    expect(formatBytes(1536, "ar")).toContain("كيلوبايت")
+    expect(formatBytes(1536, "ar")).not.toContain("KB")
   })
 })

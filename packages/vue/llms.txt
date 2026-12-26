@@ -3325,7 +3325,7 @@ Each part, and its own props:
     - `entry: FileUploadEntry`: Required. The file it is, as `Items` gave it.
 - `<FileUpload.ItemName>` draws a `<span>`. Says the file's name unless its slot says something else.
 - `<FileUpload.ItemSize>` draws a `<span>`. Says the file's size as people read one unless its slot says something else.
-    - `locale?: string`: The language the number is written in. Default: the reader's.
+    - `locale?: string`: The language the number and its unit are written in. Default: the reader's.
 - `<FileUpload.ItemRemove>` draws a `<button>`.
 - `<FileUpload.Clear>` draws a `<button>`.
 

@@ -81,8 +81,9 @@ export class KpColorPicker implements OnInit {
   /**
    * The words it writes for assistive technology, English by default, each to be given in the
    * page's language: `areaRoleDescription`, what a screen reader calls the kind of the area's
-   * thumb (`"2D slider"`). What that thumb reads is `getAriaValueText`'s. It names nothing:
-   * give each thumb and each channel's input an `aria-label`.
+   * thumb (`"2D slider"`), which an `aria-roledescription` given to that thumb itself wins over.
+   * What that thumb reads is `getAriaValueText`'s. It names nothing: give each thumb and each
+   * channel's input an `aria-label`.
    */
   readonly labels = input<ColorPickerProps["labels"]>()
   readonly kpId = input<string>()

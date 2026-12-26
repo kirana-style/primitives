@@ -184,9 +184,10 @@ export default defineConfig({
       },
       // The whole gate: what is run before a change is handed over, and what CI runs. The
       // conformance run comes after the rest and has the machine to itself: it plays several
-      // pages at once, and its scenarios time pointers and keys.
+      // pages at once, and its scenarios time pointers and keys. A gate that fails does not stop
+      // the others (`--no-bail`), so one run names everything there is to fix.
       prepush: {
-        command: "vp run gates && vp run conformance",
+        command: "vp run --no-bail gates && vp run conformance",
         cache: false,
       },
     },
@@ -264,6 +265,14 @@ export default defineConfig({
       "typescript/prefer-as-const": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
     },
+    overrides: [
+      {
+        // A node links and unlinks other nodes (`source.link(this)`): the rule counts only the
+        // calls made on `this`, and reports the two private methods as unused.
+        files: ["packages/core/src/reactivity.ts"],
+        rules: { "no-unused-private-class-members": "off" },
+      },
+    ],
     options: {
       typeAware: true,
       typeCheck: true,

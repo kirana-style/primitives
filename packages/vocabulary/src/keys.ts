@@ -1659,7 +1659,7 @@ export const NumberField = {
     /** In a field: present while the number is wrong. */
     invalid: "[data-invalid]",
   },
-  /** The text input: it takes what its locale writes a number with. It is named `<root id>-input`, or in a `Field` by the field's id; an `id` given to it is kept, so a `<label for>` and the buttons' `aria-controls` name it. */
+  /** The text input: it takes what its locale writes a number with. It is named `<root id>-input`, or in a `Field` by the field's id; an `id` given to it is kept, so a `<label for>` and the buttons' `aria-controls` name it. A screen reader calls it a "Number field", or what the root's `labels` says; an `aria-roledescription` given to it wins. */
   Input: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -2954,7 +2954,7 @@ export const ColorPicker = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both. Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`. */
+  /** What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both, called a "2D slider" or what the root's `labels` says (an `aria-roledescription` given to it wins). Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`. */
   AreaThumb: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -4186,7 +4186,7 @@ export const Autosize = {
 } as const
 
 export const Carousel = {
-  /** The carousel: a region, named by the caller. */
+  /** The carousel: a region, named by the caller. A screen reader calls it a "carousel", or what `labels` says; an `aria-roledescription` given to it wins. */
   Root: {
     /** Whether the slides go across or down. */
     orientation: {
@@ -4206,7 +4206,7 @@ export const Carousel = {
     /** Present while a mouse drags the slides: the design's `cursor: grabbing`, say. */
     dragging: "[data-dragging]",
   },
-  /** One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends. */
+  /** One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends. A screen reader calls it a "slide", or what the root's `labels` says for every slide; an `aria-roledescription` given to one wins. */
   Item: {
     /** Whether the slides go across or down. */
     orientation: {

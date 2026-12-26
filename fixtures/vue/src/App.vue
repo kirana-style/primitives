@@ -2124,6 +2124,7 @@ const stageWords = (step: SortableListMessage) =>
         v-model:playing="turning"
         v-slot="{ state }"
         aria-label="Turning"
+        aria-roledescription="gallery"
         class="carousel"
         data-testid="cr2"
         :count="3"
@@ -2132,7 +2133,13 @@ const stageWords = (step: SortableListMessage) =>
       >
         <Carousel.Viewport class="carousel-view" data-testid="cr2-view">
           <Carousel.Item :index="0" class="carousel-item" data-testid="cr2-0">One</Carousel.Item>
-          <Carousel.Item :index="1" class="carousel-item" data-testid="cr2-1">Two</Carousel.Item>
+          <Carousel.Item
+            :index="1"
+            aria-roledescription="photo"
+            class="carousel-item"
+            data-testid="cr2-1"
+            >Two</Carousel.Item
+          >
           <Carousel.Item :index="2" class="carousel-item" data-testid="cr2-2">Three</Carousel.Item>
         </Carousel.Viewport>
         <output data-testid="cr2-state">{{

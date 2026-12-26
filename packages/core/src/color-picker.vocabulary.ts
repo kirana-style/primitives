@@ -66,7 +66,7 @@ export const colorPickerVocabulary = defineComponent({
   areaThumb: {
     inside: "area",
     description:
-      'What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both. Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`.',
+      'What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both, called a "2D slider" or what the root\'s `labels` says (an `aria-roledescription` given to it wins). Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`.',
     states: { ...STATES, dragging: OWN_DRAG },
     exclusive: EITHER_VALID,
     variables: {

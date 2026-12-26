@@ -1,7 +1,7 @@
 import { bindable } from "./bindable.ts"
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
-import { details, flag, handleOf, sameProps } from "./part.ts"
+import { defaultAttribute, details, flag, handleOf, sameProps } from "./part.ts"
 import type { ChangeDetails, Handle, Part } from "./part.ts"
 import type { CarouselIndexChangeReason, CarouselPlayingChangeReason } from "./reasons.ts"
 import { computed, effect, signal, untracked } from "./reactivity.ts"
@@ -86,7 +86,8 @@ export interface CarouselProps {
   /**
    * The words it writes for assistive technology, English by default, each to be given in the
    * page's language: `roleDescription`, what a screen reader calls the root's kind
-   * (`"carousel"`), and `itemRoleDescription`, what it calls a slide's (`"slide"`). It names
+   * (`"carousel"`), and `itemRoleDescription`, what it calls every slide's (`"slide"`). An
+   * `aria-roledescription` given to the root or a slide itself wins over them. It names
    * nothing: give the root and a slide an `aria-label`, and each button its text or one.
    */
   labels?:
@@ -709,7 +710,10 @@ export function createCarousel(
       props: computed(() => ({
         id,
         role: "region",
-        "aria-roledescription": props.get().labels?.roleDescription ?? "carousel",
+        ...defaultAttribute(
+          "aria-roledescription",
+          props.get().labels?.roleDescription ?? "carousel"
+        ),
         "data-orientation": orientation.get(),
         "data-playing": flag(playing.get()),
       })),
@@ -829,7 +833,10 @@ export function createCarousel(
       return {
         props: computed(() => ({
           role: "group",
-          "aria-roledescription": props.get().labels?.itemRoleDescription ?? "slide",
+          ...defaultAttribute(
+            "aria-roledescription",
+            props.get().labels?.itemRoleDescription ?? "slide"
+          ),
           "data-orientation": orientation.get(),
           // By the place it is given, so a server says it as a browser does.
           "data-current": flag(index.get() === place.get()),

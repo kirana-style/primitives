@@ -154,6 +154,20 @@ note. Three places hold them:
   `tests/core/carousel.test.ts` ("is called in the page's words by labels"),
   `tests/core/color-picker.test.ts` ("is worded in the page's language by labels"), and the
   `tagging`, `picking`, `entry`, `editing`, `grid`, `sorting`, `pieces` and `exploring` scenarios.
+- **A role description is a default too.** The words of a carousel's, a slide's, a number field's
+  input's and a colour picker's area's `aria-roledescription` came from `labels`, but were written
+  as part of the part's identity, so one a caller wrote on the part itself never reached the page:
+  a design system that passes its own translation to each part still read "carousel". It is
+  presentation alone, no key or state depends on it, so it goes through
+  `defaultAttribute("aria-roledescription", …)`: the caller's own on the part, else the root's
+  `labels`, else the English. Held by `tests/core/bind.test.ts` ("words a part's kind until its
+  caller does, bound, written or merged"), `tests/core/carousel.test.ts` ("keeps the role
+  description its caller gives the root or a slide, over labels"),
+  `tests/core/color-picker.test.ts` ("keeps the role description its caller gives the area's
+  thumb, over labels"), `tests/core/number-field.test.ts` ("keeps the role description its caller
+  gives the input, over labels"), `tests/core/agent.test.ts` ("reads a number field as one when
+  its input has a role description of its own") and the `pieces` scenario, whose second carousel
+  has role descriptions of its own.
 - **A state is told once.** A password input's toggle changed its name with the state ("Show
   password", "Hide password") and wrote `aria-pressed` too, so a screen reader said the state
   twice ("Hide password, pressed"). A name that says what a press does is the state: the toggle

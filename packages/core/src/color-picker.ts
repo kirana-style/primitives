@@ -2,7 +2,7 @@ import { bindable } from "./bindable.ts"
 import { directionOf } from "./direction.ts"
 import type { DirectionAround } from "./direction.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, details, flag } from "./part.ts"
+import { defaultAttribute, defaultId, details, flag } from "./part.ts"
 import type { ChangeDetails, ChangeNotice, Part, PartStyle } from "./part.ts"
 import type {
   ColorPickerFormatChangeReason,
@@ -100,8 +100,9 @@ export interface ColorPickerProps {
   /**
    * The words it writes for assistive technology, English by default, each to be given in the
    * page's language: `areaRoleDescription`, what a screen reader calls the kind of the area's
-   * thumb (`"2D slider"`). What that thumb reads is `getAriaValueText`'s. It names nothing:
-   * give each thumb and each channel's input an `aria-label`.
+   * thumb (`"2D slider"`), which an `aria-roledescription` given to that thumb itself wins over.
+   * What that thumb reads is `getAriaValueText`'s. It names nothing: give each thumb and each
+   * channel's input an `aria-label`.
    */
   labels?: { areaRoleDescription?: string | undefined } | undefined
 }
@@ -865,7 +866,10 @@ export function createColorPicker(
           role: "slider",
           tabindex: disabled.get() ? "-1" : "0",
           // Two dimensions in one slider: the saturation is its number, and its text says both.
-          "aria-roledescription": props.get().labels?.areaRoleDescription ?? "2D slider",
+          ...defaultAttribute(
+            "aria-roledescription",
+            props.get().labels?.areaRoleDescription ?? "2D slider"
+          ),
           "aria-valuemin": "0",
           "aria-valuemax": "100",
           "aria-valuenow": String(s),

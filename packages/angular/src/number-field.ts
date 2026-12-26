@@ -51,7 +51,8 @@ export class KpNumberField implements OnInit {
    * The words it writes for assistive technology, English by default, each to be given in the
    * page's language: `increment` and `decrement`, the buttons (`"Increase"`, `"Decrease"`), which
    * an `aria-label` given to the button itself wins over; and `roleDescription`, what a screen
-   * reader calls the input's kind (`"Number field"`).
+   * reader calls the input's kind (`"Number field"`), which an `aria-roledescription` given to the
+   * input itself wins over.
    */
   readonly labels = input<NumberFieldProps["labels"]>()
   /** What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both. */

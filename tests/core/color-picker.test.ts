@@ -7,6 +7,7 @@ import type {
   ColorPickerProps,
 } from "../../packages/core/src/color-picker.ts"
 import { colorPickerVocabulary } from "../../packages/core/src/color-picker.vocabulary.ts"
+import { forElement, mergeProps } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { formatColor } from "../../packages/core/src/services/color.ts"
 import { faults, known } from "../../packages/core/src/testing.ts"
@@ -189,6 +190,29 @@ describe("a colour picker before there is a page", () => {
       "aria-valuetext": "Saturation 67 %, luminosité 60 %",
     })
     expect(made.channelSliderThumb("hue").props.peek()["aria-valuetext"]).toBe("200°")
+  })
+
+  it("keeps the role description its caller gives the area's thumb, over labels", () => {
+    const own = { "aria-roledescription": "colour plane" }
+    const given = [
+      [undefined, "2D slider"],
+      [{ areaRoleDescription: "curseur 2D" }, "curseur 2D"],
+    ] as const
+    for (const [labels, words] of given) {
+      const { areaThumb } = createColorPicker(signal<ColorPickerProps>({ labels }))
+      const drawn = (caller: Record<string, unknown>) =>
+        mergeProps(caller, forElement(areaThumb.props.peek(), caller, "div"))[
+          "aria-roledescription"
+        ]
+      expect(drawn(own)).toBe("colour plane")
+      expect(drawn({})).toBe(words)
+      const root = mount(`<div aria-roledescription="colour plane"></div><div></div>`)
+      const [theirs, plain] = root.querySelectorAll<HTMLElement>("div")
+      onTestFinished(bind(theirs!, areaThumb))
+      onTestFinished(bind(plain!, areaThumb))
+      expect(theirs!.getAttribute("aria-roledescription")).toBe("colour plane")
+      expect(plain!.getAttribute("aria-roledescription")).toBe(words)
+    }
   })
 
   it("moves a thumb back by its own share when thumbs stay inside", () => {

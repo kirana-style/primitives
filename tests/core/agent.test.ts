@@ -2265,6 +2265,21 @@ describe("the agent bridge, on more kinds", () => {
     expect(fields[1]!.value.peek()).toBe(2)
   })
 
+  it("reads a number field as one when its input has a role description of its own", async () => {
+    const root = mount(`<div><input aria-label="Seats" aria-roledescription="Seat count" /></div>`)
+    const made = createNumberField(signal<NumberFieldProps>({ id: "nc", defaultValue: 2 }))
+    const input = root.querySelector("input")!
+    onTestFinished(made.mount())
+    onTestFinished(bind(root.querySelector("div")!, made.root))
+    onTestFinished(bind(input, made.input))
+    expect(input.getAttribute("aria-roledescription")).toBe("Seat count")
+    const agent = createAgent({ root })
+    expect(agent.snapshot()).toMatchObject([{ component: "number-field", label: "Seats" }])
+    const done = await agent.act({ steps: [{ ref: "Seats", action: "setValue", args: [4] }] })
+    expect(done.error).toBe(undefined)
+    expect(made.value.peek()).toBe(4)
+  })
+
   it("reads a sortable list as one component, and puts its items in another order", async () => {
     const { root, moves, order } = orchard()
     const agent = createAgent({ root })

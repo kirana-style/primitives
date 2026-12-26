@@ -3,11 +3,11 @@
 // the core's state with that prop, and the caller's own effect finds the page drawn so.
 import { createEffect, createSignal, flush } from "solid-js"
 import type { Accessor } from "solid-js"
-import { attribution } from "solid-js/attribution"
 import { render } from "@solidjs/web"
 import type { JSX } from "@solidjs/web"
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 
+import { attributing } from "./attribution.ts"
 import { Accordion } from "../src/accordion.tsx"
 import { Avatar } from "../src/avatar.tsx"
 import { Carousel } from "../src/carousel.tsx"
@@ -22,7 +22,7 @@ function warnings(): string[] {
   console.warn = (...args: unknown[]) => {
     seen.push(args.map(String).join(" "))
   }
-  const stop = attribution.enable()
+  const stop = attributing()
   onTestFinished(() => {
     stop()
     console.warn = warn

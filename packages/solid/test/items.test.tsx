@@ -4,12 +4,12 @@
 // come to change an item's value in place. Drawn by Solid's development build with its
 // attribution on: moving an element from the part it had to the new one tears nothing.
 import { For, createMemo, createSignal, flush } from "solid-js"
-import { attribution } from "solid-js/attribution"
 import { render } from "@solidjs/web"
 import type { JSX } from "@solidjs/web"
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
+import { attributing } from "./attribution.ts"
 import { Accordion } from "../src/accordion.tsx"
 import { Combobox } from "../src/combobox.tsx"
 import { Command } from "../src/command.tsx"
@@ -37,7 +37,7 @@ function draw(page: () => JSX.Element): HTMLElement {
   console.warn = (...args: unknown[]) => {
     seen.push(args.map(String).join(" "))
   }
-  const stop = attribution.enable()
+  const stop = attributing()
   const host = document.createElement("div")
   document.body.append(host)
   const dispose = render(page, host)

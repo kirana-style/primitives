@@ -310,7 +310,9 @@ export function Part(props: { of: CorePart; tag: string } & Record<string, unkno
       // Keyed: another function draws the part afresh.
       keyed
       fallback={
-        <Dynamic component={local.as ?? local.tag} {...merged()}>
+        // The tag last: Solid looks a prop up from the last one written, so the tag is found
+        // without reading the merged props, and is not worked out again each time they change.
+        <Dynamic {...merged()} component={local.as ?? local.tag}>
           {local.children}
         </Dynamic>
       }

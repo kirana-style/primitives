@@ -25,6 +25,7 @@ import type {
   MessageScrollerBehavior,
   MessageScrollerDirection,
   MessageScrollerInitial,
+  MessageScrollerProps,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -68,6 +69,12 @@ export class KpMessageScroller implements OnInit {
   readonly keepPlace = input<boolean | undefined, unknown>(undefined, {
     transform: optionalBoolean,
   })
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `viewport`, the region that scrolls (`"Messages"`). An `aria-label` given
+   * to the viewport itself wins.
+   */
+  readonly labels = input<MessageScrollerProps["labels"]>()
   /**
    * An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`,
    * `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
@@ -122,6 +129,7 @@ export class KpMessageScroller implements OnInit {
     scrollMargin: this.scrollMargin(),
     peek: this.peek(),
     keepPlace: this.keepPlace(),
+    labels: this.labels(),
     actionsRef: this.actionsRef(),
     onAtBottomChange: (
       atBottom: boolean,

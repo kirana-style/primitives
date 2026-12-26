@@ -4130,7 +4130,7 @@ export const MessageScroller = {
     /** Present while there is more to scroll to: not both ends are in view. */
     hasOverflowY: "[data-has-overflow-y]",
   },
-  /** What scrolls: a region reached by the keyboard, named "Messages". A `role` or an `aria-label` of the caller's wins. */
+  /** What scrolls: a region reached by the keyboard, named "Messages" until the root's `labels` word it in the page's language. A `role` or an `aria-label` of the caller's wins. */
   Viewport: {
     /** Present while the first message is in view. */
     atTop: "[data-at-top]",

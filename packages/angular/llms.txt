@@ -3868,6 +3868,7 @@ Props of its root:
 - `scrollMargin?: number`: The space kept above an item it brings to the top, in pixels. Default: 0.
 - `peek?: number`: How much of the item before an anchored turn stays in view above it, in pixels. Default: 64.
 - `keepPlace?: boolean`: Whether the reader's place is kept when items are put above. Default: true.
+- `labels?: { viewport?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `viewport`, the region that scrolls (`"Messages"`). An `aria-label` given to the viewport itself wins.
 - `actionsRef?: { current: MessageScrollerActions | null }`: An object of the caller's whose `current` is set to the scroller's actions (`scrollToItem`, `scrollToTop`, `scrollToBottom`) while its viewport is in the page, and to `null` after.
 - `(atBottomChanged): { atBottom: boolean; details: ChangeNotice<MessageScrollerAtBottomChangeReason> }`: It came to the end, or left it.
 - `(atTopChanged): { atTop: boolean; details: ChangeNotice<MessageScrollerAtTopChangeReason> }`: It came to the first message, or left it.
@@ -3894,7 +3895,7 @@ Attributes and CSS variables, by part:
     - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
     - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.
-- viewport: What scrolls: a region reached by the keyboard, named "Messages". A `role` or an `aria-label` of the caller's wins.
+- viewport: What scrolls: a region reached by the keyboard, named "Messages" until the root's `labels` word it in the page's language. A `role` or an `aria-label` of the caller's wins.
     - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
     - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.

@@ -12693,7 +12693,7 @@ export const vocabulary = {
           }
         },
         "viewport": {
-          "description": "What scrolls: a region reached by the keyboard, named \"Messages\". A `role` or an `aria-label` of the caller's wins.",
+          "description": "What scrolls: a region reached by the keyboard, named \"Messages\" until the root's `labels` word it in the page's language. A `role` or an `aria-label` of the caller's wins.",
           "states": {
             "atTop": {
               "attribute": "data-at-top",

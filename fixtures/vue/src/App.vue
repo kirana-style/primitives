@@ -2266,6 +2266,7 @@ const stageWords = (step: SortableListMessage) =>
         class="chat"
         data-testid="ms1"
         :peek="20"
+        :labels="{ viewport: 'Discussion' }"
         :actions-ref="chatActions"
         @at-top-change="(atTop: boolean) => (ends = { ...ends, atTop })"
         @at-bottom-change="(atBottom: boolean) => (ends = { ...ends, atBottom })"

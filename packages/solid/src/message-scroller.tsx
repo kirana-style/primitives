@@ -12,6 +12,7 @@ import type {
   MessageScrollerBehavior,
   MessageScrollerDirection,
   MessageScrollerInitial,
+  MessageScrollerProps,
   MessageScrollerState,
 } from "@kirana-ui/core/message-scroller"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
@@ -48,6 +49,12 @@ export type RootProps = PartComponentProps<
     scrollMargin?: number | undefined
     peek?: number | undefined
     keepPlace?: boolean | undefined
+    /**
+     * The words it writes for assistive technology, English by default, each to be given in the
+     * page's language: `viewport`, the region that scrolls (`"Messages"`). An `aria-label` given
+     * to the viewport itself wins.
+     */
+    labels?: MessageScrollerProps["labels"]
     onAtBottomChange?:
       | ((atBottom: boolean, details: ChangeNotice<MessageScrollerAtBottomChangeReason>) => void)
       | undefined
@@ -89,6 +96,7 @@ function Root(props: RootProps): JSX.Element {
     "scrollMargin",
     "peek",
     "keepPlace",
+    "labels",
     "onAtBottomChange",
     "onAtTopChange",
     "onCurrentItemChange",
@@ -106,6 +114,7 @@ function Root(props: RootProps): JSX.Element {
     scrollMargin: local.scrollMargin,
     peek: local.peek,
     keepPlace: local.keepPlace,
+    labels: local.labels,
     actionsRef: local.actionsRef,
     onAtBottomChange: (
       atBottom: boolean,

@@ -2,7 +2,7 @@ import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import { page as browser, userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
-import { details as told } from "../../packages/core/src/part.ts"
+import { details as told, forElement } from "../../packages/core/src/part.ts"
 import { createMessageScroller } from "../../packages/core/src/message-scroller.ts"
 import type {
   MessageScrollerActions,
@@ -70,6 +70,26 @@ describe("a conversation that follows what is written", () => {
     expect(named("Talk")).toEqual([one])
     expect(named("Support")).toEqual([two])
     expect(named("Messages")).toEqual([])
+  })
+
+  it("is named in the page's words by labels, and the viewport's own aria-label wins", () => {
+    const root = mount(`<div><div id="plain"></div><div id="own" aria-label="Talk"></div></div>`)
+    const props = signal<MessageScrollerProps>({ id: "chat", labels: { viewport: "Discussion" } })
+    const made = createMessageScroller(props)
+    const plain = find(root, "plain")
+    const own = find(root, "own")
+    onTestFinished(bind(plain, made.viewport))
+    onTestFinished(bind(own, createMessageScroller(props).viewport))
+    const named = () => [plain, own].map((view) => view.getAttribute("aria-label"))
+    expect(named()).toEqual(["Discussion", "Talk"])
+    props.set({ id: "chat", labels: { viewport: "Nachrichten" } })
+    expect(named()).toEqual(["Nachrichten", "Talk"])
+    props.set({ id: "chat" })
+    expect(named()).toEqual(["Messages", "Talk"])
+    // A framework lays each part's props over its caller's the same way.
+    props.set({ id: "chat", labels: { viewport: "Discussion" } })
+    const placed = forElement(made.viewport.props.peek(), { "aria-label": "Talk" }, "div")
+    expect(placed["aria-label"]).toBeUndefined()
   })
 
   it("keeps the role and the aria-relevant its caller gives the two boxes", () => {

@@ -1032,6 +1032,15 @@ note. Three places hold them:
   makes inside a computation. Held by `packages/solid/test/frame.test.tsx`, which plays a
   controlled Tags Input, Tabs, Accordion, Dialog and Carousel, and an avatar whose `src`
   changes, in Solid's development build with its attribution on.
+- **A Solid part's tag is its last prop.** `Dynamic` reads `component` from the props it is
+  given, and Solid looks a prop up from the last one written. With a part's merged props spread
+  after the tag, every change of them (an item highlighted, then chosen) had Solid look for the
+  tag again and find the one it had. Its development build reports that as `WASTED_RECOMPUTE`,
+  but only once those runs have cost 2 ms within a second, so a slow machine failed a test a
+  fast one passed. A part and `Primitive` write the tag after the props they spread. The tests
+  turn Solid's attribution on without its time budgets (`packages/solid/test/attribution.ts`): a
+  memo that works out the same value five times is told at any speed, and time alone is never a
+  finding. Held by `packages/solid/test/items.test.tsx` (a listbox's and a select's rows).
 - **A list an adapter draws keeps an entry by what it is, not by the object.** Solid 1 drew a
   caller's held month in the same turn, so a calendar's weeks kept by reference were already
   the new month's when focus moved; Solid 2 draws it a microtask later, and the day focus had

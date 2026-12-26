@@ -60,7 +60,8 @@ export function Primitive<
       // Keyed: another function draws the element afresh.
       keyed
       fallback={
-        <Dynamic component={local.as ?? "div"} {...marks()} {...rest}>
+        // The tag last, as a part's: it is found without reading the props before it.
+        <Dynamic {...marks()} {...rest} component={local.as ?? "div"}>
           {local.children}
         </Dynamic>
       }

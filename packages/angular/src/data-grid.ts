@@ -9,6 +9,7 @@ import type {
 import { createDataGrid } from "@kirana-ui/core/data-grid"
 import type {
   DataGrid,
+  DataGridProps,
   DataGridRow,
   DataGridSelectionMode,
   DataGridSort,
@@ -41,6 +42,13 @@ export class KpDataGrid<Value = unknown> implements OnInit {
   readonly defaultSort = input<DataGridSort | null>()
   /** How many rows Page Up and Page Down move focus by. Default 10. */
   readonly pageSize = input<number>()
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `selectAll`, the checkbox that chooses every row (`"Select all"`), and
+   * `selectRow`, a row's checkbox, told the row's value (`"Select row"`, the same for each: name
+   * it after its row). An `aria-label` given to the checkbox itself wins.
+   */
+  readonly labels = input<DataGridProps<Value>["labels"]>()
   readonly kpId = input<string>()
   /** Rows about to be chosen or taken away; `details.cancel()` keeps them. */
   readonly selectedChanged = output<{
@@ -64,6 +72,7 @@ export class KpDataGrid<Value = unknown> implements OnInit {
     sort: this.sort(),
     defaultSort: this.defaultSort(),
     pageSize: this.pageSize(),
+    labels: this.labels(),
     onSelectedChange: (value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) => {
       this.selectedChanged.emit({ value, details })
       if (!details.canceled) {

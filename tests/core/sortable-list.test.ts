@@ -155,6 +155,33 @@ describe("a sortable list", () => {
     expect(name("c")).toBe("Move Publish it")
   })
 
+  it("words a handle's name in the page's language by labels, the handle's own winning", () => {
+    const root = mount(`
+      <div id="list">
+        <div id="a"><button id="a-handle">≡</button><span>Écrire</span></div>
+        <div id="b"><button id="b-handle" aria-label="Glisser">≡</button><span>Dessiner</span></div>
+      </div>`)
+    const props = signal<SortableListProps>({
+      handle: true,
+      labels: { handle: (item) => `Déplacer ${item}` },
+    })
+    const made = createSortableList(props)
+    // A server that was given no label has no name to put in it.
+    expect(made.item(() => ({})).handle.props.peek()["aria-label"]).toBe("Déplacer")
+    onTestFinished(bind(find(root, "list"), made.list))
+    for (const id of ["a", "b"]) {
+      const item = made.item(() => ({ value: id }))
+      onTestFinished(bind(find(root, id), item))
+      onTestFinished(bind(find(root, `${id}-handle`), item.handle))
+    }
+    const name = (id: string) => find(root, `${id}-handle`).getAttribute("aria-label")
+    expect(name("a")).toBe("Déplacer Écrire")
+    expect(name("b")).toBe("Glisser")
+    props.set({ handle: true })
+    expect(name("a")).toBe("Move Écrire")
+    expect(name("b")).toBe("Glisser")
+  })
+
   it("says the keys on what takes them, in the page's words, and on nothing that cannot move", () => {
     const said = (root: HTMLElement, id: string) => find(root, id).getAttribute("aria-description")
     const whole = sortable({}, { off: ["cherry"] })

@@ -1766,6 +1766,7 @@ Props of its root:
 - `defaultPlaying?: boolean`: Whether it plays to begin with, when the caller does not hold `playing`. Default `true`.
 - `allowMouseDrag?: boolean`: Whether a mouse drags the slides. Default `true`.
 - `actionsRef?: { current: CarouselActions | null }`: Where the carousel puts its actions for a caller outside its parts: `current` holds them while it is in the page, and is `null` once it is gone.
+- `labels?: { roleDescription?: string; itemRoleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `roleDescription`, what a screen reader calls the root's kind (`"carousel"`), and `itemRoleDescription`, what it calls a slide's (`"slide"`). It names nothing: give the root and a slide an `aria-label`, and each button its text or one.
 - `(indexChanged): { index: number; details: ChangeDetails<CarouselIndexChangeReason> }`: Heard as the view is about to be at another slide: `details.cancel()` keeps the index as it was.
 - `(playingChanged): { playing: boolean; details: ChangeDetails<CarouselPlayingChangeReason> }`: About to stop or start playing; `details.cancel()` keeps it as it was.
 
@@ -1986,7 +1987,8 @@ Props of its root:
 - `required?: boolean`: Needed by the form. A colour always has a value, so this only says so.
 - `name?: string`: With a name, the value is submitted with the form around the picker.
 - `form?: string`: The id of the form the picker belongs to, when it is not inside it.
-- `getAriaValueText?: (text: string, thumb: ColorPickerThumb, color: Hsva) => string`: What assistive technology reads for a thumb, when the written one is not enough.
+- `getAriaValueText?: (text: string, thumb: ColorPickerThumb, color: Hsva) => string`: What assistive technology reads for a thumb, in place of the text written: the area's, in English (`"Saturation 60%, Brightness 80%"`), a slider's a number with its unit (`"120°"`, `"50%"`). It is given that text, the thumb (`"area"`, `"hue"` or `"alpha"`) and the colour, whose `s` and `v` are the area's saturation and brightness: words the area's in the page's language.
+- `labels?: { areaRoleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `areaRoleDescription`, what a screen reader calls the kind of the area's thumb (`"2D slider"`). What that thumb reads is `getAriaValueText`'s. It names nothing: give each thumb and each channel's input an `aria-label`.
 - `(valueChanged): { value: string; details: ChangeDetails<ColorPickerValueChangeReason> }`: Each step of a drag, each key, each colour typed or chosen; `details.cancel()` keeps it.
 - `(valueCommitted): { value: string; details: ChangeNotice<ColorPickerValueCommittedReason> }`: When the pointer lets go, after each key, when a typed channel is left: the value to save.
 - `(formatChanged): { format: ColorFormat; details: ChangeDetails<ColorPickerFormatChangeReason> }`: When the format trigger goes to the next format; `details.cancel()` keeps it.
@@ -2647,6 +2649,7 @@ Props of its root:
 - `[(sort)]: DataGridSort | null`: The column the rows are sorted by, and which way; `null` for none: `{ column, direction }`, the `column` its header was given and `"ascending"` or `"descending"`. The type is `DataGridSort`, of the package's root.
 - `defaultSort?: DataGridSort | null`: The sort at first, when the caller does not hold `sort`. Read once.
 - `pageSize?: number`: How many rows Page Up and Page Down move focus by. Default 10.
+- `labels?: { selectAll?: string; selectRow?: (value: Value) => string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `selectAll`, the checkbox that chooses every row (`"Select all"`), and `selectRow`, a row's checkbox, told the row's value (`"Select row"`, the same for each: name it after its row). An `aria-label` given to the checkbox itself wins.
 - `(selectedChanged): { value: Value[]; details: ChangeDetails<DataGridSelectedChangeReason> }`: Rows about to be chosen or taken away; `details.cancel()` keeps them.
 - `(sortChanged): { value: DataGridSort; details: ChangeDetails<DataGridSortChangeReason> }`: A sortable header pressed, with the sort asked for; `details.cancel()` keeps the sort.
 
@@ -2676,12 +2679,12 @@ Attributes and CSS variables, by part:
     - `data-sort-direction="ascending | descending"`: Which way the rows are sorted by this column, on the column sorted by.
 - cell: One cell of a row. The arrows move between cells; Enter or F2 gives focus to the first control it holds and Escape brings it back.
     - `data-highlighted`: Present on the cell focus is on, or in, while it is in the grid.
-- selectAll: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all" where it has no `aria-label` of its own.
+- selectAll: A checkbox that chooses every row in the page that can be chosen, or takes them all away. Mixed while some are chosen. Chooses nothing unless rows are chosen several at a time. It draws what it is given: the design draws the tick and the dash by its attributes. It is named "Select all": the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-disabled`: Present when it chooses nothing.
     - `data-indeterminate`: Present while some rows are chosen and not all.
-- selectRow: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row" where it has no `aria-label` of its own: name each after its row (`aria-label="Select Report.pdf"`), or every row's is read the same.
+- selectRow: A checkbox that chooses its row, or takes it away, whatever keys are held. Chooses nothing in a row that cannot be chosen. It draws what it is given, as `SelectAll` does. It is named "Select row", the same in every row: name each after its row, in the page's language, with the root's `labels` (`selectRow`, told the row's value) or an `aria-label` of its own (`aria-label="Select Report.pdf"`), which wins.
     - `data-checked`: Present when it is checked.
     - `data-unchecked`: Present when it is not checked.
     - `data-disabled`: Present when it chooses nothing.
@@ -4808,6 +4811,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, giving none is then invalid.
 - `name?: string`: With a name, the value is submitted with the form around it; none is submitted as empty.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
+- `labels?: { item?: (value: number, count: number) => string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `item`, an item, told what it gives (its place, or the value where it holds a half) and how many items there are (`"3 of 5"`, `"2.5 of 5"`). An `aria-label` given to the item itself wins.
 - `(valueChanged): { value: number; details: ChangeDetails<RatingValueChangeReason> }`: The change with why it happened; `details.cancel()` keeps the value.
 - `(hoverChanged): number | null`: The value the pointer is over, and `null` as it leaves: nothing is chosen by it.
 
@@ -4831,7 +4835,7 @@ Attributes and CSS variables, by part:
     - `data-focused`: Inside a Field: present while the control has focus.
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
-- item: One item (a star): pressed, the value is its place, or half of it.
+- item: One item (a star): pressed, the value is its place, or half of it. It is named by its place and the count ("3 of 5"): the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-checked`: Present on the item that holds the value.
     - `data-filled`: Present on every item up to the value drawn: the one a pointer is over, or the one held. Inside a Field it says this too, not whether the field has a value.
     - `data-half`: Present on the item the value drawn fills by half, which has `data-filled` too. No variable says how much is filled: a design draws the half, an element of its own in the item (a filled star over an empty one) clipped to its first half: `[data-half] .star-fill { clip-path: inset(0 50% 0 0) }`, `inset(0 0 0 50%)` where the text runs right to left.
@@ -5378,6 +5382,7 @@ Props of its root:
 - `handle?: boolean`: Whether an item is dragged by its `kpSortableListHandle` alone, which then takes the keys. Without it the whole item is dragged, and is a stop for Tab.
 - `message?: (message: SortableListMessage) => string`: The words said for each step; returning nothing keeps the English default.
 - `instructions?: string`: What a screen reader is told of the keys before an item is picked up, in the page's language: the description of what takes them, the item or its handle. `""` for none. Default `"Press Space or Enter to pick it up, then the arrow keys to move it."`.
+- `labels?: { handle?: (item: string) => string }`: The name it writes for assistive technology, English by default, to be given in the page's language: `handle`, an item's `Handle`, told what the item is called (`"Move <item>"`): its `label`, else its `aria-label`, else its text, which is `""` on a server that was given no `label`. An `aria-label` given to the handle itself wins. The words said as an item moves are `message`'s, and what is told of the keys is `instructions`.
 - `(moved): { move: SortableListMove; details: ChangeDetails<SortableListMoveReason> }`: An item let go at another place: its value, and its places before and after, from 0. `details.cancel()` refuses it, and the item goes back.
 
 Each part, and its own props:
@@ -5393,7 +5398,7 @@ Each part, and its own props:
 
 The caller holds the order: it draws the items from it, keyed by what each is, and moves an item where the root's `(moved)`, whose `$event` is `{ move, details }` says (`move.from` and `move.to` are places from 0: `const [item] = next.splice(move.from, 1); next.splice(move.to, 0, item)`). A drop where the item began is not told. While an item is dragged nothing in the page moves: each item says how far to draw itself from where it lies (`--sortable-list-item-offset-x` and `-y`), the dragged one following the pointer and the others making room, and the design draws it there: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`. A transition of the items that make room is written for the list while it is dragged and not for the dragged item (`[data-dragging] > .item:not([data-dragging]) { transition: translate 150ms }`), so a drop, whose items are drawn where they then lie as the page takes the new order, does not glide. A dropped item keeps where it is drawn until the page holds the new order, a task at most, so no frame shows the old one; focus that moving its element took away is put back on it.
 
-The whole item is dragged and is a stop for Tab (`tabindex="0"`); with `handle` on the root each item's `Handle` is, and only a press on it drags. Space or Enter picks the item up, the arrows move it (Up and Down, or Left and Right where the items lie side by side, as the text reads), Home and End take it to an end, Space or Enter drops it, and Escape, Tab or focus leaving puts it back. A mouse, a finger or a pen drags it once it has moved 4px; a press on a control in the item (a button, a link, a field) is that control's, and the click that ends a drag presses nothing. On a touch screen the design gives what is dragged `touch-action: none`, or the finger scrolls the page: a `Handle` leaves the rest of the item to scroll. `Status` says each step politely; draw it out of sight but in the page (not `display: none`), and give the root `message` for another language. Before that, what takes the keys (the item, or its `Handle`) says how to pick it up in its `aria-description`: the root's `instructions`, English by default. A `Handle` is named after its item ("Move Write the post"), so one drawn as a grip needs nothing; its own `aria-label` is the name in another language. A disabled item cannot be picked up, and the others still move past it. Not built: moving an item to another list, a tree, a drag preview, files dropped from the desktop, and scrolling a long list as an item is dragged to its edge.
+The whole item is dragged and is a stop for Tab (`tabindex="0"`); with `handle` on the root each item's `Handle` is, and only a press on it drags. Space or Enter picks the item up, the arrows move it (Up and Down, or Left and Right where the items lie side by side, as the text reads), Home and End take it to an end, Space or Enter drops it, and Escape, Tab or focus leaving puts it back. A mouse, a finger or a pen drags it once it has moved 4px; a press on a control in the item (a button, a link, a field) is that control's, and the click that ends a drag presses nothing. On a touch screen the design gives what is dragged `touch-action: none`, or the finger scrolls the page: a `Handle` leaves the rest of the item to scroll. `Status` says each step politely; draw it out of sight but in the page (not `display: none`), and give the root `message` for another language. Before that, what takes the keys (the item, or its `Handle`) says how to pick it up in its `aria-description`: the root's `instructions`, English by default. A `Handle` is named after its item ("Move Write the post"), so one drawn as a grip needs nothing; the root's `labels` (`handle`, told what the item is called) words it in another language, and an `aria-label` of its own wins. A disabled item cannot be picked up, and the others still move past it. Not built: moving an item to another list, a tree, a drag preview, files dropped from the desktop, and scrolling a long list as an item is dragged to its edge.
 
 Attributes and CSS variables, by part:
 
@@ -5408,7 +5413,7 @@ Attributes and CSS variables, by part:
     - `data-disabled`: Present when it cannot be picked up: it, or the list, is disabled.
     - `--sortable-list-item-offset-x`: How far across to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.
     - `--sortable-list-item-offset-y`: How far down to draw the item from where it lies: the dragged one as far as the pointer has taken it, or to its new place where the keys move it; another as far as it makes room. Absent while it is drawn where it lies. The design moves it: `translate: var(--sortable-list-item-offset-x, 0) var(--sortable-list-item-offset-y, 0)`.
-- handle: The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. It is named after its item ("Move Write the post"), which an `aria-label` of its own replaces.
+- handle: The button that drags its item, where the root says `handle`: the stop for Tab and the keys, in the item's place. It is named after its item ("Move Write the post"): the root's `labels` words it in the page's language, and an `aria-label` given to it wins.
     - `data-orientation="vertical | horizontal"`: Whether the items lie one under the other or side by side.
     - `data-dragging`: Present while its item is picked up.
     - `data-disabled`: Present when its item cannot be picked up.

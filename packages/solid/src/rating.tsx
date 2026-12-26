@@ -41,6 +41,7 @@ function Root(props: RootProps): JSX.Element {
     "required",
     "name",
     "form",
+    "labels",
     "id",
     "children",
   ])
@@ -61,6 +62,7 @@ function Root(props: RootProps): JSX.Element {
       required: local.required,
       name: local.name,
       form: local.form,
+      labels: local.labels,
       onValueChange: (value: number, details: ChangeDetails<RatingValueChangeReason>) =>
         local.onValueChange?.(value, details),
       onHoverChange: (value: number | null) => local.onHoverChange?.(value),

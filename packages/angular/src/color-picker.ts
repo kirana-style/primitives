@@ -70,7 +70,21 @@ export class KpColorPicker implements OnInit {
   readonly name = input<string>()
   /** The id of the form the picker belongs to, when it is not inside it. */
   readonly form = input<string>()
+  /**
+   * What assistive technology reads for a thumb, in place of the text written: the area's, in
+   * English (`"Saturation 60%, Brightness 80%"`), a slider's a number with its unit (`"120°"`,
+   * `"50%"`). It is given that text, the thumb (`"area"`, `"hue"` or `"alpha"`) and the colour,
+   * whose `s` and `v` are the area's saturation and brightness: words the area's in the page's
+   * language.
+   */
   readonly getAriaValueText = input<ColorPickerProps["getAriaValueText"]>()
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `areaRoleDescription`, what a screen reader calls the kind of the area's
+   * thumb (`"2D slider"`). What that thumb reads is `getAriaValueText`'s. It names nothing:
+   * give each thumb and each channel's input an `aria-label`.
+   */
+  readonly labels = input<ColorPickerProps["labels"]>()
   readonly kpId = input<string>()
   /** Each step of a drag, each key, each colour typed or chosen; `details.cancel()` keeps it. */
   readonly valueChanged = output<{
@@ -106,6 +120,7 @@ export class KpColorPicker implements OnInit {
     name: this.name(),
     form: this.form(),
     getAriaValueText: this.getAriaValueText(),
+    labels: this.labels(),
     onValueChange: (value: string, details: ChangeDetails<ColorPickerValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {

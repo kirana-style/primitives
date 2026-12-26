@@ -15,7 +15,7 @@ import { effect } from "@kirana-ui/core"
 import type { ChangeDetails, StateOf } from "@kirana-ui/core"
 import type { RatingValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRating } from "@kirana-ui/core/rating"
-import type { Rating } from "@kirana-ui/core/rating"
+import type { Rating, RatingProps } from "@kirana-ui/core/rating"
 import type { Vocabulary } from "@kirana-ui/core/vocabulary"
 
 import { KP_DIRECTION } from "./direction-token"
@@ -44,6 +44,13 @@ export class KpRating implements OnInit {
   readonly name = input<string>()
   /** The id of the form the control belongs to, when it is not inside it. */
   readonly form = input<string>()
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `item`, an item, told what it gives (its place, or the value where it holds
+   * a half) and how many items there are (`"3 of 5"`, `"2.5 of 5"`). An `aria-label` given to
+   * the item itself wins.
+   */
+  readonly labels = input<RatingProps["labels"]>()
   readonly kpId = input<string>()
   /** The change with why it happened; `details.cancel()` keeps the value. */
   readonly valueChanged = output<{
@@ -68,6 +75,7 @@ export class KpRating implements OnInit {
     required: this.required(),
     name: this.name(),
     form: this.form(),
+    labels: this.labels(),
     onValueChange: (value: number, details: ChangeDetails<RatingValueChangeReason>) => {
       this.valueChanged.emit({ value, details })
       if (!details.canceled) {

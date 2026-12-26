@@ -38,6 +38,7 @@ function Root(props: RootProps): JSX.Element {
     handle: props.handle,
     message: props.message,
     instructions: props.instructions,
+    labels: props.labels,
     onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
       props.onMove?.(move, details),
   }))

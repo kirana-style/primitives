@@ -35,12 +35,13 @@ function Root({
   onMove,
   message,
   instructions,
+  labels,
   children,
 }: RootProps): ReactElement {
   const direction = useContext(DirectionContext) ?? undefined
   const controller = useController<SortableListProps, Controller>(
     within(createSortableList, { direction }),
-    { orientation, disabled, handle, onMove, message, instructions }
+    { orientation, disabled, handle, onMove, message, instructions, labels }
   )
   return <Context.Provider value={controller}>{children}</Context.Provider>
 }

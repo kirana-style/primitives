@@ -94,6 +94,13 @@ export class KpCarousel implements OnInit {
    * while it is in the page, and is `null` once it is gone.
    */
   readonly actionsRef = input<{ current: CarouselActions | null }>()
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `roleDescription`, what a screen reader calls the root's kind
+   * (`"carousel"`), and `itemRoleDescription`, what it calls a slide's (`"slide"`). It names
+   * nothing: give the root and a slide an `aria-label`, and each button its text or one.
+   */
+  readonly labels = input<CarouselProps["labels"]>()
   readonly kpId = input<string>()
   readonly indexChanged = output<{
     index: number
@@ -138,6 +145,7 @@ export class KpCarousel implements OnInit {
     defaultPlaying: this.defaultPlaying(),
     allowMouseDrag: this.allowMouseDrag(),
     actionsRef: this.actionsRef(),
+    labels: this.labels(),
     onIndexChange: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) => {
       this.indexChanged.emit({ index, details })
       // Written back only to a caller who holds it.

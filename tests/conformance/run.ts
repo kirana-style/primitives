@@ -3761,8 +3761,12 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
 
     const slide = () => id("cr1-output").textContent()
     expect((await attribute("cr1", "role")) === "region", "a carousel is a region")
-    expect((await attribute("cr1", "aria-roledescription")) === "carousel", "called a carousel")
-    expect((await attribute("cr1-0", "aria-roledescription")) === "slide", "of slides")
+    expect((await attribute("cr1", "aria-roledescription")) === "carrousel", "called so")
+    expect((await attribute("cr1-0", "aria-roledescription")) === "diapositive", "of slides")
+    expect(
+      (await attribute("cr2", "aria-roledescription")) === "carousel",
+      "in English where the page gives no word"
+    )
     expect((await attribute("cr1-0", "data-current")) === "", "the first is where it begins")
     expect((await attribute("cr1-previous", "disabled")) === "", "with nothing before it")
     expect((await attribute("cr1-next", "disabled")) === null, "and more after")
@@ -5687,6 +5691,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await attribute("rt1", "role")) === "radiogroup", "a rating is a radio group")
     expect((await attribute("rt1-2", "aria-checked")) === "true", "the item at its value is chosen")
     expect((await attribute("rt1-2", "tabindex")) === "0", "and is where Tab stops")
+    expect((await attribute("rt1-2", "aria-label")) === "2 sur 5", "named in the page's words")
     expect((await attribute("rt1-3", "data-filled")) === null, "the items after it are not filled")
     await snapshot("a rating at rest")
     await press("rt1-4")
@@ -5695,6 +5700,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     await id("rt1-4").focus()
     await key("ArrowLeft")
     expect((await text("rt1-output")) === "3.5", "an arrow moves by half where halves are given")
+    expect((await attribute("rt1-4", "aria-label")) === "3.5 sur 5", "and its item says the half")
     expect((await attribute("rt1-4", "data-half")) === "", "the item it half fills says so")
     expect((await focused()) === "rt1-4", "focus is on the item that holds the value")
     expect(
@@ -6037,6 +6043,10 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await sent()) === "#ff0000ff", "which is what a form reads")
     expect((await attribute("pk1-area-thumb", "role")) === "slider", "its area's thumb a slider")
     expect(
+      (await attribute("pk1-area-thumb", "aria-roledescription")) === "curseur 2D",
+      "of a kind called in the page's words"
+    )
+    expect(
       (await attribute("pk1-area-thumb", "aria-valuetext")) === "Saturation 100%, Brightness 100%",
       "which says both of what it moves"
     )
@@ -6370,7 +6380,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await attribute("so1-cherry", "data-disabled")) === "", "which says so")
     expect((await attribute("so2-one", "tabindex")) === null, "an item its handle drags is none")
     expect((await attribute("so2-one-handle", "type")) === "button", "its handle is a button")
-    expect((await attribute("so2-one-handle", "aria-label")) === "Move one", "named after its item")
+    expect((await attribute("so2-one-handle", "aria-label")) === "Déplacer one", "named after it")
     expect(
       (await attribute("so1-apple", "aria-description"))?.startsWith("Press Space or Enter") ===
         true,
@@ -6493,6 +6503,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await attribute("dg1-h-name", "aria-sort")) === "ascending", "the sort is said")
     expect((await attribute("dg1-h-size", "aria-sort")) === null, "by one header")
     expect((await attribute("dg1-all", "aria-checked")) === "mixed", "select-all says some are")
+    expect((await attribute("dg1-all", "aria-label")) === "Tout choisir", "in the page's words")
+    expect(
+      (await attribute("dg1-notes-box", "aria-label")) === "Choisir notes",
+      "and a row's box is named after its row"
+    )
     expect((await order()) === "archive,budget,notes,photo", "the page draws its rows sorted")
     await snapshot("a data grid at rest")
 

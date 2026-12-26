@@ -11,6 +11,8 @@ and the caller draws its rows in that order (`sort` holds it).
 One cell has focus at a time; a control a cell holds is reached with Enter or F2 and left
 with Escape, and Tab leaves the grid past such controls, whatever their `tabindex`. Rows are
 chosen with `selectionMode`; `SelectAll` and `SelectRow` are the checkboxes for it.
+Every row's checkbox is named "Select row": the root's `labels` names each after its row
+(`selectRow`, told the row's `value`) and words `selectAll`, in the page's language.
 
 ## A sortable list
 
@@ -22,8 +24,8 @@ the caller holds the order and moves the item in it when the root's `onMove` say
 
 Draw its `Status` out of sight, never `display: none`: each step is said there. A `Handle`
 is named after its item, and what takes the keys describes them (`instructions`): both in
-English, so in another language give `instructions`, `message` and each handle's
-`aria-label`.
+English, so in another language give the root `instructions`, `message` and
+`labels` (`handle`, told what the item is called).
 
 ## When something is wrong
 

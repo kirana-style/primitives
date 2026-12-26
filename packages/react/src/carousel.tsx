@@ -48,6 +48,7 @@ function Root({
   onPlayingChange,
   allowMouseDrag,
   actionsRef,
+  labels,
   id,
   ...rest
 }: RootProps): ReactElement {
@@ -67,6 +68,7 @@ function Root({
       onPlayingChange,
       allowMouseDrag,
       actionsRef,
+      labels,
       id,
     }
   )

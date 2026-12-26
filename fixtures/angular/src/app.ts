@@ -2546,6 +2546,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           aria-label="Pictures"
           class="carousel"
           data-testid="cr1"
+          [labels]="pictureWords"
           (indexChanged)="slide.set('' + $event.index)"
         >
           <div kpCarouselViewport class="carousel-view" data-testid="cr1-view">
@@ -4262,6 +4263,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
               aria-label="Stars"
               class="rating"
               data-testid="rt1"
+              [labels]="starWords"
               (valueChanged)="stars.set('' + $event.value)"
             >
               <span
@@ -4555,6 +4557,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             [alpha]="true"
             class="color-picker"
             data-testid="pk1"
+            [labels]="colorWords"
             (valueChanged)="hue.set($event.value)"
             (valueCommitted)="kept.set($event.value)"
             (formatChanged)="written.set($event.format)"
@@ -4815,6 +4818,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             [handle]="true"
             [instructions]="'Space moves it'"
             [message]="stageWords"
+            [labels]="stageNames"
             (moved)="moveStage($event.move)"
           >
             <div kpSortableListList class="sortable" aria-label="Stages" data-testid="so2">
@@ -4855,6 +4859,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
             (selectedChanged)="gridPicks.set($event.value.join(','))"
             class="data-grid"
             data-testid="dg1"
+            [labels]="gridWords"
           >
             <thead kpDataGridHeader data-testid="dg1-head">
               <tr kpDataGridRow data-testid="dg1-head-row">
@@ -5413,6 +5418,19 @@ export class App {
   protected readonly colors = ["red", "green"]
   protected readonly tagged = signal("red,green")
   protected readonly fileWords = { remove: (name: string) => `Retirer ${name}` }
+  protected readonly pictureWords = {
+    roleDescription: "carrousel",
+    itemRoleDescription: "diapositive",
+  }
+  protected readonly starWords = {
+    item: (value: number, among: number) => `${value} sur ${among}`,
+  }
+  protected readonly colorWords = { areaRoleDescription: "curseur 2D" }
+  protected readonly stageNames = { handle: (item: string) => `Déplacer ${item}` }
+  protected readonly gridWords = {
+    selectAll: "Tout choisir",
+    selectRow: (file: string) => `Choisir ${file}`,
+  }
   protected readonly tagWords = {
     remove: (tag: string) => `Retirer ${tag}`,
     edit: (tag: string) => `Modifier ${tag}`,

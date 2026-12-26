@@ -135,11 +135,19 @@ note. Three places hold them:
   was announced in English, and a person who speaks to the page could not press it by what they
   read. A part cannot know on a server whether its caller gave it text, so Clear writes no name:
   its content names it, and one that shows only an icon is given an `aria-label`. The words these
-  components, a pagination and a number field do write are their roots' `labels`, each a default.
+  components, a pagination and a number field do write are their roots' `labels`, each a default,
+  and so are a rating's items, a data grid's checkboxes and a sortable list's handles. A role
+  description is a word too: a number field's, a carousel's and its slides', and the thumb's of
+  a colour picker's area are in `labels`. A component that writes a new English word gives it an
+  entry there, a string, or a function of what the name is about, or a prop of its own.
   Held by `tests/core/file-upload.test.ts` and `tests/core/tags-input.test.ts` ("leaves Clear to
   be named by the text it shows, or by its own aria-label"), the same two with
-  `tests/core/pagination.test.ts` and `tests/core/number-field.test.ts` ("is named in the page's
-  words by labels"), and the `tagging`, `picking` and `entry` scenarios.
+  `tests/core/pagination.test.ts`, `tests/core/number-field.test.ts`, `tests/core/rating.test.ts`
+  and `tests/core/data-grid.test.ts` ("is named in the page's words by labels"),
+  `tests/core/sortable-list.test.ts` ("words a handle's name in the page's language by labels"),
+  `tests/core/carousel.test.ts` ("is called in the page's words by labels"),
+  `tests/core/color-picker.test.ts` ("is worded in the page's language by labels"), and the
+  `tagging`, `picking`, `entry`, `editing`, `grid`, `sorting`, `pieces` and `exploring` scenarios.
 - **A state is told once.** A password input's toggle changed its name with the state ("Show
   password", "Hide password") and wrote `aria-pressed` too, so a screen reader said the state
   twice ("Hide password, pressed"). A name that says what a press does is the state: the toggle

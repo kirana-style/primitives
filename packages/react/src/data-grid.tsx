@@ -44,6 +44,7 @@ function Root<Value = unknown>({
   defaultSort,
   onSortChange,
   pageSize,
+  labels,
   id,
   ...rest
 }: RootProps<Value>): ReactElement {
@@ -58,6 +59,7 @@ function Root<Value = unknown>({
     defaultSort,
     onSortChange,
     pageSize,
+    labels,
     id,
   })
   return (

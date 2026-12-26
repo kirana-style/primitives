@@ -8,6 +8,7 @@ import { createCarousel } from "@kirana-ui/core/carousel"
 import type {
   CarouselActions,
   CarouselAutoplay,
+  CarouselProps,
   CarouselState,
   Carousel as Controller,
 } from "@kirana-ui/core/carousel"
@@ -92,6 +93,13 @@ export type RootProps = PartComponentProps<
      * while it is in the page, and is `null` once it is gone.
      */
     actionsRef?: { current: CarouselActions | null } | undefined
+    /**
+     * The words it writes for assistive technology, English by default, each to be given in the
+     * page's language: `roleDescription`, what a screen reader calls the root's kind
+     * (`"carousel"`), and `itemRoleDescription`, what it calls a slide's (`"slide"`). It names
+     * nothing: give the root and a slide an `aria-label`, and each button its text or one.
+     */
+    labels?: CarouselProps["labels"]
     id?: string | undefined
   }
 >
@@ -109,6 +117,7 @@ function Root(props: RootProps): JSX.Element {
     "defaultPlaying",
     "onPlayingChange",
     "allowMouseDrag",
+    "labels",
     "actionsRef",
     "id",
     "render",
@@ -126,6 +135,7 @@ function Root(props: RootProps): JSX.Element {
     playing: local.playing,
     defaultPlaying: local.defaultPlaying,
     allowMouseDrag: local.allowMouseDrag,
+    labels: local.labels,
     actionsRef: local.actionsRef,
     onIndexChange: (index: number, details: ChangeDetails<CarouselIndexChangeReason>) =>
       local.onIndexChange?.(index, details),

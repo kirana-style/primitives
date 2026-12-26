@@ -29,6 +29,7 @@
     name,
     form,
     getAriaValueText,
+    labels,
     id,
     children,
     ...rest
@@ -65,6 +66,7 @@
         name,
         form,
         getAriaValueText,
+        labels,
       })
     )
   )

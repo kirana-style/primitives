@@ -20,6 +20,7 @@
     defaultSort,
     onSortChange,
     pageSize,
+    labels,
     id,
     ...rest
   }: RootProps<Value> = $props()
@@ -48,6 +49,7 @@
     defaultSort,
     onSortChange: sortBy,
     pageSize,
+    labels,
   }))
   provide(made as DataGrid)
 </script>

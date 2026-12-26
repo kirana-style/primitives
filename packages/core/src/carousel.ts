@@ -83,6 +83,15 @@ export interface CarouselProps {
    * a pen, a wheel and the keys scroll it as the browser does, whatever this says.
    */
   allowMouseDrag?: boolean | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `roleDescription`, what a screen reader calls the root's kind
+   * (`"carousel"`), and `itemRoleDescription`, what it calls a slide's (`"slide"`). It names
+   * nothing: give the root and a slide an `aria-label`, and each button its text or one.
+   */
+  labels?:
+    | { roleDescription?: string | undefined; itemRoleDescription?: string | undefined }
+    | undefined
 }
 
 /**
@@ -700,7 +709,7 @@ export function createCarousel(
       props: computed(() => ({
         id,
         role: "region",
-        "aria-roledescription": "carousel",
+        "aria-roledescription": props.get().labels?.roleDescription ?? "carousel",
         "data-orientation": orientation.get(),
         "data-playing": flag(playing.get()),
       })),
@@ -820,7 +829,7 @@ export function createCarousel(
       return {
         props: computed(() => ({
           role: "group",
-          "aria-roledescription": "slide",
+          "aria-roledescription": props.get().labels?.itemRoleDescription ?? "slide",
           "data-orientation": orientation.get(),
           // By the place it is given, so a server says it as a browser does.
           "data-current": flag(index.get() === place.get()),

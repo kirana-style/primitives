@@ -175,6 +175,22 @@ describe("a colour picker before there is a page", () => {
     expect(made.eyeDropperTrigger.props.peek().hidden).toBe("")
   })
 
+  it("is worded in the page's language by labels and getAriaValueText", () => {
+    const made = createColorPicker(
+      signal<ColorPickerProps>({
+        defaultValue: "hsl(200, 50%, 40%)",
+        labels: { areaRoleDescription: "curseur 2D" },
+        getAriaValueText: (text, thumb, { s, v }) =>
+          thumb === "area" ? `Saturation ${Math.round(s)} %, luminosité ${Math.round(v)} %` : text,
+      })
+    )
+    expect(made.areaThumb.props.peek()).toMatchObject({
+      "aria-roledescription": "curseur 2D",
+      "aria-valuetext": "Saturation 67 %, luminosité 60 %",
+    })
+    expect(made.channelSliderThumb("hue").props.peek()["aria-valuetext"]).toBe("200°")
+  })
+
   it("moves a thumb back by its own share when thumbs stay inside", () => {
     const made = createColorPicker(
       // Saturation 100, brightness 50.

@@ -10,6 +10,7 @@ import type {
 } from "../../packages/core/src/data-grid.ts"
 import { dataGridVocabulary } from "../../packages/core/src/data-grid.vocabulary.ts"
 import type { Direction } from "../../packages/core/src/direction.ts"
+import { forElement } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { faults, known, recorder } from "../../packages/core/src/testing.ts"
 import { focused, mount } from "./page.ts"
@@ -412,6 +413,28 @@ describe("a data grid", () => {
     get("gamma-box").click()
     await userEvent.click(get("alpha-box"))
     expect(chosen(root)).toEqual(["delta"])
+  })
+
+  it("is named in the page's words by labels, and a box's own aria-label wins", () => {
+    const { get, made, props } = grid({
+      selectionMode: "multiple",
+      labels: { selectRow: (row) => `Choisir ${row}` },
+    })
+    expect(attribute(get("alpha-box"), "aria-label")).toBe("Choisir alpha")
+    expect(attribute(get("beta-box"), "aria-label")).toBe("Choisir beta")
+    // A word that is not given stays the default.
+    expect(attribute(get("all"), "aria-label")).toBe("Select all")
+    props.set({ ...props.peek(), labels: { selectAll: "Tout choisir" } })
+    expect(attribute(get("all"), "aria-label")).toBe("Tout choisir")
+    expect(attribute(get("alpha-box"), "aria-label")).toBe("Select row")
+    const own = mount(`<button aria-label="Ma ligne"></button>`).querySelector("button")!
+    onTestFinished(bind(own, made.row("alpha").checkbox))
+    expect(own.getAttribute("aria-label")).toBe("Ma ligne")
+    // A framework lays each part's props over its caller's the same way.
+    for (const part of [made.selectAll, made.row("alpha").checkbox]) {
+      const placed = forElement(part.props.peek(), { "aria-label": "Ma ligne" }, "button")
+      expect(placed["aria-label"]).toBeUndefined()
+    }
   })
 
   it("asks for a sort when a sortable header is pressed, and says the sort", async () => {

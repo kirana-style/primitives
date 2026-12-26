@@ -56,6 +56,18 @@ export interface DataGridProps<Value = unknown> {
     | undefined
   /** How many rows Page Up and Page Down move focus by. Default 10. */
   pageSize?: number | undefined
+  /**
+   * The words it writes for assistive technology, English by default, each to be given in the
+   * page's language: `selectAll`, the checkbox that chooses every row (`"Select all"`), and
+   * `selectRow`, a row's checkbox, told the row's value (`"Select row"`, the same for each: name
+   * it after its row). An `aria-label` given to the checkbox itself wins.
+   */
+  labels?:
+    | {
+        selectAll?: string | undefined
+        selectRow?: ((value: Value) => string) | undefined
+      }
+    | undefined
 }
 
 export interface DataGridRowOptions {
@@ -173,6 +185,8 @@ export function createDataGrid<Value = unknown>(
   })
   const chosen = computed(() => new Set(selected.get()))
   const mode = computed<DataGridSelectionMode>(() => props.get().selectionMode ?? "none")
+  // Read apart from the other props, so that a change of those draws no row's checkbox again.
+  const labels = computed(() => props.get().labels)
 
   let rootElement: HTMLElement | undefined
   const focus = createGridFocus({
@@ -551,7 +565,7 @@ export function createDataGrid<Value = unknown>(
           role: "checkbox",
           "aria-checked": now === "all" ? "true" : now === "some" ? "mixed" : "false",
           "aria-disabled": off ? "true" : undefined,
-          ...defaultLabel("Select all"),
+          ...defaultLabel(labels.get()?.selectAll ?? "Select all"),
           "data-checked": flag(now === "all"),
           "data-unchecked": flag(now === "none"),
           "data-indeterminate": flag(now === "some"),
@@ -607,12 +621,13 @@ export function createDataGrid<Value = unknown>(
           props: computed(() => {
             const off = !choosing.get() || Boolean(options().disabled)
             const on = isChosen.get()
+            const named = valued ? labels.get()?.selectRow?.(value) : undefined
             return {
               type: "button",
               role: "checkbox",
               "aria-checked": String(on),
               "aria-disabled": off ? "true" : undefined,
-              ...defaultLabel("Select row"),
+              ...defaultLabel(named ?? "Select row"),
               "data-checked": flag(on),
               "data-unchecked": flag(!on),
               "data-disabled": flag(off),

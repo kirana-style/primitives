@@ -20,17 +20,17 @@ function sliderOf(element: HTMLElement): [ColorPickerSliderChannel, Orientation 
 }
 
 /**
- * `<kui-color-picker>` around `kui-part="root"`, which holds an `area` with its `area-thumb`,
- * a `channel-slider` for each channel it moves (`kui-channel`: `hue` or `alpha`, and
+ * `<kui-color-picker>` around `kui-part="root"`, which holds an `area` with its `area-thumb`, a
+ * `channel-slider` for each channel it moves (`kui-channel`: `hue` or `alpha`, and
  * `kui-orientation`) holding its `channel-slider-track` and `channel-slider-thumb`, a
- * `channel-input` for each channel typed in (`kui-channel`: `hex`, `red`, `green`, `blue`,
- * `hue`, `saturation`, `lightness`, `alpha`), `swatch`es, `swatch-trigger` buttons for presets
+ * `channel-input` for each channel typed in (`kui-channel`: `hex`, `red`, `green`, `blue`, `hue`,
+ * `saturation`, `lightness`, `alpha`), `swatch`es, `swatch-trigger` buttons for presets
  * (`kui-value`), an `eye-dropper-trigger`, a `value-text` that says the colour and a
- * `format-trigger` that says its format, each unless the page wrote something. The root draws
- * the hidden input a form reads, as its last child. `value`, `default-value`, `format`,
+ * `format-trigger` that says its format, each unless the page wrote something. The root draws the
+ * hidden input a form reads, as its last child. `value`, `default-value`, `format`,
  * `default-format`, `alpha`, `thumb-alignment`, `disabled`, `read-only`, `required`, `name`,
- * `form`; `getAriaValueText` as a property. It tells `value-change`, `value-committed` and
- * `format-change`.
+ * `form`; `getAriaValueText` and `labels` (`{ areaRoleDescription }`, the words it writes) as
+ * properties. It tells `value-change`, `value-committed` and `format-change`.
  */
 export const tag = defineElement<ColorPickerProps & { id: string }, ColorPicker>({
   tag: "kui-color-picker",
@@ -47,7 +47,7 @@ export const tag = defineElement<ColorPickerProps & { id: string }, ColorPicker>
     name: "string",
     form: "string",
   },
-  properties: ["getAriaValueText"],
+  properties: ["getAriaValueText", "labels"],
   create: (props, host) => createColorPicker(props, { field: fieldAround(host) }),
   changes: {
     onValueChange: { event: "value-change", prop: "value" },

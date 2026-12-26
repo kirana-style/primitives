@@ -52,6 +52,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     "defaultSort",
     "onSortChange",
     "pageSize",
+    "labels",
     "id",
   ])
   const generated = createUniqueId()
@@ -64,6 +65,7 @@ function Root<Value = unknown>(props: RootProps<Value>): JSX.Element {
     sort: local.sort,
     defaultSort: local.defaultSort,
     pageSize: local.pageSize,
+    labels: local.labels,
     onSelectedChange: (value: Value[], details: ChangeDetails<DataGridSelectedChangeReason>) =>
       local.onSelectedChange?.(value, details),
     onSortChange: (sort: DataGridSort, details: ChangeDetails<DataGridSortChangeReason>) =>

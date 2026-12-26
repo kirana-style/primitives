@@ -17,6 +17,7 @@ import type {
   SortableListItem,
   SortableListMessage,
   SortableListMove,
+  SortableListProps,
 } from "@kirana-ui/core/sortable-list"
 
 import { KP_DIRECTION } from "./direction-token"
@@ -46,6 +47,14 @@ export class KpSortableList implements OnInit {
    */
   readonly instructions = input<string>()
   /**
+   * The name it writes for assistive technology, English by default, to be given in the page's
+   * language: `handle`, an item's `Handle`, told what the item is called (`"Move <item>"`): its
+   * `label`, else its `aria-label`, else its text, which is `""` on a server that was given no
+   * `label`. An `aria-label` given to the handle itself wins. The words said as an item moves
+   * are `message`'s, and what is told of the keys is `instructions`.
+   */
+  readonly labels = input<SortableListProps["labels"]>()
+  /**
    * An item let go at another place: its value, and its places before and after, from 0.
    * `details.cancel()` refuses it, and the item goes back.
    */
@@ -62,6 +71,7 @@ export class KpSortableList implements OnInit {
     handle: this.handle(),
     message: this.message(),
     instructions: this.instructions(),
+    labels: this.labels(),
     onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
       this.moved.emit({ move, details }),
   }))

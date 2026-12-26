@@ -2096,6 +2096,7 @@ const stageWords = (step: SortableListMessage) =>
         aria-label="Pictures"
         class="carousel"
         data-testid="cr1"
+        :labels="{ roleDescription: 'carrousel', itemRoleDescription: 'diapositive' }"
         @index-change="(next: number) => (slide = String(next))"
       >
         <Carousel.Viewport class="carousel-view" data-testid="cr1-view">
@@ -3605,6 +3606,7 @@ const stageWords = (step: SortableListMessage) =>
             aria-label="Stars"
             class="rating"
             data-testid="rt1"
+            :labels="{ item: (value: number, among: number) => `${value} sur ${among}` }"
             @value-change="(next: number) => (stars = String(next))"
           >
             <Rating.Items v-slot="{ place: star }">
@@ -3868,6 +3870,7 @@ const stageWords = (step: SortableListMessage) =>
           alpha
           class="color-picker"
           data-testid="pk1"
+          :labels="{ areaRoleDescription: 'curseur 2D' }"
           @value-change="(next: string) => (hue = next)"
           @value-committed="(next: string) => (kept = next)"
           @format-change="(next: string) => (written = next)"
@@ -4106,6 +4109,7 @@ const stageWords = (step: SortableListMessage) =>
           handle
           instructions="Space moves it"
           :message="stageWords"
+          :labels="{ handle: (item: string) => `Déplacer ${item}` }"
           @move="moveStage"
         >
           <SortableList.List class="sortable" aria-label="Stages" data-testid="so2">
@@ -4139,6 +4143,10 @@ const stageWords = (step: SortableListMessage) =>
           :default-selected-value="['notes']"
           class="data-grid"
           data-testid="dg1"
+          :labels="{
+            selectAll: 'Tout choisir',
+            selectRow: (file: unknown) => `Choisir ${String(file)}`,
+          }"
           @selected-change="(next: unknown[]) => (gridPicks = next.join(','))"
         >
           <DataGrid.Header data-testid="dg1-head">

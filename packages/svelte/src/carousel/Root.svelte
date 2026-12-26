@@ -24,6 +24,7 @@
     onPlayingChange,
     allowMouseDrag,
     actionsRef,
+    labels,
     id,
     child,
     ...rest
@@ -42,6 +43,7 @@
       defaultPlaying,
       allowMouseDrag,
       actionsRef,
+      labels,
       onIndexChange: (next: number, details: ChangeDetails<CarouselIndexChangeReason>) => {
         onIndexChange?.(next, details)
         // Written back only to a caller who holds it: one who does not leaves it the part's.

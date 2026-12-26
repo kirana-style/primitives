@@ -42,6 +42,7 @@ const Root = defineComponent({
       default: undefined as unknown,
     },
     instructions: String,
+    labels: Object as PropType<SortableListProps["labels"]>,
   },
   emits: ["move"],
   setup(props, { slots, emit }) {
@@ -52,6 +53,7 @@ const Root = defineComponent({
         handle: props.handle,
         message: props.message as SortableListProps["message"],
         instructions: props.instructions,
+        labels: props.labels as SortableListProps["labels"],
         onMove: (move: SortableListMove, details: ChangeDetails<SortableListMoveReason>) =>
           emit("move", move, details),
       }))

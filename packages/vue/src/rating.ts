@@ -4,6 +4,7 @@ import type { RatingValueChangeReason } from "@kirana-ui/core/reasons"
 import { createRating } from "@kirana-ui/core/rating"
 import type { Rating as Controller, RatingProps } from "@kirana-ui/core/rating"
 import { Fragment, defineComponent, h, useId } from "vue"
+import type { PropType } from "vue"
 
 import { useDirectionAround } from "./direction-context.ts"
 import { useFieldAround } from "./field-context.ts"
@@ -53,6 +54,7 @@ const Root = defineComponent({
     required: Boolean,
     name: String,
     form: String,
+    labels: Object as PropType<RatingProps["labels"]>,
     id: String,
   },
   emits: ["update:value", "valueChange", "hoverChange"],
@@ -71,6 +73,7 @@ const Root = defineComponent({
         required: props.required,
         name: props.name,
         form: props.form,
+        labels: props.labels as RatingProps["labels"],
         onValueChange(value: number, details: ChangeDetails<RatingValueChangeReason>) {
           emit("valueChange", value, details)
           if (!details.canceled) emit("update:value", value)

@@ -312,6 +312,7 @@ const OWN = {
   "aria-label": Symbol("label"),
   role: Symbol("role"),
   "aria-relevant": Symbol("relevant"),
+  "aria-roledescription": Symbol("kind"),
 } as const
 
 /** The attributes a part may give as defaults only. */
@@ -319,8 +320,9 @@ export const DEFAULTS = Object.keys(OWN) as (keyof typeof OWN)[]
 
 /**
  * An attribute of a part's that is only a default, as props to spread: the caller's own wins over
- * it (`forElement`). For a `role` or an `aria-relevant` the part works the same without; a role
- * its keys and states depend on is the part's identity, and is written as any attribute is.
+ * it (`forElement`). For an `aria-roledescription`, which only words what a screen reader calls
+ * the part, and for a `role` or an `aria-relevant` the part works the same without; a role its
+ * keys and states depend on is the part's identity, and is written as any attribute is.
  */
 export function defaultAttribute(name: keyof typeof OWN, value: string | undefined): PartProps {
   return value === undefined ? {} : { [name]: value, [OWN[name]]: true }
@@ -346,9 +348,9 @@ export function defaultLabel(label: string | undefined): PartProps {
 /**
  * A part's own props as they go on an element, before `mergeProps` lays them over the
  * caller's. An `id` given with `defaultId`, an `aria-label` given with `defaultLabel`, and a
- * `role` or an `aria-relevant` given with `defaultAttribute` give way to the caller's. A part's
- * `type` is a default, not its identity: a `<button>` it draws says `type="button"` so that it
- * never submits a form by accident, but a caller's `type`
+ * `role`, an `aria-relevant` or an `aria-roledescription` given with `defaultAttribute` give way
+ * to the caller's. A part's `type` is a default, not its identity: a `<button>` it draws says
+ * `type="button"` so that it never submits a form by accident, but a caller's `type`
  * (`"submit"`, `"reset"`) wins, and an element that takes no button type (a link, where `type`
  * is a MIME type) is given none. A link that navigates (`isLink`, the caller's `href`) is not
  * given a button's role, nor the tab stop that comes with it: it is a link already. `tag` is

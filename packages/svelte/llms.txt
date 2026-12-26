@@ -1729,7 +1729,7 @@ Props of its root:
 - `onPlayingChange?: (playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason>) => void`: Heard as it stops or starts playing: at its last slide (`details.reason` `"end"`), or at a move of the person's own with `stopOnInteraction`. `details.cancel()` keeps it as it was.
 - `actionsRef?: { current: CarouselActions | null }`: Where the carousel puts its actions for a caller outside its parts (`CarouselActions`): `current` holds them while the carousel is in the page, and is `null` once it is gone. React's `useRef`, or a plain `{ current: null }` on every other framework.
 - `allowMouseDrag?: boolean`: Whether a mouse drags the slides: pressed on the view and moved, the view follows the pointer, and let go it comes to rest on the slide nearest (one on when it was thrown). A click at the end of a drag is no press, and no text is selected. Default `true`. A finger, a pen, a wheel and the keys scroll it as the browser does, whatever this says.
-- `labels?: { roleDescription?: string; itemRoleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `roleDescription`, what a screen reader calls the root's kind (`"carousel"`), and `itemRoleDescription`, what it calls a slide's (`"slide"`). It names nothing: give the root and a slide an `aria-label`, and each button its text or one.
+- `labels?: { roleDescription?: string; itemRoleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `roleDescription`, what a screen reader calls the root's kind (`"carousel"`), and `itemRoleDescription`, what it calls every slide's (`"slide"`). An `aria-roledescription` given to the root or a slide itself wins over them. It names nothing: give the root and a slide an `aria-label`, and each button its text or one.
 
 Each part, and its own props:
 
@@ -1748,13 +1748,13 @@ The viewport is a tab stop (`tabindex="0"`): Tab reaches it between the slides' 
 
 Attributes and CSS variables, by part:
 
-- root: The carousel: a region, named by the caller.
+- root: The carousel: a region, named by the caller. A screen reader calls it a "carousel", or what `labels` says; an `aria-roledescription` given to it wins.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-playing`: Present while it plays by itself (`autoplay`, and `playing`): a pause for the pointer, focus, a hidden page or reduced motion leaves it.
 - viewport: What scrolls. The slides are its children; the design snaps them (`scroll-snap-type`) and says whether a step glides (`scroll-behavior`). A mouse drags it: while it does, and until the view is at rest, its `style` holds `scroll-snap-type: none`. It is a tab stop (`tabindex="0"`), so the keyboard reaches it: the arrows, Home and End go a slide (the carousel takes them, with `preventDefault`), and Page Up, Page Down and Space scroll it as the browser does. Previous, Next and each indicator name it with `aria-controls`. Give it a `:focus-visible` style: the library draws none.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-dragging`: Present while a mouse drags the slides: the design's `cursor: grabbing`, say.
-- item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends.
+- item: One slide. The design says where it rests in the view with `scroll-snap-align`: `start`, `center` or `end` (`none` is read as `start`), its `scroll-margin` and the view's `scroll-padding` counted, as the browser counts them. The carousel goes to that place, and the slide resting there is the current one; one that cannot reach it because the run ends there (the first slides centred or at the end, the last centred or at the start) rests where the run ends. A screen reader calls it a "slide", or what the root's `labels` says for every slide; an `aria-roledescription` given to one wins.
     - `data-orientation="horizontal | vertical"`: Whether the slides go across or down.
     - `data-current`: Present on the slide the view is at, and on its button.
 - previous: Goes back a slide.
@@ -1953,7 +1953,7 @@ Props of its root:
 - `name?: string`: With a name, the value is submitted with the form around the picker.
 - `form?: string`: The id of the form the picker belongs to, when it is not inside it.
 - `getAriaValueText?: (text: string, thumb: ColorPickerThumb, color: Hsva) => string`: What assistive technology reads for a thumb, in place of the text written: the area's, in English (`"Saturation 60%, Brightness 80%"`), a slider's a number with its unit (`"120°"`, `"50%"`). It is given that text, the thumb (`"area"`, `"hue"` or `"alpha"`) and the colour, whose `s` and `v` are the area's saturation and brightness: words the area's in the page's language.
-- `labels?: { areaRoleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `areaRoleDescription`, what a screen reader calls the kind of the area's thumb (`"2D slider"`). What that thumb reads is `getAriaValueText`'s. It names nothing: give each thumb and each channel's input an `aria-label`.
+- `labels?: { areaRoleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `areaRoleDescription`, what a screen reader calls the kind of the area's thumb (`"2D slider"`), which an `aria-roledescription` given to that thumb itself wins over. What that thumb reads is `getAriaValueText`'s. It names nothing: give each thumb and each channel's input an `aria-label`.
 
 Each part, and its own props:
 
@@ -2019,7 +2019,7 @@ Attributes and CSS variables, by part:
     - `data-valid`: Inside a Field: present once the value has been checked and found right.
     - `data-invalid`: Inside a Field: present while the value is wrong.
     - `--hue-color`: The colour's hue at full saturation and brightness.
-- areaThumb: What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both. Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`.
+- areaThumb: What is dragged in the area, and what the arrows move: a slider in two dimensions to assistive technology, its text saying both, called a "2D slider" or what the root's `labels` says (an `aria-roledescription` given to it wins). Its place is written on it inline, and a design does not set these: `position: absolute`, `inset-inline-start` and `bottom` at its saturation and brightness, and a `translate` that centres it on that point (with `thumbAlignment: "edge"`, one that keeps it inside the area). The area is what it is placed in, so the area needs `position: relative`.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when it can be read but not changed.
     - `data-required`: Present when the form needs a colour.
@@ -4217,7 +4217,7 @@ Props of its root:
 - `required?: boolean`: Needed: in a `Field`, leaving it empty is then invalid.
 - `name?: string`: With a name, the number is submitted with the form around it.
 - `form?: string`: The id of the form the control belongs to, when it is not inside it.
-- `labels?: { increment?: string; decrement?: string; roleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `increment` and `decrement`, the buttons (`"Increase"`, `"Decrease"`), which an `aria-label` given to the button itself wins over; and `roleDescription`, what a screen reader calls the input's kind (`"Number field"`).
+- `labels?: { increment?: string; decrement?: string; roleDescription?: string }`: The words it writes for assistive technology, English by default, each to be given in the page's language: `increment` and `decrement`, the buttons (`"Increase"`, `"Decrease"`), which an `aria-label` given to the button itself wins over; and `roleDescription`, what a screen reader calls the input's kind (`"Number field"`), which an `aria-roledescription` given to the input itself wins over.
 - `id?: string`: What its input's id is made from: the input is `<id>-input`, which a `<label for>` names. Inside a `Field`, the input takes the field's id instead. An `id` given to the input itself wins over both.
 
 Each part, and its own props:
@@ -4257,7 +4257,7 @@ Attributes and CSS variables, by part:
     - `data-scrubbing`: Present while the number is dragged from its scrub area.
     - `data-valid`: In a field: present once the number was checked and found right.
     - `data-invalid`: In a field: present while the number is wrong.
-- input: The text input: it takes what its locale writes a number with. It is named `<root id>-input`, or in a `Field` by the field's id; an `id` given to it is kept, so a `<label for>` and the buttons' `aria-controls` name it.
+- input: The text input: it takes what its locale writes a number with. It is named `<root id>-input`, or in a `Field` by the field's id; an `id` given to it is kept, so a `<label for>` and the buttons' `aria-controls` name it. A screen reader calls it a "Number field", or what the root's `labels` says; an `aria-roledescription` given to it wins.
     - `data-disabled`: Present when it is disabled.
     - `data-readonly`: Present when the number cannot be changed.
     - `data-required`: Present when a number must be given.

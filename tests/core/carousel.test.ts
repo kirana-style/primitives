@@ -4,6 +4,7 @@ import { userEvent } from "vite-plus/test/browser"
 import { bind } from "../../packages/core/src/bind.ts"
 import { createCarousel } from "../../packages/core/src/carousel.ts"
 import type { CarouselActions, CarouselProps } from "../../packages/core/src/carousel.ts"
+import { forElement, mergeProps } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { find, mount, park, style } from "./page.ts"
 
@@ -93,6 +94,36 @@ describe("a carousel", () => {
     props.set({ ...props.peek(), labels: { itemRoleDescription: "diapositive" } })
     expect(called("root")).toBe("carousel")
     expect(called("s0")).toBe("diapositive")
+  })
+
+  it("keeps the role description its caller gives the root or a slide, over labels", () => {
+    const root = mount(
+      `<div id="own" aria-roledescription="gallery"><div id="photo" aria-roledescription="photo"></div><div id="drawn" aria-roledescription="slide"></div></div>`
+    )
+    const props = signal<CarouselProps>({ id: "co" })
+    const made = createCarousel(props)
+    // Found before they are parts: the root takes the carousel's id. The last slide is as a
+    // server drew it, in the part's own words.
+    const drawnOn = ["own", "photo", "drawn"].map((id) => find(root, id))
+    for (const [at, part] of [made.root, made.item(0), made.item(1)].entries())
+      onTestFinished(bind(drawnOn[at]!, part))
+    const called = () => drawnOn.map((each) => each.getAttribute("aria-roledescription"))
+    expect(called()).toEqual(["gallery", "photo", "slide"])
+    props.set({
+      id: "co",
+      labels: { roleDescription: "carrousel", itemRoleDescription: "diapositive" },
+    })
+    expect(called()).toEqual(["gallery", "photo", "diapositive"])
+    // A framework lays a part's props over its caller's the same way.
+    for (const [own, words] of [
+      [made.root, "carrousel"],
+      [made.item(0), "diapositive"],
+    ] as const) {
+      const drawn = (caller: Record<string, unknown>) =>
+        mergeProps(caller, forElement(own.props.peek(), caller, "div"))["aria-roledescription"]
+      expect(drawn({ "aria-roledescription": "photo" })).toBe("photo")
+      expect(drawn({})).toBe(words)
+    }
   })
 
   it("goes on and back by scrolling, and stops at its ends", async () => {

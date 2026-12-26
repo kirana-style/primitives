@@ -2589,6 +2589,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           #cr2="kpCarousel"
           [kpId]="'cr2'"
           aria-label="Turning"
+          aria-roledescription="gallery"
           class="carousel"
           data-testid="cr2"
           [count]="3"
@@ -2598,7 +2599,15 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
         >
           <div kpCarouselViewport class="carousel-view" data-testid="cr2-view">
             <div kpCarouselItem [index]="0" class="carousel-item" data-testid="cr2-0">One</div>
-            <div kpCarouselItem [index]="1" class="carousel-item" data-testid="cr2-1">Two</div>
+            <div
+              kpCarouselItem
+              [index]="1"
+              aria-roledescription="photo"
+              class="carousel-item"
+              data-testid="cr2-1"
+            >
+              Two
+            </div>
             <div kpCarouselItem [index]="2" class="carousel-item" data-testid="cr2-2">Three</div>
           </div>
           <output data-testid="cr2-state">{{ turned(cr2.state()) }}</output>

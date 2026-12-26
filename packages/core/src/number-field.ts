@@ -1,6 +1,6 @@
 import { bindable } from "./bindable.ts"
 import type { Field, FieldMembership } from "./field.ts"
-import { defaultId, defaultLabel, defined, details, flag } from "./part.ts"
+import { defaultAttribute, defaultId, defaultLabel, defined, details, flag } from "./part.ts"
 import type { ChangeDetails, ChangeNotice, Part } from "./part.ts"
 import type { NumberFieldValueChangeReason, NumberFieldValueCommittedReason } from "./reasons.ts"
 import { batch, computed, effect, signal, untracked } from "./reactivity.ts"
@@ -60,7 +60,8 @@ export interface NumberFieldProps {
    * The words it writes for assistive technology, English by default, each to be given in the
    * page's language: `increment` and `decrement`, the buttons (`"Increase"`, `"Decrease"`), which
    * an `aria-label` given to the button itself wins over; and `roleDescription`, what a screen
-   * reader calls the input's kind (`"Number field"`).
+   * reader calls the input's kind (`"Number field"`), which an `aria-roledescription` given to the
+   * input itself wins over.
    */
   labels?:
     | {
@@ -561,7 +562,10 @@ export function createNumberField(
           inputmode: least !== undefined && least >= 0 ? (whole ? "numeric" : "decimal") : "text",
           autocomplete: "off",
           spellcheck: "false",
-          "aria-roledescription": props.get().labels?.roleDescription ?? "Number field",
+          ...defaultAttribute(
+            "aria-roledescription",
+            props.get().labels?.roleDescription ?? "Number field"
+          ),
           form: props.get().form,
           disabled: flag(disabled.get()),
           readonly: flag(readOnly),

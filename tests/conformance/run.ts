@@ -3764,9 +3764,12 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect((await attribute("cr1", "aria-roledescription")) === "carrousel", "called so")
     expect((await attribute("cr1-0", "aria-roledescription")) === "diapositive", "of slides")
     expect(
-      (await attribute("cr2", "aria-roledescription")) === "carousel",
+      (await attribute("cr2-0", "aria-roledescription")) === "slide",
       "in English where the page gives no word"
     )
+    // What the page writes on a part itself wins over the part's word.
+    expect((await attribute("cr2", "aria-roledescription")) === "gallery", "the page's own kept")
+    expect((await attribute("cr2-1", "aria-roledescription")) === "photo", "on a slide too")
     expect((await attribute("cr1-0", "data-current")) === "", "the first is where it begins")
     expect((await attribute("cr1-previous", "disabled")) === "", "with nothing before it")
     expect((await attribute("cr1-next", "disabled")) === null, "and more after")

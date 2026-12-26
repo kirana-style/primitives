@@ -51,7 +51,7 @@ export const numberFieldVocabulary = defineComponent({
   input: {
     inside: "group",
     description:
-      "The text input: it takes what its locale writes a number with. It is named `<root id>-input`, or in a `Field` by the field's id; an `id` given to it is kept, so a `<label for>` and the buttons' `aria-controls` name it.",
+      "The text input: it takes what its locale writes a number with. It is named `<root id>-input`, or in a `Field` by the field's id; an `id` given to it is kept, so a `<label for>` and the buttons' `aria-controls` name it. A screen reader calls it a \"Number field\", or what the root's `labels` says; an `aria-roledescription` given to it wins.",
     states: STATES,
     exclusive: ONE_OF,
   },

@@ -21,8 +21,8 @@ export function eventType(key: string): string {
  * the part writes anything: a part's `type` does not go on it when one of the element's own is
  * there (`type="submit"` wins over the part's `type="button"`) or the element takes no button
  * type (a link, where `type` is a MIME type), a link that navigates is given no button
- * role, and an `id`, an `aria-label`, a `role` or an `aria-relevant` of the element's own wins
- * over a part's default one. The element's own attributes are read before the part writes any.
+ * role, and an attribute of the element's own wins over one the part gives as a default
+ * (`DEFAULTS`). The element's own attributes are read before the part writes any.
  */
 function fitted(element: HTMLElement): (props: PartProps) => PartProps {
   const caller: PartProps = {
@@ -36,7 +36,7 @@ function fitted(element: HTMLElement): (props: PartProps) => PartProps {
   return (props) => {
     if (first) {
       first = false
-      // A label or a role that already says what the part says was written there for the part,
+      // A word or a role that already says what the part says was written there for the part,
       // by a server: it is not the element's own, and the part's goes on changing it.
       for (const key of DEFAULTS)
         if (key !== "id" && caller[key] === props[key]) caller[key] = undefined

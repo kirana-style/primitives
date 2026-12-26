@@ -1900,6 +1900,13 @@ note. Three places hold them:
   back before its failure is said, while its changes are still its own; a list that was open
   before the step stays open (`tests/core/agent.test.ts`, "closes the list it opened for a
   choice it cannot take, and keeps none of it").
+- **A component is found by what it is, never by a word a page can translate.** The agent
+  bridge knew a number field by `aria-roledescription="Number field"`. A page that gives the
+  role description in its own language (`labels.roleDescription`) had the field read as a plain
+  input, which is not told that it takes a number: `setValue` with a word was typed, not
+  refused. The bridge reads the attributes the field always writes, whatever they say (a role
+  description and an `inputmode` on an input). Held by `tests/core/agent.test.ts` ("reads a
+  number field as one whatever words describe its role").
 - **A name is read through the marks too.** A control outside `data-agent-secret` whose
   `aria-labelledby` pointed into it, or whose label held a marked span, was listed by the
   secret text as its name, and a step could find a control by guessing what a mark beside it

@@ -24,6 +24,8 @@ import type { DialogProps } from "../../packages/core/src/dialog.ts"
 import { createInput } from "../../packages/core/src/input.ts"
 import { createListbox } from "../../packages/core/src/listbox.ts"
 import type { ListboxProps } from "../../packages/core/src/listbox.ts"
+import { createNumberField } from "../../packages/core/src/number-field.ts"
+import type { NumberFieldProps } from "../../packages/core/src/number-field.ts"
 import { createPasswordInput } from "../../packages/core/src/password-input.ts"
 import { createRadioGroup } from "../../packages/core/src/radio-group.ts"
 import { effect, signal, untracked } from "../../packages/core/src/reactivity.ts"
@@ -2227,6 +2229,40 @@ describe("the agent bridge, on more kinds", () => {
     expect(typed).toEqual(["5"])
     const many = await agent.act({ steps: [{ ref: "Guests", action: "setValue", args: [9] }] })
     expect(many.error).toBe("Step 1 (Guests): It holds 5, not 9")
+  })
+
+  it("reads a number field as one whatever words describe its role", async () => {
+    const root = mount(
+      `<div class="a"><input aria-label="Amount" /></div><div class="b"><input aria-label="Montant" /></div>`
+    )
+    const fields = [
+      createNumberField(signal<NumberFieldProps>({ id: "na", defaultValue: 2 })),
+      createNumberField(
+        signal<NumberFieldProps>({
+          id: "nb",
+          defaultValue: 2,
+          labels: { roleDescription: "Champ numérique" },
+        })
+      ),
+    ]
+    for (const [at, made] of fields.entries()) {
+      const part = root.querySelector<HTMLElement>(at ? ".b" : ".a")!
+      onTestFinished(made.mount())
+      onTestFinished(bind(part, made.root))
+      onTestFinished(bind(part.querySelector("input")!, made.input))
+    }
+    expect(root.querySelector(".b input")!.getAttribute("aria-roledescription")).toBe(
+      "Champ numérique"
+    )
+    const agent = createAgent({ root })
+    const read = agent.snapshot().filter((each) => each.component === "number-field")
+    expect(read.map((each) => each.label)).toEqual(["Amount", "Montant"])
+    // A number field takes a number: asked for anything else, it is refused before a key is typed.
+    const words = await agent.act({
+      steps: [{ ref: "Montant", action: "setValue", args: ["many"] }],
+    })
+    expect(words.error).toBe('Step 1 (Montant): "many" is not a number')
+    expect(fields[1]!.value.peek()).toBe(2)
   })
 
   it("reads a sortable list as one component, and puts its items in another order", async () => {

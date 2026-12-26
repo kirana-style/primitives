@@ -1312,6 +1312,14 @@ note. Three places hold them:
   hosts it, so the outermost now wins by rule, and a host that gives `undefined` leaves the
   input to the one inside it, then to the primitive's own. Held by the `design` scenario
   (`ds3c`, `ds3d`: `kuiPin` hosting `kuiCode`).
+- **Angular: a hosting directive's host binding is not the element's own.** A part's default
+  (a name, a role description) gives way to an attribute the element has when the part is
+  bound. A template's attribute and its `[attr.aria-label]` are there by then; a hosting
+  directive's host binding is written after. So a design system's remove button that bound
+  `[attr.aria-label]` on its host lay over the part's name until the part said another, and
+  with `undefined` took the name away: the button had none. The docs say what names a part from
+  a hosting directive: the root's `labels` through `hostInputs`, or a static host attribute.
+  Held by `packages/angular/test/names.test.ts`, which plays each way.
 - **Angular: two directives with one selector both match, and say nothing.** The primitives'
   directives were `kui…`, the prefix a design system built on them takes for its own brand.
   Its `[kuiDialog]` hosting the primitive's `[kuiDialog]`, both in one template's `imports`,

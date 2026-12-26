@@ -2469,7 +2469,7 @@ export const TagsInput = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** A tag's button that takes it away. It is named "Remove" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins. */
+  /** A tag's button that takes it away. It is named "Remove" and the tag: the root's `labels` words it in the page's language, and an `aria-label` given to it wins. It is named so whatever it shows: one that shows words of its own ("Delete") is given a name that holds them, by `labels.remove` (a function that says "Delete" and the tag) or by its own `aria-label`, since a person who speaks to the page asks for what they read. */
   ItemRemove: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",
@@ -2687,7 +2687,7 @@ export const FileUpload = {
     /** Inside a Field: present while the value is wrong. */
     invalid: "[data-invalid]",
   },
-  /** A file's button that takes it away. It is named "Remove" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins. */
+  /** A file's button that takes it away. It is named "Remove" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins. It is named so whatever it shows: one that shows words of its own ("Delete") is given a name that holds them, by `labels.remove` (a function that says "Delete" and the file's name) or by its own `aria-label`, since a person who speaks to the page asks for what they read. */
   ItemRemove: {
     /** Present when it is disabled. */
     disabled: "[data-disabled]",

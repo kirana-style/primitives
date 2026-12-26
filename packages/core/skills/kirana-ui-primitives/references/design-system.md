@@ -20,6 +20,22 @@ Svelte's `as` and `child`, a `state` written as `data-*`); never write another m
 Angular such an element is a directive of your own with host bindings, and custom elements
 need nothing: the page writes its own element.
 
+## A name a part writes
+
+Some of what a part writes is a default it works the same without, and its entry says so: an
+`id` its field names it by, a name (`aria-label`), a role description, a message scroller's
+`role` and `aria-relevant`. The same attribute given to the part wins over it. The words among
+them are the root's too, for every part at once: its `labels` (a password input's
+`toggleLabels`). A design system gives the root its words from its own translations and passes
+a caller's `aria-label` on; it never writes the part's attribute itself.
+
+A remove button of a file upload or a tags input is named "Remove" and the item whatever it
+shows. One that shows words of its own ("Delete") needs a name that holds them: `labels.remove`
+that says "Delete" and the item, or its own `aria-label`.
+
+With no adapter, `bind` reads the element's own of those attributes once, as it binds: write
+them before binding.
+
 ## On Angular
 
 A design system on Angular hosts each primitive in a directive of its own
@@ -35,3 +51,10 @@ each opening and destroyed once the popup has closed); and names its own directi
 likes, `kui…` included: the primitives are `kp…` so that no design system's selector is
 theirs (two directives with one selector both match, silently, and a component whose
 selector is its host's recurses).
+
+A hosting directive names a part through the root it hosts
+(`hostInputs(KpFileUpload, { labels: () => this.words() })`), or with a fixed word as a static
+attribute of its host (`host: { "aria-label": "Afficher" }`). Never with a host binding
+(`"[attr.aria-label]"`): Angular writes it after the part is bound, so the part's next name
+replaces it, and one that holds `undefined` takes the name away. In a template, an
+`[attr.aria-label]` on the part's element wins and is followed, and always holds a value.

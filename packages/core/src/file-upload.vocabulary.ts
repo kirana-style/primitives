@@ -72,7 +72,7 @@ export const fileUploadVocabulary = defineComponent({
     inside: "item",
     optional: true,
     description:
-      "A file's button that takes it away. It is named \"Remove\" and the file's name: the root's `labels` words it in the page's language, and an `aria-label` given to it wins.",
+      'A file\'s button that takes it away. It is named "Remove" and the file\'s name: the root\'s `labels` words it in the page\'s language, and an `aria-label` given to it wins. It is named so whatever it shows: one that shows words of its own ("Delete") is given a name that holds them, by `labels.remove` (a function that says "Delete" and the file\'s name) or by its own `aria-label`, since a person who speaks to the page asks for what they read.',
     states: SHARED,
     exclusive: EITHER_VALID,
   },

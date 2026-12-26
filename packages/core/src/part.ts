@@ -308,9 +308,23 @@ export function isLink(tag: string, href: unknown): boolean {
 // The attributes a part may give as defaults only, each with its own mark, so that two spread
 // into the same props keep both marks.
 const OWN = {
-  id: Symbol("an id the caller's own wins over"),
-  "aria-label": Symbol("a label the caller's own wins over"),
+  id: Symbol("id"),
+  "aria-label": Symbol("label"),
+  role: Symbol("role"),
+  "aria-relevant": Symbol("relevant"),
 } as const
+
+/** The attributes a part may give as defaults only. */
+export const DEFAULTS = Object.keys(OWN) as (keyof typeof OWN)[]
+
+/**
+ * An attribute of a part's that is only a default, as props to spread: the caller's own wins over
+ * it (`forElement`). For a `role` or an `aria-relevant` the part works the same without; a role
+ * its keys and states depend on is the part's identity, and is written as any attribute is.
+ */
+export function defaultAttribute(name: keyof typeof OWN, value: string | undefined): PartProps {
+  return value === undefined ? {} : { [name]: value, [OWN[name]]: true }
+}
 
 /**
  * A part's `id` that is only a default, as props to spread: an `id` the caller gives the element
@@ -318,7 +332,7 @@ const OWN = {
  * caller names it, and the field then learns the name from the element.
  */
 export function defaultId(id: string | undefined): PartProps {
-  return id === undefined ? {} : { id, [OWN.id]: true }
+  return defaultAttribute("id", id)
 }
 
 /**
@@ -326,14 +340,15 @@ export function defaultId(id: string | undefined): PartProps {
  * gives the element wins over it (`forElement`), so a page names the part in its own words.
  */
 export function defaultLabel(label: string | undefined): PartProps {
-  return label === undefined ? {} : { "aria-label": label, [OWN["aria-label"]]: true }
+  return defaultAttribute("aria-label", label)
 }
 
 /**
  * A part's own props as they go on an element, before `mergeProps` lays them over the
- * caller's. An `id` given with `defaultId` and an `aria-label` given with `defaultLabel` give
- * way to the caller's. A part's `type` is a default, not its identity: a `<button>` it draws says
- * `type="button"` so that it never submits a form by accident, but a caller's `type`
+ * caller's. An `id` given with `defaultId`, an `aria-label` given with `defaultLabel`, and a
+ * `role` or an `aria-relevant` given with `defaultAttribute` give way to the caller's. A part's
+ * `type` is a default, not its identity: a `<button>` it draws says `type="button"` so that it
+ * never submits a form by accident, but a caller's `type`
  * (`"submit"`, `"reset"`) wins, and an element that takes no button type (a link, where `type`
  * is a MIME type) is given none. A link that navigates (`isLink`, the caller's `href`) is not
  * given a button's role, nor the tab stop that comes with it: it is a link already. `tag` is
@@ -348,7 +363,7 @@ export function forElement(
   tag: string | undefined
 ): PartProps {
   let placed = own
-  for (const key of Object.keys(OWN) as (keyof typeof OWN)[]) {
+  for (const key of DEFAULTS) {
     if (!(placed as Record<symbol, unknown>)[OWN[key]]) continue
     const fitted: Record<string | symbol, unknown> = { ...placed }
     delete fitted[OWN[key]]

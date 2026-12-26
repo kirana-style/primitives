@@ -2324,8 +2324,18 @@ const stageWords = (step: SortableListMessage) =>
         initial="last-anchor"
         :peek="20"
       >
-        <MessageScroller.Viewport class="chat-view" data-testid="ms2-view">
-          <MessageScroller.Content class="chat-lines">
+        <MessageScroller.Viewport
+          class="chat-view"
+          data-testid="ms2-view"
+          role="group"
+          aria-label="Saved"
+        >
+          <MessageScroller.Content
+            class="chat-lines"
+            data-testid="ms2-content"
+            role="list"
+            aria-relevant="all"
+          >
             <MessageScroller.Item
               v-for="line in SAVED"
               :key="line.id"

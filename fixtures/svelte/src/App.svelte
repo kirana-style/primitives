@@ -2288,8 +2288,8 @@
       >
     </div>
     <MessageScroller.Root id="ms2" class="chat" data-testid="ms2" initial="last-anchor" peek={20}>
-      <MessageScroller.Viewport class="chat-view" data-testid="ms2-view">
-        <MessageScroller.Content class="chat-lines">
+      <MessageScroller.Viewport class="chat-view" data-testid="ms2-view" role="group" aria-label="Saved">
+        <MessageScroller.Content class="chat-lines" data-testid="ms2-content" role="list" aria-relevant="all">
           {#each SAVED as line (line.id)}
             <MessageScroller.Item value={line.id} anchor={line.anchor} class="chat-line"
               >{line.text}</MessageScroller.Item

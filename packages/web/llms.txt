@@ -2659,10 +2659,10 @@ import "@kirana-ui/web/message-scroller"
 
 Attributes of the element (each also a property, in camel case):
 
-- `initial` (string): Where it begins: at the newest message (the default), at the first, or at the last item marked as an anchor (`last-anchor`) with what follows it below, which is the newest when there is no anchor or when everything from the last one on fits in view.
+- `initial` (string): Where it begins: at the newest message (the default), at the first, or at the last item marked as an anchor (`last-anchor`) with what follows it below, which is the newest when there is no anchor or when everything from the last one on fits in view. Read once, as the scroller is made.
 - `threshold` (number): How near an end counts as at it, in pixels. Default: 24.
 - `follow` (boolean): Whether what is written is followed while the newest message is in view, so a reply that streams is kept in view as it grows. Default: true. Off, it moves only when it is asked to: its button, `scrollToBottom`, a turn added as an anchor.
-- `scroll-margin` (number): The space kept above an item it brings to the top (a turn added as an anchor, `scrollToItem`), in pixels, as CSS's `scroll-margin-top`. Default: 0.
+- `scroll-margin` (number): The space kept above an item it brings to the top (a turn added as an anchor, `scrollToItem`), in pixels, past the content's own padding at its start, as CSS's `scroll-margin-top`. Default: 0.
 - `peek` (number): How far below the top of the view an anchored turn's top rests, in pixels, past `scrollMargin` and the content's own padding at its start. What came before stays in view above it, so the new turn is read with it: `peek` and that padding of it, less any gap between the two. Default: 64.
 - `keep-place` (boolean): Whether the reader's place is kept when items are put above what they read (the history loaded): the item they were reading stays where it was on the screen. Default: true. It reads the items (`Item` parts), so a conversation with none is left as the browser has it.
 
@@ -2702,7 +2702,7 @@ Attributes and CSS variables, by part (`kui-part`):
     - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
     - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.
-- viewport: What scrolls: a log, reached by the keyboard.
+- viewport: What scrolls: a region reached by the keyboard, named "Messages". A `role` or an `aria-label` of the caller's wins.
     - `data-at-top`: Present while the first message is in view.
     - `data-at-bottom`: Present while the newest message is in view.
     - `data-has-overflow-y`: Present while there is more to scroll to: not both ends are in view.

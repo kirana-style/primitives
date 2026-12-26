@@ -4173,8 +4173,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
 
     const top = () => id("ms1-view").evaluate((element) => Math.round(element.scrollTop))
     await id("ms1").scrollIntoViewIfNeeded()
-    expect((await attribute("ms1-view", "role")) === "log", "a conversation is a log")
-    expect((await attribute("ms1-view", "tabindex")) === "0", "that the keyboard reaches")
+    const log = id("ms1-view").locator(':scope > [role="log"][aria-relevant="additions"]')
+    expect((await log.count()) === 1, "a conversation is a log")
+    expect((await attribute("ms1-view", "role")) === "region", "in a region")
+    expect((await attribute("ms1-view", "aria-label")) !== null, "that has a name")
+    expect((await attribute("ms1-view", "tabindex")) === "0", "and the keyboard reaches")
     expect((await top()) === 60, `it begins at its newest message (${await top()})`)
     expect((await attribute("ms1", "data-at-bottom")) === "", "and says it is there")
     expect((await attribute("ms1-button", "inert")) === "", "with nothing to press")
@@ -4271,6 +4274,11 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     )
     expect((await attribute("ms2", "data-at-bottom")) === null, "which is not the end")
     expect((await attribute("ms2", "data-at-top")) === null, "nor the start")
+    // What its page says of the two boxes wins over the parts' defaults.
+    expect((await attribute("ms2-view", "role")) === "group", "the page's own role is kept")
+    expect((await attribute("ms2-view", "aria-label")) === "Saved", "and its name")
+    expect((await attribute("ms2-content", "role")) === "list", "on the content too")
+    expect((await attribute("ms2-content", "aria-relevant")) === "all", "and what of it is read")
   },
   async calendar({ page, snapshot, id, attribute, focused }) {
     const key = async (name: string) => {

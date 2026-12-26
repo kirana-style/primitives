@@ -73,7 +73,9 @@ A Direction provider says the reading direction where no page can be asked.
   part with the element it draws and its own props, every attribute and CSS variable, the
   types the props name, and everything else the package exports, generated from the adapter's
   own source and checked against it (every import it writes resolves in the package's
-  `exports`). Each adapter also ships a skill for an agent (`skills/kirana-ui-primitives`).
+  `exports`). The core ships one of its own, for a framework with no adapter: how a controller
+  is driven by hand, and what makes each component. Each adapter also ships a skill for an agent
+  (`skills/kirana-ui-primitives`).
 - **One package is enough.** An adapter's `./agent` and `./testing` entries are the core's, so
   an application imports nothing from a package it did not install. The vocabulary's data
   and typed selectors are their own package (`@kirana-ui/vocabulary`).
@@ -123,7 +125,7 @@ A Direction provider says the reading direction where no page can be asked.
 | `tests/conformance`                                   | the scenarios and the cross-adapter comparison                                                                                                                                                                                                  |
 | `docs/pitfalls.md`                                    | what cost debugging time, and the check that now holds each one out                                                                                                                                                                             |
 | `docs/authoring.md`                                   | how a component is built, with one built end to end from the public services                                                                                                                                                                    |
-| `packages/*/llms.txt`                                 | each adapter for a model to read: generated from the adapter's own source (`bun scripts/llms.ts`, `scripts/reference.ts`), and held current and to its rules by `vp run llms`                                                                   |
+| `packages/*/llms.txt`                                 | each adapter and the core for a model to read: generated from the package's own source (`bun scripts/llms.ts`, `scripts/reference.ts`), and held current and to its rules by `vp run llms`                                                      |
 | `tests/core`                                          | the core's services on their own, with no framework, in a browser                                                                                                                                                                               |
 | `bench`, `scripts/budgets.ts`, `budgets.json`         | mount time, memory and interaction; gzip per component                                                                                                                                                                                          |
 
@@ -238,7 +240,7 @@ bun tests/conformance/run.ts --browser firefox   # or chromium,firefox,webkit: o
 vp run bench          # mount, memory, interaction against Base UI, Ark UI and ng-primitives
 vp run budgets        # gzip per component, against the limits in budgets.json
 vp run parity         # every adapter exports the same components, parts, part props and entries
-vp run llms           # each adapter's llms.txt is current and keeps its rules (bun scripts/llms.ts writes it)
+vp run llms           # each adapter's and the core's llms.txt is current and keeps its rules (bun scripts/llms.ts writes it)
 vp run rehearse       # the release path against a registry of its own; nothing reaches npm
 vp run pack           # the packages as published (dist-packages/), then used from an empty project
 vp run prepush        # the checks a pull request is held to, then the conformance run

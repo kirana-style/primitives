@@ -30,6 +30,12 @@ const rehearsed = registry !== "https://registry.npmjs.org"
 const ADAPTERS = ["react", "vue", "svelte", "solid", "angular", "web"]
 // The releases published before every package carried `CHANGELOG.md`.
 const SHIPPED_NO_CHANGELOG = ["0.1.0", "0.1.1", "0.2.0", "0.3.0"]
+// The core carries an `llms.txt` from the release after this one.
+const LAST_NO_CORE_FILE = "0.4.8"
+const noCoreFile =
+  released !== undefined &&
+  !rehearsed &&
+  released.localeCompare(LAST_NO_CORE_FILE, undefined, { numeric: true }) <= 0
 const tarballs = released ? [] : readdirSync(packed).filter((file) => file.endsWith(".tgz"))
 if (!released && tarballs.length === 0)
   throw new Error("nothing is packed: run `bun scripts/pack.ts` first")
@@ -649,6 +655,20 @@ export const none: Named<
     }
   }
   console.log(`the skill is in each of the ${ADAPTERS.length} adapters, naming its own entries`)
+
+  // What a model reads of each package came with it: the core's says how a component is driven
+  // with no adapter, which its README and every adapter's file send a reader to.
+  for (const name of ["core", ...ADAPTERS]) {
+    if (name === "core" && noCoreFile) continue
+    const file = path.join(project, "node_modules/@kirana-ui", name, "llms.txt")
+    if (!existsSync(file)) throw new Error(`@kirana-ui/${name} has no llms.txt`)
+    const text = readFileSync(file, "utf8")
+    if (!text.startsWith(`# @kirana-ui/${name}\n`))
+      throw new Error(`@kirana-ui/${name}'s llms.txt is not its own`)
+    if (name === "core" && !text.includes("\n## On a framework without an adapter\n"))
+      throw new Error("@kirana-ui/core's llms.txt does not say how to do without an adapter")
+  }
+  console.log(`llms.txt is in the ${noCoreFile ? "" : "core and the "}${ADAPTERS.length} adapters`)
 
   // The changelog is in every package, as the repository has it: a project upgrading reads it
   // there. Releases before it was shipped are passed over (a release published again by hand).

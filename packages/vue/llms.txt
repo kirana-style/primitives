@@ -875,7 +875,7 @@ Its other types:
 
 ## Building a component of your own
 
-The services the library's own components are made of, from `@kirana-ui/core/authoring`: add `@kirana-ui/core` to the project for them, at this package's version. Signals, `bindable`, `details`, `flag`, `mergeProps` and `bind` are in `@kirana-ui/core`; what draws a part on an element is in `@kirana-ui/vue/runtime`. A component is a controller, `createX(props, around?)`, that gives its signals, its parts (`{ props, attach }`) and `mount()`.
+The services the library's own components are made of, from `@kirana-ui/core/authoring`: add `@kirana-ui/core` to the project for them, at this package's version. Signals, `bindable`, `details`, `flag`, `mergeProps` and `bind` are in `@kirana-ui/core`; what draws a part on an element is in `@kirana-ui/vue/runtime`. A component is a controller, `createX(props, around?)`, that gives its signals, its parts (`{ props, attach }`) and `mount()`. On a framework this package does not run on, or a version of it, a component is driven from the core directly, as the `llms.txt` of `@kirana-ui/core` says under "On a framework without an adapter".
 
 - `defineComponent(definition: T): T`: A component's parts as data: what each is, the states and variables it writes, and where it goes. Returns it as given, typed by what it says: `known(definition)` then holds a page to it.
 - `handleOf(state: ReadonlySignal<State>): Handle<State>`: A handle's `state` and `subscribe`, read from a signal of the component's state.

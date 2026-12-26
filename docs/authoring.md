@@ -214,7 +214,9 @@ What it took from the library, and what that bought:
 ## Drawing it
 
 With no framework, `bind` puts a part on an element: its attributes, its listeners, its
-`attach`. It returns the undo.
+`attach`. It returns the undo. The same few calls drive one of the library's own components on a
+framework it has no adapter for: `@kirana-ui/core`'s `llms.txt` goes the whole way with one, under
+"On a framework without an adapter".
 
 ```ts
 import { bind, signal } from "@kirana-ui/core"

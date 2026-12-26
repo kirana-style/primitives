@@ -1,12 +1,16 @@
 /**
- * Writes an `llms.txt` into each adapter's package: what a model (or a person in a hurry)
- * needs to use the components without reading their source. Generated, so it cannot drift:
+ * Writes an `llms.txt` into the core and each adapter's package: what a model (or a person in a
+ * hurry) needs to use the components without reading their source. Generated, so it cannot drift:
  *
  *   the components, their parts and each part's own props   from the adapter's own source
  *   what the props mean                                     from the comments on them
  *   each part's attributes and variables, and where it goes from the vocabulary
  *   the types a prop names, the agent bridge, the test kit  from the core's source
  *   every import line                                       from the package's `exports`
+ *
+ * The core has one too, for whoever builds on it with no adapter: how a controller is driven by
+ * hand (its example is a file `tests/core/` runs), the services, and each component's maker with
+ * the types it names, as the source declares them.
  *
  *   bun scripts/llms.ts            writes them
  *   bun scripts/llms.ts --check    fails when one is out of date, or breaks a rule below
@@ -47,6 +51,7 @@ import {
   oneLine,
   programOf,
   reference,
+  ts,
   webElements,
 } from "./reference.ts"
 import type {
@@ -315,6 +320,25 @@ const SHARED = [
   "A long list draws only the rows in view, with a virtualizer of the page's own: Listbox, Select, Combobox, Autocomplete and Command take `virtualized` on the root, a `ListCollection` of every row (`count`, `label(index)` for typing, `disabled(index)`, `indexOf(value)` for where a list opens, and `scrollToIndex(index)`, the virtualizer's own scroll), and each item drawn takes its `index`. The items go where the anatomy puts them, in an element of the page's own as tall as every row. The keys then move by place: a row that is not drawn is asked for and takes the highlight as it arrives, and each row says `aria-setsize` and `aria-posinset`. A combobox, an autocomplete and a command filter nothing then: the collection is what is left, so a long command menu is a Command whose collection the page filters by the text `onInputValueChange` tells it.",
   "`PortalProvider` (`container`) says where the popups inside it are drawn, in place of the end of `<body>`: a shadow root's host, a full-screen element.",
 ]
+
+/**
+ * Who holds a value, where a value given plainly is not one the caller holds: Svelte's bindable
+ * props and Angular's models are written by the component itself, and a custom element keeps
+ * what it was given. The line of `SHARED` is what React, Vue and Solid do.
+ */
+const HELD_VALUE: Partial<Record<Adapter | "web", string>> = {
+  svelte:
+    "A value is shared with the caller when it is bound (`bind:value`), the caller's to decide through a function binding or a callback that refuses the change, as said above, and the component's own when it is not given (`defaultValue`). Given plainly (`value={current}`) it is what the component goes to each time the caller's value changes, not a value the caller holds. `open`/`defaultOpen` and the others pair the same way.",
+  angular:
+    "A value is shared with the caller when it is bound two ways (`[(value)]`), and the component's own when it is not given (`[defaultValue]`). Bound one way (`[value]=\"current\"`) it is what the component goes to each time the caller's value changes, not a value the caller holds: the directive writes what was chosen into its own model, so the press shows even when `current` stays as it was. A caller who decides refuses the change, with `$event.details.cancel()` in its output (`(valueChanged)`). `[(open)]`/`[defaultOpen]` and the others pair the same way.",
+  web: "A value the page gives (`value`) is the element's to hold from then on: a change is written to the same property, unless the page's listener keeps it with `event.preventDefault()`, and the page changes it by writing the property. `default-value` says only where it begins. `open`/`default-open` and the others pair the same way.",
+}
+
+/** What holds on every framework, in this one's terms where they differ. */
+const shared = (adapter: Adapter | "web"): string[] =>
+  SHARED.map((each) =>
+    each.startsWith("A value is controlled") ? (HELD_VALUE[adapter] ?? each) : each
+  )
 
 /** How an anatomy is read: said once, in every file. */
 const ANATOMY =
@@ -1762,21 +1786,27 @@ function alsoExported(
   return out
 }
 
-/** What a package's manifest gives beside its components, said from the manifest. */
-function installSection(adapter: Adapter, own: AdapterReference): string[] {
-  const all = [...own.exports.keys()]
-  const component = all.filter((each) => own.components.has(pascal(each.slice(2))))
-  const other = all.filter((each) => !component.includes(each) && each !== ".")
-  // The framework it runs on is the project's own: its versions, from the manifest.
-  const peers = Object.entries(
+/** The framework an adapter runs on, which is the project's own: its versions, from the manifest. */
+const peersOf = (adapter: Adapter): [name: string, range: string][] =>
+  Object.entries(
     (
       JSON.parse(read(`packages/${adapter}/package.json`)) as {
         peerDependencies?: Record<string, string>
       }
     ).peerDependencies ?? {}
   )
+
+/** Where a reader goes whose framework, or whose version of it, no adapter runs on. */
+const ELSEWHERE =
+  'On a framework this package does not run on, or a version of it, a component is driven from the core directly, as the `llms.txt` of `@kirana-ui/core` says under "On a framework without an adapter".'
+
+/** What a package's manifest gives beside its components, said from the manifest. */
+function installSection(adapter: Adapter, own: AdapterReference): string[] {
+  const all = [...own.exports.keys()]
+  const component = all.filter((each) => own.components.has(pascal(each.slice(2))))
+  const other = all.filter((each) => !component.includes(each) && each !== ".")
   const out = [
-    `Install \`@kirana-ui/${adapter}\`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (\`@kirana-ui/${adapter}/agent\`, \`@kirana-ui/${adapter}/testing\`), so nothing is imported from a package the project did not install. The one exception is a component of your own, built on \`@kirana-ui/core/authoring\`: its controller imports the core by name, so that project installs \`@kirana-ui/core\` too, at this package's exact version (they must be one copy). It runs on the project's own ${list(peers.map(([name, range]) => `${code(name)} ${range}`))}.`,
+    `Install \`@kirana-ui/${adapter}\`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (\`@kirana-ui/${adapter}/agent\`, \`@kirana-ui/${adapter}/testing\`), so nothing is imported from a package the project did not install. The one exception is a component of your own, built on \`@kirana-ui/core/authoring\`: its controller imports the core by name, so that project installs \`@kirana-ui/core\` too, at this package's exact version (they must be one copy). It runs on the project's own ${list(peersOf(adapter).map(([name, range]) => `${code(name)} ${range}`))}.`,
     "",
   ]
   if (adapter === "angular") {
@@ -2050,7 +2080,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     "",
     "## Building a component of your own",
     "",
-    `The services the library's own components are made of, from \`@kirana-ui/core/authoring\`: add \`@kirana-ui/core\` to the project for them, at this package's version. Signals, \`bindable\`, \`details\`, \`flag\`, \`mergeProps\` and \`bind\` are in \`@kirana-ui/core\`; ${adapter === "angular" ? "what makes a directive of a part (`hostPart`, `statePart`, `inputsSignal`) is in `@kirana-ui/angular`" : `what draws a part on an element is in \`@kirana-ui/${adapter}/runtime\``}. A component is a controller, \`createX(props, around?)\`, that gives its signals, its parts (\`{ props, attach }\`) and \`mount()\`.`,
+    `The services the library's own components are made of, from \`@kirana-ui/core/authoring\`: add \`@kirana-ui/core\` to the project for them, at this package's version. Signals, \`bindable\`, \`details\`, \`flag\`, \`mergeProps\` and \`bind\` are in \`@kirana-ui/core\`; ${adapter === "angular" ? "what makes a directive of a part (`hostPart`, `statePart`, `inputsSignal`) is in `@kirana-ui/angular`" : `what draws a part on an element is in \`@kirana-ui/${adapter}/runtime\``}. A component is a controller, \`createX(props, around?)\`, that gives its signals, its parts (\`{ props, attach }\`) and \`mount()\`. ${ELSEWHERE}`,
     "",
     ...services.lines,
     "",
@@ -2065,7 +2095,7 @@ async function fileFor(adapter: Adapter, problems: Problem[]): Promise<string> {
     ...rules(adapter, own, react, problems).map((each) => `- ${each}`),
     `- ${actionsLine(adapter)}`,
     // Angular's provider is a directive, named as its own line above says.
-    ...SHARED.map((each) => {
+    ...shared(adapter).map((each) => {
       if (adapter !== "angular") return `- ${each}`
       if (each.startsWith("A long list")) return `- ${each} ${ANGULAR_LONG_LIST}`
       return `- ${each.replace("`PortalProvider` (`container`)", "`kpPortalProvider` (`[container]`)")}`
@@ -2117,6 +2147,7 @@ export async function build(): Promise<{ files: Record<string, string>; problems
   for (const adapter of ADAPTERS)
     files[`packages/${adapter}/llms.txt`] = await fileFor(adapter, problems)
   files["packages/web/llms.txt"] = await web(problems)
+  files["packages/core/llms.txt"] = await core(problems)
   refusalsAsSaid(problems)
   return { files, problems }
 }
@@ -2273,7 +2304,7 @@ async function web(problems: Problem[]): Promise<string> {
     "",
     "Install `@kirana-ui/web`. It is enough: the core it is built on comes with it, and what the core gives an application is also an entry of this package (`@kirana-ui/web/agent`, `@kirana-ui/web/testing`).",
     "",
-    `Its entries: an entry per element (\`@kirana-ui/web/tabs\`, ${elements.length} of them), the package root \`@kirana-ui/web\` (every element at once), \`@kirana-ui/web/runtime\` (\`defineElement\`, for an element of your own), \`@kirana-ui/web/agent\` and \`@kirana-ui/web/testing\` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's \`llms.txt\`).`,
+    `Its entries: an entry per element (\`@kirana-ui/web/tabs\`, ${elements.length} of them), the package root \`@kirana-ui/web\` (every element at once), \`@kirana-ui/web/runtime\` (\`defineElement\`, for an element of your own), \`@kirana-ui/web/agent\` and \`@kirana-ui/web/testing\` (the agent bridge and the testing kit: what they give is the same on every framework, and written out in each framework package's \`llms.txt\`). A component can also be driven with no custom element, from the core directly, as the \`llms.txt\` of \`@kirana-ui/core\` says under "On a framework without an adapter".`,
     "",
     "The attributes and CSS variables below are also data and typed selectors, for a design system: install `@kirana-ui/vocabulary` for them. It is its own package, and not installed with this one.",
     "",
@@ -2284,9 +2315,9 @@ async function web(problems: Problem[]): Promise<string> {
     ...WEB.map((each) => `- ${each}`),
     `- ${ANATOMY} There the first line is the custom element, which holds a root that draws nothing; a \`<template kui-each>\` is a list; a \`<kui-menu>\` inside a menu's popup is its submenu.`,
     // The custom elements take no portal provider, and a long list is said in their terms.
-    ...SHARED.filter((each) => !each.startsWith("`PortalProvider`")).map(
-      (each) => `- ${each.startsWith("A long list") ? WEB_LONG_LISTS : each}`
-    ),
+    ...shared("web")
+      .filter((each) => !each.startsWith("`PortalProvider`"))
+      .map((each) => `- ${each.startsWith("A long list") ? WEB_LONG_LISTS : each}`),
     `- ${WEB_ACTIONS}`,
     "",
     "### For a design system",
@@ -2413,6 +2444,351 @@ async function web(problems: Problem[]): Promise<string> {
   }
   const text = `${out.join("\n")}\n`
   resolves("web", text, problems)
+  return text
+}
+
+/** The example of the core's guide: a file that `tests/core/without-an-adapter.test.ts` drives. */
+const EXAMPLE = "tests/core/without-an-adapter.ts"
+
+/** The example as a project writes it: by the names the core is published under. */
+const published = (text: string) =>
+  text
+    .replace(/"\.\.\/\.\.\/packages\/core\/src\/index\.ts"/g, '"@kirana-ui/core"')
+    .replace(/"\.\.\/\.\.\/packages\/core\/src\/([\w-]+)\.ts"/g, '"@kirana-ui/core/$1"')
+    .trimEnd()
+
+/** The core's entries that are no component's. */
+const NO_COMPONENT = new Set([
+  ".",
+  "./reactivity",
+  "./dom",
+  "./vocabulary",
+  "./authoring",
+  "./testing",
+  "./agent",
+  "./reasons",
+])
+
+/**
+ * The props that say only how a component begins, and are not followed once it is made: each
+ * `default…`, those whose comment says so ("Read once"), and those a maker names in a constant
+ * of its own and reads nowhere else (`const initial = props.peek().initial ?? "bottom"`).
+ */
+function notFollowed(component: string, props: Described): string[] {
+  const held = new Set<string>()
+  for (const file of filesOf(component)) {
+    const source = programOf("core").getSourceFile(join(ROOT, "packages/core/src", file))!
+    const text = source.getFullText()
+    for (const maker of source.statements) {
+      if (!ts.isFunctionDeclaration(maker) || !maker.name?.text.startsWith("create")) continue
+      for (const each of maker.body?.statements ?? []) {
+        if (!ts.isVariableStatement(each)) continue
+        for (const { initializer } of each.declarationList.declarations) {
+          const name = /^(?:Boolean\()?props\.peek\(\)\.(\w+)\b/.exec(initializer?.getText() ?? "")
+          if (!name) continue
+          const reads = text.match(new RegExp(`props\\.(?:peek|get)\\(\\)\\.${name[1]}\\b`, "g"))
+          if (reads?.length === 1) held.add(name[1]!)
+        }
+      }
+    }
+  }
+  return (props.members ?? []).flatMap(({ text, doc }) => {
+    const name = /^\w+/.exec(text)?.[0] ?? ""
+    return held.has(name) || /^default[A-Z]/.test(name) || /\bread once\b/i.test(doc) ? [name] : []
+  })
+}
+
+/** The guide: how a controller is driven by hand. Every step is one `EXAMPLE` takes. */
+const guide = (): string[] => [
+  "Every adapter does the same few things with a controller, and so does a project whose framework has none: make it from a signal of its props, put each of its parts on an element, start it, and undo that when the elements leave. This is the message scroller, driven so. It runs as it stands, on the page's own elements; where each of its pieces goes in a framework is said after it.",
+  "",
+  "```ts",
+  published(read(EXAMPLE)),
+  "```",
+  "",
+  "```ts",
+  "const chat = conversation(elements, {",
+  '  id: "chat",',
+  "  onAtBottomChange: (atBottom, details) => console.log(atBottom, details.reason),",
+  "})",
+  'const message = chat.add(element, { value: "m1", anchor: true })',
+  'message.update({ value: "the id the server gave it", anchor: true })',
+  "chat.dispose()",
+  "```",
+  "",
+  "**The props are a signal of the core's.** `signal(value)` from `@kirana-ui/core`, holding an object of the component's props type.",
+  "",
+  "- **`id`**: most props types require one, and an adapter makes it where its caller gives none. It names the component's elements for one another (`aria-controls`, `aria-labelledby`), so it is one of its own in the page, and the same on a server and in the browser.",
+  "- **Followed, or only where it begins.** Some props say how a component begins, and changed later they move nothing: the scroller's `initial` and its `id`, and every `default…` of a component (which a form's reset goes back to). Each component below lists its own as \"Not followed once it is made\". Every other prop is followed, or read each time it is needed.",
+  "- **A prop changes by setting the signal**, with a new object (`props.set({ ...props.peek(), threshold: 40 })`): a field written on the object it holds is not heard. Set it from the framework's effect that follows those props.",
+  "- **A callback is a prop.** It is read when it is called, so the one set last is the one that hears. A change's is called as `(value, details)`, with `details.reason`, `details.event` and `details.source`; one typed `ChangeDetails` can be refused with `details.cancel()`, and one typed `ChangeNotice` (every one of the scroller's) tells of what has happened already.",
+  "- **A value the caller holds** (`open`, `value`) is given in the props, and its callback sets the signal again: `onOpenChange: (open) => props.set({ ...props.peek(), open })`. Given and not set again, it stays as it was. Left out, the component holds its own, from its `default…`.",
+  "",
+  "**The controller is made once**, where the component is set up: `createMessageScroller(props)`. That touches no DOM, so a server can do it. A maker that takes `around` is given there what the component is inside, as the other controllers or their signals: `createCheckbox(props, { field })` in a field, `{ direction }` under a reading direction of the project's. `createLabel` takes that alone.",
+  "",
+  "**Each part goes on an element**: `bind(element, part)` writes the part's attributes, listens for its events and does its DOM work, and writes an attribute again whenever the part's say changes. It returns the undo.",
+  "",
+  "- **The element is in the page when it is bound**, since a part measures it and looks at what is around it. Frameworks hand a ref over before that: bind in the hook that runs once the component is in the page. In the scroller's case its first messages are bound in the same task as its viewport, or before it: what is bound later was added, and an anchor added at the end is brought to the top.",
+  "- **Bind where the framework tracks nothing.** A part is read as it is bound, its options getter with it: a getter that read the framework's own state inside one of the framework's effects would have the part bound again at each change.",
+  "- **What a part writes is the part's**: its role, its ARIA, its state attributes, and its `id` where it has one. The class and every other attribute are the page's, and so is a button's own `type` (the part writes `type=\"button\"` where there is none).",
+  "- **A part in the page only at times** (a dialog's popup, a menu's, a panel) is drawn while the controller's `mounted` signal holds, or the part's own where it has one: when it turns true, put the element in the page and bind it; when it turns false, undo the binding and take the element out. That is after the part's closing transition, which it waits for.",
+  "- **A placed popup's options** (`side`, `align`, `sideOffset`) are the controller's own signal, `positioning`: `popover.positioning.set({ side: \"top\" })`.",
+  "- **A form control's hidden native input is a part as well** (a checkbox's `input`, a combobox's `hidden`): draw an `<input>` for it, or no form reads the control. A checkbox's, a switch's and a radio's is the last child of its element, since a press on the box presses it.",
+  "",
+  "**A part's options are a getter, and what it reads is what wakes it.** `item(() => told.get())` and `buttonPart(() => button.get())` are read inside the core's own computeds and effects. Those hear signals of the core's and nothing else: a getter that reads a plain variable, or another framework's state, gives what that holds each time it is read, and is not read again because it changed. The button keeps its old `data-direction` until something else the button reads changes. So hold a part's options in a signal of the core's, read that in the getter, and set it from the framework's effect.",
+  "",
+  "**`mount()` starts what runs while the component is in the page**, and returns its stop. Call it once the parts are bound, for every component, whether or not it has anything to start. A part made with a `mount()` of its own is started and stopped the same way, with its element.",
+  "",
+  "**Reading a controller.** `atBottom`, `state` and the others are signals: `.peek()` is the value now, `.get()` the value read by a computed or an effect of the core's, and `subscribe(listener)` calls `listener` after each change, not at once, and returns its undo. To draw from one, copy it into the framework's own state: once as the component is set up, then in the listener (`follow` in the example). A callback of the props tells the same change with its reason. The controller's methods (`scrollToItem`, a dialog's `setOpen`) are called from anywhere; one that takes `details` is given `details(\"a-reason\", event)`, from `@kirana-ui/core`.",
+  "",
+  "**Undo in reverse**: the subscriptions, what `mount()` returned, then each `bind`. A part's undo takes its listeners and observers away and leaves the attributes as they last were, for an element that is leaving the page. After it, setting a signal the parts read changes nothing on the elements.",
+  "",
+  "**On a server**, make the controller and write what `part.props.peek()` holds a value for as the element's attributes, but for its handlers; `write(element, part)` does it for a document a server holds. The browser then makes a controller with the same `id` and binds the element it finds.",
+  "",
+  "**One copy of the core.** A signal made by one copy is not followed by another, so a project has `@kirana-ui/core` once, at one version.",
+]
+
+/** What each entry of the core's is for, that is no component's. */
+const CORE_ENTRIES = [
+  "- `@kirana-ui/core`: the signals, `bindable`, `details`, `flag`, `mergeProps`, `bind` and `write`, and the types every component shares.",
+  "- `@kirana-ui/core/authoring`: the services the components are made of.",
+  "- `@kirana-ui/core/reactivity` and `@kirana-ui/core/dom`: the signals alone, and `bind`, `write` and `eventType` alone; the root has both.",
+  "- `@kirana-ui/core/vocabulary`: every part's attributes and CSS variables as data (`vocabulary.messageScroller.item.states`), which `@kirana-ui/vocabulary` publishes for a design system.",
+  "- `@kirana-ui/core/reasons`: types alone, the reasons each callback is told.",
+  "- `@kirana-ui/core/agent` and `@kirana-ui/core/testing`: the agent bridge (`createAgent`) and the testing kit (`faults`, `known`, `serialize`, `settled`, `recorder`). They read the page, so they work on one drawn from the core alone.",
+]
+
+/** The core's file: for whoever builds a component on it, or drives one with no adapter. */
+async function core(problems: Problem[]): Promise<string> {
+  const react = await reference("react")
+  const program = programOf("core")
+  const own = exportsIn("core")
+  const root = own.get(".")!
+
+  // What each entry's functions take and give, and every type its makers name, with the types
+  // those name in turn.
+  const typeNamed = (entry: string, name: string): Named | undefined => {
+    const checker = program.getTypeChecker()
+    const source = checker.getSymbolAtLocation(program.getSourceFile(entries("core").get(entry)!)!)!
+    let symbol = checker.getExportsOfModule(source).find((each) => each.name === name)
+    if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
+    const declaration = symbol?.declarations?.[0]
+    return declaration && { name, file: "packages/core", declaration, checker }
+  }
+  const types = new Map<string, Described>()
+  const users = new Map<string, Set<string>>()
+  const reach = (mentions: Named[], entry: string) => {
+    const queue = [...mentions]
+    const met = new Set<string>()
+    while (queue.length > 0) {
+      const each = queue.shift()!
+      const said = each.file && each.declaration ? describe(each) : undefined
+      if (!said || met.has(said.name)) continue
+      met.add(said.name)
+      if (!types.has(said.name)) types.set(said.name, said)
+      users.set(said.name, (users.get(said.name) ?? new Set()).add(entry))
+      queue.push(...said.mentions)
+    }
+  }
+  const components = [...entries("core")]
+    .filter(([entry]) => !NO_COMPONENT.has(entry))
+    .map(([entry, file]) => {
+      const functions = [...own.get(entry)!]
+        .filter(([, kind]) => kind === "value")
+        .map(([name]) => ({ name, call: callOf(program, file, name) }))
+      const makers = functions.filter(({ name }) => /^create[A-Z]/.test(name))
+      reach(
+        makers.flatMap(({ call }) => call?.mentions ?? []),
+        entry
+      )
+      // And the types it exports that none of those names (a handle's state).
+      reach(
+        [...own.get(entry)!].flatMap(([name, kind]) =>
+          kind === "type" && !types.has(name) ? (typeNamed(entry, name) ?? []) : []
+        ),
+        entry
+      )
+      const others = functions.filter((each) => !makers.includes(each))
+      return {
+        entry,
+        name: pascal(entry.slice(2)),
+        file: file.slice(ROOT.length + 1),
+        makers,
+        others,
+      }
+    })
+
+  // A type is said with the component whose file declares it, or with the one component that
+  // names it. One the root exports, or that several components name, is under "Shared types".
+  const homeOf = (each: Described): string | undefined => {
+    if (root.has(each.name)) return undefined
+    const declared = components.find(({ file }) => file === each.file)
+    const by = [...(users.get(each.name) ?? [])]
+    return declared?.entry ?? (by.length === 1 ? by[0] : undefined)
+  }
+  // `elements` is what the adapters draw each part on; `theirs` the props an adapter's file
+  // explains, which are then listed without their comment.
+  const typeLines = (
+    each: Described,
+    elements = new Map<string, string>(),
+    theirs = new Set<string>()
+  ): string[] => {
+    const head = `\`${each.name}${each.generics.length ? `<${each.generics.join(", ")}>` : ""}\``
+    const text = each.text
+      ?.replace(/\/\*.*?\*\/ /g, "")
+      .replace(/< /g, "<")
+      .replace(/ >/g, ">")
+    if (!each.members) return [`- ${head}: \`${text}\`${each.doc ? `. ${each.doc}` : ""}`]
+    return [
+      `- ${head}${each.doc ? `: ${each.doc}` : ""}`,
+      ...each.members.map((member) => {
+        const name = /^\w+/.exec(member.text)?.[0] ?? ""
+        const element = member.text.endsWith(": Part") && elements.get(name)
+        const said = member.doc && !theirs.has(name) ? `: ${member.doc}` : ""
+        const signature = member.text.replace(/\( /g, "(").replace(/ \)/g, ")")
+        return `    - \`${signature}\`${element ? ` (\`<${element}>\`)` : ""}${said}`
+      }),
+    ]
+  }
+
+  const sections = components.flatMap(({ entry, name, makers, others }) => {
+    // The element the adapters draw each part on, by the part's name in the controller.
+    const elements = new Map<string, string>()
+    for (const { part, element } of react.components.get(name)?.parts ?? [])
+      if (element)
+        for (const each of [camel(part), `${camel(part)}Part`]) elements.set(each, element)
+    // Said as it stands: a maker named for its component needs no comment to be found by.
+    const line = (each: (typeof makers)[number]) =>
+      exportLine("core", entry, each.name, [], "core", each.call?.signature)
+    const here = [...types.values()].filter((each) => homeOf(each) === entry)
+    const taken = makers.map(({ call }) => call?.signature ?? "").join(" ")
+    const isProps = (each: Described) => taken.includes(`ReadonlySignal<${each.name}`)
+    const begins = new Set(here.filter(isProps).flatMap((each) => notFollowed(name, each)))
+    const theirs = new Set(
+      (react.components.get(name)?.parts ?? []).flatMap((part) =>
+        part.props.filter((each) => each.doc).map((each) => each.name)
+      )
+    )
+    // What this component takes or gives by another name: an alert dialog's controller is a
+    // `Dialog`. What a maker takes as `around` is said once, in the guide.
+    const named = `${taken.replace(/, around.*?\): /g, ") ")} ${here.map((each) => each.text ?? "").join(" ")}`
+    const borrowed = [...types.values()].flatMap((each) => {
+      const home = homeOf(each)
+      if (home === entry || root.has(each.name) || each.name.endsWith("Reason")) return []
+      if (!new RegExp(`\\b${each.name}\\b`).test(named)) return []
+      // A type parameter of the same name is not that type.
+      if (here.some(({ generics }) => generics.some((one) => one.startsWith(`${each.name} `))))
+        return []
+      return [`${code(each.name)} under ${home ? pascal(home.slice(2)) : '"Shared types"'}`]
+    })
+    return [
+      "",
+      `### ${name}`,
+      "",
+      "```ts",
+      `import { ${makers.map((each) => each.name).join(", ")} } from "@kirana-ui/core${entry.slice(1)}"`,
+      "```",
+      "",
+      ...makers.map(line),
+      ...(begins.size > 0
+        ? [`- Not followed once it is made: ${list([...begins].map(code))}.`]
+        : []),
+      ...(borrowed.length > 0 ? [`- See ${list(borrowed)}.`] : []),
+      ...here.flatMap((each) => typeLines(each, elements, isProps(each) ? theirs : undefined)),
+      ...others.map(line),
+    ]
+  })
+
+  // The services, with the types they name.
+  const services = servicesOf("core", problems)
+  const serviceTypes = typesSection("core", services.mentions, problems, {
+    known: new Set([...root.keys(), ...types.keys()]),
+  })
+  const rootOf = (wanted: "value" | "type") =>
+    [...root].filter(([, kind]) => kind === wanted).map(([name]) => name)
+  // The root's own types: described from the declarations the program holds.
+  for (const name of rootOf("type")) {
+    const said = types.has(name) ? undefined : describe(typeNamed(".", name)!)
+    if (said) types.set(name, said)
+  }
+
+  const text = `${[
+    "# @kirana-ui/core",
+    "",
+    "> The framework-free core of Kirana Primitives: every behaviour of every component as a controller, headless and accessible, with no styles of its own. The adapters for React, Vue, Svelte, Solid, Angular and custom elements draw these.",
+    "",
+    'Generated from the library\'s own source (`bun scripts/llms.ts`), and checked against it: every function and every type here is in the package. In order: who installs the core, and its entries; "On a framework without an adapter" (a controller driven by hand, whole); "Building a component of your own" (the services); "The root"; "Shared types"; then "Components" (what makes each one, what it takes and what it gives).',
+    "",
+    changes("core"),
+    "",
+    "## Install and entries",
+    "",
+    `An application on a framework with an adapter installs that package, and needs no other: ${list(ADAPTERS.map((each) => `\`@kirana-ui/${each}\` (${list(peersOf(each).map(([name, range]) => `${code(name)} ${range}`))})`))}, or \`@kirana-ui/web\`, custom elements for a page with no framework. Its \`llms.txt\` is the one to read. Install \`@kirana-ui/core\` by name for two things:`,
+    "",
+    "- a component of your own, beside an adapter: the core at that adapter's exact version, since the two must share one copy;",
+    "- a framework the library has no adapter for, or a version of one that its adapter does not run on (Solid 1).",
+    "",
+    `Its entries: one per component (\`@kirana-ui/core/tabs\`, ${components.length} of them, each named under its component below), and:`,
+    "",
+    ...CORE_ENTRIES,
+    "",
+    "No other path is an entry. An agent's skill is in the package: `node_modules/@kirana-ui/core/skills/kirana-ui-primitives/SKILL.md`.",
+    "",
+    "## On a framework without an adapter",
+    "",
+    ...guide(),
+    "",
+    "## Building a component of your own",
+    "",
+    "A component of your own is made as the library's are: a controller, `createX(props, around?)`, that gives its signals, its parts (`{ props, attach }`) and `mount()`, and is then drawn by an adapter or as above. These are the services they are made of, from `@kirana-ui/core/authoring`:",
+    "",
+    ...services.lines,
+    "",
+    'The types they name, from the same entry unless it says another (the rest are under "Shared types"):',
+    "",
+    ...serviceTypes.lines,
+    "",
+    "## The root",
+    "",
+    "What `@kirana-ui/core` exports beside its types. `signal(value, equals?)` is read and set, `computed(fn, equals?)` is read alone, and each tells nothing while `equals` (`Object.is` when left out) says the new value is the old one:",
+    "",
+    ...rootOf("value").map((name) => {
+      const file = entries("core").get(".")!
+      const signature = `${name}${callOf(program, file, name)?.signature ?? ""}`
+      const doc = exportedAs(program, file, name)?.doc
+      return `- \`${signature}\`${doc ? `: ${doc}` : ""}`
+    }),
+    "",
+    "## Shared types",
+    "",
+    "The types several components name, and every type of the root. Those the root exports are imported from `@kirana-ui/core`; of the others, one that can be imported says from where.",
+    "",
+    ...[...types.values()]
+      .filter((each) => !homeOf(each))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .flatMap((each) => {
+        const [head, ...members] = typeLines(each)
+        const from = root.has(each.name) ? undefined : importable("core", each.name, each.files)
+        return [from ? head!.replace(/^(- `[^`]+`)/, `$1 (\`${from}\`)`) : head!, ...members]
+      }),
+    "",
+    "## Components",
+    "",
+    "For each, in this order: its maker; the props it does not follow; its types, its props and the controller it gives among them. A `Part` goes on an element, and the tag after it is what the adapters draw it on. The attributes and CSS variables a part writes are data, in `@kirana-ui/core/vocabulary`.",
+    "",
+    "The props are those of the component of the same name in every adapter, with the `id` an adapter makes for its caller. What each means is a comment in the package's own declarations (`node_modules/@kirana-ui/core/src/dialog.d.ts`), and is in each adapter's `llms.txt`; here a prop has its comment where the adapters give it another way, or not at all.",
+    ...sections,
+  ].join("\n")}\n`
+  resolves("core", text, problems)
+  // The rule for exports: every function and constant of a component's entry is in the file.
+  for (const { entry } of components)
+    for (const name of own.get(entry)!.keys())
+      if (!new RegExp(`\\b${name}\\b`).test(text))
+        problems.push({
+          rule: "exports",
+          adapter: "core",
+          said: `${name} of @kirana-ui/core${entry.slice(1)} is not in the file`,
+        })
   return text
 }
 

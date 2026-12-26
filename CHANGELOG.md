@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.4.9](https://github.com/kirana-style/primitives/compare/v0.4.8...v0.4.9) (2026-12-26)
+
+
+### Features
+
+* carousel, color picker, grid, rating, sortable list take labels ([#203](https://github.com/kirana-style/primitives/issues/203)) ([204256b](https://github.com/kirana-style/primitives/commit/204256bd6aa6783b8456c4fd237ddb11d977b631))
+* file upload, tags input, pagination and number field take labels ([#198](https://github.com/kirana-style/primitives/issues/198)) ([b544305](https://github.com/kirana-style/primitives/commit/b5443059017f906060b621d611c0d7f47352073b))
+
+
+### Bug fixes
+
+* a file's size is written with the locale's unit, as its number ([#208](https://github.com/kirana-style/primitives/issues/208)) ([0bde241](https://github.com/kirana-style/primitives/commit/0bde24136407c4a8dee14e5e1916e68d936cc757))
+* a message scroller's content is the log, a jump keeps its padding ([#202](https://github.com/kirana-style/primitives/issues/202)) ([477b740](https://github.com/kirana-style/primitives/commit/477b740979597d237a96ea89f11aaf1d700f8d7f))
+* a message scroller's turn rests at its peek, and holds for a reply ([#197](https://github.com/kirana-style/primitives/issues/197)) ([1a01ab6](https://github.com/kirana-style/primitives/commit/1a01ab66e27993544373b7f5da3a4b9dd084c018))
+* a part's own role description wins over the library's ([#207](https://github.com/kirana-style/primitives/issues/207)) ([0d9fb82](https://github.com/kirana-style/primitives/commit/0d9fb8291b2918136e6b68090e42aa1a5869a29a))
+* the agent bridge reads a number field by any role description ([#204](https://github.com/kirana-style/primitives/issues/204)) ([d0e77b2](https://github.com/kirana-style/primitives/commit/d0e77b20f530aec07330e1ebac2397de77e6c019))
+
+
+### Performance
+
+* a solid part looks its tag up once, not with each change of props ([#209](https://github.com/kirana-style/primitives/issues/209)) ([0743c8c](https://github.com/kirana-style/primitives/commit/0743c8cb3578c615421ee98fb2157b5a6a254885))
+
+
+### Documentation
+
+* svelte's held value, solid's stable render, a command's own input ([#199](https://github.com/kirana-style/primitives/issues/199)) ([f375c87](https://github.com/kirana-style/primitives/commit/f375c873f793478ae048e09c18d1e993bccc9ebb))
+* the agent skill is an index and a reference per component family ([#200](https://github.com/kirana-style/primitives/issues/200)) ([505efac](https://github.com/kirana-style/primitives/commit/505efaca3081f2a371431c50798a865ab961f599))
+* the core's llms.txt, and driving it without an adapter ([#205](https://github.com/kirana-style/primitives/issues/205)) ([2dd9cf2](https://github.com/kirana-style/primitives/commit/2dd9cf2cc284c247b0962ce6f758eb59dd10ca93))
+
+
+### Dependencies
+
+* vite+ 1.11.1, typescript 7.1, svelte 5.63 and node 24.24 ([#206](https://github.com/kirana-style/primitives/issues/206)) ([afa3ad1](https://github.com/kirana-style/primitives/commit/afa3ad1800d76af0448e641d684893daa2e9db66))
+
 ## [0.4.8](https://github.com/kirana-style/primitives/compare/v0.4.7...v0.4.8) (2026-12-23)
 
 

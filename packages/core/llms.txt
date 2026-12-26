@@ -1886,7 +1886,7 @@ import { createFileUpload } from "@kirana-ui/core/file-upload"
     - `file: File`
     - `index: number`
 - `FileRejectionReason`: `"type" | "too-large" | "too-small" | "too-many" | "invalid"`. Why a file was not taken.
-- `formatBytes(bytes: number, locale?: string): string`: A size in bytes as people read one: `512 B`, `1.5 KB`, `20 MB`.
+- `formatBytes(bytes: number, locale?: string): string`: A size in bytes as people read one, the number and the unit both in the locale's own writing: `512 B`, `1.5 KB` and `20 MB` in English, `512 o`, `1,5 ko` and `20 Mo` in French. A step is 1024. English keeps the letters a file list writes, where the platform's own short forms are `512 byte` and `1.5 kB`.
 - `accepts(file: File, accept: string | readonly string[] | undefined): boolean`: Whether a file is one a file input with this `accept` would offer.
 
 ### TimeField

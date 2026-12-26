@@ -14,8 +14,9 @@ const keyOf = (element: HTMLElement) => entryAround<FileUploadEntry>(element)?.k
  * `dropzone`, or beside one, or with none), a `list` with a `<template kui-each="items">` for a
  * file (`{name}`, `{size}` in bytes, `{type}` and `{index}` are its own), and a `clear` button.
  * An `item` holds its `item-name` and `item-size`, which say the file's name and its size as
- * people read one (in the language of its `kui-locale`) unless the page wrote something, and an
- * `item-remove` button. The root draws the native file input, hidden, as its last child.
+ * people read one (the number and its unit in the language of its `kui-locale`) unless the page
+ * wrote something, and an `item-remove` button. The root draws the native file input, hidden, as
+ * its last child.
  * `accept`, `multiple`, `max-files`, `max-size`, `min-size`, `disabled`, `required`, `name`,
  * `form`; `files`, `default-files`, `validate` and `labels` (`{ remove }`, the words
  * it writes) as properties. It tells `files-change` and

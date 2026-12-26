@@ -52,7 +52,7 @@ export type ItemSizeProps = PartAttributes<
   "span",
   StateFor<"fileUpload", "itemSize">,
   {
-    /** The language the number is written in. Default: the reader's. */
+    /** The language the number and its unit are written in. Default: the reader's. */
     locale?: string | undefined
   },
   HeldText

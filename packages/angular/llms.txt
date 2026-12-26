@@ -3372,7 +3372,7 @@ Each part, and its own props:
     - `entry: FileUploadEntry`: Required. The file it is, as `*kpFileUploadItems` gave it.
 - `[kpFileUploadItemName]` is `KpFileUploadItemName`. Says the file's name unless the element has content of its own.
 - `[kpFileUploadItemSize]` is `KpFileUploadItemSize`. Says the file's size as people read one unless the element has content of its own.
-    - `locale?: string`: The language the number is written in. Default: the reader's.
+    - `locale?: string`: The language the number and its unit are written in. Default: the reader's.
 - `[kpFileUploadItemRemove]` is `KpFileUploadItemRemove`. A file's button that takes it away.
 - `[kpFileUploadClear]` is `KpFileUploadClear`. Takes every file away: hidden while there is none.
 

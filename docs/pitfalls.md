@@ -122,6 +122,12 @@ note. Three places hold them:
   `tests/core/editable.test.ts`, `tests/core/number-field.test.ts` and
   `tests/core/otp.test.ts` ("keeps the id its caller gives the input"), and the `tagging`, `editing`,
   `widgets` and `entry` scenarios ("its input keeps the page's id").
+- **A unit is a word too.** A file's size was written with the number in the locale and the unit
+  from a fixed English list, so a French page read `1,5 KB` where French writes `1,5 ko`.
+  `formatBytes` writes both with the platform's unit formatting in the locale. English keeps
+  `512 B` and `1.5 KB`, the letters a file list writes, where the platform's short forms are
+  `512 byte` and `1.5 kB`. Held by `tests/core/file-upload.test.ts` ("writes a size's unit in the
+  locale, as its number").
 - **A name the library writes in English is a default.** A password input's toggle wrote
   "Show password" over the caller's `aria-label`, so a page in another language could not name
   it. Such a label goes through `defaultLabel`, which the caller's own `aria-label` wins over

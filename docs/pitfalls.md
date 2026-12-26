@@ -1410,6 +1410,24 @@ note. Three places hold them:
   adapter's page than on another's. An edge is compared with half a pixel to spare. Held by
   `tests/core/message-scroller.test.ts` ("reads the same items in view wherever on the page
   it is drawn").
+- **The box that scrolls is not the log.** A message scroller's viewport said `role="log"`, which
+  left the tab stop with no name and the live region on the scroll box. The viewport is a
+  `region` with a name ("Messages" until its caller gives one), and the content, whose children
+  are the messages, is the log: `aria-relevant="additions"`, so what is added is read and a
+  text that changes in a message already there is not read again at each change. Each is a
+  default (`defaultLabel`, `defaultAttribute`), so a caller who writes a `role` or an
+  `aria-relevant` on either part keeps it: a part that begins to write an attribute takes it
+  from every page that wrote its own there, unless it is a default. Held by
+  `tests/core/message-scroller.test.ts` ("is a log in a named region the keyboard reaches", "is
+  named by its caller, with a label or with another element", "keeps the role and the
+  aria-relevant its caller gives the two boxes"), `tests/core/bind.test.ts` ("an attribute that
+  is only a default") and the `sheets` scenario, whose saved conversation has roles of its own.
+- **A jump lands inside the content's padding.** A message scroller's `scrollToItem` put an item
+  against the view's own edge, past the padding the design keeps there, so it stood nearer the
+  edge than the first and the last message do. The padding at that edge counts beside
+  `scrollMargin`, and the middle is the middle of what the paddings leave. Held by
+  `tests/core/message-scroller.test.ts` ("keeps the content's own padding between the item and
+  the edge").
 - **Two engines write one date range with different spaces.** A year picker's heading is the
   page's years as the locale writes a range (`2020 – 2031`): Node's data puts thin spaces
   (U+2009) around the dash, Bun's and the browsers' plain ones, so a page a server drew would

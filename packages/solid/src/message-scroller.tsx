@@ -56,7 +56,8 @@ export type RootProps = PartComponentProps<
       | undefined
     /**
      * Heard when the reader comes into another turn: the `value` of the last anchored item
-     * whose top has reached the line `scrollMargin` and `peek` below the top of the view.
+     * whose top has reached the line a turn rests at: `peek` below the top of the view, past
+     * `scrollMargin` and the content's own padding at its start.
      */
     onCurrentItemChange?:
       | ((

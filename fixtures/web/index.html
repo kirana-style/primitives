@@ -1660,8 +1660,20 @@
           </div>
           <kui-message-scroller kui-id="ms2" initial="last-anchor" peek="20">
             <div kui-part="root" class="chat" data-testid="ms2">
-              <div kui-part="viewport" class="chat-view" data-testid="ms2-view">
-                <div kui-part="content" class="chat-lines">
+              <div
+                kui-part="viewport"
+                class="chat-view"
+                data-testid="ms2-view"
+                role="group"
+                aria-label="Saved"
+              >
+                <div
+                  kui-part="content"
+                  class="chat-lines"
+                  data-testid="ms2-content"
+                  role="list"
+                  aria-relevant="all"
+                >
                   <div kui-part="item" kui-value="s1" class="chat-line">Message 1</div>
                   <div kui-part="item" kui-value="s2" kui-anchor class="chat-line">Question 2</div>
                   <div kui-part="item" kui-value="s3" class="chat-line">Message 3</div>

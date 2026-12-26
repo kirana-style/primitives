@@ -1,4 +1,4 @@
-import { details, flag, handleOf } from "./part.ts"
+import { defaultAttribute, defaultLabel, details, flag, handleOf } from "./part.ts"
 import type { ChangeDetails, ChangeNotice, Handle, Part } from "./part.ts"
 import type {
   MessageScrollerAtBottomChangeReason,
@@ -38,16 +38,19 @@ export interface MessageScrollerScrollOptions {
 /** How a jump to an item goes, and where the item is put in the view. */
 export interface MessageScrollerItemScrollOptions extends MessageScrollerScrollOptions {
   /**
-   * Where the item is put: its top at the top of the view (`start`, the default), its middle in
-   * the middle (`center`), its bottom at the bottom (`end`), or the least move that shows it
-   * whole (`nearest`, which does not move when it is in view already), as `scrollIntoView`'s
-   * `block`.
+   * Where the item is put, as `scrollIntoView`'s `block`, inside the content's own padding: its
+   * top below the top of the view by `scrollMargin` and the padding the content begins with
+   * (`start`, the default), its bottom above the bottom by `scrollMargin` and the padding it
+   * ends with (`end`), its middle in the middle of what the two paddings leave of the view
+   * (`center`), or the least move that puts it between the places of `start` and `end`
+   * (`nearest`, which does not move when it is there already, and puts an item too tall for
+   * that at its `start`).
    */
   block?: MessageScrollerBlock | undefined
   /**
-   * The space kept between the item and the edge it is put against, in pixels: above it for
-   * `start`, below it for `end`, either for `nearest`; `center` keeps none. Left out, the
-   * root's `scrollMargin`.
+   * The space kept between the item and the edge it is put against, in pixels, past the content's
+   * own padding there: above it for `start`, below it for `end`, either for `nearest`; `center`
+   * keeps none. Left out, the root's `scrollMargin`.
    */
   scrollMargin?: number | undefined
 }
@@ -77,7 +80,8 @@ export interface MessageScrollerProps {
   /**
    * Where it begins: at the newest message (the default), at the first, or at the last item
    * marked as an anchor (`last-anchor`) with what follows it below, which is the newest when
-   * there is no anchor or when everything from the last one on fits in view.
+   * there is no anchor or when everything from the last one on fits in view. Read once, as the
+   * scroller is made.
    */
   initial?: MessageScrollerInitial | undefined
   /** How near an end counts as at it, in pixels. Default: 24. */
@@ -90,7 +94,8 @@ export interface MessageScrollerProps {
   follow?: boolean | undefined
   /**
    * The space kept above an item it brings to the top (a turn added as an anchor,
-   * `scrollToItem`), in pixels, as CSS's `scroll-margin-top`. Default: 0.
+   * `scrollToItem`), in pixels, past the content's own padding at its start, as CSS's
+   * `scroll-margin-top`. Default: 0.
    */
   scrollMargin?: number | undefined
   /**
@@ -154,8 +159,9 @@ export interface MessageScrollerProps {
  */
 export interface MessageScrollerActions extends Handle<MessageScrollerState> {
   /**
-   * Brings the item of this `value` into view, at the top less `scrollMargin` unless `options`
-   * say otherwise, and stops following. While the conversation holds no items yet (a saved one
+   * Brings the item of this `value` into view and stops following. Its top rests below the top
+   * of the view by `scrollMargin` and the content's own padding at its start, unless `options`
+   * say otherwise. While the conversation holds no items yet (a saved one
    * still loading), the call is kept and made once its items are drawn, unless another jump,
    * the reader's scroll or the viewport leaving the page comes first; it is dropped when none
    * of them has that value. False when items are drawn and none has it.
@@ -168,8 +174,10 @@ export interface MessageScrollerActions extends Handle<MessageScrollerState> {
 }
 
 /**
- * What an item of a message scroller is. Read each time it is needed, so an item follows what
- * its caller says now: a message whose id arrives after it is drawn.
+ * What an item of a message scroller is. A change (a message whose id arrives after it is
+ * drawn) is followed when what the getter handed to `item()` reads is a signal of the core's,
+ * which is what each adapter gives it. From other state, hold the options in a core signal and
+ * set it as they change.
  */
 export interface MessageScrollerItemOptions {
   /** What names this item for `scrollToItem`: its id, which may come after the item is drawn. */
@@ -182,7 +190,11 @@ export interface MessageScrollerItemOptions {
   anchor?: boolean | undefined
 }
 
-/** What a button of a message scroller does, read as it is drawn: a caller may switch it. */
+/**
+ * What a button of a message scroller does. A change is followed when what the getter handed to
+ * `buttonPart()` reads is a signal of the core's, which is what each adapter gives it. From other
+ * state, hold the options in a core signal and set it as they change.
+ */
 export interface MessageScrollerButtonOptions {
   /** The end it goes to: the newest message (the default) or the first (`top`). A caller may switch it. */
   direction?: MessageScrollerDirection | undefined
@@ -222,21 +234,30 @@ export interface MessageScroller {
   ): boolean
   mount(): () => void
   readonly root: Part
-  /** What scrolls. */
+  /**
+   * What scrolls: a region the keyboard reaches, named "Messages". A `role` or an `aria-label` the
+   * caller writes on this part wins, and its `aria-labelledby` names it.
+   */
   readonly viewport: Part
-  /** The messages: what grows. */
+  /**
+   * The messages: what grows. It is the log, whose additions are read as they come. A `role` or
+   * an `aria-relevant` the caller writes on this part wins.
+   */
   readonly content: Part
   /**
    * A message, or any row of the conversation, as a direct child of the content. Its `value`
    * names it for `scrollToItem`; an item that is an anchor begins a turn. It says whether it
    * is in view (`data-in-view`) and whether it is the turn the reader is in (`data-current`).
+   * `options` is followed through the core's signals it reads: from other state, hold them in
+   * one (`signal`) and set it as they change.
    */
   item(options?: () => MessageScrollerItemOptions): Part
   /** A button that goes to the newest message; it is inert while that is in view. */
   readonly button: Part
   /**
-   * A button that goes one way, to the first message or the newest, as its `direction` says
-   * now; inert while that end is in view.
+   * A button that goes one way, to the first message or the newest, as its `direction` says;
+   * inert while that end is in view. `options` is followed through the core's signals it reads:
+   * from other state, hold them in one (`signal`) and set it as they change.
    */
   buttonPart(options?: () => MessageScrollerButtonOptions): Part
 }
@@ -432,15 +453,20 @@ export function createMessageScroller(
     last = view.scrollTop
   }
 
+  /** The padding the content begins and ends with, in the direction it scrolls. */
+  function padding(): { start: number; end: number } {
+    if (!box) return { start: 0, end: 0 }
+    const style = getComputedStyle(box)
+    return { start: px(style.paddingBlockStart), end: px(style.paddingBlockEnd) }
+  }
+
   /**
    * How far below the top of the view a turn's top rests. The padding the content begins with is
    * kept as a design keeps it above the first message; the gap between messages plays no part.
    */
   function line(): number {
     const { scrollMargin = 0, peek = 64 } = props.peek()
-    if (!box) return scrollMargin + peek
-    const style = getComputedStyle(box)
-    return scrollMargin + peek + px(style.paddingBlockStart || style.paddingTop)
+    return scrollMargin + peek + padding().start
   }
 
   /** Where the box scrolls for a turn to rest. */
@@ -714,20 +740,24 @@ export function createMessageScroller(
     look(by)
   }
 
-  /** Where the box scrolls to put an item where `block` says, keeping `margin` at that edge. */
+  /**
+   * Where the box scrolls to put an item where `block` says, keeping `margin` at that edge past
+   * the content's own padding there, as the first and the last message are kept from it.
+   */
   function placeOf(target: HTMLElement, block: MessageScrollerBlock, margin: number): number {
     const top = offsetOf(target)
     const height = target.getBoundingClientRect().height
     const tall = view!.clientHeight
-    const toStart = top - margin
-    const toEnd = top + height - tall + margin
-    if (block === "center") return top + height / 2 - tall / 2
+    const kept = padding()
+    const toStart = top - kept.start - margin
+    const toEnd = top + height - tall + kept.end + margin
+    if (block === "center") return top + (height - tall - kept.start + kept.end) / 2
     if (block === "end") return toEnd
     if (block === "nearest") {
       const now = view!.scrollTop
-      // In view already, it does not move; one taller than the view shows its top.
+      // In view already, it does not move; one taller than what is left of it shows its top.
       if (toStart >= now && toEnd <= now) return now
-      return toStart < now || height + 2 * margin > tall ? toStart : toEnd
+      return toStart < now || toEnd > toStart ? toStart : toEnd
     }
     return toStart
   }
@@ -817,9 +847,10 @@ export function createMessageScroller(
     viewport: {
       props: computed(() => ({
         id: `${id}-viewport`,
-        // A conversation is a log: what is added is read, and a box that scrolls is reached
-        // by the keyboard.
-        role: "log",
+        // A box that scrolls is reached by the keyboard, and what the keyboard reaches has a
+        // name. The log is the content, inside it.
+        ...defaultAttribute("role", "region"),
+        ...defaultLabel("Messages"),
         tabindex: "0",
         ...ends(),
       })),
@@ -892,7 +923,12 @@ export function createMessageScroller(
       },
     },
     content: {
-      props: computed(() => ({})),
+      // A conversation is a log: what is added is read, and a text that changes in a message
+      // already there is not read again at each change.
+      props: computed(() => ({
+        ...defaultAttribute("role", "log"),
+        ...defaultAttribute("aria-relevant", "additions"),
+      })),
       attach(element) {
         box = element
         // What is written is followed as it is written, before it is drawn: a message added,

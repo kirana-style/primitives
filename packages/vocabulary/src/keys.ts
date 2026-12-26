@@ -4130,7 +4130,7 @@ export const MessageScroller = {
     /** Present while there is more to scroll to: not both ends are in view. */
     hasOverflowY: "[data-has-overflow-y]",
   },
-  /** What scrolls: a log, reached by the keyboard. */
+  /** What scrolls: a region reached by the keyboard, named "Messages". A `role` or an `aria-label` of the caller's wins. */
   Viewport: {
     /** Present while the first message is in view. */
     atTop: "[data-at-top]",
@@ -4139,7 +4139,7 @@ export const MessageScroller = {
     /** Present while there is more to scroll to: not both ends are in view. */
     hasOverflowY: "[data-has-overflow-y]",
   },
-  /** The messages: what grows as one is written. */
+  /** The messages, a log: what grows as one is written. A `role` or an `aria-relevant` of the caller's wins. */
   Content: {
   },
   /** A message or any row, a direct child of the content: named by its `value`, and an anchor when it begins a turn. */

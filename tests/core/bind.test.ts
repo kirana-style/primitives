@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vite-plus/test"
 
 import { bind, write } from "../../packages/core/src/bind.ts"
-import { PREVENT, forElement, untype } from "../../packages/core/src/part.ts"
+import {
+  PREVENT,
+  defaultAttribute,
+  forElement,
+  mergeProps,
+  untype,
+} from "../../packages/core/src/part.ts"
 import type { Part, PartProps } from "../../packages/core/src/part.ts"
 import { signal } from "../../packages/core/src/reactivity.ts"
 import { find, mount } from "./page.ts"
@@ -199,6 +205,57 @@ describe("a part written once, for a server", () => {
     expect(element.getAttribute("style")).toBe("color: red;width: 40%")
     expect(element.hasAttribute("onclick")).toBe(false)
     expect(log).toEqual([])
+  })
+})
+
+describe("an attribute that is only a default", () => {
+  const log = {
+    ...defaultAttribute("role", "log"),
+    ...defaultAttribute("aria-relevant", "additions"),
+  }
+  const read = (element: Element) => [
+    element.getAttribute("role"),
+    element.getAttribute("aria-relevant"),
+  ]
+
+  it("is written where the element has none, bound or written", () => {
+    const root = mount(`<div id="a"></div><div id="b"></div>`)
+    bind(find(root, "a"), part(log).part)
+    write(find(root, "b"), part(log).part)
+    expect(read(find(root, "a"))).toEqual(["log", "additions"])
+    expect(read(find(root, "b"))).toEqual(["log", "additions"])
+  })
+
+  it("gives way to the element's own, bound or written, and as the part changes", () => {
+    const root = mount(
+      `<div id="a" role="list" aria-relevant="all"></div><div id="b" role="list" aria-relevant="all"></div>`
+    )
+    const { props, part: own } = part(log)
+    bind(find(root, "a"), own)
+    write(find(root, "b"), part(log).part)
+    props.set({ ...log, "data-open": "" })
+    expect(find(root, "a").hasAttribute("data-open")).toBe(true)
+    expect(read(find(root, "a"))).toEqual(["list", "all"])
+    expect(read(find(root, "b"))).toEqual(["list", "all"])
+  })
+
+  it("follows the part where a server wrote it", () => {
+    const root = mount(`<div id="a" role="log" aria-relevant="additions"></div>`)
+    const { props, part: own } = part(log)
+    bind(find(root, "a"), own)
+    props.set(defaultAttribute("role", "status"))
+    expect(read(find(root, "a"))).toEqual(["status", null])
+  })
+
+  it("gives way in a framework's merge, each on its own", () => {
+    const over = (caller: PartProps) => mergeProps(caller, forElement(log, caller, "div"))
+    expect(over({})).toEqual({ role: "log", "aria-relevant": "additions" })
+    expect(over({ role: "list" })).toEqual({ role: "list", "aria-relevant": "additions" })
+    expect(over({ "aria-relevant": "all" })).toEqual({ role: "log", "aria-relevant": "all" })
+    // A role that is what the part is stays the part's.
+    expect(
+      mergeProps({ role: "list" }, forElement({ role: "tab" }, { role: "list" }, "div"))
+    ).toEqual({ role: "tab" })
   })
 })
 

@@ -12693,7 +12693,7 @@ export const vocabulary = {
           }
         },
         "viewport": {
-          "description": "What scrolls: a log, reached by the keyboard.",
+          "description": "What scrolls: a region reached by the keyboard, named \"Messages\". A `role` or an `aria-label` of the caller's wins.",
           "states": {
             "atTop": {
               "attribute": "data-at-top",
@@ -12721,7 +12721,7 @@ export const vocabulary = {
           "callbacks": {}
         },
         "content": {
-          "description": "The messages: what grows as one is written.",
+          "description": "The messages, a log: what grows as one is written. A `role` or an `aria-relevant` of the caller's wins.",
           "states": {},
           "exclusive": [],
           "variables": {},

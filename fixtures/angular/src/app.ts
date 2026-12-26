@@ -2821,8 +2821,20 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
           class="chat"
           data-testid="ms2"
         >
-          <div kpMessageScrollerViewport class="chat-view" data-testid="ms2-view">
-            <div kpMessageScrollerContent class="chat-lines">
+          <div
+            kpMessageScrollerViewport
+            class="chat-view"
+            data-testid="ms2-view"
+            role="group"
+            aria-label="Saved"
+          >
+            <div
+              kpMessageScrollerContent
+              class="chat-lines"
+              data-testid="ms2-content"
+              role="list"
+              aria-relevant="all"
+            >
               @for (line of saved; track line.id) {
                 <div
                   kpMessageScrollerItem

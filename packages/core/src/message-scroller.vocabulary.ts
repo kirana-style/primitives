@@ -71,10 +71,15 @@ export const messageScrollerVocabulary = defineComponent({
   },
   viewport: {
     inside: "root",
-    description: "What scrolls: a log, reached by the keyboard.",
+    description:
+      'What scrolls: a region reached by the keyboard, named "Messages". A `role` or an `aria-label` of the caller\'s wins.',
     states: ENDS,
   },
-  content: { inside: "viewport", description: "The messages: what grows as one is written." },
+  content: {
+    inside: "viewport",
+    description:
+      "The messages, a log: what grows as one is written. A `role` or an `aria-relevant` of the caller's wins.",
+  },
   item: {
     inside: "content",
     repeated: true,

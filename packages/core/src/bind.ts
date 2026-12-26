@@ -1,5 +1,5 @@
 import { effect } from "./reactivity.ts"
-import { forElement, isPrevented, preventable, styleText } from "./part.ts"
+import { DEFAULTS, forElement, isPrevented, preventable, styleText } from "./part.ts"
 import type { Part, PartProps, PartStyle } from "./part.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
 
@@ -21,25 +21,25 @@ export function eventType(key: string): string {
  * the part writes anything: a part's `type` does not go on it when one of the element's own is
  * there (`type="submit"` wins over the part's `type="button"`) or the element takes no button
  * type (a link, where `type` is a MIME type), a link that navigates is given no button
- * role, and an `id` or an `aria-label` of the element's own wins over a part's default one. The
- * element's own attributes are read before the part writes any.
+ * role, and an `id`, an `aria-label`, a `role` or an `aria-relevant` of the element's own wins
+ * over a part's default one. The element's own attributes are read before the part writes any.
  */
 function fitted(element: HTMLElement): (props: PartProps) => PartProps {
   const caller: PartProps = {
     type: element.getAttribute("type") ?? undefined,
     href: element.getAttribute("href") ?? undefined,
-    // A part's default id (a control a field names) gives way to the element's own.
-    id: element.getAttribute("id") ?? undefined,
-    // And so does a part's default label (a toggle's name) to the element's own.
-    "aria-label": element.getAttribute("aria-label") ?? undefined,
   }
+  // What a part gives as a default (an id its field names it by, a toggle's name) gives way to
+  // the element's own.
+  for (const key of DEFAULTS) caller[key] = element.getAttribute(key) ?? undefined
   let first = true
   return (props) => {
     if (first) {
       first = false
-      // A label that already says what the part says was written there for the part, by a
-      // server: it is not the element's own, and the part's goes on changing it.
-      if (caller["aria-label"] === props["aria-label"]) caller["aria-label"] = undefined
+      // A label or a role that already says what the part says was written there for the part,
+      // by a server: it is not the element's own, and the part's goes on changing it.
+      for (const key of DEFAULTS)
+        if (key !== "id" && caller[key] === props[key]) caller[key] = undefined
     }
     return forElement(props, caller, element.localName)
   }

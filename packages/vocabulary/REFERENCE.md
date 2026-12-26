@@ -4234,7 +4234,7 @@ What holds the conversation and its buttons.
 
 ### MessageScroller.Viewport
 
-What scrolls: a log, reached by the keyboard.
+What scrolls: a region reached by the keyboard, named "Messages". A `role` or an `aria-label` of the caller's wins.
 
 | Attribute | When |
 | --- | --- |
@@ -4244,7 +4244,7 @@ What scrolls: a log, reached by the keyboard.
 
 ### MessageScroller.Content
 
-The messages: what grows as one is written.
+The messages, a log: what grows as one is written. A `role` or an `aria-relevant` of the caller's wins.
 
 ### MessageScroller.Item
 

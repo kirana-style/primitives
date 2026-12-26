@@ -1,5 +1,5 @@
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
-import { userEvent } from "vite-plus/test/browser"
+import { page as browser, userEvent } from "vite-plus/test/browser"
 
 import { bind } from "../../packages/core/src/bind.ts"
 import { details as told } from "../../packages/core/src/part.ts"
@@ -46,10 +46,49 @@ function chat(given: Partial<MessageScrollerProps> = {}, lines = 8) {
 }
 
 describe("a conversation that follows what is written", () => {
-  it("is a log the keyboard reaches, and begins at its newest message", () => {
-    const { root, view, top } = chat()
-    expect(view.getAttribute("role")).toBe("log")
+  it("is a log in a named region the keyboard reaches", () => {
+    const { view, content } = chat()
+    expect(view.getAttribute("role")).toBe("region")
+    expect(view.getAttribute("aria-label")).toBe("Messages")
     expect(view.getAttribute("tabindex")).toBe("0")
+    expect(content.getAttribute("role")).toBe("log")
+    expect(content.getAttribute("aria-relevant")).toBe("additions")
+  })
+
+  it("is named by its caller, with a label or with another element", () => {
+    const root = mount(
+      `<div><h2 id="title">Support</h2><div id="one" aria-label="Talk"></div><div id="two" aria-labelledby="title"></div></div>`
+    )
+    const one = find(root, "one")
+    const two = find(root, "two")
+    for (const view of [one, two]) {
+      const made = createMessageScroller(signal<MessageScrollerProps>({ id: view.id }))
+      onTestFinished(bind(view, made.viewport))
+    }
+    const named = (name: string) =>
+      browser.getByRole("region", { name, exact: true }).elements() as Element[]
+    expect(named("Talk")).toEqual([one])
+    expect(named("Support")).toEqual([two])
+    expect(named("Messages")).toEqual([])
+  })
+
+  it("keeps the role and the aria-relevant its caller gives the two boxes", () => {
+    const root = mount(
+      `<div><div id="view" role="group"><div id="content" role="list" aria-relevant="all"></div></div></div>`
+    )
+    const made = createMessageScroller(signal<MessageScrollerProps>({ id: "own" }))
+    const view = find(root, "view")
+    const content = find(root, "content")
+    onTestFinished(bind(content, made.content))
+    onTestFinished(bind(view, made.viewport))
+    expect(view.getAttribute("role")).toBe("group")
+    expect(view.getAttribute("aria-label")).toBe("Messages")
+    expect(content.getAttribute("role")).toBe("list")
+    expect(content.getAttribute("aria-relevant")).toBe("all")
+  })
+
+  it("begins at its newest message", () => {
+    const { root, top } = chat()
     expect(top()).toBe(60)
     expect(find(root, "root").hasAttribute("data-at-bottom")).toBe(true)
     expect(find(root, "button").hasAttribute("inert")).toBe(true)
@@ -588,6 +627,29 @@ describe("scrolled from outside", () => {
     await expect.poll(top).toBe(80)
   })
 
+  it("follows an item's value and anchor through the core's signals its options read", async () => {
+    const { content, made, settle } = turns({ initial: "top", peek: 0 })
+    const value = signal<string | undefined>("draft")
+    const anchor = signal(false)
+    onTestFinished(
+      bind(
+        content.children[0] as HTMLElement,
+        made.item(() => ({ value: value.get(), anchor: anchor.get() }))
+      )
+    )
+    await settle()
+    expect(made.state.peek().currentItem).toBe(null)
+    expect(made.state.peek().itemsInView[0]).toBe("draft")
+    // Nothing else happens in the page: the signals alone tell the scroller.
+    anchor.set(true)
+    await expect.poll(() => made.state.peek().currentItem).toBe("draft")
+    value.set("saved")
+    await expect.poll(() => made.state.peek().currentItem).toBe("saved")
+    expect(made.state.peek().itemsInView[0]).toBe("saved")
+    anchor.set(false)
+    await expect.poll(() => made.state.peek().currentItem).toBe(null)
+  })
+
   it("hands its actions to an object given after it began", () => {
     const actionsRef: { current: MessageScrollerActions | null } = { current: null }
     const props = signal<MessageScrollerProps>({ id: "late" })
@@ -794,6 +856,53 @@ describe("a jump the caller shapes", () => {
     await expect.poll(top).toBe(10)
     go.scrollToItem("m9", { block: "nearest" })
     await expect.poll(top).toBe(90)
+  })
+
+  it("keeps the content's own padding between the item and the edge", async () => {
+    const actionsRef: { current: MessageScrollerActions | null } = { current: null }
+    const { content, view, top, at, settle } = turns({
+      initial: "top",
+      scrollMargin: 10,
+      actionsRef,
+    })
+    content.style.padding = "16px 0 30px"
+    await settle()
+    const go = actionsRef.current!
+    const row = (number: number) => content.children[number - 1] as HTMLElement
+    const under = (number: number) => view.clientHeight - at(row(number)) - 20
+    // The top is 16 of padding and 10 of margin below the view's.
+    go.scrollToItem("m5")
+    await expect.poll(top).toBe(70)
+    expect(at(row(5))).toBe(26)
+    // The bottom is 30 of padding and 10 of margin above the view's.
+    go.scrollToItem("m5", { block: "end" })
+    await expect.poll(top).toBe(56)
+    expect(under(5)).toBe(40)
+    // That is in view already.
+    go.scrollToItem("m5", { block: "nearest" })
+    await settle()
+    expect(top()).toBe(56)
+    // The middle of the 54 that the paddings leave, which begin 16 down.
+    go.scrollToItem("m6", { block: "center" })
+    await expect.poll(top).toBe(83)
+    expect(at(row(6)) + 10).toBe(43)
+    // The nearest edge, below and above.
+    go.scrollToItem("m7", { block: "nearest" })
+    await expect.poll(top).toBe(96)
+    expect(under(7)).toBe(40)
+    go.scrollToItem("m2", { block: "nearest" })
+    await expect.poll(top).toBe(10)
+    expect(at(row(2))).toBe(26)
+    // With no margin, the first and the last rest where the conversation begins and ends.
+    go.scrollToItem("m10", { block: "nearest", scrollMargin: 0 })
+    await expect.poll(top).toBe(146)
+    go.scrollToItem("m1", { scrollMargin: 0 })
+    await expect.poll(top).toBe(0)
+    // One too tall for what is left of the view shows its top.
+    row(6).style.height = "50px"
+    go.scrollToItem("m6", { block: "nearest" })
+    await expect.poll(top).toBe(90)
+    expect(at(row(6))).toBe(26)
   })
 
   it("goes as the caller says, or as the design does", async () => {

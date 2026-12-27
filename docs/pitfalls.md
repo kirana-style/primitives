@@ -1323,6 +1323,14 @@ note. Three places hold them:
   with `undefined` took the name away: the button had none. The docs say what names a part from
   a hosting directive: the root's `labels` through `hostInputs`, or a static host attribute.
   Held by `packages/angular/test/names.test.ts`, which plays each way.
+- **Angular: an input named `aria-label` takes the caller's name off the element.** A design
+  system's part that hosts a primitive and declares `input(undefined, { alias: "aria-label" })`
+  is given a caller's `[aria-label]` by Angular, which then writes nothing on the element: the
+  part's own name stands, and the caller's is lost unless the directive writes it back with the
+  host binding the entry above rules out. A directive that hosts a part declares no input named
+  after an attribute the part writes as a default; the caller's `[aria-label]` is then the
+  element's own. A written attribute and `[attr.aria-label]` reach the element either way. Held
+  by the same file.
 - **Angular: two directives with one selector both match, and say nothing.** The primitives'
   directives were `kui…`, the prefix a design system built on them takes for its own brand.
   Its `[kuiDialog]` hosting the primitive's `[kuiDialog]`, both in one template's `imports`,

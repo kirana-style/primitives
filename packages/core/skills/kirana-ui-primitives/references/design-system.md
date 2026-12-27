@@ -58,3 +58,7 @@ attribute of its host (`host: { "aria-label": "Afficher" }`). Never with a host 
 (`"[attr.aria-label]"`): Angular writes it after the part is bound, so the part's next name
 replaces it, and one that holds `undefined` takes the name away. In a template, an
 `[attr.aria-label]` on the part's element wins and is followed, and always holds a value.
+And declare no input named `aria-label` or `aria-roledescription` on a directive that hosts a
+part: Angular gives a caller's `[aria-label]` to that input and writes nothing on the
+element, so the part's own name stands. With no such input the caller's `[aria-label]` is the
+element's own, and wins.

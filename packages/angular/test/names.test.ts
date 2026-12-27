@@ -2,6 +2,8 @@
 // may give another: the element, in its template, wins and keeps winning; a design system's
 // directive that hosts the part gives the words to the root, since a host binding is written
 // after the part is bound and is no attribute of the element's own.
+// An input of that directive named `aria-label` takes a caller's `[aria-label]` for itself, and
+// the element is left with the part's name.
 // Angular's own packages come partly compiled, and are finished in the browser by its compiler;
 // the adapter and these pages are compiled ahead of time.
 import "@angular/compiler"
@@ -149,6 +151,70 @@ class WordedRoot {
 })
 class HostWordedPage extends Named {}
 
+/** A design system's toggle that takes the name as an input of its own, named as the attribute. */
+@Directive({
+  selector: "[kuiInputToggle]",
+  hostDirectives: [KpPasswordInputToggle],
+})
+class InputToggle {
+  readonly label = input<string | undefined>(undefined, { alias: "aria-label" })
+}
+
+@Component({
+  selector: "kp-page",
+  imports: [KpPasswordInput, KpPasswordInputInput, InputToggle],
+  template: `
+    <div kpPasswordInput>
+      <input kpPasswordInputInput aria-label="Password" />
+      <button kuiInputToggle [aria-label]="name()"></button>
+    </div>
+  `,
+})
+class InputBoundPage extends Named {}
+
+@Component({
+  selector: "kp-page",
+  imports: [KpPasswordInput, KpPasswordInputInput, InputToggle],
+  template: `
+    <div kpPasswordInput>
+      <input kpPasswordInputInput aria-label="Password" />
+      <button kuiInputToggle [attr.aria-label]="name()"></button>
+    </div>
+  `,
+})
+class InputAttributePage extends Named {}
+
+@Component({
+  selector: "kp-page",
+  imports: [KpPasswordInput, KpPasswordInputInput, InputToggle],
+  template: `
+    <div kpPasswordInput>
+      <input kpPasswordInputInput aria-label="Password" />
+      <button kuiInputToggle aria-label="Afficher"></button>
+    </div>
+  `,
+})
+class InputWrittenPage extends Named {}
+
+/** A design system's toggle with no input of that name: the binding is the element's. */
+@Directive({
+  selector: "[kuiPlainToggle]",
+  hostDirectives: [KpPasswordInputToggle],
+})
+class PlainToggle {}
+
+@Component({
+  selector: "kp-page",
+  imports: [KpPasswordInput, KpPasswordInputInput, PlainToggle],
+  template: `
+    <div kpPasswordInput>
+      <input kpPasswordInputInput aria-label="Password" />
+      <button kuiPlainToggle [aria-label]="name()"></button>
+    </div>
+  `,
+})
+class PlainBoundPage extends Named {}
+
 describe("a name a part writes as a default", () => {
   it("gives way to one written on the element, whatever the part goes on to say", async () => {
     const { name, press } = await draw(WrittenPage)
@@ -183,6 +249,35 @@ describe("a name a part writes as a default", () => {
     expect(name()).toBe("Afficher")
     await press()
     expect(name()).toBe("Afficher")
+  })
+
+  it("gives way to `[aria-label]` on a hosting directive with no input of that name", async () => {
+    const { page, name, press, settle } = await draw(PlainBoundPage)
+    expect(name()).toBe("Afficher")
+    await press()
+    expect(name()).toBe("Afficher")
+    page.name.set("Masquer")
+    await settle()
+    expect(name()).toBe("Masquer")
+  })
+
+  it("stands when a hosting directive's input named `aria-label` takes the caller's binding", async () => {
+    // Angular gives `[aria-label]` to the input: nothing is written on the element.
+    const { name, press } = await draw(InputBoundPage)
+    expect(name()).toBe("Show password")
+    await press()
+    expect(name()).toBe("Hide password")
+  })
+
+  it("gives way past such an input to `[attr.aria-label]` and to a written attribute", async () => {
+    const bound = await draw(InputAttributePage)
+    expect(bound.name()).toBe("Afficher")
+    await bound.press()
+    expect(bound.name()).toBe("Afficher")
+    const written = await draw(InputWrittenPage)
+    expect(written.name()).toBe("Afficher")
+    await written.press()
+    expect(written.name()).toBe("Afficher")
   })
 
   it("is written again over a hosting directive's binding, which is not the element's own", async () => {

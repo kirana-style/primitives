@@ -1,7 +1,10 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
-  import type { NumberFieldValueChangeReason, NumberFieldValueCommittedReason } from "@kirana-ui/core/reasons"
+  import type {
+    NumberFieldValueChangeReason,
+    NumberFieldValueCommittedReason,
+  } from "@kirana-ui/core/reasons"
   import { createNumberField } from "@kirana-ui/core/number-field"
 
   import Part from "../Part.svelte"
@@ -63,7 +66,8 @@
       form,
       labels,
       onValueChange: change,
-      onValueCommitted: (next: number | null, by: ChangeNotice<NumberFieldValueCommittedReason>) => onValueCommitted?.(next, by),
+      onValueCommitted: (next: number | null, by: ChangeNotice<NumberFieldValueCommittedReason>) =>
+        onValueCommitted?.(next, by),
     }))
   )
   const named = fromSignal(made.named)

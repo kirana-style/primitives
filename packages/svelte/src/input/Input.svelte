@@ -11,13 +11,7 @@
 
   // An `<input>`; `as="textarea"` for a text area. It takes what an `<input>` takes, and
   // `bind:value`. Inside a `<Field.Root>` it is the field's control.
-  let {
-    as,
-    value = $bindable(),
-    disabled,
-    onValueChange,
-    ...rest
-  }: InputProps<As> = $props()
+  let { as, value = $bindable(), disabled, onValueChange, ...rest }: InputProps<As> = $props()
   const made = controller(within(createInput, { field: useFieldAround() }), () => ({
     disabled: disabled ?? undefined,
     onValueChange(next: string, by: ChangeNotice<InputValueChangeReason>) {

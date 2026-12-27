@@ -13,4 +13,6 @@
      `text`, to render inside the caller's element. -->
 {#snippet written()}{entry().file.name}{/snippet}
 
-<Part of={part} tag="span" {...rest} held={{ text: written }}>{#if children}{@render children()}{:else}{entry().file.name}{/if}</Part>
+<Part of={part} tag="span" {...rest} held={{ text: written }}>
+  {#if children}{@render children()}{:else}{entry().file.name}{/if}
+</Part>

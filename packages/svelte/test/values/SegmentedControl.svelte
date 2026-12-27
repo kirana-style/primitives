@@ -19,9 +19,15 @@
 {/snippet}
 
 {#if hold === "own"}
-  <SegmentedControl.Root aria-label="Rows" onValueChange={told}>{@render content()}</SegmentedControl.Root>
+  <SegmentedControl.Root aria-label="Rows" onValueChange={told}>
+    {@render content()}
+  </SegmentedControl.Root>
 {:else if hold === "state"}
-  <SegmentedControl.Root aria-label="Rows" onValueChange={told} bind:value={deep}>{@render content()}</SegmentedControl.Root>
+  <SegmentedControl.Root aria-label="Rows" onValueChange={told} bind:value={deep}>
+    {@render content()}
+  </SegmentedControl.Root>
 {:else}
-  <SegmentedControl.Root aria-label="Rows" onValueChange={told} bind:value={raw}>{@render content()}</SegmentedControl.Root>
+  <SegmentedControl.Root aria-label="Rows" onValueChange={told} bind:value={raw}>
+    {@render content()}
+  </SegmentedControl.Root>
 {/if}

@@ -28,7 +28,15 @@
 
 <!-- What it says is the part's own, not its content: with `child` the snippet is given it
      as `text`, to render inside the caller's element. -->
-{#snippet written()}{#if children}{@render children()}{:else if typeof given === "string"}{given}{:else if given != null}{@render given()}{/if}{/snippet}
+{#snippet written()}
+  {#if children}
+    {@render children()}
+  {:else if typeof given === "string"}
+    {given}
+  {:else if given != null}
+    {@render given()}
+  {/if}
+{/snippet}
 
 {#if child || children || given != null}
   <Part of={parts[said]} {tag} {child} {...rest} held={{ text: written }}>{@render written()}</Part>

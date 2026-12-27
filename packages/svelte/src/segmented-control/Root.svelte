@@ -28,7 +28,10 @@
   const generated = $props.id()
 
   // The core is given back the value it told, never Svelte's proxy of it (`toldValue`).
-  const given = toldValue(() => value, (next) => (value = next))
+  const given = toldValue(
+    () => value,
+    (next) => (value = next)
+  )
 
   function change(next: Value | null, by: ChangeDetails<SegmentedControlValueChangeReason>) {
     onValueChange?.(next, by)

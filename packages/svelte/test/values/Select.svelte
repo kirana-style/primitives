@@ -5,7 +5,14 @@
   import type { Held, Row } from "./held.ts"
 
   // With `multiple`, the chosen rows are held in `value`, or in the older `values` (`several`).
-  let { rows, hold, told, asked, multiple = false, several = false }: Held & {
+  let {
+    rows,
+    hold,
+    told,
+    asked,
+    multiple = false,
+    several = false,
+  }: Held & {
     multiple?: boolean
     several?: boolean
   } = $props()
@@ -52,19 +59,43 @@
     {@render content()}
   </Select.Root>
 {:else if several && hold === "state"}
-  <Select.Root {multiple} {virtualized} itemToStringLabel={label} onValuesChange={told} bind:values={deepRows}>
+  <Select.Root
+    {multiple}
+    {virtualized}
+    itemToStringLabel={label}
+    onValuesChange={told}
+    bind:values={deepRows}
+  >
     {@render content()}
   </Select.Root>
 {:else if several}
-  <Select.Root {multiple} {virtualized} itemToStringLabel={label} onValuesChange={told} bind:values={rawRows}>
+  <Select.Root
+    {multiple}
+    {virtualized}
+    itemToStringLabel={label}
+    onValuesChange={told}
+    bind:values={rawRows}
+  >
     {@render content()}
   </Select.Root>
 {:else if hold === "state"}
-  <Select.Root {multiple} {virtualized} itemToStringLabel={label} onValueChange={told} bind:value={deep}>
+  <Select.Root
+    {multiple}
+    {virtualized}
+    itemToStringLabel={label}
+    onValueChange={told}
+    bind:value={deep}
+  >
     {@render content()}
   </Select.Root>
 {:else}
-  <Select.Root {multiple} {virtualized} itemToStringLabel={label} onValueChange={told} bind:value={raw}>
+  <Select.Root
+    {multiple}
+    {virtualized}
+    itemToStringLabel={label}
+    onValueChange={told}
+    bind:value={raw}
+  >
     {@render content()}
   </Select.Root>
 {/if}

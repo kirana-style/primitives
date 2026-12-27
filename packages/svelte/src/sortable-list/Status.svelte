@@ -13,4 +13,6 @@
      the caller's element. -->
 {#snippet written()}{text.current}{/snippet}
 
-<Part of={controller.status} tag="div" {...props} held={{ text: written }}>{@render written()}</Part>
+<Part of={controller.status} tag="div" {...props} held={{ text: written }}>
+  {@render written()}
+</Part>

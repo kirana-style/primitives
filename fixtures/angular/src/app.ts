@@ -4308,8 +4308,7 @@ function reordered<T>(list: readonly T[], from: number, to: number): T[] {
                       kpStepsIndicator
                       class="step-mark"
                       [attr.data-testid]="'st1-indicator-' + index"
-                      >{{ index + 1 }}</span
-                    >{{ each }}
+                      >{{ index + 1 }}</span>{{ each }}
                   </button>
                   <div
                     kpStepsSeparator

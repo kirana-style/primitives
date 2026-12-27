@@ -5,12 +5,7 @@
   import type { TextareaProps } from "./types.ts"
 
   // A `<textarea>` as tall as its text. It takes what a `<textarea>` takes, and `bind:value`.
-  let {
-    value = $bindable(),
-    oninput,
-    child,
-    ...rest
-  }: TextareaProps = $props()
+  let { value = $bindable(), oninput, child, ...rest }: TextareaProps = $props()
   const made = controller(createAutosize, () => ({ value }))
   const typed = (event: Event) => {
     value = (event.currentTarget as HTMLTextAreaElement).value

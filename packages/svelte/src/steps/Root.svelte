@@ -11,7 +11,16 @@
   import type { RootProps } from "./types.ts"
 
   // `bind:step` is the step shown, from 0.
-  let { step = $bindable(), defaultStep, onStepChange, count, linear, orientation, id, ...rest }: RootProps = $props()
+  let {
+    step = $bindable(),
+    defaultStep,
+    onStepChange,
+    count,
+    linear,
+    orientation,
+    id,
+    ...rest
+  }: RootProps = $props()
   const generated = $props.id()
 
   function change(next: number, by: ChangeDetails<StepsStepChangeReason>) {

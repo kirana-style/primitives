@@ -1,6 +1,9 @@
 <script lang="ts" generics="Mode extends YearPickerMode = 'single'">
   import type { ChangeDetails } from "@kirana-ui/core"
-  import type { YearPickerPageChangeReason, YearPickerValueChangeReason } from "@kirana-ui/core/reasons"
+  import type {
+    YearPickerPageChangeReason,
+    YearPickerValueChangeReason,
+  } from "@kirana-ui/core/reasons"
   import type {
     YearPickerMode,
     YearPickerValue,

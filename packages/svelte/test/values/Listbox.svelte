@@ -33,11 +33,23 @@
     {@render content()}
   </Listbox.Root>
 {:else if hold === "state"}
-  <Listbox.Root aria-label="Rows" {virtualized} onValueChange={told} bind:value={deep} data-testid="list">
+  <Listbox.Root
+    aria-label="Rows"
+    {virtualized}
+    onValueChange={told}
+    bind:value={deep}
+    data-testid="list"
+  >
     {@render content()}
   </Listbox.Root>
 {:else}
-  <Listbox.Root aria-label="Rows" {virtualized} onValueChange={told} bind:value={raw} data-testid="list">
+  <Listbox.Root
+    aria-label="Rows"
+    {virtualized}
+    onValueChange={told}
+    bind:value={raw}
+    data-testid="list"
+  >
     {@render content()}
   </Listbox.Root>
 {/if}

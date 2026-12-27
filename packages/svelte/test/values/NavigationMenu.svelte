@@ -34,9 +34,15 @@
 {/snippet}
 
 {#if hold === "own"}
-  <NavigationMenu.Root aria-label="Rows" onValueChange={told}>{@render content()}</NavigationMenu.Root>
+  <NavigationMenu.Root aria-label="Rows" onValueChange={told}>
+    {@render content()}
+  </NavigationMenu.Root>
 {:else if hold === "state"}
-  <NavigationMenu.Root aria-label="Rows" onValueChange={told} bind:value={deep}>{@render content()}</NavigationMenu.Root>
+  <NavigationMenu.Root aria-label="Rows" onValueChange={told} bind:value={deep}>
+    {@render content()}
+  </NavigationMenu.Root>
 {:else}
-  <NavigationMenu.Root aria-label="Rows" onValueChange={told} bind:value={raw}>{@render content()}</NavigationMenu.Root>
+  <NavigationMenu.Root aria-label="Rows" onValueChange={told} bind:value={raw}>
+    {@render content()}
+  </NavigationMenu.Root>
 {/if}

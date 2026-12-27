@@ -3641,8 +3641,7 @@ const stageWords = (step: SortableListMessage) =>
               <Steps.Trigger :data-testid="`st1-trigger-${index}`">
                 <Steps.Indicator class="step-mark" :data-testid="`st1-indicator-${index}`">{{
                   index + 1
-                }}</Steps.Indicator
-                >{{ each }}</Steps.Trigger
+                }}</Steps.Indicator>{{ each }}</Steps.Trigger
               >
               <Steps.Separator class="step-line" :data-testid="`st1-separator-${index}`" />
             </Steps.Item>

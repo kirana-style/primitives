@@ -2,7 +2,10 @@
   import type { ChangeDetails } from "@kirana-ui/core"
   import type { CalendarMode, CalendarValue, CalendarValueOf } from "@kirana-ui/core/calendar"
   import { within } from "@kirana-ui/core"
-  import type { CalendarMonthChangeReason, CalendarValueChangeReason } from "@kirana-ui/core/reasons"
+  import type {
+    CalendarMonthChangeReason,
+    CalendarValueChangeReason,
+  } from "@kirana-ui/core/reasons"
   import { createCalendar } from "@kirana-ui/core/calendar"
 
   import Part from "../Part.svelte"

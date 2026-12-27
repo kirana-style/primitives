@@ -81,7 +81,8 @@
       <Field.Control
         value={nick}
         oninput={(event: Event) =>
-          (nick = (event.currentTarget as HTMLInputElement).value.toUpperCase())}
+          (nick = (event.currentTarget as HTMLInputElement).value.toUpperCase())
+        }
         data-testid="o-h-control"
       />
     </Field.Root>

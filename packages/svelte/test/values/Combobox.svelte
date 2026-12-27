@@ -5,7 +5,14 @@
   import type { Held, Row } from "./held.ts"
 
   // With `multiple`, the chosen rows are held in `value`, or in the older `values` (`several`).
-  let { rows, hold, told, asked, multiple = false, several = false }: Held & {
+  let {
+    rows,
+    hold,
+    told,
+    asked,
+    multiple = false,
+    several = false,
+  }: Held & {
     multiple?: boolean
     several?: boolean
   } = $props()
@@ -71,19 +78,47 @@
     {@render content()}
   </Combobox.Root>
 {:else if several && hold === "state"}
-  <Combobox.Root {multiple} {virtualized} itemToStringLabel={label} onValuesChange={told} bind:values={deepRows} bind:highlightedValue={deepLit}>
+  <Combobox.Root
+    {multiple}
+    {virtualized}
+    itemToStringLabel={label}
+    onValuesChange={told}
+    bind:values={deepRows}
+    bind:highlightedValue={deepLit}
+  >
     {@render content()}
   </Combobox.Root>
 {:else if several}
-  <Combobox.Root {multiple} {virtualized} itemToStringLabel={label} onValuesChange={told} bind:values={rawRows} bind:highlightedValue={rawLit}>
+  <Combobox.Root
+    {multiple}
+    {virtualized}
+    itemToStringLabel={label}
+    onValuesChange={told}
+    bind:values={rawRows}
+    bind:highlightedValue={rawLit}
+  >
     {@render content()}
   </Combobox.Root>
 {:else if hold === "state"}
-  <Combobox.Root {multiple} {virtualized} itemToStringLabel={label} onValueChange={told} bind:value={deep} bind:highlightedValue={deepLit}>
+  <Combobox.Root
+    {multiple}
+    {virtualized}
+    itemToStringLabel={label}
+    onValueChange={told}
+    bind:value={deep}
+    bind:highlightedValue={deepLit}
+  >
     {@render content()}
   </Combobox.Root>
 {:else}
-  <Combobox.Root {multiple} {virtualized} itemToStringLabel={label} onValueChange={told} bind:value={raw} bind:highlightedValue={rawLit}>
+  <Combobox.Root
+    {multiple}
+    {virtualized}
+    itemToStringLabel={label}
+    onValueChange={told}
+    bind:value={raw}
+    bind:highlightedValue={rawLit}
+  >
     {@render content()}
   </Combobox.Root>
 {/if}

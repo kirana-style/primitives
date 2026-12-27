@@ -1,7 +1,11 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
-  import type { ColorPickerFormatChangeReason, ColorPickerValueChangeReason, ColorPickerValueCommittedReason } from "@kirana-ui/core/reasons"
+  import type {
+    ColorPickerFormatChangeReason,
+    ColorPickerValueChangeReason,
+    ColorPickerValueCommittedReason,
+  } from "@kirana-ui/core/reasons"
   import { createColorPicker } from "@kirana-ui/core/color-picker"
   import type { ColorFormat } from "@kirana-ui/core/color-picker"
 
@@ -54,7 +58,8 @@
         value,
         defaultValue,
         onValueChange: change,
-        onValueCommitted: (next: string, by: ChangeNotice<ColorPickerValueCommittedReason>) => onValueCommitted?.(next, by),
+        onValueCommitted: (next: string, by: ChangeNotice<ColorPickerValueCommittedReason>) =>
+          onValueCommitted?.(next, by),
         format,
         defaultFormat,
         onFormatChange: reformat,

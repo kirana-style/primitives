@@ -42,26 +42,29 @@
   }
 
   const made = provide(
-    controller(within(createTagsInput, { field: useFieldAround(), direction: useDirectionAround() }), () => ({
-      id: id ?? generated,
-      value,
-      defaultValue,
-      onValueInvalid,
-      validate,
-      max,
-      allowDuplicates,
-      delimiter,
-      addOnBlur,
-      addOnPaste,
-      editable,
-      disabled,
-      readOnly,
-      required,
-      name,
-      form,
-      labels,
-      onValueChange: change,
-    }))
+    controller(
+      within(createTagsInput, { field: useFieldAround(), direction: useDirectionAround() }),
+      () => ({
+        id: id ?? generated,
+        value,
+        defaultValue,
+        onValueInvalid,
+        validate,
+        max,
+        allowDuplicates,
+        delimiter,
+        addOnBlur,
+        addOnPaste,
+        editable,
+        disabled,
+        readOnly,
+        required,
+        name,
+        form,
+        labels,
+        onValueChange: change,
+      })
+    )
   )
 </script>
 

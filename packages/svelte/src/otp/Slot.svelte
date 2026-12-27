@@ -13,4 +13,6 @@
 </script>
 
 <!-- The character is the cell's own, not its content: with `child` the snippet is given it. -->
-<Part of={slot.part} tag="div" {...rest} held={{ char: char.current }}>{char.current}{@render children?.()}</Part>
+<Part of={slot.part} tag="div" {...rest} held={{ char: char.current }}>
+  {char.current}{@render children?.()}
+</Part>

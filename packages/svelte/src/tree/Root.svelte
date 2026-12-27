@@ -26,8 +26,14 @@
   const generated = $props.id()
 
   // The core is given back each value it told, never Svelte's proxy of it (`toldValue`).
-  const open = toldValue(() => expandedValue, (next) => (expandedValue = next))
-  const chosen = toldValue(() => selectedValue, (next) => (selectedValue = next))
+  const open = toldValue(
+    () => expandedValue,
+    (next) => (expandedValue = next)
+  )
+  const chosen = toldValue(
+    () => selectedValue,
+    (next) => (selectedValue = next)
+  )
 
   function expand(next: Value[], by: ChangeDetails<TreeExpandedChangeReason>) {
     onExpandedChange?.(next, by)

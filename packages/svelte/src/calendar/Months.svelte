@@ -10,6 +10,6 @@
   const months = fromSignal(useCalendar().months)
 </script>
 
-{#each months.current as month (month.index)}<MonthScope index={month.index}
-    >{@render children(month)}</MonthScope
-  >{/each}
+{#each months.current as month (month.index)}
+  <MonthScope index={month.index}>{@render children(month)}</MonthScope>
+{/each}

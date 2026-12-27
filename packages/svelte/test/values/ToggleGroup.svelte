@@ -22,7 +22,11 @@
 {#if hold === "own"}
   <ToggleGroup aria-label="Rows" onValueChange={told}>{@render content()}</ToggleGroup>
 {:else if hold === "state"}
-  <ToggleGroup aria-label="Rows" onValueChange={told} bind:value={deep}>{@render content()}</ToggleGroup>
+  <ToggleGroup aria-label="Rows" onValueChange={told} bind:value={deep}>
+    {@render content()}
+  </ToggleGroup>
 {:else}
-  <ToggleGroup aria-label="Rows" onValueChange={told} bind:value={raw}>{@render content()}</ToggleGroup>
+  <ToggleGroup aria-label="Rows" onValueChange={told} bind:value={raw}>
+    {@render content()}
+  </ToggleGroup>
 {/if}

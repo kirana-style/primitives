@@ -26,7 +26,10 @@
   const generated = $props.id()
 
   // The core is given back the value it told, never Svelte's proxy of it (`toldValue`).
-  const given = toldValue(() => value, (next) => (value = next))
+  const given = toldValue(
+    () => value,
+    (next) => (value = next)
+  )
 
   function change(next: Value | null, by: ChangeDetails<RadioGroupValueChangeReason>) {
     onValueChange?.(next, by)
@@ -34,17 +37,20 @@
   }
 
   const made = provide(
-    controller(within(createRadioGroup, { field: useFieldAround(), direction: useDirectionAround() }), () => ({
-      id: id ?? generated,
-      value: given.current,
-      defaultValue,
-      disabled,
-      readOnly,
-      required,
-      name,
-      form,
-      onValueChange: change,
-    }))
+    controller(
+      within(createRadioGroup, { field: useFieldAround(), direction: useDirectionAround() }),
+      () => ({
+        id: id ?? generated,
+        value: given.current,
+        defaultValue,
+        disabled,
+        readOnly,
+        required,
+        name,
+        form,
+        onValueChange: change,
+      })
+    )
   )
 </script>
 

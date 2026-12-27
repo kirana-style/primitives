@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
   import { within } from "@kirana-ui/core"
-  import type { CarouselIndexChangeReason, CarouselPlayingChangeReason } from "@kirana-ui/core/reasons"
+  import type {
+    CarouselIndexChangeReason,
+    CarouselPlayingChangeReason,
+  } from "@kirana-ui/core/reasons"
   import { createCarousel } from "@kirana-ui/core/carousel"
 
   import Part from "../Part.svelte"

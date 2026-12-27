@@ -7,6 +7,8 @@
 
 <Listbox.Root aria-label="Fruit" onValueChange={(value) => told(value)}>
   {#each values as value, index (index)}
-    <Listbox.Item {value} data-row={index}>{named(value)}<Listbox.ItemIndicator>✓</Listbox.ItemIndicator></Listbox.Item>
+    <Listbox.Item {value} data-row={index}>
+      {named(value)}<Listbox.ItemIndicator>✓</Listbox.ItemIndicator>
+    </Listbox.Item>
   {/each}
 </Listbox.Root>

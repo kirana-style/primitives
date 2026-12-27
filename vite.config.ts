@@ -12,8 +12,8 @@ const BROWSERS = (process.env.BROWSERS ?? "chromium,firefox").split(",") as (
 const FIXTURES = ["react", "vue", "svelte", "solid", "angular", "web"]
 
 /**
- * The workspace's sources, named rather than traced: tracing a task's file access can miss reads
- * of workspace packages and makes starting a native binary fail (the Kirana repository found both).
+ * The workspace's sources, for a task that reads most of them (the check, the unit tests): named,
+ * since what such a task read is every file anyway.
  */
 const SOURCES = [
   "**/*.{ts,tsx,js,mjs,json,svelte,vue,css,html,md,yml,yaml}",
@@ -41,6 +41,15 @@ const sourcesIn = (...folders: string[]) => [
   "tsconfig.json",
   "vite.config.ts",
 ]
+
+/**
+ * A fixture's build, traced: Vite+ records the files it reads, in every program it starts (Bun,
+ * Angular's compiler, the prerender script), so a fixture is built again only when one of them
+ * has changed: a Vue part rebuilds Vue's page alone, the core rebuilds all six, the docs none.
+ * What a build writes is never its input, and neither is `node_modules`, so the lockfile is named:
+ * no build reads it, and a dependency that moved is a change to it alone.
+ */
+const BUILD_INPUT = [{ auto: true }, ...SOURCES.filter((each) => each.startsWith("!")), "bun.lock"]
 
 export default defineConfig({
   test: {
@@ -130,20 +139,28 @@ export default defineConfig({
       },
       // `@kirana-ui/vocabulary` from the core's part definitions; a test fails when it is stale.
       vocabulary: { command: "bun scripts/vocabulary.ts", cache: false },
-      // Each adapter's fixture: the page the conformance run walks, the same page rendered on a
-      // server for the run to hydrate, and its bench page. Angular's
-      // compiler checks its adapter here, and Svelte's compiles its files.
+      // Every adapter's fixture: a task each (`build:react`, `build:vue` …), side by side, each
+      // cached on its own.
       build: {
-        command: FIXTURES.map((each) => `bun run --cwd fixtures/${each} build`).join(" && "),
-        cache: {
-          // The fixtures, the packages they draw, and the scripts that render them.
-          input: sourcesIn("fixtures", "packages", "scripts"),
-          output: FIXTURES.flatMap((each) => [
-            `fixtures/${each}/dist/**`,
-            `fixtures/${each}/dist-server/**`,
-          ]),
-        },
+        command: "echo build: every fixture",
+        dependsOn: FIXTURES.map((each) => `build:${each}`),
+        cache: false,
       },
+      // One adapter's fixture: the page the conformance run walks, the same page rendered on a
+      // server for the run to hydrate, and its bench page. Angular's compiler checks its adapter
+      // in its own, and Svelte's compiles its files.
+      ...Object.fromEntries(
+        FIXTURES.map((each) => [
+          `build:${each}`,
+          {
+            command: `bun run --cwd fixtures/${each} build`,
+            cache: {
+              input: BUILD_INPUT,
+              output: [`fixtures/${each}/dist/**`, `fixtures/${each}/dist-server/**`],
+            },
+          },
+        ])
+      ),
       // One set of scenarios on every adapter in a real browser, the DOM compared across them.
       conformance: {
         command: "bun tests/conformance/run.ts",
@@ -173,7 +190,8 @@ export default defineConfig({
       // and the Svelte fixture's with the Svelte adapter's own components with `svelte-check`.
       types: {
         command: "bun run --cwd fixtures/vue types && bun run --cwd fixtures/svelte types",
-        cache: { input: sourcesIn("fixtures", "packages"), output: [] },
+        // Traced like a build: each of the two checks is cached on what it read.
+        cache: { input: BUILD_INPUT, output: [] },
       },
       // Everything but conformance, side by side: none of these reads what another writes,
       // but for the rehearsal, which waits for the packing.

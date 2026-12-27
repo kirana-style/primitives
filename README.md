@@ -235,6 +235,7 @@ vp run test           # what needs no browser: the core's reactivity, the types,
 vp run browser        # the core's services with no framework, and the Solid, Vue, Svelte and Angular adapters, in Chromium and Firefox (BROWSERS=… for others)
 vp run vocabulary     # packages/vocabulary from the core's part definitions
 vp run build          # each adapter's fixture, with its server-rendered page
+vp run build:vue      # one adapter's fixture (react, vue, svelte, solid, angular, web)
 vp run conformance    # the scenarios on every adapter (Chromium), the DOM compared across them
 bun tests/conformance/run.ts --browser firefox   # or chromium,firefox,webkit: once in each
 vp run bench          # mount, memory, interaction against Base UI, Ark UI and ng-primitives

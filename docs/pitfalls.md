@@ -1538,11 +1538,16 @@ note. Three places hold them:
 - **Tasks a task `dependsOn` run side by side; a `&&` chain runs in order.** The gates that
   read nothing another writes are dependencies of one task (35 s together, 57 s in a row);
   the rehearsal `dependsOn` the packing, which it reads.
-- **A task's cache inputs are the folders it reads, not the repository.** With every source
-  as every task's input, any change (a line of docs) reran everything, and the cache restored
-  in CI never hit. The fixture build reads `fixtures`, `packages` and `scripts`; the core's
-  browser tests `packages/core` and `tests/core` (`sourcesIn` in `vite.config.ts`). A task
-  that starts reading somewhere new gets that folder added, or it replays a stale result.
+- **A task's cache inputs are what it reads, not the repository.** With every source as
+  every task's input, any change (a line of docs) reran everything, and the cache restored in
+  CI never hit. A fixture's build (`build:vue`, one task per adapter) and the templates' type
+  checks are traced (`BUILD_INPUT` in `vite.config.ts`): Vite+ records the files each reads,
+  so a Vue part rebuilds Vue's page alone, the core all six and the docs none. The browser
+  tests name their folders (`sourcesIn`): one that starts reading somewhere new gets that
+  folder added, or it replays a stale result.
+- **A traced task does not see a dependency move.** `node_modules` is no input of any task,
+  and no build reads the lockfile, so a traced task replayed its cached result after
+  `bun.lock` changed. The lockfile is named beside the trace.
 - **A task is given only the environment it names** (`cache.env`). `BROWSERS` was set in CI
   and never reached the test configuration: the core's tests ran in Chromium and Firefox
   whatever was asked, and never in WebKit. It showed the day each CI job installed one

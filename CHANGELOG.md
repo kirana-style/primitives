@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.10](https://github.com/kirana-style/primitives/compare/v0.4.9...v0.4.10) (2026-12-27)
+
+
+### Features
+
+* a message scroller's root takes labels, the viewport's name ([#210](https://github.com/kirana-style/primitives/issues/210)) ([a5aeff0](https://github.com/kirana-style/primitives/commit/a5aeff048da8392cee5f2f1c6d96ab4f7c16772e))
+
+
+### Documentation
+
+* an angular host's input named aria-label takes the caller's name ([#216](https://github.com/kirana-style/primitives/issues/216)) ([e48952e](https://github.com/kirana-style/primitives/commit/e48952ef3f8c9acac6052b3ac8d3a7c724fb8274))
+* every maker and constant of the core says what it is ([#214](https://github.com/kirana-style/primitives/issues/214)) ([c5b54d4](https://github.com/kirana-style/primitives/commit/c5b54d453d6fcdd51a88fe435ecb163f649f2412))
+* who names a part, in a template, a hosting directive and bind ([#211](https://github.com/kirana-style/primitives/issues/211)) ([56301fa](https://github.com/kirana-style/primitives/commit/56301fa7cb65448b2b613fdbf3c7d23055c4b5d7))
+
+
+### Dependencies
+
+* vite+ 1.12, whose formatter takes the svelte files ([#213](https://github.com/kirana-style/primitives/issues/213)) ([13d319b](https://github.com/kirana-style/primitives/commit/13d319bc7e3c8470ba8b479af80fa66ac12c8c70))
+
 ## [0.4.9](https://github.com/kirana-style/primitives/compare/v0.4.8...v0.4.9) (2026-12-26)
 
 

@@ -125,6 +125,7 @@ export interface NumberField {
 const NOTHING = () => {}
 /** How long a button is held before it repeats, and how often it then does, in milliseconds. */
 export const NUMBER_HOLD = 400
+/** How often a held button steps again once it repeats, in milliseconds. */
 export const NUMBER_REPEAT = 60
 
 /**

@@ -134,6 +134,10 @@ export interface NavigationMenu<Value = unknown> {
   readonly backdrop: Part
 }
 
+/**
+ * How long the pointer rests on a trigger before its content shows, and how long after it leaves
+ * before the content goes, in milliseconds, where `delay` and `closeDelay` do not say.
+ */
 export const NAVIGATION_DELAY = 50
 /** How soon after the pointer opened an item a press on its trigger is still that opening. */
 const HOVER_PRESS = 300

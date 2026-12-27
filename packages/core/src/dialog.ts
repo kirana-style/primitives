@@ -111,6 +111,12 @@ function onScrollbar(event: PointerEvent, element: HTMLElement): boolean {
   )
 }
 
+/**
+ * A window over the page (`role="dialog"`), named by its title and described by its description.
+ * Focus moves into it as it opens and back as it closes, and Escape or a press outside closes it.
+ * While it is modal, as it is unless `modal` says otherwise, the page behind is blocked and Tab
+ * stays inside.
+ */
 export function createDialog(
   props: ReadonlySignal<DialogProps>,
   around: DirectionAround = {},

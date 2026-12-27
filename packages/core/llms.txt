@@ -380,15 +380,15 @@ The types they name, from the same entry unless it says another (the rest are un
 What `@kirana-ui/core` exports beside its types. `signal(value, equals?)` is read and set, `computed(fn, equals?)` is read alone, and each tells nothing while `equals` (`Object.is` when left out) says the new value is the old one:
 
 - `batch(fn: () => T): T`: Writes made inside `fn` notify once, when the outermost batch ends.
-- `computed(fn: () => T, equals: Equals<T> = Object.is): ReadonlySignal<T>`
+- `computed(fn: () => T, equals: Equals<T> = Object.is): ReadonlySignal<T>`: A value worked out from the signals `fn` reads, and again when one of them changes. It tells what follows it only when `equals` says the result is another.
 - `effect(fn: () => void | (() => void)): () => void`: Runs `fn` now and again whenever a signal it read changes. `fn` may return a cleanup, called before the next run and when the effect is disposed. Returns the dispose.
 - `keyed(source: ReadonlySignal<K>): { is(key: K): ReadonlySignal<boolean>; dispose(): void }`: One boolean signal per key over a single-valued signal, so a list of thousands of rows asking "am I the highlighted one?" wakes two rows when the highlight moves, not all of them.
-- `signal(value: T, equals: Equals<T> = Object.is): Signal<T>`
+- `signal(value: T, equals: Equals<T> = Object.is): Signal<T>`: A value that is read and set. `get` in a computed or an effect follows it and `peek` does not; `set` tells what follows it, unless `equals` says the new value is the old one.
 - `untracked(fn: () => T): T`: Reads made inside `fn` are not tracked.
 - `PREVENT`: A caller's handler calls this on the event to stop the part's own handler for it.
 - `composeProps(under: PartProps | undefined, over: PartProps): PartProps`: Lays one set of a caller's props over another, under a part's: the props handed to a part, then those of the element the caller asked the part to be drawn as. The upper wins an attribute it gives, classes join, styles are merged property by property, and both handlers of an event run, the lower's first: `event.preventKiranaHandler()` in either stops only the part's own, which `mergeProps` lays over the result.
 - `defined(options: T): { [Key in keyof T]?: Exclude<T[Key], undefined> }`: An options object without its `undefined` entries, so a default is not overwritten by one.
-- `details(reason: Reason, event?: Event): ChangeDetails<Reason>`
+- `details(reason: Reason, event?: Event): ChangeDetails<Reason>`: A change's details as a part makes them, and as a caller makes them for a controller's own method (`setOpen(false, details("mine"))`): the reason, the event behind it when there is one, and what made it, read from that event. `cancel()` on them is what a callback calls to keep the value as it was.
 - `flag(on: unknown): "" | undefined`: A boolean state as an attribute: present and empty, or absent.
 - `forElement(own: PartProps, caller: PartProps | undefined, tag: string | undefined): PartProps`: A part's own props as they go on an element, before `mergeProps` lays them over the caller's. An `id` given with `defaultId`, an `aria-label` given with `defaultLabel`, and a `role`, an `aria-relevant` or an `aria-roledescription` given with `defaultAttribute` give way to the caller's. A part's `type` is a default, not its identity: a `<button>` it draws says `type="button"` so that it never submits a form by accident, but a caller's `type` (`"submit"`, `"reset"`) wins, and an element that takes no button type (a link, where `type` is a MIME type) is given none. A link that navigates (`isLink`, the caller's `href`) is not given a button's role, nor the tab stop that comes with it: it is a link already. `tag` is the element's tag name, or `undefined` when the adapter cannot know it before the element is drawn (a `render` function, a component): the part's props are then kept, `untype` takes the `type` off once the element is known, and a part that draws a role answers the element it is attached to (a button's `attach`).
 - `isDismissal(reason: string): reason is DismissalReason`: Whether a change's reason means a person dismissed something rather than chose something in it: Escape, a press outside, focus leaving, a swipe away. A Close button, an item chosen and a trigger pressed again are choices. For "Discard changes?": `if (!open && isDismissal(details.reason) && dirty) details.cancel()`.
@@ -629,7 +629,7 @@ The props are those of the component of the same name in every adapter, with the
 import { createAccordion } from "@kirana-ui/core/accordion"
 ```
 
-- `createAccordion(props: ReadonlySignal<AccordionProps<Value>>, around: DirectionAround = {}): Accordion<Value>`
+- `createAccordion(props: ReadonlySignal<AccordionProps<Value>>, around: DirectionAround = {}): Accordion<Value>`: Sections that open one at a time, or several with `multiple`: each a heading with its trigger, and a panel the trigger opens and closes. The arrows move between the triggers. A panel stays in the page through its exit, with its content's size on it (`--accordion-panel-height`, `--accordion-panel-width`) for a transition to run.
 - Not followed once it is made: `id` and `defaultValue`.
 - `AccordionProps<Value = unknown>`
     - `id: string`
@@ -719,7 +719,7 @@ import { createButton } from "@kirana-ui/core/button"
 import { createCheckbox } from "@kirana-ui/core/checkbox"
 ```
 
-- `createCheckbox(props: ReadonlySignal<CheckboxProps>, around): Checkbox`
+- `createCheckbox(props: ReadonlySignal<CheckboxProps>, around): Checkbox`: A box that is checked or not, or neither while it is `indeterminate`. It holds a native checkbox, hidden, which a form submits and a label reaches. In a checkbox group (`around.group`) it is one of the group's values, or the box that stands for them all.
 - Not followed once it is made: `parent` and `defaultChecked`.
 - `CheckboxProps`
     - `indeterminate?: boolean`
@@ -774,7 +774,7 @@ import { createCheckboxGroup } from "@kirana-ui/core/checkbox-group"
 import { createCollapsible } from "@kirana-ui/core/collapsible"
 ```
 
-- `createCollapsible(props: ReadonlySignal<CollapsibleProps>): Collapsible`
+- `createCollapsible(props: ReadonlySignal<CollapsibleProps>): Collapsible`: A panel a button opens and closes. The panel is in the page while it is open and through its exit, with its content's size on it (`--collapsible-panel-height`, `--collapsible-panel-width`) for a transition to run.
 - Not followed once it is made: `id` and `defaultOpen`.
 - `CollapsibleProps`
     - `id: string`: Unique in the page; the adapter passes its framework's id.
@@ -929,7 +929,7 @@ import { createContextMenu } from "@kirana-ui/core/context-menu"
 import { createDialog } from "@kirana-ui/core/dialog"
 ```
 
-- `createDialog(props: ReadonlySignal<DialogProps>, around: DirectionAround = {}, kind: { alert: boolean } = { alert: false }): Dialog`
+- `createDialog(props: ReadonlySignal<DialogProps>, around: DirectionAround = {}, kind: { alert: boolean } = { alert: false }): Dialog`: A window over the page (`role="dialog"`), named by its title and described by its description. Focus moves into it as it opens and back as it closes, and Escape or a press outside closes it. While it is modal, as it is unless `modal` says otherwise, the page behind is blocked and Tab stays inside.
 - Not followed once it is made: `id` and `defaultOpen`.
 - `DialogProps`
     - `id: string`
@@ -1247,7 +1247,7 @@ import { createMenu } from "@kirana-ui/core/menu"
     - `open: boolean`: Whether it is open: from the moment it is asked to open until it is asked to close.
 - `SUBMENU_DELAY`: How long the pointer rests on a submenu's trigger before it opens, in milliseconds.
 - `LONG_PRESS`: How long a finger rests on a context menu's area before the menu opens, in milliseconds.
-- `PRESS_HOLD`
+- `PRESS_HOLD`: How long a press that opened a menu lasts, in milliseconds, before letting go on an item chooses it.
 
 ### Menubar
 
@@ -1354,7 +1354,7 @@ import { createNavigationMenu } from "@kirana-ui/core/navigation-menu"
 - `NavigationMenuState<Value = unknown>`: What a navigation menu is now, as its handle's `state()` says it.
     - `open: boolean`: Whether an item's content is shown.
     - `value: Value | null`: The item whose content is shown, by its `value`; `null` for none.
-- `NAVIGATION_DELAY`
+- `NAVIGATION_DELAY`: How long the pointer rests on a trigger before its content shows, and how long after it leaves before the content goes, in milliseconds, where `delay` and `closeDelay` do not say.
 
 ### Otp
 
@@ -1565,7 +1565,7 @@ import { createNumberField } from "@kirana-ui/core/number-field"
     - `pixelSensitivity?: number`: How many pixels the pointer moves before the number changes: more is slower. Default 2.
     - `teleportDistance?: number`: How far past the scrub area's edges the drawn cursor goes before it comes back in at the other side, in pixels, half of it at each edge. Default: the edges of the window.
 - `NUMBER_HOLD`: How long a button is held before it repeats, and how often it then does, in milliseconds.
-- `NUMBER_REPEAT`
+- `NUMBER_REPEAT`: How often a held button steps again once it repeats, in milliseconds.
 
 ### Autocomplete
 
@@ -2697,7 +2697,7 @@ import { createCarousel } from "@kirana-ui/core/carousel"
 import { createToaster, createToast } from "@kirana-ui/core/toast"
 ```
 
-- `createToaster(options: ToasterOptions = {}): Toaster<Content>`
+- `createToaster(options: ToasterOptions = {}): Toaster<Content>`: A page's toasts, held outside any component so that anything can show one: `add`, `update`, `dismiss`, and `promise` for one that follows something that takes time. It draws nothing; `createToast` draws what it holds.
 - `createToast(props: ReadonlySignal<ToastProps<Content>>): Toast<Content>`: What draws a toaster's toasts. A toast stays in the page through its exit (`data-ending-style` until its own motion has ended), waits while the pointer or focus is on the stack or the page is hidden, and is closed by its button, by Escape, by a drag, or by its time. Where each toast lies is the design's, from what the parts say: its place in the stack, its height, and the height of what is in front of it.
 - `ToasterOptions`: What a toaster is made with.
     - `timeout?: number`: How long a toast stays when it does not say, in milliseconds; `0` until it is closed. Default: `5000`.
@@ -2771,7 +2771,7 @@ import { createToaster, createToast } from "@kirana-ui/core/toast"
 import { createPopover } from "@kirana-ui/core/popover"
 ```
 
-- `createPopover(props: ReadonlySignal<PopoverProps>): Popover`
+- `createPopover(props: ReadonlySignal<PopoverProps>): Popover`: A popup placed against its trigger and opened by a press on it, or by the pointer resting on it where the trigger asks (`openOnHover`). It is a dialog to assistive technology, named by its title and described by its description, and the page behind stays in use unless `modal` says otherwise.
 - Not followed once it is made: `id` and `defaultOpen`.
 - `Popover`
     - `open: ReadonlySignal<boolean>`
@@ -2825,7 +2825,7 @@ import { createProgress } from "@kirana-ui/core/progress"
 import { createRadioGroup } from "@kirana-ui/core/radio-group"
 ```
 
-- `createRadioGroup(props: ReadonlySignal<RadioGroupProps<Value>>, around: { field?: Field; loop?: () => boolean } & DirectionAround = {}): RadioGroup<Value>`
+- `createRadioGroup(props: ReadonlySignal<RadioGroupProps<Value>>, around: { field?: Field; loop?: () => boolean } & DirectionAround = {}): RadioGroup<Value>`: Choices of which one is chosen at most: one stop for Tab, and the arrows choose as they move, as native radios do. Each item holds a native radio, hidden, which a form submits and a label reaches. In a field (`around.field`) it says the field's state, and takes the field's name when it has none of its own.
 - Not followed once it is made: `defaultValue`.
 - `RadioGroupProps<Value = unknown>`
     - `id: string`
@@ -2973,7 +2973,7 @@ import { createScrollArea } from "@kirana-ui/core/scroll-area"
 import { createSelect } from "@kirana-ui/core/select"
 ```
 
-- `createSelect(shaped: ReadonlySignal<SelectProps<Value, Multiple>>, around: { field?: Field } = {}): Select<Value>`
+- `createSelect(shaped: ReadonlySignal<SelectProps<Value, Multiple>>, around: { field?: Field } = {}): Select<Value>`: A button that shows a value and opens a list to choose it from: one value, or several with `multiple`. The arrows and typing move through the open list; closed, a letter chooses among the labels `items` gives. With a name, its own or its field's, a hidden input submits the value. `presentation` opens the list as a sheet from the bottom edge instead.
 - Not followed once it is made: `id`, `defaultValue`, `defaultOpen` and `multiple`.
 - `SelectProps<Value = unknown, Multiple extends boolean | undefined = false>`: `Multiple` is what `multiple` is given, as Base UI types it: with `true`, `value`, `defaultValue` and `onValueChange` hold the list of chosen values. Each adapter's root infers it from `multiple`; written out, it is `false` when left out, as Base UI's is, and `multiple` alone does not change it.
     - `id: string`
@@ -3177,7 +3177,7 @@ import { createSortableList } from "@kirana-ui/core/sortable-list"
 import { createSwitch } from "@kirana-ui/core/switch"
 ```
 
-- `createSwitch(props: ReadonlySignal<SwitchProps>, around: { field?: Field } = {}): Switch`
+- `createSwitch(props: ReadonlySignal<SwitchProps>, around: { field?: Field } = {}): Switch`: A setting that is on or off (`role="switch"`): a track and the thumb that moves along it. It holds a native checkbox, hidden, which a form submits and a label reaches.
 - `SwitchProps`: `Omit<CheckedProps, "onCheckedChange"> & { onCheckedChange?: | ((checked: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => void) | undefined }`. A switch's props are a checkbox's, its callback named for it.
 - `Switch`
     - `checked: ReadonlySignal<boolean>`
@@ -3205,7 +3205,7 @@ import { createSwitch } from "@kirana-ui/core/switch"
 import { createTabs } from "@kirana-ui/core/tabs"
 ```
 
-- `createTabs(props: ReadonlySignal<TabsProps<Value>>, around: DirectionAround = {}): Tabs<Value>`
+- `createTabs(props: ReadonlySignal<TabsProps<Value>>, around: DirectionAround = {}): Tabs<Value>`: Panels of which one is shown, each with its tab in a list. The list is one stop for Tab and the arrows move between its tabs; a tab shows its panel when it is pressed, or as focus reaches it where the list asks (`activateOnFocus`).
 - Not followed once it is made: `id` and `defaultValue`.
 - `TabsProps<Value = unknown>`
     - `id: string`

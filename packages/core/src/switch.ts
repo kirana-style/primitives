@@ -23,6 +23,10 @@ export interface Switch {
   readonly thumb: Part
 }
 
+/**
+ * A setting that is on or off (`role="switch"`): a track and the thumb that moves along it. It
+ * holds a native checkbox, hidden, which a form submits and a label reaches.
+ */
 export function createSwitch(
   props: ReadonlySignal<SwitchProps>,
   around: { field?: Field | undefined } = {}

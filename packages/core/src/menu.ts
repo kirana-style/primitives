@@ -200,6 +200,10 @@ export const SUBMENU_DELAY = 100
 export const LONG_PRESS = 500
 /** How far the pointer travels, and for how long, before letting go chooses what it is on. */
 const PRESS_SLOP = 4
+/**
+ * How long a press that opened a menu lasts, in milliseconds, before letting go on an item chooses
+ * it.
+ */
 export const PRESS_HOLD = 200
 /** How far a finger may move and still be resting, in pixels. */
 const LONG_PRESS_SLOP = 10

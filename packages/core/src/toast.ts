@@ -183,6 +183,11 @@ const FLICK_WINDOW = 100
 const timeOf = (given: { timeout?: number | undefined; duration?: number | undefined }) =>
   given.timeout === 0 ? Infinity : (given.timeout ?? given.duration)
 
+/**
+ * A page's toasts, held outside any component so that anything can show one: `add`, `update`,
+ * `dismiss`, and `promise` for one that follows something that takes time. It draws nothing;
+ * `createToast` draws what it holds.
+ */
 export function createToaster<Content = string>(options: ToasterOptions = {}): Toaster<Content> {
   const toasts = signal<readonly ToastRecord<Content>[]>([])
   let made = 0

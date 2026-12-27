@@ -294,6 +294,12 @@ const SEPARATOR: Part = {
   attach: () => NOTHING,
 }
 
+/**
+ * A button that shows a value and opens a list to choose it from: one value, or several with
+ * `multiple`. The arrows and typing move through the open list; closed, a letter chooses among the
+ * labels `items` gives. With a name, its own or its field's, a hidden input submits the value.
+ * `presentation` opens the list as a sheet from the bottom edge instead.
+ */
 export function createSelect<Value = unknown, Multiple extends boolean | undefined = false>(
   shaped: ReadonlySignal<SelectProps<Value, Multiple>>,
   around: { field?: Field | undefined } = {}

@@ -35,6 +35,11 @@ export interface Collapsible {
 
 const NOTHING = () => {}
 
+/**
+ * A panel a button opens and closes. The panel is in the page while it is open and through its
+ * exit, with its content's size on it (`--collapsible-panel-height`, `--collapsible-panel-width`)
+ * for a transition to run.
+ */
 export function createCollapsible(props: ReadonlySignal<CollapsibleProps>): Collapsible {
   const id = props.peek().id
   const panelId = `${id}-panel`

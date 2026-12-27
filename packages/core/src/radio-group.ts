@@ -61,6 +61,12 @@ export interface RadioGroup<Value = unknown> {
 const NOTHING = () => {}
 const NONE = Symbol("none")
 
+/**
+ * Choices of which one is chosen at most: one stop for Tab, and the arrows choose as they move, as
+ * native radios do. Each item holds a native radio, hidden, which a form submits and a label
+ * reaches. In a field (`around.field`) it says the field's state, and takes the field's name when
+ * it has none of its own.
+ */
 export function createRadioGroup<Value = unknown>(
   props: ReadonlySignal<RadioGroupProps<Value>>,
   around: {

@@ -11,7 +11,14 @@
 
   // Inside a `<ToggleGroup>`, `value` makes it one of the group's toggles; one with none keeps
   // its own `pressed`.
-  let { pressed = $bindable(), defaultPressed, onPressedChange, disabled, value, ...rest }: ToggleProps = $props()
+  let {
+    pressed = $bindable(),
+    defaultPressed,
+    onPressedChange,
+    disabled,
+    value,
+    ...rest
+  }: ToggleProps = $props()
 
   function change(next: boolean, by: ChangeDetails<TogglePressedChangeReason>) {
     onPressedChange?.(next, by)

@@ -44,28 +44,31 @@
   }
 
   const made = provide(
-    controller(within(createSlider<Value>, { field: useFieldAround(), direction: useDirectionAround() }), () => ({
-      id: id ?? generated,
-      value,
-      defaultValue,
-      onValueChange: change,
-      onValueCommitted,
-      min,
-      max,
-      step,
-      largeStep,
-      minStepsBetweenValues,
-      thumbAlignment,
-      origin,
-      orientation,
-      disabled,
-      readOnly,
-      name,
-      form,
-      format,
-      locale,
-      getAriaValueText,
-    }))
+    controller(
+      within(createSlider<Value>, { field: useFieldAround(), direction: useDirectionAround() }),
+      () => ({
+        id: id ?? generated,
+        value,
+        defaultValue,
+        onValueChange: change,
+        onValueCommitted,
+        min,
+        max,
+        step,
+        largeStep,
+        minStepsBetweenValues,
+        thumbAlignment,
+        origin,
+        orientation,
+        disabled,
+        readOnly,
+        name,
+        form,
+        format,
+        locale,
+        getAriaValueText,
+      })
+    )
   )
 </script>
 

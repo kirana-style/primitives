@@ -8,6 +8,6 @@
   const segments = fromSignal(useTimeField().segments)
 </script>
 
-{#each segments.current as segment (`${segment.index}-${segment.type}`)}{@render children(
-    segment
-  )}{/each}
+{#each segments.current as segment (`${segment.index}-${segment.type}`)}
+  {@render children(segment)}
+{/each}

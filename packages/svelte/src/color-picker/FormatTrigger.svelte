@@ -14,4 +14,6 @@
      `text`, to render inside the caller's element. -->
 {#snippet written()}{#if children}{@render children()}{:else}{format.current}{/if}{/snippet}
 
-<Part of={controller.formatTrigger} tag="button" {...rest} held={{ text: written }}>{@render written()}</Part>
+<Part of={controller.formatTrigger} tag="button" {...rest} held={{ text: written }}>
+  {@render written()}
+</Part>

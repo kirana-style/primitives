@@ -5,16 +5,7 @@
   import type { ItemProps } from "./types.ts"
 
   // `label` is what is filtered and written, the item's text when left out.
-  let {
-    value,
-    disabled,
-    label,
-    keywords,
-    trigger,
-    onSelect,
-    id,
-    ...rest
-  }: ItemProps = $props()
+  let { value, disabled, label, keywords, trigger, onSelect, id, ...rest }: ItemProps = $props()
   const generated = $props.id()
   const options = toSignal(() => ({
     disabled,

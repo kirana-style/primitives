@@ -32,11 +32,21 @@
     {@render content()}
   </DataGrid.Root>
 {:else if hold === "state"}
-  <DataGrid.Root aria-label="Rows" selectionMode="single" onSelectedChange={told} bind:selectedValue={deep}>
+  <DataGrid.Root
+    aria-label="Rows"
+    selectionMode="single"
+    onSelectedChange={told}
+    bind:selectedValue={deep}
+  >
     {@render content()}
   </DataGrid.Root>
 {:else}
-  <DataGrid.Root aria-label="Rows" selectionMode="single" onSelectedChange={told} bind:selectedValue={raw}>
+  <DataGrid.Root
+    aria-label="Rows"
+    selectionMode="single"
+    onSelectedChange={told}
+    bind:selectedValue={raw}
+  >
     {@render content()}
   </DataGrid.Root>
 {/if}

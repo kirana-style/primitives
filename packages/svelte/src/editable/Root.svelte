@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { ChangeDetails } from "@kirana-ui/core"
   import { within } from "@kirana-ui/core"
-  import type { EditableEditingChangeReason, EditableValueChangeReason } from "@kirana-ui/core/reasons"
+  import type {
+    EditableEditingChangeReason,
+    EditableValueChangeReason,
+  } from "@kirana-ui/core/reasons"
   import { createEditable } from "@kirana-ui/core/editable"
 
   import Part from "../Part.svelte"

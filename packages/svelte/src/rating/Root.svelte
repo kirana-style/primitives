@@ -37,21 +37,24 @@
   }
 
   const made = provide(
-    controller(within(createRating, { field: useFieldAround(), direction: useDirectionAround() }), () => ({
-      id: id ?? generated,
-      value,
-      defaultValue,
-      count,
-      allowHalf,
-      disabled,
-      readOnly,
-      required,
-      name,
-      form,
-      labels,
-      onValueChange: change,
-      onHoverChange: (next: number | null) => onHoverChange?.(next),
-    }))
+    controller(
+      within(createRating, { field: useFieldAround(), direction: useDirectionAround() }),
+      () => ({
+        id: id ?? generated,
+        value,
+        defaultValue,
+        count,
+        allowHalf,
+        disabled,
+        readOnly,
+        required,
+        name,
+        form,
+        labels,
+        onValueChange: change,
+        onHoverChange: (next: number | null) => onHoverChange?.(next),
+      })
+    )
   )
 </script>
 

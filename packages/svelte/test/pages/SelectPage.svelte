@@ -11,7 +11,11 @@
     <Select.Positioner>
       <Select.Popup>
         {#each values as value, index (index)}
-          <Select.Item {value} data-row={index}><Select.ItemText>{named(value)}</Select.ItemText><Select.ItemIndicator>✓</Select.ItemIndicator></Select.Item>
+          <Select.Item {value} data-row={index}>
+            <Select.ItemText>{named(value)}</Select.ItemText><Select.ItemIndicator>
+              ✓
+            </Select.ItemIndicator>
+          </Select.Item>
         {/each}
       </Select.Popup>
     </Select.Positioner>

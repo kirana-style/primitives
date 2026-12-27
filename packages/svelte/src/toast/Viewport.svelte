@@ -7,16 +7,8 @@
   import type { ViewportProps } from "./types.ts"
 
   // Where a toaster's toasts are drawn. Always in the page: put it once, near the root.
-  let {
-    toaster,
-    label,
-    hotkey,
-    swipeDirection,
-    placement,
-    fallback,
-    id,
-    ...rest
-  }: ViewportProps = $props()
+  let { toaster, label, hotkey, swipeDirection, placement, fallback, id, ...rest }: ViewportProps =
+    $props()
   const generated = $props.id()
   const made = provide(
     controller(createToast, () => ({

@@ -1,3 +1,23 @@
+<script lang="ts" module>
+  // An element that holds nothing is drawn with no content block: Svelte warns on every render
+  // of a void element given one, children or not.
+  const VOID = new Set([
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "track",
+    "wbr",
+  ])
+</script>
+
 <!--
   @component
   The element of a part (`of`, drawn as `tag`), or the caller's own through `child`: for a
@@ -37,26 +57,6 @@
     // A `child` snippet draws an element of its own choosing.
     () => (child ? undefined : tag)
   )
-</script>
-
-<script lang="ts" module>
-  // An element that holds nothing is drawn with no content block: Svelte warns on every render
-  // of a void element given one, children or not.
-  const VOID = new Set([
-    "area",
-    "base",
-    "br",
-    "col",
-    "embed",
-    "hr",
-    "img",
-    "input",
-    "link",
-    "meta",
-    "source",
-    "track",
-    "wbr",
-  ])
 </script>
 
 {#if child}

@@ -9,7 +9,18 @@
   import { provide } from "./context.ts"
   import type { RootProps } from "./types.ts"
 
-  let { open = $bindable(), defaultOpen, modal, disablePointerDismissal, closeOnOutsidePress, dismissible, onOpenChange, actionsRef, id, children }: RootProps = $props()
+  let {
+    open = $bindable(),
+    defaultOpen,
+    modal,
+    disablePointerDismissal,
+    closeOnOutsidePress,
+    dismissible,
+    onOpenChange,
+    actionsRef,
+    id,
+    children,
+  }: RootProps = $props()
   const generated = $props.id()
 
   function change(next: boolean, by: ChangeDetails<DialogOpenChangeReason>) {
@@ -17,7 +28,19 @@
     if (!by.canceled) open = next
   }
 
-  provide(controller(within(createDialog, { direction: useDirectionAround() }), () => ({ id: id ?? generated, open, defaultOpen, modal, disablePointerDismissal, closeOnOutsidePress, dismissible, onOpenChange: change, actionsRef })))
+  provide(
+    controller(within(createDialog, { direction: useDirectionAround() }), () => ({
+      id: id ?? generated,
+      open,
+      defaultOpen,
+      modal,
+      disablePointerDismissal,
+      closeOnOutsidePress,
+      dismissible,
+      onOpenChange: change,
+      actionsRef,
+    }))
+  )
 </script>
 
 {@render children?.()}

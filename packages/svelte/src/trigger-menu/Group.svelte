@@ -10,9 +10,7 @@
   const options = toSignal(() => ({ trigger }))
   // A group is its id for as long as it is in the page.
   // svelte-ignore state_referenced_locally
-  const group = provideGroup(
-    useTriggerMenu().group(id ?? generated, () => options.get().trigger)
-  )
+  const group = provideGroup(useTriggerMenu().group(id ?? generated, () => options.get().trigger))
 </script>
 
 <Part of={group.part} tag="div" {...rest} />

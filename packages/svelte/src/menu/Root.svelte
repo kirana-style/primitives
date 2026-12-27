@@ -9,7 +9,18 @@
   import { provide, useMenubar } from "./context.ts"
   import type { RootProps } from "./types.ts"
 
-  let { open = $bindable(), defaultOpen, onOpenChange, disabled, loop, loopFocus, modal, actionsRef, id, children }: RootProps = $props()
+  let {
+    open = $bindable(),
+    defaultOpen,
+    onOpenChange,
+    disabled,
+    loop,
+    loopFocus,
+    modal,
+    actionsRef,
+    id,
+    children,
+  }: RootProps = $props()
   const generated = $props.id()
 
   function change(next: boolean, by: ChangeDetails<MenuOpenChangeReason>) {
@@ -18,17 +29,20 @@
   }
 
   provide(
-    controller(within(createMenu, { direction: useDirectionAround(), menubar: useMenubar() }), () => ({
-      id: id ?? generated,
-      open,
-      defaultOpen,
-      disabled,
-      loop,
-      loopFocus,
-      modal,
-      actionsRef,
-      onOpenChange: change,
-    }))
+    controller(
+      within(createMenu, { direction: useDirectionAround(), menubar: useMenubar() }),
+      () => ({
+        id: id ?? generated,
+        open,
+        defaultOpen,
+        disabled,
+        loop,
+        loopFocus,
+        modal,
+        actionsRef,
+        onOpenChange: change,
+      })
+    )
   )
 </script>
 

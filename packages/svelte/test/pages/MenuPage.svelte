@@ -12,7 +12,9 @@
       <Menu.Popup>
         <Menu.RadioGroup onValueChange={(value) => told(value)}>
           {#each values as value, index (index)}
-            <Menu.RadioItem {value} closeOnClick={false} data-row={index}>{named(value)}<Menu.RadioItemIndicator>•</Menu.RadioItemIndicator></Menu.RadioItem>
+            <Menu.RadioItem {value} closeOnClick={false} data-row={index}>
+              {named(value)}<Menu.RadioItemIndicator>•</Menu.RadioItemIndicator>
+            </Menu.RadioItem>
           {/each}
         </Menu.RadioGroup>
       </Menu.Popup>

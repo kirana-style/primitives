@@ -38,23 +38,26 @@
   }
 
   const made = provide(
-    controller(within(createTimeField, { direction: useDirectionAround(), field: useFieldAround() }), () => ({
-      id: id ?? generated,
-      value,
-      defaultValue,
-      granularity,
-      hourCycle,
-      locale,
-      min,
-      max,
-      placeholders,
-      disabled,
-      readOnly,
-      required,
-      name,
-      form,
-      onValueChange: change,
-    }))
+    controller(
+      within(createTimeField, { direction: useDirectionAround(), field: useFieldAround() }),
+      () => ({
+        id: id ?? generated,
+        value,
+        defaultValue,
+        granularity,
+        hourCycle,
+        locale,
+        min,
+        max,
+        placeholders,
+        disabled,
+        readOnly,
+        required,
+        name,
+        form,
+        onValueChange: change,
+      })
+    )
   )
 </script>
 

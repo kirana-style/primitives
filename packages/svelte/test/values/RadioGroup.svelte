@@ -21,7 +21,11 @@
 {#if hold === "own"}
   <RadioGroup.Root aria-label="Rows" onValueChange={told}>{@render content()}</RadioGroup.Root>
 {:else if hold === "state"}
-  <RadioGroup.Root aria-label="Rows" onValueChange={told} bind:value={deep}>{@render content()}</RadioGroup.Root>
+  <RadioGroup.Root aria-label="Rows" onValueChange={told} bind:value={deep}>
+    {@render content()}
+  </RadioGroup.Root>
 {:else}
-  <RadioGroup.Root aria-label="Rows" onValueChange={told} bind:value={raw}>{@render content()}</RadioGroup.Root>
+  <RadioGroup.Root aria-label="Rows" onValueChange={told} bind:value={raw}>
+    {@render content()}
+  </RadioGroup.Root>
 {/if}

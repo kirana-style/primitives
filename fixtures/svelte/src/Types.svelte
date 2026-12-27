@@ -100,7 +100,21 @@
   const mixed: TabsProps<string> = { defaultValue: "top", value: 0 }
   // @ts-expect-error a day where the mode chooses several
   const several: CalendarProps<"multiple"> = { mode: "multiple", value: "2026-03-02" }
-  void [number, kept, tab, link, opened, ticked, slid, drawn, pressed, reached, side, mixed, several]
+  void [
+    number,
+    kept,
+    tab,
+    link,
+    opened,
+    ticked,
+    slid,
+    drawn,
+    pressed,
+    reached,
+    side,
+    mixed,
+    several,
+  ]
 
   // As the markup gives a component its props, the value's type read from them.
   function refused() {
@@ -125,16 +139,26 @@
 <!-- A part's own `disabled` takes what its element's takes, `null` too. -->
 <Button {...buttonAttributes} />
 <Toggle {...buttonAttributes} />
-<Dialog.Root><Dialog.Trigger {...buttonAttributes} /><Dialog.Close {...buttonAttributes} /></Dialog.Root>
-<AlertDialog.Root><AlertDialog.Trigger {...buttonAttributes} /><AlertDialog.Close {...buttonAttributes} /></AlertDialog.Root>
-<Drawer.Root><Drawer.Trigger {...buttonAttributes} /><Drawer.Close {...buttonAttributes} /></Drawer.Root>
-<Tabs.Root><Tabs.List><Tabs.Tab value="one" {...buttonAttributes} /></Tabs.List></Tabs.Root>
+<Dialog.Root>
+  <Dialog.Trigger {...buttonAttributes} /><Dialog.Close {...buttonAttributes} />
+</Dialog.Root>
+<AlertDialog.Root>
+  <AlertDialog.Trigger {...buttonAttributes} /><AlertDialog.Close {...buttonAttributes} />
+</AlertDialog.Root>
+<Drawer.Root>
+  <Drawer.Trigger {...buttonAttributes} /><Drawer.Close {...buttonAttributes} />
+</Drawer.Root>
+<Tabs.Root>
+  <Tabs.List><Tabs.Tab value="one" {...buttonAttributes} /></Tabs.List>
+</Tabs.Root>
 <NavigationMenu.Root>
   <NavigationMenu.List>
     <NavigationMenu.Item><NavigationMenu.Trigger {...buttonAttributes} /></NavigationMenu.Item>
   </NavigationMenu.List>
 </NavigationMenu.Root>
-<Toolbar.Root><Toolbar.Button {...buttonAttributes} /><Toolbar.Input {...inputAttributes} /></Toolbar.Root>
+<Toolbar.Root>
+  <Toolbar.Button {...buttonAttributes} /><Toolbar.Input {...inputAttributes} />
+</Toolbar.Root>
 <Input {...inputAttributes} />
 <Fieldset.Root {...fieldsetAttributes} />
 
@@ -161,7 +185,9 @@
 </Collapsible.Root>
 
 <Dialog.Root bind:open>
-  <Dialog.Trigger part="trigger" class="trigger" data-slot="dialog-trigger" aria-label="Open">Open</Dialog.Trigger>
+  <Dialog.Trigger part="trigger" class="trigger" data-slot="dialog-trigger" aria-label="Open">
+    Open
+  </Dialog.Trigger>
 </Dialog.Root>
 
 <Popover.Root bind:open>
@@ -285,8 +311,10 @@
   href="/x"
   {@attach (node) => {
     anchor = node
-  }}>Link</Primitive
+  }}
 >
+  Link
+</Primitive>
 <Primitive
   {@attach (node) => {
     // @ts-expect-error a `div` is not a link

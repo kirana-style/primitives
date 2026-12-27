@@ -1,7 +1,11 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
-  import type { AutocompleteHighlightedValueChangeReason, AutocompleteOpenChangeReason, AutocompleteValueChangeReason } from "@kirana-ui/core/reasons"
+  import type {
+    AutocompleteHighlightedValueChangeReason,
+    AutocompleteOpenChangeReason,
+    AutocompleteValueChangeReason,
+  } from "@kirana-ui/core/reasons"
   import { createAutocomplete } from "@kirana-ui/core/autocomplete"
 
   import { provide } from "../combobox/context.ts"
@@ -48,7 +52,10 @@
     if (!by.canceled) open = next
   }
 
-  function changeHighlight(next: string | null, by: ChangeDetails<AutocompleteHighlightedValueChangeReason>) {
+  function changeHighlight(
+    next: string | null,
+    by: ChangeDetails<AutocompleteHighlightedValueChangeReason>
+  ) {
     onHighlightedValueChange?.(next, by)
     if (!by.canceled) highlightedValue = next
   }

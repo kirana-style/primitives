@@ -42,8 +42,10 @@
       triggers,
       open,
       onOpenChange: toggle,
-      onQueryChange: (query: string, by: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>) => onQueryChange?.(query, by),
-      onSelect: (value: string, by: TriggerMenuChangeDetails<TriggerMenuSelectReason>) => onSelect?.(value, by),
+      onQueryChange: (query: string, by: TriggerMenuChangeNotice<TriggerMenuQueryChangeReason>) =>
+        onQueryChange?.(query, by),
+      onSelect: (value: string, by: TriggerMenuChangeDetails<TriggerMenuSelectReason>) =>
+        onSelect?.(value, by),
       insertText,
       filter,
       loop,

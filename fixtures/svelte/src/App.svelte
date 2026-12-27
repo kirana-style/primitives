@@ -152,9 +152,11 @@
   const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
   const BROKEN = "data:image/png;base64,AAAA"
   // A picture 160 wide: a row of three is wider than its scroll area once they have loaded.
-  const WIDE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3C/svg%3E"
+  const WIDE =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3C/svg%3E"
   // What the fixture writes for a field's validity, and its own check of a value.
-  const word = (valid: boolean | null) => (valid === null ? "unchecked" : valid ? "valid" : "invalid")
+  const word = (valid: boolean | null) =>
+    valid === null ? "unchecked" : valid ? "valid" : "invalid"
   const taken = (value: string) => (value === "admin" ? "Taken" : null)
   const SECTIONS = ["one", "two", "three", "four"]
   const PLANS = ["free", "pro", "team", "max"]
@@ -233,7 +235,10 @@
   const moveNavigation = () => {
     const handle = navigationHandle.current
     if (!handle) return
-    handle.subscribe((state) => void (navigationTold = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}`))
+    handle.subscribe(
+      (state) =>
+        void (navigationTold = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}`)
+    )
     handle.open("docs")
   }
   let stepped = $state("0")
@@ -244,7 +249,9 @@
   const moveField = () => {
     const handle = fieldHandle.current
     if (!handle) return
-    handle.subscribe((state) => void (fieldTold = `${state.valid}, ${state.errors.length}, ${state.dirty}`))
+    handle.subscribe(
+      (state) => void (fieldTold = `${state.valid}, ${state.errors.length}, ${state.dirty}`)
+    )
     void handle.validate()
   }
   const formHandle: { current: FormActions | null } = { current: null }
@@ -252,7 +259,10 @@
   const moveForm = () => {
     const handle = formHandle.current
     if (!handle) return
-    handle.subscribe((state) => void (formTold = `${state.valid}, ${Object.keys(state.errors).join(" ") || "none"}, ${state.dirty}`))
+    handle.subscribe(
+      (state) =>
+        void (formTold = `${state.valid}, ${Object.keys(state.errors).join(" ") || "none"}, ${state.dirty}`)
+    )
     void handle.validate()
   }
   let revealed = $state("false")
@@ -383,7 +393,10 @@
   const moveCombobox = () => {
     const handle = comboboxHandle.current
     if (!handle) return
-    handle.subscribe((state) => void (comboboxTold = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}, ${state.inputValue || "empty"}`))
+    handle.subscribe(
+      (state) =>
+        void (comboboxTold = `${state.open ? "open" : "closed"}, ${state.value ?? "none"}, ${state.inputValue || "empty"}`)
+    )
     handle.open()
   }
   const autocompleteHandle: { current: AutocompleteActions | null } = { current: null }
@@ -391,7 +404,10 @@
   const moveAutocomplete = () => {
     const handle = autocompleteHandle.current
     if (!handle) return
-    handle.subscribe((state) => void (autocompleteTold = `${state.open ? "open" : "closed"}, ${state.value || "empty"}`))
+    handle.subscribe(
+      (state) =>
+        void (autocompleteTold = `${state.open ? "open" : "closed"}, ${state.value || "empty"}`)
+    )
     handle.open()
   }
   let due = $state("2026-03-14")
@@ -642,15 +658,19 @@
         data-testid="k3-plain"
         {@attach (element) => {
           plain = element
-        }}>Plain</Tag
+        }}
       >
+        Plain
+      </Tag>
     </div>
     <div class="item">
       <!-- Each element is reached through an attachment, the plain one's and the one drawn
            through `child`: the count goes up only once both are the elements on the page. -->
       <Mark
         class="mine"
-        onclick={(event) => (marks += event.currentTarget === mark && plain?.localName === "span" ? 1 : 0)}
+        onclick={(event) =>
+          (marks += event.currentTarget === mark && plain?.localName === "span" ? 1 : 0)
+        }
         {@attach (element) => {
           mark = element
         }}
@@ -689,7 +709,12 @@
          draws its element, on one drawn through `child`, twice on one element, on a panel and a
          popup drawn only while open, the popup in a portal, and through a wrapper of the page's
          own that spreads its props on the part. -->
-    <Collapsible.Root id="rh1" data-testid="rh1-root" {@attach reach("root")} {@attach reach("again")}>
+    <Collapsible.Root
+      id="rh1"
+      data-testid="rh1-root"
+      {@attach reach("root")}
+      {@attach reach("again")}
+    >
       <Collapsible.Trigger {@attach reach("trigger")}>
         {#snippet child({ props })}
           <button {...props} data-testid="rh1-trigger">Reach</button>
@@ -711,7 +736,9 @@
     </Popover.Root>
     <!-- Written once asked: a server hands no element to a handle, and the page it sends is
          compared with the one drawn. -->
-    <button type="button" data-testid="rh1-show" onclick={() => (showHandles = true)}>Show handles</button>
+    <button type="button" data-testid="rh1-show" onclick={() => (showHandles = true)}>
+      Show handles
+    </button>
     <output data-testid="rh1-reached">{showHandles ? holding : ""}</output>
   </section>
 
@@ -955,7 +982,9 @@
     <!-- A snippet draws an element the part cannot know on a server: it says it is a link. -->
     <Button nativeButton={false} onclick={() => (count += 1)}>
       {#snippet child({ props })}
-        <a {...props} role={undefined} tabindex={undefined} href="#bl1-docs" data-testid="bl1">Docs</a>
+        <a {...props} role={undefined} tabindex={undefined} href="#bl1-docs" data-testid="bl1">
+          Docs
+        </a>
       {/snippet}
     </Button>
     <form
@@ -1280,9 +1309,7 @@
             <Menu.Item class="item" data-testid="mn1-new" onclick={() => (action = "new")}>
               <span>New</span><kbd aria-hidden="true">⌘N</kbd>
             </Menu.Item>
-            <Menu.Item class="item" disabled data-testid="mn1-open">
-              Open
-            </Menu.Item>
+            <Menu.Item class="item" disabled data-testid="mn1-open">Open</Menu.Item>
             <Menu.Item class="item" data-testid="mn1-print" onclick={() => (action = "print")}>
               Print
             </Menu.Item>
@@ -1305,9 +1332,7 @@
               </Menu.RadioGroup>
             </Menu.Group>
             <Menu.SubmenuRoot id="mn1s">
-              <Menu.SubmenuTrigger class="item" data-testid="mn1-share">
-                Share
-              </Menu.SubmenuTrigger>
+              <Menu.SubmenuTrigger class="item" data-testid="mn1-share">Share</Menu.SubmenuTrigger>
               <Menu.Portal>
                 <Menu.Positioner data-testid="mn1s-positioner">
                   <Menu.Popup class="popup" data-testid="mn1s-popup">
@@ -1333,15 +1358,11 @@
         </Menu.Positioner>
       </Menu.Portal>
     </Menu.Root>
-    <output data-testid="mn1-output">
-      {action} {view}
-    </output>
+    <output data-testid="mn1-output">{action} {view}</output>
   </section>
   <section data-fixture="context-menu">
     <ContextMenu.Root id="cm1">
-      <ContextMenu.Trigger class="area" data-testid="cm1-area">
-        Press here
-      </ContextMenu.Trigger>
+      <ContextMenu.Trigger class="area" data-testid="cm1-area">Press here</ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Positioner alignOffset={4} data-testid="cm1-positioner">
           <ContextMenu.Popup class="popup" aria-label="Actions" data-testid="cm1-popup">
@@ -1369,7 +1390,9 @@
     <div>
       <button type="button" data-testid="m9-move" onclick={moveMenu}>Open the menu</button>
       <output data-testid="m9-state">{menuTold}</output>
-      <button type="button" data-testid="cm9-move" onclick={moveContextMenu}>Open the area's</button>
+      <button type="button" data-testid="cm9-move" onclick={moveContextMenu}>
+        Open the area's
+      </button>
       <output data-testid="cm9-state">{contextMenuTold}</output>
     </div>
     <Menu.Root id="m9" actionsRef={menuHandle}>
@@ -1405,7 +1428,11 @@
               <Menu.Item class="item" data-testid="mb1f-new" onclick={() => (picked = "mb1f-new")}>
                 New
               </Menu.Item>
-              <Menu.Item class="item" data-testid="mb1f-save" onclick={() => (picked = "mb1f-save")}>
+              <Menu.Item
+                class="item"
+                data-testid="mb1f-save"
+                onclick={() => (picked = "mb1f-save")}
+              >
                 Save
               </Menu.Item>
             </Menu.Popup>
@@ -1417,17 +1444,23 @@
         <Menu.Portal>
           <Menu.Positioner data-testid="mb1e-positioner">
             <Menu.Popup class="popup" data-testid="mb1e-popup">
-              <Menu.Item class="item" data-testid="mb1e-undo" onclick={() => (picked = "mb1e-undo")}>
+              <Menu.Item
+                class="item"
+                data-testid="mb1e-undo"
+                onclick={() => (picked = "mb1e-undo")}
+              >
                 Undo
               </Menu.Item>
               <Menu.SubmenuRoot id="mb1em">
-                <Menu.SubmenuTrigger class="item" data-testid="mb1e-find">
-                  Find
-                </Menu.SubmenuTrigger>
+                <Menu.SubmenuTrigger class="item" data-testid="mb1e-find">Find</Menu.SubmenuTrigger>
                 <Menu.Portal>
                   <Menu.Positioner data-testid="mb1em-positioner">
                     <Menu.Popup class="popup" data-testid="mb1em-popup">
-                      <Menu.Item class="item" data-testid="mb1em-next" onclick={() => (picked = "mb1em-next")}>
+                      <Menu.Item
+                        class="item"
+                        data-testid="mb1em-next"
+                        onclick={() => (picked = "mb1em-next")}
+                      >
                         Next
                       </Menu.Item>
                     </Menu.Popup>
@@ -1443,7 +1476,11 @@
         <Menu.Portal>
           <Menu.Positioner data-testid="mb1v-positioner">
             <Menu.Popup class="popup" data-testid="mb1v-popup">
-              <Menu.Item class="item" data-testid="mb1v-zoom" onclick={() => (picked = "mb1v-zoom")}>
+              <Menu.Item
+                class="item"
+                data-testid="mb1v-zoom"
+                onclick={() => (picked = "mb1v-zoom")}
+              >
                 Zoom
               </Menu.Item>
             </Menu.Popup>
@@ -1455,7 +1492,11 @@
         <Menu.Portal>
           <Menu.Positioner data-testid="mb1h-positioner">
             <Menu.Popup class="popup" data-testid="mb1h-popup">
-              <Menu.Item class="item" data-testid="mb1h-about" onclick={() => (picked = "mb1h-about")}>
+              <Menu.Item
+                class="item"
+                data-testid="mb1h-about"
+                onclick={() => (picked = "mb1h-about")}
+              >
                 About
               </Menu.Item>
             </Menu.Popup>
@@ -1466,12 +1507,7 @@
     <output data-testid="mb1-output">{picked}</output>
   </section>
   <section data-fixture="listbox">
-    <Listbox.Root
-      id="lb1"
-      aria-label="Fruit"
-      bind:value={chosen}
-      data-testid="lb1"
-    >
+    <Listbox.Root id="lb1" aria-label="Fruit" bind:value={chosen} data-testid="lb1">
       {#each FRUITS as each (each)}
         <Listbox.Item
           value={each}
@@ -1506,9 +1542,7 @@
         onHighlightedValueChange={(next) => (cb1Lit = next)}
       >
         <Combobox.Input aria-label="Fruit" data-testid="cb1-input" />
-        <Combobox.Trigger aria-label="Show fruits" data-testid="cb1-trigger">
-          ▾
-        </Combobox.Trigger>
+        <Combobox.Trigger aria-label="Show fruits" data-testid="cb1-trigger">▾</Combobox.Trigger>
         <Combobox.Portal>
           <Combobox.Positioner sideOffset={4} data-testid="cb1-positioner">
             <Combobox.Popup class="popup" aria-label="Fruits" data-testid="cb1-popup">
@@ -1538,7 +1572,9 @@
     <div>
       <button type="button" data-testid="cb9-move" onclick={moveCombobox}>Open the combobox</button>
       <output data-testid="cb9-state">{comboboxTold}</output>
-      <button type="button" data-testid="ac9-move" onclick={moveAutocomplete}>Open the autocomplete</button>
+      <button type="button" data-testid="ac9-move" onclick={moveAutocomplete}>
+        Open the autocomplete
+      </button>
       <output data-testid="ac9-state">{autocompleteTold}</output>
     </div>
     <div>
@@ -1547,8 +1583,12 @@
         <Combobox.Portal>
           <Combobox.Positioner sideOffset={4} data-testid="cb9-positioner">
             <Combobox.Popup class="popup" aria-label="Fruit" data-testid="cb9-popup">
-              <Combobox.Item id="cb9-Apple" value="Apple" class="item" data-testid="cb9-Apple">Apple</Combobox.Item>
-              <Combobox.Item id="cb9-Pear" value="Pear" class="item" data-testid="cb9-Pear">Pear</Combobox.Item>
+              <Combobox.Item id="cb9-Apple" value="Apple" class="item" data-testid="cb9-Apple">
+                Apple
+              </Combobox.Item>
+              <Combobox.Item id="cb9-Pear" value="Pear" class="item" data-testid="cb9-Pear">
+                Pear
+              </Combobox.Item>
             </Combobox.Popup>
           </Combobox.Positioner>
         </Combobox.Portal>
@@ -1560,8 +1600,12 @@
         <Autocomplete.Portal>
           <Autocomplete.Positioner sideOffset={4} data-testid="ac9-positioner">
             <Autocomplete.Popup class="popup" aria-label="Any fruit" data-testid="ac9-popup">
-              <Autocomplete.Item id="ac9-Apple" value="Apple" class="item" data-testid="ac9-Apple">Apple</Autocomplete.Item>
-              <Autocomplete.Item id="ac9-Pear" value="Pear" class="item" data-testid="ac9-Pear">Pear</Autocomplete.Item>
+              <Autocomplete.Item id="ac9-Apple" value="Apple" class="item" data-testid="ac9-Apple">
+                Apple
+              </Autocomplete.Item>
+              <Autocomplete.Item id="ac9-Pear" value="Pear" class="item" data-testid="ac9-Pear">
+                Pear
+              </Autocomplete.Item>
             </Autocomplete.Popup>
           </Autocomplete.Positioner>
         </Autocomplete.Portal>
@@ -1578,9 +1622,7 @@
         <Menu.Portal>
           <Menu.Positioner data-testid="mm1-positioner">
             <Menu.Popup class="popup" data-testid="mm1-popup">
-              <Menu.Item class="item" data-testid="mm1-plain">
-                Plain
-              </Menu.Item>
+              <Menu.Item class="item" data-testid="mm1-plain">Plain</Menu.Item>
               <Menu.LinkItem class="item" href="#mm1-linked" data-testid="mm1-link">
                 Link
               </Menu.LinkItem>
@@ -1595,9 +1637,7 @@
         <Menu.Portal>
           <Menu.Positioner data-testid="vb1a-positioner">
             <Menu.Popup class="popup" data-testid="vb1a-popup">
-              <Menu.Item class="item" data-testid="vb1a-x">
-                Alpha
-              </Menu.Item>
+              <Menu.Item class="item" data-testid="vb1a-x">Alpha</Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -1607,9 +1647,7 @@
         <Menu.Portal>
           <Menu.Positioner data-testid="vb1b-positioner">
             <Menu.Popup class="popup" data-testid="vb1b-popup">
-              <Menu.Item class="item" data-testid="vb1b-x">
-                Beta
-              </Menu.Item>
+              <Menu.Item class="item" data-testid="vb1b-x">Beta</Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -1618,119 +1656,92 @@
     <output data-testid="mm1-output">{outside}</output>
   </section>
   <section data-fixture="toolbar">
-    <ToggleGroup
-      aria-label="Alignment"
-      bind:value={align}
-      class="bar"
-      data-testid="tg1"
-    >
-      <Toggle value="left" data-testid="tg1-left">
-        Left
-      </Toggle>
-      <Toggle value="centre" data-testid="tg1-centre">
-        Centre
-      </Toggle>
-      <Toggle value="justify" disabled data-testid="tg1-justify">
-        Justify
-      </Toggle>
-      <Toggle value="right" data-testid="tg1-right">
-        Right
-      </Toggle>
+    <ToggleGroup aria-label="Alignment" bind:value={align} class="bar" data-testid="tg1">
+      <Toggle value="left" data-testid="tg1-left">Left</Toggle>
+      <Toggle value="centre" data-testid="tg1-centre">Centre</Toggle>
+      <Toggle value="justify" disabled data-testid="tg1-justify">Justify</Toggle>
+      <Toggle value="right" data-testid="tg1-right">Right</Toggle>
     </ToggleGroup>
     <output data-testid="tg1-output">{(align as string[]).join(",")}</output>
     <ToggleGroup aria-label="Kept" class="bar" data-testid="tg2">
-      <Toggle value="kept" onPressedChange={(_pressed, details) => details.cancel()} data-testid="tg2-kept">
+      <Toggle
+        value="kept"
+        onPressedChange={(_pressed, details) => details.cancel()}
+        data-testid="tg2-kept"
+      >
         Kept
       </Toggle>
-      <Toggle defaultPressed data-testid="tg2-own">
-        Own
-      </Toggle>
+      <Toggle defaultPressed data-testid="tg2-own">Own</Toggle>
     </ToggleGroup>
     <Toolbar.Root aria-label="Editing" loopFocus class="bar" data-testid="tb1">
       <Toolbar.Button data-testid="tb1-save">Save</Toolbar.Button>
       <Toolbar.Button disabled focusableWhenDisabled={false} data-testid="tb1-gone">
         Gone
       </Toolbar.Button>
-      <Toolbar.Link href="#tb1-help" data-testid="tb1-link">
-        Help
-      </Toolbar.Link>
+      <Toolbar.Link href="#tb1-help" data-testid="tb1-link">Help</Toolbar.Link>
       <Toolbar.Separator data-testid="tb1-line" />
       <Toolbar.Input aria-label="Zoom" value="100" data-testid="tb1-zoom" />
       <Toolbar.Group data-testid="tb1-group">
         <ToggleGroup multiple aria-label="Marks" class="bar" data-testid="tb1-marks">
-          <Toggle value="bold" data-testid="tb1-bold">
-            Bold
-          </Toggle>
-          <Toggle value="italic" data-testid="tb1-italic">
-            Italic
-          </Toggle>
+          <Toggle value="bold" data-testid="tb1-bold">Bold</Toggle>
+          <Toggle value="italic" data-testid="tb1-italic">Italic</Toggle>
         </ToggleGroup>
       </Toolbar.Group>
       <Toggle data-testid="tb1-pin">Pin</Toggle>
     </Toolbar.Root>
-  <Toolbar.Root aria-label="Locked" class="bar" data-testid="tb2">
-    <Toolbar.Button data-testid="tb2-first">First</Toolbar.Button>
-    <Toolbar.Group disabled data-testid="tb2-set">
-      <Toolbar.Button data-testid="tb2-cut">Cut</Toolbar.Button>
-      <Toolbar.Link href="#tb2-help" data-testid="tb2-help">
-        Help
-      </Toolbar.Link>
-      <Toggle data-testid="tb2-mark">Mark</Toggle>
-    </Toolbar.Group>
-    <Toolbar.Button data-testid="tb2-last">Last</Toolbar.Button>
-  </Toolbar.Root>
+    <Toolbar.Root aria-label="Locked" class="bar" data-testid="tb2">
+      <Toolbar.Button data-testid="tb2-first">First</Toolbar.Button>
+      <Toolbar.Group disabled data-testid="tb2-set">
+        <Toolbar.Button data-testid="tb2-cut">Cut</Toolbar.Button>
+        <Toolbar.Link href="#tb2-help" data-testid="tb2-help">Help</Toolbar.Link>
+        <Toggle data-testid="tb2-mark">Mark</Toggle>
+      </Toolbar.Group>
+      <Toolbar.Button data-testid="tb2-last">Last</Toolbar.Button>
+    </Toolbar.Root>
   </section>
   <section data-fixture="scroll-area">
     <ScrollArea.Root class="scroll" data-testid="sa1">
       <ScrollArea.Viewport class="scroll-view" data-testid="sa1-view">
         <ScrollArea.Content data-testid="sa1-content">
-          <div class={tall ? "scroll-tall" : "scroll-short"} data-testid="sa1-box">
-            Content
-          </div>
+          <div class={tall ? "scroll-tall" : "scroll-short"} data-testid="sa1-box">Content</div>
         </ScrollArea.Content>
       </ScrollArea.Viewport>
       <ScrollArea.Scrollbar class="scroll-bar" data-testid="sa1-y">
         <ScrollArea.Thumb class="scroll-thumb" data-testid="sa1-y-thumb" />
       </ScrollArea.Scrollbar>
-      <ScrollArea.Scrollbar
-        orientation="horizontal"
-        class="scroll-bar"
-        data-testid="sa1-x"
-      >
+      <ScrollArea.Scrollbar orientation="horizontal" class="scroll-bar" data-testid="sa1-x">
         <ScrollArea.Thumb class="scroll-thumb" data-testid="sa1-x-thumb" />
       </ScrollArea.Scrollbar>
       <ScrollArea.Corner class="scroll-corner" data-testid="sa1-corner" />
     </ScrollArea.Root>
-    <button type="button" data-testid="sa1-grow" onclick={() => (tall = !tall)}>
-      Grow
-    </button>
+    <button type="button" data-testid="sa1-grow" onclick={() => (tall = !tall)}>Grow</button>
     <ScrollArea.Root class="scroll-wide" data-testid="sa2">
       <ScrollArea.Viewport class="scroll-view" data-testid="sa2-view">
         <div class="scroll-pictures" data-testid="sa2-row">
           <div class="scroll-figure">
-          <img
-            class="scroll-picture"
-            src={rowLoaded ? WIDE : undefined}
-            alt=""
-            data-testid="sa2-picture-1"
-          />
-        </div>
+            <img
+              class="scroll-picture"
+              src={rowLoaded ? WIDE : undefined}
+              alt=""
+              data-testid="sa2-picture-1"
+            />
+          </div>
           <div class="scroll-figure">
-          <img
-            class="scroll-picture"
-            src={rowLoaded ? WIDE : undefined}
-            alt=""
-            data-testid="sa2-picture-2"
-          />
-        </div>
+            <img
+              class="scroll-picture"
+              src={rowLoaded ? WIDE : undefined}
+              alt=""
+              data-testid="sa2-picture-2"
+            />
+          </div>
           <div class="scroll-figure">
-          <img
-            class="scroll-picture"
-            src={rowLoaded ? WIDE : undefined}
-            alt=""
-            data-testid="sa2-picture-3"
-          />
-        </div>
+            <img
+              class="scroll-picture"
+              src={rowLoaded ? WIDE : undefined}
+              alt=""
+              data-testid="sa2-picture-3"
+            />
+          </div>
         </div>
         <ScrollArea.Scrollbar orientation="horizontal" class="scroll-bar" data-testid="sa2-x">
           <ScrollArea.Thumb class="scroll-thumb" data-testid="sa2-x-thumb" />
@@ -1754,12 +1765,8 @@
             <NavigationMenu.Icon>▾</NavigationMenu.Icon>
           </NavigationMenu.Trigger>
           <NavigationMenu.Content class="nav-content" data-testid="nm1-products-content">
-          <NavigationMenu.Link href="#apps" data-testid="nm1-apps">
-            apps
-          </NavigationMenu.Link>
-          <NavigationMenu.Link href="#tools" data-testid="nm1-tools">
-            tools
-          </NavigationMenu.Link>
+            <NavigationMenu.Link href="#apps" data-testid="nm1-apps">apps</NavigationMenu.Link>
+            <NavigationMenu.Link href="#tools" data-testid="nm1-tools">tools</NavigationMenu.Link>
           </NavigationMenu.Content>
         </NavigationMenu.Item>
         <NavigationMenu.Item>
@@ -1768,9 +1775,7 @@
             <NavigationMenu.Icon>▾</NavigationMenu.Icon>
           </NavigationMenu.Trigger>
           <NavigationMenu.Content class="nav-content nav-narrow" data-testid="nm1-docs-content">
-          <NavigationMenu.Link href="#guide" data-testid="nm1-guide">
-            guide
-          </NavigationMenu.Link>
+            <NavigationMenu.Link href="#guide" data-testid="nm1-guide">guide</NavigationMenu.Link>
           </NavigationMenu.Content>
         </NavigationMenu.Item>
         <NavigationMenu.Item>
@@ -1794,18 +1799,31 @@
       <button type="button" data-testid="nm9-move" onclick={moveNavigation}>Show the docs</button>
       <output data-testid="nm9-state">{navigationTold}</output>
     </div>
-    <NavigationMenu.Root id="nm9" actionsRef={navigationHandle} aria-label="Outside" data-testid="nm9">
+    <NavigationMenu.Root
+      id="nm9"
+      actionsRef={navigationHandle}
+      aria-label="Outside"
+      data-testid="nm9"
+    >
       <NavigationMenu.List class="nav-list" data-testid="nm9-list">
         <NavigationMenu.Item value="products">
-          <NavigationMenu.Trigger class="nav-trigger" data-testid="nm9-products">Products</NavigationMenu.Trigger>
+          <NavigationMenu.Trigger class="nav-trigger" data-testid="nm9-products">
+            Products
+          </NavigationMenu.Trigger>
           <NavigationMenu.Content class="nav-content" data-testid="nm9-products-content">
-            <NavigationMenu.Link href="#prices" data-testid="nm9-prices">prices</NavigationMenu.Link>
+            <NavigationMenu.Link href="#prices" data-testid="nm9-prices">
+              prices
+            </NavigationMenu.Link>
           </NavigationMenu.Content>
         </NavigationMenu.Item>
         <NavigationMenu.Item value="docs">
-          <NavigationMenu.Trigger class="nav-trigger" data-testid="nm9-docs">Docs</NavigationMenu.Trigger>
+          <NavigationMenu.Trigger class="nav-trigger" data-testid="nm9-docs">
+            Docs
+          </NavigationMenu.Trigger>
           <NavigationMenu.Content class="nav-content" data-testid="nm9-docs-content">
-            <NavigationMenu.Link href="#guides" data-testid="nm9-guides">guides</NavigationMenu.Link>
+            <NavigationMenu.Link href="#guides" data-testid="nm9-guides">
+              guides
+            </NavigationMenu.Link>
           </NavigationMenu.Content>
         </NavigationMenu.Item>
       </NavigationMenu.List>
@@ -1826,7 +1844,8 @@
       class="virtual"
       data-testid="vl1"
       onscroll={(event: { currentTarget: HTMLElement }) =>
-        (first = firstRow(event.currentTarget.scrollTop))}
+        (first = firstRow(event.currentTarget.scrollTop))
+      }
     >
       <div class="virtual-space">
         {#each rowsFrom(first) as each (each)}
@@ -1868,7 +1887,8 @@
         aria-label="Runs"
         data-testid="vc1-list"
         onscroll={(event: { currentTarget: HTMLElement }) =>
-          (runFirst = firstRow(event.currentTarget.scrollTop))}
+          (runFirst = firstRow(event.currentTarget.scrollTop))
+        }
       >
         <div class="virtual-space">
           {#each rowsFrom(runFirst) as each (each)}
@@ -1906,25 +1926,12 @@
       </Combobox.Root>
     </Field.Root>
     <form data-testid="cbm-form">
-      <Combobox.Root
-        id="cbm"
-        name="tags"
-        multiple
-        autoHighlight
-        bind:value={tags}
-      >
+      <Combobox.Root id="cbm" name="tags" multiple autoHighlight bind:value={tags}>
         <Combobox.Chips class="bar" data-testid="cbm-chips">
           {#each tags as string[] as each (each)}
-            <Combobox.Chip
-              value={each}
-              class="chip"
-              data-testid={`cbm-chip-${each}`}
-            >
+            <Combobox.Chip value={each} class="chip" data-testid={`cbm-chip-${each}`}>
               <span>{each}</span>
-              <Combobox.ChipRemove
-                aria-label={`Remove ${each}`}
-                data-testid={`cbm-remove-${each}`}
-              >
+              <Combobox.ChipRemove aria-label={`Remove ${each}`} data-testid={`cbm-remove-${each}`}>
                 ×
               </Combobox.ChipRemove>
             </Combobox.Chip>
@@ -2008,9 +2015,7 @@
         A
       </Resizable.Panel>
       <Resizable.Handle aria-label="Resize" class="split-bar" data-testid="rs1-bar" />
-      <Resizable.Panel defaultSize={75} class="split-panel" data-testid="rs1-b">
-        B
-      </Resizable.Panel>
+      <Resizable.Panel defaultSize={75} class="split-panel" data-testid="rs1-b">B</Resizable.Panel>
     </Resizable.Group>
     <output data-testid="rs1-output">{shares}</output>
     <Resizable.Group
@@ -2021,7 +2026,9 @@
       actionsRef={splitActions}
       onLayoutChange={showLayout}
     >
-      <Resizable.Panel id="rs2-main" class="split-panel" data-testid="rs2-main">Main</Resizable.Panel>
+      <Resizable.Panel id="rs2-main" class="split-panel" data-testid="rs2-main">
+        Main
+      </Resizable.Panel>
       <Resizable.Handle aria-label="Resize the side" class="split-bar" data-testid="rs2-bar" />
       <Resizable.Panel
         id="rs2-side"
@@ -2081,11 +2088,7 @@
       <Carousel.Indicator index={2} aria-label="Slide 3" data-testid="cr1-dot-2" />
     </Carousel.Root>
     <output data-testid="cr1-output">{slide}</output>
-    <button
-      type="button"
-      data-testid="cr2-play"
-      onclick={() => (turning = !turning)}
-    >
+    <button type="button" data-testid="cr2-play" onclick={() => (turning = !turning)}>
       {turning ? "Pause" : "Play"}
     </button>
     <button type="button" data-testid="cr2-first" onclick={() => turnings.current?.goTo(0)}>
@@ -2108,15 +2111,22 @@
         <div {...props}>
           <Carousel.Viewport class="carousel-view" data-testid="cr2-view">
             <Carousel.Item index={0} class="carousel-item" data-testid="cr2-0">One</Carousel.Item>
-            <Carousel.Item index={1} aria-roledescription="photo" class="carousel-item" data-testid="cr2-1">Two</Carousel.Item>
+            <Carousel.Item
+              index={1}
+              aria-roledescription="photo"
+              class="carousel-item"
+              data-testid="cr2-1"
+            >
+              Two
+            </Carousel.Item>
             <Carousel.Item index={2} class="carousel-item" data-testid="cr2-2">Three</Carousel.Item>
           </Carousel.Viewport>
-          <output data-testid="cr2-state"
-            >{`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}</output
-          >
-          <output data-testid="cr2-ways"
-            >{`${state.canPrevious ? "back" : ""}${state.canPrevious && state.canNext ? " and " : ""}${state.canNext ? "on" : ""}`}</output
-          >
+          <output data-testid="cr2-state">
+            {`${state.index + 1} of ${state.count}${state.atEnd ? ", the last" : ""}${state.playing ? ", playing" : ""}`}
+          </output>
+          <output data-testid="cr2-ways">
+            {`${state.canPrevious ? "back" : ""}${state.canPrevious && state.canNext ? " and " : ""}${state.canNext ? "on" : ""}`}
+          </output>
         </div>
       {/snippet}
     </Carousel.Root>
@@ -2126,7 +2136,8 @@
       type="button"
       data-testid="ts1-add"
       onclick={() =>
-        toaster.add({ title: "Saved", description: "Your changes are kept.", type: "success" })}
+        toaster.add({ title: "Saved", description: "Your changes are kept.", type: "success" })
+      }
     >
       Add a toast
     </button>
@@ -2144,7 +2155,8 @@
         toaster.add({
           title: "Deleted",
           action: { label: "Undo", onAction: () => (toastAction = "undone") },
-        })}
+        })
+      }
     >
       Add a toast with an action
     </button>
@@ -2152,7 +2164,8 @@
       type="button"
       data-testid="ts1-alert"
       onclick={() =>
-        toaster.add({ title: "Connection lost", type: "error", priority: "assertive" })}
+        toaster.add({ title: "Connection lost", type: "error", priority: "assertive" })
+      }
     >
       Add an urgent toast
     </button>
@@ -2166,7 +2179,9 @@
               <Toast.Description />
             </Toast.Content>
             <Toast.Action data-testid={`ts1-${toast.id}-action`} />
-            <Toast.Close aria-label="Close" data-testid={`ts1-${toast.id}-close`}>Close</Toast.Close>
+            <Toast.Close aria-label="Close" data-testid={`ts1-${toast.id}-close`}>
+              Close
+            </Toast.Close>
           </Toast.Root>
         {/snippet}
       </Toast.List>
@@ -2192,7 +2207,9 @@
             <Toast.Content class="toast-content">
               <Toast.Title class="toast-title">{toast.title}</Toast.Title>
             </Toast.Content>
-            <Toast.Close aria-label="Close" data-testid={`ts2-${toast.id}-close`}>Close</Toast.Close>
+            <Toast.Close aria-label="Close" data-testid={`ts2-${toast.id}-close`}>
+              Close
+            </Toast.Close>
           </Toast.Root>
         {/snippet}
       </Toast.List>
@@ -2202,7 +2219,8 @@
     <Drawer.Root
       id="dw1"
       onOpenChange={(open: boolean, details: { reason: string }) =>
-        (drawn = open ? "open" : details.reason)}
+        (drawn = open ? "open" : details.reason)
+      }
     >
       <Drawer.Trigger data-testid="dw1-trigger">Open drawer</Drawer.Trigger>
       <Drawer.Portal>
@@ -2248,55 +2266,76 @@
               value={line.id}
               anchor={line.anchor}
               class="chat-line"
-              data-testid={`ms1-${line.id}`}>{line.text}</MessageScroller.Item
+              data-testid={`ms1-${line.id}`}
             >
+              {line.text}
+            </MessageScroller.Item>
           {/each}
         </MessageScroller.Content>
       </MessageScroller.Viewport>
       <div class="chat-bar">
-        <MessageScroller.Button direction={firstWay} data-testid="ms1-first">First</MessageScroller.Button>
-        <MessageScroller.Button behavior="instant" data-testid="ms1-button"
-          >Newest</MessageScroller.Button
-        >
+        <MessageScroller.Button direction={firstWay} data-testid="ms1-first">
+          First
+        </MessageScroller.Button>
+        <MessageScroller.Button behavior="instant" data-testid="ms1-button">
+          Newest
+        </MessageScroller.Button>
         <button
           type="button"
           data-testid="ms1-goto"
-          onclick={() => chatActions.current?.scrollToItem("m3")}>Go to message 3</button
-        ><button
+          onclick={() => chatActions.current?.scrollToItem("m3")}
+        >
+          Go to message 3
+        </button><button
           type="button"
           data-testid="ms1-show"
           onclick={() =>
-            chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })}
-          >Show message 5</button
-        ><output data-testid="ms1-where">{whereOf(ends)}</output><output data-testid="ms1-current"
-          >{turn}</output
+            chatActions.current?.scrollToItem("m5", { block: "end", behavior: "instant" })
+          }
         >
+          Show message 5
+        </button><output data-testid="ms1-where">{whereOf(ends)}</output><output
+          data-testid="ms1-current"
+        >
+          {turn}
+        </output>
       </div>
     </MessageScroller.Root>
     <div class="chat-bar">
-      <button type="button" data-testid="ms1-add" onclick={() => (chat = grow("add")(chat))}
-        >Add a message</button
-      >
-      <button type="button" data-testid="ms1-ask" onclick={() => (chat = grow("ask")(chat))}
-        >Ask</button
-      >
-      <button type="button" data-testid="ms1-older" onclick={() => (chat = grow("older")(chat))}
-        >Load older</button
-      >
+      <button type="button" data-testid="ms1-add" onclick={() => (chat = grow("add")(chat))}>
+        Add a message
+      </button>
+      <button type="button" data-testid="ms1-ask" onclick={() => (chat = grow("ask")(chat))}>
+        Ask
+      </button>
+      <button type="button" data-testid="ms1-older" onclick={() => (chat = grow("older")(chat))}>
+        Load older
+      </button>
       <button
         type="button"
         data-testid="ms1-turn"
         onclick={() => (firstWay = firstWay === "top" ? "bottom" : "top")}
-        >Turn the first button</button
       >
+        Turn the first button
+      </button>
     </div>
     <MessageScroller.Root id="ms2" class="chat" data-testid="ms2" initial="last-anchor" peek={20}>
-      <MessageScroller.Viewport class="chat-view" data-testid="ms2-view" role="group" aria-label="Saved">
-        <MessageScroller.Content class="chat-lines" data-testid="ms2-content" role="list" aria-relevant="all">
+      <MessageScroller.Viewport
+        class="chat-view"
+        data-testid="ms2-view"
+        role="group"
+        aria-label="Saved"
+      >
+        <MessageScroller.Content
+          class="chat-lines"
+          data-testid="ms2-content"
+          role="list"
+          aria-relevant="all"
+        >
           {#each SAVED as line (line.id)}
-            <MessageScroller.Item value={line.id} anchor={line.anchor} class="chat-line"
-              >{line.text}</MessageScroller.Item
-            >
+            <MessageScroller.Item value={line.id} anchor={line.anchor} class="chat-line">
+              {line.text}
+            </MessageScroller.Item>
           {/each}
         </MessageScroller.Content>
       </MessageScroller.Viewport>
@@ -2420,7 +2459,10 @@
                       <tr>
                         {#each week as day (day.date)}
                           <Calendar.Cell date={day.date}>
-                            <Calendar.Day date={day.date} data-testid={`cal2-${month.index}-${day.date}`}>
+                            <Calendar.Day
+                              date={day.date}
+                              data-testid={`cal2-${month.index}-${day.date}`}
+                            >
                               {day.label}
                             </Calendar.Day>
                           </Calendar.Cell>
@@ -2510,113 +2552,103 @@
     <output data-testid="cal4-output">{shownMonth}</output>
   </section>
   <section data-fixture="command">
-      <Label for="in1" data-testid="in1-label">
-        Name
-      </Label>
-      <Input id="in1" data-testid="in1" onValueChange={(next: string) => (named = next)} />
-      <output data-testid="in1-output">{named}</output>
-      <Field.Root id="in2" name="email" data-testid="in2">
-        <Label data-testid="in2-label">Email</Label>
-        <Input type="email" required data-testid="in2-input" />
-      </Field.Root>
-      <Command.Root
-        id="cm1"
-        loop
-        class="command"
-        data-testid="cm1"
-        onSelect={(next: string) => (did = next)}
-      >
-        <Command.Input aria-label="Command" data-testid="cm1-input" />
-        <Command.List class="palette" aria-label="Commands" data-testid="cm1-list">
-          <Command.Group id="cm1-file" data-testid="cm1-file">
-            <Command.GroupHeading data-testid="cm1-file-heading">File</Command.GroupHeading>
-            <Command.Item value="new" id="cm1-new" class="item" data-testid="cm1-new">
-              New
-            </Command.Item>
-            <Command.Item
-              value="open"
-              id="cm1-open"
-              keywords={LOAD}
-              class="item"
-              data-testid="cm1-open"
-            >
-              Open
-            </Command.Item>
-          </Command.Group>
-          <Command.Separator class="separator" data-testid="cm1-separator" />
-          <Command.Group id="cm1-edit" data-testid="cm1-edit">
-            <Command.GroupHeading data-testid="cm1-edit-heading">Edit</Command.GroupHeading>
-            <Command.Item id="cm1-copy" class="item" data-testid="cm1-copy">
-              Copy
-            </Command.Item>
-            <Command.Item
-              value="paste"
-              id="cm1-paste"
-              disabled
-              class="item"
-              data-testid="cm1-paste"
-            >
-              Paste
-            </Command.Item>
-          </Command.Group>
-          <Command.Empty data-testid="cm1-empty">Nothing found</Command.Empty>
-        </Command.List>
-      </Command.Root>
-      <output data-testid="cm1-output">{did}</output>
-      <Command.Root
-        id="cm2"
-        bind:highlightedValue={cm2Lit}
-        class="command"
-        data-testid="cm2"
-        onSelect={(next: string) => (cm2Ran = `${cm2Ran} root:${next}`)}
-      >
-        <Command.Input aria-label="Action" data-testid="cm2-input" />
-        <Command.List class="palette" aria-label="Actions" data-testid="cm2-list">
-          <Command.Group id="cm2-main" data-testid="cm2-main">
-            <Command.Item
-              value="alpha"
-              id="cm2-alpha"
-              class="item"
-              data-testid="cm2-alpha"
-              onSelect={cm2ByItem}
-            >
-              Alpha
-            </Command.Item>
-            <Command.Item
-              value="beta"
-              id="cm2-beta"
-              class="item"
-              data-testid="cm2-beta"
-              onSelect={cm2ByItem}
-            >
-              Beta
-            </Command.Item>
-            <Command.Item
-              value="create"
-              id="cm2-create"
-              alwaysRender
-              class="item"
-              data-testid="cm2-create"
-              onSelect={cm2ByItem}
-            >
-              Create
-            </Command.Item>
-          </Command.Group>
-          <Command.Group id="cm2-more" alwaysRender data-testid="cm2-more">
-            <Command.GroupHeading data-testid="cm2-more-heading">More</Command.GroupHeading>
-            <Command.Item value="gamma" id="cm2-gamma" class="item" data-testid="cm2-gamma">
-              Gamma
-            </Command.Item>
-          </Command.Group>
-          <Command.Empty data-testid="cm2-empty">Nothing found</Command.Empty>
-        </Command.List>
-      </Command.Root>
-      <output data-testid="cm2-lit">{cm2Lit ?? "none"}</output>
-      <output data-testid="cm2-output">{cm2Ran}</output>
-      <button type="button" data-testid="cm2-none" onclick={() => (cm2Lit = null)}>None</button>
-      <button type="button" data-testid="cm2-gamma-button" onclick={() => (cm2Lit = "gamma")}>
-        Gamma
-      </button>
+    <Label for="in1" data-testid="in1-label">Name</Label>
+    <Input id="in1" data-testid="in1" onValueChange={(next: string) => (named = next)} />
+    <output data-testid="in1-output">{named}</output>
+    <Field.Root id="in2" name="email" data-testid="in2">
+      <Label data-testid="in2-label">Email</Label>
+      <Input type="email" required data-testid="in2-input" />
+    </Field.Root>
+    <Command.Root
+      id="cm1"
+      loop
+      class="command"
+      data-testid="cm1"
+      onSelect={(next: string) => (did = next)}
+    >
+      <Command.Input aria-label="Command" data-testid="cm1-input" />
+      <Command.List class="palette" aria-label="Commands" data-testid="cm1-list">
+        <Command.Group id="cm1-file" data-testid="cm1-file">
+          <Command.GroupHeading data-testid="cm1-file-heading">File</Command.GroupHeading>
+          <Command.Item value="new" id="cm1-new" class="item" data-testid="cm1-new">
+            New
+          </Command.Item>
+          <Command.Item
+            value="open"
+            id="cm1-open"
+            keywords={LOAD}
+            class="item"
+            data-testid="cm1-open"
+          >
+            Open
+          </Command.Item>
+        </Command.Group>
+        <Command.Separator class="separator" data-testid="cm1-separator" />
+        <Command.Group id="cm1-edit" data-testid="cm1-edit">
+          <Command.GroupHeading data-testid="cm1-edit-heading">Edit</Command.GroupHeading>
+          <Command.Item id="cm1-copy" class="item" data-testid="cm1-copy">Copy</Command.Item>
+          <Command.Item value="paste" id="cm1-paste" disabled class="item" data-testid="cm1-paste">
+            Paste
+          </Command.Item>
+        </Command.Group>
+        <Command.Empty data-testid="cm1-empty">Nothing found</Command.Empty>
+      </Command.List>
+    </Command.Root>
+    <output data-testid="cm1-output">{did}</output>
+    <Command.Root
+      id="cm2"
+      bind:highlightedValue={cm2Lit}
+      class="command"
+      data-testid="cm2"
+      onSelect={(next: string) => (cm2Ran = `${cm2Ran} root:${next}`)}
+    >
+      <Command.Input aria-label="Action" data-testid="cm2-input" />
+      <Command.List class="palette" aria-label="Actions" data-testid="cm2-list">
+        <Command.Group id="cm2-main" data-testid="cm2-main">
+          <Command.Item
+            value="alpha"
+            id="cm2-alpha"
+            class="item"
+            data-testid="cm2-alpha"
+            onSelect={cm2ByItem}
+          >
+            Alpha
+          </Command.Item>
+          <Command.Item
+            value="beta"
+            id="cm2-beta"
+            class="item"
+            data-testid="cm2-beta"
+            onSelect={cm2ByItem}
+          >
+            Beta
+          </Command.Item>
+          <Command.Item
+            value="create"
+            id="cm2-create"
+            alwaysRender
+            class="item"
+            data-testid="cm2-create"
+            onSelect={cm2ByItem}
+          >
+            Create
+          </Command.Item>
+        </Command.Group>
+        <Command.Group id="cm2-more" alwaysRender data-testid="cm2-more">
+          <Command.GroupHeading data-testid="cm2-more-heading">More</Command.GroupHeading>
+          <Command.Item value="gamma" id="cm2-gamma" class="item" data-testid="cm2-gamma">
+            Gamma
+          </Command.Item>
+        </Command.Group>
+        <Command.Empty data-testid="cm2-empty">Nothing found</Command.Empty>
+      </Command.List>
+    </Command.Root>
+    <output data-testid="cm2-lit">{cm2Lit ?? "none"}</output>
+    <output data-testid="cm2-output">{cm2Ran}</output>
+    <button type="button" data-testid="cm2-none" onclick={() => (cm2Lit = null)}>None</button>
+    <button type="button" data-testid="cm2-gamma-button" onclick={() => (cm2Lit = "gamma")}>
+      Gamma
+    </button>
   </section>
   <section data-fixture="slider">
     <Slider.Root id="sl1" defaultValue={40} name="volume" data-testid="sl1">
@@ -2659,136 +2691,136 @@
     <button data-testid="sl5-toggle" onclick={() => (low = !low)}>Low</button>
   </section>
   <section data-fixture="measures">
-      <Slider.Root id="sl4" defaultValue={0} thumbAlignment="edge" data-testid="sl4">
-        <Slider.Control class="slider" data-testid="sl4-control">
-          <Slider.Track class="slider-track">
-            <Slider.Indicator class="fill" data-testid="sl4-fill" />
-            <Slider.Thumb class="thumb thumb-inside" aria-label="Inside" data-testid="sl4-thumb" />
-          </Slider.Track>
-        </Slider.Control>
-      </Slider.Root>
-      <Slider.Root
-        id="sl6"
-        min={-20}
-        max={80}
-        origin={0}
-        defaultValue={30}
-        thumbAlignment="edge"
-        data-testid="sl6"
-      >
-        <Slider.Control class="slider" data-testid="sl6-control">
-          <Slider.Track class="slider-track">
-            <Slider.Indicator class="fill" data-testid="sl6-fill" />
-            <Slider.Thumb class="thumb thumb-inside" aria-label="Balance" data-testid="sl6-thumb" />
-          </Slider.Track>
-        </Slider.Control>
-      </Slider.Root>
-      <Select.Root id="s3" defaultValue="Cherry">
-        <Select.Trigger class="select-trigger" data-testid="s3-trigger">
-          <Select.Value data-testid="s3-value" />
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner alignItemWithTrigger data-testid="s3-positioner">
-            <Select.Popup class="popup" data-testid="s3-popup">
-              {#each FRUITS as each (each)}
-                  <Select.Item value={each} class="item" data-testid={`s3-${each}`}>
-                    <Select.ItemText data-testid={`s3-${each}-text`}>{each}</Select.ItemText>
-                  </Select.Item>
-              {/each}
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
+    <Slider.Root id="sl4" defaultValue={0} thumbAlignment="edge" data-testid="sl4">
+      <Slider.Control class="slider" data-testid="sl4-control">
+        <Slider.Track class="slider-track">
+          <Slider.Indicator class="fill" data-testid="sl4-fill" />
+          <Slider.Thumb class="thumb thumb-inside" aria-label="Inside" data-testid="sl4-thumb" />
+        </Slider.Track>
+      </Slider.Control>
+    </Slider.Root>
+    <Slider.Root
+      id="sl6"
+      min={-20}
+      max={80}
+      origin={0}
+      defaultValue={30}
+      thumbAlignment="edge"
+      data-testid="sl6"
+    >
+      <Slider.Control class="slider" data-testid="sl6-control">
+        <Slider.Track class="slider-track">
+          <Slider.Indicator class="fill" data-testid="sl6-fill" />
+          <Slider.Thumb class="thumb thumb-inside" aria-label="Balance" data-testid="sl6-thumb" />
+        </Slider.Track>
+      </Slider.Control>
+    </Slider.Root>
+    <Select.Root id="s3" defaultValue="Cherry">
+      <Select.Trigger class="select-trigger" data-testid="s3-trigger">
+        <Select.Value data-testid="s3-value" />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner alignItemWithTrigger data-testid="s3-positioner">
+          <Select.Popup class="popup" data-testid="s3-popup">
+            {#each FRUITS as each (each)}
+              <Select.Item value={each} class="item" data-testid={`s3-${each}`}>
+                <Select.ItemText data-testid={`s3-${each}-text`}>{each}</Select.ItemText>
+              </Select.Item>
+            {/each}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
   </section>
   <section data-fixture="entry">
-      <NumberField.Root
-        id="nf1"
-        name="qty"
-        defaultValue={5}
-        min={0}
-        max={10}
-        class="number-field"
-        data-testid="nf1"
-        labels={{ increment: "Augmenter", decrement: "Diminuer" }}
-        onValueChange={(next: number | null) => (qty = String(next))}
-      >
-        <NumberField.ScrubArea class="scrub" data-testid="nf1-scrub">
-          <span>Quantity</span>
-          <NumberField.ScrubAreaCursor class="scrub-cursor" />
-        </NumberField.ScrubArea>
-        <NumberField.Group class="number-group" data-testid="nf1-group">
-          <NumberField.Decrement data-testid="nf1-down">-</NumberField.Decrement>
-          <NumberField.Input id="nf1-entry" aria-label="Quantity" data-testid="nf1-input" />
-          <NumberField.Increment data-testid="nf1-up">+</NumberField.Increment>
-        </NumberField.Group>
-      </NumberField.Root>
-      <output data-testid="nf1-output">{qty}</output>
-      <Autocomplete.Root
-        id="ac1"
-        name="place"
-        onValueChange={(next: string) => (place = next)}
-        onHighlightedValueChange={(next) => (ac1Lit = next)}
-      >
-        <Autocomplete.Input aria-label="Place" data-testid="ac1-input" />
-        <Autocomplete.Portal>
-          <Autocomplete.Positioner sideOffset={4} data-testid="ac1-positioner">
-            <Autocomplete.Popup class="popup" aria-label="Places" data-testid="ac1-popup">
-              {#each PLACES as each (each)}
-                  <Autocomplete.Item
-                    value={each}
-                    id={`ac1-${each}`}
-                    class="item"
-                    data-testid={`ac1-${each}`}
-                  >
-                    {each}
-                  </Autocomplete.Item>
+    <NumberField.Root
+      id="nf1"
+      name="qty"
+      defaultValue={5}
+      min={0}
+      max={10}
+      class="number-field"
+      data-testid="nf1"
+      labels={{ increment: "Augmenter", decrement: "Diminuer" }}
+      onValueChange={(next: number | null) => (qty = String(next))}
+    >
+      <NumberField.ScrubArea class="scrub" data-testid="nf1-scrub">
+        <span>Quantity</span>
+        <NumberField.ScrubAreaCursor class="scrub-cursor" />
+      </NumberField.ScrubArea>
+      <NumberField.Group class="number-group" data-testid="nf1-group">
+        <NumberField.Decrement data-testid="nf1-down">-</NumberField.Decrement>
+        <NumberField.Input id="nf1-entry" aria-label="Quantity" data-testid="nf1-input" />
+        <NumberField.Increment data-testid="nf1-up">+</NumberField.Increment>
+      </NumberField.Group>
+    </NumberField.Root>
+    <output data-testid="nf1-output">{qty}</output>
+    <Autocomplete.Root
+      id="ac1"
+      name="place"
+      onValueChange={(next: string) => (place = next)}
+      onHighlightedValueChange={(next) => (ac1Lit = next)}
+    >
+      <Autocomplete.Input aria-label="Place" data-testid="ac1-input" />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={4} data-testid="ac1-positioner">
+          <Autocomplete.Popup class="popup" aria-label="Places" data-testid="ac1-popup">
+            {#each PLACES as each (each)}
+              <Autocomplete.Item
+                value={each}
+                id={`ac1-${each}`}
+                class="item"
+                data-testid={`ac1-${each}`}
+              >
+                {each}
+              </Autocomplete.Item>
+            {/each}
+            <Autocomplete.Empty data-testid="ac1-empty">No place</Autocomplete.Empty>
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
+    <output data-testid="ac1-output">{place}</output>
+    <output data-testid="ac1-lit">{ac1Lit ?? "none"}</output>
+    <Select.Root id="s4" defaultValue="Row 1">
+      <Select.Trigger data-testid="s4-trigger">
+        <Select.Value data-testid="s4-value" />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner sideOffset={4} data-testid="s4-positioner">
+          <Select.Popup class="popup arrowed" data-testid="s4-popup">
+            <Select.ScrollUpArrow class="scroll-arrow" data-testid="s4-up" />
+            <Select.List class="arrowed-list" data-testid="s4-list">
+              {#each LINES as each (each)}
+                <Select.Item value={each} class="item" data-testid={`s4-${each}`}>
+                  <Select.ItemText>{each}</Select.ItemText>
+                </Select.Item>
               {/each}
-              <Autocomplete.Empty data-testid="ac1-empty">No place</Autocomplete.Empty>
-            </Autocomplete.Popup>
-          </Autocomplete.Positioner>
-        </Autocomplete.Portal>
-      </Autocomplete.Root>
-      <output data-testid="ac1-output">{place}</output>
-      <output data-testid="ac1-lit">{ac1Lit ?? "none"}</output>
-      <Select.Root id="s4" defaultValue="Row 1">
-        <Select.Trigger data-testid="s4-trigger">
-          <Select.Value data-testid="s4-value" />
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner sideOffset={4} data-testid="s4-positioner">
-            <Select.Popup class="popup arrowed" data-testid="s4-popup">
-              <Select.ScrollUpArrow class="scroll-arrow" data-testid="s4-up" />
-              <Select.List class="arrowed-list" data-testid="s4-list">
-                {#each LINES as each (each)}
-                    <Select.Item value={each} class="item" data-testid={`s4-${each}`}>
-                      <Select.ItemText>{each}</Select.ItemText>
-                    </Select.Item>
-                {/each}
-              </Select.List>
-              <Select.ScrollDownArrow class="scroll-arrow" data-testid="s4-down" />
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
-      <Autocomplete.Root id="ac3" mode="both">
-        <Autocomplete.Input aria-label="Place, completed" data-testid="ac3-input" />
-        <Autocomplete.Portal>
-          <Autocomplete.Positioner sideOffset={4} data-testid="ac3-positioner">
-            <Autocomplete.Popup class="popup" aria-label="Places" data-testid="ac3-popup">
-              {#each PLACES as each (each)}
-                <Autocomplete.Item
-                  value={each}
-                  id={`ac3-${each}`}
-                  class="item"
-                  data-testid={`ac3-${each}`}
-                >
-                  {each}
-                </Autocomplete.Item>
-              {/each}
-            </Autocomplete.Popup>
-          </Autocomplete.Positioner>
-        </Autocomplete.Portal>
-      </Autocomplete.Root>
+            </Select.List>
+            <Select.ScrollDownArrow class="scroll-arrow" data-testid="s4-down" />
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+    <Autocomplete.Root id="ac3" mode="both">
+      <Autocomplete.Input aria-label="Place, completed" data-testid="ac3-input" />
+      <Autocomplete.Portal>
+        <Autocomplete.Positioner sideOffset={4} data-testid="ac3-positioner">
+          <Autocomplete.Popup class="popup" aria-label="Places" data-testid="ac3-popup">
+            {#each PLACES as each (each)}
+              <Autocomplete.Item
+                value={each}
+                id={`ac3-${each}`}
+                class="item"
+                data-testid={`ac3-${each}`}
+              >
+                {each}
+              </Autocomplete.Item>
+            {/each}
+          </Autocomplete.Popup>
+        </Autocomplete.Positioner>
+      </Autocomplete.Portal>
+    </Autocomplete.Root>
   </section>
   <section data-fixture="picking">
     <DatePicker.Root
@@ -2800,10 +2832,10 @@
     >
       <DatePicker.Field aria-label="Due" class="date-field" data-testid="dk1-field">
         <DatePicker.Segments>
-            {#snippet children(segment)}
-              <DatePicker.Segment {segment} data-testid={`dk1-${segment.type}-${segment.index}`} />
-            {/snippet}
-          </DatePicker.Segments>
+          {#snippet children(segment)}
+            <DatePicker.Segment {segment} data-testid={`dk1-${segment.type}-${segment.index}`} />
+          {/snippet}
+        </DatePicker.Segments>
         <DatePicker.Input />
       </DatePicker.Field>
       <DatePicker.Trigger aria-label="Pick a day" data-testid="dk1-trigger">
@@ -2814,36 +2846,36 @@
           <DatePicker.Popup class="popup" aria-label="Calendar" data-testid="dk1-popup">
             <DatePicker.Calendar class="calendar" data-testid="dk1-calendar">
               <DatePicker.Previous aria-label="Previous month" data-testid="dk1-previous">
-                  Previous
-                </DatePicker.Previous>
-                <DatePicker.Heading data-testid="dk1-heading" />
-                <DatePicker.Next aria-label="Next month" data-testid="dk1-next">Next</DatePicker.Next>
-                <DatePicker.Grid data-testid="dk1-grid">
-                  <thead>
-                    <tr>
-                      <DatePicker.Weekdays>
-                        {#snippet children(weekday)}
-                          <DatePicker.HeadCell {weekday}>{weekday.short}</DatePicker.HeadCell>
-                        {/snippet}
-                      </DatePicker.Weekdays>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <DatePicker.Weeks>
-                      {#snippet children(week)}
-                        <tr>
-                          {#each week as day (day.date)}
-                            <DatePicker.Cell date={day.date}>
-                              <DatePicker.Day date={day.date} data-testid={`dk1-${day.date}`}>
-                                {day.label}
-                              </DatePicker.Day>
-                            </DatePicker.Cell>
-                          {/each}
-                        </tr>
+                Previous
+              </DatePicker.Previous>
+              <DatePicker.Heading data-testid="dk1-heading" />
+              <DatePicker.Next aria-label="Next month" data-testid="dk1-next">Next</DatePicker.Next>
+              <DatePicker.Grid data-testid="dk1-grid">
+                <thead>
+                  <tr>
+                    <DatePicker.Weekdays>
+                      {#snippet children(weekday)}
+                        <DatePicker.HeadCell {weekday}>{weekday.short}</DatePicker.HeadCell>
                       {/snippet}
-                    </DatePicker.Weeks>
-                  </tbody>
-                </DatePicker.Grid>
+                    </DatePicker.Weekdays>
+                  </tr>
+                </thead>
+                <tbody>
+                  <DatePicker.Weeks>
+                    {#snippet children(week)}
+                      <tr>
+                        {#each week as day (day.date)}
+                          <DatePicker.Cell date={day.date}>
+                            <DatePicker.Day date={day.date} data-testid={`dk1-${day.date}`}>
+                              {day.label}
+                            </DatePicker.Day>
+                          </DatePicker.Cell>
+                        {/each}
+                      </tr>
+                    {/snippet}
+                  </DatePicker.Weeks>
+                </tbody>
+              </DatePicker.Grid>
             </DatePicker.Calendar>
           </DatePicker.Popup>
         </DatePicker.Positioner>
@@ -2858,7 +2890,12 @@
       defaultMonth="2026-03-01"
       onValueChange={(next) => (trip = JSON.stringify(next))}
     >
-      <DatePicker.Field range="start" aria-label="Arrival" class="date-field" data-testid="dk2-start">
+      <DatePicker.Field
+        range="start"
+        aria-label="Arrival"
+        class="date-field"
+        data-testid="dk2-start"
+      >
         <DatePicker.Segments>
           {#snippet children(segment)}
             <DatePicker.Segment
@@ -2872,7 +2909,10 @@
       <DatePicker.Field range="end" aria-label="Departure" class="date-field" data-testid="dk2-end">
         <DatePicker.Segments>
           {#snippet children(segment)}
-            <DatePicker.Segment {segment} data-testid={`dk2-end-${segment.type}-${segment.index}`} />
+            <DatePicker.Segment
+              {segment}
+              data-testid={`dk2-end-${segment.type}-${segment.index}`}
+            />
           {/snippet}
         </DatePicker.Segments>
         <DatePicker.Input />
@@ -2930,14 +2970,20 @@
       count={200}
       class="pagination"
       data-testid="pg1"
-      labels={{ previous: "Page précédente", next: "Page suivante", page: (page: number) => `Aller à la page ${page}` }}
+      labels={{
+        previous: "Page précédente",
+        next: "Page suivante",
+        page: (page: number) => `Aller à la page ${page}`,
+      }}
       onPageChange={(next: number) => (paged = String(next))}
     >
       <Pagination.Previous data-testid="pg1-previous">Previous</Pagination.Previous>
       <Pagination.Items>
         {#snippet children(entry)}
           {#if entry.type === "page"}
-            <Pagination.Item page={entry.page} data-testid={`pg1-${entry.page}`}>{entry.page}</Pagination.Item>
+            <Pagination.Item page={entry.page} data-testid={`pg1-${entry.page}`}>
+              {entry.page}
+            </Pagination.Item>
           {:else}
             <Pagination.Ellipsis data-testid={`pg1-${entry.key}`}>…</Pagination.Ellipsis>
           {/if}
@@ -3042,7 +3088,9 @@
       </Fieldset.Root>
       <button type="submit" data-testid="f1-submit">Send</button>
     </Form>
-    <button data-testid="f1-reject" onclick={() => (rejected = { user: "Reserved" })}>Reject</button>
+    <button data-testid="f1-reject" onclick={() => (rejected = { user: "Reserved" })}>
+      Reject
+    </button>
     <span data-testid="f1-sent">{sent}</span>
     <Field.Root id="fd3" validationMode="onBlur" data-testid="fd3">
       <Field.Label data-testid="fd3-label">Code</Field.Label>
@@ -3148,7 +3196,13 @@
     </Field.Root>
     <!-- Controls that mark every part of theirs with the field's state: filled and invalid. -->
     <Field.Root id="fc8" name="score" invalid data-testid="fc8">
-      <Rating.Root id="fc8r" defaultValue={2} aria-label="Stars" class="rating" data-testid="fc8-rating">
+      <Rating.Root
+        id="fc8r"
+        defaultValue={2}
+        aria-label="Stars"
+        class="rating"
+        data-testid="fc8-rating"
+      >
         <Rating.Items>
           {#snippet children(star)}
             <Rating.Item place={star} class="star" data-testid={`fc8-${star}`}>★</Rating.Item>
@@ -3184,7 +3238,13 @@
   </section>
   <section data-fixture="checkbox-group">
     <form data-testid="cg1-form">
-      <CheckboxGroup id="cg1" bind:value={toppings} allValues={TOPPINGS} class="bar" data-testid="cg1">
+      <CheckboxGroup
+        id="cg1"
+        bind:value={toppings}
+        allValues={TOPPINGS}
+        class="bar"
+        data-testid="cg1"
+      >
         <Checkbox.Root parent id="cg1-all-input" class="box" aria-label="All" data-testid="cg1-all">
           <Checkbox.Indicator class="mark">✓</Checkbox.Indicator>
         </Checkbox.Root>
@@ -3314,8 +3374,12 @@
     <div class="bar">
       <Popover.Root id="pl2">
         <Popover.Trigger data-testid="pl2-trigger">Anchored</Popover.Trigger>
-        <span bind:this={firstAnchor} id="pl2-first" class="anchor" data-testid="pl2-first">First</span>
-        <span bind:this={secondAnchor} id="pl2-second" class="anchor" data-testid="pl2-second">Second</span>
+        <span bind:this={firstAnchor} id="pl2-first" class="anchor" data-testid="pl2-first">
+          First
+        </span>
+        <span bind:this={secondAnchor} id="pl2-second" class="anchor" data-testid="pl2-second">
+          Second
+        </span>
         <Popover.Portal>
           <Popover.Positioner
             anchor={moved ? secondAnchor : firstAnchor}
@@ -3325,7 +3389,9 @@
           >
             <Popover.Popup class="popup" data-testid="pl2-popup">
               <Popover.Title>Anchored</Popover.Title>
-              <button type="button" data-testid="pl2-move" onclick={() => (moved = !moved)}>Move</button>
+              <button type="button" data-testid="pl2-move" onclick={() => (moved = !moved)}>
+                Move
+              </button>
             </Popover.Popup>
           </Popover.Positioner>
         </Popover.Portal>
@@ -3340,7 +3406,14 @@
               <Combobox.Input class="search" aria-label="Search fruits" data-testid="pl3-input" />
               <Combobox.List aria-label="Fruits" data-testid="pl3-list">
                 {#each FRUITS as each (each)}
-                  <Combobox.Item value={each} id={`pl3-${each}`} class="item" data-testid={`pl3-${each}`}>{each}</Combobox.Item>
+                  <Combobox.Item
+                    value={each}
+                    id={`pl3-${each}`}
+                    class="item"
+                    data-testid={`pl3-${each}`}
+                  >
+                    {each}
+                  </Combobox.Item>
                 {/each}
               </Combobox.List>
             </Combobox.Popup>
@@ -3367,7 +3440,9 @@
         </Popover.Portal>
       </Popover.Root>
       <Popover.Root id="pm2" modal="trap-focus">
-        <Popover.Trigger openOnHover delay={50} data-testid="pm2-trigger">Hover popover</Popover.Trigger>
+        <Popover.Trigger openOnHover delay={50} data-testid="pm2-trigger">
+          Hover popover
+        </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner sideOffset={8} data-testid="pm2-positioner">
             <Popover.Popup class="popup" data-testid="pm2-popup">
@@ -3390,7 +3465,9 @@
             collisionAvoidance={{ side: "none" }}
             data-testid="pm3-positioner"
           >
-            <Popover.Popup class="popup" aria-label="Placed" data-testid="pm3-popup">Placed</Popover.Popup>
+            <Popover.Popup class="popup" aria-label="Placed" data-testid="pm3-popup">
+              Placed
+            </Popover.Popup>
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
@@ -3398,7 +3475,12 @@
   </section>
   <section data-fixture="combobox-data">
     <div class="bar">
-      <Combobox.Root id="cd1" items={PANTRY} autoHighlight onInputValueChange={(text) => (looked = text)}>
+      <Combobox.Root
+        id="cd1"
+        items={PANTRY}
+        autoHighlight
+        onInputValueChange={(text) => (looked = text)}
+      >
         <Combobox.Trigger data-testid="cd1-trigger">
           <span data-testid="cd1-value"><Combobox.Value placeholder="Pick one" /></span>
         </Combobox.Trigger>
@@ -3406,15 +3488,30 @@
         <Combobox.Portal>
           <Combobox.Positioner sideOffset={4} data-testid="cd1-positioner">
             <Combobox.Popup class="popup" aria-label="Pantry" data-testid="cd1-popup">
-              <Combobox.Input class="search" aria-label="Search the pantry" data-testid="cd1-input" />
+              <Combobox.Input
+                class="search"
+                aria-label="Search the pantry"
+                data-testid="cd1-input"
+              />
               <Combobox.List aria-label="Pantry" data-testid="cd1-list">
                 <Combobox.Collection>
                   {#snippet children(group)}
-                    <Combobox.Group id={`cd1-g-${group.value}`} data-testid={`cd1-g-${group.value}`}>
+                    <Combobox.Group
+                      id={`cd1-g-${group.value}`}
+                      data-testid={`cd1-g-${group.value}`}
+                    >
                       <Combobox.GroupLabel>{group.label}</Combobox.GroupLabel>
                       <Combobox.Collection of={group}>
                         {#snippet children(item)}
-                          <Combobox.Item value={item.value} id={`cd1-${item.value}`} disabled={item.disabled} class="item" data-testid={`cd1-${item.value}`}>{item.label}</Combobox.Item>
+                          <Combobox.Item
+                            value={item.value}
+                            id={`cd1-${item.value}`}
+                            disabled={item.disabled}
+                            class="item"
+                            data-testid={`cd1-${item.value}`}
+                          >
+                            {item.label}
+                          </Combobox.Item>
                         {/snippet}
                       </Combobox.Collection>
                     </Combobox.Group>
@@ -3428,7 +3525,14 @@
       </Combobox.Root>
     </div>
     <div class="bar">
-      <Combobox.Root id="cd2" name="berry" items={BERRIES} defaultValue="cherry" readOnly={sealed} autoHighlight>
+      <Combobox.Root
+        id="cd2"
+        name="berry"
+        items={BERRIES}
+        defaultValue="cherry"
+        readOnly={sealed}
+        autoHighlight
+      >
         <Combobox.Input aria-label="Berry" data-testid="cd2-input" />
         <Combobox.Clear aria-label="Clear the berry" data-testid="cd2-clear">×</Combobox.Clear>
         <Combobox.Portal>
@@ -3436,7 +3540,14 @@
             <Combobox.Popup class="popup" aria-label="Berries" data-testid="cd2-popup">
               <Combobox.Collection>
                 {#snippet children(item)}
-                  <Combobox.Item value={item.value} id={`cd2-${item.value}`} class="item" data-testid={`cd2-${item.value}`}>{item.label}</Combobox.Item>
+                  <Combobox.Item
+                    value={item.value}
+                    id={`cd2-${item.value}`}
+                    class="item"
+                    data-testid={`cd2-${item.value}`}
+                  >
+                    {item.label}
+                  </Combobox.Item>
                 {/snippet}
               </Combobox.Collection>
               <Combobox.Empty data-testid="cd2-empty">No berry</Combobox.Empty>
@@ -3444,7 +3555,9 @@
           </Combobox.Positioner>
         </Combobox.Portal>
       </Combobox.Root>
-      <button type="button" data-testid="cd2-unlock" onclick={() => (sealed = false)}>Unlock</button>
+      <button type="button" data-testid="cd2-unlock" onclick={() => (sealed = false)}>
+        Unlock
+      </button>
     </div>
     <form class="bar" data-testid="cd3-form">
       <Combobox.Root
@@ -3497,11 +3610,21 @@
         </Rating.Root>
         <output form="" data-testid="rt1-output">{stars}</output>
       </div>
-      <Steps.Root id="st1" linear class="steps" data-testid="st1" onStepChange={(next: number) => (stepped = String(next))}>
+      <Steps.Root
+        id="st1"
+        linear
+        class="steps"
+        data-testid="st1"
+        onStepChange={(next: number) => (stepped = String(next))}
+      >
         <Steps.List class="item" aria-label="Sign up" data-testid="st1-list">
           {#each STEPS as each, index (each)}
             <Steps.Item {index} class="item" data-testid={`st1-item-${index}`}>
-              <Steps.Trigger data-testid={`st1-trigger-${index}`}><Steps.Indicator class="step-mark" data-testid={`st1-indicator-${index}`}>{index + 1}</Steps.Indicator>{each}</Steps.Trigger>
+              <Steps.Trigger data-testid={`st1-trigger-${index}`}>
+                <Steps.Indicator class="step-mark" data-testid={`st1-indicator-${index}`}>
+                  {index + 1}
+                </Steps.Indicator>{each}
+              </Steps.Trigger>
               <Steps.Separator class="step-line" data-testid={`st1-separator-${index}`} />
             </Steps.Item>
           {/each}
@@ -3532,7 +3655,11 @@
         <Editable.CancelTrigger data-testid="ed1-cancel">Cancel</Editable.CancelTrigger>
         <output form="" data-testid="ed1-output">{titled}</output>
       </Editable.Root>
-      <PasswordInput.Root class="item" data-testid="pw1" onVisibleChange={(next: boolean) => (revealed = String(next))}>
+      <PasswordInput.Root
+        class="item"
+        data-testid="pw1"
+        onVisibleChange={(next: boolean) => (revealed = String(next))}
+      >
         <PasswordInput.Input
           id="pw1-input"
           name="secret"
@@ -3561,7 +3688,10 @@
         max={4}
         class="tags"
         data-testid="ti1"
-        labels={{ remove: (tag: string) => `Retirer ${tag}`, edit: (tag: string) => `Modifier ${tag}` }}
+        labels={{
+          remove: (tag: string) => `Retirer ${tag}`,
+          edit: (tag: string) => `Modifier ${tag}`,
+        }}
         onValueChange={(next: string[]) => (tagged = next.join(","))}
         onValueInvalid={(text: string, reason: string) => (refused = `${text}:${reason}`)}
       >
@@ -3571,7 +3701,9 @@
               <TagsInput.Item {entry} class="tag" data-testid={`ti1-item-${entry.value}`}>
                 <TagsInput.ItemText data-testid={`ti1-text-${entry.value}`} />
                 <TagsInput.ItemInput data-testid={`ti1-edit-${entry.value}`} />
-                <TagsInput.ItemRemove data-testid={`ti1-remove-${entry.value}`}>×</TagsInput.ItemRemove>
+                <TagsInput.ItemRemove data-testid={`ti1-remove-${entry.value}`}>
+                  ×
+                </TagsInput.ItemRemove>
               </TagsInput.Item>
             {/snippet}
           </TagsInput.Items>
@@ -3592,7 +3724,8 @@
         labels={{ remove: (name: string) => `Retirer ${name}` }}
         onFilesChange={(next: File[]) => (uploaded = next.map((each) => each.name).join(","))}
         onFilesReject={(next: FileRejection[]) =>
-          (turnedAway = next.map((each) => `${each.file.name}:${each.reasons.join("+")}`).join(","))}
+          (turnedAway = next.map((each) => `${each.file.name}:${each.reasons.join("+")}`).join(","))
+        }
       >
         <FileUpload.Dropzone class="dropzone" aria-label="Documents" data-testid="fu1-dropzone">
           <FileUpload.Trigger data-testid="fu1-trigger">Browse</FileUpload.Trigger>
@@ -3603,7 +3736,9 @@
               <FileUpload.Item {entry} class="item" data-testid={`fu1-item-${entry.file.name}`}>
                 <FileUpload.ItemName data-testid={`fu1-name-${entry.file.name}`} />
                 <FileUpload.ItemSize locale="en" data-testid={`fu1-size-${entry.file.name}`} />
-                <FileUpload.ItemRemove data-testid={`fu1-remove-${entry.file.name}`}>×</FileUpload.ItemRemove>
+                <FileUpload.ItemRemove data-testid={`fu1-remove-${entry.file.name}`}>
+                  ×
+                </FileUpload.ItemRemove>
               </FileUpload.Item>
             {/snippet}
           </FileUpload.Items>
@@ -3655,7 +3790,9 @@
           <Tree.Group class="tree-group" data-testid="tr1-docs-group">
             <Tree.Item value="work" branch data-testid="tr1-work">
               <Tree.ItemRow class="tree-row">
-                <Tree.ItemIndicator class="tree-mark" data-testid="tr1-work-mark">›</Tree.ItemIndicator>
+                <Tree.ItemIndicator class="tree-mark" data-testid="tr1-work-mark">
+                  ›
+                </Tree.ItemIndicator>
                 <Tree.ItemText>Work</Tree.ItemText>
               </Tree.ItemRow>
               <Tree.Group class="tree-group" data-testid="tr1-work-group">
@@ -3685,7 +3822,9 @@
         </Tree.Item>
         <Tree.Item value="music" branch data-testid="tr1-music">
           <Tree.ItemRow class="tree-row">
-            <Tree.ItemIndicator class="tree-mark" data-testid="tr1-music-mark">›</Tree.ItemIndicator>
+            <Tree.ItemIndicator class="tree-mark" data-testid="tr1-music-mark">
+              ›
+            </Tree.ItemIndicator>
             <Tree.ItemText>Music</Tree.ItemText>
           </Tree.ItemRow>
           <Tree.Group class="tree-group" data-testid="tr1-music-group">
@@ -3719,22 +3858,39 @@
         onFormatChange={(next: string) => (written = next)}
       >
         <ColorPicker.Area class="color-area" data-testid="pk1-area">
-          <ColorPicker.AreaThumb class="color-thumb" aria-label="Colour" data-testid="pk1-area-thumb" />
+          <ColorPicker.AreaThumb
+            class="color-thumb"
+            aria-label="Colour"
+            data-testid="pk1-area-thumb"
+          />
         </ColorPicker.Area>
         <ColorPicker.ChannelSlider channel="hue" class="slider" data-testid="pk1-hue">
           <ColorPicker.ChannelSliderTrack class="slider-track" data-testid="pk1-hue-track">
-            <ColorPicker.ChannelSliderThumb class="thumb" aria-label="Hue" data-testid="pk1-hue-thumb" />
+            <ColorPicker.ChannelSliderThumb
+              class="thumb"
+              aria-label="Hue"
+              data-testid="pk1-hue-thumb"
+            />
           </ColorPicker.ChannelSliderTrack>
         </ColorPicker.ChannelSlider>
         <ColorPicker.ChannelSlider channel="alpha" class="slider" data-testid="pk1-alpha">
           <ColorPicker.ChannelSliderTrack class="slider-track" data-testid="pk1-alpha-track">
-            <ColorPicker.ChannelSliderThumb class="thumb" aria-label="Alpha" data-testid="pk1-alpha-thumb" />
+            <ColorPicker.ChannelSliderThumb
+              class="thumb"
+              aria-label="Alpha"
+              data-testid="pk1-alpha-thumb"
+            />
           </ColorPicker.ChannelSliderTrack>
         </ColorPicker.ChannelSlider>
         <div class="item">
           <ColorPicker.Swatch class="swatch" data-testid="pk1-swatch" />
           <ColorPicker.ChannelInput channel="hex" aria-label="Hex" data-testid="pk1-hex" />
-          <ColorPicker.SwatchTrigger value="#0000ff" aria-label="Blue" class="swatch" data-testid="pk1-blue" />
+          <ColorPicker.SwatchTrigger
+            value="#0000ff"
+            aria-label="Blue"
+            class="swatch"
+            data-testid="pk1-blue"
+          />
           <ColorPicker.SwatchTrigger
             value="#00800080"
             aria-label="Green"
@@ -3799,10 +3955,18 @@
           onValueChange={(next: unknown) => (viewed = String(next))}
         >
           <SegmentedControl.Indicator class="segment-mark" data-testid="sg1-mark" />
-          <SegmentedControl.Item value="list" class="segment" data-testid="sg1-list">List</SegmentedControl.Item>
-          <SegmentedControl.Item value="grid" class="segment" data-testid="sg1-grid">Grid</SegmentedControl.Item>
-          <SegmentedControl.Item value="board" disabled class="segment" data-testid="sg1-board">Board</SegmentedControl.Item>
-          <SegmentedControl.Item value="table" class="segment" data-testid="sg1-table">Table</SegmentedControl.Item>
+          <SegmentedControl.Item value="list" class="segment" data-testid="sg1-list">
+            List
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="grid" class="segment" data-testid="sg1-grid">
+            Grid
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="board" disabled class="segment" data-testid="sg1-board">
+            Board
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="table" class="segment" data-testid="sg1-table">
+            Table
+          </SegmentedControl.Item>
         </SegmentedControl.Root>
         <output form="" data-testid="sg1-output">{viewed}</output>
       </div>
@@ -3819,20 +3983,35 @@
         data-testid="sg2"
       >
         <SegmentedControl.Indicator class="segment-mark" data-testid="sg2-mark" />
-        <SegmentedControl.Item value="top" class="segment" data-testid="sg2-top">Top</SegmentedControl.Item>
-        <SegmentedControl.Item value="middle" class="segment" data-testid="sg2-middle">Middle</SegmentedControl.Item>
-        <SegmentedControl.Item value="bottom" class="segment" data-testid="sg2-bottom">Bottom</SegmentedControl.Item>
+        <SegmentedControl.Item value="top" class="segment" data-testid="sg2-top">
+          Top
+        </SegmentedControl.Item>
+        <SegmentedControl.Item value="middle" class="segment" data-testid="sg2-middle">
+          Middle
+        </SegmentedControl.Item>
+        <SegmentedControl.Item value="bottom" class="segment" data-testid="sg2-bottom">
+          Bottom
+        </SegmentedControl.Item>
       </SegmentedControl.Root>
       <output form="" data-testid="sg2-output">{alignment}</output>
-      <button type="button" data-testid="sg2-set" onclick={() => (alignment = "bottom")}>To the bottom</button>
+      <button type="button" data-testid="sg2-set" onclick={() => (alignment = "bottom")}>
+        To the bottom
+      </button>
     </div>
-    <Form onFormSubmit={(values: unknown) => (density = JSON.stringify(values))} data-testid="sg3-form">
+    <Form
+      onFormSubmit={(values: unknown) => (density = JSON.stringify(values))}
+      data-testid="sg3-form"
+    >
       <Field.Root id="sg3-field" name="density" data-testid="sg3-field">
         <Field.Label data-testid="sg3-label">Density</Field.Label>
         <SegmentedControl.Root required class="segmented" data-testid="sg3">
           <SegmentedControl.Indicator class="segment-mark" data-testid="sg3-mark" />
-          <SegmentedControl.Item value="compact" class="segment" data-testid="sg3-compact">Compact</SegmentedControl.Item>
-          <SegmentedControl.Item value="roomy" class="segment" data-testid="sg3-roomy">Roomy</SegmentedControl.Item>
+          <SegmentedControl.Item value="compact" class="segment" data-testid="sg3-compact">
+            Compact
+          </SegmentedControl.Item>
+          <SegmentedControl.Item value="roomy" class="segment" data-testid="sg3-roomy">
+            Roomy
+          </SegmentedControl.Item>
         </SegmentedControl.Root>
         <Field.Error data-testid="sg3-error" />
       </Field.Root>
@@ -3840,18 +4019,41 @@
       <output form="" data-testid="sg3-sent">{density}</output>
     </Form>
     <div class="item">
-      <SegmentedControl.Root id="sg4" disabled defaultValue="light" aria-label="Theme" class="segmented" data-testid="sg4">
+      <SegmentedControl.Root
+        id="sg4"
+        disabled
+        defaultValue="light"
+        aria-label="Theme"
+        class="segmented"
+        data-testid="sg4"
+      >
         <SegmentedControl.Indicator class="segment-mark" data-testid="sg4-mark" />
-        <SegmentedControl.Item value="light" class="segment" data-testid="sg4-light">Light</SegmentedControl.Item>
-        <SegmentedControl.Item value="dark" class="segment" data-testid="sg4-dark">Dark</SegmentedControl.Item>
+        <SegmentedControl.Item value="light" class="segment" data-testid="sg4-light">
+          Light
+        </SegmentedControl.Item>
+        <SegmentedControl.Item value="dark" class="segment" data-testid="sg4-dark">
+          Dark
+        </SegmentedControl.Item>
       </SegmentedControl.Root>
     </div>
     <div class="item" dir="rtl">
-      <SegmentedControl.Root id="sg5" defaultValue="one" aria-label="Pages" class="segmented" data-testid="sg5">
+      <SegmentedControl.Root
+        id="sg5"
+        defaultValue="one"
+        aria-label="Pages"
+        class="segmented"
+        data-testid="sg5"
+      >
         <SegmentedControl.Indicator class="segment-mark" data-testid="sg5-mark" />
-        <SegmentedControl.Item value="one" class="segment" data-testid="sg5-one">One</SegmentedControl.Item>
-        <SegmentedControl.Item value="two" class="segment" data-testid="sg5-two">Two</SegmentedControl.Item>
-        <SegmentedControl.Item value="three" class="segment" data-testid="sg5-three">Three</SegmentedControl.Item>
+        <SegmentedControl.Item value="one" class="segment" data-testid="sg5-one">
+          One
+        </SegmentedControl.Item>
+        <SegmentedControl.Item value="two" class="segment" data-testid="sg5-two">
+          Two
+        </SegmentedControl.Item>
+        <SegmentedControl.Item value="three" class="segment" data-testid="sg5-three">
+          Three
+        </SegmentedControl.Item>
       </SegmentedControl.Root>
     </div>
   </section>
@@ -3869,8 +4071,10 @@
             value={each}
             disabled={each === "cherry"}
             class="sortable-item"
-            data-testid={`so1-${each}`}>{ORCHARD[each]}</SortableList.Item
+            data-testid={`so1-${each}`}
           >
+            {ORCHARD[each]}
+          </SortableList.Item>
         {/each}
       </SortableList.List>
       <SortableList.Status class="sortable-status" data-testid="so1-status" />
@@ -3896,10 +4100,9 @@
               class="sortable-item"
               data-testid={`so2-${stage}`}
             >
-              <SortableList.Handle
-                class="sortable-handle"
-                data-testid={`so2-${stage}-handle`}>⠿</SortableList.Handle
-              >
+              <SortableList.Handle class="sortable-handle" data-testid={`so2-${stage}-handle`}>
+                ⠿
+              </SortableList.Handle>
               <span>{stage}</span>
             </SortableList.Item>
           {/each}
@@ -3921,15 +4124,22 @@
         onSelectedChange={(next: unknown[]) => (gridPicks = next.join(","))}
         class="data-grid"
         data-testid="dg1"
-        labels={{ selectAll: "Tout choisir", selectRow: (file: unknown) => `Choisir ${String(file)}` }}
+        labels={{
+          selectAll: "Tout choisir",
+          selectRow: (file: unknown) => `Choisir ${String(file)}`,
+        }}
       >
         <DataGrid.Header data-testid="dg1-head">
           <DataGrid.Row data-testid="dg1-head-row">
             <DataGrid.ColumnHeader data-testid="dg1-h-pick">
               <DataGrid.SelectAll class="grid-box" data-testid="dg1-all" />
             </DataGrid.ColumnHeader>
-            <DataGrid.ColumnHeader column="name" sortable data-testid="dg1-h-name">Name</DataGrid.ColumnHeader>
-            <DataGrid.ColumnHeader column="size" sortable data-testid="dg1-h-size">Size</DataGrid.ColumnHeader>
+            <DataGrid.ColumnHeader column="name" sortable data-testid="dg1-h-name">
+              Name
+            </DataGrid.ColumnHeader>
+            <DataGrid.ColumnHeader column="size" sortable data-testid="dg1-h-size">
+              Size
+            </DataGrid.ColumnHeader>
             <DataGrid.ColumnHeader data-testid="dg1-h-open">Open</DataGrid.ColumnHeader>
           </DataGrid.Row>
         </DataGrid.Header>
@@ -3945,8 +4155,10 @@
                 <button
                   type="button"
                   data-testid={`dg1-${file.id}-button`}
-                  onclick={() => (gridOpened = file.id)}>Open</button
+                  onclick={() => (gridOpened = file.id)}
                 >
+                  Open
+                </button>
               </DataGrid.Cell>
             </DataGrid.Row>
           {/each}
@@ -3955,7 +4167,9 @@
     </div>
     <div class="item">
       <output form="" data-testid="dg1-selected">{gridPicks}</output>
-      <output form="" data-testid="dg1-sort">{gridSort ? `${gridSort.column} ${gridSort.direction}` : ""}</output>
+      <output form="" data-testid="dg1-sort">
+        {gridSort ? `${gridSort.column} ${gridSort.direction}` : ""}
+      </output>
       <output form="" data-testid="dg1-opened">{gridOpened}</output>
       <button type="button" data-testid="dg1-after">After</button>
     </div>
@@ -3965,9 +4179,11 @@
       id="mt1"
       triggers={MENTIONS}
       onOpenChange={(next: boolean, details: TriggerMenuChangeDetails) =>
-        (mentionOpen = `${next ? "open" : "closed"} ${details.reason}`)}
+        (mentionOpen = `${next ? "open" : "closed"} ${details.reason}`)
+      }
       onSelect={(value: string, details: TriggerMenuChangeDetails) =>
-        (mentioned = `${details.trigger}${value}`)}
+        (mentioned = `${details.trigger}${value}`)
+      }
     >
       <TriggerMenu.Textarea
         bind:value={message}
@@ -3981,7 +4197,12 @@
             <TriggerMenu.Empty data-testid="mt1-empty">No one found</TriggerMenu.Empty>
             <TriggerMenu.Group id="mt1-people" trigger="@" data-testid="mt1-people">
               <TriggerMenu.GroupLabel data-testid="mt1-people-label">People</TriggerMenu.GroupLabel>
-              <TriggerMenu.Item value="hollis" id="mt1-hollis" class="item" data-testid="mt1-hollis">
+              <TriggerMenu.Item
+                value="hollis"
+                id="mt1-hollis"
+                class="item"
+                data-testid="mt1-hollis"
+              >
                 Hollis Grant
               </TriggerMenu.Item>
               <TriggerMenu.Item value="ines" id="mt1-ines" class="item" data-testid="mt1-ines">
@@ -4001,8 +4222,15 @@
               </TriggerMenu.Item>
             </TriggerMenu.Group>
             <TriggerMenu.Group id="mt1-commands" trigger="/" data-testid="mt1-commands">
-              <TriggerMenu.GroupLabel data-testid="mt1-commands-label">Commands</TriggerMenu.GroupLabel>
-              <TriggerMenu.Item value="status" id="mt1-status" class="item" data-testid="mt1-status">
+              <TriggerMenu.GroupLabel data-testid="mt1-commands-label">
+                Commands
+              </TriggerMenu.GroupLabel>
+              <TriggerMenu.Item
+                value="status"
+                id="mt1-status"
+                class="item"
+                data-testid="mt1-status"
+              >
                 status
               </TriggerMenu.Item>
               <TriggerMenu.Item value="clear" id="mt1-clear" class="item" data-testid="mt1-clear">
@@ -4063,7 +4291,9 @@
                   <tr>
                     {#each row as month (month.month)}
                       <MonthPicker.Cell month={month.month}>
-                        <MonthPicker.Month data-testid={`mp1-${month.month}`}>{month.short}</MonthPicker.Month>
+                        <MonthPicker.Month data-testid={`mp1-${month.month}`}>
+                          {month.short}
+                        </MonthPicker.Month>
                       </MonthPicker.Cell>
                     {/each}
                   </tr>
@@ -4099,7 +4329,9 @@
               <tr>
                 {#each row as month (month.month)}
                   <MonthPicker.Cell month={month.month}>
-                    <MonthPicker.Month data-testid={`mp2-${month.month}`}>{month.long}</MonthPicker.Month>
+                    <MonthPicker.Month data-testid={`mp2-${month.month}`}>
+                      {month.long}
+                    </MonthPicker.Month>
                   </MonthPicker.Cell>
                 {/each}
               </tr>
@@ -4138,7 +4370,9 @@
                   <tr>
                     {#each row as year (year.year)}
                       <YearPicker.Cell year={year.year}>
-                        <YearPicker.Year data-testid={`yp1-${year.year}`}>{year.label}</YearPicker.Year>
+                        <YearPicker.Year data-testid={`yp1-${year.year}`}>
+                          {year.label}
+                        </YearPicker.Year>
                       </YearPicker.Cell>
                     {/each}
                   </tr>

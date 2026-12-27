@@ -1,6 +1,9 @@
 <script lang="ts" generics="Mode extends MonthPickerMode = 'single'">
   import type { ChangeDetails } from "@kirana-ui/core"
-  import type { MonthPickerValueChangeReason, MonthPickerYearChangeReason } from "@kirana-ui/core/reasons"
+  import type {
+    MonthPickerValueChangeReason,
+    MonthPickerYearChangeReason,
+  } from "@kirana-ui/core/reasons"
   import type {
     MonthPickerMode,
     MonthPickerValue,

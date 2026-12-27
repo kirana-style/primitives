@@ -1,7 +1,11 @@
 <script lang="ts" generics="Value, Multiple extends boolean | undefined = false">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails } from "@kirana-ui/core"
-  import type { SelectOpenChangeReason, SelectValueChangeReason, SelectValuesChangeReason } from "@kirana-ui/core/reasons"
+  import type {
+    SelectOpenChangeReason,
+    SelectValueChangeReason,
+    SelectValuesChangeReason,
+  } from "@kirana-ui/core/reasons"
   import { createSelect } from "@kirana-ui/core/select"
 
   import Part from "../Part.svelte"
@@ -41,13 +45,20 @@
   type Given = RootProps<Value, Multiple>
 
   // The core is given back each value it told, never Svelte's proxy of it (`toldValue`).
-  const chosen = toldValue(() => value, (next) => (value = next))
-  const several = toldValue(() => values, (next) => (values = next))
+  const chosen = toldValue(
+    () => value,
+    (next) => (value = next)
+  )
+  const several = toldValue(
+    () => values,
+    (next) => (values = next)
+  )
 
   function changeValue(next: Value | Value[] | null, by: ChangeDetails<SelectValueChangeReason>) {
     // With `multiple` the core tells the list here, as Base UI's `onValueChange` is told it,
     // with the list's own details.
-    if (multiple && Array.isArray(next)) return changeValues(next, by as ChangeDetails<SelectValuesChangeReason>)
+    if (multiple && Array.isArray(next))
+      return changeValues(next, by as ChangeDetails<SelectValuesChangeReason>)
     onValueChange?.(next as Parameters<NonNullable<Given["onValueChange"]>>[0], by)
     if (!by.canceled) chosen.set(next as Given["value"])
   }

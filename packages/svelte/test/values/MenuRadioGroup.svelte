@@ -26,9 +26,13 @@
         {#if hold === "own"}
           <Menu.RadioGroup onValueChange={told}>{@render content()}</Menu.RadioGroup>
         {:else if hold === "state"}
-          <Menu.RadioGroup onValueChange={told} bind:value={deep}>{@render content()}</Menu.RadioGroup>
+          <Menu.RadioGroup onValueChange={told} bind:value={deep}>
+            {@render content()}
+          </Menu.RadioGroup>
         {:else}
-          <Menu.RadioGroup onValueChange={told} bind:value={raw}>{@render content()}</Menu.RadioGroup>
+          <Menu.RadioGroup onValueChange={told} bind:value={raw}>
+            {@render content()}
+          </Menu.RadioGroup>
         {/if}
       </Menu.Popup>
     </Menu.Positioner>

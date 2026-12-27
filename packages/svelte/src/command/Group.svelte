@@ -10,9 +10,7 @@
   const options = toSignal(() => ({ alwaysRender }))
   // A group is its id for as long as it is in the page.
   // svelte-ignore state_referenced_locally
-  const group = provideGroup(
-    useCommand().group(id ?? generated, () => options.get().alwaysRender)
-  )
+  const group = provideGroup(useCommand().group(id ?? generated, () => options.get().alwaysRender))
 </script>
 
 <Part of={group.part} tag="div" {...rest} />

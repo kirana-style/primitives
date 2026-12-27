@@ -1,7 +1,10 @@
 <script lang="ts">
   import { within } from "@kirana-ui/core"
   import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
-  import type { PasswordInputValueChangeReason, PasswordInputVisibleChangeReason } from "@kirana-ui/core/reasons"
+  import type {
+    PasswordInputValueChangeReason,
+    PasswordInputVisibleChangeReason,
+  } from "@kirana-ui/core/reasons"
   import { createPasswordInput } from "@kirana-ui/core/password-input"
 
   import Part from "../Part.svelte"
@@ -34,7 +37,8 @@
       disabled,
       toggleLabels,
       onVisibleChange: change,
-      onValueChange: (next: string, by: ChangeNotice<PasswordInputValueChangeReason>) => onValueChange?.(next, by),
+      onValueChange: (next: string, by: ChangeNotice<PasswordInputValueChangeReason>) =>
+        onValueChange?.(next, by),
     }))
   )
 </script>

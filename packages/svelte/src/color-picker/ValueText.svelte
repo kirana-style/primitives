@@ -14,4 +14,6 @@
      `text`, to render inside the caller's element. -->
 {#snippet written()}{#if children}{@render children()}{:else}{text.current}{/if}{/snippet}
 
-<Part of={controller.valueText} tag="span" {...rest} held={{ text: written }}>{@render written()}</Part>
+<Part of={controller.valueText} tag="span" {...rest} held={{ text: written }}>
+  {@render written()}
+</Part>

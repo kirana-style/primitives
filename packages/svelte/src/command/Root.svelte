@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { ChangeDetails, ChangeNotice } from "@kirana-ui/core"
-  import type { CommandHighlightedValueChangeReason, CommandInputValueChangeReason, CommandItemSelectReason } from "@kirana-ui/core/reasons"
+  import type {
+    CommandHighlightedValueChangeReason,
+    CommandInputValueChangeReason,
+    CommandItemSelectReason,
+  } from "@kirana-ui/core/reasons"
   import { createCommand } from "@kirana-ui/core/command"
 
   import Part from "../Part.svelte"
@@ -31,7 +35,10 @@
     if (!by.canceled) inputValue = next
   }
 
-  function changeHighlight(next: string | null, by: ChangeDetails<CommandHighlightedValueChangeReason>) {
+  function changeHighlight(
+    next: string | null,
+    by: ChangeDetails<CommandHighlightedValueChangeReason>
+  ) {
     onHighlightedValueChange?.(next, by)
     if (!by.canceled) highlightedValue = next
   }

@@ -12,6 +12,8 @@
 
 <!-- The text is the part's own, not its content: with `child` the snippet is given it as
      `text`, to render inside the caller's element. -->
-{#snippet written()}{#if children}{@render children(text.current)}{:else}{text.current}{/if}{/snippet}
+{#snippet written()}
+  {#if children}{@render children(text.current)}{:else}{text.current}{/if}
+{/snippet}
 
 <Part of={controller.value} tag="span" {...rest} held={{ text: written }}>{@render written()}</Part>

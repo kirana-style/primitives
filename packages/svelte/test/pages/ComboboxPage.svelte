@@ -9,7 +9,9 @@
   <Combobox.Input aria-label="Fruit" />
   <Combobox.Popup>
     {#each values as value, index (index)}
-      <Combobox.Item {value} data-row={index}>{named(value)}<Combobox.ItemIndicator>✓</Combobox.ItemIndicator></Combobox.Item>
+      <Combobox.Item {value} data-row={index}>
+        {named(value)}<Combobox.ItemIndicator>✓</Combobox.ItemIndicator>
+      </Combobox.Item>
     {/each}
   </Combobox.Popup>
 </Combobox.Root>

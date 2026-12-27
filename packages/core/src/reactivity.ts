@@ -270,10 +270,18 @@ function flush(): void {
   }
 }
 
+/**
+ * A value that is read and set. `get` in a computed or an effect follows it and `peek` does not;
+ * `set` tells what follows it, unless `equals` says the new value is the old one.
+ */
 export function signal<T>(value: T, equals: Equals<T> = Object.is): Signal<T> {
   return new Node(value, undefined, equals)
 }
 
+/**
+ * A value worked out from the signals `fn` reads, and again when one of them changes. It tells what
+ * follows it only when `equals` says the result is another.
+ */
 export function computed<T>(fn: () => T, equals: Equals<T> = Object.is): ReadonlySignal<T> {
   return new Node(undefined as T, fn, equals)
 }

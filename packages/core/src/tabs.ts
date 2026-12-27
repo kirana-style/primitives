@@ -75,6 +75,11 @@ const NONE = Symbol("none")
 const slug = (value: unknown) =>
   String(value).replace(/[^\w-]/g, (character) => `_${character.charCodeAt(0)}`)
 
+/**
+ * Panels of which one is shown, each with its tab in a list. The list is one stop for Tab and the
+ * arrows move between its tabs; a tab shows its panel when it is pressed, or as focus reaches it
+ * where the list asks (`activateOnFocus`).
+ */
 export function createTabs<Value = unknown>(
   props: ReadonlySignal<TabsProps<Value>>,
   around: DirectionAround = {}

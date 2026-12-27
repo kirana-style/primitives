@@ -98,6 +98,12 @@ const NOTHING = () => {}
 // A press this soon after the pointer opened it was on its way already: it keeps the popover.
 const PATIENT = 500
 
+/**
+ * A popup placed against its trigger and opened by a press on it, or by the pointer resting on it
+ * where the trigger asks (`openOnHover`). It is a dialog to assistive technology, named by its
+ * title and described by its description, and the page behind stays in use unless `modal` says
+ * otherwise.
+ */
 export function createPopover(props: ReadonlySignal<PopoverProps>): Popover {
   const id = props.peek().id
   const popupId = `${id}-popup`

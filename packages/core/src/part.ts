@@ -180,6 +180,12 @@ let refused = 0
 /** How many of an agent's changes callbacks have refused so far. */
 export const agentRefusals = (): number => refused
 
+/**
+ * A change's details as a part makes them, and as a caller makes them for a controller's own method
+ * (`setOpen(false, details("mine"))`): the reason, the event behind it when there is one, and what
+ * made it, read from that event. `cancel()` on them is what a callback calls to keep the value as
+ * it was.
+ */
 export function details<Reason extends string>(
   reason: Reason,
   event?: Event

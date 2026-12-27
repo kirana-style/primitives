@@ -22,7 +22,8 @@
  *              name that entry exports
  *   types      every named type a props line mentions is explained under "Types", and is
  *              exported by the adapter's own package
- *   exports    everything a public entry exports is in the file
+ *   exports    everything a public entry exports is in the file, and what it prints as a
+ *              line of its own (a function, a constant, a component) has a comment
  *   elements   a custom element's typed events are the events its `changes` tell
  *   anatomy    every part of every component has a place in its anatomy: the vocabulary says
  *              what it is written inside (`scripts/anatomy.ts` holds that against the fixtures)
@@ -82,7 +83,8 @@ export const RULES = {
   imports: "every import names an entry of its package and a name that entry exports",
   types:
     "every named type a props line mentions is explained under Types, and exported by the package",
-  exports: "everything a public entry exports is in the file",
+  exports:
+    "everything a public entry exports is in the file, and what it prints as a line of its own has a comment",
   elements: "a custom element's typed events are the events it tells",
   anatomy: "every part of every component has a place in its anatomy",
 } as const
@@ -2672,9 +2674,10 @@ async function core(problems: Problem[]): Promise<string> {
     for (const { part, element } of react.components.get(name)?.parts ?? [])
       if (element)
         for (const each of [camel(part), `${camel(part)}Part`]) elements.set(each, element)
-    // Said as it stands: a maker named for its component needs no comment to be found by.
+    // A maker's comment is what its component is, and a constant's what it measures: one with
+    // none fails.
     const line = (each: (typeof makers)[number]) =>
-      exportLine("core", entry, each.name, [], "core", each.call?.signature)
+      exportLine("core", entry, each.name, problems, "core", each.call?.signature)
     const here = [...types.values()].filter((each) => homeOf(each) === entry)
     const taken = makers.map(({ call }) => call?.signature ?? "").join(" ")
     const isProps = (each: Described) => taken.includes(`ReadonlySignal<${each.name}`)
@@ -2771,6 +2774,12 @@ async function core(problems: Problem[]): Promise<string> {
       const file = entries("core").get(".")!
       const signature = `${name}${callOf(program, file, name)?.signature ?? ""}`
       const doc = exportedAs(program, file, name)?.doc
+      if (!doc)
+        problems.push({
+          rule: "exports",
+          adapter: "core",
+          said: `${name} of @kirana-ui/core has no comment`,
+        })
       return `- \`${signature}\`${doc ? `: ${doc}` : ""}`
     }),
     "",

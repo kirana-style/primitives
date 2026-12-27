@@ -41,6 +41,11 @@ export interface Checkbox {
   readonly indicator: Part
 }
 
+/**
+ * A box that is checked or not, or neither while it is `indeterminate`. It holds a native checkbox,
+ * hidden, which a form submits and a label reaches. In a checkbox group (`around.group`) it is one
+ * of the group's values, or the box that stands for them all.
+ */
 export function createCheckbox(
   props: ReadonlySignal<CheckboxProps>,
   around: {

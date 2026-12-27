@@ -71,6 +71,12 @@ const slug = (value: unknown) =>
 const same = (a: readonly unknown[], b: readonly unknown[]) =>
   a.length === b.length && a.every((each, index) => Object.is(each, b[index]))
 
+/**
+ * Sections that open one at a time, or several with `multiple`: each a heading with its trigger,
+ * and a panel the trigger opens and closes. The arrows move between the triggers. A panel stays in
+ * the page through its exit, with its content's size on it (`--accordion-panel-height`,
+ * `--accordion-panel-width`) for a transition to run.
+ */
 export function createAccordion<Value = unknown>(
   props: ReadonlySignal<AccordionProps<Value>>,
   around: DirectionAround = {}

@@ -32,8 +32,23 @@ tooltip root (`hostInputs` on Angular).
 A dialog, an alert dialog and a drawer have no positioner: `Portal > Backdrop` and `Popup`,
 placed by the design.
 
+## Over a modal popup
+
+While a modal popup is open the page around it is inert: no press, no focus, out of what a
+screen reader reads. What speaks stays usable, wherever the page keeps it: a live region
+(`aria-live` but `"off"`, `role="status"`, `role="alert"`, an `<output>`). So one toaster
+mounted in the app's root works over every dialog: its buttons are pressed, F6 goes to it,
+and a press on it does not close the dialog.
+
+Give `data-over-modal` to an element of the page's own that is to stay usable too: a chat
+widget, or a toaster that is no live region. The library draws nothing over anything: the
+design gives such an element a `z-index` above the backdrop. A `role="log"` is not kept: a
+conversation is the page's content, and is inert with it.
+
 ## When something is wrong
 
+- **A toast shows over a dialog but takes no press**: its toaster is no live region. Give the
+  element around it `data-over-modal`.
 - **A popup is unstyled or misplaced**: it is in a portal at the end of `<body>`, outside
   the styles of where its trigger is. Style the popup itself.
 - **A navigation menu's popup is too wide**: `--popup-width` and `--popup-height` are the

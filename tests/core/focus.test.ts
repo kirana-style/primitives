@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 import { userEvent } from "vite-plus/test/browser"
 
-import { focusScope, isolate, tabbables } from "../../packages/core/src/services/focus.ts"
+import { focusScope, tabbables } from "../../packages/core/src/services/focus.ts"
+import { isolate } from "../../packages/core/src/services/isolate.ts"
 import { find, focused, mount } from "./page.ts"
 
 const DIALOG = `

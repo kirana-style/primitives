@@ -12,7 +12,10 @@ export interface Layer {
   kind: string
   /** Elements that count as inside though they are elsewhere in the page: the trigger. */
   branches?: (() => readonly (Element | null | undefined)[]) | undefined
-  /** Blocks what is under it: a press outside goes no further down the stack. */
+  /**
+   * Blocks what is under it: a press outside goes no further down the stack, and one on what
+   * stays usable over it (a live region) is not outside.
+   */
   modal?: boolean | undefined
   /**
    * A press outside closes it and does nothing else: what was pressed does not hear it. For a
@@ -22,6 +25,17 @@ export interface Layer {
   onEscape?: ((event: KeyboardEvent) => void) | undefined
   onOutsidePress?: ((event: PointerEvent) => void) | undefined
 }
+
+/**
+ * What stays usable over a modal popup: what speaks (a toaster's live region above all), and what
+ * the page marks. A `role="log"` is not: a conversation is the page's own content.
+ */
+export const OVER_MODAL =
+  ':is([aria-live],[role="status"],[role="alert"],output):not([aria-live="off"]),[data-over-modal]'
+
+/** Whether an event is from inside what stays usable over a modal popup. */
+export const overModal = (event: Event): boolean =>
+  event.target instanceof Element && event.target.closest(OVER_MODAL) !== null
 
 const stack: Layer[] = []
 
@@ -46,6 +60,8 @@ function onPointerDown(event: PointerEvent) {
   // A copy: closing a layer takes it off the stack.
   for (const layer of [...stack].reverse()) {
     if (inside(layer, target)) return
+    // Over a modal popup, not outside it: it closes neither that nor what is under it.
+    if (layer.modal && overModal(event)) return
     layer.onOutsidePress?.(event)
     if (layer.swallow?.()) return swallow(event)
     if (layer.modal) return

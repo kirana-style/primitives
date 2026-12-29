@@ -256,7 +256,9 @@ export function createList(config: {
     if (!focus) return
     const element = after ? after.element() : list
     if (!config.virtual) element?.focus({ preventScroll: true })
-    if (after && element) reveal(element)
+    // Not while the virtualizer brings in the row the keys asked for: a held row shown meanwhile
+    // would scroll the list back.
+    if (after && element && !(held && places?.holding())) reveal(element)
   }
 
   /**

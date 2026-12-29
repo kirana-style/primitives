@@ -858,11 +858,15 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     return want !== undefined ? want : valueOf(list.highlighted.get())
   })
 
-  /** Puts the highlight on a row without telling: where it starts, or the caller's. */
-  function quietly(row: ListRow | undefined) {
+  /**
+   * Puts the highlight on a row without telling: where it starts, or the caller's.
+   * `refused`: a move was refused, and the list is no longer on its way to the row it asked for.
+   */
+  function quietly(row: ListRow | undefined, refused = false) {
     quiet++
     try {
-      list.show(row)
+      if (refused) list.highlight(row, true)
+      else list.show(row)
     } finally {
       quiet--
     }
@@ -974,8 +978,9 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
     if (!Object.is(next, want === undefined ? lit : want)) {
       props.peek().onHighlightedValueChange?.(next, by)
       // Decided by what was asked, not by reading the value back.
-      if (by.canceled) return quietly(before)
+      if (by.canceled) return quietly(before, true)
     }
+    if (list.holding()) late = by
     lit = next
     showGiven()
   }
@@ -1206,9 +1211,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
   function land() {
     highlightOnOpen()
     // A caller who holds the highlight is asked for the item the list opens on. With none to
-    // open on it is not asked for none: its own stays shown. (Svelte's binding holds what it
-    // is told even when nothing is bound, so a combobox is held after its first move, and must
-    // open as one that is not.)
+    // open on it is not asked for none: its own stays shown.
     if (props.peek().highlightedValue !== undefined && !list.highlighted.peek()) showGiven()
     complete()
   }
@@ -1862,7 +1865,7 @@ export function createCombobox<Value = unknown, Multiple extends boolean | undef
             untracked(() => {
               if (quiet) return
               const by = late ?? "none"
-              late = undefined
+              if (!list.holding()) late = undefined
               tellLit(by)
             })
           }),

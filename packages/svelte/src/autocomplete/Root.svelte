@@ -10,7 +10,7 @@
 
   import { provide } from "../combobox/context.ts"
   import { useFieldAround } from "../field/context.ts"
-  import { controller } from "../runtime.svelte.ts"
+  import { controller, givenValue } from "../runtime.svelte.ts"
   import type { RootProps } from "./types.ts"
 
   // A combobox whose text is the value: `bind:value` is the text, and `bind:highlightedValue` the
@@ -42,6 +42,11 @@
   }: RootProps = $props()
   const generated = $props.id()
 
+  const lit = givenValue(
+    () => highlightedValue,
+    (next) => (highlightedValue = next)
+  )
+
   function changeValue(next: string, by: ChangeDetails<AutocompleteValueChangeReason>) {
     onValueChange?.(next, by)
     if (!by.canceled) value = next
@@ -57,7 +62,7 @@
     by: ChangeDetails<AutocompleteHighlightedValueChangeReason>
   ) {
     onHighlightedValueChange?.(next, by)
-    if (!by.canceled) highlightedValue = next
+    if (!by.canceled) lit.set(next)
   }
 
   provide(
@@ -79,7 +84,7 @@
       form,
       virtualized,
       autoHighlight,
-      highlightedValue,
+      highlightedValue: lit.current,
       defaultHighlightedValue,
       onValueChange: changeValue,
       onOpenChange: changeOpen,

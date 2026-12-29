@@ -266,15 +266,13 @@ note. Three places hold them:
   item when a key or focus needs it, so the keys step from it, and never at rest, so the input
   names nothing a server did not. That move, and the first item the list would then keep by
   itself (with `null` nothing is shown, but the list still knows its first), are changes no one
-  made: told back, they turned the caller's `null` into the first item at once. Svelte's
-  `$bindable()` holds what it is told even when nothing is bound, so a Svelte command is held
-  after its first move and must look the same as one that is not. What is typed
+  made: told back, they turned the caller's `null` into the first item at once. What is typed
   asks again at each change of the text, even where the list's own first did not move; where
   the list starts, with the rows a framework attaches in that task, is not told. Held by
   `tests/core/command.test.ts` ("shows the highlight its caller holds", "starts its highlight
   where asked") and the `command` scenario (`cm2`).
   A combobox does the same with one more turn: it closes, and closing is told (`null`), so a
-  Svelte combobox is held at `null` from its first close on. Opening on the chosen item is
+  caller who keeps what it is told holds `null` from the first close on. Opening on the chosen item is
   then asked for (the caller writes it back, and it is shown), but opening on nothing is not
   told as `null` over the caller's own, and the caller's item is not put back over a close: the
   first skipped the chosen item for good once held, the second swallowed the close a caller
@@ -282,6 +280,15 @@ note. Three places hold them:
   own moves are told after (what is typed, `"input-change"`; the rest `"none"`). Held by
   `tests/core/combobox.test.ts` ("held by a caller who writes back each value later", "shows
   the highlight its caller holds") and the `combobox` scenario (`cb1-lit`).
+- **A prop that keeps what it is told is not a caller who holds it.** Svelte's `$bindable()`
+  keeps what a root writes to it with nothing bound, so a root that hands it back makes its own
+  highlight look like a caller's from the first move on. A highlight held is a value, and names
+  one item: with two items of one value ("copy" under "Recent" and among them all) both were
+  highlighted, and the arrows stepped from the first of them again and never passed the second.
+  The Svelte roots of a combobox, an autocomplete and a command hand the core their highlight
+  only once it is not what they told last (`givenValue` in
+  `packages/svelte/src/runtime.svelte.ts`): given from the start, or written to the binding.
+  Held by `packages/svelte/test/highlight.test.ts`.
 - **What a framework hands back may be a proxy of the item, not the item.** Svelte keeps a
   plain object or a list written to a `$bindable()` prop (or to a bound `$state`) as a deep
   proxy of it, and a Vue `ref` keeps one as a reactive proxy: the highlight a combobox of
@@ -339,6 +346,17 @@ note. Three places hold them:
   nothing by itself and tells nothing; the row is told as it arrives, with the key's reason.
   Held by `tests/core/virtualized.test.ts` ("goes by place to rows that are not drawn, which
   take the highlight as they come").
+- **A row on its way is not given up for a caller who has not answered.** Over a collection an
+  arrow past the rows drawn takes the highlight away and asks the virtualizer for the next row. A
+  caller who holds the highlight still says the row the arrow left, until it answers: shown
+  again, that row took the list's place back, so the row that came was no one's, the next arrow
+  asked for the same one, and showing it scrolled the list back from where the virtualizer was
+  going. The list keeps the row it left (`left` in `list-places.ts`), and that row shown for the
+  caller changes nothing while the other is on its way. Any other row the caller gives is its
+  answer, and the keys go on from it; a move it refused goes nowhere. A command, which shows the
+  caller's item itself, steps on from the place until the caller gives another (`settle`). Held
+  by `tests/core/virtualized-held.test.ts`, where the test decides when a row is drawn and when
+  the caller answers.
 - **A row's place is its `index` as it is now, not as it was drawn.** The list read a row's
   `index` once, as it attached. A caller who filters keeps a row its filter does not take away,
   as a framework keeps a keyed row, and gives it another `index`: the list kept it at its old

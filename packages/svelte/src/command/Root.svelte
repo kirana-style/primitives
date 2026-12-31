@@ -8,7 +8,7 @@
   import { createCommand } from "@kirana-ui/core/command"
 
   import Part from "../Part.svelte"
-  import { controller } from "../runtime.svelte.ts"
+  import { controller, givenValue } from "../runtime.svelte.ts"
   import { provide } from "./context.ts"
   import type { RootProps } from "./types.ts"
 
@@ -30,6 +30,11 @@
   }: RootProps = $props()
   const generated = $props.id()
 
+  const lit = givenValue(
+    () => highlightedValue,
+    (next) => (highlightedValue = next)
+  )
+
   function changeInput(next: string, by: ChangeDetails<CommandInputValueChangeReason>) {
     onInputValueChange?.(next, by)
     if (!by.canceled) inputValue = next
@@ -40,7 +45,7 @@
     by: ChangeDetails<CommandHighlightedValueChangeReason>
   ) {
     onHighlightedValueChange?.(next, by)
-    if (!by.canceled) highlightedValue = next
+    if (!by.canceled) lit.set(next)
   }
 
   const made = provide(
@@ -48,7 +53,7 @@
       id: id ?? generated,
       inputValue,
       defaultInputValue,
-      highlightedValue,
+      highlightedValue: lit.current,
       defaultHighlightedValue,
       filter,
       loop,

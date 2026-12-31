@@ -60,7 +60,8 @@ export interface ListPlaces {
   /**
    * The highlight went to a row some other way: by the pointer, by a press. `held`: shown for a
    * caller who holds the highlight, who answers later; a list keeping to its first place goes on
-   * doing so.
+   * doing so, and one on its way to a row that is not drawn yet goes on to it when the row shown
+   * is the one it left: the caller has not answered.
    */
   highlighted(row: ListRow, held?: boolean): void
   reset(): void
@@ -104,16 +105,20 @@ export function byPlace(collection: () => ListCollection | undefined): ListPlace
   // command's first item): the caller gives its rows for what was typed after the text, and the
   // row that was first may stay, at another place.
   let leads = false
+  // The row the highlight was on when the keys asked for one that is not drawn, until that one is.
+  let left: ListRow | undefined
 
   /** Forgets the place, and that the list was settling on it. */
   function forget() {
     wanted = -1
     asked = false
     scrolls = undefined
+    left = undefined
   }
 
   /** The row the list is going to is in the page: it takes the highlight and focus. */
   function arrive(row: ListRow) {
+    left = undefined
     list.highlight(row, true)
     scrolls = asked ? scrollsAround(row.element()) : undefined
   }
@@ -161,6 +166,7 @@ export function byPlace(collection: () => ListCollection | undefined): ListPlace
     if (row) return arrive(row)
     // Not in the page: the list itself holds focus while the row is brought in, so the next
     // key is still heard; the row takes the highlight and focus as it is drawn.
+    left = list.highlighted()
     list.highlight(undefined)
     if (!list.virtual) list.element()?.focus({ preventScroll: true })
     all.scrollToIndex(index)
@@ -236,8 +242,9 @@ export function byPlace(collection: () => ListCollection | undefined): ListPlace
       // The highlight is on the row: moved by its caller's filter, it takes the place along.
       if (lit === row) wanted = index
       // The row the keys asked for, now in the page. Not while another row has the highlight:
-      // that one is still at this place, about to move away or to leave.
-      else if (index === wanted && !lit) arrive(row)
+      // that one is still at this place, about to move away or to leave. The row the keys left is
+      // not that: its caller, who holds the highlight, has not answered yet.
+      else if (index === wanted && (!lit || lit === left)) arrive(row)
     },
     detached(row, index, had) {
       if (index === undefined) return
@@ -268,13 +275,12 @@ export function byPlace(collection: () => ListCollection | undefined): ListPlace
       })
     },
     highlighted(row, held) {
-      if (!read() || (held && leads)) return
+      if (!read() || (held && (leads || (row === left && !drawn.has(wanted))))) return
       for (const [index, each] of drawn) {
         if (each !== row || index === wanted) continue
         // Elsewhere than the list was going: by the pointer, by a press.
+        forget()
         wanted = index
-        asked = false
-        scrolls = undefined
         leads = false
       }
     },

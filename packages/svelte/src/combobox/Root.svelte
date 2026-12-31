@@ -14,7 +14,7 @@
   import { useFieldAround } from "../field/context.ts"
 
   import Part from "../Part.svelte"
-  import { controller, fromSignal, toldValue } from "../runtime.svelte.ts"
+  import { controller, fromSignal, givenValue, toldValue } from "../runtime.svelte.ts"
   import { provide } from "./context.ts"
   import type { RootProps } from "./types.ts"
 
@@ -66,9 +66,13 @@
     () => values,
     (next) => (values = next)
   )
-  const lit = toldValue(
+  const toldLit = toldValue(
     () => highlightedValue,
     (next) => (highlightedValue = next)
+  )
+  const lit = givenValue(
+    () => toldLit.current,
+    (next) => toldLit.set(next)
   )
 
   function changeValue(next: Value | Value[] | null, by: ChangeDetails<ComboboxValueChangeReason>) {

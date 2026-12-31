@@ -323,6 +323,8 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
     opening.set(undefined)
     list.highlight(row, focus)
   }
+  // The caller's highlight as the keys asked for a row that is not drawn yet.
+  let asking: string | null | undefined
   // A move by place, in a collection: the row may not be drawn yet. One that is drawn is told at
   // once, and put back where refused. One that is not is asked of the virtualizer: nothing is
   // highlighted while it comes, and the move is told as it arrives.
@@ -336,6 +338,7 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
         move()
         hold()
         late = awaiting.peek() ? by : undefined
+        asking = was
         const after = list.highlighted.peek()
         if (!after || after === before) return
         const next = named(byRow.get(after))
@@ -363,8 +366,10 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
     return lit && (focused.get() || row === lit.row) ? lit.options().id : undefined
   }
   const loop = () => Boolean(props.peek().loop)
-  // A key that acts on the highlight acts on the one shown, and steps from the caller's.
-  const settle = () => {
+  // A key that acts on the highlight acts on the one shown, and steps from the caller's. An arrow
+  // steps on from a place whose row is on its way, until the caller gives another highlight.
+  const settle = (step: boolean) => {
+    if (step && held() && awaiting.peek() && given() === asking) return
     const lit = current.peek()
     if (held() || lit?.row.element()) follow(lit?.row)
   }
@@ -409,9 +414,9 @@ export function createCommand(props: ReadonlySignal<CommandProps>): Command {
           )
         },
         onKeyDown(event: KeyboardEvent) {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter")
-            settle()
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          const arrow = event.key === "ArrowDown" || event.key === "ArrowUp"
+          if (arrow || event.key === "Enter") settle(arrow)
+          if (arrow) {
             event.preventDefault()
             const step = event.key === "ArrowDown" ? 1 : -1
             const by = details("list-navigation", event)

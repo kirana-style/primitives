@@ -1048,7 +1048,7 @@ The types they name, from the same entry unless it says another (the rest are un
     - `place(index: number | undefined): Record<string, string | undefined>`: What the row at `index` says of its place among them all, for a part's props: said again when another collection is given, though the row stays where it is.
     - `attached(row: ListRow, index: number | undefined): void`: A row with a place is in the page. A row in the page that moves is told `detached` from the place it had, with `had` false, then `attached` at its new one.
     - `detached(row: ListRow, index: number | undefined, had: boolean): void`: A row has left the page or its place; `had` says it left the page with the highlight.
-    - `highlighted(row: ListRow, held?: boolean): void`: The highlight went to a row some other way: by the pointer, by a press. `held`: shown for a caller who holds the highlight, who answers later; a list keeping to its first place goes on doing so.
+    - `highlighted(row: ListRow, held?: boolean): void`: The highlight went to a row some other way: by the pointer, by a press. `held`: shown for a caller who holds the highlight, who answers later; a list keeping to its first place goes on doing so, and one on its way to a row that is not drawn yet goes on to it when the row shown is the one it left: the caller has not answered.
     - `reset(): void`
 - `ListRow`: One row of a list: an option, a menu's item.
     - `active: ReadonlySignal<boolean>`: Whether the pointer or the keyboard is on it.

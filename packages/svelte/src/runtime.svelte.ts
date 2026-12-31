@@ -72,6 +72,31 @@ export function toldValue<T>(
   }
 }
 
+/**
+ * A root's `$bindable()` value that is the root's own until its caller gives one. Svelte keeps in
+ * the prop what the root writes to it, with nothing bound too, so a value the root has just told
+ * says nothing of a caller: `current` is `undefined` for it, and the caller's value once it is
+ * another (given from the start, or written to the binding), for as long as there is one.
+ */
+export function givenValue<T>(
+  read: () => T | undefined,
+  write: (next: T) => void
+): { readonly current: T | undefined; set(next: T): void } {
+  let told: { value: T } | undefined
+  let given = false
+  return {
+    get current() {
+      const now = read()
+      given = now !== undefined && (given || !told || !Object.is(now, told.value))
+      return given ? now : undefined
+    },
+    set(next) {
+      told = { value: next }
+      write(next)
+    },
+  }
+}
+
 /** A component's controller, made once, following its props. */
 export function controller<P extends Record<string, unknown>, C extends { mount(): () => void }>(
   create: (props: ReadonlySignal<P>) => C,

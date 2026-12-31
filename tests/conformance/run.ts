@@ -335,7 +335,9 @@ function serialize(): string {
     "aria-describedby",
     "aria-details",
   ])
-  const walk = (node: Node, depth: number) => {
+  // `within`: what is drawn around the node is inert already. An element says it is inert, not where
+  // that is written: on itself, or on a custom element around it, which draws nothing.
+  const walk = (node: Node, depth: number, within = false) => {
     if (node.nodeType === Node.TEXT_NODE) {
       // A run of text nodes is one text: how many nodes hold it, and the comments a framework
       // leaves between them, are its own business.
@@ -355,9 +357,10 @@ function serialize(): string {
     if (!(node instanceof Element) || node.tagName === "SCRIPT") return
     // A custom element holds a component and draws nothing: its parts are the page's.
     if (node.localName.startsWith("kui-")) {
-      for (const child of node.childNodes) walk(child, depth)
+      for (const child of node.childNodes) walk(child, depth, within)
       return
     }
+    const inert = node.closest("[inert]") !== null
     const attributes = [...node.attributes]
       // An Angular directive's selector stays on its element (the primitives' `kpdialogtrigger`,
       // lowercased, and on an SVG element as written, `kpQrCodeFrame`; the fixture's own design
@@ -365,6 +368,7 @@ function serialize(): string {
       // allowed. A custom element's part says what it is with the page's own `kui-…`
       // attributes (`kui-part`, `kui-id`), which no other page has: the same prefix, hyphened.
       .filter((each) => !SKIP.has(each.name) && !/^(_ng|kp[a-zA-Z]|kui)/.test(each.name))
+      .filter((each) => each.name !== "inert")
       .map((each) => {
         let value = each.value
         if (generated && REFERENCES.has(each.name)) {
@@ -394,6 +398,7 @@ function serialize(): string {
         }
         return value === "" ? each.name : `${each.name}="${value}"`
       })
+      .concat(inert && !within ? "inert" : "")
       .filter(Boolean)
       .sort()
     // A form control's live state is its properties: whether a framework also wrote the
@@ -414,7 +419,7 @@ function serialize(): string {
     // A text area's content is its default text, which React rewrites as its value changes and
     // the others leave: what it holds is its `value`, above.
     if (node instanceof HTMLTextAreaElement) return
-    for (const child of node.childNodes) walk(child, depth + 1)
+    for (const child of node.childNodes) walk(child, depth + 1, inert)
   }
   walk(document.querySelector("main")!, 0)
   for (const portal of document.querySelectorAll("body > [data-kirana-portal]")) walk(portal, 0)
@@ -422,8 +427,6 @@ function serialize(): string {
   lines.push(
     `focus: ${active?.getAttribute("data-testid") ?? active?.getAttribute("id") ?? active?.tagName.toLowerCase()}`
   )
-  const root = document.querySelector("main")!.closest("body > *")
-  lines.push(`page inert: ${root?.hasAttribute("inert") ?? false}`)
   lines.push(`page scroll: ${document.documentElement.style.overflow || "auto"}`)
   return lines.join("\n")
 }
@@ -6154,8 +6157,12 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
       "the spotlight is told where its hole is"
     )
     expect(
-      await page.evaluate(() => document.querySelector("main")!.closest("[inert]") !== null),
-      "and the page under it is inert"
+      await page.evaluate(() =>
+        [...document.querySelectorAll("main button")].every((each) =>
+          each.closest("[inert], [aria-live]")
+        )
+      ),
+      "and the page under it is inert, but for what speaks over it"
     )
     await snapshot("a tour at its first step")
     await key("ArrowRight")
@@ -6179,7 +6186,7 @@ const scenarios: Record<string, (run: Run) => Promise<void>> = {
     expect(!(await present("tu1-popup")), "and it is gone")
     expect((await focused()) === "tu1-open", "focus is back on what opened it")
     expect(
-      await page.evaluate(() => document.querySelector("main")!.closest("[inert]") === null),
+      (await id("tu1-open").evaluate((element) => element.closest("[inert]"))) === null,
       "and the page is not inert"
     )
     await snapshot("a tour closed")

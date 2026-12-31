@@ -11,6 +11,8 @@ import type { TourOpenChangeReason, TourStepChangeReason } from "./reasons.ts"
 import { batch, computed, effect, signal, untracked } from "./reactivity.ts"
 import type { ReadonlySignal, Signal } from "./reactivity.ts"
 import { clearGeometry, setGeometry } from "./services/geometry.ts"
+import { isolate } from "./services/isolate.ts"
+import { overModal } from "./services/layers.ts"
 import { popupFocus } from "./services/popup-focus.ts"
 import { createPopup } from "./services/popup.ts"
 import { createPlacement, pointAnchor } from "./services/position.ts"
@@ -233,36 +235,6 @@ function reveal(target: Element, padding: number): void {
   if (dx !== 0 || dy !== 0) view.scrollTo({ left: view.scrollX + dx, top: view.scrollY + dy })
 }
 
-/**
- * Makes everything in the page inert but `kept` and what holds them. The popup service's own
- * modality (`isolate`) keeps one element; a tour whose target can be used keeps the target too,
- * deep in the page, and an inert ancestor cannot be undone by a descendant. What was inert
- * before is the page's own or another layer's, and is left as it is.
- */
-function isolateAll(kept: readonly (Element | undefined)[]): () => void {
-  const chain = new Set<Element>()
-  for (const each of kept) {
-    const body = each?.ownerDocument.body
-    for (let node = each; node && node !== body; node = node.parentElement ?? undefined) {
-      chain.add(node)
-    }
-  }
-  const changed: Element[] = []
-  for (const node of chain) {
-    const parent = node.parentElement
-    if (!parent) continue
-    for (const sibling of parent.children) {
-      if (chain.has(sibling) || sibling.hasAttribute("inert")) continue
-      if (sibling.hasAttribute("aria-live") || sibling.tagName === "SCRIPT") continue
-      sibling.setAttribute("inert", "")
-      changed.push(sibling)
-    }
-  }
-  return () => {
-    for (const each of changed.splice(0)) each.removeAttribute("inert")
-  }
-}
-
 const TEXT_ENTRY =
   /^(?:text|search|email|url|tel|password|number|date|time|datetime-local|month|week|range|radio)$/
 
@@ -365,14 +337,15 @@ export function createTour<Step extends TourStep = TourStep>(
     // The page is made inert here, not by the service: a target that can be used stays live.
     modal: () => false,
     mode: interactive,
-    outsidePress: () => props.peek().closeOnOutsidePress === true,
+    outsidePress: (event) => props.peek().closeOnOutsidePress === true && !overModal(event),
     // A target that can be used is the tour's own: a press on it is not outside.
     branches: () => (interactive.peek() ? [target.peek()] : []),
     anchor: () => shown.peek()?.anchor ?? CENTRE,
     focus(element, context) {
-      const free = effect(() =>
-        isolateAll([element, spotlightElement.get(), interactive.get() ? target.get() : undefined])
-      )
+      const free = effect(() => {
+        const kept = [spotlightElement.get(), interactive.get() ? target.get() : undefined]
+        return isolate(element, () => kept)
+      })
       const release = focusing(element, context)
       return () => {
         // The page first: it is no longer inert when focus goes back to it.

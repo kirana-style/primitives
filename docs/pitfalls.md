@@ -1406,9 +1406,23 @@ note. Three places hold them:
 - **Where the pointer left is not in the `pointerleave`.** Its coordinates are where the
   pointer is by then, already on the next row. The way from a submenu's trigger to its popup
   starts from the pointer's last move on the trigger.
-- **Layers close in any order.** What a layer makes inert is counted, and given back when the
-  last layer that needs it lets go; a layer that was already in the page when another opened
-  is lifted out of that one's isolation while it is open. Held by `tests/core/ledger.test.ts`.
+- **Layers close in any order.** Each layer says what it wants inert, and what is written on the
+  page is worked out from all of them each time one opens or closes: an element is given back
+  when no layer wants it, and what the newest layer is inside of is live, whichever layer under
+  it wants that inert (a layer that was already in the page when the other opened). Held by
+  `tests/core/ledger.test.ts`.
+- **A toaster is not a sibling of the popup.** A modal popup spared a live region only where it
+  was beside the popup or beside what the popup is inside of. A toaster is mounted once, deep in
+  the app, or in a portal of its own: the element around it was inert, and nothing inside an
+  inert element can be live. Its toast was drawn over the backdrop and took no press, no focus,
+  and no screen reader read it. The way down to a live region is now left live, and what is
+  beside it at each level is inert instead (`spare` in `services/isolate.ts`). Two things follow.
+  What comes into the page beside that way while the popup is open is made inert as it comes, as
+  it would have been inside an element inert whole; and a region that comes with its first toast
+  is found as it comes. Both take a `MutationObserver`, there only while a modal is open. A
+  toaster that was live still lost: a press on it was a press outside, and closed the dialog
+  under it (`overModal` in `services/layers.ts`). `role="log"` is left out: a conversation with
+  its links is the page's content. Held by `tests/core/over-modal.test.ts`.
 - **A press outside is decided where it begins.** A press that starts inside a popup and is
   let go outside (a text selection, a thumb dragged past the edge) does not close it.
 - **A row's name is the text a person reads.** A shortcut drawn beside it with `aria-hidden`,

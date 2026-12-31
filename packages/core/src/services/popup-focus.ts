@@ -1,5 +1,6 @@
-import { focusScope, isolate } from "./focus.ts"
+import { focusScope } from "./focus.ts"
 import type { FocusScopeOptions } from "./focus.ts"
+import { isolate } from "./isolate.ts"
 import { layerBelow, layersFrom } from "./layers.ts"
 import type { PopupFocus } from "./popup.ts"
 import { lockScroll } from "./scroll-lock.ts"

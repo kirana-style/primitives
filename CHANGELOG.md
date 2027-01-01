@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.11](https://github.com/kirana-style/primitives/compare/v0.4.10...v0.4.11) (2027-01-01)
+
+
+### Bug fixes
+
+* a toaster stays usable over an open modal popup ([#217](https://github.com/kirana-style/primitives/issues/217)) ([8e3c6ac](https://github.com/kirana-style/primitives/commit/8e3c6ac9fbb3e8e72a702d91c78ec6acd2a99e8c))
+* a virtualized list keeps an arrow pressed before its row is drawn ([#218](https://github.com/kirana-style/primitives/issues/218)) ([772b128](https://github.com/kirana-style/primitives/commit/772b12846fc3bd0e8b9159f76ef4b8464a587409))
+
+
+### Dependencies
+
+* bump @sveltejs/package from 3.0.3 to 4.0.1 ([#220](https://github.com/kirana-style/primitives/issues/220)) ([3cf2b7a](https://github.com/kirana-style/primitives/commit/3cf2b7a07cbf98e0b91c05ffa7e04551c8308571))
+* bump vue-tsc from 3.4.4 to 3.4.5 in the minor-and-patch group ([#219](https://github.com/kirana-style/primitives/issues/219)) ([4cdb24f](https://github.com/kirana-style/primitives/commit/4cdb24f7eda8faf098b8b54e93c90ea96c240f51))
+
 ## [0.4.10](https://github.com/kirana-style/primitives/compare/v0.4.9...v0.4.10) (2026-12-27)
 
 

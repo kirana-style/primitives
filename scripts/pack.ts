@@ -213,7 +213,7 @@ function finish(
     .flatMap((directory) =>
       files(path.join(stage, directory)).map((file) => `${directory}/${file}`)
     )
-    .filter((file) => /\.tsx?$/.test(file) && !file.endsWith(".d.ts"))
+    .filter((file) => /\.tsx?$/.test(file) && !/\.d(\.svelte)?\.ts$/.test(file))
   if (left.length) throw new Error(`${manifest.name} ships source: ${left.join(", ")}`)
 
   const [{ filename, size, entryCount }] = JSON.parse(
@@ -336,37 +336,34 @@ async function solid(): Promise<string> {
 }
 
 /**
- * Svelte's own packager: `.svelte` files go as they are, with a `.svelte.d.ts` each; `.ts` files
- * are compiled. It leaves the `.ts` in an import's path, which names no file once compiled.
+ * Svelte's own packager: `.svelte` files go as they are and `.ts` files are compiled, both into
+ * `src/`; the declarations go into `types/`, a component's as `<Name>.d.svelte.ts`. Imports of a
+ * `.ts` file are rewritten to the `.js` it becomes.
  */
 function svelte(): string {
   const { source, stage, manifest } = staged("svelte")
+  // TypeScript reads the module format of a declaration from the manifest nearest to where it is
+  // written, and refuses one that is not its source's: the stage says it holds modules first.
+  writeFileSync(path.join(stage, "package.json"), `${JSON.stringify({ type: "module" })}\n`)
   run(
     path.join(source, "node_modules/.bin/svelte-package"),
-    ["--input", "src", "--output", path.join(stage, "src"), "--tsconfig", "tsconfig.json"],
+    ["--input", "src", "--output", stage, "--preserve-output", "--tsconfig", "tsconfig.json"],
     source
   )
-  // The packager's working folder, which it leaves in the package.
-  rmSync(path.join(source, ".svelte-kit"), { recursive: true, force: true })
-  for (const file of files(path.join(stage, "src"))) {
-    if (/\.test\.(js|d\.ts)$/.test(file)) {
-      rmSync(path.join(stage, "src", file))
-      continue
-    }
-    const at = path.join(stage, "src", file)
-    const text = readFileSync(at, "utf8")
-    const renamed = text.replace(
-      /((?:from|import)\s*\(?\s*["'])(\.{1,2}\/[^"']+)\.ts(["'])/g,
-      "$1$2.js$3"
-    )
-    if (renamed !== text) writeFileSync(at, renamed)
+  for (const directory of ["src", "types"]) {
+    for (const file of files(path.join(stage, directory)))
+      if (/\.test\.(js|d\.ts)$/.test(file)) rmSync(path.join(stage, directory, file))
   }
   const exports: Exports = {}
   for (const [entry, target] of Object.entries(manifest.exports)) {
     const file = typeof target === "string" ? target : target.default!
-    exports[entry] = { types: declared(file), svelte: compiled(file), default: compiled(file) }
+    exports[entry] = {
+      types: declared(file).replace("./src/", "./types/"),
+      svelte: compiled(file),
+      default: compiled(file),
+    }
   }
-  return finish("svelte", stage, manifest, exports, ["src"], { svelte: "./src/index.js" })
+  return finish("svelte", stage, manifest, exports, ["src", "types"], { svelte: "./src/index.js" })
 }
 
 /**
